@@ -1,54 +1,60 @@
 # Next steps
 
-**Date:** November 9, 2026 · **Type:** action list · **Key deadline:** CP1, Wednesday, November 12
+**Date:** November 9, 2026 (updated the same evening; replaces the morning version) · **Type:** action list · **Next checkpoint:** CP1, Wednesday, November 12
 
-Priority order. Task IDs refer to the plan v4 addenda: D (A1), T (A2), N (A3), V (A5).
+Task IDs refer to the plan v4 addenda: D (A1), T (A2), N (A3), V (A5).
 
 ---
 
-## Today or tomorrow (Nov 9-10)
+## How the work runs now
 
-1. **Commit the work.** Still uncommitted:
-   - `scripts/get_data.sh`
-   - the v3 addendum's Parts G and H
-   - all of `planning/plan_v4/`, including the design notes
+Jacob is doing all of the development. Jack and Luke are mostly unavailable; when they are, they are brought up to date and say what they want changed.
 
-   Commit them before anything else, on a branch if you prefer to review first.
-2. **Send plan v4 to the team.** Include the PDF and the two summaries.
-   - The team email drafted on November 8 is **out of date**: it proposed California as one training state among several, and California is now a test state only.
-   - Rewrite it around the v4 framing: California as a test, Arizona's early adopters, the four gates, and target-adaptive weighting.
-3. **Sort the 24 decisions** into "decide Wednesday" and "can wait for CP2". Wednesday needs only the ones that block work starting next week:
-   - project structure and state roles;
-   - California's role;
-   - the H1-H6 pass marks and gate tolerances;
-   - the visual direction;
-   - owners.
+So decisions do not wait for meetings:
+
+- **Decide and record.** Make each decision when the work needs it, and add it to a **decision log** (`planning/plan_v4/notes/decision_log.md`): date, decision, why, alternatives considered, and how hard it would be to reverse.
+- **Catch-up digest.** When Jack or Luke are available, send one short digest: what was built, what was decided (from the log) and what is waiting on them. Their changes go back into the log as new, dated entries.
+- **Checkpoints are self-checks.** CP1, CP2 and CP3 stay as dates for checking progress against the plan, not meetings.
+- **One exception, the pre-registered pass marks:** they must be committed before any test runs. If the team later wants different ones, that is a new, dated entry saying what changed and why; the original stays in the history.
+
+---
 
 ## Before CP1 (Nov 10-12)
 
-4. **D16: Arizona's early adopters.** Confirm which Arizona cities legalized ADUs locally before HB 2720, and when. This is the single finding most likely to change the ADU evidence.
-5. **Draft `config/preregistration.yaml`** with the H1-H6 pass marks, the gate tolerances and the influence thresholds. They must be committed *before* any test runs, or the pre-registration claim falls apart.
-6. **D6: the reform-event table.** Each **verify** date (Oregon, Utah, New Hampshire, Seattle, Washington, Colorado and the others) needs a statute or ordinance citation.
-7. **Send Arizona records requests and interview requests.** Plan v3 scheduled these for November 5 and 7. If they haven't gone out, they are the most time-sensitive item: city responses take weeks, and the HB 2720 test (H3) depends on them.
-8. **V1: choose the visual direction** and make the first dashboard mockups. That includes setting up `design/`.
+1. **Send the three records requests** (Jacob, about 20 minutes). City data exports take weeks, so every day of delay pushes back the Arizona test (H3). Drafts: [2026-11-09_D17_records_requests.md](2026-11-09_D17_records_requests.md).
+2. **Start the decision log** and record the open CP1 decisions (Claude can draft). Plan v4 lists 24; D16 and D3 added more:
+   - model HB 2720 as a *loosening* of existing ADU rules, not a legalization;
+   - label every reform event "legalized" or "loosened";
+   - inventory small cities' current ADU rules;
+   - use the 2015-2019 Census data, and decide how to handle 2012-2016.
 
-## A risk to check early
-
-**D3, the earlier Census ACS vintages, may not work with the download script as written.** The script uses the Census's newer "table-based" summary files, which may only go back a few years. The 2015-2019 and 2012-2016 vintages, needed to measure conditions before most training reforms, may exist only in the older format. If so, D3 needs a separate download path. Check this before D3 is promised for November 12.
+   Only the decisions that block next week's work need settling now; the rest go in the log as "pending".
+3. **Draft and commit `config/preregistration.yaml`** (Claude can draft; Jacob sets the numbers): pass marks for H1-H6, data-gate tolerances and influence thresholds. Commit before any test runs.
+4. **D6: the reform-event table with citations** (Claude can research). Every reform date still marked "verify" needs a statute or ordinance citation, including the three Arizona early adopters' ordinances.
+5. **V1: choose the dashboard's visual direction** (Jacob decides; Claude can mock up options). Set up `design/` with the first mockups.
+6. **First catch-up digest for Jack and Luke** (Claude can draft), to send whenever they are available. It replaces the out-of-date November 8 email (which still had California as a training state) and covers plan v4, California as a test, the D16 and D17 findings, and the decision log.
 
 ## Next week (Nov 12-18)
 
-- **D2:** expand the ACS to NV, UT, ID, CO and WA. This is one setting in the script.
-- **D5 and D7:** parse the permit files into the city-by-year table, with stable place IDs over time.
-- **N8:** canonical keys and source precedence, applied to our own data first.
-- **D17 and D18:** find city ADU permit data (Arizona, Portland, Seattle, Spokane).
-- **T1:** `scripts/test.sh`, the CI workflow, and the README's setup, run and test commands, which are still template placeholders.
+- **T1: tests, CI and the README's run commands.** Real tests now exist (27 for the ADU rules); wiring them into `scripts/test.sh` and a CI workflow is a quick win toward the "automated tests" eligibility requirement.
+- **D3: 2015-2019 Census support in `get_data.sh`.** A small change to read the prototype's CSV geography file.
+- **D2: expand the Census data to NV, UT, ID, CO and WA.** One setting in the script.
+- **D5 and D7: build the city-by-year permit table,** with stable place IDs across years.
+- **D18: ADU counts outside Arizona** (Portland, Seattle, Spokane) for the multi-state evidence.
+- **D17 follow-ups:** retry Scottsdale's permit data, and read Tucson's other annual reports for its 2022 and 2024 counts.
+
+## Waiting on replies
+
+| Request | Sent | Follow up |
+|---|---|---|
+| League of Arizona Cities and Towns: casita survey and spreadsheet reuse terms | Nov 9 | Around Nov 16 |
+| Phoenix, Tucson, Queen Creek records requests | Not yet | About two weeks after sending |
 
 ## Loose ends
 
-- **`data copy/`:** it duplicates `data/raw/` and is untracked. Decide whether to keep it as the reference copy or delete it once the team is satisfied.
-- **Arizona statute PDFs:** decide whether they stay tracked in git or are added to `.gitignore`.
+- Decide whether the Arizona statute PDFs stay tracked in git or are added to `.gitignore`.
+- **Plan v4 is partly out of date:** D16 found that Arizona's ADU reform was a loosening, not a legalization. Once that decision is in the log, the plan should be updated to match.
 
-## Suggested start
+## Suggested order
 
-Begin with **item 4 (D16)** and the **ACS vintage check**. Both are research that can start now, and both could change Wednesday's decisions.
+Today: send the records requests (Jacob) while Claude drafts the decision log and the preregistration file. Then D6 and the visual direction before Wednesday, and the catch-up digest whenever Jack and Luke are next available.
