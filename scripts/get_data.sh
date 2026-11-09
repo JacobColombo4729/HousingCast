@@ -8,11 +8,18 @@
 #   DATA_DIR           where files go                    (default: data/raw)
 #   FORCE              1 = re-download existing files    (default: 0)
 #   BPS_START/BPS_END  Building Permits Survey years     (default: 2010/2025)
-#   BPS_REGIONS        BPS regional place files          (default: "West Midwest")
+#   BPS_REGIONS        BPS regional place files          (default: "West Midwest Northeast")
 #   ACS_YEAR           ACS 5-year end year               (default: 2024)
 #   ACS_TABLES         ACS detailed tables               (default: see below)
 #   ACS_PLACE_STATES   states whose places are kept      (default: "AZ CA MN OR")
 #   ACS_COUNTY_STATES  states whose counties are kept    (default: "AZ")
+#   ACS_COUNTY_SUBDIVISION_STATES
+#                      states whose county subdivisions (towns, summary level 060)
+#                      are kept; use for states where towns issue permits
+#                                                        (default: "CT ME NH VT")
+#
+# The ACS filters in use are recorded in census_acs/<year>/filters.txt. If they
+# change, the ACS files are filtered again so they never go stale.
 #
 # Every download is appended to $DATA_DIR/download_log.tsv with its UTC time,
 # file path, source URL and SHA-256 (for docs/DATA_PROVENANCE.md). For ACS
@@ -28,11 +35,12 @@ case "$DATA_DIR" in /*) ;; *) DATA_DIR="$ROOT/$DATA_DIR" ;; esac
 FORCE="${FORCE:-0}"
 BPS_START="${BPS_START:-2010}"
 BPS_END="${BPS_END:-2025}"
-BPS_REGIONS="${BPS_REGIONS:-West Midwest}"
+BPS_REGIONS="${BPS_REGIONS:-West Midwest Northeast}"
 ACS_YEAR="${ACS_YEAR:-2024}"
 ACS_TABLES="${ACS_TABLES:-b01003 b19013 b25003 b25024 b25064 b25077}"
 ACS_PLACE_STATES="${ACS_PLACE_STATES:-AZ CA MN OR}"
 ACS_COUNTY_STATES="${ACS_COUNTY_STATES:-AZ}"
+ACS_COUNTY_SUBDIVISION_STATES="${ACS_COUNTY_SUBDIVISION_STATES-CT ME NH VT}"
 
 BPS_BASE="https://www2.census.gov/econ/bps/Place"
 ACS_BASE="https://www2.census.gov/programs-surveys/acs/summary_file/${ACS_YEAR}/table-based-SF"
@@ -88,19 +96,28 @@ done
 # --- 2. American Community Survey 5-year summary files -------------------------
 # The national files are large (the geography file alone is ~90 MB), so each is
 # streamed through a filter and only the selected geographies are kept.
-echo "== ACS 5-year ${ACS_YEAR}: places in ${ACS_PLACE_STATES}; counties in ${ACS_COUNTY_STATES}"
+echo "== ACS 5-year ${ACS_YEAR}: places in ${ACS_PLACE_STATES}; counties in ${ACS_COUNTY_STATES}; county subdivisions in ${ACS_COUNTY_SUBDIVISION_STATES:-none}"
 ACS_DIR="$DATA_DIR/census_acs/$ACS_YEAR"
 mkdir -p "$ACS_DIR"
 changed=0
 
+# Re-filter everything if the geography filters differ from the last run.
+filters="places=${ACS_PLACE_STATES}|counties=${ACS_COUNTY_STATES}|county_subdivisions=${ACS_COUNTY_SUBDIVISION_STATES}"
+stale=0
+if [ -s "$ACS_DIR/geos.txt" ] && [ "$(cat "$ACS_DIR/filters.txt" 2>/dev/null || echo "places=AZ CA MN OR|counties=AZ|county_subdivisions=")" != "$filters" ]; then
+  echo "  geography filters changed; filtering ACS files again"
+  stale=1
+fi
+
 geos="$ACS_DIR/geos.txt"
 geos_url="$ACS_BASE/documentation/Geos${ACS_YEAR}5YR.txt"
-if need "$geos"; then
+if [ "$stale" = "1" ] || need "$geos"; then
   echo "  $(relpath "$geos")"
   fetch "$geos_url" "$TMP/geos_full.txt"
-  python3 -I - "$TMP/geos_full.txt" "$geos.part" "$ACS_PLACE_STATES" "$ACS_COUNTY_STATES" <<'PY'
+  python3 -I - "$TMP/geos_full.txt" "$geos.part" "$ACS_PLACE_STATES" "$ACS_COUNTY_STATES" "$ACS_COUNTY_SUBDIVISION_STATES" <<'PY'
 import sys
-src, dest, places, counties = sys.argv[1], sys.argv[2], set(sys.argv[3].split()), set(sys.argv[4].split())
+src, dest = sys.argv[1], sys.argv[2]
+places, counties, cousubs = (set(a.split()) for a in sys.argv[3:6])
 with open(src, encoding="utf-8") as f, open(dest, "w", encoding="utf-8", newline="\n") as out:
     ix = {k: i for i, k in enumerate(f.readline().rstrip("\n").split("|"))}
     out.write("GEO_ID|STUSAB|SUMLEVEL|NAME\n")
@@ -110,7 +127,7 @@ with open(src, encoding="utf-8") as f, open(dest, "w", encoding="utf-8", newline
         if r[ix["COMPONENT"]] != "00":
             continue
         lvl, st = r[ix["SUMLEVEL"]], r[ix["STUSAB"]]
-        if (lvl == "160" and st in places) or (lvl == "050" and st in counties):
+        if (lvl == "160" and st in places) or (lvl == "050" and st in counties) or (lvl == "060" and st in cousubs):
             out.write("|".join([r[ix["GEO_ID"]], st, lvl, r[ix["NAME"]]]) + "\n")
             n += 1
 if n == 0:
@@ -118,6 +135,7 @@ if n == 0:
 print(f"    kept {n} geographies")
 PY
   mv "$geos.part" "$geos"
+  printf '%s\n' "$filters" > "$ACS_DIR/filters.txt"
   log "$geos" "$geos_url"
   changed=1
 fi
@@ -150,7 +168,9 @@ done
 # Joined table: one row per geography, estimate (_E) and margin of error (_M)
 # columns from every table. Derived from the files above, so not logged.
 lower() { echo "$1" | tr '[:upper:]' '[:lower:]' | tr ' ' '_'; }
-joined="$DATA_DIR/census_acs/acs5_${ACS_YEAR}_places_$(lower "$ACS_PLACE_STATES")_counties_$(lower "$ACS_COUNTY_STATES").csv"
+joined="$DATA_DIR/census_acs/acs5_${ACS_YEAR}_places_$(lower "$ACS_PLACE_STATES")_counties_$(lower "$ACS_COUNTY_STATES")"
+[ -n "$ACS_COUNTY_SUBDIVISION_STATES" ] && joined="${joined}_cousubs_$(lower "$ACS_COUNTY_SUBDIVISION_STATES")"
+joined="${joined}.csv"
 if [ "$changed" = "1" ] || need "$joined"; then
   echo "  $(relpath "$joined")"
   # shellcheck disable=SC2086

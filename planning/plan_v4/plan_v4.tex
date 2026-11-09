@@ -1,0 +1,1213 @@
+\documentclass[10.5pt,letterpaper]{article}
+% =====================================================================
+%  Arizona Housing Reform Simulator: Project Plan
+%  Compile with: latexmk -lualatex plan_v4.tex
+% =====================================================================
+\usepackage[sc]{mathpazo}
+\usepackage[no-math]{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\IfFontExistsTF{Inter}{\setsansfont{Inter}[Scale=0.92]}{\setsansfont{TeX Gyre Heros}[Scale=0.90]}
+\setmonofont{DejaVu Sans Mono}[Scale=0.80]
+\usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,tabularx,longtable,array,multirow}
+\usepackage{xltabular}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.geometric}
+\usepackage{needspace}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+
+% ---------- Colors: light grayscale with one data blue ----------
+\definecolor{ink}{HTML}{1D1D1F}
+\definecolor{muted}{HTML}{6B6B6B}
+\definecolor{rule}{HTML}{D8D8D4}
+\definecolor{fill}{HTML}{F4F4F2}
+\definecolor{fill2}{HTML}{FAFAF8}
+\definecolor{edge}{HTML}{8A8A8A}
+\definecolor{data}{HTML}{2A78D6}
+\definecolor{datal}{HTML}{DCE8F7}
+\definecolor{core}{HTML}{3F3F3F}
+\definecolor{second}{HTML}{7A7A7A}
+\definecolor{third}{HTML}{B4B4B0}
+\color{ink}
+
+% ---------- Headings ----------
+\titleformat{\section}{\sffamily\Large\bfseries}{Part~\thesection}{0.8em}{}[\vspace{2pt}{\color{rule}\titlerule}]
+\titleformat{\subsection}{\sffamily\large\bfseries}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries}{}{0em}{}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+\titlespacing*{\subsection}{0pt}{14pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{2pt}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+
+% ---------- Header and footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}HousingCast}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}Project plan v4}
+\fancyfoot[C]{\sffamily\footnotesize\color{muted}\thepage}
+
+% ---------- Lists, tables, helpers ----------
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.4em}
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{6pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\hd}[1]{\sffamily\bfseries\small #1}
+\newcommand{\tg}[1]{{\sffamily\scriptsize\addfontfeature{LetterSpace=6}\color{muted}\MakeUppercase{#1}}}
+\newcommand{\zebra}{\rowcolors{2}{white}{fill2}}
+% ---------- Tier markers: a small dot plus a quiet label ----------
+\newcommand{\tierdot}[1]{\tikz[baseline=-0.6ex]{#1}}
+\newcommand{\dotC}{\tierdot{\fill[ink] (0,0) circle (2.1pt);}}
+\newcommand{\dotS}{\tierdot{\draw[ink,line width=0.5pt] (0,0) circle (2.1pt); \fill[ink] (0,0) -- (90:2.1pt) arc (90:270:2.1pt) -- cycle;}}
+\newcommand{\dotT}{\tierdot{\draw[ink,line width=0.6pt] (0,0) circle (2.1pt);}}
+\newcommand{\dotF}{\tierdot{\draw[edge,line width=0.6pt,dash pattern=on 0.9pt off 0.9pt] (0,0) circle (2.1pt);}}
+\newcommand{\tierlabel}[2]{\mbox{#1\hspace{0.3em}{\sffamily\scriptsize\addfontfeature{LetterSpace=8}\color{muted}\MakeUppercase{#2}}}}
+\newcommand{\tierC}{\tierlabel{\dotC}{Core}}
+\newcommand{\tierS}{\tierlabel{\dotS}{Second}}
+\newcommand{\tierT}{\tierlabel{\dotT}{Third}}
+\newcommand{\tierF}{\tierlabel{\dotF}{Future}}
+\newcommand{\ok}{\textcolor{ink}{$\bullet$}}
+
+% ---------- Boxes ----------
+\newtcolorbox{keybox}{enhanced,breakable,colback=fill,colframe=fill,borderline west={2.5pt}{0pt}{edge},
+  sharp corners,boxrule=0pt,left=10pt,right=10pt,top=7pt,bottom=7pt}
+\newtcolorbox{levels}[1]{enhanced,colback=fill2,colframe=rule,boxrule=0.5pt,sharp corners,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,
+  title={\sffamily\bfseries\small #1},coltitle=ink,detach title,before upper={\tcbtitle\par\smallskip}}
+\newcommand{\lvl}[2]{\par\noindent\makebox[5.6em][l]{\sffamily\footnotesize\bfseries\color{muted}#1}%
+  \parbox[t]{\dimexpr\linewidth-5.6em\relax}{#2}\par\smallskip}
+\newtcolorbox{tierbox}[2]{enhanced,breakable,colback=white,colframe=rule,boxrule=0.6pt,sharp corners,
+  borderline west={2.5pt}{0pt}{#1},left=10pt,right=10pt,top=6pt,bottom=6pt,
+  title={\sffamily\bfseries #2},coltitle=ink,colbacktitle=fill,fonttitle=\sffamily\bfseries,
+  toptitle=3pt,bottomtitle=3pt}
+\newtcolorbox{weekbox}[3]{enhanced,colback=white,colframe=rule,boxrule=0.6pt,sharp corners,
+  left=8pt,right=8pt,top=2pt,bottom=6pt,before upper={\parskip=2pt},
+  title={\sffamily\bfseries Week #1 \hspace{0.6em}{\mdseries\color{muted}#2}\hfill #3},
+  coltitle=ink,colbacktitle=fill,toptitle=3pt,bottomtitle=3pt}
+\newcommand{\lanes}[4]{%
+\vspace*{-\parskip}{\renewcommand{\arraystretch}{1.1}%
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+{\sffamily\scriptsize\bfseries\color{muted}MODEL AND DATA} & {\sffamily\scriptsize\bfseries\color{muted}TOOL} & {\sffamily\scriptsize\bfseries\color{muted}DOCS AND QUALITY}\\
+{\small #1} & {\small #2} & {\small #3}\\
+\end{tabularx}}\par\smallskip
+{\color{rule}\rule{\linewidth}{0.4pt}}\par\vspace{-2pt}
+{\sffamily\scriptsize\bfseries\color{muted}DONE WHEN}\hspace{0.6em}{\small #4}\par}
+
+% ---------- Code listings ----------
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,showstringspaces=false,
+  breaklines=true,commentstyle=\color{muted},keywordstyle=\bfseries,frame=none,
+  backgroundcolor=\color{fill2},xleftmargin=6pt,xrightmargin=6pt,aboveskip=6pt,belowskip=6pt}
+\DeclareTCBListing{code}{ O{} }{enhanced,listing only,colback=fill2,colframe=rule,boxrule=0.5pt,sharp corners,breakable,
+  left=6pt,right=6pt,top=3pt,bottom=3pt,listing options={basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,showstringspaces=false,#1}}
+
+% =====================================================================
+% ---------- Source and calculation markers ----------
+\newcommand{\src}[1]{\textsuperscript{\sffamily\scriptsize[#1]}}
+\newcommand{\calc}[1]{\textsuperscript{\sffamily\scriptsize\color{data}[#1]}}
+\newcommand{\pending}[1]{\begin{keybox}\sffamily\small\textbf{Pending team decision.} #1\end{keybox}}
+
+% ---------- Plan v4: Parts numbered I, II, III; subsections I.1, I.2 ----------
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+% ---------- Links to the supporting addenda (relative to this file) ----------
+\newcommand{\addref}[2]{\href{addenda/#1}{\textbf{#2}}}
+\newcommand{\addpath}[1]{\href{addenda/#1}{\nolinkurl{addenda/#1}}}
+
+% =====================================================================
+\begin{document}
+
+% ============================ TITLE ==================================
+\begin{titlepage}
+\vspace*{1.5in}
+\noindent{\sffamily\footnotesize\color{muted} HOUSING DATA AND TECHNOLOGY INNOVATION CHALLENGE}\par\vspace{10pt}
+\noindent{\sffamily\fontsize{30}{34}\selectfont\bfseries HousingCast}\par\vspace{8pt}
+\noindent{\sffamily\Large Estimating the housing supply effects of state land-use reform: an Arizona study and a tool for every state}\par\vspace{14pt}
+\noindent{\sffamily\large Project plan v4}\par\vspace{18pt}
+{\color{rule}\rule{\linewidth}{0.6pt}}\par\vspace{10pt}
+\noindent{\large A model that learns from states that already reformed, is proven on Arizona's own 2024 law, and is
+built to run on any state, delivered as a dashboard a policymaker can use without help.}\par
+\vspace{24pt}
+\noindent\begin{tabular}{@{}ll@{}}
+\tierC & Must ship. The complete, tested, explainable submission.\\[3pt]
+\tierS & Committed additions, built after the Core is stable.\\[3pt]
+\tierT & Stretch goals, built only if the December 2 checkpoint is met.\\[3pt]
+\tierF & Documented as future work; not built.\\
+\end{tabular}
+\vfill
+\noindent{\sffamily\small\color{muted} Administered by The Turnout \textperiodcentered{} Sponsored by Arnold Ventures\\ Working plan, November 9, 2026 \textperiodcentered{} Draft for team review at CP1 (November 12)}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% ============================ FRONT ==================================
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+HousingCast estimates how many additional housing units Arizona would permit over five years under three
+state-level reforms: extending ADU legalization to the cities and towns current law does not cover, reducing
+parking requirements, and cutting development fees by 50\%. Extending middle housing is a stretch fourth scenario.
+
+The project has two parts.
+\begin{itemize}
+\item \textbf{The research} (Part~I). An \textbf{Arizona foundation study} defines the questions, the scenarios, the
+baseline and who each reform reaches, and supplies the acceptance test: Arizona's own 2024 ADU law, which covered only
+cities above 75{,}000. \textbf{Multi-state evidence} supplies what Arizona cannot yet: how strongly reforms worked where
+they were adopted years ago (Oregon, Utah, New Hampshire, Seattle, Minneapolis and, if confirmed, Arizona cities that
+legalized ADUs locally before 2024), with Nevada and Idaho as comparison states. \textbf{The model does not depend on
+California:} it is trained without it, and California's ADU data are used to test it.
+\item \textbf{The tool} (Part~II). A \textbf{state-agnostic engine} with Arizona as its first configuration, a
+\textbf{test and audit pipeline} whose results users can see, and a \textbf{dashboard} that is what we present, backed
+by a research \textbf{publication}.
+\end{itemize}
+
+Every scenario runs through one master equation, computed for each jurisdiction and summed:
+\begin{keybox}
+\sffamily\bfseries Added permits = Exposure $\times$ Effect per unit of exposure\\[2pt]
+\mdseries Permits with the reform = Permits that would have been issued anyway + Added permits
+\end{keybox}
+\textbf{Exposure} is what the reform reaches. The \textbf{effect per unit} is learned from realized outcomes in
+several states, carried to Arizona through local conditions, and tested on states the model never saw and on
+Arizona's 2024 law. Results are ranges from Monte Carlo simulation, with the assumptions that move them most and a
+plain statement of what the model cannot tell a policymaker.
+
+\textbf{What changed from plan v3.} We hold 16 years of permit history for 34 states, not four, and California's
+permit market turns out to be the least Arizona-like of the large Western states. California had been chosen because
+it was the first state we collected material for, not because it was compared with alternatives. So the model is
+trained without California and California becomes a test, leave-one-state-out testing moves into the Core, and the
+plan is reorganized around research and tool.
+Testing and auditing become a visible feature, new data enters through a gate, and the dashboard becomes the
+presentation centerpiece. Detail lives in five supporting addenda (see the document map).
+
+\textbf{Our commitment.} We commit to the Core and Second tiers. Third-tier work happens only if the December 2
+checkpoint is met. The worst case is a complete, tested Core submission on time.
+
+\pending{This plan is written as if the recommendations in Part~\ref{sec:decisions} are adopted. Each is confirmed or changed at CP1
+on November 12.}
+
+\section*{Document map}
+\addcontentsline{toc}{section}{Document map}
+This main plan holds decisions, summaries, the schedule and links. Each fact lives in one document only; the addenda
+hold the detail. Addenda paths are relative to \texttt{planning/plan\_v4/}.
+\begin{xltabular}{\linewidth}{@{}P{1.75in}LP{1.15in}@{}}
+\toprule
+\hd{Document} & \hd{What it covers} & \hd{Supports}\\ \midrule
+\zebra
+This plan & Structure, method, data status, tiers, schedule, risks, decisions & ---\\
+\href{PRODUCT_SUMMARY.md}{\textbf{Product summary}} & Two-page overview of the tool, for stakeholders & Part II\\
+\href{RESEARCH_SUMMARY.md}{\textbf{Research summary}} & Two-page overview of the research, for stakeholders & Part I\\
+\addref{A1_multistate_data.md}{A1. Multi-state evidence} & What the data shows; state roles; designs by policy; validation matrix; stacked event study; data tasks D1--D15 & Part I.2\\
+\addref{A2_testing_and_auditing.md}{A2. Testing and auditing} & Three test layers; the ``Check our work'' screen; build rules; tasks T1--T8 & Part II.2\\
+\addref{A3_data_contributions.md}{A3. Adding new data} & Inputs versus evidence; the data contract; the four gates and outcomes; versioned releases; tasks N1--N7 & Part II.1\\
+\addref{A4_differentiators.md}{A4. Differentiators} & What other teams will build; our ten differentiators, including the data entry tool; where not to compete & Part III.2\\
+\addref{A5_dashboard_and_presentation.md}{A5. Dashboard and presentation} & Dashboard screens; the data entry tool; visual system; the publication; demo, video and deck; tasks V1--V12 & Part II.3\\ \bottomrule
+\end{xltabular}
+{\small\color{muted} Plan v3 and its addendum (\texttt{planning/plan\_v3/}) are kept unchanged as the record of how we got here.}
+
+\section*{Project tiers at a glance}
+\addcontentsline{toc}{section}{Project tiers at a glance}
+\begin{xltabular}{\linewidth}{@{}P{0.75in}LLP{0.95in}@{}}
+\toprule
+\hd{Tier} & \hd{Research} & \hd{Tool} & \hd{Status}\\ \midrule
+\zebra
+\tierC & Arizona baseline and exposure; multi-state permit panel; Steps 1--3 for ADUs trained without California (Oregon, Utah, New Hampshire, Washington cities, Arizona local ordinances); leave one state out; fee and parking scenarios from published elasticities; master equation; Monte Carlo ranges; tornado chart & Engine with Arizona as first configuration and a second-state configuration test; test and audit pipeline; data contract; eleven Core dashboard screens including the hypothesis scoreboard, evidence map, funnel and ``Check our work'' & \textbf{Must ship} by Nov 26\\
+\tierS & Step 4 (HB~2720 test); Oregon threshold check; Oregon middle housing estimate; parking from Minneapolis and AB~2097; synthetic control; target-adaptive weighting (H6); Washington and Colorado predictions; the California test & Time machine; sealed predictions; compare; Arizona check; data gate and contributions; version timeline; local values & \textbf{Committed}, stable by Dec 2\\
+\tierT & Middle housing extension; Sobol ranking; partial pooling; Utah and Portland checks & Guided mode; district brief; run-it-for-your-state demo; reproduce-it bundle & \textbf{Stretch}, only if ahead\\
+\tierF & Transit-oriented density; full market-feedback solver & Hosted contribution portal; legislative tracking & \textbf{Not built}\\ \bottomrule
+\end{xltabular}
+
+\needspace{6\baselineskip}
+\section*{Challenge facts}
+\addcontentsline{toc}{section}{Challenge facts}
+\begin{xltabular}{\linewidth}{@{}P{1.55in}L@{}}
+\toprule
+\hd{Item} & \hd{Detail}\\ \midrule
+\zebra
+Registration closed & October 7, 2026, 9:00 a.m. ET\\
+Coding period & October 14 to December 16, 2026\\
+Submission deadline & December 16, 2026, 11:59 p.m. ET\\
+Finalist demos & January 20, 2027: 15 minutes showing the tool, 5 minutes of judges' questions\\
+Winners announced & February 3, 2027\\
+Team size & 1 to 5 participants\\
+Prizes & \$20,000, \$12,000, \$6,000\\
+Interactive tool & ``Web app, computational notebook, or equivalent''; must be functional, not a mockup; must run from an individual's computer\\
+AI use & Permitted; code must be verifiable, explainable and reproducible, and AI-generated code disclosed\\
+Mentors & Office hours with experts in economics, planning, real estate, finance and civic technology\\
+Original work & Must be created during the Registration and/or Coding Periods\\
+Data gaps & Teams applying their method where data are less complete are judged more favorably\\ \bottomrule
+\end{xltabular}
+
+\needspace{6\baselineskip}\subsection*{Scoring weights}
+\begin{xltabular}{\linewidth}{@{}P{2.1in}P{0.55in}L@{}}
+\toprule
+\hd{Criterion} & \hd{Weight} & \hd{What it means for us}\\ \midrule
+\zebra
+Transparency and Explainability & 30\% & One master equation; plain-language explanations; badges; ``trace this number''; ``Check our work''; ``what this can't tell you''\\
+Replicability and Scalability & 25\% & Keyless data downloaded by script and verified by checksum; one-command setup; tests; a state-agnostic engine where another state needs new inputs, not new code; leave-one-state-out results\\
+Usability & 20\% & A dashboard a non-technical user can run without help; levers legislators debate; easy scenario comparison\\
+Methodological Soundness & 15\% & Effects estimated from realized outcomes in several states; validation on held-out jurisdictions and states; pre-registered tests; the Arizona test; uncertainty\\
+Policy Insight and Interpretation & 10\% & Arizona-specific findings; scenario comparison; drivers of differences; capacity versus production\\ \bottomrule
+\end{xltabular}
+
+% ============================ PART I =================================
+\needspace{6\baselineskip}\section{Research}\label{part:research}
+The research has two sources of evidence with different jobs. Arizona supplies the questions, the inputs and the
+final test. Other states supply what Arizona cannot yet: years of outcomes after comparable reforms. The model
+\textbf{learns} from those states, is \textbf{proven} on Arizona, and is \textbf{built} to run on any state.
+
+\needspace{6\baselineskip}\subsection*{The model in plain language}
+This section is written for policymakers and is the basis for the Policy Scenario Comparison and the dashboard's help
+text.
+
+\textbf{The question.} If Arizona adopted a given reform, how many more housing permits would be issued over the next
+five years than under current rules, and how confident can we be?
+
+\textbf{The core idea.} We do not assume how strongly a reform works. We look at places that already adopted a
+comparable reform, measure what it produced, find which local conditions explain why some places responded more, and
+carry that relationship to Arizona.
+\begin{enumerate}
+\item \textbf{Learn from places that already reformed.} Oregon, Utah and New Hampshire legalized ADUs statewide between 2017 and 2021, and cities such as Portland and Seattle earlier still; we measure how much permitting rose in each place, compared with what would otherwise have happened.
+\item \textbf{Find what made the difference.} We identify the core conditions, starting with the economics of building (home values, rents, construction costs, lot sizes), that explain why some places responded more.
+\item \textbf{Carry it to Arizona.} Each Arizona city's own conditions give its expected response. Cities unlike any place in our evidence are flagged, with wider ranges.
+\item \textbf{Check it.} We test the method on states it never saw, and against Arizona's own 2024 ADU law, which covered only large cities.
+\end{enumerate}
+The result for each city is multiplied by how much of that city the reform reaches, and added up across Arizona.
+
+\begin{xltabular}{\linewidth}{@{}P{1.35in}P{1.05in}P{0.95in}L@{}}
+\toprule
+\hd{Reform} & \hd{What it changes} & \hd{Equation term} & \hd{Plain-language effect}\\ \midrule
+\zebra
+ADU extension beyond HB~2720 & Where building is allowed & Exposure & Single-family homes in cities and towns of 75,000 or fewer gain the option of an ADU; take-up rises over several years.\\
+Parking requirement reduction & Whether building pays & Effect per unit & Builders skip parking they would not have chosen to build. Where they would build it anyway, nothing changes.\\
+Development fee cut (50\%, \$50,000 to \$25,000 per unit) & Whether building pays & Effect per unit & Projects that were just short of profitable become worth building.\\
+Middle housing extension \tierT & Where building is allowed & Exposure & Lots outside HB~2721's areas can hold 2 to 6 units, mainly where land is expensive.\\ \bottomrule
+\end{xltabular}
+
+\textbf{Why results are ranges.} The places that adopted these reforms responded very differently. The model runs
+thousands of times with different plausible inputs; we report the middle estimate and a range that covers most
+outcomes. A wide range is a finding in itself.
+
+\textbf{What the model cannot tell you.}
+\begin{itemize}
+\item Which specific neighborhoods or lots will see new homes. Results are by city and statewide, by design.
+\item Effects beyond five years, when land prices and local rules adjust further.
+\item The combined effect of several reforms adopted together. Each scenario is compared with current rules on its own, and the results should not be added.
+\item Effects on affordability for specific households, displacement or neighborhood character.
+\item How individual Arizona cities and counties will respond politically, represented only as a range of implementation levels.
+\item How many permitted homes are finished. Permits are approvals, and some are never built.
+\end{itemize}
+
+\textbf{Worked example (illustrative numbers).} Suppose a small Arizona city has 10,000 single-family homes, and
+comparable places added about 2 ADU permits per 1,000 single-family homes in the first year after legalization,
+rising to 4 per 1,000 by the third year. Over five years the city would add roughly
+$10 \times (2 + 3 + 4 + 4 + 4) = 170$ ADU permits. If only half of the city's lots can use the reform, that becomes
+about 85. These figures are placeholders until the model is estimated.
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Arizona foundation study}\label{sec:arizona}
+Arizona defines what we model, supplies every input for its own estimate, and provides the acceptance test. If some
+Arizona cities legalized ADUs locally before HB~2720, it also supplies its own evidence of how large the ADU effect is.
+
+\subsubsection*{The laws already in place}
+Arizona passed versions of two benchmark reforms in 2024, limited to cities and towns with more than 75,000
+residents. In 2025, HB~2928 extended the ADU rules to every county's unincorporated land.
+\begin{itemize}
+\item \textbf{HB 2720 (ADUs), A.R.S.\ \S\,9-461.18:} requires these cities to allow accessory dwelling units by right, with limits on the rules they can impose.
+\item \textbf{HB 2928 (ADUs, 2025), A.R.S.\ \S\,11-810.01:} requires every county, with no population threshold, to allow ADUs on the same terms as the large cities. Signed May 23, 2025.
+\item \textbf{HB 2721 (middle housing):} requires these cities to allow duplexes, triplexes, fourplexes and townhomes on single-family lots within one mile of the central business district, and on at least 20\% of new residential developments over 10 contiguous acres. Regulations were due by January 1, 2026. Cities may require no more than one parking space per middle housing unit.
+\end{itemize}
+
+\needspace{6\baselineskip}\subsubsection*{HB 2720 and HB 2928: what covered cities and counties must allow}
+Source: A.R.S.\ \S\,9-461.18 (cities) and \S\,11-810.01 (counties), as enacted by HB~2928 (Laws 2025, chapter 217).
+\begin{xltabular}{\linewidth}{@{}P{1.45in}LP{1.0in}@{}}
+\toprule
+\hd{Requirement} & \hd{Rule} & \hd{Model input}\\ \midrule
+\zebra
+Who is covered & A city or town with more than 75,000 people that exercises zoning powers, and every county. Only cities and towns of 75,000 or fewer are not covered. & Exposure $N$\\
+Where & Any lot or parcel where a single-family home is allowed & Exposure $N$\\
+How many ADUs & At least one attached and one detached ADU, as a permitted use. Lots of one acre or more get one more detached ADU; cities require at least one ADU on the lot to be restricted-affordable (rented at up to 80\% of area median income), while counties may. & Scenario definition\\
+Approval & ``Permitted use'': no public hearing, variance, conditional use permit or special exception & Implementation $\theta$\\
+Rentals & No ban on long-term rental of the ADU or the main home, and no family or relationship requirement between occupants & Conditions $X_j$\\
+Parking & No added parking and no fees in place of parking & Scenario definition\\
+Size & Up to 75\% of the main home's floor area or 1,000 sq ft, whichever is less & Scenario definition\\
+Lot rules & No height, setback, lot size, coverage or frontage rules stricter than for the main home; side and rear setbacks capped at 5 feet & Conditions $X_j$\\
+Private covenants & HOA and other private covenants may still restrict ADUs; cities and counties may not require a covenant as a condition of a permit & Implementation $\theta$\\
+Exempt land & Tribal land, and land near military, commercially licensed, general aviation or public airports. Counties also keep their wildfire, flood, environmental and septic rules. & Exposure $N$\\ \bottomrule
+\end{xltabular}
+
+\needspace{6\baselineskip}\subsubsection*{Key dates}
+\begin{xltabular}{\linewidth}{@{}P{1.45in}L@{}}
+\toprule
+\hd{Date} & \hd{What happens}\\ \midrule
+\zebra
+May 21, 2024 & HB~2720 signed.\\
+September 14, 2024 & HB~2720 takes effect. The owner-occupancy rule for short-term rentals applies only to ADUs approved on or after this date.\\
+January 1, 2025 & Covered cities must have adopted compliant regulations, or allow ADUs on all residentially zoned lots ``without limits.''\\
+May 23, 2025 & HB~2928 signed; it takes effect on the 2025 general effective date (to verify).\\
+January 1, 2026 & Counties must have adopted compliant regulations, or allow ADUs on all residential lots without limits.\\
+2025 onward & The post-law period for the Arizona test (Step~4). With 2025 as the first full year, post-law data are short.\\ \bottomrule
+\end{xltabular}
+
+\needspace{6\baselineskip}\subsubsection*{Cities and towns above 75,000}
+Arizona Office of Economic Opportunity estimates for July 1, 2024, except where marked. Sixteen municipalities are
+above the threshold; the five closest below it are shown for context.
+\begin{center}\zebra
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+\hd{Covered} & \hd{Population} & \hd{Covered (cont.)} & \hd{Population}\\ \midrule
+Phoenix & 1,697,696 & Surprise & 165,916\\
+Tucson & 557,219 & Goodyear & 116,694\\
+Mesa & 524,892 & Buckeye & 113,349\\
+Gilbert & 292,116 & Yuma & 102,726\\
+Chandler & 286,342 & Avondale & 96,803\\
+Glendale & 260,878 & Queen Creek & 81,778\\
+Scottsdale & 249,935 & Flagstaff & 79,913\\
+Peoria & 203,065 & Tempe$^\dagger$ & 188,065\\ \midrule
+\multicolumn{4}{@{}l}{\hd{Just below 75,000}}\\
+Maricopa & 73,300 & Lake Havasu City & 59,484\\
+Casa Grande & 65,883 & Prescott Valley & 51,532\\
+Marana & 62,780 & & \\ \bottomrule
+\end{tabular}
+\end{center}
+{\small\color{muted} $^\dagger$Tempe was missing from plan v3's table. The figure is the ACS 2020--2024 estimate, to be
+replaced by the Office of Economic Opportunity figure.}
+
+\textbf{Two caveats.} First, the law does not say which population count applies. Queen Creek was below 75,000 in the
+2020 Census and is below it in the ACS 2020--2024 estimate (71,867), but is above it in current state estimates.
+Second, the covered list will grow: Maricopa, and later Casa Grande and Marana, are likely to cross 75,000 within the
+five-year window. Each city's coverage is therefore a dated input, and both population measures are tested. The
+official list of covered municipalities is still to be confirmed.
+
+\needspace{6\baselineskip}\subsubsection*{What the Arizona study produces}
+\begin{xltabular}{\linewidth}{@{}P{1.6in}LP{0.6in}@{}}
+\toprule
+\hd{Component} & \hd{Method} & \hd{Tier}\\ \midrule
+\zebra
+Baseline $Q_{j,t,0}$ & Each place's average annual permits over 2021--2025 from the Census place files, held flat for five years; the 2016--2025 average shown as a check & \tierC\\
+Coverage by year & Population against the 75,000 threshold (both counts); HB~2928 for unincorporated land; HB~2721's areas & \tierC\\
+Exposure $N$ & ACS single-family homes in places a reform newly covers, with margins of error carried into the simulation; building footprints as a check & \tierC\\
+Conditions $X_j$ & ACS value, rent, income, tenure and housing mix; lot size from parcels or footprints; construction cost & \tierC\\
+Local fees and parking & City impact-fee schedules and parking minimums, compiled to check the \$50,000 benchmark and define the parking scenario & \tierC\\
+Capacity & Eligible lots per place, shown next to expected production (the funnel, A5) & \tierC\\
+Interviews & Arizona builders, lenders, permit staff and researchers; each logged as a dated source tied to the input it changed & \tierC\\
+Early adopters & Arizona cities with local ADU ordinances before HB~2720 (D16): their city permit data (D17) train and calibrate the size of the ADU effect & \tierC\\
+Step 4: the HB~2720 test & Below & \tierS\\ \bottomrule
+\end{xltabular}
+
+\begin{levels}{Step 4. Test the transfer in Arizona \hfill \tierS}
+\lvl{Plain}{Predict what Arizona's covered cities should have permitted after HB~2720, then compare with what they did.}
+\lvl{Method}{Predictions for the covered cities are recorded in git before their permit data are examined (H3). If permit data allow, covered cities against incorporated places below 75,000, before and after the law, also give a direct Arizona estimate: $Y_{jt}=\alpha_j+\gamma_t+\beta\,(\text{Covered}_j\times\text{Post}_t)+\epsilon_{jt}$. The same design is tried first on Oregon's population-threshold laws (A1 \S3.1). Covered cities that had an earlier local ADU ordinance are excluded from the test, because their pre-2024 years are training data.}
+\lvl{Limits}{Short post-law data; possible differences in pre-existing trends; ADU permits may be hard to separate from other permits in city records.}
+\end{levels}
+
+\textbf{Implications for the model.}
+\begin{itemize}
+\item The baseline includes these laws, so the ADU and middle housing scenarios mean \emph{extending} the reforms to places the laws do not cover. Counting every single-family lot would double count reforms already in place.
+\item Because private covenants can still block ADUs, implementation in covered cities is below 100\% even with full city compliance.
+\item Both laws already limit parking, which shapes how the parking scenario is defined.
+\item Arizona's own post-2024 outcomes are the test set while H3 is open. They never enter training before the test is scored (A3 \S4).
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Multi-state evidence}\label{sec:multistate}
+Full detail: \addpath{A1_multistate_data.md}.
+
+\textbf{Why several states.} The downloaded Census permit files cover every state in the West, Midwest and Northeast. California probably has the most ADU data of any state, but its permit
+market is the least Arizona-like among the large Western states:
+\begin{center}\zebra
+\begin{tabular}{@{}lrr@{\hspace{2.2em}}lrr@{}}
+\toprule
+\hd{State} & \hd{Corr.\ with AZ} & \hd{2025 vs 2015} & \hd{State} & \hd{Corr.\ with AZ} & \hd{2025 vs 2015}\\ \midrule
+Arizona & --- & 1.78$\times$ & Utah & 0.63 & 1.46$\times$\\
+Idaho & 0.83 & 1.80$\times$ & Washington & 0.60 & 0.86$\times$\\
+Nevada & 0.75 & 1.35$\times$ & Oregon & 0.51 & 0.85$\times$\\
+Minnesota & 0.75 & 1.07$\times$ & California & 0.49 & 1.06$\times$\\
+Colorado & 0.71 & 1.06$\times$ & & & \\ \bottomrule
+\end{tabular}
+\end{center}
+{\small\color{muted} Correlation of year-to-year changes in total units permitted, 2011--2025, Census place files. Only
+38\% of California places with 10,000+ residents fall within Arizona's middle range of home values, against 84\% in
+Oregon and 89\% in Minnesota (ACS 2020--2024). Descriptive checks, not findings.}
+
+\textbf{Roles.} Each state has one role per policy: \emph{training} (reformed early enough to show results),
+\emph{control} (did not reform, and tracks Arizona), \emph{forward test} (reformed too recently to train on;
+predictions recorded now), or \emph{target} (Arizona).
+\begin{xltabular}{\linewidth}{@{}P{1.0in}LP{1.75in}@{}}
+\toprule
+\hd{State} & \hd{Evidence (reform dates to verify)} & \hd{Role}\\ \midrule
+\zebra
+Arizona cities & Local ADU ordinances before HB~2720 (cities and dates to confirm, task D16) & ADU training; effect-size calibration\\
+Oregon & SB~1051 ADUs in cities over 2,500; HB~2001 middle housing by population tier; parking rules; Portland ADU counts & ADU and middle housing training (primary); threshold check\\
+Utah & HB~82 (2021) internal ADUs statewide & ADU training\\
+New Hampshire; CT, VT, ME & Statewide ADU laws (NH 2016; others 2020--2023); Northeast permit files to download & ADU training (if 3+ post-reform years)\\
+Washington cities & Seattle (2019) and Spokane, with ADU-flagged city permits & ADU training; effect-size calibration\\
+Minnesota & Minneapolis parking reforms (2015, 2021) and Minneapolis 2040 & Parking training; control (rest of state)\\
+Nevada, Idaho & No comparable statewide reform identified & Controls\\
+Washington, Colorado & Statewide ADU, middle housing and parking laws with 2025 compliance & Forward tests\\
+California & ADU laws 2017 and 2020; state ADU permit counts; AB~2097 parking & \textbf{Test state} (H5); parking sensitivity; never Core training\\
+Arizona & HB~2720, HB~2721, HB~2928 & Target\\ \bottomrule
+\end{xltabular}
+
+\textbf{Measurement rule.} Census counts by building type cannot see ADUs or most middle housing: Portland reports
+more than 1,400 such units permitted from August 2021 to June 2024 while its Census 2--4 unit counts fell. Across
+states the outcome is therefore \textbf{total units permitted}, which shows whether and how fast permitting rose. The
+\emph{size} of the ADU effect comes from places that count ADUs directly: Arizona's early adopters first, then
+Portland and Seattle. If those are thin, the size is a published range labeled Assumed, and the range widens.
+
+\textbf{No dependence on California.} The Core model is trained without California and nothing in the Core waits on
+California data. California enters only as a \emph{test} (a model trained on other states predicts its ADU response,
+H5) and as a labeled ``with California'' sensitivity. Each training state gets equal weight; similarity weighting
+toward Arizona applies across all of them; and an ``is this Arizona?'' classifier flags Arizona places outside the
+training data's range. The research reports collected so far are mostly about California; they serve as context and
+mechanism checks, and source evaluation now looks for studies of the training states.
+
+\needspace{6\baselineskip}\subsubsection*{Evaluating sources}
+Before any source shapes the model, the team evaluates it by hand: what was reformed, where and when; whether there is
+a comparison group; whether it measures permits by jurisdiction and year; how similar the places are to Arizona; how
+many post-reform years it covers; whether the data are keyless and licensed for reuse; and which model input it
+informs. Each source gets a short digest in the \texttt{planning/} folder with page numbers, its headline comparison
+is reproduced by hand where data allow, and nothing unverified enters the model.
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Method}\label{sec:method}
+Each component is shown at three levels (plain sentence, method, check) and carries its tier.
+
+\needspace{6\baselineskip}\subsubsection*{Research questions and hypotheses}
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.6em]
+\item How much did comparable reforms change permitting in the jurisdictions that adopted them, and how did the change vary with local market and housing-stock conditions?
+\item Do the relationships estimated in some states predict outcomes in states the model has not seen?
+\item What do those relationships imply for Arizona over a five-year horizon, and with what uncertainty?
+\end{enumerate}
+
+\begin{xltabular}{\linewidth}{@{}P{0.35in}LP{1.9in}P{0.55in}@{}}
+\toprule
+\hd{} & \hd{Hypothesis} & \hd{Test} & \hd{Tier}\\ \midrule
+\zebra
+H1 & Pre-reform conditions predict the post-reform change in permitting across jurisdictions. & Out-of-sample error on held-out jurisdictions, against a linear model and a no-covariate benchmark. & \tierC\\
+H2 & Relationships estimated in some states predict outcomes in another. & Leave-one-state-out prediction error. & \tierC\\
+H3 & The model predicts early ADU permitting in Arizona jurisdictions covered by HB~2720. & Prediction committed to git before Arizona permit data are examined. & \tierS\\
+H4 & Permitting responds most where development is financially feasible, not where legal barriers were greatest. & Effect heterogeneity by home value, rent, cost and prior permitting. & \tierC\\
+H5 & A model trained without California predicts California's ADU response after its 2020 laws. & Prediction scored against California's state ADU counts; threshold committed at CP1. & \tierS\\
+H6 & Target-adaptive weighting predicts held-out states better than equal weighting. & Nested leave-one-state-out: the weighting rule sets each held-out state's weights from its conditions alone. & \tierS\\ \bottomrule
+\end{xltabular}
+Pass/fail thresholds are committed in \texttt{config/\allowbreak preregistration.yaml} at CP1, before any test is run, and the
+dashboard quotes that commit (A2).
+
+\needspace{6\baselineskip}\subsubsection*{Outcome variable}
+Annual permitted housing units, summed to a five-year total and reported as the difference from the baseline.
+Permits are the only measure available consistently across the Census Building Permits Survey, state permit reports
+and the published studies, and they respond to policy before completions. For legalization reforms the outcome is
+\emph{total} permits, not only ADU permits, so that ADUs replacing homes that would have been built anyway are not
+counted as additions. The dashboard shows both: ``gross ADUs X; net added homes Y.''
+
+\needspace{6\baselineskip}\subsubsection*{Scenario definitions}
+\begin{itemize}
+\item \textbf{ADU extension} \tierC: the HB~2720 rules extended to cities and towns of 75,000 or fewer. It follows the benchmark definition: one ADU on parcels with an existing single-family home, at least 600 sq ft, no added parking. The coverage threshold is a user lever (75,000, 25,000 or all places).
+\item \textbf{Parking reduction} \tierC: minimum parking requirements removed for new residential development. We model the share of projects where the mandate binds, weighted toward 5+ unit buildings, where the evidence shows the response concentrates.
+\item \textbf{Development fee cut} \tierC: total fees cut by 50\%, from the benchmark \$50,000 to \$25,000 per unit.
+\item \textbf{Middle housing extension} \tierT: HB~2721's rules extended beyond its one-mile and large-development areas; response estimated from Oregon's HB~2001 in the Second tier.
+\item \textbf{Transit-oriented density} \tierF: not modelled.
+\end{itemize}
+
+\needspace{8\baselineskip}\subsubsection*{The master equation \hfill \tierC}
+\begin{xltabular}{\linewidth}{@{}P{1.45in}L>{\raggedright\arraybackslash}p{2.15in}@{}}
+\toprule
+\hd{Quantity} & \hd{Simple formula} & \hd{Full formula}\\ \midrule
+\zebra
+1. Added permits in jurisdiction $j$, year $t$, scenario $k$ & Exposure $\times$ effect per unit & $\Delta Q_{j,t,k}=N_{j,t,k}\;\tau_k(X_j,t)$\\
+2. Total permits with the reform & Permits issued anyway $+$ added permits & $Q_{j,t,k}=Q_{j,t,0}+\Delta Q_{j,t,k}$\\
+3. Five-year effect of scenario $k$ & Added permits summed over jurisdictions and years & $\displaystyle \text{Effect}_k=\sum_{j}\sum_{t=1}^{5}\Delta Q_{j,t,k}$\\ \bottomrule
+\end{xltabular}
+
+\begin{xltabular}{\linewidth}{@{}P{1.25in}P{1.35in}L@{}}
+\toprule
+\hd{Channel} & \hd{Exposure $N_{j,t,k}$} & \hd{Effect per unit $\tau_k(X_j,t)$}\\ \midrule
+\zebra
+Legalization (ADUs; middle housing) & Single-family homes in places the reform newly covers, by year & $\theta_k\; f_k(X_j)\; r_k(t)$: implementation $\times$ the response predicted from local conditions $\times$ the ramp-up over years since the reform\\
+Cost (fees; parking) & Baseline permits $Q_{j,t,0}$ & $\theta_k\;\varepsilon_s\,(1-\varphi)\,\dfrac{c_k}{P_j}\;\dfrac{\eta_d}{\varepsilon_s+\eta_d}$: implementation $\times$ supply response to the cost saving, net of land-price absorption and market feedback\\ \bottomrule
+\end{xltabular}
+$f_k(X_j)$ is learned by Steps 1--3; $r_k(t)$ comes from the year-by-year event-study coefficients; $\theta_k$
+defaults to 1 because $f_k$ is estimated from real outcomes and is a what-if lever, not an estimate. For cost
+reforms, $\varepsilon_s$ is a published supply elasticity, $\varphi$ the share of a fee cut absorbed by land prices,
+$c_k$ the saving per unit, $P_j$ the typical home price, and $\eta_d/(\varepsilon_s+\eta_d)$ the market-feedback
+factor. The same random draws are used for every scenario.
+
+\needspace{8\baselineskip}\subsubsection*{How the effect is estimated}
+\begin{levels}{Step 1. Learn from realized outcomes where reforms passed \hfill \tierC}
+\lvl{Plain}{For each place that adopted a comparable reform, measure how permitting changed compared with what would otherwise have happened.}
+\lvl{Method}{A stacked event study: one row per reform event in \texttt{config/reform\_events.yaml}, each with treated jurisdictions over a window (for example, four years before to four after) and clean controls (never-treated or not-yet-treated places, drawn first from states that track the treated state), with event-specific jurisdiction and year fixed effects. For ADUs: Oregon, Utah, New Hampshire and other Northeast states with three or more post-reform years, Washington cities and Arizona's local ordinances; California is never in training. Synthetic control for Portland and Minneapolis \tierS.}
+\lvl{Level}{Where a whole state reformed at once, these comparisons identify differences between cities, not the statewide level. Where a housing type was effectively prohibited, pre-reform permitting is treated as close to zero; stated with the results and varied in the uncertainty analysis.}
+\lvl{Check}{Pre-trends and placebo reform dates for every event.}
+\end{levels}
+
+\begin{levels}{Step 2. Identify the core conditions that drove the response \hfill \tierC}
+\lvl{Plain}{Some places responded far more than others; find the core conditions that explain why, starting with whether building pays.}
+\lvl{Method}{Model each jurisdiction's measured response on pre-reform conditions, measured with the ACS vintage before each reform. Primary model: a causal forest estimated by double machine learning, with cross-fitting grouped by jurisdiction; comparators: gradient-boosted trees and a regularized linear regression. Each state gets equal weight by default.}
+\lvl{Selection}{A condition counts as core only if its importance is stable across resamples, random seeds and model types. The model reported to users is the simplest one that is not worse on held-out jurisdictions.}
+\lvl{Interviews}{Arizona builders, lenders, permit staff and researchers propose conditions the data do not capture and explain the largest prediction errors; measurable ones are tested like any other.}
+\end{levels}
+
+\begin{levels}{Step 3. Transfer the response to Arizona \hfill \tierC}
+\lvl{Plain}{Each Arizona city's own conditions give its expected response; cities unlike anything in the evidence are flagged.}
+\lvl{Method}{The fitted model predicts $f_k(X_j)$ for each Arizona jurisdiction. Training jurisdictions in all states are weighted toward those most similar to Arizona; an ``is this Arizona?'' classifier flags Arizona places outside the training data's range. The ADU effect size is calibrated on places with ADU counts, Arizona's early adopters first.}
+\lvl{Adaptive}{One model whose weights adapt to the state it predicts: for any target, a classifier compares the target's places with training places on conditions only (never outcomes), weights each training place by its resemblance, and caps each state's total. Tested against equal weighting by nested leave-one-state-out (H6) \tierS; partial pooling \tierT. We do not build separate models for chosen state combinations. Detail: A1 \S4.4.}
+\lvl{Check}{Flagged places get wider ranges; the dashboard shows which states their nearest comparable places came from.}
+\end{levels}
+Step~4, the Arizona test, is part of the Arizona foundation study (Part~\ref{sec:arizona}).
+
+\needspace{6\baselineskip}\subsubsection*{Supporting components}
+\begin{levels}{Baseline, market feedback and uncertainty \hfill \tierC{} \quad \tierT{} Sobol}
+\lvl{Baseline}{$Q_{j,t,0}=\tfrac{1}{5}\sum_{y=2021}^{2025}Q_{j,y}$, held flat. Added permits from legalization do not depend on it; for cost reforms it is the exposure.}
+\lvl{Feedback}{Dampening factor $\eta_d/(\varepsilon_s+\eta_d)$, applied to cost reforms only; legalization effects already include the market's response.}
+\lvl{Ranges}{10th, 50th and 90th percentiles of 10,000 runs drawing exposure (with ACS margins of error), $f_k$ (bootstrap over training jurisdictions), $r_k(t)$, $\theta_k$, $\varepsilon_s$, $\varphi$, $\eta_d$ and the level assumption. Latin hypercube sampling; common random numbers across scenarios; tornado chart; Sobol indices in the Third tier.}
+\end{levels}
+
+\needspace{8\baselineskip}\subsubsection*{Validation}
+Full matrix: A1 \S4.1.
+\begin{xltabular}{\linewidth}{@{}P{1.7in}LP{0.55in}P{0.6in}@{}}
+\toprule
+\hd{Test} & \hd{What it shows} & \hd{Answers} & \hd{Tier}\\ \midrule
+\zebra
+Held-out jurisdictions & The effect model beats simple benchmarks on places it was not trained on & H1 & \tierC\\
+Leave one state out & Training on all but one state predicts the held-out state & H2 & \tierC\\
+Effect-size calibration & Arizona's early-adopter cities, Portland and Seattle agree on the size of the ADU effect & Size & \tierC\\
+Pre-trends and placebo dates & Each event estimate is credible & Validity & \tierC\\
+Second-state configuration & The engine runs Oregon with a new configuration and no code changes & Portability & \tierC\\
+Oregon threshold check & The Step~4 design works before we rely on it & Design & \tierS\\
+California test & Trained without California, the model predicts California's 2020--2023 ADU response & H5 & \tierS\\
+Forward tests & Washington and Colorado predictions committed now, scored as data arrive & H2 & \tierS\\
+Arizona test & HB~2720 covered cities & H3 & \tierS\\
+Target-adaptive weighting & The weighting rule beats equal weighting on states it never saw & H6 & \tierS\\ \bottomrule
+\end{xltabular}
+
+\needspace{6\baselineskip}\subsubsection*{Glossary of symbols}
+\begin{xltabular}{\linewidth}{@{}P{1.1in}L@{}}
+\toprule
+\hd{Symbol} & \hd{Plain name}\\ \midrule
+\zebra
+$k$; $k=0$ & Scenario; the baseline (current rules)\\
+$j$; $t$ & Jurisdiction (city, town, or a county's unincorporated area); year, 1 to 5\\
+$Q_{j,t,k}$, $\Delta Q_{j,t,k}$ & Permits; added permits compared with the baseline\\
+$\text{Effect}_k$ & Five-year added permits for scenario $k$, summed over jurisdictions\\
+$N_{j,t,k}$ & Exposure: single-family homes the reform newly reaches, or baseline permits for cost reforms\\
+$\tau_k(X_j,t)$ & Effect per unit of exposure\\
+$X_j$ & Pre-reform conditions of jurisdiction $j$\\
+$f_k(X_j)$ & Response predicted from conditions (Steps 1--3)\\
+$r_k(t)$ & Ramp-up over years since the reform\\
+$\theta_k$ & Implementation relative to the evidence places (default 1)\\
+$\varepsilon_s$, $\eta_d$ & Supply elasticity; demand elasticity\\
+$\varphi$ & Share of a fee cut absorbed by higher land prices\\
+$c_k$, $P_j$ & Cost saving per unit; typical home price\\
+$\beta$ & Estimated effect of HB~2720 in the Arizona test\\ \bottomrule
+\end{xltabular}
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Data plan}\label{sec:data}
+All data must be downloadable without an account, API key or subscription. Items marked \emph{verify} are confirmed
+before we rely on them.
+
+\needspace{6\baselineskip}\subsubsection*{Status labels}
+\begin{xltabular}{\linewidth}{@{}P{1.0in}L@{}}
+\toprule
+\hd{Label} & \hd{Meaning}\\ \midrule
+\zebra
+\textbf{Have} & Downloaded, checksums verified\\
+\textbf{Download} & Public, free, keyless and scriptable; to be added to \texttt{scripts/get\_data.sh}\\
+\textbf{Request} & Must be requested or compiled by hand (records requests, emails, PDFs)\\
+\textbf{Estimate} & No dataset measures it directly; derived with a documented method\\
+\textbf{Assume} & Set as a range by judgment and evidence, then tested in the tornado chart\\
+\textbf{Verify} & Believed usable; coverage, access or license to confirm\\ \bottomrule
+\end{xltabular}
+These map onto the badges users see: \emph{Have} and \emph{Download} inputs are \textbf{Observed};
+\emph{Estimate} inputs are \textbf{Estimated}; \emph{Assume} inputs are \textbf{Assumed}.
+
+\needspace{6\baselineskip}\subsubsection*{What we have (November 9)}
+\begin{itemize}
+\item \textbf{\texttt{scripts/get\_data.sh}}, restored November 8. It reproduces every file brought over from the previous repository byte for byte and logs each download with its SHA-256.
+\item \textbf{Census Building Permits Survey, place files, 2010--2025} in \texttt{data/raw/census\_bps/}: every state in the West, Midwest and Northeast regions (34 states), downloaded and verified November 8--9. The Northeast was added for New Hampshire, Connecticut, Vermont and Maine.
+\item \textbf{ACS 5-year 2020--2024} in \texttt{data/raw/census\_acs/}: places in Arizona, California, Oregon and Minnesota; Arizona counties; and towns (county subdivisions) in Connecticut, Maine, New Hampshire and Vermont. One vintage, measured after most training reforms; earlier vintages and more states (including the Northeast) are tasks D2--D3.
+\item \textbf{Reference copy} of the same raw files from the previous repository in \texttt{data copy/raw/}.
+\item \textbf{Not yet held:} Arizona and other city ADU permit data (D16--D18); California HCD Annual Progress Reports, needed only for the California test (D4). \texttt{docs/DATA\_PROVENANCE.md} is still the template (task D10).
+\item \textbf{Materials}: Arizona statutes and fact sheets; California, Portland and Minneapolis research reports; challenge rules and webinar notes. Third-party PDFs and notes that name people are git-ignored; sources are listed in \texttt{materials/TO\_DOWNLOAD.md}.
+\end{itemize}
+
+\needspace{6\baselineskip}\subsubsection*{Permit history windows}
+\begin{xltabular}{\linewidth}{@{}P{1.0in}LP{1.5in}@{}}
+\toprule
+\hd{Window} & \hd{What it covers} & \hd{Role}\\ \midrule
+\zebra
+\textbf{2021--2025} & The most recent five years, Census place files & \textbf{Baseline}\\
+2016--2025 & Ten years, including the pre-pandemic market & Check on the baseline\\
+2010--2025 & All place files, 34 states & Step~1 events; controls; Step~4\\
+2018--2025 & California state permit reports & The California test (H5) only\\ \bottomrule
+\end{xltabular}
+
+\needspace{6\baselineskip}\subsubsection*{Datasets}
+\zebra
+\begin{longtable}{@{}P{1.55in}P{1.9in}P{1.1in}P{0.55in}P{0.6in}@{}}
+\toprule
+\hd{Dataset} & \hd{Use} & \hd{Coverage} & \hd{Tier} & \hd{Status}\\ \midrule\endhead
+Census Building Permits Survey, place files & Baseline; Step~1 outcomes and controls; Step~4 & 34 states, 2010--2025 & \tierC & Have\\
+ACS 5-year, 2020--2024 & Exposure; conditions $X_j$ & AZ, CA, OR, MN places; AZ counties; CT, ME, NH, VT towns & \tierC & Have\\
+ACS 5-year, more states and earlier vintages & Conditions for NV, UT, ID, CO, WA; pre-reform conditions & 2012--16, 2015--19 & \tierC & Download\\
+Arizona local ADU ordinances and city permits & ADU training; effect-size calibration & Phoenix and others & \tierC & Verify\\
+City ADU permit data outside Arizona & Effect-size calibration & Portland, Seattle, Spokane & \tierC & Verify\\
+California HCD Annual Progress Reports & The California test (H5) & California, 2018--2025 & \tierS & Download\\
+Census Population Estimates & Which places are above 75,000, by year & Annual vintages & \tierC & Download\\
+Census TIGER/Line boundaries & Exposure; dashboard maps (no tile service) & All levels & \tierC & Download\\
+FHFA House Price Index & Typical home price trend & County, metro & \tierC & Download\\
+BLS Producer Price Index, construction inputs & Construction-cost condition & National & \tierC & Download\\
+Microsoft US Building Footprints & Lot coverage; exposure check & ODbL & \tierC & Download\\
+County assessor parcel file (Maricopa first) & Lot size; exposure check; capacity & Owner fields dropped at ingest & \tierC & Verify\\
+City fee schedules and parking minimums (AZ) & Fee benchmark; parking scenario & Per city & \tierC & Request\\
+Reform statutes (OR, UT, WA, CO, MN) & Reform-event table & Statute text & \tierC & Request\\
+Arizona city ADU permit records & Step~4 & Cities above and below 75,000 & \tierS & Request\\
+Morrison Institute HB~2720 brief (2026) & Step~4; early outcomes & Report & \tierS & Request\\
+California major transit stops & AB~2097 parking analysis & California & \tierS & Verify\\
+Census monthly place-level permits & Scoring sealed predictions at the finals & 2026--27 releases & \tierS & Verify\\
+Utah Housing Unit Inventory & Check on Utah counts & Feature service & \tierT & Verify\\
+Arizona legislative district boundaries & District brief & 30 districts & \tierT & Verify\\
+Supply, demand and capitalization studies & $\varepsilon_s$, $\eta_d$, $\varphi$ & Published & \tierC & Request\\ \bottomrule
+\end{longtable}
+
+\needspace{6\baselineskip}\subsubsection*{Data needed for each model input}
+\begin{longtable}{@{}P{0.25in}P{1.45in}P{1.75in}P{1.45in}P{0.7in}@{}}
+\toprule
+\hd{\#} & \hd{Input} & \hd{Source and method} & \hd{Fallback} & \hd{Type}\\ \midrule\endhead
+\zebra
+1 & Exposure for legalization & ACS single-family homes in uncovered places & Footprints on residential land & Observed\\
+2 & Coverage by year & Population against 75,000; HB~2928; HB~2721's areas & Exclude whole covered cities & Observed\\
+3 & Baseline $Q_{j,t,0}$ & Census place files, 2021--2025 average & County share of state permits & Observed\\
+4 & Response $f_k(X_j)$ & Multi-state panel; Steps 1--3 & Average response across states, widened & Estimated\\
+5 & Ramp-up $r_k(t)$ & Event-study coefficients & Linear ramp over three years & Estimated\\
+6 & Conditions $X_j$ & ACS, pre-reform vintage; lot size; cost & ACS conditions only & Observed\\
+7 & Implementation $\theta_k$ & Default 1; range from HB~2720 rollout and interviews & Wide range & Assumed\\
+8 & Level assumption & Near-zero pre-reform permitting where a type was prohibited & Varied in the tornado chart & Assumed\\
+9 & Net versus gross additions & Total-permit outcome; Portland demolition data as a check & 0\% to 30\% displacement & Estimated\\
+10 & Supply elasticity $\varepsilon_s$ & Published estimates, including Phoenix and Tucson & Literature range & Estimated\\
+11 & Demand elasticity $\eta_d$ & Published estimates & Literature range & Assumed\\
+12 & Land-price share $\varphi$ & Capitalization studies & 0.2 to 0.6 & Assumed\\
+13 & Fee saving $c$ & Benchmark: \$25,000 per unit & --- & Observed\\
+14 & Typical home price $P_j$ & ACS home value; FHFA trend & State median & Observed\\
+15 & Parking saving & Share of projects where the mandate binds, weighted to 5+ unit buildings; or an estimated response & Literature range & Estimated\\
+16 & Share of ADUs used as long-term housing & Owner surveys; interviews & 50\% to 90\%, flagged & Assumed\\ \bottomrule
+\end{longtable}
+
+\needspace{6\baselineskip}\subsubsection*{Quality and handling rules}
+\begin{itemize}
+\item \textbf{Automated and verified.} Every public dataset is downloaded by \texttt{scripts/get\_data.sh} and checked against its logged checksum on every build; nothing large is committed.
+\item \textbf{Keyless only.} No dataset that needs an account, API key or subscription.
+\item \textbf{Checks at ingest.} Row counts, year coverage, no negative counts, published state totals, imputed-row share and join rate (A1 \S5.3). Failing checks stop the build.
+\item \textbf{No personal data.} Parcel numbers, addresses and owner names are dropped on load.
+\item \textbf{Licenses respected.} ODbL data is attributed; terms-of-use sources are never load-bearing.
+\item \textbf{One record per figure.} Every number in the plan, the dashboard or the publication has one entry in a figures register: value, source, vintage and status.
+\item \textbf{Data gaps as a strength.} Every input carries its Observed, Estimated or Assumed type; when a dataset is missing, the range widens instead of the model failing, and the tornado chart shows whether the gap matters.
+\end{itemize}
+
+% ============================ PART II ================================
+\needspace{6\baselineskip}\section{Tool}\label{part:tool}
+The tool turns the research into something a legislator can use and a judge can rerun. It has three parts: an
+engine that works for any state, a test and audit pipeline whose results users can see, and a dashboard backed by a
+research publication.
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{The state-agnostic engine}\label{sec:engine}
+Detail on adding data: \addpath{A3_data_contributions.md}.
+
+\textbf{The rule.} No Arizona-specific logic lives in the code. Arizona is the engine's first configuration, in
+\texttt{config/states/az/}: its laws, thresholds, coverage dates, local values and data mappings. Another state needs
+a new configuration folder, not new code. The Core includes a test that runs the engine on an Oregon configuration
+with no code changes.
+
+\textbf{Inputs versus evidence.} \emph{Legislators change assumptions; evidence changes the model.}
+\begin{itemize}
+\item \textbf{Inputs} (fees, parking minimums, coverage threshold and dates, implementation, elasticity ranges within evidence bounds) flow through the master equation instantly. Anyone can change them.
+\item \textbf{Evidence} (new permit years, reform events, states or conditions) retrains the learned response only after passing a data contract with four slots (outcome, reform event, condition, parameter range) and \textbf{four gates}: \emph{Fit} (a usable kind of data, with a source, a license and no personal data), \emph{Quality} (internally sound), \emph{Integrity} (does not touch a test set or let one source dominate) and \emph{Value} (does not worsen leave-one-state-out prediction error). Data that does not help predict unseen places does not get in. Every submission ends Accepted, Needs review, Context only or Rejected, with the reason logged. Arizona's post-2024 outcomes stay out of training while H3 is open.
+\item \textbf{Duplicates and manipulation.} Our own data and every submission follow the same rules (A3 \S5): \emph{one fact, one record} (each value has a canonical key of slot, geography, period and measure; a second submission for a key is a competing value settled by source precedence, never extra data); one geography level per state; declared lineage and duplicate detection; complete coverage of a defined frame rather than selected cities; weight fixed per state and capped per source, so volume cannot buy influence; influence tracked per submission and per submitter; no conditions built from the outcome; named submitters and rollback. Data counts once, however many times it is submitted.
+\item \textbf{The data entry tool.} Two doors in the dashboard: \emph{your local values} (instant, labeled ``Your values'' next to ``Our estimate'') and \emph{contribute evidence} (slot templates, format checks in the browser, a package submitted as a pull request), plus a gate tracker, contribution log and version timeline (A5 \S4).
+\item \textbf{Releases.} The model updates in numbered, dated releases (``model v1.2, data through December 2026''), never continuously. Each release carries its data checksums, audit report and a record of what changed and why.
+\end{itemize}
+
+\needspace{6\baselineskip}\subsubsection*{Architecture: precompute, then publish}
+The tool is a static website. Python does all the modelling ahead of time and the site only looks results up, so
+there is one copy of the model (in Python, with tests), sliders respond instantly, and the site runs offline on a
+judge's computer with \texttt{scripts/run.sh}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize,
+  st/.style={draw=edge,fill=fill,rounded corners=2pt,minimum height=1.0cm,text width=2.0cm,align=center},
+  hi/.style={st,fill=datal,draw=data},
+  arr/.style={-{Stealth[length=2mm]},line width=0.6pt},node distance=0.22cm]
+\node[st] (a) {Public data\\{\scriptsize \texttt{get\_data.sh}}};
+\node[st,right=of a] (b) {Engine\\{\scriptsize \texttt{config/states/az}}};
+\node[st,right=of b] (c) {Tests and audit\\{\scriptsize \texttt{audit.sh}}};
+\node[hi,right=of c] (d) {Results + audit report\\{\scriptsize paired checksums}};
+\node[st,right=of d] (e) {Dashboard and publication};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e);
+\end{tikzpicture}
+\caption{\small From data to the dashboard. Results and the audit report come from the same build and carry each
+other's checksum, so what users see is always what was checked.}
+\end{figure}
+
+\needspace{6\baselineskip}\subsubsection*{Repository layout}
+\begin{code}
+HousingCast/
+|-- README.md                 # what it is, how to run (command contract), how it works
+|-- LICENSE, NOTICE           # Apache-2.0
+|-- SECURITY.md, SUBMISSION_CHECKLIST.md, .gitignore
+|-- pyproject.toml            # package metadata and dependencies
+|-- scripts/
+|   |-- get_data.sh           # download every public dataset (done)
+|   |-- setup.sh, run.sh      # create the environment; start the dashboard
+|   |-- test.sh               # code tests (CI runs this)
+|   |-- audit.sh              # data and model audit -> outputs/audit/
+|   `-- validate_contribution.sh
+|-- config/
+|   |-- parameters.yaml       # every input: range, source, Observed/Estimated/Assumed
+|   |-- reform_events.yaml    # every reform event with its statute citation
+|   |-- preregistration.yaml  # H1-H6 thresholds, gate tolerances, forward predictions
+|   `-- states/az/, states/or/
+|-- data/                     # README, DATA_SOURCES, sample/ (committed); raw/ (ignored)
+|-- contributed/<state>/      # submitted evidence awaiting the gate
+|-- src/housing_model/
+|   |-- ingest/  analysis/  model/  audit/  site/
+|-- site/                     # the static dashboard
+|-- publication/              # report source; figures exported from the dashboard specs
+|-- tests/                    # unit, limiting-case and known-answer tests
+|-- docs/                     # template documents, DATA_CONTRACT.md, analysis notes
+|-- planning/  materials/     # plans; reference sources (third-party PDFs ignored)
+|-- outputs/                  # generated results (ignored)
+`-- .github/workflows/        # ci.yml (tests, double-build check), codeql.yml
+\end{code}
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Testing and audit}\label{sec:audit}
+Detail: \addpath{A2_testing_and_auditing.md}.
+
+Every build runs three layers of checks and writes one audit report, which the dashboard shows on a ``Check our work''
+screen. One rule holds them together: \textbf{a check that fails is reported, not hidden.} A code or data failure
+stops the build; a model check that fails, such as a state we predict badly, is a finding the dashboard shows.
+\begin{xltabular}{\linewidth}{@{}P{1.15in}LP{0.9in}@{}}
+\toprule
+\hd{Layer} & \hd{What it checks} & \hd{When}\\ \midrule
+\zebra
+Code tests & Limiting cases (below), unit tests, known-answer tests on \texttt{data/sample/} & Every pull request and build\\
+Data audit & Checksums against the download log; ingest checks; vintages & Every build\\
+Model audit & Pre-trends and placebos; H1, H2, H5 (and H3 in the Second tier); common support; Monte Carlo error & Every full build\\ \bottomrule
+\end{xltabular}
+
+\textbf{Core logic tests (limiting cases).}
+\begin{itemize}
+\item Zero exposure, a zero cost saving or $\theta=0$ gives zero added permits.
+\item Places already covered by HB~2720, HB~2721 or HB~2928 add zero permits in the extension scenarios.
+\item Added permits rise with the cost saving and scale in proportion for small savings.
+\item The market-feedback factor lies between 0 and 1.
+\item Exposure is never negative; expected production never exceeds capacity; totals with a pro-housing reform are never below the baseline.
+\item The same seed gives identical results; percentiles are ordered; two clean builds produce the same results checksum.
+\item The engine runs the Oregon configuration with no code changes.
+\end{itemize}
+
+\textbf{Pre-registration.} H1--H6 thresholds, gate tolerances and forward predictions are committed in
+\texttt{config/\allowbreak preregistration.yaml} before the tests run. The audit report quotes that commit, so anyone can confirm
+the order with \texttt{git log}.
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Dashboard and publication}\label{sec:dashboard}
+Detail: \addpath{A5_dashboard_and_presentation.md}.
+
+\textbf{Two outputs, one source.} The \textbf{dashboard} is what we present: a premium design with a hero map, bold
+headline numbers and purposeful motion. The \textbf{publication} backs it up: the required Model \& Assumptions
+Overview ($\le$25 pages) and Policy Scenario Comparison ($\le$4 pages), styled as an official research report. Both
+read the same results file and figures register, and report figures are rendered from the dashboard's chart
+specifications, so every number matches.
+
+\textbf{Who it is for.} A legislator or staffer with about ten minutes and no technical background, arriving with one
+question. The second audience, judges and analysts, reaches the study layer (hypotheses, validation, audit) in one
+click.
+
+\textbf{Design principles.}
+\begin{itemize}
+\item \textbf{One headline, always a range.} ``About +X added permits over five years (likely A to B).''
+\item \textbf{Evidence-bounded controls} with Observed/Estimated/Assumed badges and ``reset to our estimate''; results carry Tested/Pre-registered/Not yet testable badges.
+\item \textbf{Explain on demand.} Tooltips for every term; takeaway titles; ``show as table'' for every chart.
+\item \textbf{Limits always visible.} ``What this can't tell you'' is a designed, always-visible element.
+\item \textbf{Accessible.} WCAG AA contrast, colorblind-safe palette, keyboard navigation, light and dark themes.
+\end{itemize}
+
+\textbf{Core screens} (eleven): Home (hero map and headline), Result, Adjust (including the coverage-threshold
+slider), Capacity $\rightarrow$ production funnel, What drives this?, Build-up, By jurisdiction, Hypothesis
+scoreboard, Evidence map, Trace this number, Check our work. Second-tier and Third-tier screens are listed in A5 \S3.
+
+\textbf{The 15-minute demo} answers a legislator's question in the first minute, shows why to trust it (evidence map,
+the California test, scoreboard), traces a number to its source file, moves the levers legislators debate, adds data through the
+gate, opens a sealed prediction, and closes on what the tool cannot say (A5 \S8).
+
+% ============================ PART III ===============================
+\needspace{6\baselineskip}\section{Delivery}\label{part:delivery}
+
+\needspace{8\baselineskip}\subsection{Tiers in detail}\label{sec:tiers}
+Each tier is a complete, working product on its own. A later tier only adds to the one before.
+
+\begin{tierbox}{edge}{\dotC\quad Core: the complete submission}
+\textbf{Research.} Arizona baseline, coverage and exposure; multi-state permit panel and expanded ACS (D1--D7);
+stacked event study for ADUs trained without California (D8, D16--D19); Step~2 effect model with
+variable selection and held-out validation; Step~3 transfer with similarity weights and the ``is this Arizona?''
+check (D9); ramp-up; fee and parking effects from published elasticities; master equation; Monte Carlo; tornado chart;
+leave one state out.
+
+\textbf{Tool.} Engine with Arizona and Oregon configurations; test and audit pipeline (T1--T5); data contract, gate
+tolerances, model versioning, canonical keys and source precedence (N1--N3, N8); eleven Core screens (V1--V5); usability test (V7).
+
+\textbf{Done when.} Checkpoint 2, November 26: every Core item works, is tested, and passes the two-sentence test.
+\end{tierbox}
+
+\begin{tierbox}{edge}{\dotS\quad Second: committed additions}
+\textbf{Research.} Step~4 (HB~2720 test, if city permit data arrive); Oregon threshold check; Oregon HB~2001 middle
+housing estimate (D11); parking from Minneapolis and AB~2097; synthetic control (D12); Washington and Colorado
+predictions (D13); the California test (D20); target-adaptive weighting and H6 (D21); duplicate detection and
+influence tracking (N9--N10); the ``learned from'' view.
+
+\textbf{Tool.} Time machine; sealed predictions; compare; Arizona check; data entry tool: local values, gate tracker,
+contribution log and version timeline (N4--N6, V6, V11); pre-registered tests panel (T7).
+
+\textbf{Done when.} Checkpoint 3, December 4: each addition is stable and tested. Anything not ready is cut.
+\end{tierbox}
+
+\begin{tierbox}{edge}{\dotT\quad Third: stretch goals}
+Middle housing extension as a scenario; Sobol indices; partial pooling (D22); rollback (N11); Utah and Portland checks (D14--D15); guided mode and presets;
+district brief; contribution wizard (V12); run-it-for-your-state demo (N7); reproduce-it bundle (T8). Started only if Checkpoint 3 is met, and
+never at the expense of the documents.
+\end{tierbox}
+
+\begin{tierbox}{edge}{\dotF\quad Future work: documented, not built}
+Transit-oriented density; a hosted contribution portal with accounts; tracking pending legislation; a full
+market-feedback solver; agent-based models. Each gets one paragraph in the Model and Assumptions document.
+\end{tierbox}
+
+\needspace{6\baselineskip}\subsubsection*{The two-sentence test}
+Every Core piece must be explainable in two plain sentences, without notes. If we cannot do that by its week, it
+moves down a tier.
+\begin{xltabular}{\linewidth}{@{}P{1.45in}L@{}}
+\toprule
+\hd{Piece} & \hd{In two sentences}\\ \midrule
+\zebra
+Baseline & Permits under current rules are each place's average over the last five years, held flat. Results are reported against it.\\
+Exposure & We count the single-family homes in Arizona places a reform would newly reach, using Census data. Places already covered by current law are left out.\\
+Master equation & Added permits are exposure times the effect per unit, added up across Arizona's cities and five years. The effect is measured as a change from what would have happened anyway.\\
+Multi-state training & We learn how much each reform raised permitting from the states and cities that have already tried it. Each state counts equally, so no single state's market dominates.\\
+The California test & We did not train on California, the state with the most ADU data. Instead we used it to check our model: trained on other states, it predicts what California's cities actually did.\\
+Steps 1--3 & We measure how much permitting rose after each reform compared with places that did not reform, find the local conditions that explain the differences, and apply them to each Arizona city. Cities unlike anything in our evidence are flagged and get wider ranges.\\
+Leave one state out & We hide one state, train on the rest, and check how well we predict the hidden state. If we can predict states we never saw, Arizona is a fair next step.\\
+Control states & Nevada and Idaho did not adopt these reforms and their permits move like Arizona's. They show what would have happened without a reform.\\
+Cost reforms & Published studies say how much building rises when it becomes more profitable. We apply that to the saving from a fee or parking cut, after land prices and the market absorb part of it.\\
+Monte Carlo ranges & We run the model thousands of times with different plausible inputs and report the middle and the 10th to 90th percentile. Every scenario uses the same random draws, so differences reflect the reform, not luck.\\
+Check our work & Every time we build the tool, it re-runs all its tests and checks and shows the results on one screen. If a check fails, you see that too.\\
+Pre-registration & We wrote down what would count as passing before we ran any test, and the date is in our code history. So we could not move the goalposts after seeing the results.\\
+Target-adaptive weighting & One model whose weights shift toward the training places that most resemble the state being predicted, judged only on local conditions. We keep it only if it predicts states it never saw better than equal weighting.\\
+Data counts once & Every fact has one record, however many times it is submitted or from however many sources. A second copy is refused or settled by source precedence, and no amount of extra data can buy a state more weight.\\
+Adding new data & Anyone can change the local numbers the tool uses and see the result right away. New evidence changes the model only if it passes our checks and helps predict places the model has not seen, and every change is a numbered version.\\ \bottomrule
+\end{xltabular}
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Competitive positioning}\label{sec:positioning}
+Detail: \addpath{A4_differentiators.md}.
+
+\textbf{Housing reform forecasts you can check.} Most teams will assume how strongly a reform works and show where it
+could apply, through capacity maps, pro formas, elasticity calculators or AI chat assistants. Few will measure the
+effect from real reforms or test whether their method predicts anything. Our differentiators, in order of value:
+\begin{enumerate}
+\item Predictions for states the model never saw, including California, the state with the most ADU data, which the model is never trained on.
+\item Predictions sealed in git before submission and scored at the finals against data published afterwards (release timing to verify).
+\item Arizona's own natural experiment at the 75,000 threshold.
+\item Capacity shown next to expected production, with the gap explained.
+\item Levers legislators debate: the coverage threshold; results by legislative district (Third tier).
+\item Net homes, not gross.
+\item ``Check our work'' inside the tool.
+\item The same commands running another state.
+\item Every assumption traced to a person or a paper.
+\item A model that grows safely: the data entry tool and its four gates (A4 \S4).
+\end{enumerate}
+We compete on visual quality too: the dashboard is the presentation. The difference is that our visuals show evidence
+other teams cannot produce. We do not compete on a free-form AI chat assistant or on stacked scenario totals.
+
+% ---------------------------------------------------------------------
+\needspace{24\baselineskip}\subsection{Build plan and schedule}\label{sec:schedule}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.75cm,y=0.52cm,font=\sffamily\scriptsize]
+  \foreach \w in {1,...,6} {\node[anchor=south,color=muted] at (\w-0.5+2.4,0.6) {W\w};
+     \draw[rule] (\w-1+2.4,0.4) -- (\w-1+2.4,-13.6);}
+  \draw[rule] (6+2.4,0.4) -- (6+2.4,-13.6);
+  \newcommand{\gbar}[5]{\node[anchor=east] at (2.3,-#1) {#2};
+     \fill[#5,rounded corners=1.5pt] (#3-1+2.4+0.05,-#1-0.32) rectangle (#4+2.4-0.05,-#1+0.32);}
+  \gbar{0}{Scope, data, requests}{1}{1}{core}
+  \gbar{1}{Multi-state panel, ACS}{1}{2}{core}
+  \gbar{2}{Reform events, sources}{1}{2}{core}
+  \gbar{3}{Arizona exposure}{1}{2}{core}
+  \gbar{4}{Steps 1--2 (stacked)}{2}{3}{core}
+  \gbar{5}{Baseline}{2}{2}{core}
+  \gbar{6}{Step 3, scenarios}{3}{3}{core}
+  \gbar{7}{Monte Carlo, tornado}{3}{3}{core}
+  \gbar{8}{Test and audit pipeline}{2}{4}{core}
+  \gbar{9}{Dashboard (Core)}{1}{5}{core}
+  \gbar{10}{Second tier}{4}{5}{second}
+  \gbar{11}{Step 4 (Arizona test)}{3}{4}{second}
+  \gbar{12}{Publication, deck, video}{5}{6}{edge}
+  \gbar{13}{Defense practice}{3}{6}{datal}
+  \foreach \x/\lab in {1.0/CP1 Nov 12,3.0/CP2 Nov 26,4.3/CP3 Dec 4,5.85/Submit Dec 15} {
+     \draw[ink,line width=0.8pt,dashed] (\x+2.4,0.4) -- (\x+2.4,-13.6);
+     \node[anchor=north,font=\sffamily\scriptsize\bfseries,text width=1.4cm,align=center] at (\x+2.4,-13.7) {\lab};}
+\end{tikzpicture}
+\caption{\small Six weeks from November 5. Dark bars are Core; gray bars are Second-tier work and documents; the light bar is defense practice. Thanksgiving falls in week 4.}
+\end{figure}
+
+\needspace{6\baselineskip}\subsubsection*{Checkpoints}
+\begin{xltabular}{\linewidth}{@{}P{1.45in}LL@{}}
+\toprule
+\hd{Checkpoint} & \hd{Test} & \hd{If not met}\\ \midrule
+\zebra
+\textbf{CP1}, November 12 & Decisions in Part~\ref{sec:decisions} made; H1--H6 thresholds and gate tolerances committed; reform-event table with citations; visual direction chosen; Arizona requests sent & Decide in the next team meeting; nothing else waits on it\\
+\textbf{CP2}, November 26 & Core model and Core dashboard complete, tested and explainable; audit report produced & No Second-tier work; move any piece that fails the two-sentence test down a tier\\
+\textbf{CP3}, December 4 & Core dashboard runs from \texttt{scripts/run.sh} on a clean checkout; Second-tier items stable & Cut what is not ready; start documents\\
+\textbf{Freeze}, December 14 & Clean-machine run passes; all gates green & Fix only blocking issues\\ \bottomrule
+\end{xltabular}
+\begin{keybox}\textbf{Fallbacks.} If the expanded ACS is not ready at CP1, Nevada, Utah and Idaho enter as permit-only
+controls. If the stacked event study is not stable by November 20, the Core uses the Oregon threshold design and the
+statewide events on total permits, with the ADU effect size from city ADU counts or, failing that, a published range
+labeled Assumed. California is not brought in to fill the gap. \textbf{Worst case:} we submit the complete Core on time.\end{keybox}
+
+\needspace{6\baselineskip}\subsubsection*{Week by week}
+Task IDs refer to the addenda: D (A1), T (A2), N (A3), V (A5).
+
+\begin{weekbox}{1}{Nov 5--11}{\tierC\ Scope and data}
+\lanes{\texttt{get\_data.sh} restored (D1, done); ACS expansion and earlier vintages (D2--D3); Arizona local ADU ordinances (D16); Northeast permit files (D19, done); BPS panel (D5); Arizona exposure; records and interview requests}
+{Visual direction options; mockups of Home, Scoreboard, Evidence map, Funnel, Trace (V1)}
+{Thresholds and tolerances drafted; reform-event citations (D6); plan v4 reviewed}
+{CP1 decisions ready; requests sent}
+\end{weekbox}
+
+\begin{weekbox}{2}{Nov 12--18}{\tierC\ Steps 1--2}
+\lanes{Stable place IDs (D7); Arizona and other city ADU data (D17--D18); stacked event study (D8); effect model and variable selection; held-out validation; baseline averages}
+{Component library (V2); results schema and site skeleton (V3)}
+{Preregistration committed at CP1 (T3, N2); \texttt{test.sh}, CI and README command contract (T1); data audit (T2); data contract (N1)}
+{Each training state has measured responses; the code tests run in CI}
+\end{weekbox}
+
+\begin{weekbox}{3}{Nov 19--25}{\tierC\ Transfer and scenarios}
+\lanes{Step~3 with similarity weights and the ``is this Arizona?'' check (D9); leave one state out; ramp-up; ADU, fee and parking scenarios; Monte Carlo; tornado}
+{Core screens wired to the draft results file (V4)}
+{Model audit in the report (T4); paired checksums and double build (T5); model versioning (N3); provenance (D10); first mock Q\&A}
+{\textbf{CP2} met: Core model and dashboard complete and explainable}
+\end{weekbox}
+
+\begin{weekbox}{4}{Nov 26--Dec 2}{\tierS\ Arizona test and additions}
+\lanes{Step~4 if permit data arrived; Oregon threshold and middle housing (D11); synthetic control (D12); Washington and Colorado predictions (D13); HCD download and the California test (D4, D20). Thanksgiving week: lighter load}
+{``Check our work'' screen (T6); Second-tier screens begin (V6); chart specifications shared with the publication (V5)}
+{Usability test and fixes (V7); contribution path and gate (N4--N5)}
+{Second-tier items stable or cut}
+\end{weekbox}
+
+\begin{weekbox}{5}{Dec 3--9}{Dashboard and documents}
+\lanes{Final runs; Third-tier items only if ahead}
+{\textbf{CP3}: dashboard complete Dec 4; polish, accessibility, projector and offline check (V10)}
+{Publication: Model and Assumptions ($\le$25 pages); Policy Scenario Comparison ($\le$4 pages); disclosures (V8)}
+{Both documents drafted and reviewed once by Dec 10}
+\end{weekbox}
+
+\begin{weekbox}{6}{Dec 10--16}{Ship}
+\lanes{Feature freeze December 14; clean-machine run; forward predictions committed and tagged}
+{Final dashboard; demo recording}
+{Slide deck ($\le$30 slides) and 5-minute video by Dec 13 (V9); SBOM; security findings cleared; submit by December 15}
+{Submitted, with every gate green}
+\end{weekbox}
+
+\needspace{6\baselineskip}\subsubsection*{Deliverables and eligibility gates}
+\begin{xltabular}{\linewidth}{@{}P{1.9in}LP{0.7in}@{}}
+\toprule
+\hd{Item} & \hd{Requirement} & \hd{Due}\\ \midrule
+\zebra
+Interactive tool & Functional static dashboard; runs locally from \texttt{scripts/run.sh} & Dec 4\\
+Source code & Public GitHub repository, Apache-2.0 & Dec 15\\
+Tests & Automated tests of core logic, documented run command & Dec 14\\
+Security & Secret scanning with zero alerts; CodeQL and Dependabot with no critical or high findings & Dec 14\\
+SBOM & Software bill of materials exported from GitHub & Dec 14\\
+Model and Assumptions & $\le$25 pages, single-spaced (publication) & Dec 10\\
+Policy Scenario Comparison & $\le$4 pages (publication) & Dec 10\\
+Slide deck & $\le$30 slides, PDF & Dec 13\\
+Demo video & $\le$5 minutes, viewable without an account & Dec 13\\
+Disclosures & Data provenance; AI tools; hosted services; dependencies & Dec 14\\ \bottomrule
+\end{xltabular}
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Limitations, risks and concerns}\label{sec:risks}
+
+\needspace{6\baselineskip}\subsubsection*{Limitations of the model}
+\begin{xltabular}{\linewidth}{@{}P{1.75in}LL@{}}
+\toprule
+\hd{Limitation} & \hd{Why it exists} & \hd{How we handle it}\\ \midrule
+\zebra
+Jurisdiction and state level only & Parcel-level data is incomplete & No neighborhood claims\\
+Permits, not completions & Our sources count approvals & Stated everywhere\\
+Five-year horizon & Required by the challenge & Long-run effects listed as unknown\\
+Scenarios cannot be added & Reforms compete for the same lots and builders & ``Do not add'' note\\
+The level of the effect rests on an assumption & Whole states reformed at once & Stated; varied in the tornado chart; tested in Step~4\\
+Total permits understate ADU effects & Census counts miss most ADUs & Effect size from city ADU counts (Arizona, Portland, Seattle); total permits show direction and timing\\
+Conditions explain only part of the response & Ordinances and permitting capacity are not in the data & Wide ranges; interviews\\
+Fee and parking effects come from published elasticities & No state cut fees statewide & Labelled lower-confidence; full sensitivity range\\
+ADUs may not add homes & Some become offices or short-term rentals & Total-permit outcome; long-term-use share flagged\\
+Pandemic years in the data & 2020--2021 overlap several reforms (Seattle, Utah, Oregon) & Reported with and without 2020\\ \bottomrule
+\end{xltabular}
+
+\needspace{6\baselineskip}\subsubsection*{Project risks}
+\begin{xltabular}{\linewidth}{@{}P{1.35in}P{0.56in}P{0.56in}P{1.1in}L@{}}
+\toprule
+\hd{Risk} & \hd{Likely} & \hd{Impact} & \hd{Early warning} & \hd{Mitigation}\\ \midrule
+\zebra
+Arizona permit records late or missing & High & Medium & None by Nov 24 & Phoenix open data and the Morrison brief first; H3 shown as ``not yet testable''\\
+A reform date or coverage rule is wrong & Medium & High & Statute check at CP1 & Every event row cites a statute\\
+Too little ADU evidence outside California & Medium & High & D16--D18 find few usable cities by Nov 19 & Published range labeled Assumed; wider ranges; stated as a finding\\
+Total-permit outcome too noisy & High & Medium & Flat event studies & Report as a finding; lower weight\\
+Place IDs change across years & Medium & Medium & Join rate under 98\% & Crosswalk; manual fixes logged\\
+Effect model no better than simple methods & Medium & Medium & Held-out error not below the linear model & Report the simpler model; it is a finding\\
+Design polish eats model time & Medium & High & Screens behind schedule at CP2 & Visual direction fixed at CP1; component library first\\
+Audit becomes a second product & Medium & Medium & Screen work before the pipeline & Pipeline is Core; screen beyond four panels is Second\\
+Too many states make the story hard to explain & Medium & High & Fails the two-sentence test & ``We learn from states that already tried each reform, and check it on states the model never saw''\\
+Scope creep & High & High & Second-tier work before CP2 & Checkpoint rules are binding\\
+Duplicate data counted twice, including our own & Medium & High & Same city and year from two sources & One fact, one record; source precedence; applied to our data first (N8)\\
+Data entry used to push results & Medium & High & Large influence from one submitter & Weight caps; coverage rule; influence review; named submitters; rollback\\
+Security alerts at the deadline & Medium & High & Dependabot alerts accumulate & Fix weekly; minimal dependencies\\
+Reduced capacity in Thanksgiving week & High & Medium & Week 4 under 60\% of hours & Cut order: middle housing, forward predictions, Second-tier screens\\ \bottomrule
+\end{xltabular}
+
+\needspace{6\baselineskip}\subsubsection*{Concerns}
+\begin{itemize}
+\item \textbf{Explainability under pressure.} Judges will ask about the stacked event study, the causal forest, the level assumption and the Arizona test live (Part~\ref{sec:defend}).
+\item \textbf{Coordination.} Each piece needs one owner; a research lead and a tool lead own Parts I and II; decisions live in the \texttt{planning/} folder.
+\item \textbf{AI-written code.} Every AI-written module gets a teach-back note and tests before merging.
+\item \textbf{Hosted service.} If the dashboard is also published on GitHub Pages, that is disclosed; it always runs locally.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Questions for experts}\label{sec:experts}
+Every session has two or three questions, a draft range to react to, and a note of which input the answer changes.
+Answers become dated sources in \texttt{config/parameters.yaml} and appear in the dashboard's badges.
+
+\begin{xltabular}{\linewidth}{@{}P{0.95in}LP{0.75in}@{}}
+\toprule
+\hd{Expert} & \hd{Question} & \hd{Changes}\\ \midrule
+\zebra
+Economist & Is the near-zero pre-reform assumption defensible for the level of the ADU effect? & Input 8\\
+Economist & Is a stacked event study with clean controls sound with few treated states? Is equal weight per state defensible? & Steps 1--2\\
+Economist & Are metro supply elasticities reasonable over five years? What demand elasticity and land-price share for Phoenix and Tucson? & $\varepsilon_s$, $\eta_d$, $\varphi$\\
+Economist & Which states and cities are most comparable to Arizona's? & Weights\\
+Planner & How fully have large cities implemented HB~2720 and HB~2721? Do HOA rules still block ADUs? & $\theta$\\
+Planner & Where are ADU permit counts by city, and are ADUs reported to Census as new units? & Step~4\\
+Planner & Typical parking minimums, and how often builders exceed them anyway? & Input 15\\
+Planner & Which population count applies to the 75,000 threshold? Would a district view help legislators? & Input 2; dashboard\\
+Builder & What does a 600 sq ft detached ADU cost in Arizona, with hookups and fees? Does \$50,000 per unit in fees match? & $X_j$; fees\\
+Lender & How easy is ADU financing in Arizona, and has it changed since 2024? & $X_j$\\
+Permit and GIS staff & Can you share ADU permits by year since 2020, and parcel data with lot size? & Step~4; inputs 1, 6\\
+Civic technology & Can a non-technical user answer ``what if only half of cities implement this?'' without help? Does ``Check our work'' build trust or confuse? & Dashboard\\ \bottomrule
+\end{xltabular}
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Defending the work}\label{sec:defend}
+The finalist round is 15 minutes of demonstration and 5 minutes of questions. Every number, slider and chart must be
+explainable in plain words, without notes.
+
+\textbf{Explain before merge.} Nothing enters \texttt{main} until we can explain it: a plain sentence written by us; a
+walk-through of each function; at least one test we understand, including a limiting case; and a teach-back note in
+\texttt{docs/analysis/} or the docstring.
+
+\textbf{Practice.} Weekly mock Q\&A from week 3; explain the method to a non-technical friend in week 5; two full demo
+run-throughs in week 6; three timed demos in January with rehearsed failures.
+
+\begin{xltabular}{\linewidth}{@{}P{2.4in}L@{}}
+\toprule
+\hd{Likely question} & \hd{Where the answer comes from}\\ \midrule
+\zebra
+Why is the range so wide? & Tornado chart; thin evidence; ``a wide range is a finding''\\
+Why not train on California? & It is the least Arizona-like large Western market and was never compared with alternatives; instead we predict it (H5)\\
+How do I know you didn't tune to the answer? & Pre-registration commits; sealed predictions; failed checks shown\\
+What is a causal forest, in one sentence? & ``It finds which local conditions make a reform's effect larger or smaller, and is tested on places it has not seen''\\
+How do you know the overall size of the effect? & The stated level assumption; its sensitivity range; Step~4 and the Oregon threshold check\\
+Why is your number smaller than other teams'? & Capacity $\rightarrow$ production funnel; net versus gross\\
+Can my state add its data? & Local values instantly; evidence through the four gates; another state's configuration\\
+Couldn't someone game the data entry? & Data counts once; weight is fixed per state and capped per source; influence is tracked per submitter; every change is a named, reversible release\\
+Why not a separate model for each state? & One model whose weights adapt to the target, tested against equal weighting (H6); separate models for chosen combinations would find a winner by chance\\
+What if ADUs become short-term rentals? & Limitations table; long-term-use share\\
+Could I add these reforms together? & No: they compete for the same lots; each is compared with the baseline alone\\ \bottomrule
+\end{xltabular}
+Lead with the number on the page and what it covers, then the range. Treat failed tests as findings. Use the plain
+sentence first; offer the full formula only when asked.
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Open decisions for CP1}\label{sec:decisions}
+\pending{Each item below is adopted in this plan as recommended. The team confirms or changes it on November 12.}
+\begin{xltabular}{\linewidth}{@{}P{0.25in}LP{1.9in}@{}}
+\toprule
+\hd{\#} & \hd{Decision} & \hd{Recommendation}\\ \midrule
+\zebra
+1 & Core scenarios & ADU extension, parking and fees\\
+2 & Outcome & Total building permits\\
+3 & Project structure & Research (Arizona foundation study and multi-state evidence) and tool (engine, audit, dashboard)\\
+4 & State roles & As in Part~I.2: Oregon second training state; Nevada and Idaho primary controls\\
+5 & Weighting in Step~2 & Equal per state\\
+6 & Leave one state out & Core\\
+7 & Oregon HB~2001 middle housing estimate & Second tier\\
+8 & Population floor for jurisdictions & 2,500 in every state\\
+9 & Population count for Arizona coverage & Test both; the official list decides the default\\
+10 & H1--H6 pass/fail thresholds & Committed at CP1 before any test\\
+11 & Testing and audit in the dashboard & Pipeline Core; four-panel screen Core\\
+12 & Showing failed model checks & Always shown\\
+13 & Adding new data & Open inputs, evidence through four gates, versioned releases, no automatic retraining\\
+14 & Gate tolerances & No rise in leave-one-state-out error; review if Arizona's headline moves beyond a set share\\
+15 & Visual direction & Premium data journalism\\
+16 & Publication format & LaTeX, sharing the plan's typesetting\\
+17 & Owners & A research lead and a tool lead; who sends Arizona requests and leads interviews\\
+18 & GitHub Pages & Optional extra, disclosed; local run is required\\
+19 & California's role & Test state and labeled sensitivity only; never Core training\\
+20 & What H5 counts as passing & A prediction error threshold for California's ADU response, committed at CP1\\
+21 & Arizona early adopters & Confirm which cities legalized ADUs before HB~2720 (D16); their pre-2024 years train, and H3 tests only covered cities without an earlier ordinance\\
+22 & Target-adaptive weighting & Second tier, kept only if H6 passes; weights from conditions only, each state capped\\
+23 & Duplicate data & One fact, one record; precedence: official statistics, then official portals, then reports; one geography level per state\\
+24 & Influence review thresholds & Per submission and per submitter, committed at CP1\\ \bottomrule
+\end{xltabular}
+
+% ============================ REFERENCES =============================
+\needspace{6\baselineskip}
+\section*{References}
+\addcontentsline{toc}{section}{References}
+{\small
+\begin{itemize}[leftmargin=1.2em,itemsep=3pt]
+\item Alameldin and Underriner (2023). \emph{San Diego's Success in Spurring Missing Middle Housing: The ADU Bonus Program.} Terner Center for Housing Innovation, UC Berkeley.
+\item Chapple, Garcia, Valchuis and Tucker (2020). \emph{Reaching California's ADU Potential: Progress to Date and the Need for ADU Finance.} Terner Center for Housing Innovation, UC Berkeley.
+\item City of Portland (2023). \emph{Residential Infill Project Year-One Report.}
+\item City of Portland (2025). \emph{Middle Housing in the Single-Dwelling Zones: Progress Report 2018--2024.}
+\item Garcia and Alameldin (2023). \emph{California's HOME Act Turns One: Data and Insights from the First Year of Senate Bill 9.} Terner Center for Housing Innovation, UC Berkeley.
+\item HCD (2026). \emph{Housing Element Annual Progress Report Data by Jurisdiction and Year}, 2018--2025. California Department of Housing and Community Development, via data.ca.gov.
+\item Liang, Staveski and Horowitz (2024). \emph{Minneapolis Land Use Reforms Offer a Blueprint for Housing Affordability.} Pew Charitable Trusts.
+\item Mawhorter, Garcia and Raetz (2018). \emph{It All Adds Up: The Cost of Housing Development Fees in Seven California Cities.} Terner Center for Housing Innovation, UC Berkeley.
+\item Morrison Institute for Public Policy (2026). Brief update on ADUs and HB~2720, March 2026. Arizona State University.
+\item Pfeiffer (2019). \emph{Regulating ADUs in California: Local Approaches and Outcomes.} Terner Center for Housing Innovation and California Association of Realtors.
+\item Saiz (2010). The Geographic Determinants of Housing Supply. \emph{Quarterly Journal of Economics}.
+\item The Turnout (2026). \emph{Housing Data and Technology Innovation Challenge}: official rules and challenge specification.
+\item U.S. Census Bureau. \emph{Building Permits Survey}, annual place files, 2010--2025; \emph{American Community Survey 5-year estimates}, 2020--2024.
+\end{itemize}}
+
+\end{document}

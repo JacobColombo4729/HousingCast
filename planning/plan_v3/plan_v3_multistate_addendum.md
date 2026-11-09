@@ -1,11 +1,13 @@
-# HousingCast plan v3 addendum: multi-state data and proxy states
+# HousingCast plan v3 addendum: multi-state data, proxy states, testing, auditing and new data
 
-**Date:** November 8, 2026 · **Updates:** `planning/plan_v3/plan_v3.tex` (working plan of November 5) · **Status:** draft for team review before CP1 (November 12)
+**Date:** November 8, 2026 (Parts G and H added November 9) · **Updates:** `planning/plan_v3/plan_v3.tex` (working plan of November 5) · **Status:** draft for team review before CP1 (November 12)
 
-This addendum does two things:
+This addendum does four things:
 
 1. It records what this repository actually holds now that the files from the previous repository have been brought in, and lists the corrections plan v3 needs (Part A). Plan v3 itself is left unchanged until the team agrees the revision.
 2. It plans how to use the new multi-state data: California stays the deepest source of evidence, but we stop treating it as *the* proxy for Arizona. We train on several states, test on states we held out, and match each policy to the states whose reforms actually tell us something about it (Parts B-F).
+3. It adds a testing and auditing pipeline whose results are shown inside the tool, on a "Check our work" screen (Part G).
+4. It sets out how new data from any state can be added over time without letting irrelevant or unverified data distort the model (Part H).
 
 Everything marked **verify** comes from background knowledge, not from a file in this repository. It gets checked against the statute or official source before it goes into the model or any document.
 
@@ -281,6 +283,14 @@ Local rules (thresholds, zones, coverage dates) live in a separate table. Conver
 | Minneapolis / Portland synthetic control | Second | Second | Unchanged; better controls now available |
 | WA forward test | Second | Second, **+ CO** | Same work |
 | Other states as a product | Future | Future, with a working demo: the tool's state field already carries 7+ states | Demo strengthens the scalability argument |
+| Test and audit pipeline (G1-G5) | Tests and checks scattered across Core | **Core** | Eligibility gate; one report instead of scattered checks |
+| "Check our work" screen, four panels (G6) | — | **Core** | Puts Transparency and Soundness in front of the user |
+| Pre-registered tests and forward-prediction panels (G7) | — | Second | Depends on H3 and the WA/CO predictions |
+| Reproduce-it panel, audit bundle, change record (G8) | — | Third | Useful but not needed for the score |
+| Data contract, gate tolerances, model versioning (N1-N3) | — | **Core** | The normalization layer written down; protects the tests |
+| Contribution folder, champion/challenger gate, local values panel (N4-N6) | — | Second | Lets new evidence in safely |
+| Run-it-for-your-state demo (N7) | — | Third | Strongest scalability evidence |
+| Hosted upload portal with automatic retraining | — | Future | Hosted service; outside the challenge rules |
 
 ### F.2 Effect on the schedule
 
@@ -308,6 +318,10 @@ The added Core work is tasks 1-3, 5-7 and 9, which comes to about two working da
 5. Population floor for jurisdictions (recommended: 2,500 in every state).
 6. ~~Whether `materials/` stays in the public repository~~ **Decided Nov 8:** third-party PDFs and notes naming people are git-ignored.
 7. Which population count defines Arizona coverage (ACS puts Queen Creek below 75,000; state estimates put it above). This was already open in v3 and now has a concrete case.
+8. Build testing and auditing into the tool as a "Check our work" screen (Part G), with the pipeline in the Core (recommended).
+9. Commit to showing failed model checks in the tool rather than leaving them out (recommended; Part G.2).
+10. Adopt "legislators change assumptions; evidence changes the model" (Part H.2): open inputs, gated evidence, versioned releases, and no automatic retraining (recommended).
+11. Gate tolerances: how much leave-one-state-out error may rise (recommended: not at all) and how far Arizona's headline may move before a person reviews it.
 
 ### F.5 Two-sentence test for the new pieces
 
@@ -317,3 +331,230 @@ The added Core work is tasks 1-3, 5-7 and 9, which comes to about two working da
 | Leave one state out | We hide one state, train on the rest, and check how well we predict the hidden state. If we can predict states we never saw, Arizona is a fair next step. |
 | Control states | Nevada and Idaho did not adopt these reforms and their permits move like Arizona's. They show what would have happened without a reform. |
 | "Is this Arizona?" check | A simple model tries to tell Arizona's cities from the cities we learned from. Where it easily can, we widen the range or flag the result. |
+| Check our work | Every time we build the tool, it re-runs all its tests and checks and shows the results on one screen. If a check fails, you see that too. |
+| Pre-registration | We wrote down what would count as passing before we ran any test, and the date is recorded in our code history. So we could not move the goalposts after seeing the results. |
+| Adding new data | Anyone can change the local numbers the tool uses, such as fees or which cities a law covers, and see the result right away. New evidence changes the model only if it passes our checks and helps predict places the model has not seen, and every change is a dated, numbered version. |
+
+---
+
+## Part G. Testing and auditing, in the pipeline and in the tool
+
+### G.1 The idea
+
+Plan v3 already has the pieces of an audit: logic tests, ingest checks, pre-trend and placebo tests, held-out validation, the HB 2720 test, a figures register and Observed/Estimated/Assumed badges. They are scattered across the plan and live only in the repository, where a legislator will never see them.
+
+This part turns them into **one audit pipeline whose output ships inside the tool.** Every build runs the tests and checks and writes a single audit report. The tool reads that report the same way it reads the results file, so what a user sees and what was checked always come from the same build. Testing then stops being something done before we ship and becomes a feature people can look at: **"Check our work."**
+
+Why it is worth it:
+
+| Criterion | Weight | What an in-tool audit adds |
+|---|---:|---|
+| Transparency and Explainability | 30% | Every number links to its source, its checks and their results |
+| Replicability and Scalability | 25% | Checksums, commit hash and one command to reproduce; per-state validation shows the method travels |
+| Methodological Soundness | 15% | Validation results and pre-registered tests visible, including any that failed |
+| Eligibility gate | pass/fail | "Automated tests cover the core logic" is met by the same pipeline |
+
+It also answers the bias question from Part B in the tool itself: the scorecard shows how well the model predicts each state it never saw, and how the results change without California.
+
+**In the finalist demo.** One scene of plan v3's 15-minute demo story closes on this screen: "We wrote down what would count as passing on November 12, before any test ran. Here is the result, and here is how well the method predicted Oregon when it had never seen Oregon." Few teams will be able to show evidence like that live, and it is the natural answer to the judges' most likely question ("why should we trust this?").
+
+### G.2 Three layers
+
+| Layer | What it checks | When it runs | Where the result goes |
+|---|---|---|---|
+| **1. Code tests** | Limiting cases from plan v3 (zero exposure gives zero; percentiles ordered; same seed gives same result); unit tests per module; known-answer tests on a small committed sample in `data/sample/` | Every pull request (CI) and every build | CI status; summary in the audit report |
+| **2. Data audit** | Checksums against `download_log.tsv`; ingest checks (row counts, state totals, no negatives, imputed-row share, join rate); the vintage of every dataset used | Every build | Audit report → "Data" tab |
+| **3. Model audit** | Pre-trends and placebo dates for each event; held-out jurisdiction error against the linear and no-covariate benchmarks (H1); leave one state out (H2); without California (H5); the HB 2720 test (H3); common-support check; Monte Carlo error | Every full build (precompute) | Audit report → "Validation" tab |
+
+One rule holds all three together: **a check that fails is reported, not hidden.** A code or data failure stops the build. A model check that fails, such as a state we predict badly, is a finding: the build continues and the tool shows it.
+
+### G.3 What the user sees: a "Check our work" screen
+
+One click from every result, never in the way of the main flow:
+
+| Panel | Shows | Plain-language headline (example) | Tier |
+|---|---|---|---|
+| **Status** | Tests passed/total, build date, commit hash, results-file checksum | "All 214 checks passed on Dec 10. This is version a1b2c3d." | Core |
+| **Where this number comes from** | For the headline and each jurisdiction: the master-equation terms, each input's source, vintage, badge and figures-register entry | "Exposure: 9,800 homes (Census ACS 2020-24, observed)" | Core |
+| **Data** | Each dataset: source, download date, checksum verified, coverage, known gaps | "Census permits: 32 files, all checksums match" | Core |
+| **Validation scorecard** | Held-out error vs simple benchmarks; leave-one-state-out error by state; result without California; pre-trend tests | "Trained without Oregon, the model predicted Oregon's response within X%" | Core (H1, H2, H5); Second (H3) |
+| **Pre-registered tests** | H1-H5 with the threshold, the commit date the threshold was fixed, and the result | "Threshold fixed Nov 12, before any test ran. Result: passed." | Second |
+| **Forward predictions** | WA and CO predictions with the commit and date they were recorded; actual permits as they arrive | "Predicted Dec 2, 2026. Outcomes expected 2027." | Second |
+| **Reproduce it** | The three commands, the expected results checksum, and a downloadable audit bundle (report + inputs list) | "Run these three commands; you should get checksum e4f5…" | Third |
+
+Design rules, carried over from plan v3's tool principles:
+- Headlines in plain language; numbers and tables behind "show detail".
+- No green checkmark without saying what was checked.
+- The Status panel always carries one standing sentence: "These checks show the code does what it says and how the method performed in places where we know the outcome. They cannot show that Arizona's future will match." Passing checks are never presented as proof that the forecast is right.
+- Failed or untested items are shown in the same place as passed ones, with "what this means" text. For example, if Arizona permit records do not arrive, H3 reads "Not yet testable: Arizona city records not received."
+
+### G.4 How it is built
+
+```
+scripts/get_data.sh  ->  data/raw (+ download_log.tsv)
+scripts/test.sh      ->  layer 1 (pytest); CI runs this on every pull request
+scripts/audit.sh     ->  layers 2-3 -> outputs/audit/audit_report.json
+build step           ->  results.json + audit_report.json, each carrying the other's checksum
+static site          ->  reads both; "Check our work" renders audit_report.json
+```
+
+- **One source of truth (plan v3 principle).** The site does not re-run the model or re-implement it in JavaScript. It only displays what the Python pipeline checked. The one exception is arithmetic the user can see: the build-up table shows that exposure × effect = added permits, recomputed in the page from the displayed values.
+- **No stale audits.** The results file and the audit report each record the other's checksum, and the site refuses to show a mismatched pair. An audit always describes the numbers on screen.
+- **Determinism.** CI runs the full build twice from a clean checkout and compares results checksums. A mismatch fails the build. This tests "same seed, same result" end to end.
+- **Pre-registration in git.** H1-H5 thresholds, and the WA/CO predictions, go into `config/preregistration.yaml` in a dated commit before the tests run. The audit report quotes that commit, so anyone can confirm the order with `git log`.
+- **A record of changes.** When a headline number changes between releases, the audit report records the old value, the new one and the decision record that explains why.
+- **Small and fast.** Layer 1 runs in under a minute on the sample data, so judges can run `scripts/test.sh` without downloading anything. Layers 2-3 run with the full precompute.
+
+### G.5 Repository additions (planned)
+
+| Path | Purpose |
+|---|---|
+| `scripts/test.sh` | Layer 1; the command-contract Test step |
+| `scripts/audit.sh` | Layers 2-3; writes `outputs/audit/audit_report.json` |
+| `src/housing_model/audit/` | Data checks, validation runs, report writer |
+| `tests/` | Unit, limiting-case and known-answer tests (plan v3 already lists this folder) |
+| `config/preregistration.yaml` | H1-H5 thresholds and forward predictions, committed before results |
+| `data/sample/` | Small committed extract for known-answer tests |
+| `.github/workflows/ci.yml` | Test, double-build determinism check, secret scanning |
+| `site/` "Check our work" screen | Renders the audit report |
+
+### G.6 Tasks
+
+| # | Task | Due | Tier |
+|---|---|---|---|
+| G1 | `scripts/test.sh`, CI workflow, and the plan v3 limiting-case tests; fill in the README's command contract (Setup / Run / Test), which is still the template placeholder | Nov 14 | Core |
+| G2 | Data audit: checksum verification and ingest checks (task E.2-5) written to the audit report | Nov 15 | Core |
+| G3 | `config/preregistration.yaml` with H1-H5 thresholds, committed at CP1 | Nov 12 | Core |
+| G4 | Model audit: held-out, leave-one-state-out and without-California results written to the report | Nov 22 | Core |
+| G5 | Paired checksums between results and audit report; double-build determinism check in CI | Nov 24 | Core |
+| G6 | "Check our work" screen: Status, Where this number comes from, Data, Validation scorecard | Nov 26 (CP2) | Core |
+| G7 | Pre-registered tests panel; forward predictions (WA, CO); HB 2720 result | Dec 2 | Second |
+| G8 | Reproduce-it panel and downloadable audit bundle; change record between releases | — | Third |
+
+Fallback: if G6 is late, the Core tool ships with the Status and Data panels only, and the validation scorecard moves to the Model and Assumptions document. The pipeline (G1-G5) is not cut, because the eligibility gate depends on it.
+
+### G.7 Risks and limits
+
+| Risk | Mitigation |
+|---|---|
+| The audit becomes a second product and delays the Core | The pipeline is Core; the screen beyond four panels is Second/Third. Checkpoint rules apply |
+| Legislators read "checks passed" as "the forecast is right" | The Status panel says what the checks cover and what they cannot: tests show the code does what it says, and validation shows how the method did elsewhere, not that the future will match |
+| A visible failure looks bad in the demo | Present it as a finding (plan v3's "treat failed tests as findings"). A tool that shows its own limits is the transparency criterion |
+| Thresholds set after seeing results | Committed in git at CP1; the audit report quotes the commit |
+| Too many checks to explain | Every panel gets a two-sentence explanation (F.5) |
+
+---
+
+## Part H. Adding new data: open inputs, gated learning
+
+### H.1 The idea, and where it needs limits
+
+The goal is a model that improves as evidence arrives, and that a state can use with its own data. Both are right for the project. The datasets webinar said end users will likely bring their own data, and "another state needs new inputs, not new code" is already a plan v3 principle.
+
+Letting anyone add any data, with the model's weights updating automatically, would undo most of what Parts D and G build:
+
+| Problem | Why it matters |
+|---|---|
+| **Confounding and noise** | A variable that exists for one state, a mislabeled reform date or an advocacy estimate with no method can shift every result, including Arizona's |
+| **Manipulation** | A user who wants a particular answer could add data until they get it. A policy tool has to resist that |
+| **Lost reproducibility** | If the model changes whenever someone adds a file, a judge cannot reproduce the number on screen (25% of the score, and an eligibility gate) |
+| **Broken tests** | Adding Arizona's post-2024 permits to training would quietly turn the HB 2720 test (H3) into a test on training data. Forward predictions lose their value if they are refit after the fact |
+| **Silent drift** | Weights that update automatically cannot be explained in two sentences, and nobody can say why a number changed |
+| **Architecture** | The tool is a static site that looks up precomputed results. It cannot retrain a model in the browser, and a server that could would be a hosted service outside the challenge's "runs on an individual's computer" rule |
+| **Licensing and privacy** | Uploaded data may be paid, restricted or contain personal records (parcel owners, addresses) |
+
+### H.2 The principle: separate what users can change from what changes the model
+
+**Legislators change assumptions; evidence changes the model.**
+
+| | **Inputs** (what users change) | **Evidence** (what retrains the model) |
+|---|---|---|
+| Examples | Exposure counts, fee levels, parking minimums, which places a law covers and when, implementation θ, elasticity ranges within evidence bounds | New permit years, new reform events, a new state's outcomes, a new condition variable for Step 2 |
+| Effect | Flows through the master equation; the learned response f(X) is unchanged | Re-estimates f(X), r(t) and the weights of each state |
+| Who | Any user, in the tool or in a local run | Submitted by anyone; accepted only through the gate in H.4 |
+| When | Instantly | In a versioned release |
+| Risk to the model | None | Controlled by the gate |
+
+Most of what a legislator wants ("our fees are $38,000, not $50,000"; "our city adopted rules in March") is an **input**. That can be fully open.
+
+### H.3 What can be added: the data contract
+
+Every dataset, including ours, must fit one of four slots. Anything that fits no slot cannot enter the model.
+
+| Slot | What it is | Required |
+|---|---|---|
+| **Outcome** | Housing units permitted, by jurisdiction and year | Jurisdiction ID (FIPS or crosswalk), year, units; official source (Census, state agency, city permit system); at least 3 years before and 2 after any reform it informs |
+| **Reform event** | A row in `config/reform_events.yaml` | State, jurisdiction or statewide, benchmark policy it matches, effective date, coverage rule, **statute or ordinance citation** |
+| **Condition** | A jurisdiction characteristic for Step 2 | **Available for every training state and for Arizona** (otherwise it cannot be transferred), measured *before* the reform, with a method and margin of error where one exists |
+| **Parameter range** | A value for an input such as ε<sub>s</sub>, η<sub>d</sub>, φ | Published study or documented expert source; becomes a range in `config/parameters.yaml`, never a point value |
+
+Requirements for every slot:
+- **Provenance:** source URL, vintage, access date, license that allows reuse; free and keyless, or documented as unavailable to judges.
+- **No personal data:** parcel numbers, addresses and owner names are dropped before anything is stored.
+- **Same checks as our own data:** the ingest checks from E.3 and the data audit from Part G (row counts, totals, no negatives, join rate).
+
+**Accepted for context only, not for training:** city or state reports with housing-type counts (Portland, HCD APR ADU counts), surveys, interviews, case studies. These check mechanisms and set ranges.
+
+**Rejected:**
+- Paid, proprietary or restricted data.
+- Data without a jurisdiction and year.
+- Projections or estimates presented as outcomes.
+- Estimates without a stated method.
+- Any variable that exists for only some states.
+- Arizona outcomes from the post-reform period while they are the H3 test set.
+
+### H.4 How evidence enters the model: the gate
+
+New evidence enters as a **challenger** to the current release (the **champion**). It is accepted only if it passes every step:
+
+| Step | Check | Fails if |
+|---|---|---|
+| 1. Contract | Fits a slot in H.3; schema, provenance and license complete | Anything missing |
+| 2. Data audit | Part G layer 2 checks | Any check fails |
+| 3. Leakage | Does not touch a held-out test set (Arizona post-2024 while H3 is open; a forward-test state before its prediction is scored) | It does |
+| 4. Prediction | Leave-one-state-out error with the new data is **no worse** than the champion's, against a tolerance fixed in `config/preregistration.yaml` | Error rises |
+| 5. Stability | Variables chosen by Step 2 stay stable across resamples (plan v3's rule for "core" conditions) | Selection becomes unstable |
+| 6. Influence | How far Arizona's headline range moves | Above a threshold → a person must review it and write a decision record |
+| 7. Balance | Equal weight per state still holds | One source dominates |
+
+Step 4 is the main protection against irrelevant data: **data that does not help predict places the model has not seen does not get in**, however much of it there is. A rejected submission is still logged, with the reason, in the audit report.
+
+### H.5 How the weights update: versioned releases, not continuous learning
+
+- **Batch retraining.** Accepted evidence is retrained in a release: `model v1.2, data through December 2026`. Nothing changes between releases.
+- **Every release is a full build.** It records data checksums, the model version, the audit report (Part G), and a change record: old and new headline ranges and the decision record explaining the difference.
+- **Visible in the tool.** The Status panel shows the model version and "data through" date. Earlier versions stay reproducible from their git tag.
+- **Frozen predictions stay frozen.** A forward prediction (WA, CO) is scored against the version that made it. After scoring, that state's outcomes can enter training in the next release.
+- **The outcome series grows over time.** As Washington, Colorado and Arizona report more post-reform years, they move from test to training through this same gate. That is how "the model learns as data becomes available" without losing its tests.
+
+### H.6 How users contribute, by tier
+
+| Path | How | Tier |
+|---|---|---|
+| **The data contract** | `docs/DATA_CONTRACT.md`: the four slots, field definitions, admission and rejection rules. Our own data must meet it too | Core (this is the normalization layer from E.1, written down) |
+| **Change inputs in the tool** | Existing sliders, plus a "your local values" panel for fees, parking minimums and coverage dates, within evidence bounds | Core (sliders); Second (local values panel) |
+| **Submit evidence** | A `contributed/<state>/<dataset>/` folder with data, a metadata file and a source note, submitted as a pull request. `scripts/validate_contribution.sh` runs steps 1-3 of the gate | Second |
+| **Champion/challenger run** | `scripts/audit.sh --challenger contributed/...` runs steps 4-7 and writes a comparison to the audit report | Second |
+| **Run it for your own state** | A state's staff clones the repository, adds inputs and evidence for their state, runs the scripts locally and gets their own versioned build. This needs no server and no accounts | Third (demo: one non-Arizona state end to end, e.g. Nevada) |
+| **Hosted portal** | Upload in the browser, user accounts, scheduled retraining | Future (a hosted service; out of scope for the challenge) |
+
+### H.7 Tasks (numbered N, to avoid confusion with hypotheses H1-H5)
+
+| # | Task | Due | Tier |
+|---|---|---|---|
+| N1 | `docs/DATA_CONTRACT.md`; check our own BPS, ACS and HCD data against it | Nov 15 | Core |
+| N2 | Tolerances for gate steps 4 and 6 added to `config/preregistration.yaml` at CP1 | Nov 12 | Core |
+| N3 | Model version and "data through" date in the build and the Status panel | Nov 24 | Core |
+| N4 | `contributed/` folder, metadata template, `validate_contribution.sh` (gate steps 1-3) | Dec 2 | Second |
+| N5 | Champion/challenger comparison in `audit.sh` (gate steps 4-7) | Dec 2 | Second |
+| N6 | "Your local values" panel in the tool | Dec 2 | Second |
+| N7 | Run-it-for-your-state demo with one non-Arizona state | — | Third |
+
+### H.8 Risks
+
+| Risk | Mitigation |
+|---|---|
+| Users expect instant model updates in the browser | Say so plainly: inputs update instantly; evidence updates in versioned releases, after checks |
+| The gate rejects data a legislator considers important | The rejection and its reason are logged and visible. Context-only data can still inform ranges |
+| Gate tolerances chosen to admit favored data | Tolerances are pre-registered at CP1, before any contribution is tested |
+| Too much to build before December 16 | Core is only the contract, the tolerances and versioning (N1-N3). The rest is Second or Third, and the "your own state" path is a documented local workflow, not a new system |
