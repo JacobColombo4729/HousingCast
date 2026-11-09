@@ -13,6 +13,8 @@
 #   ACS_TABLES         ACS detailed tables               (default: see below)
 #   ACS_PLACE_STATES   states whose places are kept      (default: "AZ CA MN OR")
 #   ACS_COUNTY_STATES  states whose counties are kept    (default: "AZ")
+#   LEAGUE_URL         League of Arizona Cities and Towns city and town data
+#                      (default: the League's "Arizona City & Town Data" XLSX)
 #   ACS_COUNTY_SUBDIVISION_STATES
 #                      states whose county subdivisions (towns, summary level 060)
 #                      are kept; use for states where towns issue permits
@@ -41,6 +43,8 @@ ACS_TABLES="${ACS_TABLES:-b01003 b19013 b25003 b25024 b25064 b25077}"
 ACS_PLACE_STATES="${ACS_PLACE_STATES:-AZ CA MN OR}"
 ACS_COUNTY_STATES="${ACS_COUNTY_STATES:-AZ}"
 ACS_COUNTY_SUBDIVISION_STATES="${ACS_COUNTY_SUBDIVISION_STATES-CT ME NH VT}"
+
+LEAGUE_URL="${LEAGUE_URL:-https://azleague.org/DocumentCenter/View/1599/CITY_AND_TOWN_DATA}"
 
 BPS_BASE="https://www2.census.gov/econ/bps/Place"
 ACS_BASE="https://www2.census.gov/programs-surveys/acs/summary_file/${ACS_YEAR}/table-based-SF"
@@ -195,7 +199,23 @@ PY
   mv "$joined.part" "$joined"
 fi
 
-# --- 3. California HCD Annual Progress Reports (manual) ------------------------
+# --- 3. League of Arizona Cities and Towns: city and town data ----------------
+# One row per Arizona city and town: 2024 Census population estimate, county,
+# legislative district, incorporation date, services (including wastewater) and
+# finances. Source page: https://www.azleague.org/199/Arizona-City-Town-Data
+# The League updates the file without notice, so a later download may differ;
+# the log records which version was used. No license is stated: keep it out of
+# git and use derived values only until reuse terms are confirmed.
+echo "== League of Arizona Cities and Towns: city and town data"
+mkdir -p "$DATA_DIR/league_city_town"
+league="$DATA_DIR/league_city_town/city_and_town_data.xlsx"
+if need "$league"; then
+  echo "  $(relpath "$league")"
+  fetch "$LEAGUE_URL" "$league"
+  log "$league" "$LEAGUE_URL"
+fi
+
+# --- 4. California HCD Annual Progress Reports (manual) ------------------------
 HCD="$DATA_DIR/ca_hcd_apr"
 if [ ! -d "$HCD" ] || [ -z "$(ls -A "$HCD" 2>/dev/null)" ]; then
   echo "== California HCD Annual Progress Reports: manual step"
