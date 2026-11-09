@@ -215,7 +215,22 @@ if need "$league"; then
   log "$league" "$LEAGUE_URL"
 fi
 
-# --- 4. California HCD Annual Progress Reports (manual) ------------------------
+# --- 4. Arizona city ADU permits (Mesa, Tempe open data) ----------------------
+# Candidate permits mentioning ADUs, casitas or guest houses, from each city's
+# keyless open data API. Addresses, parcels, coordinates, applicant and
+# contractor details are dropped at download (see the script). The cities
+# update these daily, so FORCE=1 refreshes them; the log records each version.
+# Clean ADU counts: PYTHONPATH=src python3 -m housing_model.ingest.adu_permits \
+#   data/raw/az_city_permits data/derived
+echo "== Arizona city ADU permits (Mesa, Tempe)"
+AZP="$DATA_DIR/az_city_permits"
+if need "$AZP/mesa_adu_candidates.csv" || need "$AZP/tempe_adu_candidates.csv"; then
+  python3 -I "$ROOT/scripts/fetch_az_adu_permits.py" "$AZP"
+  log "$AZP/mesa_adu_candidates.csv" "https://data.mesaaz.gov/resource/m2kk-w2hz.json"
+  log "$AZP/tempe_adu_candidates.csv" "https://services.arcgis.com/lQySeXwbBg53XWDi/arcgis/rest/services/building_permits/FeatureServer/0"
+fi
+
+# --- 5. California HCD Annual Progress Reports (manual) ------------------------
 HCD="$DATA_DIR/ca_hcd_apr"
 if [ ! -d "$HCD" ] || [ -z "$(ls -A "$HCD" 2>/dev/null)" ]; then
   echo "== California HCD Annual Progress Reports: manual step"
