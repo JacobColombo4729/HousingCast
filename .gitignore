@@ -1,0 +1,38 @@
+# Data: never commit raw or large files (see data/README.md)
+data/*
+!data/README.md
+!data/DATA_SOURCES.md
+!data/sample/
+data copy/raw/
+
+# Third-party reports and challenge documents: cite links, don't redistribute
+# (see materials/TO_DOWNLOAD.md for the sources)
+materials/california/*.pdf
+materials/other-states/*.pdf
+materials/rules_and_competition/*.pdf
+
+# Internal notes that name people
+materials/HousingCast Team Meeting Notes.pdf
+materials/webinars/*.pdf
+
+# Generated outputs
+outputs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# LaTeX build artifacts (planning/)
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# OS
+.DS_Store

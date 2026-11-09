@@ -1,0 +1,439 @@
+\documentclass[10.5pt,letterpaper]{article}
+% =====================================================================
+%  Arizona Housing Reform Simulator: Project Plan
+%  Compile with: latexmk -lualatex plan_v2.tex  (or -xelatex if TeX Gyre fonts are installed system-wide)
+% =====================================================================
+\usepackage[sc]{mathpazo}
+\usepackage[no-math]{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\IfFontExistsTF{Inter}{\setsansfont{Inter}[Scale=0.92]}{\setsansfont{TeX Gyre Heros}[Scale=0.90]}
+\setmonofont{DejaVu Sans Mono}[Scale=0.80]
+\usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,tabularx,longtable,array,multirow}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.geometric}
+\usepackage{needspace}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+
+% ---------- Colors: light grayscale with one data blue ----------
+\definecolor{ink}{HTML}{1D1D1F}
+\definecolor{muted}{HTML}{6B6B6B}
+\definecolor{rule}{HTML}{D8D8D4}
+\definecolor{fill}{HTML}{F4F4F2}
+\definecolor{fill2}{HTML}{FAFAF8}
+\definecolor{edge}{HTML}{8A8A8A}
+\definecolor{data}{HTML}{2A78D6}
+\definecolor{datal}{HTML}{DCE8F7}
+\definecolor{core}{HTML}{3F3F3F}
+\definecolor{second}{HTML}{7A7A7A}
+\definecolor{third}{HTML}{B4B4B0}
+\color{ink}
+
+% ---------- Headings ----------
+\titleformat{\section}{\sffamily\Large\bfseries}{Part~\thesection}{0.8em}{}[\vspace{2pt}{\color{rule}\titlerule}]
+\titleformat{\subsection}{\sffamily\large\bfseries}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries}{}{0em}{}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+\titlespacing*{\subsection}{0pt}{14pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{2pt}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+
+% ---------- Header and footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}HousingCast}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}Project plan}
+\fancyfoot[C]{\sffamily\footnotesize\color{muted}\thepage}
+
+% ---------- Lists, tables, helpers ----------
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.4em}
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{6pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\hd}[1]{\sffamily\bfseries\small #1}
+\newcommand{\tg}[1]{{\sffamily\scriptsize\addfontfeature{LetterSpace=6}\color{muted}\MakeUppercase{#1}}}
+\newcommand{\zebra}{\rowcolors{2}{white}{fill2}}
+% ---------- Tier markers: a small dot plus a quiet label ----------
+\newcommand{\tierdot}[1]{\tikz[baseline=-0.6ex]{#1}}
+\newcommand{\dotC}{\tierdot{\fill[ink] (0,0) circle (2.1pt);}}
+\newcommand{\dotS}{\tierdot{\draw[ink,line width=0.5pt] (0,0) circle (2.1pt); \fill[ink] (0,0) -- (90:2.1pt) arc (90:270:2.1pt) -- cycle;}}
+\newcommand{\dotT}{\tierdot{\draw[ink,line width=0.6pt] (0,0) circle (2.1pt);}}
+\newcommand{\dotF}{\tierdot{\draw[edge,line width=0.6pt,dash pattern=on 0.9pt off 0.9pt] (0,0) circle (2.1pt);}}
+\newcommand{\tierlabel}[2]{\mbox{#1\hspace{0.3em}{\sffamily\scriptsize\addfontfeature{LetterSpace=8}\color{muted}\MakeUppercase{#2}}}}
+\newcommand{\tierC}{\tierlabel{\dotC}{Core}}
+\newcommand{\tierS}{\tierlabel{\dotS}{Second}}
+\newcommand{\tierT}{\tierlabel{\dotT}{Third}}
+\newcommand{\tierF}{\tierlabel{\dotF}{Future}}
+\newcommand{\ok}{\textcolor{ink}{$\bullet$}}
+
+% ---------- Boxes ----------
+\newtcolorbox{keybox}{enhanced,breakable,colback=fill,colframe=fill,borderline west={2.5pt}{0pt}{edge},
+  sharp corners,boxrule=0pt,left=10pt,right=10pt,top=7pt,bottom=7pt}
+\newtcolorbox{levels}[1]{enhanced,colback=fill2,colframe=rule,boxrule=0.5pt,sharp corners,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,
+  title={\sffamily\bfseries\small #1},coltitle=ink,detach title,before upper={\tcbtitle\par\smallskip}}
+\newcommand{\lvl}[2]{\par\noindent\makebox[5.6em][l]{\sffamily\footnotesize\bfseries\color{muted}#1}%
+  \parbox[t]{\dimexpr\linewidth-5.6em\relax}{#2}\par\smallskip}
+\newtcolorbox{tierbox}[2]{enhanced,breakable,colback=white,colframe=rule,boxrule=0.6pt,sharp corners,
+  borderline west={2.5pt}{0pt}{#1},left=10pt,right=10pt,top=6pt,bottom=6pt,
+  title={\sffamily\bfseries #2},coltitle=ink,colbacktitle=fill,fonttitle=\sffamily\bfseries,
+  toptitle=3pt,bottomtitle=3pt}
+\newtcolorbox{weekbox}[3]{enhanced,colback=white,colframe=rule,boxrule=0.6pt,sharp corners,
+  left=8pt,right=8pt,top=2pt,bottom=6pt,before upper={\parskip=2pt},
+  title={\sffamily\bfseries Week #1 \hspace{0.6em}{\mdseries\color{muted}#2}\hfill #3},
+  coltitle=ink,colbacktitle=fill,toptitle=3pt,bottomtitle=3pt}
+\newcommand{\lanes}[4]{%
+\vspace*{-\parskip}{\renewcommand{\arraystretch}{1.1}%
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+{\sffamily\scriptsize\bfseries\color{muted}MODEL AND DATA} & {\sffamily\scriptsize\bfseries\color{muted}TOOL} & {\sffamily\scriptsize\bfseries\color{muted}DOCS AND QUALITY}\\
+{\small #1} & {\small #2} & {\small #3}\\
+\end{tabularx}}\par\smallskip
+{\color{rule}\rule{\linewidth}{0.4pt}}\par\vspace{-2pt}
+{\sffamily\scriptsize\bfseries\color{muted}DONE WHEN}\hspace{0.6em}{\small #4}\par}
+
+% ---------- Code listings ----------
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,showstringspaces=false,
+  breaklines=true,commentstyle=\color{muted},keywordstyle=\bfseries,frame=none,
+  backgroundcolor=\color{fill2},xleftmargin=6pt,xrightmargin=6pt,aboveskip=6pt,belowskip=6pt}
+\DeclareTCBListing{code}{ O{} }{enhanced,listing only,colback=fill2,colframe=rule,boxrule=0.5pt,sharp corners,breakable,
+  left=6pt,right=6pt,top=3pt,bottom=3pt,listing options={basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,showstringspaces=false,#1}}
+
+% =====================================================================
+% ---------- Source and calculation markers ----------
+\newcommand{\src}[1]{\textsuperscript{\sffamily\scriptsize[#1]}}
+\newcommand{\calc}[1]{\textsuperscript{\sffamily\scriptsize\color{data}[#1]}}
+\newcommand{\pending}[1]{\begin{keybox}\sffamily\small\textbf{Pending team decision.} #1\end{keybox}}
+
+% =====================================================================
+\begin{document}
+\noindent{\sffamily\footnotesize\color{muted} HOUSING DATA AND TECHNOLOGY INNOVATION CHALLENGE}\par\vspace{4pt}
+\noindent{\sffamily\fontsize{22}{26}\selectfont\bfseries HousingCast}\par\vspace{2pt}
+\noindent{\sffamily\large Estimating the housing supply effects of state land-use reform in Arizona}\par\vspace{3pt}
+\noindent{\sffamily\color{muted} Project plan \textperiodcentered{} November 3, 2026}\par
+{\color{rule}\rule{\linewidth}{0.6pt}}\par
+
+% =====================================================================
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+HousingCast estimates how many additional housing units Arizona would permit over five years under each of three
+state-level reforms, relative to a no-reform baseline. Effects are not assumed. They are estimated from jurisdictions
+that have already adopted comparable reforms, principally California's ADU laws, with Oregon and Minnesota as
+out-of-state tests, and then transferred to Arizona through observable local characteristics.
+
+Added permits are computed as exposure (parcels newly eligible) times the effect per parcel (annual permits per
+eligible parcel caused by the reform), and reported against a forecast of permitting with no reform. The effect per
+parcel is built in four steps: learn from realized
+outcomes where reforms passed; identify the conditions, starting with the economics of building, that drove the
+response, using machine learning validated on held-out jurisdictions and states; transfer the response to Arizona
+through those conditions; and test the transfer against Arizona's own ADU reform.
+Uncertainty is reported throughout, and the limits of what the evidence identifies are stated explicitly.
+
+% =====================================================================
+\section{Research questions and hypotheses}\label{part:research}
+
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=2.6em]
+\item How much did comparable reforms change permitting in the jurisdictions that adopted them, and how did the
+  change vary with local market and housing-stock characteristics?
+\item Do the relationships estimated in one state predict outcomes in another?
+\item What do those relationships imply for Arizona over a five-year horizon, and with what uncertainty?
+\end{enumerate}
+
+\begin{tabularx}{\linewidth}{@{}P{0.35in}LP{2.0in}@{}}
+\toprule
+\hd{} & \hd{Hypothesis} & \hd{Test}\\ \midrule
+\zebra
+H1 & Pre-reform characteristics predict the post-reform change in permitting across jurisdictions. & Out-of-sample error on held-out jurisdictions, against a linear model and a no-covariate benchmark.\\
+H2 & Relationships estimated in California predict outcomes in Oregon and Minnesota. & Leave-one-state-out prediction error.\\
+H3 & The model predicts early ADU permitting in Arizona jurisdictions covered by HB~2720. & Prediction recorded before Arizona permit data are examined.\\
+H4 & Permitting responds most where development is financially feasible, not where legal barriers were greatest. & Effect heterogeneity by home value, demand and prior permitting.\\
+H5 & Arizona estimates are robust to excluding California. & Change in estimates when each state is excluded.\\ \bottomrule
+\end{tabularx}
+
+Pass/fail thresholds will be fixed and committed to the repository before any test is run.
+
+% =====================================================================
+\section{Evidence from prior reforms}\label{part:evidence}
+
+\begin{tabularx}{\linewidth}{@{}P{1.15in}LP{1.05in}@{}}
+\toprule
+\hd{Reform} & \hd{Finding} & \hd{Source}\\ \midrule
+\zebra
+California ADU laws, 2016--2020 & Statewide ADU permits rose from 5,911 in 2018 to 15,571 in 2019. In state permit reports, ADUs were 7.7\% of permitted units in 2018, 18.1\% in 2022 and 26.0\% in 2025. & Chapple et al.\ (2020); HCD APR\\
+Local ADU regulation, California & Jurisdictions in the least restrictive quartile of an ADU regulation index were 67\% more likely to receive frequent applications than the most restrictive; parking waivers showed the strongest association. & Pfeiffer (2019)\\
+SB~9 (lot splits and duplexes) & In its first year Los Angeles approved 38 of 211 unit applications and none of 28 lot splits; uptake concentrated on large, high-value lots. & Garcia and Alameldin (2023)\\
+Development fees & Per-unit fees ranged from \$12,000 to \$75,000 (multifamily) and \$21,000 to \$157,000 (single-family) in seven cities, 6--18\% of the median home price. No supply response was estimated. & Mawhorter et al.\ (2018)\\
+San Diego ADU bonus & By-right approval, no parking and no unit cap near transit produced 253 bonus ADUs in two years, about 7.9 per lot on average. & Alameldin and Underriner (2023)\\
+Minneapolis zoning and parking & Housing stock grew 12\% from 2017 to 2022 against 4\% in the rest of the state; 87\% of permitted units were in buildings of 20 or more units. & Pew (2024)\\
+Portland Residential Infill Project & Monitoring reports for 2018--2024 obtained; not yet reviewed. & City of Portland (2023, 2025)\\ \bottomrule
+\end{tabularx}
+
+Three implications follow. Legalization alone produces little where development is not feasible (SB~9). The largest
+documented responses combine legalization with lower procedural and parking requirements (California ADUs, San
+Diego). And none of these studies estimates the supply response to fees, which therefore has to be calibrated from
+the broader literature.
+
+Two data discrepancies need resolving before estimation. State permit reports record 9,008 ADU permits in 2018
+against 5,911 in Chapple et al.\ (2020), and they exceed Census Building Permits Survey totals by 4--55\% depending on
+the year (the appendix). Each analysis will use a single source consistently.
+
+% =====================================================================
+\section{Preliminary results}\label{part:prelim}
+A first analysis covers 357 California cities around the 2020 ADU laws (AB~68, AB~881, SB~13). Rates are ADU
+permits per 1,000 single-family homes; full results are in \texttt{docs/analysis/ca\_adu.md}.
+\begin{itemize}
+\item Permitting rose by 2.8 on average between 2018--19 and 2021--25 (95\% CI 2.0--3.5).
+\item Cities with less ADU permitting before 2020 gained less in absolute terms (0.6--0.9 per standard deviation);
+  cities with higher home values gained more (0.6--1.0 per standard deviation). This is consistent with H4.
+\item A causal forest using ten pre-reform characteristics predicted the change on held-out cities with
+  $R^2 = 0.19$, against 0.10 for a linear model and $-0.02$ for a no-covariate benchmark.
+\item Every city was treated in the same year, so these estimates describe variation in the response, not its
+  statewide level. A pre-reform difference by home value ($-0.20$ per standard deviation in 2018) indicates some
+  continuation of earlier trends.
+\end{itemize}
+
+% =====================================================================
+\section{Modelling approach}\label{part:method}
+
+\subsection*{What we estimate}
+For each scenario $s$, the quantity of interest is the number of additional units Arizona would permit over five
+years: the permits jurisdictions would issue under the reform minus those they would issue without it, summed over
+jurisdictions $j$ and years $t$. It is estimated as
+\begin{equation*}
+\hat\Delta_s \;=\; \sum_{j}\sum_{t=1}^{5}\;
+\underbrace{E_{js}}_{\text{exposure}} \;\times\; \underbrace{\hat\tau_s(X_j)}_{\text{effect per parcel}}
+\end{equation*}
+\begin{tabularx}{\linewidth}{@{}P{1.0in}LP{1.25in}@{}}
+\toprule
+\hd{Term} & \hd{Definition} & \hd{Estimated in}\\ \midrule
+\zebra
+Exposure $E_{js}$ & Parcels newly eligible under the reform (zero where current law already applies; the existing eligible stock for parking and fee reforms) & Parcel and building-footprint data\\
+Effect per parcel $\hat\tau_s(X_j)$ & Annual permits per eligible parcel caused by the reform, given the jurisdiction's conditions $X_j$ & Steps 1--4\\
+Baseline & Permits expected with no reform & Baseline forecast\\ \bottomrule
+\end{tabularx}
+
+Because the effect per parcel is already net of what would have happened without the reform, the baseline is not
+subtracted again. It is reported alongside the added permits, so that results show the no-reform total, the
+with-reform total and the percentage increase.
+
+The effect per parcel is not assumed. It is learned from what reforms produced where they were adopted, explained by
+the conditions under which they produced it, and carried to Arizona through those conditions, in four steps.
+
+\subsection*{Step 1. Learn from realized outcomes where reforms passed}
+For each jurisdiction that adopted a comparable reform, we measure how permitting changed relative to what would
+otherwise have happened. In California, event-study and difference-in-differences models with jurisdiction and year
+fixed effects use differences in how strongly each city was affected by the 2020 ADU laws. Portland and Minneapolis
+are compared with similar cities that did not reform (synthetic control). Every estimate is checked for differences
+before the reform and against placebo reform dates. The result is a measured response for each adopting
+jurisdiction, which becomes the outcome for Step~2.
+
+Where a whole state reformed at once, these comparisons show how the response differed between cities but not its
+overall level. We assume that where a housing type was effectively prohibited, its pre-reform permitting was close to
+zero, so post-reform permitting approximates the effect. The assumption is stated with the results and varied in the
+sensitivity analysis.
+
+\subsection*{Step 2. Identify the conditions that drove the response}
+We model each jurisdiction's measured response as a function of conditions observed before the reform, starting
+with the economics of building: home value, rent, construction cost, lot size, ownership, short-term rental demand
+and prior permitting, then housing-stock mix and local regulation where available. The primary model is a causal
+forest estimated by double machine learning, with cross-fitting grouped by jurisdiction so that no jurisdiction
+informs its own prediction; gradient-boosted trees and a regularized linear regression are fitted alongside.
+
+The small set of conditions that matter is found, not assumed: a variable is kept only if its importance is stable
+across resamples, random seeds and model types, and the model reported to users is the simplest one that is not
+worse on held-out jurisdictions. Preliminary results (Part~\ref{part:prelim}) support starting from feasibility:
+home value predicted the response, while prior restrictiveness did not predict a larger one.
+
+Interviews with Arizona builders, lenders, permitting staff and researchers run alongside this step. They propose
+conditions the data do not capture (financing, multigenerational households, short-term rental use) and explain
+the largest prediction errors. Conditions that recur in interviews and can be measured are added and tested like any
+other variable.
+
+\subsection*{Step 3. Transfer the response to Arizona}
+The fitted model predicts the effect per parcel for each Arizona jurisdiction from its own conditions. Before relying on a
+prediction, we check that the jurisdiction resembles places in the training data: all jurisdictions in the four
+states are compared on the same standardized conditions, grouped into market types, and Arizona jurisdictions with no
+close counterpart are flagged and reported with wider ranges. Training jurisdictions are weighted toward those most
+similar to Arizona, and every estimate is also reported with California excluded. Jurisdiction-specific rules and
+data fields are mapped to a common structure, so the same model can be applied to another state by replacing the
+inputs, not the code.
+
+\subsection*{Step 4. Test the transfer in Arizona}
+HB~2720 legalized ADUs in some Arizona jurisdictions and not others. Predicted ADU permitting for covered
+jurisdictions is recorded before their permit data are examined, then compared with what they actually permitted
+(H3). If permit data allow, the covered and uncovered jurisdictions also give a direct Arizona estimate of the ADU
+effect, the strongest evidence available to the project.
+
+\subsection*{Baseline forecast}
+A panel model of annual permits by jurisdiction for 2010--2025 is compared with trend and naive forecasts in
+rolling-origin backtests over 2020--2025; the best-performing model produces the five-year baseline with prediction
+intervals.
+
+\subsection*{Uncertainty}
+Exposure, effect per parcel and baseline are uncertain together, so results are produced by simulation: each run draws exposure
+counts, effects per parcel (by bootstrap over training jurisdictions) and baseline paths from their estimated ranges, and
+the reported range covers all runs. A sensitivity analysis shows which input moves the Arizona total most.
+
+% =====================================================================
+\needspace{18\baselineskip}
+\subsection*{States under consideration}
+The following are proposals for review, not yet part of the design. Each names the step it would serve.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}P{1.65in}LP{1.25in}@{}}
+\toprule
+\hd{Source} & \hd{Proposed use} & \hd{Condition}\\ \midrule
+\zebra
+Inland California cities (Inland Empire, Central Valley, Sacramento) & Steps 1--3: weight training toward the California cities most similar to Arizona & Data in hand\\
+California AB~2097 (2023): no parking minimums within half a mile of a major transit stop & Step 1 for the parking scenario: areas inside and outside the half-mile, within the same cities & Requires transit-stop locations\\
+Oregon SB~1051 (2018): ADUs required in cities above 2,500 residents & Step 1: covered and uncovered cities & Only if city-level ADU permit counts exist\\
+Arizona HB~2720 (2024): ADUs required in municipalities above 75,000, about 17 & Step 4; the Morrison Institute (2026) brief may already report early outcomes & Obtain the brief; confirm the covered list\\
+Washington HB~1337 and HB~1110 (2023; compliance mid-2025) & Second-state application: predictions published now and checked as outcomes arrive & Too recent for training\\ \bottomrule
+\end{tabularx}}
+
+% =====================================================================
+\needspace{22\baselineskip}
+\section{Scenarios and outcome}\label{part:scen}
+
+\begin{tabularx}{\linewidth}{@{}P{1.05in}LP{1.0in}@{}}
+\toprule
+\hd{Scenario} & \hd{Evidence and modelling} & \hd{Proposed status}\\ \midrule
+\zebra
+ADUs & Strongest evidence: California permit reports for every jurisdiction, 2018--2025. Requires Arizona parcel counts. Only scenario with an Arizona test (H3). & Core\\
+Parking reduction & Associational evidence (Pfeiffer 2019; Minneapolis; San Diego). Modelled as a change in the permitting rate on existing eligibility; no new spatial data needed. & Core\\
+Development fees & No variation in our data. Calibrated from a published supply elasticity: the challenge's 50\% cut on \$50,000 per unit is about 4.6\% of typical single-family cost (the appendix). Reported with its full sensitivity range. & Core\\
+Middle housing & Low near-term uptake (SB~9; Minneapolis). Requires parcel data and a financial feasibility filter; shares the ADU parcel base. & If time allows\\
+Transit-oriented density & One relevant study; limited high-capacity transit in Arizona. & Not modelled\\ \bottomrule
+\end{tabularx}
+
+\textbf{Outcome.} The outcome is building permits (units authorized), the only measure available consistently across
+the Census survey, California's permit reports and the published studies. Permits overstate completed units; Chapple
+et al.\ (2020) report 6,668 ADU completions against 15,571 permits in 2019, and results will note this.
+
+% =====================================================================
+\section{Data}\label{part:data}
+All data must be downloadable without an account or subscription; \texttt{scripts/get\_data.sh} retrieves it and
+\texttt{docs/DATA\_PROVENANCE.md} records sources and limitations.
+
+\begin{tabularx}{\linewidth}{@{}P{1.6in}LP{1.0in}@{}}
+\toprule
+\hd{Dataset} & \hd{Use} & \hd{Status}\\ \midrule
+\zebra
+Census Building Permits Survey, 2010--2025 & Baseline; permit series for Arizona, Portland and Minneapolis & In hand\\
+ACS 5-year, 2020--2024 & Jurisdiction characteristics & In hand\\
+California HCD Annual Progress Reports, 2018--2025 & ADU and other permits by jurisdiction and year & In hand\\
+Arizona ADU permits since HB~2720 & H3 test & Phoenix open data; records requests\\
+Arizona parcels or building footprints & Eligible parcel counts; lot size & To source\\
+Construction cost and short-term rental listings & Feasibility conditions (Step~2) & To source\\
+Fee supply elasticity & Fee scenario & To source\\ \bottomrule
+\end{tabularx}
+
+% =====================================================================
+\needspace{14\baselineskip}
+\section{Scope}
+\begin{tabularx}{\linewidth}{@{}P{0.75in}LP{0.9in}@{}}
+\toprule
+\hd{Tier} & \hd{Includes} & \hd{Status}\\ \midrule
+\zebra
+\tierC & Steps 1--4 for ADUs (California response estimates, effect model with variable selection and held-out validation, comparability checks, HB~2720 test); parking and fee scenarios; baseline forecast; simulated uncertainty ranges; interactive tool & Must ship\\
+\tierS & Synthetic control for Portland and Minneapolis; leave-one-state-out (H5); middle housing with a feasibility filter; a second-state application & Planned\\
+\tierT & County-level results; rent feedback & Stretch\\
+\tierF & Other states; transit-oriented density; legislative tracking & Not in scope\\ \bottomrule
+\end{tabularx}
+
+% =====================================================================
+\section{Timeline}\label{part:time}
+\begin{tabularx}{\linewidth}{@{}P{1.35in}P{0.75in}L@{}}
+\toprule
+\hd{Phase} & \hd{Target} & \hd{Exit criterion}\\ \midrule
+\zebra
+0. Repository and workflow & Nov 5 (done) & CI passing; planning system in place\\
+1. Scope and data & Nov 12 & Scenarios, outcome, data sources and H1--H5 thresholds fixed\\
+2. Model & Nov 26 & Baseline, scenario estimates and sensitivity analysis run and tested\\
+3. Tool & Dec 4 & Runs from \texttt{scripts/run.sh} on a clean checkout\\
+4. Written deliverables & Dec 10 & All required documents complete\\
+5. Presentation & Dec 13 & Slides and five-minute demo exported\\
+6. Submission & Dec 15 & Repository public; security checks clean; entry submitted\\ \bottomrule
+\end{tabularx}
+
+Interview requests go out by November 7 so that interviews fall within Phase~2.
+Public-records requests for Arizona ADU permits must be sent by November 5 to arrive by November 24, assuming a two-
+to three-week response. If they do not arrive, H3 is reported as untested. Submission is due December 16, 11:59
+p.m.\ ET; the finalist demonstration is January 20, 2027.
+
+% =====================================================================
+\needspace{18\baselineskip}
+\section{Risks}\label{part:risks}
+\begin{tabularx}{\linewidth}{@{}LL@{}}
+\toprule
+\hd{Risk} & \hd{Response}\\ \midrule
+\zebra
+Statewide level effects are not identified & State the near-zero-baseline assumption; vary it in sensitivity analysis\\
+Arizona permit data arrive late or not at all & Phoenix open data first; report H3 as untested\\
+No keyless Arizona parcel data & Building footprints and ACS housing-stock counts, with wider intervals\\
+No fee elasticity estimate & Use a published housing supply elasticity; label the scenario low-confidence\\
+Results depend on California & Leave-one-state-out; covariate overlap checks\\
+Permit sources disagree & One source per analysis; document the difference\\
+Reduced capacity in Thanksgiving week & Agreed order of cuts: middle housing, second-state application, tool refinements\\ \bottomrule
+\end{tabularx}
+
+% =====================================================================
+\section{Open decisions}
+\begin{enumerate}
+\item Core scenarios: ADU, parking and fees (recommended), or fees replaced by middle housing.
+\item Outcome: building permits (recommended).
+\item Pass/fail thresholds for H1--H5.
+\item Whether to move the Phase~1 target to November 10.
+\item Who sends the Arizona records requests by November 5, and who leads the interviews.
+\end{enumerate}
+
+% =====================================================================
+\needspace{14\baselineskip}
+\section*{References}
+\addcontentsline{toc}{section}{References}
+{\small
+\begin{itemize}[leftmargin=1.2em,itemsep=3pt]
+\item Alameldin and Underriner (2023). \emph{San Diego's Success in Spurring Missing Middle Housing: The ADU Bonus Program.} Terner Center for Housing Innovation, UC Berkeley.
+\item Chapple, Garcia, Valchuis and Tucker (2020). \emph{Reaching California's ADU Potential: Progress to Date and the Need for ADU Finance.} Terner Center for Housing Innovation, UC Berkeley.
+\item City of Portland (2023). \emph{Residential Infill Project Year-One Report.}
+\item City of Portland (2025). \emph{Middle Housing in the Single-Dwelling Zones: Progress Report 2018--2024.}
+\item Garcia and Alameldin (2023). \emph{California's HOME Act Turns One: Data and Insights from the First Year of Senate Bill 9.} Terner Center for Housing Innovation, UC Berkeley.
+\item HCD (2026). \emph{Housing Element Annual Progress Report Data by Jurisdiction and Year}, 2018--2025. California Department of Housing and Community Development, via data.ca.gov.
+\item Mawhorter, Garcia and Raetz (2018). \emph{It All Adds Up: The Cost of Housing Development Fees in Seven California Cities.} Terner Center for Housing Innovation, UC Berkeley.
+\item Morrison Institute for Public Policy (2026). Brief update on ADUs and HB~2720, March 2026. Arizona State University.
+\item Pew Charitable Trusts (2024). \emph{Minneapolis Land Use Reforms Offer a Blueprint for Housing Affordability.}
+\item Pfeiffer (2019). \emph{Regulating ADUs in California: Local Approaches and Outcomes.} Terner Center for Housing Innovation and California Association of Realtors.
+\item U.S. Census Bureau. \emph{Building Permits Survey}, annual place files, 2010--2025; \emph{American Community Survey 5-year estimates}, 2020--2024.
+\end{itemize}}
+
+% =====================================================================
+\section*{Appendix: calculations}
+\addcontentsline{toc}{section}{Appendix: calculations}
+{\small
+\begin{tabularx}{\linewidth}{@{}LP{1.6in}@{}}
+\toprule
+\hd{Calculation} & \hd{Result}\\ \midrule
+\zebra
+ADU share of units permitted, HCD Table A2: 9,008 / 117,736 (2018); 31,805 / 176,188 (2022); 41,973 / 161,458 (2025) & 7.7\%; 18.1\%; 26.0\%\\
+HCD 2018 ADU permits against Chapple et al.\ (2020): 9,008 vs 5,911; 2019: 15,086 vs 15,571 & +52\%; $-$3\%\\
+HCD total units permitted against Census survey: 117,736 vs 113,502 (2018); 157,016 vs 101,545 (2024) & +4\%; +55\%\\
+Los Angeles SB~9 approvals / applications: 38 / 211 & 18\%\\
+Minneapolis stock growth relative to rest of state: 12\% / 4\% & 3.0$\times$\\
+Fee saving under the challenge scenario, $0.5 \times \$50{,}000$, as a share of typical single-family cost (\$540,804; Alameldin and Underriner 2023) & \$25,000; 4.6\%\\ \bottomrule
+\end{tabularx}}
+
+\end{document}

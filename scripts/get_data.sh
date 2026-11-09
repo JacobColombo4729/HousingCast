@@ -1,0 +1,186 @@
+#!/usr/bin/env bash
+# Download every public dataset HousingCast uses. No accounts or API keys.
+#
+#   scripts/get_data.sh            # download anything missing into data/raw/
+#   FORCE=1 scripts/get_data.sh    # re-download everything
+#
+# Settings (environment variables):
+#   DATA_DIR           where files go                    (default: data/raw)
+#   FORCE              1 = re-download existing files    (default: 0)
+#   BPS_START/BPS_END  Building Permits Survey years     (default: 2010/2025)
+#   BPS_REGIONS        BPS regional place files          (default: "West Midwest")
+#   ACS_YEAR           ACS 5-year end year               (default: 2024)
+#   ACS_TABLES         ACS detailed tables               (default: see below)
+#   ACS_PLACE_STATES   states whose places are kept      (default: "AZ CA MN OR")
+#   ACS_COUNTY_STATES  states whose counties are kept    (default: "AZ")
+#
+# Every download is appended to $DATA_DIR/download_log.tsv with its UTC time,
+# file path, source URL and SHA-256 (for docs/DATA_PROVENANCE.md). For ACS
+# files, the checksum is of the filtered file that is kept, not the national
+# source file.
+#
+# Requires: bash, curl, python3 (standard library only), and shasum or sha256sum.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+DATA_DIR="${DATA_DIR:-$ROOT/data/raw}"
+case "$DATA_DIR" in /*) ;; *) DATA_DIR="$ROOT/$DATA_DIR" ;; esac
+FORCE="${FORCE:-0}"
+BPS_START="${BPS_START:-2010}"
+BPS_END="${BPS_END:-2025}"
+BPS_REGIONS="${BPS_REGIONS:-West Midwest}"
+ACS_YEAR="${ACS_YEAR:-2024}"
+ACS_TABLES="${ACS_TABLES:-b01003 b19013 b25003 b25024 b25064 b25077}"
+ACS_PLACE_STATES="${ACS_PLACE_STATES:-AZ CA MN OR}"
+ACS_COUNTY_STATES="${ACS_COUNTY_STATES:-AZ}"
+
+BPS_BASE="https://www2.census.gov/econ/bps/Place"
+ACS_BASE="https://www2.census.gov/programs-surveys/acs/summary_file/${ACS_YEAR}/table-based-SF"
+
+LOG="$DATA_DIR/download_log.tsv"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+command -v curl >/dev/null || { echo "error: curl is required" >&2; exit 1; }
+command -v python3 >/dev/null || { echo "error: python3 is required" >&2; exit 1; }
+if command -v sha256sum >/dev/null; then sha() { sha256sum "$1" | cut -d' ' -f1; }
+elif command -v shasum >/dev/null; then sha() { shasum -a 256 "$1" | cut -d' ' -f1; }
+else echo "error: sha256sum or shasum is required" >&2; exit 1; fi
+
+mkdir -p "$DATA_DIR"
+[ -s "$LOG" ] || printf 'downloaded_utc\tfile\turl\tsha256\n' > "$LOG"
+
+# Path as recorded in the log: relative to the repo root when inside it.
+relpath() { case "$1" in "$ROOT"/*) echo "${1#"$ROOT"/}" ;; *) echo "$1" ;; esac; }
+
+log() {  # log <file> <url>
+  printf '%s\t%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(relpath "$1")" "$2" "$(sha "$1")" >> "$LOG"
+}
+
+need() {  # need <file>: true if the file should be (re)downloaded
+  [ "$FORCE" = "1" ] || [ ! -s "$1" ]
+}
+
+fetch() {  # fetch <url> <dest>: download atomically, with retries
+  curl -fsSL --retry 3 --retry-delay 2 -o "$2.part" "$1"
+  mv "$2.part" "$2"
+}
+
+# --- 1. Census Building Permits Survey: annual place files ---------------------
+echo "== Census Building Permits Survey, ${BPS_START}-${BPS_END} (${BPS_REGIONS})"
+mkdir -p "$DATA_DIR/census_bps"
+for year in $(seq "$BPS_START" "$BPS_END"); do
+  for region in $BPS_REGIONS; do
+    case "$region" in
+      West) prefix=we ;; Midwest) prefix=mw ;; South) prefix=so ;; Northeast) prefix=ne ;;
+      *) echo "error: unknown BPS region '$region'" >&2; exit 1 ;;
+    esac
+    dest="$DATA_DIR/census_bps/${prefix}${year}a.txt"
+    url="$BPS_BASE/${region}%20Region/${prefix}${year}a.txt"
+    if need "$dest"; then
+      echo "  $(relpath "$dest")"
+      fetch "$url" "$dest"
+      log "$dest" "$url"
+    fi
+  done
+done
+
+# --- 2. American Community Survey 5-year summary files -------------------------
+# The national files are large (the geography file alone is ~90 MB), so each is
+# streamed through a filter and only the selected geographies are kept.
+echo "== ACS 5-year ${ACS_YEAR}: places in ${ACS_PLACE_STATES}; counties in ${ACS_COUNTY_STATES}"
+ACS_DIR="$DATA_DIR/census_acs/$ACS_YEAR"
+mkdir -p "$ACS_DIR"
+changed=0
+
+geos="$ACS_DIR/geos.txt"
+geos_url="$ACS_BASE/documentation/Geos${ACS_YEAR}5YR.txt"
+if need "$geos"; then
+  echo "  $(relpath "$geos")"
+  fetch "$geos_url" "$TMP/geos_full.txt"
+  python3 -I - "$TMP/geos_full.txt" "$geos.part" "$ACS_PLACE_STATES" "$ACS_COUNTY_STATES" <<'PY'
+import sys
+src, dest, places, counties = sys.argv[1], sys.argv[2], set(sys.argv[3].split()), set(sys.argv[4].split())
+with open(src, encoding="utf-8") as f, open(dest, "w", encoding="utf-8", newline="\n") as out:
+    ix = {k: i for i, k in enumerate(f.readline().rstrip("\n").split("|"))}
+    out.write("GEO_ID|STUSAB|SUMLEVEL|NAME\n")
+    n = 0
+    for line in f:
+        r = line.rstrip("\n").split("|")
+        if r[ix["COMPONENT"]] != "00":
+            continue
+        lvl, st = r[ix["SUMLEVEL"]], r[ix["STUSAB"]]
+        if (lvl == "160" and st in places) or (lvl == "050" and st in counties):
+            out.write("|".join([r[ix["GEO_ID"]], st, lvl, r[ix["NAME"]]]) + "\n")
+            n += 1
+if n == 0:
+    sys.exit("error: no geographies matched the state filters")
+print(f"    kept {n} geographies")
+PY
+  mv "$geos.part" "$geos"
+  log "$geos" "$geos_url"
+  changed=1
+fi
+
+for table in $ACS_TABLES; do
+  dest="$ACS_DIR/${table}.dat"
+  url="$ACS_BASE/data/5YRData/acsdt5y${ACS_YEAR}-${table}.dat"
+  if [ "$changed" = "1" ] || need "$dest"; then
+    echo "  $(relpath "$dest")"
+    curl -fsSL --retry 3 --retry-delay 2 "$url" | python3 -I -c '
+import sys
+keep = {l.split("|", 1)[0] for l in open(sys.argv[1], encoding="utf-8")}
+inp = sys.stdin.buffer
+out = open(sys.argv[2], "wb")
+out.write(inp.readline())  # header row
+n = 0
+for line in inp:
+    if line.split(b"|", 1)[0].decode() in keep:
+        out.write(line); n += 1
+out.close()
+if n == 0:
+    sys.exit("error: no rows matched in " + sys.argv[2])
+' "$geos" "$dest.part"
+    mv "$dest.part" "$dest"
+    log "$dest" "$url"
+    changed=1
+  fi
+done
+
+# Joined table: one row per geography, estimate (_E) and margin of error (_M)
+# columns from every table. Derived from the files above, so not logged.
+lower() { echo "$1" | tr '[:upper:]' '[:lower:]' | tr ' ' '_'; }
+joined="$DATA_DIR/census_acs/acs5_${ACS_YEAR}_places_$(lower "$ACS_PLACE_STATES")_counties_$(lower "$ACS_COUNTY_STATES").csv"
+if [ "$changed" = "1" ] || need "$joined"; then
+  echo "  $(relpath "$joined")"
+  # shellcheck disable=SC2086
+  python3 -I - "$geos" "$joined.part" $(for t in $ACS_TABLES; do echo "$ACS_DIR/$t.dat"; done) <<'PY'
+import csv, sys
+geos, dest, tables = sys.argv[1], sys.argv[2], sys.argv[3:]
+rows = [l.rstrip("\n").split("|") for l in open(geos, encoding="utf-8")]
+header, order = rows[0], [r[0] for r in rows[1:]]
+data = {r[0]: list(r) for r in rows[1:]}
+for path in tables:
+    lines = [l.rstrip("\n").split("|") for l in open(path, encoding="utf-8")]
+    cols = lines[0][1:]
+    header += cols
+    vals = {r[0]: r[1:] for r in lines[1:]}
+    for g in order:
+        data[g] += vals.get(g, [""] * len(cols))
+with open(dest, "w", encoding="utf-8", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(header)
+    w.writerows(data[g] for g in order)
+PY
+  mv "$joined.part" "$joined"
+fi
+
+# --- 3. California HCD Annual Progress Reports (manual) ------------------------
+HCD="$DATA_DIR/ca_hcd_apr"
+if [ ! -d "$HCD" ] || [ -z "$(ls -A "$HCD" 2>/dev/null)" ]; then
+  echo "== California HCD Annual Progress Reports: manual step"
+  echo "   Download each table's CSV (A, A2, C-L, 2018-2025) and data dictionaries"
+  echo "   from https://www.hcd.ca.gov/apr into $(relpath "$HCD")/"
+fi
+
+echo "Done. Download log: $(relpath "$LOG")"

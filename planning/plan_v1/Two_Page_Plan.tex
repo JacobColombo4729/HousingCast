@@ -1,0 +1,192 @@
+\documentclass[10.5pt,letterpaper]{article}
+% =====================================================================
+%  Arizona Housing Reform Simulator: Project Plan
+%  Compile with: latexmk -xelatex plan.tex
+% =====================================================================
+\usepackage[sc]{mathpazo}
+\usepackage[no-math]{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{Inter}[Scale=0.92]
+\setmonofont{DejaVu Sans Mono}[Scale=0.80]
+\usepackage[letterpaper,margin=0.8in,headheight=14pt]{geometry}
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,tabularx,longtable,array,multirow}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.geometric}
+\usepackage{needspace}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+
+% ---------- Colors: light grayscale with one data blue ----------
+\definecolor{ink}{HTML}{1D1D1F}
+\definecolor{muted}{HTML}{6B6B6B}
+\definecolor{rule}{HTML}{D8D8D4}
+\definecolor{fill}{HTML}{F4F4F2}
+\definecolor{fill2}{HTML}{FAFAF8}
+\definecolor{edge}{HTML}{8A8A8A}
+\definecolor{data}{HTML}{2A78D6}
+\definecolor{datal}{HTML}{DCE8F7}
+\definecolor{core}{HTML}{3F3F3F}
+\definecolor{second}{HTML}{7A7A7A}
+\definecolor{third}{HTML}{B4B4B0}
+\color{ink}
+
+% ---------- Headings ----------
+\titleformat{\section}{\sffamily\Large\bfseries}{Part~\thesection}{0.8em}{}[\vspace{2pt}{\color{rule}\titlerule}]
+\titleformat{\subsection}{\sffamily\large\bfseries}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries}{}{0em}{}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+\titlespacing*{\subsection}{0pt}{14pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{2pt}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+
+% ---------- Header and footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}Arizona Housing Reform Simulator}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}Project Plan}
+\fancyfoot[C]{\sffamily\footnotesize\color{muted}\thepage}
+
+% ---------- Lists, tables, helpers ----------
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.4em}
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{6pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\hd}[1]{\sffamily\bfseries\small #1}
+\newcommand{\tg}[1]{{\sffamily\scriptsize\addfontfeature{LetterSpace=6}\color{muted}\MakeUppercase{#1}}}
+\newcommand{\zebra}{\rowcolors{2}{white}{fill2}}
+% ---------- Tier markers: a small dot plus a quiet label ----------
+\newcommand{\tierdot}[1]{\tikz[baseline=-0.6ex]{#1}}
+\newcommand{\dotC}{\tierdot{\fill[ink] (0,0) circle (2.1pt);}}
+\newcommand{\dotS}{\tierdot{\draw[ink,line width=0.5pt] (0,0) circle (2.1pt); \fill[ink] (0,0) -- (90:2.1pt) arc (90:270:2.1pt) -- cycle;}}
+\newcommand{\dotT}{\tierdot{\draw[ink,line width=0.6pt] (0,0) circle (2.1pt);}}
+\newcommand{\dotF}{\tierdot{\draw[edge,line width=0.6pt,dash pattern=on 0.9pt off 0.9pt] (0,0) circle (2.1pt);}}
+\newcommand{\tierlabel}[2]{\mbox{#1\hspace{0.3em}{\sffamily\scriptsize\addfontfeature{LetterSpace=8}\color{muted}\MakeUppercase{#2}}}}
+\newcommand{\tierC}{\tierlabel{\dotC}{Core}}
+\newcommand{\tierS}{\tierlabel{\dotS}{Second}}
+\newcommand{\tierT}{\tierlabel{\dotT}{Third}}
+\newcommand{\tierF}{\tierlabel{\dotF}{Future}}
+\newcommand{\ok}{\textcolor{ink}{$\bullet$}}
+
+% ---------- Boxes ----------
+\newtcolorbox{keybox}{enhanced,breakable,colback=fill,colframe=fill,borderline west={2.5pt}{0pt}{edge},
+  sharp corners,boxrule=0pt,left=10pt,right=10pt,top=7pt,bottom=7pt}
+\newtcolorbox{levels}[1]{enhanced,colback=fill2,colframe=rule,boxrule=0.5pt,sharp corners,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,
+  title={\sffamily\bfseries\small #1},coltitle=ink,detach title,before upper={\tcbtitle\par\smallskip}}
+\newcommand{\lvl}[2]{\par\noindent\makebox[5.6em][l]{\sffamily\footnotesize\bfseries\color{muted}#1}%
+  \parbox[t]{\dimexpr\linewidth-5.6em\relax}{#2}\par\smallskip}
+\newtcolorbox{tierbox}[2]{enhanced,breakable,colback=white,colframe=rule,boxrule=0.6pt,sharp corners,
+  borderline west={2.5pt}{0pt}{#1},left=10pt,right=10pt,top=6pt,bottom=6pt,
+  title={\sffamily\bfseries #2},coltitle=ink,colbacktitle=fill,fonttitle=\sffamily\bfseries,
+  toptitle=3pt,bottomtitle=3pt}
+\newtcolorbox{weekbox}[3]{enhanced,colback=white,colframe=rule,boxrule=0.6pt,sharp corners,
+  left=8pt,right=8pt,top=2pt,bottom=6pt,before upper={\parskip=2pt},
+  title={\sffamily\bfseries Week #1 \hspace{0.6em}{\mdseries\color{muted}#2}\hfill #3},
+  coltitle=ink,colbacktitle=fill,toptitle=3pt,bottomtitle=3pt}
+\newcommand{\lanes}[4]{%
+\vspace*{-\parskip}{\renewcommand{\arraystretch}{1.1}%
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+{\sffamily\scriptsize\bfseries\color{muted}MODEL AND DATA} & {\sffamily\scriptsize\bfseries\color{muted}TOOL} & {\sffamily\scriptsize\bfseries\color{muted}DOCS AND QUALITY}\\
+{\small #1} & {\small #2} & {\small #3}\\
+\end{tabularx}}\par\smallskip
+{\color{rule}\rule{\linewidth}{0.4pt}}\par\vspace{-2pt}
+{\sffamily\scriptsize\bfseries\color{muted}DONE WHEN}\hspace{0.6em}{\small #4}\par}
+
+% ---------- Code listings ----------
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,showstringspaces=false,
+  breaklines=true,commentstyle=\color{muted},keywordstyle=\bfseries,frame=none,
+  backgroundcolor=\color{fill2},xleftmargin=6pt,xrightmargin=6pt,aboveskip=6pt,belowskip=6pt}
+\DeclareTCBListing{code}{ O{} }{enhanced,listing only,colback=fill2,colframe=rule,boxrule=0.5pt,sharp corners,breakable,
+  left=6pt,right=6pt,top=3pt,bottom=3pt,listing options={basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,showstringspaces=false,#1}}
+
+% =====================================================================
+\begin{document}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}Two-page summary}
+\noindent{\sffamily\footnotesize\color{muted} HOUSING DATA AND TECHNOLOGY INNOVATION CHALLENGE}\par\vspace{4pt}
+\noindent{\sffamily\fontsize{20}{24}\selectfont\bfseries Arizona Housing Reform Simulator}\par\vspace{2pt}
+\noindent{\sffamily\color{muted} Project plan in two pages \textperiodcentered{} October 2026}\par
+{\color{rule}\rule{\linewidth}{0.6pt}}\par
+
+\subsection*{What we are building}
+A transparent model and interactive website that estimates how many additional housing permits Arizona would issue over five years under three reforms: a 50\% cut in development fees, reduced parking requirements, and extending ADU legalization to the smaller cities and towns current law does not cover. Statewide middle housing is a stretch fourth scenario. Results are ranges, with the assumptions that drive them and a plain statement of what the model cannot tell a policymaker.
+
+\begin{keybox}
+\sffamily\bfseries Added permits = Eligible lots $\times$ Share usable $\times$ Share profitable $\times$ Build rate \\ $-$ Permits that would have been issued anyway
+\end{keybox}
+
+\subsection*{Where we start}
+\begin{itemize}
+\item \textbf{Baseline:} with current rules, about 259,000 permits for 2026--2030 (likely range 207,000--326,000), projected from 2025's 51,532 permits with no assumed growth. These figures come from the 2016--2025 window and are provisional until the 1990--2025 window is run. The no-growth model beat a growth model in backtests (13.6\% vs 56.6\% error).
+\item \textbf{Arizona's current laws:} HB 2720 (ADUs) and HB 2721 (middle housing) apply to the 16 cities and towns above 75,000 people, and HB 2928 (2025) extends the ADU rules to every county. Our ADU scenario covers only the smaller cities and towns left out; the middle housing scenario also covers unincorporated land. Only lots not already covered are counted.
+\item \textbf{Permit history:} we will use 1990--2025 as the main window because it covers two full cycles, including the 2006--2011 bust. We compare it with 2016--2025 and 2006--2025, and the backtest picks the default.
+\end{itemize}
+
+\subsection*{How it is judged}
+Transparency 30\%, Replicability 25\%, Usability 20\%, Methodology 15\%, Policy Insight 10\%. Three-quarters of the score rewards a model people can follow, rerun and use, so every piece is written in plain words, a simple formula and the full formula.
+
+\subsection*{What we build, by tier}
+\begin{tabularx}{\linewidth}{@{}P{0.75in}LP{1.15in}@{}}
+\toprule
+\hd{Tier} & \hd{What it includes} & \hd{Status}\\ \midrule
+\zebra
+\tierC & Baseline, eligible lots from public data, share usable, a published supply elasticity for fee and parking, master equation, Monte Carlo ranges, tornado chart, tests; website with scenario picker, sliders and range headline. Each piece must be explainable in two plain sentences, or it moves down a tier & \textbf{Must ship} by Nov 17\\
+\tierS & Feasibility curve and calibration, Market Feedback shortcut (new supply lowers prices), Arizona Data Check (tests ADU inputs against the 2024 law) & \textbf{Committed} by Dec 1\\
+\tierT & Market Feedback solver, Sobol driver ranking, county baseline, ramp-up, substitution, pooled evidence, middle housing scenario, map & \textbf{Stretch}, only if ahead\\
+\tierF & Machine learning challenger, transit-oriented density, agent-based models & \textbf{Not built}\\ \bottomrule
+\end{tabularx}
+
+\subsection*{Timeline}
+\begin{tabularx}{\linewidth}{@{}P{1.35in}L@{}}
+\toprule
+\hd{Date} & \hd{Milestone}\\ \midrule
+\zebra
+October 14 & Coding period opens; data download; every ``verify'' item and citation checked against its source; baseline rewritten (pre-October 14 work is reference only)\\
+November 17 & \textbf{Checkpoint 1:} Core complete, tested and passing the two-sentence test. If not met, no add-on work.\\
+December 1 & \textbf{Checkpoint 2:} add-ons stable. If not met, cut what is not ready.\\
+December 14 & \textbf{Freeze:} full rebuild passes on a clean machine; no new features\\
+December 16 & Submission due, 11:59 p.m. ET\\
+January 20, 2027 & Finalist demo: 15 minutes plus 5 minutes of questions\\ \bottomrule
+\end{tabularx}
+
+\subsection*{Data}
+\begin{tabularx}{\linewidth}{@{}P{1.75in}LP{0.95in}@{}}
+\toprule
+\hd{Source} & \hd{Used for} & \hd{Status}\\ \midrule
+\zebra
+Census Building Permits Survey & Baseline, 1990--2025; today's build rate; city permit totals & Have\\
+Census population estimates, ACS & Which cities are covered; single-family homes, rents and values & Download\\
+Building footprints, land cover & Default for eligible lots, with ACS & Download\\
+One county's parcel file & Check on the public-data lot estimates & Request\\
+City ADU permit records & Arizona Data Check & Request\\ \bottomrule
+\end{tabularx}
+\vspace{4pt}\par Inputs no dataset measures, such as how many owners would build, are set as ranges from published studies and tested by Driver Ranking. Owner names are dropped from parcel files on load. Every figure is kept once, with its source, in a figures register.
+
+\subsection*{Top risks}
+\begin{tabularx}{\linewidth}{@{}P{1.6in}L@{}}
+\toprule
+\hd{Risk} & \hd{Response}\\ \midrule
+\zebra
+Parcel data & Public data is the default, so a slow parcel file only delays the one-county check\\
+ADU permit records & The Arizona Data Check becomes a documented attempt; rely on published estimates\\
+Scope & Checkpoint rules are binding; no Third-tier work before December 1\\ \bottomrule
+\end{tabularx}
+
+\subsection*{The tool}
+A static website on GitHub Pages. The model runs in Python ahead of time and publishes its results, so the site is fast, free to host and fully reproducible from the repository with one command.
+
+\begin{keybox}\textbf{Worst case:} we submit the complete, tested Core on time.\end{keybox}
+\end{document}
