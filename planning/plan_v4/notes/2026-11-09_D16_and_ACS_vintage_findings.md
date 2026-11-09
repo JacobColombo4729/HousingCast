@@ -60,7 +60,7 @@ The Republic report says the **League of Arizona Cities and Towns surveyed citie
 - ~~Confirm which two cities allowed ADUs in all residential zones~~ **Done:** Tucson and Mesa.
 - Phoenix: effective date found (early November 2023); **still to confirm** exactly what was allowed before (guest quarters without kitchens?) and the ordinance number, from the September 6, 2023 council agenda and the related text amendment.
 - Queen Creek: confirm whether "by right since 2015" was a 2015 code change or an older rule, and get the ADU count from the town directly.
-- **Request the League of Arizona Cities and Towns' casita survey** (counts by city) and its list of cities allowing ADUs. This would also start the small-city inventory.
+- **League of Arizona Cities and Towns' casita survey** (counts by city) and its list of cities allowing ADUs: **requested November 9** from League staff (member services and the legislative team), along with a question about reuse terms for the City & Town Data spreadsheet. **Follow up around November 16** if there is no reply. The survey would also start the small-city inventory.
 - Find adoption dates for the other covered cities' pre-HB 2720 ADU rules, where they changed during 2015-2024.
 
 ---
