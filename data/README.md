@@ -18,6 +18,7 @@ Requires bash, curl, python3 (standard library only) and `shasum` or `sha256sum`
 | `data/raw/census_bps/` | Census Building Permits Survey, annual place files, 2010-2025, for the West (`we`), Midwest (`mw`) and Northeast (`ne`) regions: every state in those regions (34 states). In New England, permits are issued by towns, identified by the `FIPS MCD` code | Automatic |
 | `data/raw/census_acs/` | ACS 5-year (2020-2024) summary files: population (B01003), median household income (B19013), tenure (B25003), units in structure (B25024), median rent (B25064), median home value (B25077). Kept: places in AZ, CA, MN and OR; counties in AZ; towns (county subdivisions) in CT, ME, NH and VT. Filtered tables in `2024/`, joined into one CSV per filter set with estimate (`_E`) and margin of error (`_M`) columns | Automatic |
 | `data/raw/league_city_town/` | League of Arizona Cities and Towns, [Arizona City & Town Data](https://www.azleague.org/199/Arizona-City-Town-Data): one row per Arizona city and town with the 2024 Census population estimate, county, legislative district, incorporation date, services (including wastewater) and finances | Automatic |
+| `data/raw/az_city_permits/` | Building permits that mention ADUs, casitas or guest houses, from the open data portals of **Mesa** (2003 onward) and **Tempe** (2019 onward). Addresses, parcels, coordinates, applicant and contractor details are dropped at download; each property is replaced by an anonymous `site_key`. Cleaned into ADU counts by city and year by `src/housing_model/ingest/adu_permits.py` (see below) | Automatic |
 | `data/raw/ca_hcd_apr/` | California HCD Housing Element Annual Progress Report tables (A, A2, C-L), 2018-2025, with data dictionaries. Used only for the California test (H5) | Manual: download each table's CSV from https://www.hcd.ca.gov/apr (California Open Data) |
 
 ### Settings
@@ -49,6 +50,17 @@ Each automatic download is appended to `data/raw/download_log.tsv` with its UTC 
 - **Joining BPS to ACS:** places join on `1600000US` + state FIPS + place FIPS. Arizona county unincorporated areas join to ACS counties (`0500000US04xxx`). **New England towns join on state plus the MCD code**, not the full county-subdivision ID: Connecticut replaced its counties with planning regions, so older permit files carry old county codes.
 - **ACS vintages:** the 2020-2024 files describe conditions after most training reforms. The 2015-2019 vintage exists only as a Census "prototype" with a CSV geography file, and 2012-2016 only in the older sequence-based format; neither is supported by the script yet. The Census Data API is not used because it now requires a key.
 - **League city and town data:** the League updates the file without notice, so a later download may differ; the log records which version was used. No license is stated, so it stays out of git and only derived values (population, legislative district, wastewater service) are used until reuse terms are confirmed.
+
+### Clean ADU counts for Arizona cities
+
+The city permit files are *candidates*: anything mentioning an ADU, casita or guest house. To turn them into ADU counts by city and year:
+
+```bash
+PYTHONPATH=src python3 -m housing_model.ingest.adu_permits data/raw/az_city_permits data/derived
+PYTHONPATH=src python3 -m unittest discover -s tests     # tests for the rules
+```
+
+This writes `data/derived/az_adu_permit_decisions.csv` (every permit, with its decision and reason) and `data/derived/az_adu_permits_by_city_year.csv` (counts, split into detached, attached, conversion and unspecified ADUs, with the number of permits excluded for each reason). The rules exclude permits that were never issued, commercial and park-model permits, ancillary permits (water, paving, electrical and similar), demolitions, new houses that include a casita, and work on existing ADUs; then each ADU project at the same property is counted once. Permit descriptions are free text and occasionally contain names, so the decisions file stays local; only counts should be published. A spot check of 40 counted permits found about 90% to be genuine new ADUs.
 
 ## Sample data
 
