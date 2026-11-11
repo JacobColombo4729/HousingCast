@@ -17,6 +17,7 @@ Requires bash, curl, python3 (standard library only) and `shasum` or `sha256sum`
 |---|---|---|
 | `data/raw/census_bps/` | Census Building Permits Survey, annual place files, 2010-2025, for the West (`we`), Midwest (`mw`) and Northeast (`ne`) regions: every state in those regions (34 states). In New England, permits are issued by towns, identified by the `FIPS MCD` code | Automatic |
 | `data/raw/census_acs/` | ACS 5-year (2020-2024) summary files: population (B01003), median household income (B19013), tenure (B25003), units in structure (B25024), median rent (B25064), median home value (B25077). Kept: places in AZ, CA, MN and OR; counties in AZ; towns (county subdivisions) in CT, ME, NH and VT. Filtered tables in `2024/`, joined into one CSV per filter set with estimate (`_E`) and margin of error (`_M`) columns | Automatic |
+| `data/raw/census_gazetteer/` | Census [Gazetteer](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html) place files (2024): each place's GEOID, name, land area and internal point (latitude and longitude). Arizona only by default. Used to place cities on maps | Automatic |
 | `data/raw/league_city_town/` | League of Arizona Cities and Towns, [Arizona City & Town Data](https://www.azleague.org/199/Arizona-City-Town-Data): one row per Arizona city and town with the 2024 Census population estimate, county, legislative district, incorporation date, services (including wastewater) and finances | Automatic |
 | `data/raw/az_city_permits/` | Building permits that mention ADUs, casitas or guest houses, from the open data portals of **Mesa** (2003 onward) and **Tempe** (2019 onward). Addresses, parcels, coordinates, applicant and contractor details are dropped at download; each property is replaced by an anonymous `site_key`. Cleaned into ADU counts by city and year by `src/housing_model/ingest/adu_permits.py` (see below) | Automatic |
 | `data/raw/ca_hcd_apr/` | California HCD Housing Element Annual Progress Report tables (A, A2, C-L), 2018-2025, with data dictionaries. Used only for the California test (H5) | Manual: download each table's CSV from https://www.hcd.ca.gov/apr (California Open Data) |
@@ -35,6 +36,8 @@ Environment variables change what is downloaded:
 | `ACS_PLACE_STATES` | `AZ CA MN OR` | States whose places are kept |
 | `ACS_COUNTY_STATES` | `AZ` | States whose counties are kept |
 | `ACS_COUNTY_SUBDIVISION_STATES` | `CT ME NH VT` | States whose towns are kept |
+| `GAZ_YEAR` | `2024` | Gazetteer year |
+| `GAZ_STATES` | `04` | State FIPS codes for Gazetteer place files |
 | `LEAGUE_URL` | the League's XLSX link | Source of the city and town data |
 
 The ACS filters in use are recorded in `census_acs/<year>/filters.txt`. If they change, the ACS files are filtered again, so they never go stale.

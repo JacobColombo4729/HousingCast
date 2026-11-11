@@ -6,9 +6,29 @@ Design work for the HousingCast dashboard (decision log D-009, D-010, D-024, D-0
 
 | File | What it is | Status |
 |---|---|---|
-| [`mockups/dashboard_v1.html`](mockups/dashboard_v1.html) | First dashboard mockup (task V1), premium data-journalism style (D-024) | Draft for review |
+| [`mockups/dashboard_v1.html`](mockups/dashboard_v1.html) | First dashboard mockup (task V1), premium data-journalism style (D-024) | Superseded by v2; kept for comparison |
+| [`mockups/dashboard_v2.html`](mockups/dashboard_v2.html) | One scrolling page: real US map, Arizona county map, three policy cards, permit chart with widening range, continuous sliders (D-030, D-031) | Superseded by v3; kept for comparison |
+| [`mockups/dashboard_v3.html`](mockups/dashboard_v3.html) | v2 plus: city circles, three-chapter timeline with state and local reform events, a "this year" panel, and comparing up to three reforms with a rough package bracket (D-032 to D-034) | Draft for review |
 
-Open the file directly in a browser; it needs no internet connection or build step. Link to a screen with `#national`, `#arizona`, `#levers`, `#score` or `#trace`.
+Open any file directly in a browser; neither needs an internet connection. v1 links to a screen with `#national`, `#arizona`, `#levers`, `#score` or `#trace`.
+
+### dashboard_v3: what changed
+
+**Real (added):** city and town locations (2024 Census Gazetteer) and permits by place and year (Census BPS, 2010-2025; unincorporated areas drawn at the county center); reform dates from `config/reform_events.yaml` (hollow markers are still to verify).
+
+**Illustrative (added):** the package bracket and each city's share of a county's added permits.
+
+**Screens, top to bottom:** national map; Arizona map with city circles over lightly shaded counties (in projection years, cities newly covered by the ADU extension get an orange ring; local reforms pulse when their year arrives) and a "this year" panel; a timeline in three chapters (history, baseline window, your scenario) with state-law and local-reform tracks, playing from 2021 by default or from 2010; county detail; up to three reform cards to compare, with why they aren't added; the comparison chart with an optional package bracket and a one-sentence context; sliders for whichever selected reform is active. The total-permits mode is gone (D-032).
+
+### dashboard_v2: what is real and what is illustrative
+
+**Real:** the state and county boundaries (Census cartographic boundaries via us-atlas); Arizona's permits by county and year, 2010-2025 (Census Building Permits Survey, total units, summed by county); each county's single-family homes and median home value (ACS 2020-2024); city populations and counties (League of Arizona Cities and Towns, 2024 Census estimates); state roles; the baseline method (2021-2025 average, D-030); event dates on the chart.
+
+**Illustrative:** every projection, range and slider effect. The page's script contains a placeholder version of the master equation with made-up response sizes; the real model will supply Monte Carlo draws computed in Python (D-031).
+
+**Screens, top to bottom:** national map (click a state); Arizona county heat map with a continuous year slider, play button, a "jump to 2025" button (the last Census year; projections start in 2026) and three measures (permits per 1,000 homes, the default, which shows real Census data through 2025; added by the reform; total permits), plus a county detail panel; three policy cards (ADU extension, parking reduction, fee cut); the permit chart (change from baseline or total permits, baseline toggle, 50% and 80% ranges, event markers, a sealed-prediction dot); continuous sliders for each policy with evidence badges.
+
+**Rebuilding the v2 and v3 data:** `python3 -I design/build_mockup_data.py GEO_DIR`, where GEO_DIR holds us-atlas 3.0.1 `states-10m.json` and `counties-10m.json`. It reads `data/raw/` (from `scripts/get_data.sh`) and `config/reform_events.yaml`, and needs `openpyxl` and `pyyaml`. Output goes to `mockups/data/`. Third-party libraries are in `mockups/vendor/` with their licenses (all ISC).
 
 ### dashboard_v1: what is real and what is illustrative
 
@@ -31,8 +51,13 @@ Open the file directly in a browser; it needs no internet connection or build st
 
 ### Known shortcuts
 
-- The county map is a schematic grid; the real map uses Census TIGER boundaries drawn as SVG.
-- No ranges are recalculated when the slider moves; the real dashboard reads precomputed results.
+- v1: the county map is a schematic grid, and ranges don't recalculate when the slider moves.
+- v2: the data is annual, so between whole years the map colors blend linearly; the in-between values are visual only.
+- v2: the chart is built once and updated in place; its axis moves only when the data outgrows it (a handful of animated changes across a full slider sweep).
+- v2: the coverage-threshold slider changes in small steps as individual cities cross it; that is real, since cities are discrete.
+- v2: in total-permits mode the reform's effect is a thin band on top of the baseline; that is why "change from baseline" is the default.
+- v3: the package bracket is a pair of bounds, not an estimate; the model doesn't estimate how reforms interact.
+- v3: a city's added permits are its share of the county's (single-family homes for the ADU extension, baseline permits for the others).
 - Fonts are system fonts so the file works offline.
 
 ## Decisions

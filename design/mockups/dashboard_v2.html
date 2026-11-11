@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HousingCast Dashboard Mockup v2</title>
+<style>
+:root{
+  --bg:#f7f5f0; --surface:#ffffff; --ink:#1b1a17; --ink-2:#4a4740; --muted:#7a766c; --rule:#e2ddd2;
+  --accent:#c2410c; --accent-soft:rgba(194,65,12,.16); --accent-mid:rgba(194,65,12,.30);
+  --data:#1d4ed8; --checked:#0f766e; --warn:#a16207;
+  --role-target:#c2410c; --role-training:#1d4ed8; --role-control:#64748b; --role-test:#7c3aed; --role-forward:#0f766e;
+  --role-none:#e7e3da; --state-stroke:#ffffff;
+  --banner:#fff4d6; --banner-ink:#6b4e00;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14130f; --surface:#1d1c18; --ink:#f3f1ea; --ink-2:#cfcabd; --muted:#9a958a; --rule:#34312a;
+    --accent:#fb923c; --accent-soft:rgba(251,146,60,.16); --accent-mid:rgba(251,146,60,.32);
+    --data:#60a5fa; --checked:#2dd4bf; --warn:#facc15;
+    --role-target:#fb923c; --role-training:#60a5fa; --role-control:#94a3b8; --role-test:#a78bfa; --role-forward:#2dd4bf;
+    --role-none:#2c2a24; --state-stroke:#14130f; --banner:#3a2f0b; --banner-ink:#fde68a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14130f; --surface:#1d1c18; --ink:#f3f1ea; --ink-2:#cfcabd; --muted:#9a958a; --rule:#34312a;
+  --accent:#fb923c; --accent-soft:rgba(251,146,60,.16); --accent-mid:rgba(251,146,60,.32);
+  --data:#60a5fa; --checked:#2dd4bf; --warn:#facc15;
+  --role-target:#fb923c; --role-training:#60a5fa; --role-control:#94a3b8; --role-test:#a78bfa; --role-forward:#2dd4bf;
+  --role-none:#2c2a24; --state-stroke:#14130f; --banner:#3a2f0b; --banner-ink:#fde68a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.banner{background:var(--banner);color:var(--banner-ink);font-size:13px;text-align:center;padding:6px 16px}
+header.top{border-bottom:1px solid var(--rule);background:var(--surface)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px}
+.brand{font-family:var(--serif);font-size:22px;font-weight:700}
+.brand span{color:var(--accent)}
+.themebtn{background:none;border:1px solid var(--rule);border-radius:999px;color:var(--ink-2);padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+section{padding:30px 0}
+section+section{border-top:1px solid var(--rule)}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1,h2{font-family:var(--serif);letter-spacing:-.015em;line-height:1.15}
+h1{font-size:clamp(26px,4vw,38px);margin:6px 0 8px}
+h2{font-size:clamp(22px,3vw,30px);margin:6px 0 8px}
+p.dek{color:var(--ink-2);font-size:17px;max-width:760px;margin:0 0 20px}
+.grid{display:grid;gap:20px}
+.cols{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+@media (max-width:880px){.cols{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.card h3{font-family:var(--serif);font-size:19px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 10px}
+.foot{color:var(--muted);font-size:12px;margin:10px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--ink-2);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg text{fill:var(--ink-2);font-family:var(--sans)}
+.state{stroke:var(--state-stroke);stroke-width:.8;cursor:pointer;transition:opacity .2s}
+.state:hover{opacity:.82}
+.state.sel{stroke:var(--ink);stroke-width:2.2}
+.county{stroke:var(--surface);stroke-width:1;cursor:pointer}
+.county.sel{stroke:var(--ink);stroke-width:2.5}
+/* one label color on every shade: dark text with a light outline, so labels never flip color */
+.clabel{fill:#1b1a17 !important;stroke:rgba(255,255,255,.85);stroke-width:3px;stroke-linejoin:round;paint-order:stroke}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;color:#fff}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--rule)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;padding:6px 11px;font:inherit;font-size:13px;color:var(--ink-2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.yearctl{display:flex;gap:10px;align-items:center;margin-top:10px}
+.yearctl input{flex:1;accent-color:var(--accent)}
+.yearlab{font-family:var(--serif);font-size:26px;font-weight:700;min-width:62px;font-variant-numeric:tabular-nums}
+.policies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.policies{grid-template-columns:1fr}}
+.policy{text-align:left;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:16px;cursor:pointer;font:inherit;color:var(--ink)}
+.policy[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.policy .pn{font-family:var(--serif);font-size:19px;font-weight:700}
+.policy .pd{color:var(--ink-2);font-size:13px;margin:4px 0 10px}
+.policy .pv{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.policy .pr{color:var(--muted);font-size:12px}
+.headline{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.big{font-family:var(--serif);font-size:clamp(40px,6vw,60px);font-weight:700;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.range{font-size:17px;color:var(--ink-2)}
+.chartwrap{position:relative}
+.axis line,.axis path{stroke:var(--rule)}
+.gridline{stroke:var(--rule);stroke-dasharray:2 3}
+.hist{fill:none;stroke:var(--ink);stroke-width:2}
+.base{fill:none;stroke:var(--ink-2);stroke-width:1.6;stroke-dasharray:5 4}
+.med{fill:none;stroke:var(--accent);stroke-width:2.4}
+.band80{fill:var(--accent-soft)} .band50{fill:var(--accent-mid)}
+.event line{stroke:var(--muted);stroke-dasharray:2 3}
+.event text{font-size:11px;fill:var(--muted)}
+.sealed{fill:var(--surface);stroke:var(--checked);stroke-width:2}
+.yearmark{stroke:var(--ink);stroke-width:1;opacity:.35}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 8px;border-radius:6px;opacity:0;transition:opacity .15s;white-space:nowrap}
+.sliders{display:grid;gap:16px}
+.sl label{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600}
+.sl .val{font-family:var(--serif);font-size:18px;color:var(--accent);font-variant-numeric:tabular-nums}
+.sl input{width:100%;accent-color:var(--accent)}
+.sl .note{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.badge{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:4px;padding:1px 6px;border:1px solid currentColor;margin-left:6px;vertical-align:1px}
+.b-obs{color:var(--ink-2)} .b-est{color:var(--data)} .b-ass{color:var(--warn)} .b-chk{color:var(--checked)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:1px solid var(--rule);padding:5px}
+td{border-bottom:1px solid var(--rule);padding:6px 5px}
+td.n,th.n{text-align:right}
+.limits{border-left:3px solid var(--warn);background:var(--surface);padding:12px 16px;border-radius:0 8px 8px 0;font-size:14px;color:var(--ink-2)}
+.limits b{color:var(--ink)}
+.hidden{display:none}
+:focus-visible{outline:3px solid var(--data);outline-offset:2px}
+/* map shapes show focus and selection with a border, not the browser's rectangular outline */
+.state:focus,.county:focus,.state:focus-visible,.county:focus-visible{outline:none}
+.state:focus-visible,.county:focus-visible{stroke:var(--ink);stroke-width:2.5}
+</style>
+</head>
+<body>
+<div class="banner" role="note">Design mockup v2. <strong>Real:</strong> the map boundaries, Arizona's permit history 2010-2025 (Census), homes, values and city populations. <strong>Illustrative:</strong> every projection, range and slider effect; the model has not been run.</div>
+<header class="top"><div class="wrap"><div class="brand">Housing<span>Cast</span></div><button class="themebtn" id="themebtn">Theme</button></div></header>
+
+<main class="wrap">
+
+<!-- NATIONAL -->
+<section id="national">
+  <div class="kicker">Where the evidence comes from</div>
+  <h1>Learned from states that already reformed, proven on Arizona</h1>
+  <p class="dek">Each state's role in HousingCast. Click a state. Arizona is fully set up; states that aren't get no predictions until their current rules are added.</p>
+  <div class="grid cols">
+    <div class="card"><svg id="usmap" viewBox="0 0 975 610" role="img" aria-label="United States map colored by each state's role"></svg><div class="legend" id="legend"></div></div>
+    <div class="card" id="stateinfo" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- STATE -->
+<section id="statesec">
+  <div id="notset" class="hidden"></div>
+  <div id="azview">
+    <div class="kicker">Arizona · county view</div>
+    <h2 id="maptitle">Permits per 1,000 homes, 2030</h2>
+    <div class="grid cols">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div class="seg" role="group" aria-label="Map measure">
+            <button aria-pressed="true" data-metric="rate">Permits per 1,000 homes</button>
+            <button aria-pressed="false" data-metric="added_rate">Added by the reform</button>
+            <button aria-pressed="false" data-metric="total">Total permits</button>
+          </div>
+        </div>
+        <svg id="azmap" viewBox="0 0 520 560" role="img" aria-label="Arizona counties shaded by the selected measure"></svg>
+        <div class="yearctl"><button class="btn ghost" id="play" aria-label="Play years">▶ Play</button><input type="range" id="year" min="2010" max="2030" step="0.01" value="2030" aria-label="Year"><div class="yearlab" id="yearlab">2030</div></div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost" id="jump">Jump to 2025 · last Census year</button><span class="foot" style="margin:0">Projections start in 2026.</span></div>
+        <div class="legend" id="maplegend"></div>
+        <p class="foot">2010-2025: Census permits. 2026-2030: baseline plus the selected reform's projected effect (illustrative). Rates use the 2024 housing stock. Colors blend smoothly between years; the in-between values are visual only.</p>
+      </div>
+      <div class="card" id="countyinfo" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- POLICIES -->
+<section id="policysec">
+  <div class="kicker">Choose a reform</div>
+  <h2>Three reforms, each compared with current rules</h2>
+  <div class="policies" id="policies"></div>
+</section>
+
+<!-- CHART + SLIDERS -->
+<section id="scenario">
+  <div class="grid cols">
+    <div class="card">
+      <div class="kicker" id="chartkicker"></div>
+      <div class="headline"><div class="big" id="big">+0</div><div class="range" id="rangetxt"></div></div>
+      <div class="row" style="justify-content:space-between;margin:14px 0 6px">
+        <div class="seg" role="group" aria-label="Chart mode"><button aria-pressed="true" data-mode="change">Change from baseline</button><button aria-pressed="false" data-mode="total">Total permits</button></div>
+        <div class="seg" role="group" aria-label="Baseline"><button aria-pressed="true" data-base="avg">Baseline: 2021-25 average</button><button aria-pressed="false" data-base="last">2025 only</button></div>
+      </div>
+      <div class="chartwrap"><svg id="chart" viewBox="0 0 720 360" role="img" aria-label="Permits over time with the projected range"></svg><div class="tip" id="tip"></div></div>
+      <div class="legend"><span><i style="background:var(--ink)"></i>Census permits</span><span><i style="background:var(--ink-2)"></i>Baseline (no reform)</span><span><i style="background:var(--accent)"></i>Middle estimate</span><span><i style="background:var(--accent-mid)"></i>50% range</span><span><i style="background:var(--accent-soft)"></i>80% range</span><span><i style="border:2px solid var(--checked);background:var(--surface)"></i>Sealed prediction</span></div>
+      <p class="foot">Click a year on the chart to show it on the county map. The range widens over time as uncertainty about the ramp-up compounds.</p>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h3>Adjust the assumptions</h3><p class="sub">Sliders stay within ranges the evidence supports</p><div class="sliders" id="sliders"></div><button class="btn ghost" id="reset" style="margin-top:14px">Reset to our estimate</button></div>
+      <div class="limits"><b>What this can't tell you:</b> which lots get built on; effects beyond five years; the combined effect of several reforms (don't add them); how many permitted homes are finished.</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="vendor/d3-7.9.0.min.js"></script>
+<script src="vendor/topojson-client-3.1.0.min.js"></script>
+<script src="data/us_states.js"></script>
+<script src="data/az_counties.js"></script>
+<script src="data/az_data.js"></script>
+<script>
+"use strict";
+/* ================= Roles (real decisions: D-018, D-028) ================= */
+const ROLE = {target:["Target","--role-target"],training:["Training","--role-training"],control:["Control","--role-control"],
+  test:["Test","--role-test"],forward:["Forward test","--role-forward"],none:["Not yet set up","--role-none"]};
+const STATES = { // FIPS: [name, role, text]
+  "04":["Arizona","target","Fully set up. HB 2720 (2024) and HB 2928 (2025) are current law; the model predicts the effect of extending them, and of parking and fee reforms."],
+  "41":["Oregon","training","Trains ADU and middle housing effects: SB 1051 (2018), HB 2001 (2021-22)."],
+  "49":["Utah","training","Trains ADU effects: internal ADUs statewide from October 1, 2021 (HB 82)."],
+  "33":["New Hampshire","training","Trains ADU effects: statewide ADU law effective June 1, 2017 (SB 146)."],
+  "09":["Connecticut","training","Trains ADU effects if three post-reform years exist: as-of-right ADUs from 2023 (PA 21-29)."],
+  "23":["Maine","training","Trains ADU effects if three post-reform years exist: compliance January 1, 2024 (LD 2003)."],
+  "50":["Vermont","training","Trains ADU effects if three post-reform years exist: 2023 HOME Act."],
+  "27":["Minnesota","training","Trains the parking estimate: Minneapolis removed parking minimums (2015, 2021)."],
+  "53":["Washington","forward","Seattle (2019) and Spokane (2022) train the model; the 2023 statewide laws are a forward test."],
+  "08":["Colorado","forward","Forward test: statewide ADU and transit-parking laws, June 30, 2025 deadline."],
+  "32":["Nevada","control","Comparison state with no comparable reform; the placebo test (H7). Next state to set up."],
+  "16":["Idaho","control","Comparison state with no comparable reform; closest permit trend to Arizona's. Placebo test (H7)."],
+  "06":["California","test","Test state (H5): never trained on; the model predicts its ADU response after the 2020 laws."]
+};
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = d3.format(","), fmt0 = n => fmt(Math.round(n));
+const r50 = n => Math.abs(n) >= 1000 ? Math.round(n/50)*50 : Math.round(n/10)*10;
+
+/* ================= Data (real) ================= */
+const D = window.AZ_DATA, YEARS = D.years, LAST_HIST = 2025, H = 5, FUT = [2026,2027,2028,2029,2030];
+const COUNTY_IDS = Object.keys(D.counties).sort((a,b)=>D.counties[b].sf_homes - D.counties[a].sf_homes);
+const LAW = 75000;
+
+/* ================= Illustrative model (mirrors the master equation; D-031) =================
+   added[c,t] = exposure[c] x effect per unit[c,t]; draws give the range.
+   Learned parts here are placeholders until the Python model ships its draws. */
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const rand = rng(20261216), K = 600;
+const gauss = () => { let u=0,v=0; while(!u) u=rand(); while(!v) v=rand(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+const DRAWS = d3.range(K).map(()=>({
+  state: Math.exp(0.40*gauss()),                       // statewide response multiplier
+  county: Object.fromEntries(COUNTY_IDS.map(c=>[c, Math.exp(0.22*gauss())])),
+  ramp: Math.exp(0.35*gauss()),                        // ramp-up speed uncertainty (compounds over time)
+  eps: Math.exp(0.35*gauss()),                         // supply elasticity multiplier
+  eta: 0.5 + rand(),                                   // demand elasticity
+  phi: (rand()-0.5)*0.12                               // land-price share jitter
+}));
+const feas = c => Math.sqrt((D.counties[c].median_value||300000)/350000);   // placeholder feasibility
+
+const POLICIES = {
+  adu:{name:"ADU extension", desc:"Extend HB 2720's ADU rules to cities and towns of 75,000 or fewer.", sliders:[
+    {k:"threshold",label:"Rules apply to cities over",min:0,max:75000,step:1,def:0,unit:"pop",badge:"obs",note:["Every city","75,000 (current law)"]},
+    {k:"theta",label:"How fully cities and HOAs let it work",min:0.2,max:1,step:0.001,def:1,unit:"pct",badge:"ass",note:["20%","100% (like the evidence places)"]},
+    {k:"net",label:"Share of ADUs that are new homes",min:0.5,max:1,step:0.001,def:0.85,unit:"pct",badge:"est",note:["50%","100%"]},
+    {k:"years",label:"Years to full effect",min:1,max:5,step:0.01,def:3,unit:"yrs",badge:"est",note:["1 year","5 years"]}]},
+  parking:{name:"Parking reduction", desc:"Remove minimum parking requirements for new homes.", sliders:[
+    {k:"bind",label:"Projects where the minimum binds",min:0,max:0.6,step:0.001,def:0.3,unit:"pct",badge:"ass",note:["0%","60%"]},
+    {k:"cost",label:"Parking cost saved per home",min:5000,max:60000,step:100,def:25000,unit:"usd",badge:"est",note:["$5,000","$60,000"]},
+    {k:"eps",label:"Supply elasticity",min:0.5,max:3,step:0.01,def:1.5,unit:"x",badge:"est",note:["0.5","3.0"]},
+    {k:"theta",label:"How fully cities implement it",min:0.2,max:1,step:0.001,def:1,unit:"pct",badge:"ass",note:["20%","100%"]}]},
+  fees:{name:"Development fee cut", desc:"Cut total development fees, benchmark 50% of $50,000 per home.", sliders:[
+    {k:"cut",label:"Fee cut",min:0,max:1,step:0.001,def:0.5,unit:"pct",badge:"obs",note:["0%","100% (benchmark 50%)"]},
+    {k:"fee",label:"Fees per home today",min:20000,max:80000,step:100,def:50000,unit:"usd",badge:"obs",note:["$20,000","$80,000 (benchmark $50,000)"]},
+    {k:"phi",label:"Share absorbed by higher land prices",min:0,max:0.8,step:0.001,def:0.4,unit:"pct",badge:"ass",note:["0%","80%"]},
+    {k:"eps",label:"Supply elasticity",min:0.5,max:3,step:0.01,def:1.5,unit:"x",badge:"est",note:["0.5","3.0"]}]}
+};
+const params = {}; Object.entries(POLICIES).forEach(([p,v])=>params[p]=Object.fromEntries(v.sliders.map(s=>[s.k,s.def])));
+let policy="adu", baseMode="avg", chartMode="change", metric="rate", year=2030, selCounty=null;
+const baseline = c => baseMode==="avg" ? D.counties[c].baseline_avg : D.counties[c].baseline_last;
+
+function exposureADU(c, th){ return D.cities.filter(x=>x.county===c && x.population<=LAW && x.population>th).reduce((a,x)=>a+(x.sf_homes||0),0); }
+/* returns added[draw][county][t] for t=1..5 */
+function simulate(p){
+  const P=params[p];
+  const expo = p==="adu" ? Object.fromEntries(COUNTY_IDS.map(c=>[c,exposureADU(c,P.threshold)])) : null;
+  return DRAWS.map(d=>{
+    const out={};
+    COUNTY_IDS.map(c=>{
+      const arr=[];
+      for(let t=1;t<=H;t++){
+        let v;
+        if(p==="adu"){
+          const tau = P.years/2.3*d.ramp, r = 1-Math.exp(-t/tau);
+          v = expo[c]*P.theta*0.0026*feas(c)*d.state*d.county[c]*r*P.net;
+        } else {
+          const eps=P.eps*d.eps, fb=d.eta/(eps+d.eta), price=D.counties[c].median_value||300000, r=1-Math.exp(-t/(1.5*d.ramp));
+          const saving = p==="parking" ? P.bind*P.cost : P.cut*P.fee*(1-Math.min(.95,Math.max(0,P.phi+d.phi)));
+          const theta = p==="parking" ? P.theta : 1;
+          v = baseline(c)*theta*eps*(saving/price)*fb*r*d.county[c];
+        }
+        arr.push(v);
+      }
+      out[c]=arr;
+    });
+    return out;
+  });
+}
+function summarize(sim){
+  const byYear = d3.range(H).map(t=>sim.map(s=>COUNTY_IDS.reduce((a,c)=>a+s[c][t],0)).sort(d3.ascending));
+  const tot = sim.map(s=>COUNTY_IDS.reduce((a,c)=>a+d3.sum(s[c]),0)).sort(d3.ascending);
+  const q = (arr,p)=>d3.quantileSorted(arr,p);
+  const county = Object.fromEntries(COUNTY_IDS.map(c=>{ const per=d3.range(H).map(t=>d3.median(sim,s=>s[c][t])); const five=sim.map(s=>d3.sum(s[c])).sort(d3.ascending); return [c,{per,mid:q(five,.5),lo:q(five,.1),hi:q(five,.9)}]; }));
+  return {years:byYear.map(a=>({p10:q(a,.1),p25:q(a,.25),p50:q(a,.5),p75:q(a,.75),p90:q(a,.9)})), total:{p10:q(tot,.1),p50:q(tot,.5),p90:q(tot,.9)}, county};
+}
+let SUM = {};
+function recompute(p){ SUM[p]=summarize(simulate(p)); }
+
+/* ================= National map ================= */
+const us = window.US_STATES, statesGeo = topojson.feature(us, us.objects.states);
+const usPath = d3.geoPath(d3.geoAlbersUsa().fitSize([975,610], statesGeo));
+const usmap = d3.select("#usmap");
+usmap.append("g").selectAll("path").data(statesGeo.features).join("path")
+  .attr("class","state").attr("d",usPath)
+  .attr("fill",d=>css(ROLE[(STATES[d.id]||[])[1]||"none"][1]))
+  .attr("tabindex",0).attr("role","button")
+  .attr("aria-label",d=>`${d.properties.name}: ${ROLE[(STATES[d.id]||[])[1]||"none"][0]}`)
+  .on("click",(e,d)=>selectState(d)).on("keydown",(e,d)=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();selectState(d);} });
+d3.select("#legend").html(Object.values(ROLE).map(r=>`<span><i style="background:var(${r[1]})"></i>${r[0]}</span>`).join(""));
+function selectState(d){
+  usmap.selectAll(".state").classed("sel",x=>x.id===d.id).filter(x=>x.id===d.id).raise();
+  const s = STATES[d.id], el=document.getElementById("stateinfo");
+  const role = s ? s[1] : "none", name = s ? s[0] : d.properties.name;
+  el.innerHTML = `<span class="pill" style="background:var(${ROLE[role][1]});${role==="none"?"color:var(--ink-2)":""}">${ROLE[role][0]}</span><h3 style="margin-top:10px;font-size:24px">${name}</h3><p>${s?s[2]:"No predictions yet. HousingCast needs this state's current ADU, parking and fee rules and its permit data before it estimates anything here."}</p>`+
+    (d.id==="04" ? `<button class="btn" id="goaz">See Arizona by county ↓</button>` : `<button class="btn ghost">Add this state's data</button><p class="foot">New data enters through four gates: Fit, Quality, Integrity and Value.</p>`);
+  document.getElementById("azview").classList.toggle("hidden", d.id!=="04");
+  const ns=document.getElementById("notset"); ns.classList.toggle("hidden", d.id==="04");
+  ns.innerHTML = d.id==="04" ? "" : `<div class="kicker">${name}</div><h2>${name} isn't set up for predictions</h2><p class="dek">${s?s[2]:""} Predictions appear once its current rules and data are added.</p>`;
+  document.querySelectorAll("#policysec,#scenario").forEach(x=>x.classList.toggle("hidden", d.id!=="04"));
+  const g=document.getElementById("goaz"); if(g) g.onclick=()=>document.getElementById("statesec").scrollIntoView({behavior:"smooth"});
+}
+
+/* ================= Arizona county map ================= */
+const azGeo = topojson.feature(window.AZ_COUNTIES, window.AZ_COUNTIES.objects.counties);
+const azPath = d3.geoPath(d3.geoMercator().fitSize([520,560], azGeo));
+const azmap = d3.select("#azmap");
+const toggleCounty = id => { selCounty = selCounty===id ? null : id; cpaths.classed("sel",d=>d.id===selCounty); cpaths.filter(d=>d.id===selCounty).raise(); clabels.raise(); drawCountyInfo(); };
+const cpaths = azmap.append("g").selectAll("path").data(azGeo.features).join("path")
+  .attr("class","county").attr("d",azPath).attr("tabindex",0).attr("role","button")
+  .on("click",(e,d)=>toggleCounty(d.id))
+  .on("keydown",(e,d)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleCounty(d.id); } });
+const clabels = azmap.append("g").selectAll("text").data(azGeo.features).join("text")
+  .attr("class","clabel").attr("transform",d=>`translate(${azPath.centroid(d)})`).attr("text-anchor","middle").attr("font-size",11).attr("font-weight",600).attr("pointer-events","none")
+  .text(d=>D.counties[d.id].name);
+
+/* One year's value for a county, in the selected measure. Years to 2025 are Census permits;
+   2026-2030 are the baseline plus the projected effect (illustrative). */
+function countyYearValue(c, y){
+  const added = y>=2026 ? SUM[policy].county[c].per[y-2026] : 0;
+  const total = y<=LAST_HIST ? D.counties[c].permits[YEARS.indexOf(y)] : baseline(c)+added;
+  if(metric==="total") return total;
+  if(metric==="added_rate") return added/D.counties[c].sf_homes*1000;
+  return total/D.counties[c].sf_homes*1000;   // permits per 1,000 homes (2024 housing stock)
+}
+/* Between whole years the colors blend linearly; the blend is visual only. */
+function countyValue(c){
+  const y0=Math.floor(year), y1=Math.min(2030,y0+1), f=year-y0;
+  return countyYearValue(c,y0)*(1-f) + countyYearValue(c,y1)*f;
+}
+const ALL_YEARS = d3.range(2010,2031);
+function mapScale(){
+  const yrs = metric==="added_rate" ? FUT : ALL_YEARS;   // fixed across years so colors are comparable over time
+  const max = d3.max(COUNTY_IDS, c=>d3.max(yrs, y=>countyYearValue(c,y))) || 1;
+  return metric==="added_rate" ? d3.scaleSequentialSqrt([0,max],d3.interpolateOranges) : d3.scaleSequentialSqrt([0,max],d3.interpolateBlues);
+}
+let SCALE = null;
+const NAMES = {rate:"Permits per 1,000 homes", added_rate:"Added by the reform, per 1,000 homes", total:"Total permits"};
+function labelValue(v){ return metric==="total" ? fmt0(v) : v.toFixed(1); }
+function drawMap(){            // cheap: runs every animation frame during playback
+  const scale = SCALE;
+  cpaths.attr("fill",d=>scale(countyValue(d.id)))
+    .attr("aria-label",d=>`${D.counties[d.id].name} County, ${Math.round(year)}: ${labelValue(countyValue(d.id))}`);
+  const y=Math.round(year), kind = y<=LAST_HIST ? "Census" : "projected";
+  document.getElementById("maptitle").textContent = `${NAMES[metric]}, ${y}` + (metric==="added_rate" && y<=LAST_HIST ? " (reform not yet in effect)" : ` · ${kind}`);
+  document.getElementById("yearlab").textContent = y;
+}
+function drawLegend(){
+  const max = SCALE.domain()[1];
+  document.getElementById("maplegend").innerHTML = `<span>0</span><span style="flex:1;max-width:220px;height:10px;border-radius:5px;background:linear-gradient(90deg,${SCALE(0)},${SCALE(max*0.25)},${SCALE(max*0.6)},${SCALE(max)})"></span><span>${labelValue(max)}</span><span style="flex-basis:100%;color:var(--muted)">Blue: all permits (Census, then baseline plus reform) · Orange: added by the reform</span>`;
+}
+function drawCountyInfo(){
+  const el=document.getElementById("countyinfo"), S=SUM[policy];
+  if(!selCounty){
+    const rows = COUNTY_IDS.map(c=>[c,S.county[c].mid]).sort((a,b)=>b[1]-a[1]);
+    el.innerHTML = `<h3>All counties</h3><p class="sub">${POLICIES[policy].name}: added permits 2026-2030, middle estimate (illustrative). Click a county for detail.</p><table><thead><tr><th>County</th><th class="n">Baseline / yr</th><th class="n">Added, 5 yrs</th></tr></thead><tbody>${rows.map(([c,v])=>`<tr><td>${D.counties[c].name}</td><td class="n">${fmt0(baseline(c))}</td><td class="n">+${fmt0(r50(v))}</td></tr>`).join("")}</tbody></table>`;
+    return;
+  }
+  const C0=D.counties[selCounty], s=S.county[selCounty];
+  const cities = policy==="adu" ? D.cities.filter(x=>x.county===selCounty && x.population<=LAW && x.population>params.adu.threshold).sort((a,b)=>b.population-a.population).slice(0,6) : [];
+  el.innerHTML = `<div class="kicker">County detail</div><h3 style="font-size:24px">${C0.name} County</h3>
+    <p class="sub">${fmt0(C0.sf_homes)} single-family homes · median home value $${fmt0(C0.median_value)}</p>
+    <svg id="spark" viewBox="0 0 320 90" style="width:100%"></svg>
+    <table><tbody><tr><td>Baseline permits per year</td><td class="n">${fmt0(baseline(selCounty))}</td></tr>
+    <tr><td>Added 2026-2030 (middle)</td><td class="n">+${fmt0(r50(s.mid))}</td></tr><tr><td>80% range</td><td class="n">${fmt0(r50(s.lo))} to ${fmt0(r50(s.hi))}</td></tr></tbody></table>
+    ${cities.length?`<p class="sub" style="margin-top:12px">Largest newly covered cities: ${cities.map(x=>x.name).join(", ")}</p>`:""}
+    <button class="btn ghost" id="allc" style="margin-top:8px">All counties</button>`;
+  document.getElementById("allc").onclick=()=>toggleCounty(selCounty);
+  const sp=d3.select("#spark"), vals=[...C0.permits, ...FUT.map((y,i)=>baseline(selCounty)+s.per[i])], yrs=[...YEARS,...FUT];
+  const x=d3.scaleLinear([2010,2030],[4,316]), y=d3.scaleLinear([0,d3.max(vals)*1.1],[84,6]);
+  sp.append("path").attr("d",d3.line().x((d,i)=>x(yrs[i])).y(d=>y(d))(vals.slice(0,16))).attr("class","hist");
+  sp.append("path").attr("d",d3.line().x((d,i)=>x(yrs[i+15])).y(d=>y(d))([C0.permits[15],...vals.slice(16)])).attr("class","med");
+}
+
+/* ================= Policy cards ================= */
+function drawCards(){
+  document.getElementById("policies").innerHTML = Object.entries(POLICIES).map(([k,p])=>{ const t=SUM[k].total; return `<button class="policy" aria-pressed="${k===policy}" data-p="${k}"><div class="pn">${p.name}</div><div class="pd">${p.desc}</div><div class="pv">+${fmt0(r50(t.p50))}</div><div class="pr">added permits 2026-2030 · likely ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}</div></button>`; }).join("");
+  document.querySelectorAll(".policy").forEach(b=>b.onclick=()=>{ policy=b.dataset.p; buildSliders(); refresh(true); });
+}
+
+/* ================= Chart: built once, then updated in place =================
+   Slider drags update the lines directly (smooth, because the values change smoothly);
+   the axis only changes when the data outgrows it or shrinks well inside it, and then animates. */
+const chart=d3.select("#chart"), W=720, Hh=360, M={t:20,r:20,b:34,l:62};
+const EV=[[2022.02,"Tucson casitas"],[2024.7,"HB 2720"],[2026,"Reform starts"]];
+const CH = {
+  grid: chart.append("g"),
+  xAxis: chart.append("g").attr("class","axis").attr("transform",`translate(0,${Hh-M.b})`),
+  yAxis: chart.append("g").attr("class","axis").attr("transform",`translate(${M.l},0)`),
+  title: chart.append("text").attr("x",M.l).attr("y",12).attr("font-size",12),
+  events: chart.append("g").attr("class","event"),
+  band80: chart.append("path").attr("class","band80"),
+  band50: chart.append("path").attr("class","band50"),
+  hist: chart.append("path").attr("class","hist"),
+  base: chart.append("path").attr("class","base"),
+  med: chart.append("path").attr("class","med"),
+  sealed: chart.append("circle").attr("class","sealed").attr("r",6),
+  mark: chart.append("line").attr("class","yearmark").attr("y1",M.t).attr("y2",Hh-M.b),
+  overlay: chart.append("g"),
+  top: null, key: null, x: null, y: null
+};
+CH.sealed.append("title").text("Sealed prediction for 2026 (illustrative): committed to git before the data exist, filled in when Census data arrive");
+function updateChart(animate){
+  const S=SUM[policy], change=chartMode==="change", base=d3.sum(COUNTY_IDS,c=>baseline(c));
+  const key=`${policy}|${chartMode}|${baseMode}`, keyChanged=key!==CH.key; CH.key=key;
+  const x=d3.scaleLinear([change?2024.5:2010, 2030.4],[M.l,W-M.r]);
+  const need = change ? d3.max(S.years,d=>d.p90) : d3.max([...D.state_permits, base+d3.max(S.years,d=>d.p90)]);
+  /* Hysteresis: grow with a wide margin, shrink only when the data falls well inside the axis,
+     and never below a floor, so continuous drags rarely move the axis. */
+  const floor = change ? 300 : 0;
+  let rescale=false;
+  if(keyChanged || CH.top===null){ CH.top=Math.max(floor, need*(change?1.35:1.08)); rescale=true; }
+  else if(need>CH.top*0.97){ CH.top=Math.max(floor, need*(change?1.6:1.08)); rescale=true; }
+  else if(need<CH.top*0.3 && CH.top>floor){ CH.top=Math.max(floor, need*1.4); rescale=true; }
+  const y=d3.scaleLinear([0,CH.top||1],[Hh-M.b,M.t]).nice();
+  CH.x=x; CH.y=y;
+  const T = sel => (animate||rescale) ? sel.transition().duration(animate?450:260).ease(d3.easeCubicOut) : sel.interrupt();
+  T(CH.xAxis).call(d3.axisBottom(x).ticks(change?6:10).tickFormat(d3.format("d")));
+  T(CH.yAxis).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(",")));
+  CH.grid.selectAll("line").data(y.ticks(5)).join("line").attr("class","gridline").attr("x1",M.l).attr("x2",W-M.r);
+  T(CH.grid.selectAll("line")).attr("y1",y).attr("y2",y);
+  CH.title.text(change?"Added permits per year vs baseline":"Units permitted per year, Arizona");
+  const ev=CH.events.selectAll("g").data(EV.filter(e=>e[0]>=x.domain()[0]), d=>d[1]).join(enter=>{ const g=enter.append("g"); g.append("line"); g.append("text"); return g; });
+  ev.select("line").attr("x1",d=>x(d[0])).attr("x2",d=>x(d[0])).attr("y1",M.t+6).attr("y2",Hh-M.b);
+  ev.select("text").attr("x",d=>x(d[0])+4).attr("y",(d,i)=>M.t+14+i*14).text(d=>d[1]);
+  const off = change ? 0 : base, startY = change ? 0 : D.state_permits[15];   /* projections start from 2025's actual count */
+  const pts=[[2025,{p10:0,p25:0,p50:0,p75:0,p90:0}], ...FUT.map((yy,i)=>[yy,S.years[i]])];
+  const lift = d => d[0]===2025 ? startY : off;
+  const area=(lo,hi)=>d3.area().x(d=>x(d[0])).y0(d=>y(lift(d)+d[1][lo])).y1(d=>y(lift(d)+d[1][hi]));
+  T(CH.band80).attr("d",area("p10","p90")(pts));
+  T(CH.band50).attr("d",area("p25","p75")(pts));
+  T(CH.med).attr("d",d3.line().x(d=>x(d[0])).y(d=>y(lift(d)+d[1].p50))(pts));
+  CH.hist.attr("d", change ? null : d3.line().x((d,i)=>x(YEARS[i])).y(d=>y(d))(D.state_permits));
+  const basePts = change ? [[2025,0],[2030,0]] : [[2025,D.state_permits[15]],[2026,base],[2030,base]];
+  CH.base.attr("d", d3.line().x(d=>x(d[0])).y(d=>y(d[1]))(basePts));
+  T(CH.sealed).attr("cx",x(2026)).attr("cy",y(off+S.years[0].p50));
+  if(keyChanged) buildOverlay();
+  moveYearMarker();
+}
+function moveYearMarker(){
+  if(!CH.x) return;
+  const show = year>=CH.x.domain()[0];
+  CH.mark.attr("display",show?null:"none").attr("x1",CH.x(year)).attr("x2",CH.x(year));
+}
+function buildOverlay(){
+  const x=CH.x, yrs=d3.range(Math.ceil(x.domain()[0]),2031), tip=document.getElementById("tip");
+  CH.overlay.selectAll("rect").data(yrs).join("rect").attr("x",d=>x(d-0.5)).attr("width",d=>x(d+0.5)-x(d-0.5)).attr("y",M.t).attr("height",Hh-M.t-M.b).attr("fill","transparent").style("cursor","pointer")
+    .on("click",(e,d)=>{ stopPlay(); setYear(d); })
+    .on("mousemove",(e,d)=>{ const S=SUM[policy], change=chartMode==="change", off=change?0:d3.sum(COUNTY_IDS,c=>baseline(c)), fi=d-2026; let t;
+      if(fi>=0){ const s=S.years[fi]; t=`${d}: ${change?"+":""}${fmt0(r50(off+s.p50))} (likely ${fmt0(r50(off+s.p10))} to ${fmt0(r50(off+s.p90))})`; }
+      else t = `${d}: ${change?"no reform yet":fmt(D.state_permits[YEARS.indexOf(d)])+" permits (Census)"}`;
+      tip.textContent=t; const r=chart.node().getBoundingClientRect(); tip.style.left=(e.clientX-r.left+12)+"px"; tip.style.top=(e.clientY-r.top-10)+"px"; tip.style.opacity=1; })
+    .on("mouseleave",()=>tip.style.opacity=0);
+}
+function drawHeadline(){
+  const t=SUM[policy].total, base5=5*d3.sum(COUNTY_IDS,c=>baseline(c));
+  document.getElementById("chartkicker").textContent = `${POLICIES[policy].name} · Arizona · 2026-2030`;
+  document.getElementById("big").textContent = "+"+fmt0(r50(t.p50));
+  document.getElementById("rangetxt").innerHTML = `added permits · likely ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}<br><span style="font-size:14px;color:var(--muted)">${(t.p50/base5*100).toFixed(1)}% above the baseline of ${fmt0(base5)} over five years</span>`;
+}
+
+/* ================= Sliders (continuous) ================= */
+const BADGE={obs:["Observed","b-obs"],est:["Estimated","b-est"],ass:["Assumed","b-ass"]};
+function showVal(s,v){ if(s.unit==="pct") return Math.round(v*100)+"%"; if(s.unit==="usd") return "$"+fmt0(v); if(s.unit==="pop") return v<=0?"every city":fmt0(v); if(s.unit==="yrs") return v.toFixed(1)+" yrs"; return v.toFixed(2); }
+function buildSliders(){
+  const box=document.getElementById("sliders");
+  box.innerHTML = POLICIES[policy].sliders.map(s=>`<div class="sl"><label for="s-${s.k}"><span>${s.label}<span class="badge ${BADGE[s.badge][1]}">${BADGE[s.badge][0]}</span></span><span class="val" id="v-${s.k}">${showVal(s,params[policy][s.k])}</span></label>
+    <input type="range" id="s-${s.k}" min="${s.min}" max="${s.max}" step="${s.step}" value="${params[policy][s.k]}"><div class="note"><span>${s.note[0]}</span><span>${s.note[1]}</span></div></div>`).join("");
+  POLICIES[policy].sliders.forEach(s=>{
+    const inp=document.getElementById("s-"+s.k);
+    inp.addEventListener("input",()=>{ params[policy][s.k]=+inp.value; document.getElementById("v-"+s.k).textContent=showVal(s,+inp.value); schedule(); });
+  });
+}
+let pending=false;
+function schedule(){ if(pending) return; pending=true; requestAnimationFrame(()=>{ pending=false; recompute(policy); refresh(false); }); }
+document.getElementById("reset").onclick=()=>{ POLICIES[policy].sliders.forEach(s=>params[policy][s.k]=s.def); buildSliders(); recompute(policy); refresh(true); };
+
+/* ================= Refresh, year and playback ================= */
+function refresh(animate){ SCALE=mapScale(); drawLegend(); drawMap(); drawCountyInfo(); drawCards(); updateChart(animate); drawHeadline(); }
+const yin=document.getElementById("year");
+function setYear(v){ year=Math.max(2010,Math.min(2030,v)); yin.value=year; drawMap(); moveYearMarker(); }
+let raf=null;
+function stopPlay(){ if(raf){ cancelAnimationFrame(raf); raf=null; } document.getElementById("play").textContent="▶ Play"; }
+document.getElementById("play").onclick=()=>{
+  if(raf){ stopPlay(); return; }
+  if(year>=2030) setYear(2010);
+  document.getElementById("play").textContent="❚❚ Pause";
+  let last=null;
+  const step=ts=>{ if(last!==null) setYear(year+(ts-last)/1000*1.6); last=ts;   // 1.6 years per second
+    if(year>=2030){ stopPlay(); return; } raf=requestAnimationFrame(step); };
+  raf=requestAnimationFrame(step);
+};
+document.getElementById("jump").onclick=()=>{ stopPlay(); setYear(2025); };
+yin.addEventListener("input",()=>{ stopPlay(); setYear(+yin.value); });
+document.querySelectorAll("[data-metric]").forEach(b=>b.onclick=()=>{ metric=b.dataset.metric; document.querySelectorAll("[data-metric]").forEach(x=>x.setAttribute("aria-pressed",x===b)); SCALE=mapScale(); drawLegend(); drawMap(); });
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ chartMode=b.dataset.mode; document.querySelectorAll("[data-mode]").forEach(x=>x.setAttribute("aria-pressed",x===b)); updateChart(true); });
+document.querySelectorAll("[data-base]").forEach(b=>b.onclick=()=>{ baseMode=b.dataset.base; document.querySelectorAll("[data-base]").forEach(x=>x.setAttribute("aria-pressed",x===b)); Object.keys(POLICIES).forEach(recompute); refresh(true); });
+document.getElementById("themebtn").onclick=()=>{ const r=document.documentElement, dark=r.dataset.theme? r.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme=dark?"light":"dark"; usmap.selectAll(".state").attr("fill",d=>css(ROLE[(STATES[d.id]||[])[1]||"none"][1])); refresh(false); };
+
+/* ================= Start ================= */
+Object.keys(POLICIES).forEach(recompute);
+buildSliders();
+selectState(statesGeo.features.find(f=>f.id==="04"));
+refresh(false);
+</script>
+</body>
+</html>

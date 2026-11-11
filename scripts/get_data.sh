@@ -13,6 +13,8 @@
 #   ACS_TABLES         ACS detailed tables               (default: see below)
 #   ACS_PLACE_STATES   states whose places are kept      (default: "AZ CA MN OR")
 #   ACS_COUNTY_STATES  states whose counties are kept    (default: "AZ")
+#   GAZ_YEAR           Census Gazetteer year for place coordinates (default: 2024)
+#   GAZ_STATES         state FIPS codes for Gazetteer place files (default: "04")
 #   LEAGUE_URL         League of Arizona Cities and Towns city and town data
 #                      (default: the League's "Arizona City & Town Data" XLSX)
 #   ACS_COUNTY_SUBDIVISION_STATES
@@ -44,6 +46,8 @@ ACS_PLACE_STATES="${ACS_PLACE_STATES:-AZ CA MN OR}"
 ACS_COUNTY_STATES="${ACS_COUNTY_STATES:-AZ}"
 ACS_COUNTY_SUBDIVISION_STATES="${ACS_COUNTY_SUBDIVISION_STATES-CT ME NH VT}"
 
+GAZ_YEAR="${GAZ_YEAR:-2024}"
+GAZ_STATES="${GAZ_STATES:-04}"
 LEAGUE_URL="${LEAGUE_URL:-https://azleague.org/DocumentCenter/View/1599/CITY_AND_TOWN_DATA}"
 
 BPS_BASE="https://www2.census.gov/econ/bps/Place"
@@ -199,7 +203,22 @@ PY
   mv "$joined.part" "$joined"
 fi
 
-# --- 3. League of Arizona Cities and Towns: city and town data ----------------
+# --- 3. Census Gazetteer place files (coordinates) ----------------------------
+# One row per place: GEOID (state + place FIPS, matching the permit and ACS
+# files), name, land area and an internal point (latitude, longitude).
+echo "== Census Gazetteer places ${GAZ_YEAR} (states ${GAZ_STATES})"
+mkdir -p "$DATA_DIR/census_gazetteer"
+for st in $GAZ_STATES; do
+  dest="$DATA_DIR/census_gazetteer/${GAZ_YEAR}_gaz_place_${st}.txt"
+  url="https://www2.census.gov/geo/docs/maps-data/data/gazetteer/${GAZ_YEAR}_Gazetteer/${GAZ_YEAR}_gaz_place_${st}.txt"
+  if need "$dest"; then
+    echo "  $(relpath "$dest")"
+    fetch "$url" "$dest"
+    log "$dest" "$url"
+  fi
+done
+
+# --- 3b. League of Arizona Cities and Towns: city and town data ---------------
 # One row per Arizona city and town: 2024 Census population estimate, county,
 # legislative district, incorporation date, services (including wastewater) and
 # finances. Source page: https://www.azleague.org/199/Arizona-City-Town-Data

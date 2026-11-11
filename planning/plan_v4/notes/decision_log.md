@@ -258,6 +258,46 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `config/reform_events.yaml`; task D5.
 
+### D-030 · Baseline: the 2021-2025 average, held flat
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** The baseline (permits without the reform) is each jurisdiction's average annual permits over 2021-2025, held flat for the five-year horizon, as in plan v4. The dashboard offers last year's count (2025) as a toggle for comparison.
+- **Why:** A single year is noisier; Arizona's 2025 total (51,532) sits about 13% below its five-year average (about 59,300).
+- **Alternatives considered:** last year's count held flat.
+- **Reversibility:** easy.
+- **Where:** plan v4 Part I.1 and Part I.3; dashboard mockup v2.
+
+### D-031 · Continuous sliders, with the master equation also in the browser
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** Dashboard sliders are continuous, not snapped to precomputed positions. The learned parts of the model (each county's simulated responses and ramp-up) are computed in Python and shipped as Monte Carlo draws; the browser applies the slider inputs (implementation, coverage threshold, fee cut, land-price share and similar) through the master equation and recomputes the range live. A test checks that the browser and Python versions give identical results on the same inputs.
+- **Why:** Smooth, instant what-if exploration; the inputs users adjust enter the equation as simple arithmetic.
+- **Alternatives considered:** sliders snapping to precomputed positions (plan v4).
+- **Reversibility:** moderate.
+- **Where:** plan v4 Part II.1 and II.3 (to update); A5; a cross-language test (to add with the Python model).
+
+### D-032 · Compare reforms; never add them, and show a rough package bracket
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** The dashboard lets users select up to three reforms and compares them on one chart, each against current rules. It never adds their estimates together. When two or more are selected, it can show a **package bracket**: between the largest single reform and the sum of the selected reforms, labeled "rough, not an estimate". The total-permits chart mode is dropped; a one-sentence context ("Arizona permits about 59,300 homes a year; this reform adds about 610 a year, +1.0%") replaces it.
+- **Why:** The reforms compete for the same lots, builders and lenders, and a fee cut makes some ADUs pay off, so a sum double-counts. The model has no interaction estimate, and the bracket states the honest bounds without inventing one. In total-permits mode the effect was too small to see.
+- **Alternatives considered:** adding the reforms; a modeled interaction term (no evidence to estimate it); one reform at a time.
+- **Reversibility:** easy.
+- **Where:** `design/mockups/dashboard_v3.html`; plan v4 Part II.1 (to update).
+
+### D-033 · Timeline in three chapters, with state and local event tracks
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** The Arizona timeline has three chapters: **history** (2010-2020), the **baseline window** (2021-2025, "these five years set the baseline", D-030) and **your scenario** (2026-2030). Play starts at 2021 by default, with an option to start at 2010, and slows down chapter by chapter. Two event tracks come from `config/reform_events.yaml`: state laws (HB 2720, cities' compliance, HB 2928, counties' compliance) and local reforms (Queen Creek, Tucson, Phoenix), which pulse on the map as their year arrives. Dates still to verify are drawn hollow. A "this year" panel shows the chapter, permits, the reform's added homes, a running count and the scenario being played.
+- **Why:** Gives the numbers a story: what happened, what the baseline is built from, and what the scenario adds. The event table is the model's own, so the dashboard and the model can't disagree on dates.
+- **Alternatives considered:** last five years only; a plain year slider (v2).
+- **Reversibility:** easy.
+- **Where:** `design/mockups/dashboard_v3.html`; `config/reform_events.yaml` (D6).
+
+### D-034 · Census Gazetteer as the source of city locations
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** City locations on maps come from the Census Gazetteer place files (2024, internal points), downloaded by `scripts/get_data.sh` and logged with a checksum. Cities are drawn as circles sized by Census BPS place permits; county unincorporated areas are drawn at the county's center.
+- **Why:** Public domain, keyless, joins to BPS and ACS on place FIPS, and small. Circles show where permits happen; county shading alone hides the Phoenix and Tucson metros.
+- **Alternatives considered:** city boundary shapes (larger files, no extra insight at this scale); League file (no coordinates).
+- **Reversibility:** easy.
+- **Where:** `scripts/get_data.sh` section 3; `data/README.md`; `design/build_mockup_data.py`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)
