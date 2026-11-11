@@ -22,7 +22,8 @@ v4 is a folder, `mockups/v4/`, with `index.html`, `app.css` and one script per p
 **Illustrative (added):** the remaining HB 2720 ramp-up in the baseline; hypothesis results (behind a "show example results" switch); the suggested checks; sealed predictions; model health; the example data-log entries and releases; all AI text, including answers to questions once the local model is "loaded". The in-browser model download is simulated and fetches nothing. The number check is real: it compares every number in an AI answer with the figures shown beside it. Your added checks, data-log entries and pack drafts are kept in this browser only.
 
 **Explore:**
-- **National map at the top:** every state colored by its role; click one (or use the state list) to explore it.
+- **National map at the top:** every state colored by its role; click one (or use the state list) to explore it. It collapses to a one-line strip once a state is chosen.
+- **Sticky control bar** (D-044): state, forecast start year (* marks back-tests), reform chips, the year with ◀ ▶ steps, and play. The timeline sits above the map; hover a city or county for its numbers.
 - **State picker:** Arizona has a full pack. Nevada is a stub pack: its real permit history and map, plus a readiness checklist. Other states show their role and what's missing.
 - **Forecast start year:** 2024 and 2025 are back-tests against actual permits; 2026 is the default; 2027 is shown disabled until 2026 data arrive.
 - **Explain buttons** sit beside each headline and each county.

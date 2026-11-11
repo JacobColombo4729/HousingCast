@@ -370,6 +370,14 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** moderate.
 - **Where:** A6 §1, §5; `config/states/`; `design/mockups/v4/js/intake.js`.
 
+### D-044 · Explore layout: sticky controls, timeline first, collapsible national map
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** In Explore, a control bar stays at the top while scrolling, with the state, forecast start year, reform chips (the reform the map follows), the year with step buttons, and play. The timeline sits above the state map, with its play controls and the baseline toggle under it and one plain sentence explaining the windows. The US map collapses to a one-line strip after a state is chosen. Hovering a city or county shows its permits for the year, the amount added by the reform and, for the ADU extension, whether it is covered.
+- **Why:** The page is long; controls far from the map meant scrolling back and forth, and the map's subject (which reform) was chosen below it.
+- **Alternatives considered:** the v4 layout (state bar, map, then timeline); a side panel of controls.
+- **Reversibility:** easy.
+- **Where:** `design/mockups/v4/js/explore.js`, `app.css`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

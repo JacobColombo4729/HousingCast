@@ -14,19 +14,22 @@ const EXPLORE = (function(){
     const stateOpts = US_LIST.map(s=>`<option value="${s.fips}">${s.name}${PACKS[s.fips]?(PACKS[s.fips].ready?" · ready":" · stub pack"):STATES[s.fips]?" · not set up":""}</option>`).join("");
     document.getElementById("tab-explore").innerHTML = `
 <div class="wrap" style="padding-top:22px">
-  <section style="padding:6px 0 22px">
+  <section style="padding:6px 0 18px" id="ex-national">
+   <div id="ex-natstrip" class="hidden"></div>
+   <div id="ex-natfull">
     <div class="kicker">Choose a state</div>
     <h2>Where the evidence comes from, and where it predicts</h2>
     <div class="grid cols">
       <div class="card"><svg id="ex-usmap" viewBox="0 0 975 610" role="img" aria-label="United States map colored by each state's role; click a state to explore it"></svg><div class="legend" id="ex-uslegend"></div></div>
       <div class="card" id="ex-stateinfo" aria-live="polite"></div>
     </div>
+   </div>
   </section>
-  <div class="statebar">
-    <label>State <select id="ex-state">${stateOpts}</select></label>
-    <span id="ex-origin-wrap" class="row"><span style="font-size:13px;color:var(--ink-2)">Forecast starts</span><span class="seg" id="ex-origin"></span></span>
-    <span id="ex-base-wrap" class="seg" role="group" aria-label="Baseline"><button aria-pressed="true" data-base="avg">5-year average</button><button aria-pressed="false" data-base="last">Last year only</button></span>
-    <span class="foot" style="margin:0;flex-basis:100%" id="ex-originnote"></span>
+  <div class="xbar" id="xbar">
+    <label class="xb-l">State <select id="ex-state">${stateOpts}</select></label>
+    <span id="ex-origin-wrap" class="row" style="gap:6px"><span class="xb-l">Forecast from</span><span class="seg small" id="ex-origin"></span></span>
+    <span id="xb-reforms" class="row" style="gap:6px"><span class="xb-l">Reform</span><span id="xb-chips" class="row" style="gap:4px"></span></span>
+    <span id="xb-time" class="row" style="gap:4px;margin-left:auto"><button class="btn ghost small" id="xb-prev" aria-label="Previous year">◀</button><b id="xb-year" class="xb-year">2021</b><button class="btn ghost small" id="xb-next" aria-label="Next year">▶</button><button class="btn small playbtn" id="xb-play">▶ Play</button></span>
   </div>
   <div id="ex-other" class="hidden"></div>
   <div id="ex-az">
@@ -35,22 +38,23 @@ const EXPLORE = (function(){
       <div class="card">
         <svg id="timeline" viewBox="0 0 1120 205" role="img" aria-label="Timeline 2010 to 2030 with chapters, Arizona permits and reform events"></svg>
         <div class="tl-ctl" style="margin:8px 0 0">
-          <button class="btn" id="play">▶ Play</button>
+          <button class="btn playbtn" id="play">▶ Play</button>
           <label><input type="checkbox" id="from2010"> Start from 2010</label>
           <button class="btn ghost" id="jump">Jump to 2025 · last Census year</button>
-          <span class="foot" style="margin:0">Drag the playhead, or click the timeline.</span>
+          <span class="seg" role="group" aria-label="Baseline"><button aria-pressed="true" data-base="avg">Baseline: 5-year average</button><button aria-pressed="false" data-base="last">Last year only</button></span>
         </div>
-        <p class="foot">History plays quickly, the baseline window more slowly, and the forecast slowest. Dots after the start year are what actually happened (back-tests). Hollow markers are dates still to verify.</p>
+        <p class="foot" id="ex-originnote"></p>
       </div>
       <h2 id="maptitle" style="margin-top:22px"></h2>
       <div class="grid cols">
-        <div class="card">
+        <div class="card" style="position:relative">
           <div class="row between">
             <div class="seg" role="group" aria-label="Map measure"><button aria-pressed="true" data-metric="permits">Permits</button><button aria-pressed="false" data-metric="added">Added by the reform</button></div>
             <span class="foot" style="margin:0" id="mapnote"></span>
           </div>
           <svg id="azmap" viewBox="0 0 520 560" role="img" aria-label="Arizona map: circles are cities sized by permits; counties shaded by permits per 1,000 homes"></svg>
           <div class="legend" id="maplegend"></div>
+          <div class="tip" id="maptip"></div>
         </div>
         <div class="card ty" id="thisyear" aria-live="polite"></div>
       </div>
@@ -110,13 +114,31 @@ const EXPLORE = (function(){
     M.PLACES.forEach(p=>{ p.xy = p.uninc ? [centroid[p.county][0]+10, centroid[p.county][1]+8] : proj([p.lon,p.lat]); });
     pulseG = azmap.append("g");
     circles = azmap.append("g").selectAll("circle").data(M.PLACES.slice().sort((a,b)=>d3.max(b.permits)-d3.max(a.permits))).join("circle")
-      .attr("class","place").attr("cx",p=>p.xy[0]).attr("cy",p=>p.xy[1]).attr("pointer-events","none");
+      .attr("class","place").attr("cx",p=>p.xy[0]).attr("cy",p=>p.xy[1]).style("cursor","default")
+      .on("mousemove",(e,p)=>tip(e, placeTip(p))).on("mouseleave",hideTip);
+    cpaths.on("mousemove",(e,d)=>tip(e, countyTip(d.id))).on("mouseleave",hideTip);
     const LABELS = {"Phoenix":"end","Mesa":"start","Buckeye":"end","Queen Creek":"start","Tucson":"start","Flagstaff":"start","Yuma":"start","Lake Havasu City":"start","Prescott Valley":"start"};
     plabels = azmap.append("g").selectAll("text").data(M.PLACES.filter(p=>!p.uninc && LABELS[p.name])).join("text").attr("class","plabel")
       .attr("text-anchor",p=>LABELS[p.name]).attr("x",p=>p.xy[0]+(LABELS[p.name]==="end"?-8:8)).attr("y",p=>p.xy[1]+(p.name==="Phoenix"?-6:4)).text(p=>p.name);
     const eventYear = e => { const d=new Date(e.date+"T00:00:00"); return d.getFullYear()+(d.getMonth()+d.getDate()/31)/12; };
     EVENTS = D.events.map(e=>({...e, yf:eventYear(e), place: e.city ? M.PLACES.find(p=>!p.uninc && p.name===e.city) : null}));
   }
+  /* hover details */
+  function tip(e, html){ const el=document.getElementById("maptip"), box=el.parentNode.getBoundingClientRect();
+    el.innerHTML=html; el.style.opacity=1; el.style.whiteSpace="normal"; el.style.maxWidth="260px";
+    const x=e.clientX-box.left+14, y=e.clientY-box.top+14; el.style.left=Math.min(x, box.width-270)+"px"; el.style.top=y+"px"; }
+  function hideTip(){ const el=document.getElementById("maptip"); if(el) el.style.opacity=0; }
+  function placeTip(p){ const y=Math.round(year), inF=y>=O(), t=y-O();
+    const actual = y<=LAST_HIST ? p.permits[M.yi(y)] : null, added = inF ? placeAdded(p,t) : 0;
+    const cov = active==="adu" && M.covered(p,M.params.adu.threshold);
+    return `<b>${esc(p.name)}</b>${p.population?` · ${fmt0(p.population)} people`:""}<br>${y}: `+
+      (inF ? `${fmt0(r50(M.placeBaselineYear(p,y)+added))} permits forecast (current law ${fmt0(r50(M.placeBaselineYear(p,y)))} + ${fmt0(r50(added))} added)${actual!=null?`; actual ${fmt0(actual)}`:""}` : `${fmt0(actual)} permits (Census)`)+
+      (active==="adu" ? `<br>${p.uninc?"Unincorporated: covered by HB 2928 from 2026":cov?"Newly covered by the ADU extension":p.population>M.LAW?"Already covered by HB 2720":"Not covered at this threshold"}` : ""); }
+  function countyTip(c){ const C=D.counties[c], y=Math.round(year), inF=y>=O();
+    const total = y<O() ? C.permits[M.yi(y)] : M.baselineYear(c,y)+M.SUM[active].county[c].per[y-O()];
+    return `<b>${C.name} County</b><br>${y}: ${fmt0(r50(total))} permits${inF?" (forecast)":" (Census)"} · ${(total/C.sf_homes*1000).toFixed(1)} per 1,000 homes`+
+      (inF ? `<br>Added by ${P[active].name.toLowerCase().replace("adu","ADU")}: +${fmt0(r50(M.SUM[active].county[c].per[y-O()]))}` : "")+`<br><span style="opacity:.75">Click for county detail</span>`; }
+
   function scales(){
     const yrs = metric==="added" ? M.fut() : d3.range(2010, END()+1);
     const pmax = d3.max(M.PLACES, p=>d3.max(yrs, y=>placeYear(p,y))) || 1;
@@ -237,6 +259,11 @@ const EXPLORE = (function(){
   }
 
   /* ------------------------------------------------------------ cards, chart, headline */
+  function drawChips(){
+    const el=document.getElementById("xb-chips"); if(!el) return;
+    el.innerHTML = PKEYS.map(k=>`<button class="chip ${k===active?"on":""} ${selected.includes(k)?"sel":""}" style="--pc:var(${P[k].color})" data-chip="${k}" aria-pressed="${k===active}" title="${selected.includes(k)?"Shown":"Not shown"} on the chart; click to follow this reform">${({adu:"ADU extension",parking:"Parking",fees:"Fee cut"})[k]}</button>`).join("");
+    el.querySelectorAll("[data-chip]").forEach(b=>b.onclick=()=>{ const k=b.dataset.chip; if(!selected.includes(k)) selected=PKEYS.filter(x=>selected.includes(x)||x===k); active=k; buildSliders(); refresh(true); });
+  }
   function drawCards(){
     document.getElementById("policies").innerHTML = PKEYS.map(k=>{ const p=P[k], t=M.SUM[k].total, on=selected.includes(k);
       return `<button class="policy" style="--pc:var(${p.color})" aria-pressed="${on}" data-p="${k}"><span class="tick">${on?"✓":""}</span><div class="pn">${p.name}</div><div class="pd">${p.desc}${k==="adu"&&!M.hb2720On()?" <i>From a 2024 start, HB 2720 itself isn't yet law.</i>":""}</div><div class="pv">+${fmt0(r50(t.p50))}</div><div class="pr">added ${O()}-${END()} · likely ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}</div></button>`; }).join("");
@@ -328,24 +355,25 @@ const EXPLORE = (function(){
   function schedule(){ if(pending) return; pending=true; requestAnimationFrame(()=>{ pending=false; M.recompute(active); refresh(false); }); }
 
   /* ------------------------------------------------------------ refresh, year, playback */
-  function refresh(animate){ scales(); drawMapLegend(); drawMap(); drawThisYear(); drawTimeline(); drawCountyInfo(); drawCards(); updateChart(animate); drawHeadline(); }
+  function refresh(animate){ drawChips(); scales(); drawMapLegend(); drawMap(); drawThisYear(); drawTimeline(); drawCountyInfo(); drawCards(); updateChart(animate); drawHeadline(); }
   let lastShown=null;
-  function setYear(v){ year=Math.max(2010,Math.min(END(),v)); drawMap(); movePlayhead(); moveChartMark();
+  function setYear(v){ year=Math.max(2010,Math.min(END(),v)); drawMap(); movePlayhead(); moveChartMark(); hideTip();
+    const yb=document.getElementById("xb-year"); if(yb) yb.textContent=Math.round(year);
     const r=Math.round(year); if(r!==lastShown){ lastShown=r; drawThisYear(); } else { const c=document.querySelector(".ty .counter"); if(c) c.textContent="+"+fmt0(r50(addedSoFar(year))); } }
   let raf=null;
   const speed = y => y<O()-5.5 ? 3.0 : y<O()-0.5 ? 1.2 : 0.75;
-  function stopPlay(){ if(raf){ cancelAnimationFrame(raf); raf=null; } const b=document.getElementById("play"); if(b) b.textContent="▶ Play"; }
+  function stopPlay(){ if(raf){ cancelAnimationFrame(raf); raf=null; } document.querySelectorAll(".playbtn").forEach(b=>b.textContent="▶ Play"); }
   function playStart(){ return document.getElementById("from2010").checked ? 2010 : O()-5; }
 
   function renderOrigin(){
     const seg=document.getElementById("ex-origin"), pk=PACKS["04"];
-    seg.innerHTML = pk.origins.map(o=>`<button aria-pressed="${o===O()}" data-o="${o}">${o}${o<=pk.lastCensus?" · back-test":""}</button>`).join("")+
-      `<button disabled title="Available when 2026 Census permit data are released">${pk.nextOrigin} · after 2026 data</button>`;
+    seg.innerHTML = pk.origins.map(o=>`<button aria-pressed="${o===O()}" data-o="${o}" title="${o<=pk.lastCensus?"Back-test: the forecast is shown beside what actually happened":"Forecast from the latest Census data"}">${o}${o<=pk.lastCensus?"*":""}</button>`).join("")+
+      `<button disabled title="Available when 2026 Census permit data are released">${pk.nextOrigin}</button>`;
     seg.querySelectorAll("button[data-o]").forEach(b=>b.onclick=()=>{ stopPlay(); M.S.origin=+b.dataset.o; M.recomputeAll(); renderOrigin(); refresh(true); setYear(O()-5); });
-    document.getElementById("ex-originnote").innerHTML = `Forecast ${O()}-${END()} · baseline window ${O()-5}-${O()-1}`+
-      (M.hb2720On() ? " · current law includes the remaining ramp-up of HB 2720" : " · HB 2720 not yet in force at this start")+
-      (O()<=LAST_HIST ? ` · <b>back-test:</b> Census permits for ${O()}-${Math.min(END(),LAST_HIST)} are shown beside the forecast` : "")+
-      ` · the next start year (${PACKS["04"].nextOrigin}) opens when 2026 Census data arrive ${ILL}`;
+    document.getElementById("ex-originnote").innerHTML = `Baseline ${O()-5}-${O()-1}; forecast ${O()}-${END()}`+
+      (M.hb2720On() ? ", including the rest of HB 2720's ramp-up" : " (HB 2720 not yet in force)")+
+      (O()<=LAST_HIST ? `. <b>Back-test:</b> dots show what actually happened in ${O()}-${Math.min(END(),LAST_HIST)}.` : ".")+
+      ` Start years marked * are back-tests; ${PACKS["04"].nextOrigin} opens when 2026 Census data arrive. Hollow markers are dates still to verify. Drag the playhead or click the timeline.`;
   }
 
   /* ------------------------------------------------------------ other states */
@@ -386,11 +414,19 @@ const EXPLORE = (function(){
     usPaths = d3.select("#ex-usmap").append("g").selectAll("path").data(geo.features.filter(f=>+f.id<60)).join("path")
       .attr("class","state").attr("d",path).attr("fill",d=>css(ROLE[role(d.id)][1]))
       .attr("tabindex",0).attr("role","button").attr("aria-label",d=>`${d.properties.name}: ${ROLE[role(d.id)][0]}`)
-      .on("click",(e,d)=>{ location.hash="explore/"+d.id; })
-      .on("keydown",(e,d)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); location.hash="explore/"+d.id; } });
+      .on("click",(e,d)=>pick(d.id))
+      .on("keydown",(e,d)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(d.id); } });
     usPaths.append("title").text(d=>`${d.properties.name} · ${ROLE[role(d.id)][0]}`);
     document.getElementById("ex-uslegend").innerHTML = Object.values(ROLE).map(r=>`<span><i style="background:var(${r[1]})"></i>${r[0]}</span>`).join("");
   }
+  let collapsed=false;
+  function pick(fips){ collapsed=true; location.hash="explore/"+fips; setTimeout(()=>document.getElementById("xbar").scrollIntoView({behavior:"smooth",block:"start"}),30); }
+  function drawStrip(fips){
+    const s=STATES[fips], role=s?s[1]:"none", pk=PACKS[fips];
+    document.getElementById("ex-natstrip").innerHTML = `<div class="card row" style="padding:10px 16px"><span class="pill" style="background:var(${ROLE[role][1]});${role==="none"?"color:var(--ink-2)":""}">${ROLE[role][0]}</span><b style="font-family:var(--serif);font-size:20px">${esc(nameOf(fips))}</b><span class="sub" style="margin:0">${pk?(pk.ready?"State pack ready":"Stub state pack"):"No state pack yet"}</span><span style="flex:1"></span><button class="btn ghost small" id="ex-expand">Change state on the map ▾</button></div>`;
+    document.getElementById("ex-expand").onclick=()=>{ collapsed=false; setCollapsed(); };
+  }
+  function setCollapsed(){ document.getElementById("ex-natfull").classList.toggle("hidden",collapsed); document.getElementById("ex-natstrip").classList.toggle("hidden",!collapsed); }
   function drawStateInfo(fips){
     usPaths.classed("sel",d=>d.id===fips).filter(d=>d.id===fips).raise();
     const s=STATES[fips], pk=PACKS[fips], role=s?s[1]:"none";
@@ -399,21 +435,24 @@ const EXPLORE = (function(){
     document.getElementById("ex-stateinfo").innerHTML = `<span class="pill" style="background:var(${ROLE[role][1]});${role==="none"?"color:var(--ink-2)":""}">${ROLE[role][0]}</span>
       <h3 style="margin-top:10px;font-size:24px">${esc(name)}</h3><p>${s?s[2]:"Not part of the evidence yet. HousingCast needs this state's data and current rules before it estimates anything here."}</p>
       <p class="sub">${pk ? `State pack: ${req.filter(i=>DONE(i.status)).length} of ${req.length} required categories complete${pk.ready?" · predicts":" · no predictions yet"}.` : "No state pack yet."}</p>
-      ${pk&&pk.ready ? `<a class="btn" href="#explore/${fips}" onclick="document.getElementById('ex-az').scrollIntoView({behavior:'smooth'});return false;">See ${esc(name)} over time ↓</a>` : `<a class="btn ${pk?"":"ghost"}" href="#data/state/${fips}">${pk?"Update this state pack":"Start a state pack"}</a>`}`;
+      ${pk&&pk.ready ? `<a class="btn" href="#explore/${fips}" onclick="document.getElementById('xbar').scrollIntoView({behavior:'smooth'});return false;">See ${esc(name)} over time ↓</a>` : `<a class="btn ${pk?"":"ghost"}" href="#data/state/${fips}">${pk?"Update this state pack":"Start a state pack"}</a>`}`;
   }
 
   /* ------------------------------------------------------------ wiring */
   function build(){
     shell(); buildUSMap(); buildMap(); buildTimeline(); buildChart();
     document.getElementById("ex-state").value="04";
-    document.getElementById("ex-state").onchange=e=>{ location.hash = "explore/"+e.target.value; };
-    document.getElementById("play").onclick=()=>{
+    document.getElementById("ex-state").onchange=e=>{ collapsed=true; location.hash = "explore/"+e.target.value; };
+    const togglePlay=()=>{
       if(raf){ stopPlay(); return; }
       if(year>=END() || year<2010.01 || year<playStart()) setYear(playStart());
-      document.getElementById("play").textContent="❚❚ Pause"; let last=null;
+      document.querySelectorAll(".playbtn").forEach(b=>b.textContent="❚❚ Pause"); let last=null;
       const step=ts=>{ if(last!==null) setYear(year+(ts-last)/1000*speed(year)); last=ts; if(year>=END()){ stopPlay(); return; } raf=requestAnimationFrame(step); };
       raf=requestAnimationFrame(step);
     };
+    document.querySelectorAll(".playbtn").forEach(b=>b.onclick=togglePlay);
+    document.getElementById("xb-prev").onclick=()=>{ stopPlay(); setYear(Math.ceil(year-0.001)-1); };
+    document.getElementById("xb-next").onclick=()=>{ stopPlay(); setYear(Math.floor(year+0.001)+1); };
     document.getElementById("from2010").onchange=()=>{ stopPlay(); setYear(playStart()); };
     document.getElementById("jump").onclick=()=>{ stopPlay(); setYear(Math.min(2025,END())); };
     document.querySelectorAll("#tab-explore [data-metric]").forEach(b=>b.onclick=()=>{ metric=b.dataset.metric; document.querySelectorAll("#tab-explore [data-metric]").forEach(x=>x.setAttribute("aria-pressed",x===b)); scales(); drawMapLegend(); drawMap(); });
@@ -425,13 +464,12 @@ const EXPLORE = (function(){
   }
   function show(fips){
     packId = fips;
-    drawStateInfo(fips);
+    drawStateInfo(fips); drawStrip(fips); setCollapsed();
     const az = fips==="04";
     document.getElementById("ex-state").value = fips;
     document.getElementById("ex-az").classList.toggle("hidden", !az);
     document.getElementById("ex-origin-wrap").classList.toggle("hidden", !az);
-    document.getElementById("ex-base-wrap").classList.toggle("hidden", !az);
-    document.getElementById("ex-originnote").classList.toggle("hidden", !az);
+    ["xb-reforms","xb-time"].forEach(id=>document.getElementById(id).classList.toggle("hidden", !az));
     document.getElementById("ex-other").classList.toggle("hidden", az);
     if(!az){ stopPlay(); renderOther(fips); }
   }

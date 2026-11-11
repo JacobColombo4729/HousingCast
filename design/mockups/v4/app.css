@@ -232,3 +232,16 @@ pre.cmd{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padd
 .trace{font-size:13px}
 .trace td{padding:4px}
 .numcheck{font-size:12.5px;color:var(--checked);font-weight:600}
+
+/* ---- Explore: sticky control bar (D-044) ---- */
+.xbar{position:sticky;top:57px;z-index:15;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:8px 14px;margin:0 0 18px;box-shadow:0 6px 16px -12px rgba(0,0,0,.35)}
+.xb-l{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.xbar select{padding:4px 8px;font-size:13px}
+.seg.small button{padding:4px 9px;font-size:12.5px}
+.chip{border:1px solid var(--rule);background:none;border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink-2);display:inline-flex;gap:6px;align-items:center}
+.chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--pc);opacity:.45}
+.chip.sel::before{opacity:1}
+.chip.on{background:var(--pc);border-color:var(--pc);color:#fff}
+.chip.on::before{background:#fff}
+.xb-year{font-family:var(--serif);font-size:20px;min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+#maptip{line-height:1.45}
