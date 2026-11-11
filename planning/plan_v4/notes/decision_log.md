@@ -234,6 +234,30 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** moderate.
 - **Where:** `config/preregistration.yaml` (H3); A1 §3.1.
 
+### D-027 · GIS scope: use the coordinators' data where it improves the numbers
+- **Date:** 2026-11-11 · **Decided by:** Jacob · **Settles:** P-17
+- **Decision:** Core: Maricopa County parcels (via AZGeo) for the capacity side of the funnel and as an exposure check; land HB 2720 exempts (tribal land, near airports) removed from exposure; a crosswalk table of every source in `data/DATA_SOURCES.md` showing whether and how it is used, and why not if not. Second: Utah, Connecticut and New Hampshire data as checks on training states. Third: a parcel-level map layer. The hero map stays city and county level.
+- **Why:** Engages the coordinators' data where it adds accuracy, without building a parcel-level model.
+- **Alternatives considered:** a full parcel-level model; ignoring the GIS sources.
+- **Reversibility:** easy.
+- **Where:** plan v4 data plan; A5 §3.
+
+### D-028 · Map scope: national entry point, drill-down for configured states
+- **Date:** 2026-11-11 · **Decided by:** Jacob · **Settles:** P-18
+- **Decision:** The dashboard opens on a national map with every state colored by role (target, training, control, test, forward test, not yet configured), merging the planned evidence map. Clicking a configured state shows predicted effects by county, with a city toggle; Arizona is fully configured in the Core. Unconfigured states show what is needed to add them, linked to the data entry tool (Second). Nevada as a second configured state is the Third-tier demo (N7). No predictions are shown for states whose current rules aren't configured.
+- **Why:** Shows scalability honestly; a 50-state prediction map would show numbers no test supports.
+- **Alternatives considered:** predictions for all 50 states; an Arizona-only map.
+- **Reversibility:** easy.
+- **Where:** A5 §3 (to update).
+
+### D-029 · Amends D-022: a third label, "mixed", for statewide reforms
+- **Date:** 2026-11-11 · **Decided by:** Jacob · **Amends:** D-022
+- **Decision:** Reform events may be labeled "mixed" as well as "legalized" or "loosened". "Mixed" is used for statewide laws that legalized ADUs where towns prohibited them and loosened rules where towns already allowed them (for example Oregon SB 1051, Utah HB 82, New Hampshire SB 146, Connecticut PA 21-29). Each "mixed" event is resolved town by town into legalized or loosened when the permit panel is built (task D5).
+- **Why:** A single label would be wrong for part of each state.
+- **Alternatives considered:** forcing every event into one of the two labels.
+- **Reversibility:** easy.
+- **Where:** `config/reform_events.yaml`; task D5.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)
@@ -247,8 +271,6 @@ Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
 | P-09 | Publication format [16] | LaTeX, sharing the plan's typesetting | Plan v4 | No |
 | P-10 | GitHub Pages [18] | Optional extra, disclosed; local run required | Plan v4 | No |
 | P-14 | Inventory small Arizona cities' current ADU rules | Yes; start with the League's replies | D16 note | No |
-| P-17 | GIS scope: how much of the coordinators' parcel, zoning and land-use data to use | Use it where it improves the numbers: Maricopa parcels (AZGeo) for the capacity funnel and an exposure check, and remove HB 2720-exempt land (Core); a crosswalk of every coordinator-listed source and how it is used (Core); Utah, Connecticut and New Hampshire data as checks on training states (Second); a parcel-level map layer (Third). The hero map stays city-level | `data/DATA_SOURCES.md`; Nov 11 discussion | No |
-| P-18 | Map scope: national view and state drill-down | A national map as the entry point, with every state colored by role (target, training, control, test, forward test, "not yet configured"), merging the planned evidence map (Core). Clicking a configured state zooms to predicted effects by county, with a city toggle; Arizona fully (Core). Unconfigured states show what's needed to add them, linked to the data entry tool (Second). Nevada as a second configured state (Third, the N7 demo). No predictions for states without their current rules configured | Nov 11 discussion | No |
 
 ## Open (needs a choice or a number)
 
