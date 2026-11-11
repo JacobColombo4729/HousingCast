@@ -402,6 +402,14 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `design/mockups/v4/js/llm.js`, `chat.js`, `ai.js`, `checks.js`; A6 §6; About → How AI is used.
 
+### D-048 · AI runs on this computer only, never sees entered data, and has no web access (supersedes D-047's API option)
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** Third-party AI APIs are removed; only models on this computer remain: in this browser (WebLLM 0.2.86, vendored in the repo; models installed once with `scripts/get_ai_model.py` into git-ignored `ai_models/`) and Ollama (127.0.0.1:11434; its cloud models are hidden). AI features run only when the dashboard is served by `scripts/serve_dashboard.py`: standard library, bound to 127.0.0.1, no outbound connections, an allowlist of served paths, and a Content-Security-Policy that limits the page's connections to itself and local Ollama and its scripts to its own files. The AI sees only the committed public documents and the dashboard's public and illustrative figures, never uploaded files, data-log entries or pack drafts (Explain buttons on those are removed). Submissions, drafts, checks and chats are kept in memory only, with download buttons. In the chat, `/check` drafts a check for approval and `/data` opens an intake card whose checks run in the page without the model. No web scraping, anywhere.
+- **Why:** Data entered into HousingCast may be confidential. A browser security policy enforced by our own local server makes leaks technically impossible from the page, rather than a matter of trust in a provider.
+- **Alternatives considered:** third-party APIs with keys (D-047); a CDN-loaded browser engine; letting the model fetch public data from the web (rejected: no web access for the model).
+- **Reversibility:** moderate.
+- **Where:** `scripts/serve_dashboard.py`, `scripts/get_ai_model.py`, `design/mockups/vendor/web-llm-0.2.86.js`, `design/mockups/v4/js/llm.js`, `chat.js`, `intake.js`; `.gitignore`; A6 §6.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

@@ -6,6 +6,10 @@ const fmt = d3.format(","), fmt0 = n => fmt(Math.round(n));
 const r50 = n => Math.abs(n) >= 1000 ? Math.round(n/50)*50 : Math.round(n/10)*10;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
+/* CSV to objects without d3.csvParse, which compiles a function from a string and is (rightly) blocked
+   by the dashboard's Content-Security-Policy (no 'unsafe-eval'). d3.csvParseRows does no such thing. */
+function parseCSV(text){ const rows=d3.csvParseRows(String(text).replace(/^\uFEFF/,"")); const cols=(rows.shift()||[]).map(c=>c.trim());
+  const out=rows.filter(r=>r.some(x=>x!=="")).map(r=>Object.fromEntries(cols.map((c,i)=>[c, r[i]===undefined?"":r[i]]))); out.columns=cols; return out; }
 const REAL = '<span class="tag real">Real</span>', ILL = '<span class="tag ill">Illustrative</span>', AIT = '<span class="tag ai">AI</span>';
 
 const ROLE = {target:["Target","--role-target"],training:["Training","--role-training"],control:["Control","--role-control"],

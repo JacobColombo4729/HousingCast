@@ -18,6 +18,9 @@ materials/webinars/*.pdf
 # Generated outputs
 outputs/
 
+# Local AI model files (downloaded by scripts/get_ai_model.py; large, never committed)
+ai_models/
+
 # Python
 __pycache__/
 *.py[cod]

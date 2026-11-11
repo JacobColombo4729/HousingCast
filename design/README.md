@@ -9,7 +9,7 @@ Design work for the HousingCast dashboard (decision log D-009, D-010, D-024, D-0
 | [`mockups/dashboard_v1.html`](mockups/dashboard_v1.html) | First dashboard mockup (task V1), premium data-journalism style (D-024) | Superseded by v2; kept for comparison |
 | [`mockups/dashboard_v2.html`](mockups/dashboard_v2.html) | One scrolling page: real US map, Arizona county map, three policy cards, permit chart with widening range, continuous sliders (D-030, D-031) | Superseded by v3; kept for comparison |
 | [`mockups/dashboard_v3.html`](mockups/dashboard_v3.html) | v2 plus: city circles, three-chapter timeline with state and local reform events, a "this year" panel, and comparing up to three reforms with a rough package bracket (D-032 to D-034) | Superseded by v4; kept for comparison |
-| [`mockups/v4/index.html`](mockups/v4/index.html) | Multi-tab site: Home, Research, Explore (v3 plus state packs and a forecast start year), Data (add data, state-pack wizard, data log), Audit (runnable checks), Chat (AI from the browser, Ollama or an API), About, and the "Explain this" AI window (A6, D-035 to D-047) | Draft for review |
+| [`mockups/v4/index.html`](mockups/v4/index.html) | Multi-tab site: Home, Research, Explore (v3 plus state packs and a forecast start year), Data (add data, state-pack wizard, data log), Audit (runnable checks), Chat (local AI only), About, and the "Explain this" AI window (A6, D-035 to D-048) | Draft for review |
 
 Open any file directly in a browser; neither needs an internet connection. v1 links to a screen with `#national`, `#arizona`, `#levers`, `#score` or `#trace`.
 
@@ -28,7 +28,11 @@ v4 is a folder, `mockups/v4/`, with `index.html`, `app.css` and one script per p
 - **Forecast start year:** 2024 and 2025 are back-tests against actual permits; 2026 is the default; 2027 is shown disabled until 2026 data arrive.
 - **Explain buttons** sit beside each headline and each county.
 
-**AI (D-045, D-047):** "✦ Ask AI" opens a sidebar on any tab, sharing its chats with the Chat tab. Its model menu has three kinds: in this browser (WebLLM over WebGPU: Qwen3, Phi-4 mini, SmolLM2; downloads once, then runs offline), Ollama on this computer (pulled models are found automatically), and third-party APIs (Claude, OpenAI, Gemini, Mistral, OpenRouter, any OpenAI-compatible endpoint, with your own key, held in memory only). Cloud models get the committed project documents (`v4/data/chat_docs.js`); local models get the most relevant passages. "✦ Explain" buttons open the sidebar with the figures for that result; the Audit tab's "Suggest checks" uses the chosen model. Tested with simulated providers; no model was downloaded. Some providers and Ollama's defaults block pages opened straight from disk: serve the folder (`python3 -m http.server` in `design/mockups/`, then open `http://localhost:8000/v4/index.html`) or start Ollama with `OLLAMA_ORIGINS=* ollama serve`.
+**AI (D-045, D-048): on this computer only.** Start the dashboard with `python3 scripts/serve_dashboard.py` and open the address it prints (`http://127.0.0.1:8765/design/mockups/v4/index.html`). The server binds to this computer only, makes no outbound connections, and sends a security policy that lets the page connect only to itself and Ollama on this computer. Opened straight from disk, everything works except AI.
+- "✦ Ask AI" opens a sidebar on any tab (shared with the Chat tab). Models: in this browser (install once with `python3 scripts/get_ai_model.py Qwen3-1.7B-q4f16_1-MLC`; files go to git-ignored `ai_models/`) or Ollama (`ollama pull qwen3:4b`; cloud models hidden). No third-party APIs, no web access.
+- In the chat, `/check …` drafts a check for your approval; `/data` opens an intake card for a file on this computer (the model never sees it).
+- The AI sees only the committed public documents (`v4/data/chat_docs.js`) and the dashboard's public and illustrative figures. Submissions, drafts, checks and chats are kept in memory only.
+- Tested through the local server: outside connections are blocked; the real Ollama connection works; `/check`, `/data` and chat tested with a simulated Ollama model. No model was downloaded, so the in-browser model hasn't been run end to end.
 
 **Not built yet:** the Python model reading `config/states/`; gates 3 and 4 for submitted data (they need a model release).
 

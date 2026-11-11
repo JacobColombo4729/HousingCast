@@ -17,7 +17,7 @@ RENDER.home = function(){
     ["Compare reforms; never add them","Reforms compete for the same lots and builders; a rough bracket replaces a sum.","D-032"],
     ["Any state, any start year","State packs make Arizona one state among many; forecasts can start in 2027 and later.","D-036"],
     ["New data enters through gates","Contributions pass four gates and quality flags; the model updates in versioned releases.","D-039"],
-    ["AI explains, never estimates","AI in your browser, on Ollama, or through an API (Claude, OpenAI and others) answers questions from the project's own documents and figures. It never produces an estimate.","D-047"]];
+    ["AI on this computer only","A local model in your browser or on Ollama answers from the project's public documents. Nothing leaves the computer, it never sees data you enter, and it never produces an estimate.","D-048"]];
   document.getElementById("tab-home").innerHTML = `
 <div class="wrap">
   <section class="hero">
@@ -164,18 +164,23 @@ RENDER.about = function(){
   <section><h2>The challenge</h2><p>HousingCast is an entry in the <b>Housing Data and Technology Innovation Challenge</b>, administered by The Turnout and sponsored by Arnold Ventures. Submissions are due December 16, 2026. The challenge asks for open tools that estimate how state housing reforms would change housing production, for legislators and other decision-makers.</p></section>
   <section id="about-real"><h2>What's real in this mockup</h2><div class="grid cols2">
     <div class="card"><h3>${REAL} From data or the repository</h3><ul><li>State and county boundaries (Census, via us-atlas); city locations (Census Gazetteer)</li><li>Census permits by place, county and state, 2010-2025 (Arizona and Nevada)</li><li>Homes, values and populations (ACS, League of Arizona Cities and Towns)</li><li>Mesa and Tempe ADU permit counts</li><li>Reform events, hypotheses, pass marks and state packs, generated from the repository</li><li>Every check you run in the Audit tab, and the format and quality checks on data you add</li><li>Data checksums, re-verified when the mockup was built (${SITE.built})</li></ul></div>
-    <div class="card"><h3>${ILL} Made up for the design</h3><ul><li>Every projection, range, bracket and slider effect (the model hasn't run)</li><li>The remaining ramp-up of HB 2720 in the baseline</li><li>Hypothesis results, sealed predictions and model health</li><li>The example data log entries, and releases</li><li>Nothing about AI: Chat, Explain and suggested checks are live answers from the model you choose</li></ul></div></div></section>
+    <div class="card"><h3>${ILL} Made up for the design</h3><ul><li>Every projection, range, bracket and slider effect (the model hasn't run)</li><li>The remaining ramp-up of HB 2720 in the baseline</li><li>Hypothesis results, sealed predictions and model health</li><li>The example data log entries, and releases</li><li>Nothing about AI: Chat, Explain and suggested checks are live answers from the local model you choose</li></ul></div></div></section>
   <section><h2>Reproduce it</h2><p>Everything runs on a laptop with no keys and no paid services.</p>
     <pre class="cmd">scripts/get_data.sh                                  # download and log every source, with checksums
 python3 -I design/build_mockup_data.py GEO_DIR       # rebuild this mockup's data from data/raw/ and config/</pre>
     <p class="sub">The real tool adds the model run and an audit bundle with the expected results checksum (A2). Built from commit ${esc(SITE.commit||"")}.</p></section>
   <section><h2>How AI is used</h2><div class="grid cols2">
-    <div><p>The <b>✦ Ask AI</b> sidebar (any tab), the <a href="#chat">Chat</a> tab, the <b>✦ Explain</b> buttons beside results, and the checks suggested in the Audit tab can use any of three kinds of model ${decLink("D-047")}:</p>
-      <ul><li><b>In this browser:</b> a small open model (Qwen3, Phi-4 mini or SmolLM2; Apache 2.0 or MIT) downloads once and runs on your computer through WebGPU. Nothing you type leaves the computer. Needs a recent Chrome or Edge.</li>
-        <li><b>Ollama on this computer:</b> any model you've pulled into Ollama. Also fully local.</li>
-        <li><b>A third-party API:</b> Claude, OpenAI, Google Gemini, Mistral, OpenRouter or any OpenAI-compatible service, with your own key.</li></ul>
-      <p>AI explains, answers questions and suggests. <b>It never produces, adjusts or chooses an estimate, a weight or a pass mark</b> ${decLink("D-040")}; suggested checks run only after a person approves them, and are labeled exploratory.</p></div>
-    <div class="limits"><b>Your keys, your data.</b> API keys stay in the page's memory only, are sent only to the provider they belong to, and are gone when you reload; nothing is saved, so chats end when you reload too. Cloud models receive the project's committed documents and the figures the dashboard shows; local models receive the passages most relevant to the question, because their memory is small. Without any model the dashboard works fully; only the AI features wait. AI can make mistakes: check answers against the Research and Audit tabs.</div></div></section>
+    <div><p>The <b>✦ Ask AI</b> sidebar (any tab), the <a href="#chat">Chat</a> tab, the <b>✦ Explain</b> buttons beside results, and the checks suggested in the Audit tab use a model <b>on this computer only</b> ${decLink("D-048")}:</p>
+      <ul><li><b>In this browser:</b> a small open model (Qwen3, Phi-4 mini or SmolLM2; Apache 2.0 or MIT), installed once with <code>python3 scripts/get_ai_model.py</code> and run through WebGPU.</li>
+        <li><b>Ollama on this computer:</b> any model you've pulled. Ollama's cloud models, which send prompts to ollama.com, are hidden.</li></ul>
+      <p>There are no third-party AI services and no web access. In the chat, <code>/check</code> drafts a check that you approve before it's added, and <code>/data</code> opens an intake card for a file on this computer.</p>
+      <p>AI explains, answers questions and suggests. <b>It never produces, adjusts or chooses an estimate, a weight or a pass mark</b> ${decLink("D-040")}.</p></div>
+    <div class="limits"><b>How your data is protected.</b>
+      <ul style="margin:6px 0 0;padding-left:18px">
+        <li>AI runs only when the dashboard is started with <code>python3 scripts/serve_dashboard.py</code>. That server listens on this computer only, makes no outbound connections, serves only the dashboard's own files, and sends a security policy that stops the page from connecting anywhere except itself and Ollama on this computer. Opened straight from disk, the dashboard works but AI stays off.</li>
+        <li>The AI sees only the public project documents and the dashboard's public and illustrative figures. It never sees files you add, the data log, state-pack drafts or their contents.</li>
+        <li>Nothing is saved: submissions, drafts, checks and chats live in memory and end when you reload. Use the download buttons to keep them.</li>
+        <li>Browser extensions can read any page. For confidential work, use a browser profile with no extensions.</li></ul></div></div></section>
   <section><h2>License and citation</h2><p>Code: Apache License 2.0. Data: each source keeps its own terms, listed in <a href="#data/digest">Data → Digest</a>.</p><p class="sub">Cite as: HousingCast (2026). <i>Forecasting housing permits under state reforms.</i> Version and commit shown in the Audit tab.</p></section>
 </div>`;
 };

@@ -2,12 +2,11 @@
 /* Data intake (A6 §5, D-039, D-043): "Add data" and the "Add or update a state" wizard.
    Both use the data contract from config/states/TEMPLATE.yaml. The format and quality checks
    here really run, in the browser, against the data the page holds. Gates 3 (influence) and
-   4 (value) need a model release, so they show as pending. Nothing is sent anywhere; drafts
-   and submissions are kept in this browser only. */
-const STORE = {
-  get(k, d){ try { const v = localStorage.getItem("hc.v4."+k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
-  set(k, v){ try { localStorage.setItem("hc.v4."+k, JSON.stringify(v)); } catch(e){} }
-};
+   4 (value) need a model release, so they show as pending. Nothing is sent anywhere, AI never sees
+   the files or the log (D-048), and nothing is saved: everything ends when the page reloads. */
+/* Memory only (D-048): submissions, pack drafts and added checks may be confidential, so nothing is written
+   to browser storage. Everything ends when the page reloads; use the export buttons to keep it. */
+const STORE = (function(){ const m=new Map(); return { get(k, d){ return m.has(k) ? m.get(k) : d; }, set(k, v){ m.set(k, v); } }; })();
 const INTAKE = (function(){
   const AZ = window.AZ_DATA, CUR_YEAR = 2026;
   const userLog = STORE.get("userlog", []);
@@ -87,7 +86,7 @@ const INTAKE = (function(){
 
   function renderAdd(el){
     const stateOpts = usStates.map(s=>`<option value="${s.fips}" ${s.fips==="04"?"selected":""}>${s.name}${PACKS[s.fips]?"":" (no pack yet)"}</option>`).join("");
-    el.innerHTML = `<section><p class="dek">Add a dataset to an existing state, or fill a gap. The format and quality checks run here, now, against the data HousingCast holds. ${REAL} Nothing leaves this browser in the mockup.</p>
+    el.innerHTML = `<section><p class="dek">Add a dataset to an existing state, or fill a gap. The format and quality checks run here, now, against the data HousingCast holds. ${REAL} Nothing leaves this computer, AI never sees the file, and nothing is saved after you reload.</p>
       <div class="grid cols"><div class="card">
         <div class="grid cols2" style="gap:12px"><label class="sub" style="margin:0">State<br><select id="ad-state" style="width:100%">${stateOpts}</select></label>
           <label class="sub" style="margin:0">What kind of data<br><select id="ad-cat" style="width:100%">${CONTRACT.map(c=>`<option value="${c.key}" ${c.key==="permits"?"selected":""}>${esc(c.label)}</option>`).join("")}</select></label></div>
@@ -98,13 +97,13 @@ const INTAKE = (function(){
     const help=()=>{ const c=cat(document.getElementById("ad-cat").value);
       document.getElementById("ad-help").innerHTML = `<p style="margin:0"><b>${esc(c.label)}</b> ${c.required?'<span class="status st-rev">required for predictions</span>':'<span class="status st-wait">recommended</span>'}</p><p class="sub" style="margin:4px 0">${esc(c.why)}</p><p class="sub" style="margin:4px 0"><b>Where to get it:</b> ${esc(c.where)}</p>${c.columns.length?`<p class="sub" style="margin:4px 0"><b>Columns:</b> ${c.columns.map(x=>`<code>${x}</code>`).join(" ")} · add <code>source</code> on every row</p>`:""}`; };
     document.getElementById("ad-cat").onchange=help; help();
-    const run=(text,name)=>{ const rows=d3.csvParse(text), cols=rows.columns||[], category=document.getElementById("ad-cat").value, fips=document.getElementById("ad-state").value;
+    const run=(text,name)=>{ const rows=parseCSV(text), cols=rows.columns||[], category=document.getElementById("ad-cat").value, fips=document.getElementById("ad-state").value;
       const res=check(category,fips,rows,cols), out=document.getElementById("ad-result");
       out.innerHTML = `<div class="kicker">${esc(stateName(fips))} · ${esc(cat(category).label)}</div><h3>${esc(name)}</h3><p class="sub">${rows.length} rows · columns: ${cols.map(c=>`<code>${esc(c)}</code>`).join(" ")}</p>
         ${gatesHTML(res)}${flagsHTML(res)}<p>Outcome: <span class="status ${outCls[res.outcome]}">${res.outcome}</span></p>
-        <div class="row"><button class="btn" id="ad-log">Add to the data log</button><button class="explain" id="ad-exp">✦ Explain</button></div>`;
-      document.getElementById("ad-log").onclick=()=>{ addLog({d:new Date().toISOString().slice(0,10),who:"You (this browser)",st:ABBR[fips]||stateName(fips),ds:name,g:res.gates.map(g=>g.status==="pend"?"skip":g.status),out:res.outcome,fl:[...new Set(res.flags.map(f=>f[0]))],rel:"—",note:res.flags.map(f=>f[1]).join(" ")||res.gates.map(g=>g.text).join(" "),mine:true}); location.hash="data/log"; };
-      document.getElementById("ad-exp").onclick=()=>AI.open({type:"log",row:{d:"today",ds:name,st:ABBR[fips]||stateName(fips),out:res.outcome,fl:[...new Set(res.flags.map(f=>f[0]))],note:res.flags.map(f=>f[1]).join(" ")||"No flags."}}); };
+        <div class="row"><button class="btn" id="ad-log">Add to the data log</button></div>`;
+      document.getElementById("ad-log").onclick=()=>{ addLog({d:new Date().toISOString().slice(0,10),who:"You (this computer)",st:ABBR[fips]||stateName(fips),ds:name,g:res.gates.map(g=>g.status==="pend"?"skip":g.status),out:res.outcome,fl:[...new Set(res.flags.map(f=>f[0]))],rel:"—",note:res.flags.map(f=>f[1]).join(" ")||res.gates.map(g=>g.text).join(" "),mine:true}); location.hash="data/log"; };
+    };
     document.getElementById("ad-file").onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>run(r.result,f.name); r.readAsText(f); };
     el.querySelectorAll("[data-sample]").forEach(b=>b.onclick=()=>{ const s=SAMPLES.find(x=>x.id===b.dataset.sample); document.getElementById("ad-cat").value=s.category; document.getElementById("ad-state").value=s.fips; help(); run(s.csv(), "Sample: "+s.label); });
   }
@@ -129,7 +128,7 @@ const INTAKE = (function(){
     const ROLES=["target","training","control","test","forward_test","none"];
     el.innerHTML = `<section><p class="dek">A guided template for a new state, or for updating one. Each category says why it matters and where to get it; upload a file to run the checks, or record what's missing. The result is a pack file in the format of <code>config/states/TEMPLATE.yaml</code>.</p>
       <div class="statebar"><label>State <select id="sw-state">${usStates.map(s=>`<option value="${s.fips}" ${s.fips===fips?"selected":""}>${s.name}${PACKS[s.fips]?" · has a pack":""}</option>`).join("")}</select></label>
-        <span class="sub" style="margin:0">${PACKS[fips]?`Updating <code>config/states/${PACKS[fips].abbr}.yaml</code>`:"New state pack"} · draft saved in this browser</span>
+        <span class="sub" style="margin:0">${PACKS[fips]?`Updating <code>config/states/${PACKS[fips].abbr}.yaml</code>`:"New state pack"} · draft kept until you reload (download it to keep it)</span>
         <span style="flex:1"></span><button class="btn ghost small" id="sw-reset">Reset draft</button></div>
       <div class="grid cols3"><div class="card"><div class="kicker">Required</div><div class="bignum" style="color:${done===req.length?"var(--checked)":"var(--warn)"}">${done} / ${req.length}</div><div class="progress"><i style="width:${done/req.length*100}%;background:${done===req.length?"var(--checked)":"var(--warn)"}"></i></div></div>
         <div class="card"><div class="kicker">Recommended</div><div class="bignum">${recDone} / ${rec.length}</div><div class="progress"><i style="width:${recDone/rec.length*100}%"></i></div></div>
@@ -165,7 +164,7 @@ const INTAKE = (function(){
     const fa=document.getElementById("fu-add"); if(fa) fa.onclick=()=>{ const d=document.getElementById("fu-date").value.trim(), it=document.getElementById("fu-item").value.trim(); if(!d||!it) return; D.future.push({date:d,item:it}); if(D.status.future.status==="missing") D.status.future.status="partial"; rerender(); };
     el.querySelectorAll("[data-fdel]").forEach(b=>b.onclick=()=>{ D.future.splice(+b.dataset.fdel,1); rerender(); });
     el.querySelectorAll("[data-file]").forEach(inp=>inp.onchange=e=>{ const f=e.target.files[0], key=inp.dataset.file; if(!f) return; const r=new FileReader();
-      r.onload=()=>{ const rows=d3.csvParse(r.result), res=check(key,fips,rows,rows.columns||[]), fit=res.gates[0].status==="ok";
+      r.onload=()=>{ const rows=parseCSV(r.result), res=check(key,fips,rows,rows.columns||[]), fit=res.gates[0].status==="ok";
         D.status[key].sources = D.status[key].sources || f.name;
         if(fit && D.status[key].status==="missing") D.status[key].status = res.flags.length ? "partial" : "complete";
         save(); renderState(el,fips);
@@ -174,7 +173,7 @@ const INTAKE = (function(){
     const yaml=()=>toYAML(D);
     document.getElementById("sw-dl").onclick=()=>{ const t=yaml(), pre=document.getElementById("sw-yaml"); pre.textContent=t; pre.classList.remove("hidden");
       try { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([t],{type:"text/yaml"})); a.download=(D.state.abbr||"STATE")+".yaml"; document.body.appendChild(a); a.click(); a.remove(); } catch(e){} };
-    document.getElementById("sw-sub").onclick=()=>{ addLog({d:new Date().toISOString().slice(0,10),who:"You (this browser)",st:D.state.abbr||stateName(fips),ds:`State pack ${PACKS[fips]?"update":"(new)"}: ${D.state.name}`,g:["ok",done===req.length?"ok":"rev","rev","skip"],out:"Needs review",fl:[],rel:"—",note:`${done} of ${req.length} required and ${recDone} of ${rec.length} recommended categories complete. A person reviews the pack before it is merged into config/states/.`,mine:true}); location.hash="data/log"; };
+    document.getElementById("sw-sub").onclick=()=>{ addLog({d:new Date().toISOString().slice(0,10),who:"You (this computer)",st:D.state.abbr||stateName(fips),ds:`State pack ${PACKS[fips]?"update":"(new)"}: ${D.state.name}`,g:["ok",done===req.length?"ok":"rev","rev","skip"],out:"Needs review",fl:[],rel:"—",note:`${done} of ${req.length} required and ${recDone} of ${rec.length} recommended categories complete. A person reviews the pack before it is merged into config/states/.`,mine:true}); location.hash="data/log"; };
   }
   function toYAML(D){
     const q=v=>v===null||v===undefined||v===""?'""':(/^[\w ./()-]+$/.test(String(v))&&!/^\d/.test(String(v))?String(v):JSON.stringify(String(v)));
@@ -191,5 +190,5 @@ const INTAKE = (function(){
       L.push(`  ${(c.key+":").padEnd(14)}{${parts.join(", ")}}`); });
     return L.join("\n")+"\n";
   }
-  return {renderAdd, renderState, userLog, check, SAMPLES, toYAML};
+  return {renderAdd, renderState, userLog, check, SAMPLES, toYAML, addLog, states:()=>usStates, stateName};
 })();

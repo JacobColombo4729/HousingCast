@@ -427,6 +427,7 @@ const EXPLORE = (function(){
     document.getElementById("ex-expand").onclick=()=>{ collapsed=false; setCollapsed(); };
   }
   function setCollapsed(){ document.getElementById("ex-natfull").classList.toggle("hidden",collapsed); document.getElementById("ex-natstrip").classList.toggle("hidden",!collapsed); }
+  document.addEventListener("click",e=>{ if(e.target.closest("[data-scroll-xbar]")) document.getElementById("xbar").scrollIntoView({behavior:"smooth"}); });
   function drawStateInfo(fips){
     usPaths.classed("sel",d=>d.id===fips).filter(d=>d.id===fips).raise();
     const s=STATES[fips], pk=PACKS[fips], role=s?s[1]:"none";
@@ -435,7 +436,7 @@ const EXPLORE = (function(){
     document.getElementById("ex-stateinfo").innerHTML = `<span class="pill" style="background:var(${ROLE[role][1]});${role==="none"?"color:var(--ink-2)":""}">${ROLE[role][0]}</span>
       <h3 style="margin-top:10px;font-size:24px">${esc(name)}</h3><p>${s?s[2]:"Not part of the evidence yet. HousingCast needs this state's data and current rules before it estimates anything here."}</p>
       <p class="sub">${pk ? `State pack: ${req.filter(i=>DONE(i.status)).length} of ${req.length} required categories complete${pk.ready?" · predicts":" · no predictions yet"}.` : "No state pack yet."}</p>
-      ${pk&&pk.ready ? `<a class="btn" href="#explore/${fips}" onclick="document.getElementById('xbar').scrollIntoView({behavior:'smooth'});return false;">See ${esc(name)} over time ↓</a>` : `<a class="btn ${pk?"":"ghost"}" href="#data/state/${fips}">${pk?"Update this state pack":"Start a state pack"}</a>`}`;
+      ${pk&&pk.ready ? `<button class="btn" data-scroll-xbar>See ${esc(name)} over time ↓</button>` : `<a class="btn ${pk?"":"ghost"}" href="#data/state/${fips}">${pk?"Update this state pack":"Start a state pack"}</a>`}`;
   }
 
   /* ------------------------------------------------------------ wiring */

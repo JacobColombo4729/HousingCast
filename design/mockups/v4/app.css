@@ -300,3 +300,10 @@ pre.cmd{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padd
 .ai-api{border-bottom:1px solid var(--rule);padding:8px 0;font-size:13px;display:grid;gap:5px}
 .ai-api input{font-size:13px;padding:5px 8px}
 .chat-side .chat-settings{max-height:none}
+
+/* ---- Local-only AI (D-048) ---- */
+.lock{border-radius:8px;padding:8px 10px;font-size:12.5px;margin-bottom:8px;line-height:1.45}
+.lock.ok{background:color-mix(in srgb,var(--checked) 12%,transparent);color:var(--ink)}
+.lock.no{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--ink)}
+.act-card{border:1px solid var(--accent);border-radius:12px;padding:10px 12px;background:var(--surface);font-size:14px}
+.act-card select,.act-card input{font-size:13px}

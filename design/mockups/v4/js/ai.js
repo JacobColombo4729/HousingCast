@@ -1,7 +1,8 @@
 "use strict";
 /* "✦ Explain" buttons (D-047): each gathers the figures the page shows for that result and opens a new
    chat in the sidebar with them, so the model explains from the same numbers the reader sees. Any model
-   (in this browser, on Ollama, or through an API) can answer. AI never produces or changes an estimate (D-040). */
+   on this computer (in this browser or on Ollama) can answer. Only public and illustrative figures are
+   sent; never data a user enters (D-048). AI never produces or changes an estimate (D-040). */
 const AI = (function(){
   const nm = s => s.startsWith("ADU") ? s : s.charAt(0).toLowerCase()+s.slice(1);
 
@@ -22,17 +23,13 @@ const AI = (function(){
       rows:[["County",C.name],["Forecast years",`${O} to ${O+4}`],["Added permits, middle estimate (illustrative)",fmt0(r50(s.mid))],["80% range (illustrative)",`${fmt0(r50(s.lo))} to ${fmt0(r50(s.hi))}`],
         ["Single-family homes (ACS)",fmt0(C.sf_homes)],["Median home value (ACS)",`$${fmt0(C.median_value)}`],["Baseline permits a year",fmt0(M.baseLevel(c))]]};
   }
-  function figuresLog(r){
-    return {title:`Data log: ${r.ds}`, ask:"Explain this data submission's result and flags in plain words, and what should happen next.",
-      rows:[["Dataset",r.ds],["Date",r.d],["State",r.st],["Outcome",r.out],["Flags",r.fl.length?r.fl.map(f=>FLAGS[f][0]).join(", "):"none"],["Reason",r.note]]};
-  }
   function figuresCheck(c,res){
     return {title:`Check ${c.id}: ${c.name}`, ask:"Explain this check result in plain words: what it tests, what the result means, and what to look at next.",
       rows:[["Check",`${c.id}: ${c.name}`],["What it tests",c.what],["Result",RES_LAB[res.result]],["Detail",res.detail],["Type",c.source?"exploratory (added after the pre-registration)":"preset"]]};
   }
   function open(ctx){
     if(!ctx){ CHAT.openDrawer(); return; }
-    const f = ctx.type==="reform" ? figuresReform(ctx.policy) : ctx.type==="county" ? figuresCounty(ctx.county,ctx.policy) : ctx.type==="check" ? figuresCheck(ctx.check,ctx.res) : figuresLog(ctx.row);
+    const f = ctx.type==="reform" ? figuresReform(ctx.policy) : ctx.type==="county" ? figuresCounty(ctx.county,ctx.policy) : figuresCheck(ctx.check,ctx.res);
     const prompt = `${f.ask}\n\nFigures shown in the dashboard:\n${f.rows.map(([a,b])=>`- ${a}: ${b}`).join("\n")}`;
     CHAT.askFrom({title:f.title, prompt});
   }

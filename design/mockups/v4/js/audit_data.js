@@ -34,8 +34,8 @@ function auditRun(el){
           <select id="nc-metric">${Object.entries(C.METRICS).map(([k,m])=>`<option value="${k}">${m.label}</option>`).join("")}</select><div class="row" id="nc-params"></div>
           <div class="row"><select id="nc-op"><option value="ge">at least</option><option value="le">at most</option><option value="between">between</option></select><input type="text" id="nc-a" placeholder="value" style="width:110px"><input type="text" id="nc-b" placeholder="and" style="width:110px" class="hidden"></div>
           <div class="row"><button class="btn" id="nc-add">Add and run</button><span class="sub" id="nc-preview" style="margin:0"></span></div></div></div>
-      <div class="card"><h3>${AIT} Suggested by AI</h3><p class="sub">The model you've chosen in ✦ Ask AI reads the project documents and the current values, and suggests exploratory checks. You approve or dismiss each; approved checks run like your own. Larger models suggest better checks.</p>
-        <div class="row" style="margin-bottom:6px"><button class="btn small" id="sg-go" ${LLM.firstAvailable()||CHAT.S.ref?"":"disabled"}>✦ Suggest checks</button><span class="sub" id="sg-status" style="margin:0">${LLM.firstAvailable()||CHAT.S.ref?"Using "+esc(LLM.label(CHAT.S.ref&&LLM.available(CHAT.S.ref)?CHAT.S.ref:LLM.firstAvailable()))+".":'Choose a model first: <button class="linkbtn" onclick="CHAT.openDrawer()">✦ Ask AI</button> → ⚙.'}</span></div><div id="sugg"></div></div></div></section>`;
+      <div class="card"><h3>${AIT} Suggested by AI</h3><p class="sub">The model you've chosen in ✦ Ask AI (on this computer) reads the public project documents and the current values, and suggests exploratory checks. You approve or dismiss each; approved checks run like your own. Larger models suggest better checks.</p>
+        <div class="row" style="margin-bottom:6px"><button class="btn small" id="sg-go" ${LLM.firstAvailable()||CHAT.S.ref?"":"disabled"}>✦ Suggest checks</button><span class="sub" id="sg-status" style="margin:0">${LLM.firstAvailable()||CHAT.S.ref?"Using "+esc(LLM.label(CHAT.S.ref&&LLM.available(CHAT.S.ref)?CHAT.S.ref:LLM.firstAvailable()))+".":'Choose a model first: ✦ Ask AI → ⚙.'}</span></div><div id="sugg"></div></div></div></section>`;
   const rerun=()=>auditRun(el);
   el.querySelector("#runall").onclick=()=>{ runnable.forEach(c=>C.runOne(c.id)); rerun(); };
   el.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>{ C.runOne(b.dataset.run); rerun(); });
@@ -150,7 +150,7 @@ function dataDigest(el){
 function dataLog(el){
   const outs=["All","Accepted","Needs review","Context only","Rejected"];
   const LOGALL = INTAKE.userLog.concat(LOG);
-  el.innerHTML = `<section><p class="sub">${INTAKE.userLog.length?`${INTAKE.userLog.length} of your submissions (this browser, checks ${REAL}) and `:""}example submissions ${ILL}. ${decLink("D-039")} <a href="#data/add">Add data →</a></p>
+  el.innerHTML = `<section><p class="sub">${INTAKE.userLog.length?`${INTAKE.userLog.length} of your submissions (checks ${REAL}; kept until you reload) and `:""}example submissions ${ILL}. AI never sees this log (D-048). ${decLink("D-039")} <a href="#data/add">Add data →</a> ${INTAKE.userLog.length?'<button class="linkbtn" id="lexport">Download your submissions</button>':""}</p>
     <div class="row" style="margin-bottom:10px"><input type="search" id="lq" placeholder="Search the log" style="flex:1;min-width:180px">
       <select id="lo">${outs.map(o=>`<option>${o}</option>`).join("")}</select>
       <select id="lf"><option value="">Any flag</option><option value="any">Has a flag</option>${Object.entries(FLAGS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select>
@@ -170,8 +170,8 @@ function dataLog(el){
     document.getElementById("ldetail").innerHTML = `<div class="kicker">${r.d} · ${r.st}</div><h3>${esc(r.ds)}</h3><p class="sub">${esc(r.who)} · outcome <b>${r.out}</b>${r.rel!=="—"?` · enters ${r.rel}`:""}</p>
       <div class="gates">${G.map((g,i)=>`<div class="gate ${r.g[i]}"><b>${i+1}. ${g[0]}</b>${lab[r.g[i]]}<div class="sub" style="margin:4px 0 0;font-size:11.5px">${g[1]}</div></div>`).join("")}</div>
       ${r.fl.map(k=>`<p style="margin:6px 0"><span class="flag ${FLAGS[k][2]?"hard":""}">${FLAGS[k][0]}</span> ${FLAGS[k][1]}</p>`).join("")}
-      <p>${esc(r.note)}</p><button class="explain" id="lexp">✦ Explain</button>`;
-    document.getElementById("lexp").onclick=()=>AI.open({type:"log", row:r}); };
+      <p>${esc(r.note)}</p>`; };
+  const ex=document.getElementById("lexport"); if(ex) ex.onclick=()=>{ try { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(INTAKE.userLog,null,2)],{type:"application/json"})); a.download="housingcast_submissions.json"; document.body.appendChild(a); a.click(); a.remove(); } catch(e){} };
   ["lq","lo","lf","ls"].forEach(id=>document.getElementById(id)[id==="lq"?"oninput":"onchange"]=draw);
   draw(); detail();
 }

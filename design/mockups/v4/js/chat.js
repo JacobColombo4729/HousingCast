@@ -1,7 +1,10 @@
 "use strict";
-/* Chat (D-045, D-047): one set of chats, shown in the Chat tab and in the sidebar that the "✦ Ask AI"
-   button opens on any tab. Any model from the three kinds in llm.js can answer. Nothing is saved:
-   chats and keys end when the page reloads. AI explains and never produces an estimate (D-040). */
+/* Chat (D-045, D-047, D-048): one set of chats, shown in the Chat tab and in the sidebar that the "✦ Ask AI"
+   button opens on any tab. Models run on this computer only (llm.js). Nothing is saved: chats end when the
+   page reloads. AI explains and never produces an estimate (D-040).
+   Actions: "/check …" asks the model to draft a check, which you approve before it's added and run;
+   "/data" opens an intake card for a file on this computer: the checks run in the page and the model
+   never sees the file, its rows or the data log. */
 const CHAT = (function(){
   const S = { chats:[], cur:null, ref:"", busy:null, notice:"", draft:"", setup:false, drawerSetup:false };
   let seq=0, tid=0;
@@ -24,10 +27,17 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
   const cur = () => S.cur || newChat();
   function pickDefault(){ if(!S.ref || !LLM.available(S.ref)) S.ref = LLM.firstAvailable(); }
 
+  function intent(text){ const s=text.trim();
+    if(/^\/data\b/i.test(s) || /^(please\s+)?(add|upload|import|load|submit)\b.*\b(data|dataset|file|csv|spreadsheet)\b/i.test(s)) return "data";
+    if(/^\/(check|test)\b/i.test(s) || /^(please\s+)?(add|create|make|write)\b.*\b(check|test)\b/i.test(s)) return "check";
+    return null; }
   async function send(text){
     const c=cur(); if(S.busy || !text.trim()) return;
+    const it = intent(text);
+    if(it==="data"){ dataAction(c, text); return; }
     pickDefault();
-    if(!S.ref){ S.notice="Choose a model first: open AI setup to load a browser model, connect Ollama, or add an API key."; S.draft=text; S.drawerSetup=true; S.setup=true; renderAll(); return; }
+    if(it==="check"){ checkAction(c, text); return; }
+    if(!S.ref){ S.notice = LLM.S.secure===false ? "AI is off: start the dashboard with python3 scripts/serve_dashboard.py, which keeps everything on this computer." : "Choose a model first: load one in this browser or connect Ollama in AI setup."; S.draft=text; S.drawerSetup=true; S.setup=true; renderAll(); return; }
     S.notice=""; S.draft=""; S.drawerSetup=false;
     if(c.title==="New chat") c.title=text.trim().slice(0,48)+(text.trim().length>48?"…":"");
     const ref=S.ref, turn={role:"assistant", ref, text:"", thinking:"", streaming:true, status:""};
@@ -46,9 +56,65 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
       else turn.error = /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? networkHelp(ref) : e.message;
     } finally { S.busy=null; renderAll(); }
   }
-  function networkHelp(ref){ const r=LLM.parse(ref);
-    if(r.kind==="ollama") return "Couldn't reach Ollama. Check that it's running; if it is, the browser is being blocked: quit Ollama and start it with OLLAMA_ORIGINS=* ollama serve.";
-    return "Couldn't reach the provider. Check your connection. Some providers block requests from pages opened straight from disk: serve the folder (python3 -m http.server in design/mockups/) and open v4/index.html from http://localhost:8000."; }
+  function networkHelp(ref){ return LLM.parse(ref).kind==="ollama" ? "Couldn't reach Ollama on this computer. Check that it's running." : "The model couldn't be loaded from this computer."; }
+
+  /* ---------------------------------------------------------------- actions */
+  async function checkAction(c, text){
+    if(!S.ref){ S.notice="Choose a model to draft the check (AI setup), or add it yourself in Audit → Run checks."; S.draft=text; renderAll(); return; }
+    if(c.title==="New chat") c.title=text.trim().slice(0,48);
+    const card={role:"action", kind:"check", status:"Drafting a check…", ref:S.ref};
+    c.turns.push({role:"user", text}, card); S.busy={ctrl:new AbortController(), turn:card}; S.notice=""; S.draft=""; renderAll();
+    try { const spec = await CHECKS.fromRequest(text.replace(/^\/(check|test)\s*/i,""));
+      if(!spec){ card.status=""; card.error="The model's check didn't match the available metrics. Try rephrasing, or add it in Audit → Run checks."; }
+      else { card.spec=spec; card.status=""; c.hist.push({role:"user", text}, {role:"assistant", text:`Drafted a check for approval: ${CHECKS.describe(spec)}.`}); }
+    } catch(e){ card.status=""; card.error=e.message; }
+    finally { S.busy=null; renderAll(); }
+  }
+  function guessCategory(text){ const s=text.toLowerCase();
+    if(/\badu|casita|accessory/.test(s)) return "adu_counts"; if(/\bfee|parking/.test(s)) return "local_inputs"; if(/home value|rent|acs|housing units/.test(s)) return "homes_values";
+    if(/population|gazetteer|location/.test(s)) return "places"; if(/law|statute|ordinance|reform event/.test(s)) return "current_law"; return "permits"; }
+  function guessState(text){ const s=" "+text.toLowerCase()+" "; const st=INTAKE.states().find(x=>s.includes(" "+x.name.toLowerCase()+" ")); return st ? st.fips : "04"; }
+  function dataAction(c, text){   // runs entirely in the page: the model sees nothing
+    if(c.title==="New chat") c.title="Add data";
+    c.turns.push({role:"user", text}, {role:"action", kind:"data", category:guessCategory(text), state:guessState(text)});
+    S.notice=""; S.draft=""; renderAll();
+  }
+  function actionHTML(t){
+    if(t._id==null) t._id=++tid;
+    if(t.kind==="check"){
+      return `<div class="cm cm-action" data-turn="${t._id}"><div class="act-card"><div class="kicker">✦ Check for the Audit tab</div>
+        ${t.status?`<div class="cm-think-live">${esc(t.status)}</div>`:""}${t.error?`<div class="cm-err">${esc(t.error)}</div>`:""}
+        ${t.spec?`<p style="margin:6px 0"><b>${esc(t.spec.name||"Check")}</b><br>${esc(CHECKS.describe(t.spec))}.</p>${t.spec.why?`<p class="sub" style="margin:0 0 8px">Why: ${esc(t.spec.why)}</p>`:""}
+          ${t.added?`<p style="margin:0"><span class="status ${RES_CLS[t.res.result]}">${RES_LAB[t.res.result]}</span> ${esc(t.res.detail)} Added as exploratory · <a href="#audit/run">see it in Audit</a></p>`
+            : t.cancelled?`<p class="sub" style="margin:0">Cancelled.</p>`
+            : `<div class="row"><button class="btn small" data-act-add="${t._id}">Add and run</button><button class="btn ghost small" data-act-cancel="${t._id}">Cancel</button></div>`}`:""}
+        <p class="foot" style="margin:6px 0 0">Drafted by ${esc(LLM.label(t.ref))}; added only if you approve, labeled exploratory (D-038).</p></div></div>`;
+    }
+    const states=INTAKE.states(), r=t.res;
+    return `<div class="cm cm-action" data-turn="${t._id}"><div class="act-card"><div class="kicker">✦ Add data from this computer</div>
+      <p class="sub" style="margin:4px 0 8px">The checks run here in the page. <b>The AI never sees this file, its rows or the data log</b>, and nothing is saved after you reload.</p>
+      ${t.logged?`<p style="margin:0">Added to the data log: <span class="status ${r.outcome==="Rejected"?"st-fail":r.outcome==="Needs review"?"st-rev":"st-pass"}">${esc(r.outcome)}</span> · <a href="#data/log">open the data log</a></p>` : `
+      <div class="grid" style="gap:6px"><select data-act-state="${t._id}">${states.map(s=>`<option value="${s.fips}" ${s.fips===t.state?"selected":""}>${s.name}</option>`).join("")}</select>
+        <select data-act-cat="${t._id}">${CONTRACT.map(c=>`<option value="${c.key}" ${c.key===t.category?"selected":""}>${esc(c.label)}</option>`).join("")}</select>
+        <p class="sub" style="margin:0">Columns: ${(CONTRACT.find(c=>c.key===t.category)||{columns:[]}).columns.map(x=>`<code>${x}</code>`).join(" ")||"any"} · add <code>source</code> on every row</p>
+        <input type="file" accept=".csv,text/csv" data-act-file="${t._id}"></div>
+      ${r?`<div style="margin-top:8px">${r.gates.map((g,i)=>`<div style="font-size:13px"><b>${i+1}. ${g.name}:</b> ${({ok:"passed",no:"failed",rev:"review",skip:"not reached",pend:"at the next model release"})[g.status]} · ${esc(g.text)}</div>`).join("")}
+        ${r.flags.map(([k,x])=>`<p style="margin:4px 0"><span class="flag ${FLAGS[k][2]?"hard":""}">${FLAGS[k][0]}</span> ${esc(x)}</p>`).join("")}
+        <p style="margin:6px 0">Outcome: <b>${esc(r.outcome)}</b></p><button class="btn small" data-act-log="${t._id}">Add to the data log</button></div>`:""}`}
+      </div></div>`;
+  }
+  function wireActions(root){
+    const find = id => S.cur && S.cur.turns.find(x=>x._id===+id);
+    root.querySelectorAll("[data-act-add]").forEach(b=>b.onclick=()=>{ const t=find(b.dataset.actAdd); const id=CHECKS.addSpec(t.spec,"chat"); t.added=true; t.res=CHECKS.results[id]; renderAll(); });
+    root.querySelectorAll("[data-act-cancel]").forEach(b=>b.onclick=()=>{ const t=find(b.dataset.actCancel); t.cancelled=true; renderAll(); });
+    root.querySelectorAll("[data-act-state]").forEach(s=>s.onchange=()=>{ const t=find(s.dataset.actState); t.state=s.value; t.res=null; renderAll(); });
+    root.querySelectorAll("[data-act-cat]").forEach(s=>s.onchange=()=>{ const t=find(s.dataset.actCat); t.category=s.value; t.res=null; renderAll(); });
+    root.querySelectorAll("[data-act-file]").forEach(inp=>inp.onchange=e=>{ const t=find(inp.dataset.actFile), f=e.target.files[0]; if(!f) return; const rd=new FileReader();
+      rd.onload=()=>{ const rows=parseCSV(rd.result); t.file=f.name; t.res=INTAKE.check(t.category, t.state, rows, rows.columns||[]); renderAll(); }; rd.readAsText(f); });
+    root.querySelectorAll("[data-act-log]").forEach(b=>b.onclick=()=>{ const t=find(b.dataset.actLog), r=t.res;
+      INTAKE.addLog({d:new Date().toISOString().slice(0,10), who:"You (this computer)", st:INTAKE.stateName(t.state), ds:t.file||"File", g:r.gates.map(g=>g.status==="pend"?"skip":g.status), out:r.outcome, fl:[...new Set(r.flags.map(f=>f[0]))], rel:"—", note:r.flags.map(f=>f[1]).join(" ")||r.gates.map(g=>g.text).join(" "), mine:true});
+      t.logged=true; renderAll(); });
+  }
 
   /* ---------------------------------------------------------------- markdown (escaped first; links http/https only) */
   function mdToHtml(src){
@@ -74,19 +140,20 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
   }
 
   /* ---------------------------------------------------------------- pieces */
-  const KIND = {browser:"in this browser", ollama:"Ollama on this computer", api:"API"};
+  const KIND = {browser:"in this browser", ollama:"Ollama on this computer"};
   function turnHTML(t){
+    if(t.role==="action") return actionHTML(t);
     if(t._id==null) t._id=++tid;
     if(t.role==="user") return `<div class="cm cm-user"><div class="cm-bubble">${esc(t.text).replace(/\n/g,"<br>")}</div></div>`;
     const waiting = t.streaming && !t.text;
-    const r = LLM.parse(t.ref), u=t.usage;
+    const r = LLM.parse(t.ref);
     return `<div class="cm cm-asst" data-turn="${t._id}">
       ${t.thinking?`<details class="cm-think" ${waiting?"open":""}><summary>${waiting?"Thinking…":"Thought process"}</summary><div>${mdToHtml(t.thinking)}</div></details>`:(waiting?`<div class="cm-think-live">${esc(t.status||"Thinking…")}</div>`:"")}
       <div class="cm-text">${mdToHtml(t.text)}${t.streaming?'<span class="cm-cursor"></span>':""}</div>
       ${t.refusal?`<div class="cm-err">The model declined this request (category: ${esc(t.refusal)}). Try rephrasing it.</div>`:""}
       ${t.error?`<div class="cm-err">${esc(t.error)}</div>`:""}
       ${t.stopped?`<div class="cm-meta">Stopped.</div>`:""}
-      ${!t.streaming&&!t.error&&!t.refusal?`<div class="cm-meta">${esc(LLM.label(t.ref))} · ${KIND[r.kind]}${t.fellBack?" · answered by a fallback model":""}${u&&u.input_tokens!=null?` · ${fmt(u.input_tokens)} in${u.cache_read_input_tokens?` (+${fmt(u.cache_read_input_tokens)} cached)`:u.cache_creation_input_tokens?` (+${fmt(u.cache_creation_input_tokens)} written to cache)`:""} · ${fmt(u.output_tokens||0)} out`:""}${t.text?` · <button class="linkbtn" data-copy="${t._id}">Copy</button>`:""}</div>`:""}
+      ${!t.streaming&&!t.error&&!t.refusal?`<div class="cm-meta">${esc(LLM.label(t.ref))} · ${KIND[r.kind]} · nothing left this computer${t.text?` · <button class="linkbtn" data-copy="${t._id}">Copy</button>`:""}</div>`:""}
     </div>`;
   }
   function paint(t){ document.querySelectorAll(`[data-turn="${t._id}"]`).forEach(el=>{ el.outerHTML=turnHTML(t); }); document.querySelectorAll(".chat-msgs").forEach(m=>{ if(m.scrollHeight-m.scrollTop-m.clientHeight<200) m.scrollTop=m.scrollHeight; }); }
@@ -94,55 +161,43 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
     pickDefault();
     return `<select class="model-sel" id="${id}" aria-label="Model">${S.ref?"":`<option value="">Choose a model…</option>`}${LLM.menu().map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(i=>`<option value="${esc(i.ref)}" ${i.disabled||!i.ref?"disabled":""} ${i.ref&&i.ref===S.ref?"selected":""}>${esc(i.label)}</option>`).join("")}</optgroup>`).join("")}</select>`;
   }
-  const STARTERS = ["What is a Monte Carlo simulation, and how does HousingCast use one?","How does HousingCast estimate how many homes a reform adds?","Why isn't California used to train the model?","What does the ADU extension change compared with HB 2720?","How do I add a new state?","What would make the H3 test fail?"];
+  const STARTERS = ["What is a Monte Carlo simulation, and how does HousingCast use one?","How does HousingCast estimate how many homes a reform adds?","Why isn't California used to train the model?","/check Phoenix permitted at least 9,000 homes in 2025","/data Add Tempe permits for Arizona","What would make the H3 test fail?"];
   function messagesHTML(compact){
     const c=S.cur;
     if(!c || !c.turns.length) return `<div class="chat-empty"${compact?' style="margin-top:20px"':""}><div class="kicker">Ask HousingCast</div><h${compact?3:2}>Ask anything about the project</h${compact?3:2}>
-      <p class="sub">The research, the data, the tests, the decisions, or the ideas behind them. Choose a model above: one in this browser, on Ollama, or through an API.</p>
+      <p class="sub">The research, the data, the tests, the decisions, or the ideas behind them. Type <code>/check</code> to add a check or <code>/data</code> to add a file. Models run on this computer only; nothing leaves it.</p>
       <div class="chat-starters">${STARTERS.slice(0,compact?3:6).map(s=>`<button class="chip-q" data-q="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`;
     return c.turns.map(turnHTML).join("");
   }
   function composerHTML(p){
     return `${S.notice?`<div class="cm-err chat-notice">${esc(S.notice)}</div>`:""}
-      <form class="chat-compose" data-form="${p}"><textarea rows="1" data-in="${p}" placeholder="Ask about HousingCast…  (Enter to send)">${esc(S.draft||"")}</textarea>
+      <form class="chat-compose" data-form="${p}"><textarea rows="1" data-in="${p}" placeholder="Ask about HousingCast, or /check, /data…">${esc(S.draft||"")}</textarea>
       ${S.busy?`<button type="button" class="btn ghost" data-stop>■ Stop</button>`:`<button class="btn">Send</button>`}</form>`;
   }
 
   /* ---------------------------------------------------------------- AI setup panel */
   function setupHTML(){
     const L=LLM.S, b=L.browser;
-    return `<div class="ai-setup">
+    const lock = L.secure===true ? `<div class="lock ok">🔒 <b>Locked to this computer.</b> The page can connect only to the local dashboard server and to Ollama on this computer. No third-party services, no web access. AI sees only the public project documents and figures, never data you enter.</div>`
+      : `<div class="lock no">🔓 <b>AI is off.</b> AI features run only when the dashboard is started with <code>python3 scripts/serve_dashboard.py</code>, whose security policy blocks every connection except this computer. ${L.secure===null?"Checking…":"This page wasn't opened that way."}</div>`;
+    return `<div class="ai-setup">${lock}
       <h4>In this browser</h4>
-      <p class="sub">${LLM.hasWebGPU()?"WebGPU is available here.":"<b>WebGPU isn't available in this browser</b>: use a recent Chrome or Edge, or choose Ollama or an API."} The first load downloads the model (needs internet); after that it's cached and runs offline. Nothing you type leaves this computer.</p>
-      ${LLM.BROWSER_MODELS.map(m=>`<div class="ai-row"><span><b>${m.label}</b> <span class="sub">${m.size} · needs ${m.vram} of graphics memory · ${m.license}</span></span>
-        ${b.loaded===m.id?`<span class="status st-pass">loaded</span> <button class="btn ghost small" data-unload>Unload</button>`:b.loading===m.id?`<span class="sub">${Math.round(b.progress*100)}%</span>`:`<button class="btn ghost small" data-load="${m.id}" ${LLM.hasWebGPU()&&!b.loading?"":"disabled"}>Load</button>`}</div>`).join("")}
+      <p class="sub">${LLM.hasWebGPU()?"WebGPU is available here.":"<b>WebGPU isn't available in this browser</b>: use a recent Chrome or Edge, or Ollama."} Install a model once with <code>python3 scripts/get_ai_model.py &lt;model&gt;</code> (the only setup step that uses the internet); the dashboard then loads it from this computer.</p>
+      ${LLM.BROWSER_MODELS.map(m=>{ const inst = m.id in L.installed;
+        return `<div class="ai-row"><span><b>${m.label}</b> <span class="sub">${m.size} · needs ${m.vram} of graphics memory · ${m.license}${inst?"":` · not installed: <code>get_ai_model.py ${m.id}</code>`}</span></span>
+        ${b.loaded===m.id?`<span class="status st-pass">loaded</span> <button class="btn ghost small" data-unload>Unload</button>`:b.loading===m.id?`<span class="sub">${Math.round(b.progress*100)}%</span>`:`<button class="btn ghost small" data-load="${m.id}" ${L.secure&&inst&&LLM.hasWebGPU()&&!b.loading?"":"disabled"}>Load</button>`}</div>`; }).join("")}
       ${b.loading?`<div class="progress"><i style="width:${Math.round(b.progress*100)}%"></i></div><p class="foot">${esc(b.text)}</p>`:""}${b.err?`<p class="cm-err">${esc(b.err)}</p>`:""}
       <h4>Ollama on this computer</h4>
-      <div class="row"><input type="text" data-ollama-url value="${esc(L.ollama.url)}" style="flex:1"><button class="btn ghost small" data-ollama>Connect</button></div>
-      <p class="sub">${L.ollama.status==="ok"?`<span style="color:var(--checked)">✓ Connected</span>: ${L.ollama.models.length?L.ollama.models.map(esc).join(", "):"no models yet. Pull one, for example <code>ollama pull qwen3:4b</code>"}`:L.ollama.status==="down"?esc(L.ollama.err):"Install Ollama, pull a model (for example <code>ollama pull qwen3:4b</code>), then Connect. If the browser is blocked, start it with <code>OLLAMA_ORIGINS=* ollama serve</code>."}</p>
-      <h4>Third-party APIs</h4>
-      <p class="sub">Keys stay in this page's memory only: never saved, sent only to that provider, gone when you reload. Cloud models get the full project documents with each question.</p>
-      ${Object.entries(LLM.API).map(([p,a])=>`<div class="ai-api">
-        <div class="row between"><b>${a.label}</b><span class="sub" style="margin:0">${L.keys[p]?'<span style="color:var(--checked)">✓ key set</span> <button class="linkbtn" data-forget="'+p+'">forget</button>':""}</span></div>
-        ${p==="custom"?`<input type="text" data-custom-base placeholder="Base URL, e.g. https://api.groq.com/openai/v1" value="${esc(L.custom.base)}"><input type="text" data-custom-model placeholder="Model name" value="${esc(L.custom.model)}">`:""}
-        <div class="row"><input type="password" data-key="${p}" placeholder="${L.keys[p]?"••••••••":esc(a.keyHint||"API key")}" autocomplete="off" style="flex:1">${p!=="anthropic"&&p!=="custom"?`<button class="btn ghost small" data-list="${p}" ${L.keys[p]?"":"disabled"}>Load models</button>`:""}</div>
-        ${p!=="anthropic"&&p!=="custom"&&(L.models[p]||[]).length?`<p class="foot">${L.models[p].length} models available.</p>`:""}${L.modelErr[p]?`<p class="cm-err">${esc(L.modelErr[p])}</p>`:""}
-        ${p==="anthropic"&&L.keys[p]?`<label class="sub" style="margin:4px 0 0">Effort <select data-effort>${["low","medium","high"].map(e=>`<option ${e===L.effort?"selected":""}>${e}</option>`).join("")}</select></label>`:""}
-      </div>`).join("")}
+      <div class="row"><span class="sub" style="margin:0;flex:1">127.0.0.1:11434</span><button class="btn ghost small" data-ollama ${L.secure?"":"disabled"}>${L.ollama.status==="ok"?"Refresh":"Connect"}</button></div>
+      <p class="sub">${L.ollama.status==="ok"?`<span style="color:var(--checked)">✓ Connected</span>: ${L.ollama.models.length?L.ollama.models.map(esc).join(", "):"no local models yet. Pull one, for example <code>ollama pull qwen3:4b</code>"}`:L.ollama.status==="down"?esc(L.ollama.err):"Install Ollama, pull a model (for example <code>ollama pull qwen3:4b</code>), then Connect."}
+        ${L.ollama.hidden.length?`<br>Hidden because they send prompts to ollama.com: ${L.ollama.hidden.map(esc).join(", ")}.`:""}</p>
+      <p class="foot">There are no third-party AI services in HousingCast (D-048). For confidential work, use a browser profile with no extensions: extensions can read any page.</p>
     </div>`;
   }
   function wireSetup(root){
     root.querySelectorAll("[data-load]").forEach(b=>b.onclick=async()=>{ try { await LLM.loadBrowser(b.dataset.load, ()=>renderAll()); S.ref="browser:"+b.dataset.load; } catch(e){} renderAll(); });
     root.querySelectorAll("[data-unload]").forEach(b=>b.onclick=async()=>{ await LLM.unloadBrowser(); renderAll(); });
-    root.querySelectorAll("[data-ollama]").forEach(b=>b.onclick=async()=>{ const u=root.querySelector("[data-ollama-url]"); LLM.S.ollama.url=u.value.trim()||"http://localhost:11434"; b.textContent="Connecting…"; await LLM.discoverOllama(); if(!S.ref && LLM.S.ollama.models.length) S.ref="ollama:"+LLM.S.ollama.models[0]; renderAll(); });
-    root.querySelectorAll("[data-key]").forEach(i=>i.onchange=async()=>{ const p=i.dataset.key, v=i.value.trim(); if(!v) return; LLM.S.keys[p]=v; S.notice="";
-      if(p==="anthropic"){ S.ref="api:anthropic:claude-opus-5-5"; } else if(p!=="custom"){ renderAll(); await LLM.listModels(p); }
-      renderAll(); });
-    root.querySelectorAll("[data-list]").forEach(b=>b.onclick=async()=>{ b.textContent="Loading…"; await LLM.listModels(b.dataset.list); renderAll(); });
-    root.querySelectorAll("[data-forget]").forEach(b=>b.onclick=()=>{ delete LLM.S.keys[b.dataset.forget]; if(S.ref.startsWith("api:"+b.dataset.forget+":")) S.ref=""; renderAll(); });
-    root.querySelectorAll("[data-custom-base]").forEach(i=>i.onchange=()=>{ LLM.S.custom.base=i.value.trim(); renderAll(); });
-    root.querySelectorAll("[data-custom-model]").forEach(i=>i.onchange=()=>{ LLM.S.custom.model=i.value.trim(); if(LLM.S.custom.base&&LLM.S.custom.model) S.ref="api:custom:"+LLM.S.custom.model; renderAll(); });
-    root.querySelectorAll("[data-effort]").forEach(s=>s.onchange=()=>{ LLM.S.effort=s.value; });
+    root.querySelectorAll("[data-ollama]").forEach(b=>b.onclick=async()=>{ b.textContent="Connecting…"; await LLM.discoverOllama(); if(!S.ref && LLM.S.ollama.models.length) S.ref="ollama:"+LLM.S.ollama.models[0]; renderAll(); });
   }
 
   /* ---------------------------------------------------------------- shared wiring for both views */
@@ -156,7 +211,7 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
       inp.onkeydown=e=>{ if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); form.requestSubmit(); } }; }
     if(form) form.onsubmit=e=>{ e.preventDefault(); const v=inp.value; if(!v.trim()||S.busy) return; if(!S.cur) newChat(); S.draft=""; send(v); };
     root.querySelectorAll("[data-stop]").forEach(b=>b.onclick=()=>S.busy&&S.busy.ctrl.abort());
-    wireSetup(root);
+    wireSetup(root); wireActions(root);
     root.querySelectorAll(".chat-msgs").forEach(m=>m.scrollTop=m.scrollHeight);
   }
 
@@ -169,7 +224,7 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
         <button class="btn" data-new style="width:100%">+ New chat</button>
         <div class="chat-list">${S.chats.map(x=>`<div class="chat-item ${x===S.cur?"on":""}" data-chat="${x.id}"><span>${esc(x.title)}</span><button class="x small" data-del="${x.id}" aria-label="Delete chat">×</button></div>`).join("") || `<p class="sub">No chats yet.</p>`}</div>
         <details class="chat-settings" ${S.setup?"open":""} data-setupbox><summary class="kicker" style="cursor:pointer">⚙ AI setup</summary>${setupHTML()}</details>
-        <p class="foot">Nothing is saved: chats and keys end when you reload. The ✦ Ask AI button opens these chats on any tab.</p>
+        <p class="foot">Nothing is saved: chats end when you reload. The ✦ Ask AI button opens these chats on any tab.</p>
       </aside>
       <section class="chat-main">
         <div class="chat-bar">${modelSelect("tab-model")}<span class="sub" style="margin:0">${S.ref?esc(KIND[LLM.parse(S.ref).kind]):""}</span></div>
@@ -216,7 +271,7 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
     const c=(S.cur && !S.cur.turns.length) ? S.cur : newChat(); c.title=title;
     if(!location.hash.startsWith("#chat")) openDrawer(); else renderAll();
     pickDefault();
-    if(S.ref) send(prompt); else { S.notice="Choose a model to answer: load one in this browser, connect Ollama, or add an API key."; S.draft=prompt; S.drawerSetup=true; S.setup=true; renderAll(); }
+    if(S.ref) send(prompt); else { S.notice = LLM.S.secure===false ? "AI is off: start the dashboard with python3 scripts/serve_dashboard.py, which keeps everything on this computer." : "Choose a model to answer: load one in this browser or connect Ollama."; S.draft=prompt; S.drawerSetup=true; S.setup=true; renderAll(); }
   }
   RENDER.chat = renderTab;
   RENDER.chat_sub = () => renderTab();

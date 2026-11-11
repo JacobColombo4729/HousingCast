@@ -77,55 +77,68 @@ const CHECKS = (function(){
   const userChecks = STORE.get("checks", []);
   const SUGGESTED = [];   // filled by the chosen AI model on request (Audit tab, "Suggest checks"); kept for this session only
 
-  /* Ask the chosen model for exploratory checks as JSON (structured output on Claude), then validate each against the metrics. */
+  /* Checks written by an AI model (the Audit tab's suggestions, or "/check" in the chat): the model returns
+     JSON in this shape; each check is validated against the metrics before anyone sees it. */
   const countyByName = Object.fromEntries(Object.entries(AZ.counties).map(([f,c])=>[c.name.toLowerCase(),f]));
-  async function suggest(){
+  const ITEM = {type:"object", additionalProperties:false, required:["name","why","metric","reform","county","place","city","year","op","a","b"],
+    properties:{name:{type:"string"}, why:{type:"string"}, metric:{type:"string", enum:Object.keys(METRICS)}, reform:{type:"string", enum:["adu","parking","fees","none"]},
+      county:{type:"string"}, place:{type:"string"}, city:{type:"string", enum:["Mesa","Tempe","none"]}, year:{type:"integer"}, op:{type:"string", enum:["ge","le","between"]}, a:{type:"number"}, b:{type:"number"}}};
+  function guide(){
     const metricList = Object.entries(METRICS).map(([k,m])=>`- ${k}: ${m.label}; needs ${m.params.length?m.params.join(", "):"nothing"}`).join("\n");
-    const current = [
-      ...M.PKEYS.map(k=>`${M.POLICIES[k].name} (${k}): middle ${fmt0(M.SUM[k].total.p50)}, range ${fmt0(M.SUM[k].total.p10)} to ${fmt0(M.SUM[k].total.p90)}, ${(M.SUM[k].total.p50/5/M.stateBaseLevel()*100).toFixed(1)}% of baseline a year`),
+    const current = [...M.PKEYS.map(k=>`${M.POLICIES[k].name} (${k}): middle ${fmt0(M.SUM[k].total.p50)}, range ${fmt0(M.SUM[k].total.p10)} to ${fmt0(M.SUM[k].total.p90)}, ${(M.SUM[k].total.p50/5/M.stateBaseLevel()*100).toFixed(1)}% of baseline a year`),
       `Arizona baseline: ${fmt0(M.stateBaseLevel())} a year`];
-    const existing = PRESETS.map(c=>`${c.id} ${c.name}`).concat(userChecks.map(u=>`${u.id} ${u.name}`)).join("; ");
-    const prompt = `Suggest four exploratory checks for HousingCast's Audit tab. Each check compares one metric with a pass mark. Good checks catch data or model errors, or test whether results are plausible against the evidence in the project documents (published elasticities, other states' responses, Arizona's permit history). Don't repeat existing checks, and don't restate a pre-registered hypothesis.
-
-Metrics (use the key; fill only the parameters the metric needs, and "none" or 0 for the rest):
+    return `Metrics (use the key; fill only the parameters the metric needs, and "none" or 0 for the rest):
 ${metricList}
 Parameters: reform is adu, parking or fees; county is an Arizona county name; place is an Arizona city or town name; city is Mesa or Tempe; year is 2010-2025.
 Comparison: ge (at least a), le (at most a) or between (a to b).
 
 Current values (dashboard projections are illustrative):
-${current.join("\n")}
+${current.join("\n")}`;
+  }
+  function fromModel(s){
+    const m=METRICS[s.metric], p={}; if(!m) return null;
+    for(const need of m.params){
+      if(need==="reform"){ if(!M.POLICIES[s.reform]) return null; p.reform=s.reform; }
+      if(need==="county"){ const f=countyByName[String(s.county).toLowerCase().replace(/ county$/,"")]; if(!f) return null; p.county=f; }
+      if(need==="place"){ const pl=places.find(x=>x.name.toLowerCase()===String(s.place).toLowerCase()); if(!pl) return null; p.place=pl.key; }
+      if(need==="city"){ if(!["Mesa","Tempe"].includes(s.city)) return null; p.city=s.city; }
+      if(need==="year"){ if(!(s.year>=2010&&s.year<=2025)) return null; p.year=s.year; }
+    }
+    if(!["ge","le","between"].includes(s.op) || !isFinite(s.a) || (s.op==="between" && !isFinite(s.b))) return null;
+    return {name:String(s.name||"").slice(0,90), why:String(s.why||"").slice(0,300), metric:s.metric, params:p, op:s.op, a:s.a, b:s.b};
+  }
+  const modelRef = () => { const r=(CHAT.S.ref && LLM.available(CHAT.S.ref)) ? CHAT.S.ref : LLM.firstAvailable(); if(!r) throw new Error("Choose a model first: ✦ Ask AI → ⚙ AI setup."); return r; };
+  async function suggest(){
+    const existing = PRESETS.map(c=>`${c.id} ${c.name}`).concat(userChecks.map(u=>`${u.id} ${u.name}`)).join("; ");
+    const prompt = `Suggest four exploratory checks for HousingCast's Audit tab. Each check compares one metric with a pass mark. Good checks catch data or model errors, or test whether results are plausible against the evidence in the project documents. Don't repeat existing checks, and don't restate a pre-registered hypothesis.
+
+${guide()}
 
 Existing checks: ${existing}
 
 For each check give a short name and one sentence on why it is worth running.`;
-    const schema = {type:"object", additionalProperties:false, required:["checks"], properties:{checks:{type:"array", items:{type:"object", additionalProperties:false,
-      required:["name","why","metric","reform","county","place","city","year","op","a","b"],
-      properties:{name:{type:"string"}, why:{type:"string"}, metric:{type:"string", enum:Object.keys(METRICS)}, reform:{type:"string", enum:["adu","parking","fees","none"]},
-        county:{type:"string"}, place:{type:"string"}, city:{type:"string", enum:["Mesa","Tempe","none"]}, year:{type:"integer"}, op:{type:"string", enum:["ge","le","between"]}, a:{type:"number"}, b:{type:"number"}}}}}};
-    const ref = (CHAT.S.ref && LLM.available(CHAT.S.ref)) ? CHAT.S.ref : LLM.firstAvailable();
-    if(!ref) throw new Error("Choose a model first: ✦ Ask AI → ⚙ AI setup.");
-    const data = await LLM.json(ref, CHAT.systemPrompt(), prompt, schema);
+    const data = await LLM.json(modelRef(), CHAT.systemPrompt(), prompt, {type:"object", additionalProperties:false, required:["checks"], properties:{checks:{type:"array", items:ITEM}}});
     let skipped=0; SUGGESTED.length=0;
-    (data.checks||[]).forEach((s,i)=>{
-      const m=METRICS[s.metric], p={};
-      if(!m){ skipped++; return; }
-      for(const need of m.params){
-        if(need==="reform"){ if(!M.POLICIES[s.reform]){ skipped++; return; } p.reform=s.reform; }
-        if(need==="county"){ const f=countyByName[String(s.county).toLowerCase().replace(/ county$/,"")]; if(!f){ skipped++; return; } p.county=f; }
-        if(need==="place"){ const pl=places.find(x=>x.name.toLowerCase()===String(s.place).toLowerCase()); if(!pl){ skipped++; return; } p.place=pl.key; }
-        if(need==="city"){ if(!["Mesa","Tempe"].includes(s.city)){ skipped++; return; } p.city=s.city; }
-        if(need==="year"){ if(!(s.year>=2010&&s.year<=2025)){ skipped++; return; } p.year=s.year; }
-      }
-      if(!isFinite(s.a) || (s.op==="between" && !isFinite(s.b))){ skipped++; return; }
-      SUGGESTED.push({id:"S-"+(i+1)+"-"+Date.now().toString(36).slice(-3), name:s.name, why:s.why, metric:s.metric, params:p, op:s.op, a:s.a, b:s.b});
-    });
+    (data.checks||[]).forEach((s,i)=>{ const v=fromModel(s); if(!v){ skipped++; return; } SUGGESTED.push({id:"S-"+(i+1)+"-"+Date.now().toString(36).slice(-3), ...v}); });
     return {count:SUGGESTED.length, skipped};
   }
+  /* "/check …" in the chat: turn a plain-language request into one check spec (validated). */
+  async function fromRequest(request){
+    const prompt = `Turn this request into one HousingCast check. Request: "${request}"
+
+${guide()}
+
+Give a short name and one sentence on why the check is useful.`;
+    const s = await LLM.json(modelRef(), CHAT.systemPrompt(), prompt, ITEM);
+    return fromModel(s);
+  }
+  function addSpec(spec, source){ const id="U-"+String(userChecks.length+1).padStart(2,"0")+"-"+Date.now().toString(36).slice(-3);
+    userChecks.push({metric:spec.metric, params:spec.params, op:spec.op, a:spec.a, b:spec.b, id, name:spec.name||describe(spec), source, added:new Date().toISOString().slice(0,10), from:spec.from}); STORE.set("checks", userChecks); runOne(id); return id; }
   const results = {};   // id -> {result, detail, ms, at}
   function runOne(id){ const c=PRESETS.find(x=>x.id===id) || userChecks.find(x=>x.id===id); if(!c||c.blocked) return;
     const t0=performance.now(); let r; try { r = c.run ? c.run() : runSpec(c); } catch(e){ r={result:"fail",detail:"Error: "+e.message}; }
     results[id]={...r, ms:performance.now()-t0, at:new Date().toLocaleTimeString()}; }
-  return {PRESETS, METRICS, userChecks, SUGGESTED, suggest, results, runOne, runSpec, describe, places,
+  return {PRESETS, METRICS, userChecks, SUGGESTED, suggest, fromRequest, addSpec, results, runOne, runSpec, describe, places,
     save(){ STORE.set("checks", userChecks); },
     all(){ return PRESETS.concat(userChecks.map(u=>({...u, group:"Your checks", what:describe(u)}))); }};
 })();
