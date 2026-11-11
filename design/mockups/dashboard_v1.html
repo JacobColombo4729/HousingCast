@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HousingCast Dashboard Mockup</title>
+<style>
+:root{
+  --bg:#f7f5f0; --surface:#ffffff; --ink:#1b1a17; --ink-2:#4a4740; --muted:#7a766c; --rule:#e2ddd2;
+  --accent:#c2410c;          /* reform effect */
+  --data:#1d4ed8;            /* projections */
+  --checked:#0f766e;         /* tested / pre-registered */
+  --warn:#a16207;
+  --role-target:#c2410c; --role-training:#1d4ed8; --role-control:#64748b; --role-test:#7c3aed;
+  --role-forward:#0f766e; --role-none:#e7e3da; --role-none-ink:#8b867a;
+  --q1:#fde7d6; --q2:#f9c39b; --q3:#f0925a; --q4:#d9622b; --q5:#a33a10;
+  --banner:#fff4d6; --banner-ink:#6b4e00;
+  --serif: "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14130f; --surface:#1d1c18; --ink:#f3f1ea; --ink-2:#cfcabd; --muted:#9a958a; --rule:#34312a;
+    --accent:#fb923c; --data:#60a5fa; --checked:#2dd4bf; --warn:#facc15;
+    --role-target:#fb923c; --role-training:#60a5fa; --role-control:#94a3b8; --role-test:#a78bfa;
+    --role-forward:#2dd4bf; --role-none:#2c2a24; --role-none-ink:#8b867a;
+    --q1:#3b2416; --q2:#6b3418; --q3:#a4481c; --q4:#d9622b; --q5:#fb923c;
+    --banner:#3a2f0b; --banner-ink:#fde68a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14130f; --surface:#1d1c18; --ink:#f3f1ea; --ink-2:#cfcabd; --muted:#9a958a; --rule:#34312a;
+  --accent:#fb923c; --data:#60a5fa; --checked:#2dd4bf; --warn:#facc15;
+  --role-target:#fb923c; --role-training:#60a5fa; --role-control:#94a3b8; --role-test:#a78bfa;
+  --role-forward:#2dd4bf; --role-none:#2c2a24; --role-none-ink:#8b867a;
+  --q1:#3b2416; --q2:#6b3418; --q3:#a4481c; --q4:#d9622b; --q5:#fb923c;
+  --banner:#3a2f0b; --banner-ink:#fde68a;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.banner{background:var(--banner);color:var(--banner-ink);font-size:13px;text-align:center;padding:6px 16px}
+header.top{border-bottom:1px solid var(--rule);background:var(--surface)}
+header.top .wrap{display:flex;align-items:center;gap:20px;min-height:58px;flex-wrap:wrap}
+.brand{font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:-.01em}
+.brand span{color:var(--accent)}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+@media (max-width:760px){header.top .wrap{gap:0 12px}nav.tabs{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav.tabs button{white-space:nowrap;padding:10px 8px 12px}}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:18px 10px 16px;font:inherit;font-size:14px;color:var(--ink-2);cursor:pointer}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.themebtn{background:none;border:1px solid var(--rule);border-radius:999px;color:var(--ink-2);padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+section.screen{display:none;padding:28px 0 56px}
+section.screen.active{display:block}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1.title{font-family:var(--serif);font-size:clamp(26px,4vw,38px);line-height:1.15;margin:6px 0 10px;letter-spacing:-.015em}
+p.dek{color:var(--ink-2);font-size:17px;max-width:720px;margin:0 0 22px}
+.grid{display:grid;gap:20px}
+.cols-2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media (max-width:860px){.cols-2{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.card h3{font-family:var(--serif);font-size:19px;margin:0 0 4px}
+.card .sub{color:var(--muted);font-size:13px;margin:0 0 12px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--ink-2);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* tile map */
+.tilemap{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.tile{aspect-ratio:1;border-radius:5px;border:0;display:flex;align-items:center;justify-content:center;font-size:clamp(9px,1.3vw,13px);font-weight:600;color:#fff;cursor:pointer;font-family:var(--sans);padding:0}
+.tile.none{background:var(--role-none);color:var(--role-none-ink)}
+.tile:focus-visible,.ctile:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--data);outline-offset:2px}
+.tile.sel{box-shadow:0 0 0 3px var(--ink)}
+.side h4{font-family:var(--serif);font-size:22px;margin:0 0 2px}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;color:#fff}
+.btn{display:inline-block;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:9px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;margin-top:12px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--rule)}
+/* headline */
+.headline{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.big{font-family:var(--serif);font-size:clamp(44px,7vw,72px);font-weight:700;line-height:1;color:var(--accent);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.range{font-size:18px;color:var(--ink-2)}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.badge{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:4px;padding:3px 7px;border:1px solid currentColor}
+.b-obs{color:var(--ink-2)} .b-est{color:var(--data)} .b-ass{color:var(--warn)} .b-chk{color:var(--checked)}
+.rangebar{position:relative;height:28px;margin:18px 0 6px}
+.rangebar .track{position:absolute;top:13px;left:0;right:0;height:2px;background:var(--rule)}
+.rangebar .span{position:absolute;top:8px;height:12px;background:var(--q2);border-radius:6px}
+.rangebar .mid{position:absolute;top:2px;width:3px;height:24px;background:var(--accent);border-radius:2px}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* county tiles */
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ctile{border:0;border-radius:6px;min-height:70px;padding:8px;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
+.ctile b{display:block;font-size:12px}
+.ctile span{font-family:var(--serif);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.ctile.blank{background:none;cursor:default}
+.ctile.dark{color:#fff}
+.toggle{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.toggle button{background:none;border:0;padding:6px 12px;font:inherit;font-size:13px;color:var(--ink-2);cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600;border-bottom:1px solid var(--rule);padding:6px 6px}
+td{border-bottom:1px solid var(--rule);padding:7px 6px}
+td.n,th.n{text-align:right}
+.limits{border-left:3px solid var(--warn);background:var(--surface);padding:12px 16px;border-radius:0 8px 8px 0}
+.limits h4{margin:0 0 6px;font-size:14px}
+.limits ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:14px}
+/* slider + funnel */
+.slider{width:100%;accent-color:var(--accent)}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.funnel .row{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:12px;align-items:center;margin:8px 0}
+.funnel .bar{height:30px;border-radius:5px;background:var(--q2);transition:width .5s ease;min-width:4px}
+.funnel .bar.end{background:var(--accent)}
+.funnel .lab{font-size:13px;color:var(--ink-2)}
+.funnel .val{font-family:var(--serif);font-size:20px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:12px;border:1px solid var(--rule);border-radius:999px;padding:3px 9px;color:var(--ink-2);transition:all .3s}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.law{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* scoreboard */
+.hcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.hcard{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.hcard .id{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--checked)}
+.hcard .q{font-weight:600}
+.hcard .mark{font-size:13px;color:var(--ink-2)}
+.hcard .status{margin-top:auto;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--rule);padding-top:8px}
+/* trace */
+.trace{display:grid;gap:10px}
+.step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:14px}
+.step .num{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700}
+.step h5{margin:0 0 4px;font-size:15px}
+.step p{margin:0;color:var(--ink-2);font-size:14px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:var(--bg);border:1px solid var(--rule);border-radius:4px;padding:1px 5px}
+.foot{color:var(--muted);font-size:12px;margin-top:14px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="banner" role="note">Design mockup (V1). Every estimate, range and count of homes is <strong>illustrative</strong>; the model has not been run. City populations are real (2024 Census estimates); roles, hypotheses and pass marks are the project's actual decisions.</div>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">Housing<span>Cast</span></div>
+    <nav class="tabs" role="tablist" aria-label="Screens">
+      <button role="tab" aria-selected="true" data-screen="national">National map</button>
+      <button role="tab" aria-selected="false" data-screen="arizona">Arizona</button>
+      <button role="tab" aria-selected="false" data-screen="levers">Threshold &amp; funnel</button>
+      <button role="tab" aria-selected="false" data-screen="score">Scoreboard</button>
+      <button role="tab" aria-selected="false" data-screen="trace">Trace this number</button>
+    </nav>
+    <button class="themebtn" id="themebtn" aria-label="Toggle light or dark theme">Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- 1. NATIONAL MAP -->
+<section class="screen active" id="national" role="tabpanel">
+  <div class="kicker">Where the evidence comes from</div>
+  <h1 class="title">The model learns from states that already reformed, and is proven on Arizona</h1>
+  <p class="dek">Each state's role in HousingCast. Arizona is fully set up; click it to see predicted effects by county. States not yet set up get no predictions until their current rules are added.</p>
+  <div class="grid cols-2">
+    <div class="card">
+      <div class="tilemap" id="tilemap" aria-label="Map of US states by role"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="card side" id="stateinfo" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 2. ARIZONA -->
+<section class="screen" id="arizona" role="tabpanel">
+  <div class="kicker">Arizona · ADU extension · five years</div>
+  <h1 class="title">Extending HB 2720 to every city would add about <span id="az-head">0</span> homes</h1>
+  <p class="dek">If cities and towns of 75,000 or fewer had to allow ADUs on the same terms as Arizona's large cities, compared with current rules.</p>
+  <div class="grid cols-2">
+    <div class="card">
+      <div class="headline"><div class="big" id="az-big">+0</div><div class="range">added homes · likely <span id="az-lo"></span> to <span id="az-hi"></span></div></div>
+      <div class="rangebar" aria-hidden="true"><div class="track"></div><div class="span" id="az-span"></div><div class="mid" id="az-mid"></div></div>
+      <div class="scale"><span>0</span><span id="az-max"></span></div>
+      <div class="badges"><span class="badge b-est">Estimated</span><span class="badge b-chk">Pre-registered tests</span><span class="badge b-ass">Implementation assumed 100%</span></div>
+      <hr style="border:0;border-top:1px solid var(--rule);margin:18px 0">
+      <div class="toggle" role="group" aria-label="Map level"><button aria-pressed="true" data-level="county">Counties</button><button aria-pressed="false" data-level="city">Cities</button></div>
+      <div id="countyview"><div class="cgrid" id="cgrid"></div><p class="foot">Schematic county layout; the real map uses Census TIGER boundaries. Values are city results summed by county (unincorporated land is already covered by HB 2928).</p></div>
+      <div id="cityview" class="hidden"><table><thead><tr><th>City</th><th>County</th><th class="n">Population</th><th class="n">Added homes</th></tr></thead><tbody id="citybody"></tbody></table></div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h3>What drives this</h3><p class="sub">Inputs that move the range most (illustrative order)</p>
+        <table><tbody>
+          <tr><td>How strongly comparable places responded</td><td class="n"><span class="badge b-est">Estimated</span></td></tr>
+          <tr><td>How fully cities and HOAs let it work</td><td class="n"><span class="badge b-ass">Assumed</span></td></tr>
+          <tr><td>Single-family homes reached</td><td class="n"><span class="badge b-obs">Observed</span></td></tr>
+        </tbody></table></div>
+      <div class="limits"><h4>What this can't tell you</h4><ul>
+        <li>Which streets or lots will see ADUs</li><li>Effects beyond five years</li><li>The combined effect of several reforms (don't add them)</li><li>How many permitted homes are finished</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. LEVERS -->
+<section class="screen" id="levers" role="tabpanel">
+  <div class="kicker">The lever legislators debate</div>
+  <h1 class="title">Lower the coverage threshold, and watch what gets built</h1>
+  <p class="dek">HB 2720 applies to cities over 75,000. Move the threshold to extend it to smaller cities. The funnel shows why expected homes are far fewer than eligible lots.</p>
+  <div class="grid cols-2">
+    <div class="card">
+      <label for="thr" class="kicker">ADU rules apply to cities over</label>
+      <div class="big" style="font-size:44px;color:var(--ink)" id="thrlabel">75,000</div>
+      <input class="slider" type="range" id="thr" min="0" max="3" step="1" value="0" aria-describedby="thrnote">
+      <div class="ticks"><span>75,000 (current law)</span><span>50,000</span><span>25,000</span><span>Every city</span></div>
+      <p class="foot" id="thrnote">Coverage uses 2024 Census estimates, which put Maricopa (76,654) above 75,000, so 17 cities are covered today. Which population count the law uses is still an open decision (O-01).</p>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="card funnel">
+      <h3>From allowed to built</h3><p class="sub">Newly covered places only · five years · illustrative</p>
+      <div class="row"><div><div class="lab">Single-family homes newly reached</div><div class="bar" id="f1"></div></div><div class="val" id="v1">0</div></div>
+      <div class="row"><div><div class="lab">Lots where an ADU fits the rules</div><div class="bar" id="f2"></div></div><div class="val" id="v2">0</div></div>
+      <div class="row"><div><div class="lab">Expected ADU permits</div><div class="bar" id="f3"></div></div><div class="val" id="v3">0</div></div>
+      <div class="row"><div><div class="lab">Net new homes (after ADUs that replace other building)</div><div class="bar end" id="f4"></div></div><div class="val" id="v4">0</div></div>
+      <p class="foot">Capacity comes from parcel data (Maricopa County first, D-027); the drop from lots to permits is learned from states that already reformed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4. SCOREBOARD -->
+<section class="screen" id="score" role="tabpanel">
+  <div class="kicker">Check our work</div>
+  <h1 class="title">Seven tests, with pass marks fixed before any were run</h1>
+  <p class="dek">Committed to the public repository on November 11, 2026, before the model existed. Every result is shown here, including failures.</p>
+  <div class="hcards" id="hcards"></div>
+</section>
+
+<!-- 5. TRACE -->
+<section class="screen" id="trace" role="tabpanel">
+  <div class="kicker">Trace this number</div>
+  <h1 class="title">Where the <span id="trace-num">headline</span> comes from</h1>
+  <p class="dek">Every headline breaks down into the master equation, and every input points to its source file and checksum.</p>
+  <div class="trace">
+    <div class="step"><div class="num">1</div><div><h5>Added homes = exposure × effect per unit, summed over cities and five years</h5><p>The same equation for every scenario and every state.</p></div></div>
+    <div class="step"><div class="num">2</div><div><h5>Exposure: single-family homes in newly covered cities <span class="badge b-obs">Observed</span></h5><p>Census American Community Survey 2020-2024, table B25024 (units in structure). File <code>data/raw/census_acs/2024/b25024.dat</code>, SHA-256 <code>4b7b40e5646ba9a2…</code>, downloaded 2026-11-09.</p></div></div>
+    <div class="step"><div class="num">3</div><div><h5>Which cities are newly covered <span class="badge b-obs">Observed</span></h5><p>2024 Census population estimates via the League of Arizona Cities and Towns, SHA-256 <code>abedf0588d8d3d8e…</code>; HB 2720, A.R.S. § 9-461.18 (75,000 threshold).</p></div></div>
+    <div class="step"><div class="num">4</div><div><h5>Effect per unit: how comparable places responded <span class="badge b-est">Estimated</span></h5><p>Learned from Oregon, Utah, New Hampshire, Washington cities and Arizona's early adopters; never from California (D-004). Tested by H1, H2 and H7.</p></div></div>
+    <div class="step"><div class="num">5</div><div><h5>Implementation: how fully cities and HOAs let it work <span class="badge b-ass">Assumed</span></h5><p>Default 100% relative to the evidence places; adjustable. Varied in the uncertainty analysis.</p></div></div>
+    <div class="step"><div class="num">6</div><div><h5>Checks run on every build <span class="badge b-chk">Checked</span></h5><p>Census file checksums are compared with the download log (working today). Ingest checks (row counts, totals, join rate) and the audit report come from the same build as these results (planned).</p></div></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ---------- Data: roles are real decisions (D-018, D-028); estimates are illustrative ---------- */
+const TILES = {AK:[0,0],ME:[0,11],WI:[1,6],VT:[1,10],NH:[1,11],WA:[2,1],ID:[2,2],MT:[2,3],ND:[2,4],MN:[2,5],IL:[2,6],MI:[2,7],NY:[2,9],MA:[2,10],
+ OR:[3,1],NV:[3,2],WY:[3,3],SD:[3,4],IA:[3,5],IN:[3,6],OH:[3,7],PA:[3,8],NJ:[3,9],CT:[3,10],RI:[3,11],
+ CA:[4,1],UT:[4,2],CO:[4,3],NE:[4,4],MO:[4,5],KY:[4,6],WV:[4,7],VA:[4,8],MD:[4,9],DE:[4,10],
+ AZ:[5,2],NM:[5,3],KS:[5,4],AR:[5,5],TN:[5,6],NC:[5,7],SC:[5,8],DC:[5,9],OK:[6,4],LA:[6,5],MS:[6,6],AL:[6,7],GA:[6,8],HI:[7,0],TX:[7,4],FL:[7,9]};
+const ROLES = {
+  target:{label:"Target", color:"var(--role-target)"},
+  training:{label:"Training", color:"var(--role-training)"},
+  control:{label:"Control", color:"var(--role-control)"},
+  test:{label:"Test", color:"var(--role-test)"},
+  forward:{label:"Forward test", color:"var(--role-forward)"},
+  none:{label:"Not yet set up", color:"var(--role-none)"}
+};
+const STATE = {
+  AZ:{name:"Arizona",role:"target",text:"Fully set up. HB 2720 (2024) and HB 2928 (2025) are the current rules; the model predicts the effect of extending them. Early adopters Queen Creek, Tucson and Phoenix also train the model.",configured:true},
+  OR:{name:"Oregon",role:"training",text:"Trains the model on ADUs (SB 1051, 2018) and middle housing (HB 2001). Its population thresholds mirror Arizona's."},
+  UT:{name:"Utah",role:"training",text:"Trains the model on ADUs: internal ADUs allowed statewide from October 1, 2021 (HB 82)."},
+  NH:{name:"New Hampshire",role:"training",text:"Trains the model on ADUs: one of the earliest statewide ADU laws (SB 146, effective June 1, 2017)."},
+  CT:{name:"Connecticut",role:"training",text:"Trains the model if three post-reform years exist: ADUs as of right from 2023 unless a town opted out (PA 21-29)."},
+  ME:{name:"Maine",role:"training",text:"Trains the model if three post-reform years exist: ADUs allowed statewide, compliance January 1, 2024 (LD 2003)."},
+  VT:{name:"Vermont",role:"training",text:"Trains the model if three post-reform years exist: ADU rules loosened by the 2023 HOME Act."},
+  MN:{name:"Minnesota",role:"training",text:"Trains the parking estimate: Minneapolis removed parking minimums near transit (2015) and citywide (2021). The rest of the state is a comparison."},
+  WA:{name:"Washington",role:"forward",text:"Seattle (2019) and Spokane (2022) train the model. The 2023 statewide ADU and middle housing laws are a forward test: predicted now, scored as data arrive."},
+  CO:{name:"Colorado",role:"forward",text:"Forward test: statewide ADU and transit-parking laws with a June 30, 2025 deadline. Predictions are recorded before the outcomes exist."},
+  NV:{name:"Nevada",role:"control",text:"Comparison state: no comparable reform, and permits that move like Arizona's. Also the placebo test (H7): the model must predict no effect here. Next state to set up for predictions."},
+  ID:{name:"Idaho",role:"control",text:"Comparison state: no comparable reform, and the permit trend closest to Arizona's. Placebo test (H7)."},
+  CA:{name:"California",role:"test",text:"Test state (H5): the model is never trained on California. It predicts California's ADU response after its 2020 laws, scored against the state's own ADU counts."}
+};
+
+/* Arizona cities and towns: name, 2024 Census estimate (League of Arizona Cities and Towns), county */
+const CITIES = [["Phoenix",1673164,"Maricopa"],["Tucson",554013,"Pima"],["Mesa",517151,"Maricopa"],["Gilbert",288790,"Maricopa"],["Chandler",281231,"Maricopa"],["Glendale",258143,"Maricopa"],["Scottsdale",246170,"Maricopa"],["Peoria",199924,"Maricopa"],["Tempe",190114,"Maricopa"],["Surprise",167564,"Maricopa"],["Goodyear",118186,"Maricopa"],["Buckeye",108909,"Maricopa"],["Yuma",103559,"Yuma"],["Avondale",96609,"Maricopa"],["Queen Creek",83781,"Maricopa"],["Flagstaff",77539,"Coconino"],["Maricopa",76654,"Pinal"],["Casa Grande",68927,"Pinal"],["Marana",62380,"Pima"],["Lake Havasu City",59037,"Mohave"],["Prescott Valley",51440,"Yavapai"],["Oro Valley",48855,"Pima"],["Prescott",48224,"Yavapai"],["Sierra Vista",44710,"Cochise"],["Bullhead City",43302,"Mohave"],["Apache Junction",41153,"Pinal"],["San Luis",40064,"Yuma"],["Sahuarita",37448,"Pima"],["El Mirage",36468,"Maricopa"],["Kingman",35383,"Mohave"],["Florence",24891,"Pinal"],["Fountain Hills",23696,"Maricopa"],["Nogales",19965,"Santa Cruz"],["Coolidge",19674,"Pinal"],["Eloy",19199,"Pinal"],["Payson",16762,"Gila"],["Douglas",15819,"Cochise"],["Somerton",14902,"Yuma"],["Chino Valley",13911,"Yavapai"],["Cottonwood",12939,"Yavapai"],["Camp Verde",12608,"Yavapai"],["Paradise Valley",12523,"Maricopa"],["Show Low",12366,"Navajo"],["Safford",10257,"Graham"],["Sedona",9778,"Yavapai"],["Tolleson",9353,"Maricopa"],["Winslow",8577,"Navajo"],["Wickenburg",8301,"Maricopa"],["Page",7230,"Coconino"],["Globe",7176,"Gila"],["Youngtown",7062,"Maricopa"],["Litchfield Park",6863,"Maricopa"],["Snowflake",6736,"Navajo"],["Thatcher",5627,"Graham"],["Benson",5337,"Cochise"],["Guadalupe",5197,"Maricopa"],["Cave Creek",5177,"Maricopa"],["Bisbee",4994,"Cochise"],["Clarkdale",4951,"Yavapai"],["Holbrook",4837,"Navajo"],["Dewey-Humboldt",4589,"Yavapai"],["South Tucson",4536,"Pima"],["Eagar",4438,"Apache"],["Taylor",4386,"Navajo"],["Pinetop-Lakeside",4148,"Navajo"],["Clifton",3815,"Greenlee"],["Carefree",3642,"Maricopa"],["Williams",3482,"Coconino"],["Parker",3456,"La Paz"],["St. Johns",3352,"Apache"],["Colorado City",3317,"Mohave"],["Willcox",3217,"Cochise"],["Pima",3148,"Graham"],["Superior",2682,"Pinal"],["Wellton",2648,"Yuma"],["Star Valley",2547,"Gila"],["Quartzsite",2425,"La Paz"],["Kearny",1898,"Pinal"],["Gila Bend",1847,"Maricopa"],["Springerville",1723,"Apache"],["Huachuca City",1604,"Cochise"],["Miami",1531,"Gila"],["Tombstone",1382,"Cochise"],["Mammoth",1181,"Pinal"],["Patagonia",796,"Santa Cruz"],["Duncan",671,"Greenlee"],["Tusayan",587,"Coconino"],["Hayden",513,"Gila"],["Jerome",457,"Yavapai"],["Winkelman",295,"Gila"]];
+const LAW = 75000;
+/* ILLUSTRATIVE parameters: share of residents in single-family homes, and a five-year ADU response per home by county */
+const SF_PER_PERSON = 0.33, ELIGIBLE = 0.78, NET = 0.85;
+const RESP = {Maricopa:.020,Pinal:.016,Pima:.017,Yavapai:.019,Mohave:.014,Coconino:.018,Yuma:.010,Cochise:.010,"Santa Cruz":.009,Gila:.011,Navajo:.009,Graham:.008,Apache:.007,Greenlee:.006,"La Paz":.008};
+const COUNTY_GRID = [["Mohave","Coconino","Navajo","Apache"],["La Paz","Yavapai","Gila","Greenlee"],["Yuma","Maricopa","Pinal","Graham"],["","Pima","Santa Cruz","Cochise"]];
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const round50 = n => Math.round(n/50)*50;
+
+function cityEffect(c){ return c[1]*SF_PER_PERSON*RESP[c[2]]*NET; }
+function newlyCovered(threshold){ return CITIES.filter(c => c[1] <= LAW && c[1] > threshold); }
+
+/* ---------- Tabs ---------- */
+const tabs = document.querySelectorAll('nav.tabs button');
+function show(id){ tabs.forEach(t=>t.setAttribute('aria-selected', t.dataset.screen===id)); document.querySelectorAll('section.screen').forEach(s=>s.classList.toggle('active', s.id===id)); window.scrollTo({top:0}); }
+tabs.forEach(t=>t.addEventListener('click',()=>{ show(t.dataset.screen); history.replaceState(null,'','#'+t.dataset.screen); }));
+
+/* ---------- Theme ---------- */
+document.getElementById('themebtn').addEventListener('click',()=>{
+  const root=document.documentElement, dark = root.dataset.theme ? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+});
+
+/* ---------- 1. National tile map ---------- */
+const tm = document.getElementById('tilemap');
+const cells = Array.from({length:8*12},()=>null);
+Object.entries(TILES).forEach(([s,[r,c]])=>cells[r*12+c]=s);
+cells.forEach(s=>{
+  if(!s){ const d=document.createElement('div'); tm.appendChild(d); return; }
+  const info = STATE[s]; const role = info ? info.role : 'none';
+  const b=document.createElement('button'); b.className='tile'+(role==='none'?' none':''); b.textContent=s;
+  if(role!=='none') b.style.background=ROLES[role].color;
+  b.setAttribute('aria-label', (info?info.name:s)+': '+ROLES[role].label);
+  b.addEventListener('click',()=>selectState(s,b)); tm.appendChild(b);
+});
+document.getElementById('legend').innerHTML = Object.values(ROLES).map(r=>`<span><i style="background:${r.color}"></i>${r.label}</span>`).join('');
+function selectState(s,btn){
+  document.querySelectorAll('.tile').forEach(t=>t.classList.remove('sel')); if(btn) btn.classList.add('sel');
+  const info = STATE[s], el=document.getElementById('stateinfo');
+  if(!info){ el.innerHTML = `<div class="kicker">Not yet set up</div><h4>${s}</h4><p>No predictions yet. HousingCast needs this state's current ADU, parking and fee rules and its permit data before it will estimate anything here.</p><button class="btn ghost">Add this state's data</button><p class="foot">New data enters through four gates: Fit, Quality, Integrity and Value.</p>`; return; }
+  const r=ROLES[info.role];
+  el.innerHTML = `<span class="pill" style="background:${r.color}">${r.label}</span><h4 style="margin-top:10px">${info.name}</h4><p>${info.text}</p>` + (info.configured ? `<button class="btn" id="goaz">See Arizona's predicted effects →</button>` : `<p class="foot">Not set up for predictions yet.</p>`);
+  const g=document.getElementById('goaz'); if(g) g.addEventListener('click',()=>show('arizona'));
+}
+selectState('AZ', [...document.querySelectorAll('.tile')].find(t=>t.textContent==='AZ'));
+
+/* ---------- 2. Arizona drill-down (all cities of 75,000 or fewer) ---------- */
+const all = newlyCovered(0);
+const total = all.reduce((a,c)=>a+cityEffect(c),0);
+const lo = total*0.55, hi = total*1.45, max = Math.ceil(hi/1000)*1000;
+document.getElementById('az-big').textContent = '+'+fmt(round50(total));
+document.getElementById('az-head').textContent = fmt(round50(total));
+document.getElementById('az-lo').textContent = fmt(round50(lo));
+document.getElementById('az-hi').textContent = fmt(round50(hi));
+document.getElementById('az-max').textContent = fmt(max);
+document.getElementById('az-span').style.cssText = `left:${lo/max*100}%;width:${(hi-lo)/max*100}%`;
+document.getElementById('az-mid').style.left = (total/max*100)+'%';
+
+const byCounty = {}; all.forEach(c=>byCounty[c[2]]=(byCounty[c[2]]||0)+cityEffect(c));
+const cmax = Math.max(...Object.values(byCounty));
+const shades=['--q1','--q2','--q3','--q4','--q5'];
+const cg=document.getElementById('cgrid');
+COUNTY_GRID.flat().forEach(name=>{
+  if(!name){ const d=document.createElement('div'); d.className='ctile blank'; cg.appendChild(d); return; }
+  const v=byCounty[name]||0, k=Math.min(4,Math.floor(v/cmax*4.999));
+  const b=document.createElement('button'); b.className='ctile'+(k>=3?' dark':''); b.style.background=`var(${shades[k]})`;
+  const shown = v>=100 ? fmt(round50(v)) : fmt(Math.round(v/10)*10);
+  b.innerHTML=`<b>${name}</b><span>+${shown}</span>`; b.setAttribute('aria-label',`${name} County: about ${shown} added homes (illustrative)`);
+  cg.appendChild(b);
+});
+document.getElementById('citybody').innerHTML = all.map(c=>[c,cityEffect(c)]).sort((a,b)=>b[1]-a[1]).slice(0,15)
+  .map(([c,v])=>`<tr><td>${c[0]}</td><td>${c[2]}</td><td class="n">${fmt(c[1])}</td><td class="n">+${fmt(v)}</td></tr>`).join('') +
+  `<tr><td colspan="4" class="foot">Top 15 of ${all.length} cities and towns of 75,000 or fewer.</td></tr>`;
+document.querySelectorAll('.toggle button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.toggle button').forEach(x=>x.setAttribute('aria-pressed', x===b));
+  document.getElementById('countyview').classList.toggle('hidden', b.dataset.level!=='county');
+  document.getElementById('cityview').classList.toggle('hidden', b.dataset.level!=='city');
+}));
+document.getElementById('trace-num').textContent = '+'+fmt(round50(total))+' homes';
+
+/* ---------- 3. Threshold slider and funnel ---------- */
+const STEPS=[{t:LAW,label:"75,000"},{t:50000,label:"50,000"},{t:25000,label:"25,000"},{t:0,label:"Every city"}];
+const chips=document.getElementById('chips');
+const chipCities = CITIES.filter(c=>c[1]>=20000);
+chips.innerHTML = chipCities.map(c=>`<span class="chip${c[1]>LAW?' law':''}" data-pop="${c[1]}">${c[0]}</span>`).join('') + `<span class="chip" id="smallchip">+ ${CITIES.filter(c=>c[1]<20000).length} smaller towns</span>`;
+const fullHomes = all.reduce((a,c)=>a+c[1]*SF_PER_PERSON,0);
+const fullPermits = all.reduce((a,c)=>a+c[1]*SF_PER_PERSON*RESP[c[2]],0);
+const FULL = [fullHomes, fullHomes*ELIGIBLE, fullPermits, fullPermits*NET];
+function setFunnel(i){
+  const step=STEPS[i]; document.getElementById('thrlabel').textContent=step.label;
+  const nc=newlyCovered(step.t);
+  const homes=nc.reduce((a,c)=>a+c[1]*SF_PER_PERSON,0), lots=homes*ELIGIBLE;
+  const permits=nc.reduce((a,c)=>a+c[1]*SF_PER_PERSON*RESP[c[2]],0), net=permits*NET;
+  const vals=[homes,lots,permits,net];
+  /* each bar = this stage's value as a share of the same stage at full coverage; the numbers carry the drop between stages */
+  vals.forEach((v,k)=>{ document.getElementById('v'+(k+1)).textContent=fmt(k<2?Math.round(v/100)*100:round50(v));
+    const w = v/FULL[k]*100; document.getElementById('f'+(k+1)).style.width=Math.max(0.5,Math.min(100,w))+'%'; });
+  document.querySelectorAll('.chip[data-pop]').forEach(ch=>{ const p=+ch.dataset.pop; ch.classList.toggle('on', p<=LAW && p>step.t); });
+  document.getElementById('smallchip').classList.toggle('on', step.t===0);
+}
+const thr=document.getElementById('thr'); thr.addEventListener('input',()=>setFunnel(+thr.value)); setFunnel(0);
+
+/* ---------- 4. Scoreboard: real hypotheses and pass marks (config/preregistration.yaml v1.0) ---------- */
+const H=[["H1","Local conditions predict the response","At least 5% less error than giving every place the average","Core"],
+ ["H2","Predicts states it hasn't seen","At least 10% less error than the other states' average, and better in two thirds of states","Core"],
+ ["H3","Predicts Arizona's HB 2720 response","Measured change inside the model's range and in the predicted direction","Second"],
+ ["H4","Response is largest where building pays","Top third by feasibility responds more than the bottom third, 90% confidence","Core"],
+ ["H5","Predicts California without training on it","Statewide total inside the range; city rankings correlate at 0.30 or more","Second"],
+ ["H6","Adaptive weighting beats equal weighting","At least 5% less error than equal weights; not worse in more than half of states","Second"],
+ ["H7","No effect where nothing changed","Range includes zero in Nevada and Idaho under placebo reform dates","Core"]];
+/* open a screen from the URL, e.g. dashboard_v1.html#arizona */
+window.addEventListener('load',()=>{ const id=location.hash.slice(1); if(document.getElementById(id)) show(id); });
+document.getElementById('hcards').innerHTML = H.map(h=>`<div class="hcard"><div class="id">${h[0]}</div><div class="q">${h[1]}</div><div class="mark"><strong>Passes if:</strong> ${h[2]}</div><div class="status">Not yet run · pre-registered Nov 11 · ${h[3]}</div></div>`).join('');
+</script>
+</body>
+</html>
