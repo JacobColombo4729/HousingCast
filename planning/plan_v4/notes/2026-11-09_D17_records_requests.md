@@ -1,6 +1,6 @@
 # D17: Records requests for Phoenix, Tucson and Queen Creek
 
-**Date:** November 9, 2026 · **Type:** draft requests · **Task:** A1 D17 (Arizona city ADU permit data) · **Status:** drafts, not yet sent
+**Date:** November 9, 2026 · **Type:** draft requests · **Task:** A1 D17 (Arizona city ADU permit data) · **Status:** sent November 11, 2026 to all three cities
 
 These three cities do not publish usable ADU permit histories (see [the D17 findings note](2026-11-09_D17_arizona_adu_permit_data.md)), so the data has to come through public records requests.
 
@@ -92,9 +92,9 @@ These three cities do not publish usable ADU permit histories (see [the D17 find
 
 | City | Sent | Request number | Follow up | Received |
 |---|---|---|---|---|
-| Phoenix | | | | |
-| Tucson | | | | |
-| Queen Creek | | | | |
+| Phoenix | 2026-11-11 (Public Records Center, Planning and Development) | | 2026-11-25 | |
+| Tucson | 2026-11-11 | | 2026-11-25 | |
+| Queen Creek | 2026-11-11 | | 2026-11-25 | |
 
 Record the date, the city's request number and a follow-up date (about two weeks after sending) here. Do not record personal names or contact details: this file is in a repository that becomes public.
 

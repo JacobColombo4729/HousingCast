@@ -1,0 +1,250 @@
+# Decision log
+
+**Started:** November 9, 2026 · **Owner:** Jacob · **Type:** running log, newest entries at the bottom of each section
+
+Jacob does all development and makes decisions as the work needs them. Jack and Luke review this log when they are available; changes they ask for are added as **new, dated entries** that reference the entry they change. Entries are never deleted or silently edited, so the log shows how the project got where it is.
+
+**Exception:** pre-registered pass marks and thresholds live in `config/preregistration.yaml` and must be committed before any test runs. Changing them later requires a new entry here saying what changed and why.
+
+## How to add an entry
+
+Copy this block into **Decided**, with the next number:
+
+```
+### D-0NN · Short title
+- **Date:** YYYY-MM-DD · **Decided by:** Jacob
+- **Decision:** what was decided, in one or two sentences.
+- **Why:** the main reason.
+- **Alternatives considered:** what else was on the table.
+- **Reversibility:** easy / moderate / hard, and what undoing it would take.
+- **Where:** files, plan sections or commits it affects.
+```
+
+Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (recommended in plan v4 or a note, awaiting Jacob's confirmation), **Open** (needs a choice or a number).
+
+---
+
+## Decided
+
+### D-001 · Plan v3 stays unchanged; changes go into new documents
+- **Date:** 2026-11-08 · **Decided by:** Jacob
+- **Decision:** Plan v3 (`.tex` and `.pdf`) is not edited. Updates go into an addendum and then plan v4.
+- **Why:** Plan v3 is the reviewed baseline; revisions should be visible as new versions.
+- **Alternatives considered:** editing plan v3 in place (done briefly, then reverted).
+- **Reversibility:** easy.
+- **Where:** `planning/plan_v3/`, `planning/plan_v4/`.
+
+### D-002 · Third-party PDFs and notes naming people stay out of git
+- **Date:** 2026-11-08 · **Decided by:** Jacob
+- **Decision:** Third-party reports, challenge documents, the team meeting notes and webinar summaries are git-ignored; sources are listed in `materials/TO_DOWNLOAD.md`. Arizona statute PDFs stay tracked for now.
+- **Why:** The repository will be public; redistribution rights are unclear and internal notes name people.
+- **Alternatives considered:** committing everything; keeping `materials/` entirely private.
+- **Reversibility:** easy (change `.gitignore`).
+- **Where:** `.gitignore`, `materials/TO_DOWNLOAD.md`.
+
+### D-003 · Plan v4 is split into Research and Tool, with addenda
+- **Date:** 2026-11-09 · **Decided by:** Jacob
+- **Decision:** The project has two parts: research (an Arizona foundation study plus multi-state evidence) and a tool (a state-agnostic engine, a test and audit pipeline, and a dashboard). The main plan is LaTeX and links to Markdown addenda A1-A5, with product and research summaries.
+- **Why:** Matches how the work is judged and keeps the main plan from growing.
+- **Alternatives considered:** one long plan; Markdown only.
+- **Reversibility:** moderate.
+- **Where:** `planning/plan_v4/`.
+
+### D-004 · The model does not depend on California
+- **Date:** 2026-11-09 · **Decided by:** Jacob
+- **Decision:** The Core model is trained without California. California's ADU data are used to test the model (H5) and as a labeled "with California" sensitivity, never as Core training.
+- **Why:** California entered the project only because it was collected first, and its permit market is the least Arizona-like of the large Western states.
+- **Alternatives considered:** California as primary training state (plan v3); California as one training state among several.
+- **Reversibility:** moderate.
+- **Where:** A1 §2.2, plan v4 Part I.2, H5.
+
+### D-005 · Testing and auditing are built into the dashboard
+- **Date:** 2026-11-09 · **Decided by:** Jacob
+- **Decision:** Every build runs the tests and checks and writes one audit report, shown on a "Check our work" screen.
+- **Why:** Makes transparency and soundness visible to users and judges.
+- **Alternatives considered:** tests in the repository only.
+- **Reversibility:** easy.
+- **Where:** A2, plan v4 Part II.2.
+
+### D-006 · Legislators change assumptions; evidence changes the model
+- **Date:** 2026-11-09 · **Decided by:** Jacob
+- **Decision:** Users can change local inputs instantly. New evidence enters only through the data contract and four gates (Fit, Quality, Integrity, Value), in numbered releases, with no automatic retraining.
+- **Why:** Letting anyone add any data would allow confounding and manipulation and break reproducibility.
+- **Alternatives considered:** open data entry with automatic retraining; no data entry.
+- **Reversibility:** moderate.
+- **Where:** A3 §2-4, A5 §4.
+
+### D-007 · Data counts once; safeguards against manipulation
+- **Date:** 2026-11-09 · **Decided by:** Jacob
+- **Decision:** One record per fact (canonical keys, source precedence), one geography level per state, declared lineage, complete coverage, weight caps, influence tracking, named submitters and rollback. Our own data follows the same rules.
+- **Why:** Duplicate or selected data could distort the model, by accident or on purpose.
+- **Alternatives considered:** trusting submitters; manual review only.
+- **Reversibility:** moderate.
+- **Where:** A3 §5.
+
+### D-008 · One model whose weights adapt to the target state
+- **Date:** 2026-11-09 · **Decided by:** Jacob
+- **Decision:** Core uses equal weight per state plus similarity weighting toward Arizona. Target-adaptive weights are Second tier, kept only if H6 passes; partial pooling is Third tier. Separate models for hand-picked state combinations are not used. Tiers stay as planned for now.
+- **Why:** Adapts to each target without choosing combinations that happen to look good.
+- **Alternatives considered:** separate models per state combination; partial pooling in the Second tier.
+- **Reversibility:** easy.
+- **Where:** A1 §4.4, H6.
+
+### D-009 · The dashboard is the presentation; a separate research publication backs it
+- **Date:** 2026-11-09 · **Decided by:** Jacob
+- **Decision:** The dashboard gets a premium design and is what we present. The required Model and Assumptions and Policy Scenario Comparison documents are written as an official-looking research publication.
+- **Why:** Judges see the demo first; the publication carries the rigor.
+- **Alternatives considered:** a calm editorial dashboard only (plan v3).
+- **Reversibility:** easy.
+- **Where:** A5 §1.
+
+### D-010 · Mockups live in this repository
+- **Date:** 2026-11-09 · **Decided by:** Jacob
+- **Decision:** Dashboard mockups go in a `design/` folder in this repository, not a separate or nested repository.
+- **Why:** Judges clone one repository; submodules add friction and split history.
+- **Alternatives considered:** a git submodule; a separate repository.
+- **Reversibility:** easy.
+- **Where:** `design/` (to be created).
+
+### D-011 · `data/` is the single data home
+- **Date:** 2026-11-09 · **Decided by:** Jacob
+- **Decision:** `data copy/` was deleted after verifying every file also existed in `data/`. The League of Arizona Cities and Towns city and town data are downloaded by script and kept out of git until reuse terms are confirmed.
+- **Why:** One reproducible source; no manually saved files.
+- **Alternatives considered:** keeping both folders; keeping the manual spreadsheet copy.
+- **Reversibility:** easy (the script re-downloads everything).
+- **Where:** `data/README.md`, `scripts/get_data.sh`.
+
+### D-012 · Northeast states added; towns joined on state plus MCD code
+- **Date:** 2026-11-09 · **Decided by:** Jacob
+- **Decision:** Permit files now cover the West, Midwest and Northeast (34 states), and the ACS keeps towns in CT, ME, NH and VT. New England towns join on state plus MCD code.
+- **Why:** Needed for New Hampshire and other early statewide ADU laws; Connecticut's county codes changed.
+- **Alternatives considered:** West and Midwest only.
+- **Reversibility:** easy (script settings).
+- **Where:** `scripts/get_data.sh`, A1 §5.3.
+
+### D-013 · No Census API, because it now requires a key
+- **Date:** 2026-11-09 · **Decided by:** Jacob (following the keyless-data rule)
+- **Decision:** Earlier ACS vintages come from Census summary files, not the Census Data API.
+- **Why:** The API now redirects requests without a key; the project uses keyless data only.
+- **Alternatives considered:** requesting a free key (would break the keyless rule).
+- **Reversibility:** easy.
+- **Where:** D16/ACS findings note.
+
+### D-014 · How Arizona ADU permits are counted
+- **Date:** 2026-11-09 · **Decided by:** Jacob
+- **Decision:** ADU permits are counted by issue date using nine ordered rules (exclude non-issued, non-residential, park model, no ADU term, ancillary, demolition, new home, existing-ADU work), classified as detached, attached, conversion or unspecified, with each project counted once per property. Permit descriptions stay local; only counts are published.
+- **Why:** Raw keyword matches over-count; descriptions can contain names.
+- **Alternatives considered:** raw keyword counts; certificates of occupancy as the measure.
+- **Reversibility:** easy (rules and tests in code).
+- **Where:** `src/housing_model/ingest/adu_permits.py`, `tests/test_adu_permits.py`.
+
+### D-015 · Solo development with a decision log
+- **Date:** 2026-11-09 · **Decided by:** Jacob
+- **Decision:** Jacob does all development and decides as the work needs it; decisions go in this log; Jack and Luke are caught up when available and their changes are added as new entries. Checkpoints become self-checks. Jacob owns all tasks (this settles plan v4 decision 17, owners).
+- **Why:** The team is mostly unavailable; progress can't wait for meetings.
+- **Alternatives considered:** holding decisions for CP meetings.
+- **Reversibility:** easy.
+- **Where:** this file; `2026-11-09_next_steps.md`.
+
+### D-016 · Core scenarios: ADU extension, parking reduction, fee cut
+- **Date:** 2026-11-11 · **Decided by:** Jacob · **Settles:** P-01 (plan v4 decision 1)
+- **Decision:** The Core ships the ADU extension, parking reduction and 50% fee cut scenarios. Middle housing stays a stretch scenario (Oregon-based estimate in the Second tier); transit-oriented density stays future work.
+- **Why:** Meets the challenge's three-scenario minimum with the scenarios the plan is built around.
+- **Alternatives considered:** swapping parking for middle housing.
+- **Reversibility:** moderate.
+- **Where:** plan v4 Part I.3 (scenario definitions).
+
+### D-017 · Outcome: total building permits
+- **Date:** 2026-11-11 · **Decided by:** Jacob · **Settles:** P-02 (plan v4 decision 2)
+- **Decision:** The model predicts total units permitted per year.
+- **Why:** Measured the same way in every state, and counts net additions.
+- **Alternatives considered:** also modeling completions where certificate-of-occupancy data exist.
+- **Reversibility:** moderate.
+- **Where:** plan v4 Part I.3 (outcome variable).
+
+### D-018 · State roles for the ADU evidence
+- **Date:** 2026-11-11 · **Decided by:** Jacob · **Settles:** P-03 (plan v4 decision 4)
+- **Decision:** ADU training: Oregon, Utah, New Hampshire (and Connecticut, Vermont, Maine where three or more post-reform years exist), Washington cities, and Arizona's early adopters (Queen Creek, Tucson, Phoenix). Controls: Nevada, Idaho. Forward tests: Washington and Colorado statewide. Test state: California (D-004).
+- **Why:** Markets that resemble Arizona and reforms with enough post-reform years, without depending on California.
+- **Alternatives considered:** dropping the Northeast; keeping Arizona out of training entirely.
+- **Reversibility:** moderate.
+- **Where:** A1 §2.4.
+
+### D-019 · Equal weight per state; leave-one-state-out in the Core
+- **Date:** 2026-11-11 · **Decided by:** Jacob · **Settles:** P-04, P-05 (plan v4 decisions 5 and 6)
+- **Decision:** Each training state counts equally in Step 2. Leave-one-state-out testing is part of the Core.
+- **Why:** No state's market dominates; testing on unseen states is the main evidence the method travels.
+- **Alternatives considered:** weighting per jurisdiction; leave-one-state-out in the Second tier.
+- **Reversibility:** easy.
+- **Where:** A1 §4.1, §4.3.
+
+### D-020 · Population floor of 2,500
+- **Date:** 2026-11-11 · **Decided by:** Jacob · **Settles:** P-07 (plan v4 decision 8)
+- **Decision:** Places with fewer than 2,500 residents are dropped from the city-by-year permit table, in every state.
+- **Why:** Removes very small places with noisy permit counts; matches Oregon's ADU-law threshold.
+- **Alternatives considered:** 1,000; 5,000.
+- **Reversibility:** easy (one setting).
+- **Where:** A1 §5.3; task D5.
+
+### D-021 · HB 2720 is modeled as a loosening of existing ADU rules
+- **Date:** 2026-11-11 · **Decided by:** Jacob · **Settles:** P-12
+- **Decision:** Because most covered Arizona cities already allowed ADUs, HB 2720's effect is modeled as the effect of loosening existing rules. The "near-zero before reform" assumption (plan v4 input 8) does not apply to Arizona.
+- **Why:** The Morrison Institute's table of pre-HB 2720 rules (D16 note).
+- **Alternatives considered:** treating HB 2720 like other states' legalizations.
+- **Reversibility:** moderate.
+- **Where:** plan v4 Part I.1 and input 8 (to update); A1 §3.1.
+
+### D-022 · Every reform event is labeled "legalized" or "loosened"
+- **Date:** 2026-11-11 · **Decided by:** Jacob · **Settles:** P-13
+- **Decision:** Each row of the reform-event table records whether the reform legalized ADUs or loosened existing rules, and which rules changed (number per lot, zones, parking, setbacks, rentals, kitchens).
+- **Why:** Lets the model learn each kind of effect separately and apply the one that matches Arizona.
+- **Alternatives considered:** treating all training reforms alike.
+- **Reversibility:** easy.
+- **Where:** `config/reform_events.yaml` (task D6).
+
+### D-023 · Pre-reform Census conditions from 2015-2019
+- **Date:** 2026-11-11 · **Decided by:** Jacob · **Settles:** P-15, P-16
+- **Decision:** Add support for the 2015-2019 Census prototype files to `get_data.sh`. Use them as a labeled approximation for the 2017-18 reforms (New Hampshire, Oregon SB 1051) rather than building a parser for the older 2012-2016 format.
+- **Why:** Small change; most training reforms are 2019 or later.
+- **Alternatives considered:** also building the 2012-2016 parser; staying with 2020-2024 only.
+- **Reversibility:** easy (the older parser can be added later).
+- **Where:** task D3; D16/ACS findings note.
+
+### D-024 · Visual direction: premium data journalism
+- **Date:** 2026-11-11 · **Decided by:** Jacob · **Settles:** O-06 (plan v4 decision 15)
+- **Decision:** The dashboard follows a premium data-journalism look: big headline numbers, a hero map, takeaway chart titles and purposeful motion.
+- **Why:** Beautiful on a projector and still reads as credible.
+- **Alternatives considered:** bold modern product; official government style.
+- **Reversibility:** moderate once the component library exists.
+- **Where:** A5 §5; task V1.
+
+---
+
+## Proposed (recommended, awaiting Jacob's confirmation)
+
+Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
+
+| ID | Decision | Recommendation | Source | Blocks next week? |
+|---|---|---|---|---|
+| P-06 | Oregon HB 2001 middle housing estimate [7] | Second tier | Plan v4 | No |
+| P-08 | Show failed model checks [12] | Always shown | Plan v4 | No |
+| P-09 | Publication format [16] | LaTeX, sharing the plan's typesetting | Plan v4 | No |
+| P-10 | GitHub Pages [18] | Optional extra, disclosed; local run required | Plan v4 | No |
+| P-11 | Arizona early adopters in the HB 2720 test [21] | Queen Creek, Tucson and Phoenix: pre-2024 years train; H3 tests covered cities without an earlier ordinance | Plan v4; D16 note | No |
+| P-14 | Inventory small Arizona cities' current ADU rules | Yes; start with the League's replies | D16 note | No |
+
+## Open (needs a choice or a number)
+
+| ID | Decision | What is needed | Source | Blocks next week? |
+|---|---|---|---|---|
+| O-01 | Population count for Arizona coverage [9] | Which count defines "above 75,000": state (OEO) estimates, Census 2024 estimates (now in the League file) or ACS; test both | Plan v4 | No |
+| O-02 | H1-H6 pass marks [10] | Thresholds for each hypothesis, committed before testing | Plan v4, A2 | **Yes** (preregistration) |
+| O-03 | Gate tolerances [14] | How much leave-one-state-out error may rise (recommended: not at all) and how far Arizona's headline may move before review | A3 §4 | **Yes** (preregistration) |
+| O-04 | What H5 counts as passing [20] | Prediction-error threshold for California's ADU response | Plan v4 | **Yes** (preregistration) |
+| O-05 | Influence thresholds [24] | Per submission and per submitter | A3 §5.7 | **Yes** (preregistration) |
+| O-07 | Arizona statute PDFs | Keep tracked in git or add to `.gitignore` | Next steps | No |
+| O-08 | Fee threshold in records requests | Amount above which cities must send an estimate (drafts use $50) | Records request drafts | No |
+
+## Already settled by entries above
+
+Plan v4 decisions [1] core scenarios → D-016; [2] outcome → D-017; [3] project structure → D-003; [4] state roles → D-018; [5] and [6] weighting and leave-one-state-out → D-019; [8] population floor → D-020; [15] visual direction → D-024; [11] testing and audit in the dashboard → D-005; [13] adding new data → D-006; [17] owners → D-015; [19] California's role → D-004; [22] target-adaptive weighting → D-008; [23] duplicate data → D-007.
