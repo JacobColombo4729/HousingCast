@@ -37,7 +37,7 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
     if(it==="data"){ dataAction(c, text); return; }
     pickDefault();
     if(it==="check"){ checkAction(c, text); return; }
-    if(!S.ref){ S.notice = LLM.S.secure===false ? "AI is off: start the dashboard with python3 scripts/serve_dashboard.py, which keeps everything on this computer." : "Choose a model first: load one in this browser or connect Ollama in AI setup."; S.draft=text; S.drawerSetup=true; S.setup=true; renderAll(); return; }
+    if(!S.ref){ S.notice = LLM.S.secure===false ? "AI is off: to turn it on, double-click “Start HousingCast” in the project folder (or run python3 scripts/serve_dashboard.py). That keeps everything on this computer." : "Choose a model first: load one in this browser or connect Ollama in AI setup."; S.draft=text; S.drawerSetup=true; S.setup=true; renderAll(); return; }
     S.notice=""; S.draft=""; S.drawerSetup=false;
     if(c.title==="New chat") c.title=text.trim().slice(0,48)+(text.trim().length>48?"…":"");
     const ref=S.ref, turn={role:"assistant", ref, text:"", thinking:"", streaming:true, status:""};
@@ -176,29 +176,57 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
   }
 
   /* ---------------------------------------------------------------- AI setup panel */
+  const gb = n => n>=1e9 ? (n/1e9).toFixed(2)+" GB" : Math.round(n/1e6)+" MB";
   function setupHTML(){
-    const L=LLM.S, b=L.browser;
+    const L=LLM.S, b=L.browser, d=L.download, busy=d.state==="running", gpu=LLM.hasWebGPU(), pull=L.ollama.pull;
     const lock = L.secure===true ? `<div class="lock ok">🔒 <b>Locked to this computer.</b> The page can connect only to the local dashboard server and to Ollama on this computer. No third-party services, no web access. AI sees only the public project documents and figures, never data you enter.</div>`
-      : `<div class="lock no">🔓 <b>AI is off.</b> AI features run only when the dashboard is started with <code>python3 scripts/serve_dashboard.py</code>, whose security policy blocks every connection except this computer. ${L.secure===null?"Checking…":"This page wasn't opened that way."}</div>`;
-    return `<div class="ai-setup">${lock}
-      <h4>In this browser</h4>
-      <p class="sub">${LLM.hasWebGPU()?"WebGPU is available here.":"<b>WebGPU isn't available in this browser</b>: use a recent Chrome or Edge, or Ollama."} Install a model once with <code>python3 scripts/get_ai_model.py &lt;model&gt;</code> (the only setup step that uses the internet); the dashboard then loads it from this computer.</p>
-      ${LLM.BROWSER_MODELS.map(m=>{ const inst = m.id in L.installed;
-        return `<div class="ai-row"><span><b>${m.label}</b> <span class="sub">${m.size} · needs ${m.vram} of graphics memory · ${m.license}${inst?"":` · not installed: <code>get_ai_model.py ${m.id}</code>`}</span></span>
-        ${b.loaded===m.id?`<span class="status st-pass">loaded</span> <button class="btn ghost small" data-unload>Unload</button>`:b.loading===m.id?`<span class="sub">${Math.round(b.progress*100)}%</span>`:`<button class="btn ghost small" data-load="${m.id}" ${L.secure&&inst&&LLM.hasWebGPU()&&!b.loading?"":"disabled"}>Load</button>`}</div>`; }).join("")}
-      ${b.loading?`<div class="progress"><i style="width:${Math.round(b.progress*100)}%"></i></div><p class="foot">${esc(b.text)}</p>`:""}${b.err?`<p class="cm-err">${esc(b.err)}</p>`:""}
-      <h4>Ollama on this computer</h4>
-      <div class="row"><span class="sub" style="margin:0;flex:1">127.0.0.1:11434</span><button class="btn ghost small" data-ollama ${L.secure?"":"disabled"}>${L.ollama.status==="ok"?"Refresh":"Connect"}</button></div>
-      <p class="sub">${L.ollama.status==="ok"?`<span style="color:var(--checked)">✓ Connected</span>: ${L.ollama.models.length?L.ollama.models.map(esc).join(", "):"no local models yet. Pull one, for example <code>ollama pull qwen3:4b</code>"}`:L.ollama.status==="down"?esc(L.ollama.err):"Install Ollama, pull a model (for example <code>ollama pull qwen3:4b</code>), then Connect."}
-        ${L.ollama.hidden.length?`<br>Hidden because they send prompts to ollama.com: ${L.ollama.hidden.map(esc).join(", ")}.`:""}</p>
-      <p class="foot">There are no third-party AI services in HousingCast (D-048). For confidential work, use a browser profile with no extensions: extensions can read any page.</p>
+      : `<div class="lock no">🔓 <b>AI is off.</b> To turn it on, double-click <b>Start HousingCast</b> in the project folder (or run <code>python3 scripts/serve_dashboard.py</code>). AI runs only when the dashboard is started that way, because its security policy blocks every connection except this computer. ${L.secure===null?"Checking…":"This page wasn't opened that way."}</div>`;
+    const pct = (a,t) => t ? Math.min(100, Math.round(a/t*100)) : 0;
+    const browserRow = m => { const inst = m.id in L.installed, mine = busy && d.model===m.id;
+      let act;
+      if(b.loaded===m.id) act=`<span class="status st-pass">loaded</span> <button class="btn ghost small" data-unload>Unload</button>`;
+      else if(b.loading===m.id) act=`<span class="sub">${Math.round(b.progress*100)}%</span>`;
+      else if(mine) act=`<span class="sub">${pct(d.bytes,d.total)}%</span> <button class="btn ghost small" data-dl-cancel>Cancel</button>`;
+      else if(inst) act=`<button class="btn small" data-load="${m.id}" ${L.secure&&gpu&&!b.loading?"":"disabled"}>Load</button> <button class="btn ghost small" data-dl-remove="${m.id}" title="Delete the downloaded files">✕</button>`;
+      else act=`<button class="btn ghost small" data-dl="${m.id}" ${L.secure&&gpu&&!busy?"":"disabled"}>Download</button>`;
+      return `<div class="ai-row"><span><b>${m.label}</b> <span class="sub">${m.size} · needs ${m.vram} of graphics memory · ${m.license}${inst?" · downloaded":""}</span></span><span class="ai-act">${act}</span></div>`; };
+    const dlBox = busy ? `<div class="progress"><i style="width:${pct(d.bytes,d.total)}%"></i></div><p class="foot">Downloading ${esc(d.model.replace(/-q4f16.*/,""))}: ${gb(d.bytes)} of ${d.total?gb(d.total):"…"} · file ${d.i} of ${d.n}. You can keep using the dashboard.</p>`
+      : d.state==="error" ? `<p class="cm-err">Download failed: ${esc(d.error)}. Nothing was installed; you can try again.</p>`
+      : d.state==="done" && d.model in L.installed && b.loaded!==d.model ? `<p class="sub" style="color:var(--checked)">✓ ${esc(d.model.replace(/-q4f16.*/,""))} is downloaded. Select Load to start it.</p>` : "";
+    const ol = L.ollama, have = new Set(ol.models);
+    const pullRow = m => { const mine = pull && pull.name===m.name && pull.status==="running";
+      return `<div class="ai-row"><span><b>${m.name}</b> <span class="sub">${m.size}${m.note?" · "+m.note:""}</span></span><span class="ai-act">${
+        have.has(m.name) ? `<span class="status st-pass">ready</span>`
+        : mine ? `<span class="sub">${pct(pull.completed,pull.total)}%</span> <button class="btn ghost small" data-pull-cancel>Cancel</button>`
+        : `<button class="btn ghost small" data-pull="${m.name}" ${pull&&pull.status==="running"?"disabled":""}>Download</button>`}</span></div>`; };
+    return `<div class="ai-setup" data-setup-host>${lock}
+      <h4>In this browser <span class="sub" style="font-family:var(--sans)">· nothing else to install</span></h4>
+      <p class="sub">${gpu?"WebGPU is available here.":"<b>WebGPU isn't available in this browser</b>: use a recent Chrome or Edge, or Ollama."} Download a model once (the dashboard server fetches the public model files from Hugging Face; that's the only time anything uses the internet, and it sends nothing about you or your data). After that it runs on this computer, offline.</p>
+      ${LLM.BROWSER_MODELS.map(browserRow).join("")}
+      ${dlBox}
+      ${b.loading?`<div class="progress"><i style="width:${Math.round(b.progress*100)}%"></i></div><p class="foot">Loading into this browser: ${esc(b.text)}</p>`:""}${b.err?`<p class="cm-err">${esc(b.err)}</p>`:""}
+      <h4>Ollama on this computer <span class="sub" style="font-family:var(--sans)">· optional, faster</span></h4>
+      <div class="row"><span class="sub" style="margin:0;flex:1">${ol.status==="ok"?`<span style="color:var(--checked)">✓ Connected</span> to 127.0.0.1:11434`:"127.0.0.1:11434"}</span><button class="btn ghost small" data-ollama ${L.secure?"":"disabled"}>${ol.status==="ok"?"Refresh":"Connect"}</button></div>
+      ${ol.status==="ok" ? `${ol.models.length?`<p class="sub">Ready: ${ol.models.map(esc).join(", ")}</p>`:""}${LLM.OLLAMA_SUGGEST.map(pullRow).join("")}
+          ${pull&&pull.status==="running"?`<div class="progress"><i style="width:${pct(pull.completed,pull.total)}%"></i></div><p class="foot">Ollama is downloading ${esc(pull.name)}: ${esc(pull.text)}${pull.total?` · ${gb(pull.completed)} of ${gb(pull.total)}`:""}</p>`:""}
+          ${pull&&pull.status==="error"?`<p class="cm-err">${esc(pull.err)}</p>`:""}`
+        : `<p class="sub">${ol.status==="down"?esc(ol.err)+" ":""}Ollama is a free app that runs models faster than the browser. It's optional; if it isn't installed, use a model in this browser above.</p>`}
+      ${ol.hidden.length?`<p class="sub">Hidden because they send prompts to ollama.com: ${ol.hidden.map(esc).join(", ")}.</p>`:""}
+      <p class="foot">There are no third-party AI services in HousingCast (D-048, D-049). For confidential work, use a browser profile with no extensions: extensions can read any page.</p>
     </div>`;
   }
   function wireSetup(root){
-    root.querySelectorAll("[data-load]").forEach(b=>b.onclick=async()=>{ try { await LLM.loadBrowser(b.dataset.load, ()=>renderAll()); S.ref="browser:"+b.dataset.load; } catch(e){} renderAll(); });
+    root.querySelectorAll("[data-load]").forEach(b=>b.onclick=async()=>{ try { await LLM.loadBrowser(b.dataset.load, ()=>renderSetup()); S.ref="browser:"+b.dataset.load; } catch(e){} renderAll(); });
     root.querySelectorAll("[data-unload]").forEach(b=>b.onclick=async()=>{ await LLM.unloadBrowser(); renderAll(); });
+    root.querySelectorAll("[data-dl]").forEach(b=>b.onclick=async()=>{ b.disabled=true; b.textContent="Starting…"; await LLM.downloadBrowser(b.dataset.dl); renderSetup(); });
+    root.querySelectorAll("[data-dl-cancel]").forEach(b=>b.onclick=async()=>{ b.disabled=true; b.textContent="Cancelling…"; await LLM.cancelDownload(); });
+    root.querySelectorAll("[data-dl-remove]").forEach(b=>b.onclick=async()=>{ const id=b.dataset.dlRemove; if(!confirm(`Delete the downloaded ${id.replace(/-q4f16.*/,"")} files from this computer?`)) return; await LLM.removeBrowser(id); if(S.ref==="browser:"+id) S.ref=""; renderAll(); });
     root.querySelectorAll("[data-ollama]").forEach(b=>b.onclick=async()=>{ b.textContent="Connecting…"; await LLM.discoverOllama(); if(!S.ref && LLM.S.ollama.models.length) S.ref="ollama:"+LLM.S.ollama.models[0]; renderAll(); });
+    root.querySelectorAll("[data-pull]").forEach(b=>b.onclick=async()=>{ const n=b.dataset.pull; await LLM.pullOllama(n); if(!S.ref && LLM.S.ollama.models.includes(n)) S.ref="ollama:"+n; renderAll(); });
+    root.querySelectorAll("[data-pull-cancel]").forEach(b=>b.onclick=()=>LLM.cancelPull());
   }
+  /* Repaints just the setup panels (progress updates), leaving the conversation and composer alone. */
+  function renderSetup(){ document.querySelectorAll("[data-setup-host]").forEach(el=>{ el.outerHTML=setupHTML(); }); wireSetup(document); }
 
   /* ---------------------------------------------------------------- shared wiring for both views */
   function wire(root, p){
@@ -271,9 +299,9 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
     const c=(S.cur && !S.cur.turns.length) ? S.cur : newChat(); c.title=title;
     if(!location.hash.startsWith("#chat")) openDrawer(); else renderAll();
     pickDefault();
-    if(S.ref) send(prompt); else { S.notice = LLM.S.secure===false ? "AI is off: start the dashboard with python3 scripts/serve_dashboard.py, which keeps everything on this computer." : "Choose a model to answer: load one in this browser or connect Ollama."; S.draft=prompt; S.drawerSetup=true; S.setup=true; renderAll(); }
+    if(S.ref) send(prompt); else { S.notice = LLM.S.secure===false ? "AI is off: to turn it on, double-click “Start HousingCast” in the project folder (or run python3 scripts/serve_dashboard.py). That keeps everything on this computer." : "Choose a model to answer: load one in this browser or connect Ollama."; S.draft=prompt; S.drawerSetup=true; S.setup=true; renderAll(); }
   }
   RENDER.chat = renderTab;
   RENDER.chat_sub = () => renderTab();
-  return {S, send, newChat, renderAll, mdToHtml, askFrom, openDrawer, closeDrawer, current:()=>S.ref, systemPrompt:()=>SYSTEM};
+  return {S, send, newChat, renderAll, renderSetup, mdToHtml, askFrom, openDrawer, closeDrawer, current:()=>S.ref, systemPrompt:()=>SYSTEM};
 })();

@@ -307,3 +307,4 @@ pre.cmd{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padd
 .lock.no{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--ink)}
 .act-card{border:1px solid var(--accent);border-radius:12px;padding:10px 12px;background:var(--surface);font-size:14px}
 .act-card select,.act-card input{font-size:13px}
+.ai-act{display:flex;gap:4px;align-items:center;flex:none}

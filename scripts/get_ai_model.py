@@ -1,16 +1,19 @@
-"""Download an in-browser AI model for the dashboard, once (D-048).
+"""Download an in-browser AI model for the dashboard (D-048, D-049).
+
+The usual way is the dashboard itself: AI setup -> Download, which asks
+scripts/serve_dashboard.py to run install() below. From a terminal:
 
     python3 scripts/get_ai_model.py --list
     python3 scripts/get_ai_model.py Qwen3-1.7B-q4f16_1-MLC
 
-This is a one-time setup step that you run yourself; it is the only part of the AI setup
-that uses the internet, and it sends nothing but file requests. It downloads the model's
-weights and tokenizer from the model's public Hugging Face repository (mlc-ai/<model>) and
-its WebGPU library from the URL in the vendored WebLLM 0.2.86 config, into ai_models/
-(git-ignored). It writes ai_models/<model>/MANIFEST.json with each file's size and SHA-256.
+This is the only part of the AI setup that uses the internet, and it sends nothing but file
+requests for public files. It downloads the model's weights and tokenizer from the model's
+public Hugging Face repository (mlc-ai/<model>) and its WebGPU library from the URL in the
+vendored WebLLM 0.2.86 config, into ai_models/ (git-ignored). Each weight file is checked
+against the SHA-256 Hugging Face publishes for it. It writes ai_models/<model>/MANIFEST.json
+with each file's size and SHA-256; a model counts as installed only once that file exists.
 
-After that, scripts/serve_dashboard.py serves the files from this computer, and the page
-can't reach the internet at all. Standard library only.
+Only the models in MODELS can be downloaded, and only from HOSTS. Standard library only.
 """
 
 import argparse
@@ -18,7 +21,9 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
+import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -31,7 +36,12 @@ MODELS = {   # small models with permissive licenses (must match BROWSER_MODELS 
     "Phi-4-mini-instruct-q4f16_1-MLC": "MIT",
     "SmolLM2-1.7B-Instruct-q4f16_1-MLC": "Apache-2.0",
 }
+HOSTS = {"huggingface.co", "raw.githubusercontent.com"}   # the only hosts a download starts from
 UA = {"User-Agent": "housingcast-get-ai-model"}
+
+
+class Cancelled(Exception):
+    pass
 
 
 def record(model_id):
@@ -42,22 +52,101 @@ def record(model_id):
     version = re.search(r'modelVersion\s*=\s*"([^"]+)"', t).group(1)
     i = t.find(f'model_id: "{model_id}"')
     if i < 0:
-        sys.exit(f"error: {model_id} is not in WebLLM 0.2.86's model list")
+        raise ValueError(f"{model_id} is not in WebLLM 0.2.86's model list")
     block = t[t.rfind("{", 0, i):t.find("}", i)]
     model_url = re.search(r'model:\s*"([^"]+)"', block).group(1)
     lib = re.search(r'model_lib:\s*modelLibURLPrefix\s*\+\s*modelVersion\s*\+\s*"([^"]+)"', block).group(1)
     return model_url, prefix + version + lib
 
 
-def get(url, dest):
-    tmp = dest + ".part"
-    h = hashlib.sha256()
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r, open(tmp, "wb") as f:
-        while chunk := r.read(1 << 20):
-            f.write(chunk)
-            h.update(chunk)
-    os.replace(tmp, dest)
-    return os.path.getsize(dest), h.hexdigest()
+def _open(url):
+    if urllib.parse.urlparse(url).hostname not in HOSTS or not url.startswith("https://"):
+        raise ValueError(f"refusing to download from {url}")
+    return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60)
+
+
+def _inside(base, rel):
+    full = os.path.realpath(os.path.join(base, rel))
+    if not full.startswith(os.path.realpath(base) + os.sep):
+        raise ValueError(f"unsafe file name: {rel}")
+    return full
+
+
+def is_installed(model_id):
+    return os.path.isfile(os.path.join(OUT, model_id, "MANIFEST.json"))
+
+
+def plan(model_id):
+    """[(url, local path, size or None, sha256 or None)] for one model, from its Hugging Face file list."""
+    if model_id not in MODELS:
+        raise ValueError(f"choose one of: {', '.join(MODELS)}")
+    model_url, lib_url = record(model_id)
+    repo = model_url.split("huggingface.co/")[1].strip("/")
+    with _open(f"https://huggingface.co/api/models/{repo}?blobs=true") as r:
+        siblings = json.load(r)["siblings"]
+    dest = os.path.join(OUT, model_id)
+    out = []
+    for s in siblings:
+        name = s["rfilename"]
+        if name.startswith(".") or name == "README.md":
+            continue
+        lfs = s.get("lfs") or {}
+        out.append((f"https://huggingface.co/{repo}/resolve/main/{urllib.parse.quote(name)}", _inside(dest, name),
+                    s.get("size"), lfs.get("sha256")))
+    lib_name = lib_url.rsplit("/", 1)[1]
+    out.append((lib_url, _inside(os.path.join(OUT, "libs"), lib_name), None, None))
+    return out, model_url, lib_url
+
+
+def install(model_id, progress=None, cancel=None):
+    """Download one model into ai_models/. progress(dict) is called as it goes; cancel() returning
+    True stops it. On failure or cancel, the model's partial files are removed."""
+    progress = progress or (lambda p: None)
+    cancel = cancel or (lambda: False)
+    files, model_url, lib_url = plan(model_id)
+    total = sum(f[2] or 0 for f in files)
+    os.makedirs(OUT, exist_ok=True)
+    free = shutil.disk_usage(OUT).free
+    if total and free < total * 1.1 + 200e6:
+        raise ValueError(f"not enough disk space: needs about {total/1e9:.1f} GB, {free/1e9:.1f} GB free")
+    dest = os.path.join(OUT, model_id)
+    manifest = {"model": model_id, "license": MODELS[model_id], "source": model_url, "lib_source": lib_url, "files": {}}
+    done, tmp = 0, None
+    try:
+        for i, (url, path, size, sha) in enumerate(files, 1):
+            name = os.path.relpath(path, dest)
+            progress({"file": name, "i": i, "n": len(files), "bytes": done, "total": total})
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            h, got, tmp = hashlib.sha256(), 0, path + ".part"
+            with _open(url) as r, open(tmp, "wb") as f:
+                while chunk := r.read(1 << 20):
+                    if cancel():
+                        raise Cancelled()
+                    f.write(chunk)
+                    h.update(chunk)
+                    got += len(chunk)
+                    progress({"file": name, "i": i, "n": len(files), "bytes": done + got, "total": max(total, done + got)})
+            if sha and h.hexdigest() != sha:
+                os.remove(tmp)
+                raise ValueError(f"{name} failed its checksum; nothing was installed")
+            os.replace(tmp, path)
+            done += got
+            manifest["files"][name] = [got, h.hexdigest()]
+        manifest["lib"] = os.path.basename(files[-1][1])
+        with open(os.path.join(dest, "MANIFEST.json"), "w") as f:
+            json.dump(manifest, f, indent=1)
+    except BaseException:
+        if tmp and os.path.exists(tmp):
+            os.remove(tmp)
+        shutil.rmtree(dest, ignore_errors=True)
+        raise
+    return manifest
+
+
+def remove(model_id):
+    if model_id not in MODELS:
+        raise ValueError("unknown model")
+    shutil.rmtree(os.path.join(OUT, model_id), ignore_errors=True)
 
 
 def main():
@@ -67,31 +156,20 @@ def main():
     a = ap.parse_args()
     if a.list or not a.model:
         for m, lic in MODELS.items():
-            done = os.path.isfile(os.path.join(OUT, m, "MANIFEST.json"))
-            print(f"{m:40} {lic:11} {'installed' if done else ''}")
+            print(f"{m:40} {lic:11} {'installed' if is_installed(m) else ''}")
         return
-    if a.model not in MODELS:
-        sys.exit(f"error: choose one of: {', '.join(MODELS)}")
-    model_url, lib_url = record(a.model)
-    repo = model_url.split("huggingface.co/")[1].strip("/")
-    with urllib.request.urlopen(urllib.request.Request(f"https://huggingface.co/api/models/{repo}", headers=UA), timeout=60) as r:
-        files = [s["rfilename"] for s in json.load(r)["siblings"] if not s["rfilename"].startswith(".") and s["rfilename"] != "README.md"]
-    dest = os.path.join(OUT, a.model)
-    os.makedirs(dest, exist_ok=True)
-    os.makedirs(os.path.join(OUT, "libs"), exist_ok=True)
-    manifest = {"model": a.model, "license": MODELS[a.model], "source": model_url, "lib_source": lib_url, "files": {}}
-    for i, name in enumerate(files, 1):
-        print(f"[{i}/{len(files)}] {name}")
-        os.makedirs(os.path.dirname(os.path.join(dest, name)), exist_ok=True)
-        manifest["files"][name] = get(f"https://huggingface.co/{repo}/resolve/main/{name}", os.path.join(dest, name))
-    lib_name = lib_url.rsplit("/", 1)[1]
-    print(f"library {lib_name}")
-    manifest["lib"] = lib_name
-    manifest["files"]["../libs/" + lib_name] = get(lib_url, os.path.join(OUT, "libs", lib_name))
-    with open(os.path.join(dest, "MANIFEST.json"), "w") as f:
-        json.dump(manifest, f, indent=1)
-    total = sum(s for s, _ in manifest["files"].values())
-    print(f"done: {a.model}, {len(manifest['files'])} files, {total/1e9:.2f} GB in ai_models/")
+    last = [None]
+
+    def show(p):
+        if p["file"] != last[0]:
+            last[0] = p["file"]
+            print(f"[{p['i']}/{p['n']}] {p['file']}")
+    try:
+        m = install(a.model, show)
+    except (ValueError, OSError) as e:
+        sys.exit(f"error: {e}")
+    total = sum(s for s, _ in m["files"].values())
+    print(f"done: {a.model}, {len(m['files'])} files, {total/1e9:.2f} GB in ai_models/")
 
 
 if __name__ == "__main__":

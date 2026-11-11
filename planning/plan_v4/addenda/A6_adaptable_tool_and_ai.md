@@ -99,14 +99,14 @@ Data entered into HousingCast may be confidential, so the AI is built so that a 
 
 | Kind | Models | Setup |
 |---|---|---|
-| **In this browser** | WebLLM 0.2.86 (vendored, SHA-256 recorded in `design/mockups/vendor/README.md`) over WebGPU: Qwen3 0.6B, 1.7B, 4B (Apache 2.0), Phi-4 mini (MIT), SmolLM2 1.7B (Apache 2.0) | `python3 scripts/get_ai_model.py <model>` once: the only step that uses the internet, run by the user, sending nothing but file requests. Files go to git-ignored `ai_models/` with a manifest of sizes and SHA-256 |
-| **Ollama on this computer** | Any pulled model at 127.0.0.1:11434. Cloud models (which send prompts to ollama.com) are detected and hidden | Install Ollama and `ollama pull <model>` |
+| **In this browser** | WebLLM 0.2.86 (vendored, SHA-256 recorded in `design/mockups/vendor/README.md`) over WebGPU: Qwen3 0.6B, 1.7B, 4B (Apache 2.0), Phi-4 mini (MIT), SmolLM2 1.7B (Apache 2.0) **Download** in AI setup, once (D-049): the local server fetches the model's public files (fixed list, Hugging Face and GitHub only, SHA-256 checked) into git-ignored `ai_models/` with a manifest. The only step that uses the internet; it sends nothing but file requests. `python3 scripts/get_ai_model.py <model>` does the same from a terminal |
+| **Ollama on this computer** | Any pulled model at 127.0.0.1:11434. Cloud models (which send prompts to ollama.com) are detected and hidden | Install Ollama; then **Download** in AI setup pulls a suggested model (qwen3:4b, qwen3:1.7b, phi4-mini), or `ollama pull <model>` |
 
 Context: local models have small windows, so they get keyword-retrieved passages (BM25 over the committed documents, about 5,000 characters in the browser and 11,000 on Ollama) and the last few exchanges.
 
 ### The lock-down
 
-- **`scripts/serve_dashboard.py`** (standard library): binds to 127.0.0.1 only; makes no outbound connections; serves only an allowlist (the mockups, the decision log, model files); rejects anything but GET/HEAD; answers `/api/health`.
+- **`scripts/serve_dashboard.py`** (standard library): binds to 127.0.0.1 only and answers only requests addressed to 127.0.0.1 or localhost; serves only an allowlist (the mockups, the decision log, model files); answers `/api/health`; opens the dashboard in the browser. Its only outbound connections are model downloads the user starts in AI setup (D-049); the download, cancel and remove requests are accepted only from its own pages (Origin checked, JSON body required). Everything else but GET/HEAD is rejected.
 - **Content-Security-Policy** on every response: `connect-src` is the server itself and Ollama on 127.0.0.1/localhost:11434; `script-src` is the server's own files plus WebAssembly (no inline or remote scripts, no `eval`); no frames, forms, plugins or base-URL changes. Tested: fetches to the web, a CDN, AI providers, Hugging Face and the local network, a remote module import and an image beacon were all blocked by the browser.
 - **AI is off unless the page is served this way.** Opened from disk, the dashboard works and AI stays off with a message saying how to start it.
 - **Nothing persists.** Submissions, pack drafts, added checks and chats live in memory; download buttons export them.

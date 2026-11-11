@@ -1,9 +1,11 @@
 "use strict";
 /* AI models, on this computer only (D-048). Two kinds:
      browser  a small open model running in this browser (WebLLM 0.2.86, vendored; WebGPU). Model files
-              are downloaded once by scripts/get_ai_model.py and served by scripts/serve_dashboard.py.
-     ollama   models served by Ollama on this computer (127.0.0.1:11434). Ollama "cloud" models, which
-              send prompts to ollama.com, are excluded.
+              are downloaded once, from AI setup: the page asks scripts/serve_dashboard.py, which
+              downloads a model on its fixed list (D-049). The page itself never reaches the internet.
+     ollama   models served by Ollama on this computer (127.0.0.1:11434). AI setup can ask Ollama to
+              pull one of a few suggested models. Ollama "cloud" models, which send prompts to
+              ollama.com, are excluded.
    There are no third-party APIs and no web access. AI features run only when the page is served by
    scripts/serve_dashboard.py, whose Content-Security-Policy lets the page connect to nothing but that
    server and Ollama on this computer.
@@ -18,11 +20,14 @@ const LLM = (function(){
     {id:"SmolLM2-1.7B-Instruct-q4f16_1-MLC", label:"SmolLM2 1.7B", size:"about 1 GB", vram:"1.8 GB", license:"Apache 2.0"},
     {id:"Qwen3-0.6B-q4f16_1-MLC", label:"Qwen3 0.6B (fastest)", size:"about 0.4 GB", vram:"1.4 GB", license:"Apache 2.0", qwen3:true}];
   const OLLAMA = "http://127.0.0.1:11434";
+  const OLLAMA_SUGGEST = [{name:"qwen3:4b", size:"2.5 GB", note:"recommended"}, {name:"qwen3:1.7b", size:"1.4 GB", note:"faster"}, {name:"phi4-mini", size:"2.5 GB", note:""}];
   const S = {
     secure:null,                    // null: not checked yet; true: served by serve_dashboard.py; false: not
     installed:{},                   // model id -> WebGPU library file, from /api/health
-    ollama:{models:[], status:"unknown", err:"", hidden:[]},
+    ollama:{models:[], status:"unknown", err:"", hidden:[], pull:null},   // pull: {name, status, completed, total, err, ctl}
+    download:{state:"idle", model:null, file:"", i:0, n:0, bytes:0, total:0, error:""},   // the server's model download
     browser:{engine:null, loaded:null, loading:null, progress:0, text:"", err:""}};
+  const ui = () => typeof CHAT!=="undefined" ? CHAT : null;   // chat.js loads after this file; top-level const isn't on window
   const hasWebGPU = () => typeof navigator!=="undefined" && !!navigator.gpu;
 
   /* ---------------------------------------------------------------- lock-down check */
@@ -30,19 +35,66 @@ const LLM = (function(){
     if(location.protocol!=="http:" || !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)){ S.secure=false; return false; }
     try { const r=await fetch("/api/health", {cache:"no-store"}); const j=await r.json(); S.secure = j.server==="housingcast-local" && j.csp===true; S.installed=j.models||{}; }
     catch(e){ S.secure=false; }
+    if(S.secure) pollDownload();
     return S.secure;
   }
+
+  /* ---------------------------------------------------------------- downloads (D-049): the server downloads, the page only asks */
+  const post = (path, body) => fetch(path, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body||{})});
+  let polling=false;
+  async function pollDownload(){
+    if(polling) return; polling=true;
+    try { for(;;){
+      const j = await (await fetch("/api/models/progress", {cache:"no-store"})).json();
+      Object.assign(S.download, j); delete S.download.models; S.installed = j.models||{};
+      ui()?.renderSetup();
+      if(j.state!=="running") break;
+      await new Promise(r=>setTimeout(r, 600)); } }
+    catch(e){ S.download.state="error"; S.download.error="Lost contact with the dashboard server. Is it still running?"; }
+    finally { polling=false; ui()?.renderAll(); }
+  }
+  async function downloadBrowser(id){
+    if(!S.secure) throw new Error("AI is off: double-click “Start HousingCast” in the project folder (or run python3 scripts/serve_dashboard.py).");
+    const r = await post("/api/models/install", {model:id});
+    if(!r.ok){ let m="HTTP "+r.status; try { m=(await r.json()).error||m; } catch(e){} S.download.state="error"; S.download.model=id; S.download.error=m; return; }
+    S.download.state="running"; S.download.model=id; S.download.bytes=0; S.download.total=0; S.download.error="";
+    pollDownload();
+  }
+  async function cancelDownload(){ await post("/api/models/cancel"); }
+  async function removeBrowser(id){
+    if(S.browser.loaded===id) await unloadBrowser();
+    const r = await post("/api/models/remove", {model:id});
+    try { const webllm = await import(new URL("../vendor/web-llm-0.2.86.js", location.href).href);   // also free the browser's copy
+      await webllm.deleteModelAllInfoInCache(id, appConfigFor(id)); } catch(e){}
+    if(r.ok) delete S.installed[id];
+    await checkSecure();
+  }
+  /* Ollama pulls the model itself, from its own library; the page only asks and shows progress. */
+  async function pullOllama(name){
+    if(!S.secure || S.ollama.pull?.status==="running") return;
+    if(!OLLAMA_SUGGEST.some(m=>m.name===name)) throw new Error("Not a suggested model.");
+    const ctl=new AbortController(); S.ollama.pull={name, status:"running", text:"Starting", completed:0, total:0, err:"", ctl};
+    const show=()=>ui()?.renderSetup();
+    try {
+      const res = await fetch(OLLAMA+"/api/pull", {method:"POST", signal:ctl.signal, headers:{"content-type":"application/json"}, body:JSON.stringify({model:name, stream:true})});
+      if(!res.ok) throw new Error("Ollama: HTTP "+res.status);
+      for await (const j of ndjson(res)){ if(j.error) throw new Error(j.error); S.ollama.pull.text=j.status||""; if(j.total){ S.ollama.pull.total=j.total; S.ollama.pull.completed=j.completed||0; } show(); }
+      S.ollama.pull.status="done";
+    } catch(e){ S.ollama.pull.status = e.name==="AbortError" ? "cancelled" : "error"; S.ollama.pull.err = e.name==="AbortError" ? "" : e.message; }
+    await discoverOllama(); ui()?.renderAll();
+  }
+  function cancelPull(){ S.ollama.pull?.ctl?.abort(); }
 
   /* ---------------------------------------------------------------- model menu */
   function menu(){
     return [
       {group:"In this browser", items: BROWSER_MODELS.map(m=>{ const inst=m.id in S.installed;
-        return {ref:"browser:"+m.id, label:`${m.label}${S.browser.loaded===m.id?" · loaded":inst?"":" · not installed"}`, disabled:!S.secure||!hasWebGPU()||!inst}; })},
+        return {ref:"browser:"+m.id, label:`${m.label}${S.browser.loaded===m.id?" · loaded":inst?"":" · not downloaded"}`, disabled:!S.secure||!hasWebGPU()||!inst}; })},
       {group:"Ollama on this computer", items: S.ollama.models.length ? S.ollama.models.map(n=>({ref:"ollama:"+n, label:n, disabled:!S.secure})) :
-        [{ref:"", label: S.ollama.status==="ok" ? "No local models pulled yet: see AI setup" : "Not connected: see AI setup", disabled:true}]}];
+        [{ref:"", label: S.ollama.status==="ok" ? "No models yet: download one in AI setup" : "Not connected: see AI setup", disabled:true}]}];
   }
   function parse(ref){ const i=ref.indexOf(":"); return {kind:ref.slice(0,i), model:ref.slice(i+1)}; }
-  function label(ref){ for(const g of menu()) for(const i of g.items) if(i.ref===ref) return i.label.replace(/ · (loaded|not installed)$/,""); return ref; }
+  function label(ref){ for(const g of menu()) for(const i of g.items) if(i.ref===ref) return i.label.replace(/ · (loaded|not downloaded)$/,""); return ref; }
   function available(ref){ if(!ref || !S.secure) return false; const r=parse(ref);
     if(r.kind==="browser") return hasWebGPU() && (r.model in S.installed);
     if(r.kind==="ollama") return S.ollama.models.includes(r.model);
@@ -52,7 +104,7 @@ const LLM = (function(){
 
   /* ---------------------------------------------------------------- Ollama (this computer only) */
   async function discoverOllama(){
-    if(!S.secure){ S.ollama.status="down"; S.ollama.err="Start the dashboard with python3 scripts/serve_dashboard.py first."; return S.ollama; }
+    if(!S.secure){ S.ollama.status="down"; S.ollama.err="AI is off: double-click “Start HousingCast” in the project folder (or run python3 scripts/serve_dashboard.py)."; return S.ollama; }
     try { const r = await fetch(OLLAMA+"/api/tags"); if(!r.ok) throw new Error("HTTP "+r.status);
       const j = await r.json(), all=j.models||[];
       const cloud = m => /(^|[-:])cloud($|[-:])/i.test(m.name) || m.remote_host || m.remote_model;   // these send prompts to ollama.com
@@ -65,21 +117,21 @@ const LLM = (function(){
   /* ---------------------------------------------------------------- in-browser engine (vendored; model files from this computer) */
   async function loadBrowser(id, onProgress){
     if(S.browser.loaded===id && S.browser.engine) return S.browser.engine;
-    if(!S.secure) throw new Error("Start the dashboard with python3 scripts/serve_dashboard.py to use AI.");
+    if(!S.secure) throw new Error("AI is off: double-click “Start HousingCast” in the project folder (or run python3 scripts/serve_dashboard.py).");
     if(!hasWebGPU()) throw new Error("This browser doesn't support WebGPU. Use a recent Chrome or Edge, or Ollama.");
-    if(!(id in S.installed)) throw new Error(`This model isn't installed. Run: python3 scripts/get_ai_model.py ${id}`);
+    if(!(id in S.installed)) throw new Error("This model isn't downloaded yet: use Download in AI setup.");
     S.browser.loading=id; S.browser.progress=0; S.browser.err="";
     try {
       const webllm = await import(new URL("../vendor/web-llm-0.2.86.js", location.href).href);
       if(S.browser.engine){ try { await S.browser.engine.unload(); } catch(e){} }
-      const origin = location.origin;
-      const appConfig = {useIndexedDBCache:true, model_list:[{model:`${origin}/models/${id}/resolve/main/`, model_id:id,
-        model_lib:`${origin}/models/libs/${S.installed[id]}`, overrides:{context_window_size:4096}}]};
-      const engine = await webllm.CreateMLCEngine(id, {appConfig, initProgressCallback: r=>{ S.browser.progress=r.progress||0; S.browser.text=r.text||""; onProgress && onProgress(S.browser); }});
+      const engine = await webllm.CreateMLCEngine(id, {appConfig:appConfigFor(id), initProgressCallback: r=>{ S.browser.progress=r.progress||0; S.browser.text=r.text||""; onProgress && onProgress(S.browser); }});
       S.browser.engine=engine; S.browser.loaded=id; return engine;
     } catch(e){ S.browser.err = e.message; throw e; }
     finally { S.browser.loading=null; onProgress && onProgress(S.browser); }
   }
+  function appConfigFor(id){ const origin=location.origin;
+    return {useIndexedDBCache:true, model_list:[{model:`${origin}/models/${id}/resolve/main/`, model_id:id,
+      model_lib:`${origin}/models/libs/${S.installed[id]}`, overrides:{context_window_size:4096}}]}; }
   async function unloadBrowser(){ if(S.browser.engine){ try { await S.browser.engine.unload(); } catch(e){} } S.browser.engine=null; S.browser.loaded=null; }
 
   /* ---------------------------------------------------------------- retrieval over the committed public documents */
@@ -122,7 +174,7 @@ const LLM = (function(){
   /* ---------------------------------------------------------------- run
      req = {system, figures, history:[{role, text}], question, json?:schema}; h = {onText, onThinking, onStatus} */
   async function run(ref, req, h, signal){
-    if(!S.secure) throw new Error("AI runs only when the dashboard is started with python3 scripts/serve_dashboard.py, which keeps everything on this computer.");
+    if(!S.secure) throw new Error("AI is off: double-click “Start HousingCast” in the project folder (or run python3 scripts/serve_dashboard.py).");
     const r=parse(ref); h = Object.assign({onText(){}, onThinking(){}, onStatus(){}}, h);
     const lastUser = (req.history.filter(t=>t.role==="user").slice(-1)[0]||{text:""}).text;
     const sys = `${req.system}\n\n${context(req.question+" "+lastUser, r.kind==="browser"?5200:11000)}\n\n${req.figures}\n\nYou run on the reader's own computer and see only the passages above. If they don't cover the question, say so plainly.`;
@@ -154,6 +206,6 @@ const LLM = (function(){
     return JSON.parse(t.slice(a,b+1));
   }
 
-  checkSecure().then(ok=>{ if(ok) discoverOllama().then(()=>window.CHAT&&CHAT.renderAll()); else window.CHAT&&CHAT.renderAll(); });
-  return {S, BROWSER_MODELS, menu, parse, label, available, firstAvailable, checkSecure, discoverOllama, loadBrowser, unloadBrowser, run, json, retrieve, hasWebGPU};
+  checkSecure().then(ok=>{ if(ok) discoverOllama().then(()=>ui()?.renderAll()); else ui()?.renderAll(); });
+  return {S, BROWSER_MODELS, OLLAMA_SUGGEST, downloadBrowser, cancelDownload, removeBrowser, pullOllama, cancelPull, menu, parse, label, available, firstAvailable, checkSecure, discoverOllama, loadBrowser, unloadBrowser, run, json, retrieve, hasWebGPU};
 })();

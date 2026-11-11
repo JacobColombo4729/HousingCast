@@ -171,13 +171,14 @@ python3 -I design/build_mockup_data.py GEO_DIR       # rebuild this mockup's dat
     <p class="sub">The real tool adds the model run and an audit bundle with the expected results checksum (A2). Built from commit ${esc(SITE.commit||"")}.</p></section>
   <section><h2>How AI is used</h2><div class="grid cols2">
     <div><p>The <b>✦ Ask AI</b> sidebar (any tab), the <a href="#chat">Chat</a> tab, the <b>✦ Explain</b> buttons beside results, and the checks suggested in the Audit tab use a model <b>on this computer only</b> ${decLink("D-048")}:</p>
-      <ul><li><b>In this browser:</b> a small open model (Qwen3, Phi-4 mini or SmolLM2; Apache 2.0 or MIT), installed once with <code>python3 scripts/get_ai_model.py</code> and run through WebGPU.</li>
-        <li><b>Ollama on this computer:</b> any model you've pulled. Ollama's cloud models, which send prompts to ollama.com, are hidden.</li></ul>
+      <ul><li><b>In this browser:</b> a small open model (Qwen3, Phi-4 mini or SmolLM2; Apache 2.0 or MIT), downloaded once from AI setup ${decLink("D-049")} and run through WebGPU. Nothing else to install.</li>
+        <li><b>Ollama on this computer:</b> any model you've pulled, or one of the suggested models, downloaded from AI setup. Ollama's cloud models, which send prompts to ollama.com, are hidden.</li></ul>
       <p>There are no third-party AI services and no web access. In the chat, <code>/check</code> drafts a check that you approve before it's added, and <code>/data</code> opens an intake card for a file on this computer.</p>
       <p>AI explains, answers questions and suggests. <b>It never produces, adjusts or chooses an estimate, a weight or a pass mark</b> ${decLink("D-040")}.</p></div>
     <div class="limits"><b>How your data is protected.</b>
       <ul style="margin:6px 0 0;padding-left:18px">
-        <li>AI runs only when the dashboard is started with <code>python3 scripts/serve_dashboard.py</code>. That server listens on this computer only, makes no outbound connections, serves only the dashboard's own files, and sends a security policy that stops the page from connecting anywhere except itself and Ollama on this computer. Opened straight from disk, the dashboard works but AI stays off.</li>
+        <li>AI runs only when the dashboard is started by double-clicking <b>Start HousingCast</b> (Mac or Windows) or with <code>python3 scripts/serve_dashboard.py</code>. That server listens on this computer only, serves only the dashboard's own files, and sends a security policy that stops the page from connecting anywhere except itself and Ollama on this computer. Opened straight from disk, the dashboard works but AI stays off.</li>
+        <li>The one time anything uses the internet is when you select <b>Download</b> in AI setup: the server (or Ollama) fetches a model from a fixed list of public files and sends nothing about you or your data. The page itself still can't reach the internet, and other websites can't start a download.</li>
         <li>The AI sees only the public project documents and the dashboard's public and illustrative figures. It never sees files you add, the data log, state-pack drafts or their contents.</li>
         <li>Nothing is saved: submissions, drafts, checks and chats live in memory and end when you reload. Use the download buttons to keep them.</li>
         <li>Browser extensions can read any page. For confidential work, use a browser profile with no extensions.</li></ul></div></div></section>

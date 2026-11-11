@@ -410,6 +410,22 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** moderate.
 - **Where:** `scripts/serve_dashboard.py`, `scripts/get_ai_model.py`, `design/mockups/vendor/web-llm-0.2.86.js`, `design/mockups/v4/js/llm.js`, `chat.js`, `intake.js`; `.gitignore`; A6 §6.
 
+### D-049 · Models are downloaded from inside the dashboard (amends D-048)
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** AI setup has a **Download** button for each in-browser model, with progress, cancel and delete. The page can't reach the internet, so it asks the local server, which runs `scripts/get_ai_model.py`'s `install()`: only models on its fixed list, only from `huggingface.co` and `raw.githubusercontent.com` over HTTPS, each weight file checked against the SHA-256 Hugging Face publishes, partial files removed on failure or cancel, and a disk-space check first. The server accepts these requests only from its own pages (Host and Origin must be 127.0.0.1 or localhost on its port, and the body must be JSON, which other websites can't send without a preflight it never answers). With Ollama connected, AI setup can also ask Ollama to pull one of three suggested models (qwen3:4b, qwen3:1.7b, phi4-mini). `serve_dashboard.py` now opens the dashboard in the browser itself. The terminal script stays for anyone who prefers it.
+- **Why:** A judge shouldn't have to leave the app to set up AI. Downloading public model files sends nothing about the user or their data, and the page's own lock-down is unchanged.
+- **Alternatives considered:** terminal-only download (D-048); letting the page fetch from Hugging Face directly (rejected: it would open the page's security policy to an outside site).
+- **Reversibility:** easy.
+- **Where:** `scripts/serve_dashboard.py`, `scripts/get_ai_model.py`, `design/mockups/v4/js/llm.js`, `chat.js`, `pages.js`; A6 §6.
+
+### D-050 · Double-click launchers start the dashboard
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** `Start HousingCast.command` (macOS) and `Start HousingCast.bat` (Windows) at the repository root run `scripts/serve_dashboard.py`, which opens the dashboard in the browser. They check for Python 3.8+ and say where to get it if missing. A second launch while the dashboard is running just reopens the page; a port taken by another program gives a clear message. `.gitattributes` keeps each file's line endings. The page's "AI is off" messages point to the launcher.
+- **Why:** With D-049, a judge's only step outside the app was a terminal command. Now it's a double-click.
+- **Alternatives considered:** a packaged app (PyInstaller or similar; heavy, and unsigned apps meet the same OS warnings); a terminal command only.
+- **Reversibility:** easy.
+- **Where:** `Start HousingCast.command`, `Start HousingCast.bat`, `.gitattributes`, `scripts/serve_dashboard.py`; `design/README.md`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)
