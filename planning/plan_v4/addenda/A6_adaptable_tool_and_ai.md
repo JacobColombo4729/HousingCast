@@ -1,6 +1,6 @@
 # A6. An adaptable tool: any target state, any start year, and AI that explains
 
-**Addendum to plan v4** · November 11, 2026 · Decision log D-035 to D-043 · Mockup: `design/mockups/v4/`
+**Addendum to plan v4** · November 11, 2026 · Decision log D-035 to D-046 · Mockup: `design/mockups/v4/`
 
 The v2 and v3 mockups hard-coded Arizona and a 2026 start year. The model was designed to work for any state (A1 §4.4) and to keep learning as data arrives (A3 §6); this addendum makes the tool match. It also adds the site's tabs and a limited, local generative AI feature.
 
@@ -43,6 +43,7 @@ The forecast **start year** is a setting, not a constant: by default the year af
 | **Explore** | The interactive dashboard (v3) with state packs and the start-year setting | Packs; results |
 | **Data** | Add data; add or update a state (the pack wizard); the data log with flags; source digest; releases; documents (reform events, statutes, records requests) | `download_log.tsv`; A3; `config/states/`; `reform_events.yaml` |
 | **Audit** | Preset checks the user runs (data, model behavior, pre-registration), the user's own checks, the hypotheses, sealed and forward predictions, model health | Audit report; `preregistration.yaml` |
+| **Chat** | A Claude chat about the project: several chats per sitting, streamed answers, any question from the hypotheses to what a Monte Carlo simulation is (§6, D-045) | Committed project documents; the dashboard's figures |
 | **About** | Team, the challenge, license, how to cite and reproduce, the note on AI | Written |
 
 **Content is generated from the repository**, never retyped: the build reads the state packs, pre-registration, reform events and download log, so the site cannot drift from what is committed. The decision log is not a tab (D-041); Home's design-decision cards link to it.
@@ -55,7 +56,7 @@ Also planned: a glossary linked from first use of each term; a printable distric
 - **A rule builder** lets users add a check from a metric (for example, a reform's five-year estimate, a county's baseline, a city's permits in a year), a comparison and a value.
 
 - **One test registry.** Pre-registered tests (H1-H7, the data gates) and later tests live in one list with the same fields: claim, test, pass mark, date added, status.
-- **Added by hand or suggested by AI.** AI suggestions enter a queue; a person approves or dismisses each, and the decision is logged.
+- **Added by hand or suggested by Claude.** Claude's suggestions enter a queue; a person approves or dismisses each, and the decision is logged.
 - **The rule that protects the pre-registration:** a test added after results were seen is labeled **exploratory, added [date]**. It is shown beside the pre-registered tests but can never replace, reword or re-threshold them. Changes to pre-registered tests still need a decision-log entry (D-025).
 - **Model health:** held-out error by state for each release, and how far the headline moved release to release, with A3's review thresholds marked.
 
@@ -78,41 +79,35 @@ Every submission appears in a scrollable, filterable **data log** with its date,
 
 Weights still update only in versioned releases (A3 §6); the log shows which release an accepted item enters.
 
-## 6. Generative AI: local first, never a source of numbers (D-040)
+## 6. Generative AI: Claude through the API, never a source of numbers (D-040, D-045, D-046)
+
+Every AI feature goes through **Claude, via the Claude API** (D-046). The earlier local, in-browser model plan (and its prewritten explanations and number check) is dropped.
 
 ### What it does
 
-| Use | Who | Notes |
+| Use | Where | Notes |
 |---|---|---|
-| **Explain this result** | Everyone | Puts the trace of one number (terms, sources, ranges) into plain words |
-| Suggest tests and audits | Maintainers | Into the approval queue (§4) |
-| Summarize data-log flags | Maintainers | Plain-language reason for a flag; the flag itself comes from rules |
-| Draft reform events and data mappings from statutes, ordinances and permit tables | Maintainers | Drafts marked "verify" until a person confirms them |
+| **Chat** | Chat tab | Any question about the project, from the hypotheses to general ideas such as Monte Carlo simulation (D-045) |
+| **Explain this result** | ✦ Explain beside headlines, counties, data-log entries and failed checks | Opens a new chat with the figures the page shows for that result |
+| Suggest checks | Audit tab | Structured output validated against the rule builder's metrics; a person approves each (§4) |
+| Draft reform events and data mappings from statutes, ordinances and permit tables | Maintainers (later) | Drafts marked "verify" until a person confirms them |
 
 **It never produces, adjusts or chooses an estimate, a weight or a pass mark.**
 
-### How it runs: in the browser, from the AI window
+### How it runs
 
-Judges should not have to install anything. The AI window offers one button:
-
-> **Turn on local AI** · downloads a ~1 GB model once · runs only on this computer · nothing is sent anywhere · [Load] [No thanks]
-
-- **Runtime:** an in-browser engine using WebGPU (WebLLM or Transformers.js, both Apache 2.0), with a small open model of about 1-3B parameters under a permissive license (Apache 2.0 or MIT). Check current models and licenses before choosing; avoid custom licenses with use restrictions.
-- **Offline:** the model files can ship with the site and load through `scripts/run.sh`'s local server (browsers block these files on a page opened by double-click).
-- **Prewritten explanations always exist.** At build time the same model writes explanations for the default scenarios; they ship with the results, labeled with the model and version. Turning on the live model adds explanations for custom slider settings only. Saying no costs nothing.
-- **Where it can't run** (no WebGPU, too little memory), the window says so and keeps the prewritten explanations.
-- **Advanced:** people who already run a local model server (Ollama, llama.cpp) can point the tool at it.
+- **Claude through the Claude API**, Claude Opus 5.5 by default (Sonnet 5.5 and Haiku 5.5 selectable), streamed, with the thought process shown collapsed and server-side refusal fallbacks enabled (not available on Haiku 5.5).
+- **Bring your own key.** Entered in the Chat tab; held in the page's memory only, sent only to `api.anthropic.com`, gone on reload. No server, no project spending. Without a key the dashboard works fully; only the AI features wait.
+- **No persistence.** Several chats can be open in one sitting; all end when the page reloads.
+- **Grounded in the project.** Each request sends the committed project documents (plan summaries, addenda, decision log, pre-registration, reform events, state pack template; generated by the build, teammates' names removed) as a cached system prompt, plus the dashboard's current figures as a system message whenever they change. The system prompt treats the documents as the source of truth, separates them from general knowledge, labels dashboard projections as illustrative, and forbids producing or changing an estimate. Explain buttons add the exact figures shown for that result.
+- **Mockup note:** the page calls the API with `fetch` rather than the TypeScript SDK, because it opens from disk with no build step and browsers block module imports on `file://` pages. The real site can bundle the SDK.
 
 ### Guardrails
 
-1. The model receives only the trace for the number being explained and is told to use nothing else.
-2. **Number check:** every number in the answer must appear in the trace. If one doesn't, the answer is discarded and a template sentence is shown.
-3. Every answer is labeled: "AI-written from the figures above · [model, version] · it does not change any estimate."
-4. Maintainer uses are logged (model, prompt, output, who approved it).
-
-### Note on AI services
-
-The provider is swappable. A hosted model through an API (for example Claude) is much better at reading statutes, ordinances and permit tables, and maintainers may use one for those extraction tasks. Trade-offs: the text sent leaves the computer and goes to the provider; it costs money per use; and it needs an API key, which can't be stored in a public web page, so it needs a small server in between or a key each user enters. The same labels, number check and human approval apply. In the tool, the setting reads "AI: off · local (default) · service (bring your own key)"; the service option is off by default.
+1. Grounding: the project's documents and the page's figures, with the documents treated as the source of truth and general knowledge labeled as such.
+2. No estimates: Claude explains and suggests; numbers come from the model and the data.
+3. Suggested checks are validated against the metrics before they are shown, run only after a person approves them, and are labeled exploratory (D-038).
+4. Labels: the Chat tab says Claude can make mistakes and that projections are illustrative until the model runs.
 
 ## 7. Tasks
 
@@ -123,13 +118,13 @@ The provider is swappable. A hosted model through an API (for example Claude) is
 | T3 | Site tabs; content generated from repository files | Core |
 | T4 | Runnable checks in the tool; rule builder; exploratory labeling and approval queue (D-042) | Core |
 | T5 | Add data and state wizard with in-browser gates 1-2; data log with flags (D-043) | Second |
-| T6 | Local AI: prewritten explanations at build time; in-browser model; number check | Second |
-| T7 | AI service option and maintainer extraction tools | Third |
+| T6 | Claude via the API: Chat, Explain buttons, suggested checks (done in the mockup, D-045, D-046); the real site bundles the SDK | Second |
+| T7 | Maintainer extraction tools (statutes, ordinances, permit tables) through Claude | Third |
 | T8 | Glossary, district brief, demo mode | Third |
 
 ## 8. Risks
 
-- **A small model writes something misleading.** Mitigated by grounding, the number check, labels and prewritten defaults; the tool works with AI off.
-- **A ~1 GB download looks suspicious to a judge.** It is opt-in, says what it is, and nothing depends on it.
+- **Claude writes something misleading.** Mitigated by grounding in the project's documents and figures, labels, and human approval of anything that enters the audit; the tool works fully without a key.
+- **A judge has no API key.** Everything except AI works without one; the demo uses the team's key, entered at the start and gone on reload.
 - **The current-law baseline adds a modeled term to what was a plain average.** It is shown separately in the tool and reduces to the average when no law is ramping.
 - **State packs invite a state to be added before its data are ready.** The readiness checklist blocks predictions until every required item passes.

@@ -75,16 +75,55 @@ const CHECKS = (function(){
   function runSpec(s){ const v=METRICS[s.metric].f(s.params||{}); if(v===undefined||isNaN(v)) return ok(false,"No value for these settings.");
     const pass = s.op==="ge" ? v>=s.a : s.op==="le" ? v<=s.a : v>=s.a && v<=s.b; return ok(pass, `Value: ${fmt(Math.round(v*10)/10)}.`); }
   const userChecks = STORE.get("checks", []);
-  const SUGGESTED = [
-    {id:"S-01",name:"Fee cut adds at most 3% a year",why:"A larger effect would be outside published fee elasticities.",metric:"reform_share",params:{reform:"fees"},op:"le",a:3},
-    {id:"S-02",name:"ADU range stays under 10,000",why:"Oregon and Utah responses scaled to Arizona stay well below this.",metric:"reform_hi",params:{reform:"adu"},op:"le",a:10000},
-    {id:"S-03",name:"Maricopa baseline at least 30,000",why:"Guards against a county dropping out of the baseline.",metric:"county_base",params:{county:"04013"},op:"ge",a:30000},
-    {id:"S-04",name:"Phoenix permitted at least 12,000 homes in 2025",why:"Its 2021-25 average was about 12,000.",metric:"census_place",params:{place:(places.find(p=>p.name==="Phoenix")||{}).key,year:2025},op:"ge",a:12000}];
+  const SUGGESTED = [];   // filled by Claude on request (Audit tab, "Suggest checks"); kept for this session only
+
+  /* Ask Claude for exploratory checks, as structured output, then validate each against the metrics. */
+  const countyByName = Object.fromEntries(Object.entries(AZ.counties).map(([f,c])=>[c.name.toLowerCase(),f]));
+  async function suggest(){
+    const metricList = Object.entries(METRICS).map(([k,m])=>`- ${k}: ${m.label}; needs ${m.params.length?m.params.join(", "):"nothing"}`).join("\n");
+    const current = [
+      ...M.PKEYS.map(k=>`${M.POLICIES[k].name} (${k}): middle ${fmt0(M.SUM[k].total.p50)}, range ${fmt0(M.SUM[k].total.p10)} to ${fmt0(M.SUM[k].total.p90)}, ${(M.SUM[k].total.p50/5/M.stateBaseLevel()*100).toFixed(1)}% of baseline a year`),
+      `Arizona baseline: ${fmt0(M.stateBaseLevel())} a year`];
+    const existing = PRESETS.map(c=>`${c.id} ${c.name}`).concat(userChecks.map(u=>`${u.id} ${u.name}`)).join("; ");
+    const prompt = `Suggest four exploratory checks for HousingCast's Audit tab. Each check compares one metric with a pass mark. Good checks catch data or model errors, or test whether results are plausible against the evidence in the project documents (published elasticities, other states' responses, Arizona's permit history). Don't repeat existing checks, and don't restate a pre-registered hypothesis.
+
+Metrics (use the key; fill only the parameters the metric needs, and "none" or 0 for the rest):
+${metricList}
+Parameters: reform is adu, parking or fees; county is an Arizona county name; place is an Arizona city or town name; city is Mesa or Tempe; year is 2010-2025.
+Comparison: ge (at least a), le (at most a) or between (a to b).
+
+Current values (dashboard projections are illustrative):
+${current.join("\n")}
+
+Existing checks: ${existing}
+
+For each check give a short name and one sentence on why it is worth running.`;
+    const schema = {type:"object", additionalProperties:false, required:["checks"], properties:{checks:{type:"array", items:{type:"object", additionalProperties:false,
+      required:["name","why","metric","reform","county","place","city","year","op","a","b"],
+      properties:{name:{type:"string"}, why:{type:"string"}, metric:{type:"string", enum:Object.keys(METRICS)}, reform:{type:"string", enum:["adu","parking","fees","none"]},
+        county:{type:"string"}, place:{type:"string"}, city:{type:"string", enum:["Mesa","Tempe","none"]}, year:{type:"integer"}, op:{type:"string", enum:["ge","le","between"]}, a:{type:"number"}, b:{type:"number"}}}}}};
+    const {data} = await CHAT.callJSON(prompt, schema);
+    let skipped=0; SUGGESTED.length=0;
+    (data.checks||[]).forEach((s,i)=>{
+      const m=METRICS[s.metric], p={};
+      if(!m){ skipped++; return; }
+      for(const need of m.params){
+        if(need==="reform"){ if(!M.POLICIES[s.reform]){ skipped++; return; } p.reform=s.reform; }
+        if(need==="county"){ const f=countyByName[String(s.county).toLowerCase().replace(/ county$/,"")]; if(!f){ skipped++; return; } p.county=f; }
+        if(need==="place"){ const pl=places.find(x=>x.name.toLowerCase()===String(s.place).toLowerCase()); if(!pl){ skipped++; return; } p.place=pl.key; }
+        if(need==="city"){ if(!["Mesa","Tempe"].includes(s.city)){ skipped++; return; } p.city=s.city; }
+        if(need==="year"){ if(!(s.year>=2010&&s.year<=2025)){ skipped++; return; } p.year=s.year; }
+      }
+      if(!isFinite(s.a) || (s.op==="between" && !isFinite(s.b))){ skipped++; return; }
+      SUGGESTED.push({id:"S-"+(i+1)+"-"+Date.now().toString(36).slice(-3), name:s.name, why:s.why, metric:s.metric, params:p, op:s.op, a:s.a, b:s.b});
+    });
+    return {count:SUGGESTED.length, skipped};
+  }
   const results = {};   // id -> {result, detail, ms, at}
   function runOne(id){ const c=PRESETS.find(x=>x.id===id) || userChecks.find(x=>x.id===id); if(!c||c.blocked) return;
     const t0=performance.now(); let r; try { r = c.run ? c.run() : runSpec(c); } catch(e){ r={result:"fail",detail:"Error: "+e.message}; }
     results[id]={...r, ms:performance.now()-t0, at:new Date().toLocaleTimeString()}; }
-  return {PRESETS, METRICS, userChecks, SUGGESTED, results, runOne, runSpec, describe, places,
+  return {PRESETS, METRICS, userChecks, SUGGESTED, suggest, results, runOne, runSpec, describe, places,
     save(){ STORE.set("checks", userChecks); },
     all(){ return PRESETS.concat(userChecks.map(u=>({...u, group:"Your checks", what:describe(u)}))); }};
 })();

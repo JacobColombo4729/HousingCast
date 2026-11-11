@@ -32,6 +32,9 @@ Also writes design/mockups/v4/data/ for the multi-tab v4 mockup (A6):
                                         Arizona coverage by threshold, commits
     nv_pack.js       window.NV_PACK     Nevada stub pack: county boundaries and
                                         Census BPS permits by county and year
+    chat_docs.js     window.CHAT_DOCS   the committed project documents the Chat
+                                        tab sends to Claude as context (D-045);
+                                        teammates' names are replaced
 """
 
 import csv
@@ -269,6 +272,30 @@ def adu_counts():
             for r in adu_permits.count(adu_permits.decide(rows))]
 
 
+CHAT_DOCS = [
+    "README.md", "docs/CHALLENGE_SPEC.md", "planning/plan_v4/PRODUCT_SUMMARY.md",
+    "planning/plan_v4/RESEARCH_SUMMARY.md", "planning/plan_v4/HYPOTHESES.md",
+    "planning/plan_v4/addenda/A1_multistate_data.md", "planning/plan_v4/addenda/A2_testing_and_auditing.md",
+    "planning/plan_v4/addenda/A3_data_contributions.md", "planning/plan_v4/addenda/A4_differentiators.md",
+    "planning/plan_v4/addenda/A5_dashboard_and_presentation.md", "planning/plan_v4/addenda/A6_adaptable_tool_and_ai.md",
+    "planning/plan_v4/notes/decision_log.md", "config/preregistration.yaml", "config/reform_events.yaml",
+    "config/states/TEMPLATE.yaml", "config/states/AZ.yaml", "data/README.md",
+]
+
+
+def chat_docs():
+    """Committed documents for the Chat tab's context. Names of teammates are replaced."""
+    out = []
+    for rel in CHAT_DOCS:
+        path = os.path.join(ROOT, rel)
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as f:
+            text = re.sub(r"\bJack and Luke\b", "the rest of the team", f.read())
+        out.append({"path": rel, "text": text})
+    return out
+
+
 def git(*args):
     try:
         return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
@@ -302,6 +329,9 @@ def write_v4(geo_counties, cities):
           for fips in names}
     write_js("nv_pack.js", "NV_PACK", {"years": YEARS, "topology": nv_topo, "counties": nv,
                                        "state_permits": [sum(c["permits"][i] for c in nv.values()) for i in range(len(YEARS))]}, OUT4)
+    docs = chat_docs()
+    write_js("chat_docs.js", "CHAT_DOCS", {"built": site["built"], "commit": site["commit"], "docs": docs}, OUT4)
+    print(f"v4: chat docs {len(docs)}, {sum(len(d['text']) for d in docs):,} characters")
     print(f"v4: packs {list(site['packs'])}, contract {len(site['contract'])}, events {len(site['events'])}, digest {[(g['folder'], g['files'], g['match'], g['mismatch'], g['missing']) for g in site['digest']]}")
     print("v4: ADU counts", [(r['city'], r['year'], r['adu']) for r in site['adu_counts'] if r['year'] >= 2020])
     print("v4: NV counties", len(nv), "state permits 2025", site and nv and sum(c['permits'][-1] for c in nv.values()))

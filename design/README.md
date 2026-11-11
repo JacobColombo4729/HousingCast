@@ -9,7 +9,7 @@ Design work for the HousingCast dashboard (decision log D-009, D-010, D-024, D-0
 | [`mockups/dashboard_v1.html`](mockups/dashboard_v1.html) | First dashboard mockup (task V1), premium data-journalism style (D-024) | Superseded by v2; kept for comparison |
 | [`mockups/dashboard_v2.html`](mockups/dashboard_v2.html) | One scrolling page: real US map, Arizona county map, three policy cards, permit chart with widening range, continuous sliders (D-030, D-031) | Superseded by v3; kept for comparison |
 | [`mockups/dashboard_v3.html`](mockups/dashboard_v3.html) | v2 plus: city circles, three-chapter timeline with state and local reform events, a "this year" panel, and comparing up to three reforms with a rough package bracket (D-032 to D-034) | Superseded by v4; kept for comparison |
-| [`mockups/v4/index.html`](mockups/v4/index.html) | Multi-tab site: Home, Research, Explore (v3 plus state packs and a forecast start year), Data (add data, state-pack wizard, data log), Audit (runnable checks), About, and the "Explain this" AI window (A6, D-035 to D-043) | Draft for review |
+| [`mockups/v4/index.html`](mockups/v4/index.html) | Multi-tab site: Home, Research, Explore (v3 plus state packs and a forecast start year), Data (add data, state-pack wizard, data log), Audit (runnable checks), Chat (Claude via the API), About, and the "Explain this" AI window (A6, D-035 to D-046) | Draft for review |
 
 Open any file directly in a browser; neither needs an internet connection. v1 links to a screen with `#national`, `#arizona`, `#levers`, `#score` or `#trace`.
 
@@ -19,7 +19,7 @@ v4 is a folder, `mockups/v4/`, with `index.html`, `app.css` and one script per p
 
 **Real (added):** the Research and Data tabs and the state packs are generated from the repository: `config/states/`, `config/preregistration.yaml`, `config/reform_events.yaml` and `data/raw/download_log.tsv`. The preset checks in the Audit tab really run in the browser, as do the format and quality checks on data you add (Data → Add data, and the state wizard). Every downloaded file is re-hashed when the data are built, and the Status panel shows the result. Mesa and Tempe ADU counts come from the ingest rules in `src/` (D-014). Nevada's county permits come from Census BPS.
 
-**Illustrative (added):** the remaining HB 2720 ramp-up in the baseline; hypothesis results (behind a "show example results" switch); the suggested checks; sealed predictions; model health; the example data-log entries and releases; all AI text, including answers to questions once the local model is "loaded". The in-browser model download is simulated and fetches nothing. The number check is real: it compares every number in an AI answer with the figures shown beside it. Your added checks, data-log entries and pack drafts are kept in this browser only.
+**Illustrative (added):** the remaining HB 2720 ramp-up in the baseline; hypothesis results (behind a "show example results" switch); sealed predictions; model health; the example data-log entries and releases. Your added checks, data-log entries and pack drafts are kept in this browser only.
 
 **Explore:**
 - **National map at the top:** every state colored by its role; click one (or use the state list) to explore it. It collapses to a one-line strip once a state is chosen.
@@ -28,7 +28,9 @@ v4 is a folder, `mockups/v4/`, with `index.html`, `app.css` and one script per p
 - **Forecast start year:** 2024 and 2025 are back-tests against actual permits; 2026 is the default; 2027 is shown disabled until 2026 data arrive.
 - **Explain buttons** sit beside each headline and each county.
 
-**Not built yet:** a real local model; the Python model reading `config/states/`; gates 3 and 4 for submitted data (they need a model release).
+**AI (D-045, D-046):** everything AI goes through Claude via the Claude API, with your own key added in the Chat tab (held in memory only, never saved). Chat answers any question about the project using the committed project documents (`v4/data/chat_docs.js`, built by the same script) and the dashboard's current figures; several chats per sitting, none saved. "✦ Explain" buttons open a chat with the figures for that result; the Audit tab's "Suggest checks" asks Claude for exploratory checks. Tested against a simulated API; a real key is needed to try it live. Some browsers block requests from pages opened straight from disk; if so, serve the folder (`python3 -m http.server` in `design/mockups/`) and open `v4/index.html` from there.
+
+**Not built yet:** the Python model reading `config/states/`; gates 3 and 4 for submitted data (they need a model release).
 
 ### dashboard_v3: what changed
 

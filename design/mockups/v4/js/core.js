@@ -40,7 +40,7 @@ const PACKS = Object.fromEntries(Object.entries(SITE.packs).map(([fips,pk])=>{
 }));
 
 /* ---- router ---- */
-const TABS = ["home","research","explore","data","audit","about"];
+const TABS = ["home","research","explore","data","audit","chat","about"];
 const RENDERED = {};
 const RENDER = {};          // tab -> render function, registered by each page script
 let currentTab = null;

@@ -102,7 +102,7 @@ const INTAKE = (function(){
       const res=check(category,fips,rows,cols), out=document.getElementById("ad-result");
       out.innerHTML = `<div class="kicker">${esc(stateName(fips))} · ${esc(cat(category).label)}</div><h3>${esc(name)}</h3><p class="sub">${rows.length} rows · columns: ${cols.map(c=>`<code>${esc(c)}</code>`).join(" ")}</p>
         ${gatesHTML(res)}${flagsHTML(res)}<p>Outcome: <span class="status ${outCls[res.outcome]}">${res.outcome}</span></p>
-        <div class="row"><button class="btn" id="ad-log">Add to the data log</button><button class="explain" id="ad-exp">✦ Explain these results</button></div>`;
+        <div class="row"><button class="btn" id="ad-log">Add to the data log</button><button class="explain" id="ad-exp">✦ Explain</button></div>`;
       document.getElementById("ad-log").onclick=()=>{ addLog({d:new Date().toISOString().slice(0,10),who:"You (this browser)",st:ABBR[fips]||stateName(fips),ds:name,g:res.gates.map(g=>g.status==="pend"?"skip":g.status),out:res.outcome,fl:[...new Set(res.flags.map(f=>f[0]))],rel:"—",note:res.flags.map(f=>f[1]).join(" ")||res.gates.map(g=>g.text).join(" "),mine:true}); location.hash="data/log"; };
       document.getElementById("ad-exp").onclick=()=>AI.open({type:"log",row:{d:"today",ds:name,st:ABBR[fips]||stateName(fips),out:res.outcome,fl:[...new Set(res.flags.map(f=>f[0]))],note:res.flags.map(f=>f[1]).join(" ")||"No flags."}}); };
     document.getElementById("ad-file").onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>run(r.result,f.name); r.readAsText(f); };
