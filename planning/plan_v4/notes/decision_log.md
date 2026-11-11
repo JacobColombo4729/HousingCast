@@ -218,6 +218,22 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** moderate once the component library exists.
 - **Where:** A5 §5; task V1.
 
+### D-025 · Pre-registered pass marks and thresholds
+- **Date:** 2026-11-11 · **Decided by:** Jacob · **Settles:** O-02, O-03, O-04, O-05 (plan v4 decisions 10, 14, 20, 24)
+- **Decision:** Adopt the values in `config/preregistration.yaml` v1.0: H1 (5% better than a no-covariate benchmark; linear model unless the forest is 2% better), H2 (10% better than the naive benchmark and better in two thirds of states), H3 (inside the 80% range with the right sign), H4 (top-tercile response above bottom tercile at 90%), H5 (California total inside the range and rank correlation of at least 0.30), H6 (5% better than equal weights, not worse in more than half of states); H7 (placebo reforms in Nevada and Idaho: the 80% range includes zero in both); data gate: no rise in leave-one-state-out error, core conditions selected in at least 70% of resamples, review if Arizona's median moves 10% or a bound 15%; influence review at 5% per submission and 10% per submitter.
+- **Why:** Pass marks must be fixed before any test runs.
+- **Alternatives considered:** waiting for mentor input before committing.
+- **Reversibility:** hard by design: changes require a new, dated entry, and the original stays in git history.
+- **Where:** `config/preregistration.yaml`.
+
+### D-026 · Arizona's early adopters train; the HB 2720 test excludes them
+- **Date:** 2026-11-11 · **Decided by:** Jacob · **Settles:** P-11 (plan v4 decision 21)
+- **Decision:** Queen Creek, Tucson and Phoenix contribute their pre-2024 local-reform years to training. The HB 2720 test (H3) uses only covered cities without an earlier local ADU ordinance.
+- **Why:** Keeps the Arizona test independent of the training data.
+- **Alternatives considered:** keeping all Arizona data out of training.
+- **Reversibility:** moderate.
+- **Where:** `config/preregistration.yaml` (H3); A1 §3.1.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)
@@ -230,21 +246,17 @@ Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
 | P-08 | Show failed model checks [12] | Always shown | Plan v4 | No |
 | P-09 | Publication format [16] | LaTeX, sharing the plan's typesetting | Plan v4 | No |
 | P-10 | GitHub Pages [18] | Optional extra, disclosed; local run required | Plan v4 | No |
-| P-11 | Arizona early adopters in the HB 2720 test [21] | Queen Creek, Tucson and Phoenix: pre-2024 years train; H3 tests covered cities without an earlier ordinance | Plan v4; D16 note | No |
 | P-14 | Inventory small Arizona cities' current ADU rules | Yes; start with the League's replies | D16 note | No |
+| P-17 | GIS scope: how much of the coordinators' parcel, zoning and land-use data to use | Use it where it improves the numbers: Maricopa parcels (AZGeo) for the capacity funnel and an exposure check, and remove HB 2720-exempt land (Core); a crosswalk of every coordinator-listed source and how it is used (Core); Utah, Connecticut and New Hampshire data as checks on training states (Second); a parcel-level map layer (Third). The hero map stays city-level | `data/DATA_SOURCES.md`; Nov 11 discussion | No |
 
 ## Open (needs a choice or a number)
 
 | ID | Decision | What is needed | Source | Blocks next week? |
 |---|---|---|---|---|
 | O-01 | Population count for Arizona coverage [9] | Which count defines "above 75,000": state (OEO) estimates, Census 2024 estimates (now in the League file) or ACS; test both | Plan v4 | No |
-| O-02 | H1-H6 pass marks [10] | Thresholds for each hypothesis, committed before testing | Plan v4, A2 | **Yes** (preregistration) |
-| O-03 | Gate tolerances [14] | How much leave-one-state-out error may rise (recommended: not at all) and how far Arizona's headline may move before review | A3 §4 | **Yes** (preregistration) |
-| O-04 | What H5 counts as passing [20] | Prediction-error threshold for California's ADU response | Plan v4 | **Yes** (preregistration) |
-| O-05 | Influence thresholds [24] | Per submission and per submitter | A3 §5.7 | **Yes** (preregistration) |
 | O-07 | Arizona statute PDFs | Keep tracked in git or add to `.gitignore` | Next steps | No |
 | O-08 | Fee threshold in records requests | Amount above which cities must send an estimate (drafts use $50) | Records request drafts | No |
 
 ## Already settled by entries above
 
-Plan v4 decisions [1] core scenarios → D-016; [2] outcome → D-017; [3] project structure → D-003; [4] state roles → D-018; [5] and [6] weighting and leave-one-state-out → D-019; [8] population floor → D-020; [15] visual direction → D-024; [11] testing and audit in the dashboard → D-005; [13] adding new data → D-006; [17] owners → D-015; [19] California's role → D-004; [22] target-adaptive weighting → D-008; [23] duplicate data → D-007.
+Plan v4 decisions [1] core scenarios → D-016; [2] outcome → D-017; [3] project structure → D-003; [4] state roles → D-018; [5] and [6] weighting and leave-one-state-out → D-019; [8] population floor → D-020; [10], [14], [20], [24] pre-registered numbers → D-025; [15] visual direction → D-024; [21] Arizona early adopters → D-026; [11] testing and audit in the dashboard → D-005; [13] adding new data → D-006; [17] owners → D-015; [19] California's role → D-004; [22] target-adaptive weighting → D-008; [23] duplicate data → D-007.
