@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HousingCast Mockup v4</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="banner" role="note">Design mockup v4. <strong>Real:</strong> maps, Census permits, homes and values, reform dates, state packs, hypotheses, data checksums, Mesa and Tempe ADU counts, and every check you run. <strong>Illustrative:</strong> every projection and range, hypothesis results, the example data log, releases and AI text. <a href="#about/real">What's real?</a></div>
+<header class="top">
+  <div class="wrap topbar">
+    <a class="brand" href="#home">Housing<span>Cast</span></a>
+    <nav class="tabsnav" aria-label="Sections">
+      <a href="#home" data-tab="home">Home</a>
+      <a href="#research" data-tab="research">Research</a>
+      <a href="#explore" data-tab="explore">Explore</a>
+      <a href="#data" data-tab="data">Data</a>
+      <a href="#audit" data-tab="audit">Audit</a>
+      <a href="#about" data-tab="about">About</a>
+    </nav>
+    <div class="topactions">
+      <button class="pillbtn" id="aibtn" aria-haspopup="dialog">✦ Explain</button>
+      <button class="pillbtn" id="themebtn" aria-label="Switch theme">Theme</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="tab" id="tab-home"></div>
+  <div class="tab" id="tab-research"></div>
+  <div class="tab" id="tab-explore"></div>
+  <div class="tab" id="tab-data"></div>
+  <div class="tab" id="tab-audit"></div>
+  <div class="tab" id="tab-about"></div>
+</main>
+
+<footer class="foot-site"><div class="wrap">HousingCast · open source (Apache 2.0) · an entry in the Housing Data and Technology Innovation Challenge · mockup built <span id="builtinfo"></span></div></footer>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="drawertitle" hidden>
+  <div class="drawer-head"><h3 id="drawertitle">✦ Explain this</h3><button class="x" id="drawerclose" aria-label="Close">×</button></div>
+  <div class="drawer-body" id="drawerbody"></div>
+</aside>
+
+<script src="../vendor/d3-7.9.0.min.js"></script>
+<script src="../vendor/topojson-client-3.1.0.min.js"></script>
+<script src="../data/us_states.js"></script>
+<script src="../data/az_counties.js"></script>
+<script src="../data/az_data.js"></script>
+<script src="data/site.js"></script>
+<script src="data/nv_pack.js"></script>
+<script src="js/core.js"></script>
+<script src="js/model.js"></script>
+<script src="js/explore.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/intake.js"></script>
+<script src="js/checks.js"></script>
+<script src="js/audit_data.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

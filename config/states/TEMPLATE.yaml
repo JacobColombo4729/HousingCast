@@ -1,0 +1,126 @@
+# HousingCast state pack template (A6 §1; decision log D-035, D-043)
+#
+# Copy this file to config/states/<ABBR>.yaml to add a state, or edit an
+# existing pack to update it. The dashboard's "Add or update a state" wizard
+# (Data tab) walks through the same categories and can export a filled pack.
+#
+# A pack describes everything state-specific: who the state is, what data
+# covers it, what law is in force, which reforms to simulate, and what is
+# coming. The model itself is shared; a pack never changes model code.
+#
+# A state predicts only when every category marked `required: true` has
+# status `complete`. Until then the dashboard shows the data it has and the
+# checklist of what is missing.
+#
+# Status values: complete | partial | missing | not_applicable
+#
+# The `categories` list below is the data contract. The dashboard reads it
+# from this file, so editing a category here changes the wizard.
+
+state:
+  name: ""                 # e.g. Arizona
+  abbr: ""                 # e.g. AZ
+  fips: ""                 # two digits, e.g. "04"
+
+roles:                     # per policy (A1 §2.3; D-018): target | training | control | test | forward_test | none
+  adu: none
+  parking: none
+  fees: none
+
+forecast:
+  last_census_year: null   # latest full year of Census permits held
+  start_years: []          # start years offered; past ones are back-tests (D-036)
+  baseline_years: 5
+
+geography:
+  levels: [county, place]  # New England: [town]
+  boundaries: census_cartographic
+
+current_law: []            # event IDs from config/reform_events.yaml in force now
+future_law: []             # event IDs enacted but not yet in effect, or with compliance dates ahead
+
+reforms: []                # reforms to simulate; each: {type: adu_extension | parking_reduction | fee_cut | middle_housing, settings: {...}}
+
+status: {}                 # category key -> {status, sources: [...], notes}
+
+categories:
+
+  - key: boundaries
+    label: "Geography and boundaries"
+    required: true
+    why: "Draws the maps and defines the places the model predicts for."
+    where: "Census cartographic boundaries (built in for every state); New England towns need county subdivisions."
+    columns: []
+    builtin: "All states"
+
+  - key: permits
+    label: "Permit history (the outcome)"
+    required: true
+    why: "Sets the baseline and is what the model is scored on. At least ten years, by place and year."
+    where: "Census Building Permits Survey place files (scripts/get_data.sh, BPS_REGIONS). Add the South region for southern states."
+    columns: [place_fips, place_name, county_fips, year, units]
+    builtin: "West, Midwest and Northeast states (South not yet downloaded)"
+
+  - key: homes_values
+    label: "Homes, values and rents"
+    required: true
+    why: "Exposure (homes a reform reaches) and feasibility (values and rents relative to cost)."
+    where: "ACS 5-year tables B25024, B25077, B25064, B01003 for places and counties (ACS_PLACE_STATES, ACS_COUNTY_STATES)."
+    columns: [geoid, name, sf_homes, median_value, median_rent, population]
+    builtin: "Places in AZ, CA, MN, OR; counties in AZ; towns in CT, ME, NH, VT"
+
+  - key: places
+    label: "City populations and locations"
+    required: true
+    why: "Coverage rules use population thresholds; maps place cities by location."
+    where: "Census Gazetteer (GAZ_STATES) and the state's official population estimates."
+    columns: [place_fips, name, county_fips, population, lat, lon]
+    builtin: "Gazetteer for AZ"
+
+  - key: current_law
+    label: "Current law"
+    required: true
+    why: "The baseline is current law projected forward (D-036); reforms are defined as changes to it."
+    where: "State statutes and session laws; local ordinances for early adopters. Add each as an event in config/reform_events.yaml with a citation."
+    columns: [id, policy, kind, coverage, enacted, effective, compliance, citation, status]
+    builtin: "None (research per state)"
+
+  - key: reforms
+    label: "Reforms to simulate"
+    required: true
+    why: "Which reforms users can choose, with this state's settings (coverage threshold, fee benchmark, parking minimums)."
+    where: "Proposed bills, the challenge's scenarios, or reforms adopted elsewhere."
+    columns: [type, setting, value, source]
+    builtin: "None"
+
+  - key: local_inputs
+    label: "Local fees and parking minimums"
+    required: false
+    why: "Fee and parking reforms scale with what each place charges and requires today."
+    where: "City fee schedules and zoning codes; builders' associations; state surveys."
+    columns: [place_fips, year, fee_per_home, parking_min_per_unit, source]
+    builtin: "Challenge benchmark ($50,000 per home) only"
+
+  - key: adu_counts
+    label: "Direct ADU counts"
+    required: false
+    why: "Calibrates the size of the ADU effect; total permits alone can't separate ADUs."
+    where: "City permit open data or records requests; state ADU reports (for example California HCD)."
+    columns: [place_fips, year, adu_permits, method, source]
+    builtin: "Mesa and Tempe (AZ)"
+
+  - key: future
+    label: "What's coming"
+    required: false
+    why: "Paints the state's future: laws enacted but not yet in effect, compliance deadlines, population projections, scheduled fee changes."
+    where: "Session laws with delayed dates; state demographer projections; adopted fee schedules."
+    columns: [item, date, kind, value, source]
+    builtin: "None"
+
+  - key: context
+    label: "Context and interviews"
+    required: false
+    why: "Explains results and flags local conditions the data miss. Never changes the model directly."
+    where: "Interviews with builders, lenders and permit staff; local reports."
+    columns: []
+    builtin: "None"

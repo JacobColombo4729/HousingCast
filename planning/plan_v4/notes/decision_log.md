@@ -298,6 +298,78 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `scripts/get_data.sh` section 3; `data/README.md`; `design/build_mockup_data.py`.
 
+### D-035 · State packs: one configuration file per target state
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** Everything state-specific (geography, current rules, reforms to simulate with their state settings, data sources, a readiness checklist) lives in `config/states/<ST>.yaml`. The dashboard renders whichever pack is chosen; a state predicts only when its readiness checklist passes. Nevada is the second pack, as a stub.
+- **Why:** The model already works for any state (A1 §4.4); the dashboard hard-coded Arizona.
+- **Alternatives considered:** Arizona-only dashboard; per-state pages written by hand.
+- **Reversibility:** moderate.
+- **Where:** A6 §1; `config/states/` (to add); `design/mockups/v4/`.
+
+### D-036 · Forecast start year is a setting; the baseline becomes current law projected forward (revises D-030)
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** The start year defaults to the year after the latest Census permit year. The baseline window is the five full years before it. The baseline adds the remaining ramp-up of laws already in force (for example HB 2720 from a 2026 start), using the scenarios' ramp-up model, shown separately; with no law ramping it equals D-030's flat average. Past start years act as back-tests against actual permits. Enacted reforms move from scenarios into the next release's baseline and their sealed predictions become forward tests.
+- **Why:** The tool must keep working in 2027 and later, when enacted reforms are mid-ramp and a flat average would understate the baseline.
+- **Alternatives considered:** A fixed 2026 start; a flat average at every start (D-030 unchanged).
+- **Reversibility:** moderate.
+- **Where:** A6 §2; D-030; plan v4 Part II.1 (to update).
+
+### D-037 · The site has seven tabs, with content generated from the repository
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** Home, Explore, Research, Check our work, Data, Decisions and About. The Research, Decisions and Data tabs are built from `HYPOTHESES.md`, `config/preregistration.yaml`, `config/reform_events.yaml`, `decision_log.md` and `data/raw/download_log.tsv`, never retyped. Team details on About are placeholders until the team agrees what to publish (D-002).
+- **Why:** Judges and legislators need the research, the tests and the decisions beside the dashboard; generating them keeps the site consistent with what is committed.
+- **Alternatives considered:** A single dashboard page with links to documents.
+- **Reversibility:** easy.
+- **Where:** A6 §3; `design/mockups/v4/`; `design/build_mockup_data.py`.
+
+### D-038 · Tests can be added later, but only as labeled exploratory tests
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** One test registry holds pre-registered and later tests. People add tests by hand; AI suggestions go to an approval queue. Any test added after results were seen is labeled "exploratory, added [date]" and can never replace, reword or re-threshold a pre-registered test.
+- **Why:** Keeps the pre-registration (D-025) meaningful while letting the audit grow.
+- **Alternatives considered:** A closed list of tests; unlabeled additions.
+- **Reversibility:** easy.
+- **Where:** A6 §4; A2.
+
+### D-039 · A data log with rule-based quality flags
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** Every submission appears in a scrollable log with date, submitter type, state, dataset, gate reached, outcome and flags: duplicate or overlap, conflict, confound, selective coverage, influence, geography mix, stale or outlier. Flags come from A3's rules; rejected items stay visible. Weights still change only in versioned releases.
+- **Why:** Makes data quality maintenance visible and auditable.
+- **Alternatives considered:** Gate tracker only (A5 §4.3); hiding rejected items.
+- **Reversibility:** easy.
+- **Where:** A6 §5; A3 §5; A5 §4.4.
+
+### D-040 · Generative AI runs locally in the browser and never produces a number
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** AI explains results, suggests tests, summarizes flags and drafts extractions for human approval. It runs in the browser (WebGPU, a small permissively licensed model) after one opt-in click, with prewritten explanations shipped for the default scenarios. Every answer passes a number check against the trace and is labeled. AI services through an API are an optional, off-by-default alternative, described in a note in the tool.
+- **Why:** Judges need nothing installed; nothing leaves their computer; the tool works fully with AI off; credibility depends on every number being traceable.
+- **Alternatives considered:** Ollama or another local server as the default (needs an install); an AI service by default (keys, cost, data leaves the computer); no AI.
+- **Reversibility:** easy.
+- **Where:** A6 §6.
+
+### D-041 · Remove the Decisions tab (amends D-037)
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** The site has six tabs, in this order: Home, Research, Explore, Data, Audit (formerly "Check our work") and About. Research comes before Explore so the evidence is read before the numbers. Design-decision cards on Home link to the decision log file instead of a tab.
+- **Why:** A full decision log is project-management detail; judges and legislators need the reasons on Home, not 40 entries.
+- **Alternatives considered:** Keep the tab; move it under About.
+- **Reversibility:** easy.
+- **Where:** `design/mockups/v4/`; A6 §3.
+
+### D-042 · Check our work runs its checks in the tool, and users can add their own
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** Preset checks run on demand in the browser: data checks (places sum to counties and the state, no missing values, coordinates, checksums, dated events, pack readiness), model behavior checks (same seed same answer, ordered ranges, no reform no effect, wider coverage never lowers the estimate, baseline rules, package bracket, counties add up) and pre-registration checks. Users add checks with a rule builder (a metric, a comparison, a value); AI-suggested checks need approval. Added checks are exploratory and dated (D-038); results can be downloaded. H1-H7 show as waiting until the model runs.
+- **Why:** Running checks is more convincing than reading a list of them, and adding checks lets reviewers test what they care about.
+- **Alternatives considered:** A read-only list of tests (first v4 draft).
+- **Reversibility:** easy.
+- **Where:** A6 §4; `design/mockups/v4/js/checks.js`.
+
+### D-043 · A state pack template, and a guided intake for new data and states
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** `config/states/TEMPLATE.yaml` defines ten data categories (six required for predictions, four recommended), each with why it matters, where to get it, expected columns and what is built in; the dashboard reads the categories from it. Arizona and Nevada packs are in `config/states/`. The Data tab adds an "Add data" form and an "Add or update a state" wizard that run format and quality checks in the browser (columns, numbers, duplicates and conflicts with held data, selective coverage, geography mix, stale or outlier values) and export a pack file. Gates 3 and 4 run at the next model release.
+- **Why:** Adding a state should be a checklist with checks, not a code change; a single template keeps the wizard, the packs and the documentation consistent.
+- **Alternatives considered:** Packs written by hand with no template; packs defined in dashboard code.
+- **Reversibility:** moderate.
+- **Where:** A6 §1, §5; `config/states/`; `design/mockups/v4/js/intake.js`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

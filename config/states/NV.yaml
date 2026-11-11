@@ -1,0 +1,35 @@
+# Nevada state pack: stub (format: config/states/TEMPLATE.yaml)
+# Nevada is a control state (placebo test, H7). This stub proves the pack
+# design; it predicts nothing until every required category is complete.
+
+state:
+  name: Nevada
+  abbr: NV
+  fips: "32"
+
+roles: {adu: control, parking: none, fees: none}
+
+forecast:
+  last_census_year: 2025
+  start_years: []
+  baseline_years: 5
+
+geography:
+  levels: [county, place]
+  boundaries: census_cartographic
+
+current_law: []
+future_law: []
+reforms: []
+
+status:
+  boundaries:   {status: complete, sources: [us-atlas 3.0.1 counties]}
+  permits:      {status: complete, sources: [Census BPS place files 2010-2025]}
+  homes_values: {status: missing, notes: "Add NV to ACS_PLACE_STATES and ACS_COUNTY_STATES in scripts/get_data.sh"}
+  places:       {status: missing, notes: "Add 32 to GAZ_STATES; state demographer population estimates"}
+  current_law:  {status: missing, notes: "Confirm no statewide ADU, parking or fee reform (control state)"}
+  reforms:      {status: not_applicable, notes: "Control state"}
+  local_inputs: {status: missing}
+  adu_counts:   {status: missing}
+  future:       {status: missing}
+  context:      {status: missing}

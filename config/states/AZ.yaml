@@ -1,0 +1,40 @@
+# Arizona state pack (format: config/states/TEMPLATE.yaml)
+
+state:
+  name: Arizona
+  abbr: AZ
+  fips: "04"
+
+roles: {adu: target, parking: target, fees: target}
+
+forecast:
+  last_census_year: 2025
+  start_years: [2024, 2025, 2026]     # 2024 and 2025 are back-tests
+  baseline_years: 5
+
+geography:
+  levels: [county, place]
+  boundaries: census_cartographic
+
+current_law: [AZ-2024-HB2720, AZ-2025-HB2928, AZ-QC-2015-ADU, AZ-TUC-2022-ADU, AZ-PHX-2023-ADU]
+future_law: [AZ-2025-HB2928]            # county compliance 2026-01-01
+
+reforms:
+  - type: adu_extension
+    settings: {current_threshold: 75000, default_threshold: 0}
+  - type: parking_reduction
+    settings: {binding_share: 0.3, cost_saved_per_home: 25000}
+  - type: fee_cut
+    settings: {benchmark_fee: 50000, benchmark_cut: 0.5}
+
+status:
+  boundaries:   {status: complete, sources: [us-atlas 3.0.1 counties]}
+  permits:      {status: complete, sources: [Census BPS place files 2010-2025]}
+  homes_values: {status: complete, sources: ["ACS 5-year 2020-2024, places and counties"]}
+  places:       {status: complete, sources: [Census Gazetteer 2024, League of Arizona Cities and Towns]}
+  current_law:  {status: complete, sources: [config/reform_events.yaml], notes: "Queen Creek and Phoenix dates still to verify"}
+  reforms:      {status: complete, sources: [challenge scenarios, D-016]}
+  local_inputs: {status: partial, sources: [challenge benchmark], notes: "City fee schedules not yet collected"}
+  adu_counts:   {status: partial, sources: [Mesa and Tempe open data], notes: "Records requests to Phoenix, Tucson and Queen Creek pending"}
+  future:       {status: partial, sources: [HB 2928 compliance date], notes: "Population projections not yet added"}
+  context:      {status: missing, notes: "Interviews planned"}

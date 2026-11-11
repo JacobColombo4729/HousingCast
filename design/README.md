@@ -8,9 +8,26 @@ Design work for the HousingCast dashboard (decision log D-009, D-010, D-024, D-0
 |---|---|---|
 | [`mockups/dashboard_v1.html`](mockups/dashboard_v1.html) | First dashboard mockup (task V1), premium data-journalism style (D-024) | Superseded by v2; kept for comparison |
 | [`mockups/dashboard_v2.html`](mockups/dashboard_v2.html) | One scrolling page: real US map, Arizona county map, three policy cards, permit chart with widening range, continuous sliders (D-030, D-031) | Superseded by v3; kept for comparison |
-| [`mockups/dashboard_v3.html`](mockups/dashboard_v3.html) | v2 plus: city circles, three-chapter timeline with state and local reform events, a "this year" panel, and comparing up to three reforms with a rough package bracket (D-032 to D-034) | Draft for review |
+| [`mockups/dashboard_v3.html`](mockups/dashboard_v3.html) | v2 plus: city circles, three-chapter timeline with state and local reform events, a "this year" panel, and comparing up to three reforms with a rough package bracket (D-032 to D-034) | Superseded by v4; kept for comparison |
+| [`mockups/v4/index.html`](mockups/v4/index.html) | Multi-tab site: Home, Research, Explore (v3 plus state packs and a forecast start year), Data (add data, state-pack wizard, data log), Audit (runnable checks), About, and the "Explain this" AI window (A6, D-035 to D-043) | Draft for review |
 
 Open any file directly in a browser; neither needs an internet connection. v1 links to a screen with `#national`, `#arizona`, `#levers`, `#score` or `#trace`.
+
+### v4: what changed
+
+v4 is a folder, `mockups/v4/`, with `index.html`, `app.css` and one script per part in `js/`. It reuses `mockups/data/` and `mockups/vendor/`, and adds `v4/data/` (built by the same script). Open `v4/index.html` directly; each tab has its own link (`#explore`, `#research/arizona`, `#decisions/D-036` and so on).
+
+**Real (added):** the Research and Data tabs and the state packs are generated from the repository: `config/states/`, `config/preregistration.yaml`, `config/reform_events.yaml` and `data/raw/download_log.tsv`. The preset checks in the Audit tab really run in the browser, as do the format and quality checks on data you add (Data → Add data, and the state wizard). Every downloaded file is re-hashed when the data are built, and the Status panel shows the result. Mesa and Tempe ADU counts come from the ingest rules in `src/` (D-014). Nevada's county permits come from Census BPS.
+
+**Illustrative (added):** the remaining HB 2720 ramp-up in the baseline; hypothesis results (behind a "show example results" switch); the suggested checks; sealed predictions; model health; the example data-log entries and releases; all AI text, including answers to questions once the local model is "loaded". The in-browser model download is simulated and fetches nothing. The number check is real: it compares every number in an AI answer with the figures shown beside it. Your added checks, data-log entries and pack drafts are kept in this browser only.
+
+**Explore:**
+- **National map at the top:** every state colored by its role; click one (or use the state list) to explore it.
+- **State picker:** Arizona has a full pack. Nevada is a stub pack: its real permit history and map, plus a readiness checklist. Other states show their role and what's missing.
+- **Forecast start year:** 2024 and 2025 are back-tests against actual permits; 2026 is the default; 2027 is shown disabled until 2026 data arrive.
+- **Explain buttons** sit beside each headline and each county.
+
+**Not built yet:** a real local model; the Python model reading `config/states/`; gates 3 and 4 for submitted data (they need a model release).
 
 ### dashboard_v3: what changed
 
@@ -28,7 +45,7 @@ Open any file directly in a browser; neither needs an internet connection. v1 li
 
 **Screens, top to bottom:** national map (click a state); Arizona county heat map with a continuous year slider, play button, a "jump to 2025" button (the last Census year; projections start in 2026) and three measures (permits per 1,000 homes, the default, which shows real Census data through 2025; added by the reform; total permits), plus a county detail panel; three policy cards (ADU extension, parking reduction, fee cut); the permit chart (change from baseline or total permits, baseline toggle, 50% and 80% ranges, event markers, a sealed-prediction dot); continuous sliders for each policy with evidence badges.
 
-**Rebuilding the v2 and v3 data:** `python3 -I design/build_mockup_data.py GEO_DIR`, where GEO_DIR holds us-atlas 3.0.1 `states-10m.json` and `counties-10m.json`. It reads `data/raw/` (from `scripts/get_data.sh`) and `config/reform_events.yaml`, and needs `openpyxl` and `pyyaml`. Output goes to `mockups/data/`. Third-party libraries are in `mockups/vendor/` with their licenses (all ISC).
+**Rebuilding the v2, v3 and v4 data:** `python3 -I design/build_mockup_data.py GEO_DIR`, where GEO_DIR holds us-atlas 3.0.1 `states-10m.json` and `counties-10m.json`. It reads `data/raw/` (from `scripts/get_data.sh`) and `config/reform_events.yaml`, and needs `openpyxl` and `pyyaml`. Output goes to `mockups/data/` and `mockups/v4/data/`. Third-party libraries are in `mockups/vendor/` with their licenses (all ISC).
 
 ### dashboard_v1: what is real and what is illustrative
 

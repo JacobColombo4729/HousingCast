@@ -1,0 +1,90 @@
+"use strict";
+/* Runnable checks for the Audit tab (A2, D-038, D-042).
+   Preset checks really run in the browser: data checks on the Census data the page holds, model
+   checks on the page's (illustrative) model, and pre-registration checks on the committed file.
+   Users add their own checks with a rule builder; those are exploratory and dated. The hypotheses
+   (H1-H7) can't run until the model produces its outputs. */
+const CHECKS = (function(){
+  const AZ=window.AZ_DATA, M=MODEL, Y=AZ.years;
+  const near=(a,b)=>Math.abs(a-b)<0.5;
+  const ok=(pass,detail)=>({result:pass===true?"pass":pass===false?"fail":pass,detail});
+  const PRESETS = [
+    /* ---- data ---- */
+    {id:"D1",group:"Data",name:"Places add up to the state",what:"For every year 2010-2025, Arizona's place and unincorporated permits sum to the state total.",
+      run(){ const bad=Y.filter((y,i)=>!near(d3.sum(AZ.places,p=>p.permits[i]),AZ.state_permits[i])); return ok(!bad.length, bad.length?`Mismatch in ${bad.join(", ")}`:`All ${Y.length} years match (2025: ${fmt0(AZ.state_permits[15])}).`); }},
+    {id:"D2",group:"Data",name:"Places add up to counties",what:"For every county and year, its places sum to the county total.",
+      run(){ let bad=[]; Object.entries(AZ.counties).forEach(([c,C])=>Y.forEach((y,i)=>{ if(!near(d3.sum(AZ.places.filter(p=>p.county===c),p=>p.permits[i]),C.permits[i])) bad.push(`${C.name} ${y}`); }));
+        return ok(!bad.length, bad.length?`${bad.length} mismatches, e.g. ${bad.slice(0,3).join(", ")}`:`${Object.keys(AZ.counties).length} counties × ${Y.length} years all match.`); }},
+    {id:"D3",group:"Data",name:"No missing or negative permits",what:"Every place, county and year has a whole, non-negative permit count.",
+      run(){ const vals=AZ.places.flatMap(p=>p.permits).concat(Object.values(AZ.counties).flatMap(c=>c.permits)); const bad=vals.filter(v=>!(Number.isInteger(v)&&v>=0)).length; return ok(!bad, bad?`${bad} bad values`:`${fmt0(vals.length)} values checked.`); }},
+    {id:"D4",group:"Data",name:"Cities are inside Arizona",what:"Every incorporated place has Gazetteer coordinates inside Arizona's bounding box.",
+      run(){ const inc=AZ.places.filter(p=>!p.uninc), bad=inc.filter(p=>!(p.lat>31.3&&p.lat<37.01&&p.lon>-114.82&&p.lon<-109.04)); return ok(!bad.length, bad.length?`Outside: ${bad.map(p=>p.name).join(", ")}`:`${inc.length} places checked.`); }},
+    {id:"D5",group:"Data",name:"Counties have homes, values and population",what:"Every Arizona county has ACS single-family homes, median value and population.",
+      run(){ const bad=Object.values(AZ.counties).filter(c=>!(c.sf_homes>0&&c.median_value>0&&c.population>0)); return ok(!bad.length, bad.length?`Missing for ${bad.map(c=>c.name).join(", ")}`:`All ${Object.keys(AZ.counties).length} counties complete.`); }},
+    {id:"D6",group:"Data",name:"Downloads match their checksums",what:"Every file in the download log re-hashes to its logged SHA-256 (checked when the page data were built).",
+      run(){ const g=SITE.digest, n=d3.sum(g,x=>x.files), m=d3.sum(g,x=>x.match); return ok(m===n, `${m} of ${n} files match, checked ${SITE.built}.`); }},
+    {id:"D7",group:"Data",name:"Arizona reform events are dated",what:"Every Arizona event in the reform table has a date; dates still to verify are reported.",
+      run(){ const az=SITE.events.filter(e=>e.state==="AZ"), undated=az.filter(e=>!Object.values(e.dates).some(Boolean)), ver=az.filter(e=>e.status!=="verified");
+        return ok(undated.length?false:ver.length?"warn":true, `${az.length} events; ${undated.length} undated; ${ver.length} still to verify (${ver.map(e=>e.id).join(", ")}).`); }},
+    {id:"D8",group:"Data",name:"State packs are complete enough to predict",what:"Each state pack's required categories are complete before it predicts.",
+      run(){ const rows=Object.values(PACKS).map(p=>`${p.name}: ${p.items.filter(i=>i.required&&DONE(i.status)).length}/${p.items.filter(i=>i.required).length} required${p.ready?" (predicts)":" (no predictions)"}`);
+        const wrong=Object.values(PACKS).filter(p=>p.ready!==p.items.filter(i=>i.required).every(i=>DONE(i.status))); return ok(!wrong.length, rows.join("; ")); }},
+    /* ---- model ---- */
+    {id:"M1",group:"Model",name:"Same seed, same answer",what:"Running the model twice (fixed seed 20261216) gives identical results.",
+      run(){ const a=M.summaryWith("adu").total, b=M.summaryWith("adu").total; return ok(a.p10===b.p10&&a.p50===b.p50&&a.p90===b.p90, `Both runs: ${fmt0(a.p50)} (${fmt0(a.p10)} to ${fmt0(a.p90)}).`); }},
+    {id:"M2",group:"Model",name:"Ranges are ordered",what:"For every reform and year, 10th ≤ 25th ≤ 50th ≤ 75th ≤ 90th percentile.",
+      run(){ const bad=M.PKEYS.flatMap(k=>M.SUM[k].years.map((d,t)=>[k,t,d])).filter(([,,d])=>!(d.p10<=d.p25&&d.p25<=d.p50&&d.p50<=d.p75&&d.p75<=d.p90)); return ok(!bad.length, bad.length?`${bad.length} out of order`:`${M.PKEYS.length} reforms × ${M.H} years ordered.`); }},
+    {id:"M3",group:"Model",name:"No negative added homes",what:"No reform, county or draw adds a negative number of permits.",
+      run(){ let neg=0; M.PKEYS.forEach(k=>M.COUNTY_IDS.forEach(c=>M.SUM[k].county[c].per.forEach(v=>{ if(v<0) neg++; }))); return ok(!neg, neg?`${neg} negative values`:"All county-year medians are zero or more."); }},
+    {id:"M4",group:"Model",name:"No reform, no effect",what:"A 0% fee cut, a parking minimum that never binds, and an ADU threshold at 75,000 (current law) each add nothing.",
+      run(){ const f=M.summaryWith("fees",{cut:0}).total.p50, p=M.summaryWith("parking",{bind:0}).total.p50, a=M.summaryWith("adu",{threshold:75000}).total.p50; return ok(f===0&&p===0&&a===0, `Fee cut 0%: ${fmt0(f)}; parking never binds: ${fmt0(p)}; ADU at 75,000: ${fmt0(a)}.`); }},
+    {id:"M5",group:"Model",name:"Wider coverage never lowers the ADU estimate",what:"Lowering the ADU coverage threshold (75,000 → 50,000 → 25,000 → 10,000 → every city) never lowers the estimate.",
+      run(){ const v=[75000,50000,25000,10000,0].map(th=>M.summaryWith("adu",{threshold:th}).total.p50); const mono=v.every((x,i)=>i===0||x>=v[i-1]); return ok(mono, v.map(x=>fmt0(r50(x))).join(" → ")); }},
+    {id:"M6",group:"Model",name:"Baseline is the 5-year average when no law is ramping",what:"From a 2024 start (before HB 2720), the baseline equals the 2019-2023 average.",
+      run(){ const so=M.S.origin; M.S.origin=2024; const b=M.stateBaseline(2026), avg=d3.mean([2019,2020,2021,2022,2023],y=>AZ.state_permits[Y.indexOf(y)]); M.S.origin=so; return ok(Math.abs(b-avg)<1, `Baseline ${fmt0(b)}; average ${fmt0(avg)}.`); }},
+    {id:"M7",group:"Model",name:"The package bracket is ordered",what:"For every pair and the trio of reforms, the largest single reform is no more than their sum.",
+      run(){ const sets=[["adu","parking"],["adu","fees"],["parking","fees"],["adu","parking","fees"]]; const bad=sets.filter(s=>d3.max(s,k=>M.SUM[k].total.p50)>d3.sum(s,k=>M.SUM[k].total.p50)); return ok(!bad.length, `${sets.length} combinations checked.`); }},
+    {id:"M8",group:"Model",name:"Counties add up to the state",what:"The sum of county middle estimates is within 10% of the state middle estimate, for every reform.",
+      run(){ const r=M.PKEYS.map(k=>{ const s=d3.sum(M.COUNTY_IDS,c=>M.SUM[k].county[c].mid), t=M.SUM[k].total.p50; return [k,s/t]; }); const bad=r.filter(([,x])=>Math.abs(x-1)>0.1); return ok(!bad.length, r.map(([k,x])=>`${M.POLICIES[k].name} ${(x*100).toFixed(1)}%`).join("; ")); }},
+    /* ---- pre-registration ---- */
+    {id:"P1",group:"Pre-registration",name:"Every hypothesis has a pass mark",what:"H1-H7 each have a claim, a test and a pass mark in config/preregistration.yaml.",
+      run(){ const bad=SITE.prereg.hypotheses.filter(h=>!(h.claim&&h.test&&h.pass)); return ok(!bad.length && SITE.prereg.hypotheses.length===7, `${SITE.prereg.hypotheses.length} hypotheses; ${bad.length} incomplete.`); }},
+    {id:"P2",group:"Pre-registration",name:"Pass marks unchanged since they were committed",what:"config/preregistration.yaml has no uncommitted changes (checked when the page data were built).",
+      run(){ return ok(SITE.prereg_clean===true, SITE.prereg_clean?`No changes since ${SITE.prereg_commit}.`:"The file has uncommitted changes: a change needs a decision-log entry (D-025)."); }},
+    {id:"P3",group:"Pre-registration",name:"Influence limits are set",what:"Per-submission (5%) and per-submitter (10%) influence limits are present.",
+      run(){ const i=SITE.prereg.influence; return ok(i.per_submission===0.05&&i.per_submitter_cumulative===0.10, `Per submission ${i.per_submission*100}%; per submitter ${i.per_submitter_cumulative*100}%.`); }},
+  ].concat(SITE.prereg.hypotheses.map(h=>({id:h.id,group:"Hypotheses",name:h.claim,what:"Pass mark: "+h.pass,blocked:"Needs the model's outputs (first full run at CP2, Nov 26)."})));
+
+  /* ---- rule builder: metrics a user check can test ---- */
+  const places = AZ.places.filter(p=>!p.uninc).sort((a,b)=>a.name.localeCompare(b.name));
+  const METRICS = {
+    reform_mid:{label:"Added permits over 5 years, middle estimate",params:["reform"],f:p=>M.SUM[p.reform].total.p50},
+    reform_lo:{label:"Added permits, low end of the 80% range",params:["reform"],f:p=>M.SUM[p.reform].total.p10},
+    reform_hi:{label:"Added permits, high end of the 80% range",params:["reform"],f:p=>M.SUM[p.reform].total.p90},
+    reform_share:{label:"Added per year, % of the baseline",params:["reform"],f:p=>M.SUM[p.reform].total.p50/5/M.stateBaseLevel()*100},
+    state_base:{label:"Arizona baseline permits a year",params:[],f:()=>M.stateBaseLevel()},
+    county_base:{label:"County baseline permits a year",params:["county"],f:p=>M.baseLevel(p.county)},
+    census_state:{label:"Arizona Census permits in a year",params:["year"],f:p=>AZ.state_permits[Y.indexOf(+p.year)]},
+    census_place:{label:"A city's Census permits in a year",params:["place","year"],f:p=>(AZ.places.find(x=>x.key===p.place)||{permits:[]}).permits[Y.indexOf(+p.year)]},
+    adu_count:{label:"ADU permits in a year (Mesa or Tempe)",params:["city","year"],f:p=>{ const r=SITE.adu_counts.find(r=>r.city===p.city&&r.year===+p.year); return r?+r.adu:undefined; }}
+  };
+  const describe = s => { const m=METRICS[s.metric], p=s.params||{}; const bits=[];
+    if(p.reform) bits.push(M.POLICIES[p.reform].name); if(p.county) bits.push(AZ.counties[p.county].name+" County"); if(p.place) bits.push((AZ.places.find(x=>x.key===p.place)||{}).name); if(p.city) bits.push(p.city); if(p.year) bits.push(p.year);
+    const op = s.op==="between" ? `between ${fmt(s.a)} and ${fmt(s.b)}` : `${s.op==="ge"?"at least":"at most"} ${fmt(s.a)}`;
+    return `${m.label}${bits.length?" ("+bits.join(", ")+")":""} is ${op}`; };
+  function runSpec(s){ const v=METRICS[s.metric].f(s.params||{}); if(v===undefined||isNaN(v)) return ok(false,"No value for these settings.");
+    const pass = s.op==="ge" ? v>=s.a : s.op==="le" ? v<=s.a : v>=s.a && v<=s.b; return ok(pass, `Value: ${fmt(Math.round(v*10)/10)}.`); }
+  const userChecks = STORE.get("checks", []);
+  const SUGGESTED = [
+    {id:"S-01",name:"Fee cut adds at most 3% a year",why:"A larger effect would be outside published fee elasticities.",metric:"reform_share",params:{reform:"fees"},op:"le",a:3},
+    {id:"S-02",name:"ADU range stays under 10,000",why:"Oregon and Utah responses scaled to Arizona stay well below this.",metric:"reform_hi",params:{reform:"adu"},op:"le",a:10000},
+    {id:"S-03",name:"Maricopa baseline at least 30,000",why:"Guards against a county dropping out of the baseline.",metric:"county_base",params:{county:"04013"},op:"ge",a:30000},
+    {id:"S-04",name:"Phoenix permitted at least 12,000 homes in 2025",why:"Its 2021-25 average was about 12,000.",metric:"census_place",params:{place:(places.find(p=>p.name==="Phoenix")||{}).key,year:2025},op:"ge",a:12000}];
+  const results = {};   // id -> {result, detail, ms, at}
+  function runOne(id){ const c=PRESETS.find(x=>x.id===id) || userChecks.find(x=>x.id===id); if(!c||c.blocked) return;
+    const t0=performance.now(); let r; try { r = c.run ? c.run() : runSpec(c); } catch(e){ r={result:"fail",detail:"Error: "+e.message}; }
+    results[id]={...r, ms:performance.now()-t0, at:new Date().toLocaleTimeString()}; }
+  return {PRESETS, METRICS, userChecks, SUGGESTED, results, runOne, runSpec, describe, places,
+    save(){ STORE.set("checks", userChecks); },
+    all(){ return PRESETS.concat(userChecks.map(u=>({...u, group:"Your checks", what:describe(u)}))); }};
+})();
