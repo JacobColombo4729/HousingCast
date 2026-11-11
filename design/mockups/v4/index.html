@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div class="banner" role="note">Design mockup v4. <strong>Real:</strong> maps, Census permits, homes and values, reform dates, state packs, hypotheses, data checksums, Mesa and Tempe ADU counts, and every check you run. <strong>Illustrative:</strong> every projection and range, hypothesis results, the example data log, and releases. All AI goes through Claude via the Claude API: add your key in Chat. <a href="#about/real">What's real?</a></div>
+<div class="banner" role="note">Design mockup v4. <strong>Real:</strong> maps, Census permits, homes and values, reform dates, state packs, hypotheses, data checksums, Mesa and Tempe ADU counts, and every check you run. <strong>Illustrative:</strong> every projection and range, hypothesis results, the example data log, and releases. AI can run in your browser, on Ollama, or through an API (✦ Ask AI → ⚙). <a href="#about/real">What's real?</a></div>
 <header class="top">
   <div class="wrap topbar">
     <a class="brand" href="#home">Housing<span>Cast</span></a>
@@ -21,7 +21,7 @@
       <a href="#about" data-tab="about">About</a>
     </nav>
     <div class="topactions">
-      <button class="pillbtn" id="aibtn">✦ Ask Claude</button>
+      <button class="pillbtn" id="aibtn" aria-haspopup="dialog">✦ Ask AI</button>
       <button class="pillbtn" id="themebtn" aria-label="Switch theme">Theme</button>
     </div>
   </div>
@@ -36,6 +36,11 @@
   <div class="tab" id="tab-chat"></div>
   <div class="tab" id="tab-about"></div>
 </main>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="drawertitle" hidden>
+  <div class="drawer-head"><h3 id="drawertitle">✦ Ask AI</h3><button class="x" id="drawerclose" aria-label="Close">×</button></div>
+  <div class="drawer-body" id="drawerbody"></div>
+</aside>
 
 <footer class="foot-site"><div class="wrap">HousingCast · open source (Apache 2.0) · an entry in the Housing Data and Technology Innovation Challenge · mockup built <span id="builtinfo"></span></div></footer>
 
@@ -56,6 +61,7 @@
 <script src="js/checks.js"></script>
 <script src="js/audit_data.js"></script>
 <script src="js/ai.js"></script>
+<script src="js/llm.js"></script>
 <script src="js/chat.js"></script>
 <script src="js/main.js"></script>
 </body>

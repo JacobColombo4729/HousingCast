@@ -25,7 +25,7 @@ function auditRun(el){
       <span style="flex:1"></span><button class="btn ghost small" id="export" ${ran.length?"":"disabled"}>Download results</button></div>
     <p class="sub">${REAL} Data, model and pre-registration checks really run. Model checks test the page's illustrative model, so they check behavior, not accuracy. Built from commit ${esc(SITE.commit||"")}.</p>
     ${groups.map(g=>`<h3 style="margin:22px 0 6px">${g}</h3><div class="tablewrap"><table><tbody>${all.filter(c=>c.group===g).map(c=>{ const r=C.results[c.id];
-      return `<tr><td style="width:56px"><b>${esc(c.id)}</b></td><td><b>${esc(c.name)}</b>${c.source?` <span class="status st-rev">${c.source==="ai"?"exploratory · suggested by Claude":"exploratory"} · ${esc(c.added)}</span>`:""}<div class="sub" style="margin:2px 0 0">${esc(c.what)}</div>${r?`<div style="font-size:13px;margin-top:4px">${esc(r.detail)} <span class="sub">(${r.ms.toFixed(0)} ms, ${r.at})</span>${r.result==="fail"?` <button class="explain" data-exp="${esc(c.id)}">✦ Explain</button>`:""}</div>`:""}</td>
+      return `<tr><td style="width:56px"><b>${esc(c.id)}</b></td><td><b>${esc(c.name)}</b>${c.source?` <span class="status st-rev">${c.source==="ai"?"exploratory · suggested by AI":"exploratory"} · ${esc(c.added)}</span>`:""}<div class="sub" style="margin:2px 0 0">${esc(c.what)}</div>${r?`<div style="font-size:13px;margin-top:4px">${esc(r.detail)} <span class="sub">(${r.ms.toFixed(0)} ms, ${r.at})</span>${r.result==="fail"?` <button class="explain" data-exp="${esc(c.id)}">✦ Explain</button>`:""}</div>`:""}</td>
         <td style="width:150px;text-align:right;white-space:nowrap">${c.blocked?`<span class="status st-wait" title="${esc(c.blocked)}">waiting for the model</span>`:`${r?`<span class="status ${RES_CLS[r.result]}">${RES_LAB[r.result]}</span> `:""}<button class="btn ghost small" data-run="${esc(c.id)}">Run</button>`}${c.source?` <button class="btn ghost small" data-del="${esc(c.id)}" title="Remove">×</button>`:""}</td></tr>`; }).join("")}</tbody></table></div>
       ${g==="Hypotheses"?`<p class="foot">H1-H7 run on the model's outputs after the first full run (CP2, Nov 26). Their pass marks are fixed: see the Hypotheses tab.</p>`:""}`).join("")}
     <div class="grid cols2" style="margin-top:24px">
@@ -34,8 +34,8 @@ function auditRun(el){
           <select id="nc-metric">${Object.entries(C.METRICS).map(([k,m])=>`<option value="${k}">${m.label}</option>`).join("")}</select><div class="row" id="nc-params"></div>
           <div class="row"><select id="nc-op"><option value="ge">at least</option><option value="le">at most</option><option value="between">between</option></select><input type="text" id="nc-a" placeholder="value" style="width:110px"><input type="text" id="nc-b" placeholder="and" style="width:110px" class="hidden"></div>
           <div class="row"><button class="btn" id="nc-add">Add and run</button><span class="sub" id="nc-preview" style="margin:0"></span></div></div></div>
-      <div class="card"><h3>${AIT} Suggested by Claude</h3><p class="sub">Claude reads the project documents and the current values, and suggests exploratory checks. You approve or dismiss each; approved checks run like your own. Uses your Claude API key from the Chat tab.</p>
-        <div class="row" style="margin-bottom:6px"><button class="btn small" id="sg-go" ${CHAT.hasKey()?"":"disabled"}>✦ Suggest checks</button><span class="sub" id="sg-status" style="margin:0">${CHAT.hasKey()?"":'Add your API key in <a href="#chat">Chat</a> first.'}</span></div><div id="sugg"></div></div></div></section>`;
+      <div class="card"><h3>${AIT} Suggested by AI</h3><p class="sub">The model you've chosen in ✦ Ask AI reads the project documents and the current values, and suggests exploratory checks. You approve or dismiss each; approved checks run like your own. Larger models suggest better checks.</p>
+        <div class="row" style="margin-bottom:6px"><button class="btn small" id="sg-go" ${LLM.firstAvailable()||CHAT.S.ref?"":"disabled"}>✦ Suggest checks</button><span class="sub" id="sg-status" style="margin:0">${LLM.firstAvailable()||CHAT.S.ref?"Using "+esc(LLM.label(CHAT.S.ref&&LLM.available(CHAT.S.ref)?CHAT.S.ref:LLM.firstAvailable()))+".":'Choose a model first: <button class="linkbtn" onclick="CHAT.openDrawer()">✦ Ask AI</button> → ⚙.'}</span></div><div id="sugg"></div></div></div></section>`;
   const rerun=()=>auditRun(el);
   el.querySelector("#runall").onclick=()=>{ runnable.forEach(c=>C.runOne(c.id)); rerun(); };
   el.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>{ C.runOne(b.dataset.run); rerun(); });
@@ -61,7 +61,7 @@ function auditRun(el){
   sg.querySelectorAll("[data-s]").forEach(d=>d.querySelectorAll("button").forEach(b=>b.onclick=()=>{ const s=C.SUGGESTED.find(x=>x.id===d.dataset.s);
     if(b.dataset.a==="ok"){ const id=nextId(); C.userChecks.push({metric:s.metric,params:s.params,op:s.op,a:s.a,b:s.b,id,name:s.name,source:"ai",added:today,from:s.id}); C.save(); C.runOne(id); rerun(); }
     else { s.dismissed=true; d.innerHTML=`<p class="sub">${esc(s.name)}: dismissed ${today}.</p>`; } }));
-  const go=el.querySelector("#sg-go"); if(go) go.onclick=async()=>{ const st=el.querySelector("#sg-status"); go.disabled=true; st.textContent="Asking Claude…";
+  const go=el.querySelector("#sg-go"); if(go) go.onclick=async()=>{ const st=el.querySelector("#sg-status"); go.disabled=true; st.textContent="Asking the model…";
     try { const r=await C.suggest(); rerun(); const s2=el.querySelector("#sg-status"); if(s2) s2.textContent=`${r.count} suggestions${r.skipped?`; ${r.skipped} skipped because they didn't fit the metrics`:""}.`; }
     catch(e){ st.textContent=e.message; go.disabled=false; } };
 }

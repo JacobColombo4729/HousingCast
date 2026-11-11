@@ -394,6 +394,14 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `design/mockups/v4/js/ai.js`, `chat.js`, `checks.js`, `audit_data.js`; A6 §6; About → How AI is used.
 
+### D-047 · AI from any of three kinds of model, in a sidebar on every tab (supersedes D-046; amends D-045)
+- **Date:** 2026-11-11 · **Decided by:** Jacob
+- **Decision:** The "✦ Ask AI" button opens a sidebar on any tab; it shares its chats with the Chat tab. A model menu offers three kinds: **in this browser** (small open models through WebLLM 0.2.86 and WebGPU: Qwen3 0.6B/1.7B/4B, Phi-4 mini, SmolLM2 1.7B; Apache 2.0 or MIT), **Ollama on this computer** (any pulled model, discovered automatically), and **third-party APIs** (Claude through the Messages API; OpenAI, Google Gemini, Mistral, OpenRouter and any OpenAI-compatible endpoint through chat completions). Keys are held in memory only and sent only to their provider; nothing is saved. Cloud models get the full project documents (cached on Claude); local models get the passages most relevant to the question, found by keyword search, and a short history, because their context windows are small. Explain buttons open the sidebar with the figures for that result; the Audit tab's suggested checks use whichever model is chosen (structured output on Claude, JSON on the others, validated either way). AI never produces an estimate (D-040). For the demo, a third-party API is used.
+- **Why:** Some users can't or won't send data to a cloud provider, and some have no key; others want a particular provider. One menu covers all of them, and the dashboard stays fully usable with no model.
+- **Alternatives considered:** Claude only (D-046); a local model only (D-040's first plan).
+- **Reversibility:** easy.
+- **Where:** `design/mockups/v4/js/llm.js`, `chat.js`, `ai.js`, `checks.js`; A6 §6; About → How AI is used.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

@@ -279,3 +279,24 @@ pre.cmd{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padd
 .chat-compose{display:flex;gap:8px;align-items:flex-end;margin:0 max(16px,calc((100% - 760px)/2));background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:8px 8px 8px 14px}
 .chat-compose textarea{flex:1;border:0;resize:none;background:none;font:inherit;font-size:15px;color:var(--ink);outline:none;padding:6px 0;max-height:200px}
 .chat-compose:focus-within{border-color:var(--ink-2)}
+
+/* ---- AI sidebar and setup (D-047) ---- */
+.drawer{width:min(460px,100vw)}
+.drawer-body{display:flex;flex-direction:column;flex:1;min-height:0;padding:12px 14px}
+.dr-bar,.chat-bar{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.chat-bar{padding:12px max(16px,calc((100% - 760px)/2)) 0}
+.model-sel{flex:1;min-width:0;font-size:13px;padding:5px 8px}
+.chat-bar .model-sel{flex:0 1 360px}
+.dr-msgs{flex:1;overflow:auto;padding:4px 2px}
+.drawer .chat-compose{margin:8px 0 0}
+.drawer .cm-text{font-size:14.5px}
+.chat-notice{margin:0 max(16px,calc((100% - 760px)/2)) 8px}
+.drawer .chat-notice{margin:6px 0}
+.dr-setup{max-height:55vh;overflow:auto;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--bg)}
+.ai-setup h4{font-family:var(--serif);font-size:15px;margin:14px 0 4px}
+.ai-setup h4:first-child{margin-top:4px}
+.ai-setup .sub{font-size:12.5px}
+.ai-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--rule);font-size:13px}
+.ai-api{border-bottom:1px solid var(--rule);padding:8px 0;font-size:13px;display:grid;gap:5px}
+.ai-api input{font-size:13px;padding:5px 8px}
+.chat-side .chat-settings{max-height:none}

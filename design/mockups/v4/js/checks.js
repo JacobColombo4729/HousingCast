@@ -75,9 +75,9 @@ const CHECKS = (function(){
   function runSpec(s){ const v=METRICS[s.metric].f(s.params||{}); if(v===undefined||isNaN(v)) return ok(false,"No value for these settings.");
     const pass = s.op==="ge" ? v>=s.a : s.op==="le" ? v<=s.a : v>=s.a && v<=s.b; return ok(pass, `Value: ${fmt(Math.round(v*10)/10)}.`); }
   const userChecks = STORE.get("checks", []);
-  const SUGGESTED = [];   // filled by Claude on request (Audit tab, "Suggest checks"); kept for this session only
+  const SUGGESTED = [];   // filled by the chosen AI model on request (Audit tab, "Suggest checks"); kept for this session only
 
-  /* Ask Claude for exploratory checks, as structured output, then validate each against the metrics. */
+  /* Ask the chosen model for exploratory checks as JSON (structured output on Claude), then validate each against the metrics. */
   const countyByName = Object.fromEntries(Object.entries(AZ.counties).map(([f,c])=>[c.name.toLowerCase(),f]));
   async function suggest(){
     const metricList = Object.entries(METRICS).map(([k,m])=>`- ${k}: ${m.label}; needs ${m.params.length?m.params.join(", "):"nothing"}`).join("\n");
@@ -102,7 +102,9 @@ For each check give a short name and one sentence on why it is worth running.`;
       required:["name","why","metric","reform","county","place","city","year","op","a","b"],
       properties:{name:{type:"string"}, why:{type:"string"}, metric:{type:"string", enum:Object.keys(METRICS)}, reform:{type:"string", enum:["adu","parking","fees","none"]},
         county:{type:"string"}, place:{type:"string"}, city:{type:"string", enum:["Mesa","Tempe","none"]}, year:{type:"integer"}, op:{type:"string", enum:["ge","le","between"]}, a:{type:"number"}, b:{type:"number"}}}}}};
-    const {data} = await CHAT.callJSON(prompt, schema);
+    const ref = (CHAT.S.ref && LLM.available(CHAT.S.ref)) ? CHAT.S.ref : LLM.firstAvailable();
+    if(!ref) throw new Error("Choose a model first: ✦ Ask AI → ⚙ AI setup.");
+    const data = await LLM.json(ref, CHAT.systemPrompt(), prompt, schema);
     let skipped=0; SUGGESTED.length=0;
     (data.checks||[]).forEach((s,i)=>{
       const m=METRICS[s.metric], p={};

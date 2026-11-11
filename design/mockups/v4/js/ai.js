@@ -1,8 +1,7 @@
 "use strict";
-/* "✦ Explain" and "✦ Ask Claude" buttons (D-046): every AI feature goes through Claude via the Claude API.
-   An Explain button gathers the figures the page shows for that result and opens a new chat in the
-   Chat tab with them, so Claude explains from the same numbers the reader sees. Claude never produces
-   or changes an estimate (D-040). */
+/* "✦ Explain" buttons (D-047): each gathers the figures the page shows for that result and opens a new
+   chat in the sidebar with them, so the model explains from the same numbers the reader sees. Any model
+   (in this browser, on Ollama, or through an API) can answer. AI never produces or changes an estimate (D-040). */
 const AI = (function(){
   const nm = s => s.startsWith("ADU") ? s : s.charAt(0).toLowerCase()+s.slice(1);
 
@@ -32,11 +31,10 @@ const AI = (function(){
       rows:[["Check",`${c.id}: ${c.name}`],["What it tests",c.what],["Result",RES_LAB[res.result]],["Detail",res.detail],["Type",c.source?"exploratory (added after the pre-registration)":"preset"]]};
   }
   function open(ctx){
-    if(!ctx){ CHAT.startNew(); return; }
+    if(!ctx){ CHAT.openDrawer(); return; }
     const f = ctx.type==="reform" ? figuresReform(ctx.policy) : ctx.type==="county" ? figuresCounty(ctx.county,ctx.policy) : ctx.type==="check" ? figuresCheck(ctx.check,ctx.res) : figuresLog(ctx.row);
     const prompt = `${f.ask}\n\nFigures shown in the dashboard:\n${f.rows.map(([a,b])=>`- ${a}: ${b}`).join("\n")}`;
     CHAT.askFrom({title:f.title, prompt});
   }
-  document.getElementById("aibtn").onclick=()=>CHAT.startNew();
   return {open};
 })();
