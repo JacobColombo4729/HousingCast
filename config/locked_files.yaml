@@ -1,0 +1,36 @@
+# Locked files: never edited, renamed or deleted (decision log D-070)
+#
+# Each file is pinned to its SHA-256. scripts/check_locked_files.py fails if a
+# locked file is missing or its content differs, and the test suite runs that
+# check (tests/test_locked_files.py), so CI enforces it.
+#
+# To add a file: append it with its hash and the decision that locked it.
+# To change a locked file: don't. If a locked file truly must change, record a
+# dated decision-log entry first, then update its hash here in the same commit.
+
+version: 1
+locked:
+  - path: "docs/audit/AUDIT_BRIEF.md"
+    sha256: "a170bab0aa49490ff4cac924ef8389aa47f71a4ac007488019996e0424aebdab"
+    decision: D-070
+    reason: "November 11, 2026 checkpoint audit; a historical record"
+  - path: "docs/audit/MENTOR_QUESTIONS_2026-11-11.md"
+    sha256: "fd4dee73cb1b8207dcd239780c7644ab43bbe548ffb9b935daf0b5c58b2b8a13"
+    decision: D-070
+    reason: "November 11, 2026 checkpoint audit; a historical record"
+  - path: "docs/audit/OPTIONS_NOTE_2026-11-11.md"
+    sha256: "b7c3073efa566b5a30aa67c6df81a976e829aaab73a19787f9c3b4ec29ba1ea0"
+    decision: D-070
+    reason: "November 11, 2026 checkpoint audit; a historical record"
+  - path: "docs/audit/OPTIONS_NOTE_2_2026-11-11.md"
+    sha256: "103bdc2614fa4353d42525db97c0e837d4a938142e37c2fd57159ff18cd8f10c"
+    decision: D-070
+    reason: "November 11, 2026 checkpoint audit; a historical record"
+  - path: "docs/audit/STATUS_AUDIT_2026-11-11.md"
+    sha256: "8a4f57f2d7b2c8ae972e1155d50960ff26032c03ba1406768e4bffe31ca721e5"
+    decision: D-070
+    reason: "November 11, 2026 checkpoint audit; a historical record"
+  - path: "docs/audit/STATUS_SUMMARY_2026-11-11.md"
+    sha256: "b04955eaabcffa8e81bdf9587cc6a3e8445b1b0e519dd63f92d0eaea35bc8ec9"
+    decision: D-070
+    reason: "November 11, 2026 checkpoint audit; a historical record"

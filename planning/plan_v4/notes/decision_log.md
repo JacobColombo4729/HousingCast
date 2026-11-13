@@ -577,6 +577,14 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `scripts/check_requirements.py`, `docs/challenge-requirements/coverage.yaml`, `requirements.txt`, `tests/test_check_requirements.py`.
 
+### D-070 · The November 11 audit files are locked
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** The six files in `docs/audit/` are never edited, renamed or deleted. `config/locked_files.yaml` pins each to its SHA-256 (taken from commit 13e4924, identical to the files as written on November 11); `scripts/check_locked_files.py` fails if one is missing or changed, and `tests/test_locked_files.py` runs that check in the test suite, so CI enforces it once CI runs the tests. A locked file may change only after a dated decision-log entry, with its hash updated in the same commit. New files may be added to `docs/audit/`.
+- **Why:** The audit is a historical record of the project's state at the November 11 checkpoint.
+- **Alternatives considered:** relying on review alone.
+- **Reversibility:** easy (remove the entries), by decision only.
+- **Where:** `config/locked_files.yaml`, `scripts/check_locked_files.py`, `tests/test_locked_files.py`, `CLAUDE.md`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

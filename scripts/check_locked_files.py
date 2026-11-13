@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Fail if any locked file has been edited, renamed or deleted.
+
+The locked files and their SHA-256 hashes are listed in config/locked_files.yaml
+(decision log D-070). Run from anywhere:
+
+    python3 scripts/check_locked_files.py
+
+Exit code 0 when every locked file is present and unchanged, 1 otherwise.
+Standard library plus PyYAML.
+"""
+
+import hashlib
+import os
+import sys
+
+import yaml
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MANIFEST = os.path.join(ROOT, "config", "locked_files.yaml")
+
+
+def check(manifest_path=MANIFEST, root=ROOT):
+    """Return a list of problems; empty when every locked file is intact."""
+    with open(manifest_path, encoding="utf-8") as f:
+        manifest = yaml.safe_load(f) or {}
+    problems, seen = [], set()
+    for entry in manifest.get("locked") or []:
+        rel, expected = entry.get("path"), entry.get("sha256")
+        if not rel or not expected or not entry.get("decision"):
+            problems.append(f"{manifest_path}: each entry needs path, sha256 and decision ({entry})")
+            continue
+        if rel in seen:
+            problems.append(f"{rel}: listed twice")
+        seen.add(rel)
+        path = os.path.join(root, rel)
+        if not os.path.isfile(path):
+            problems.append(f"{rel}: locked file is missing (renamed or deleted)")
+            continue
+        with open(path, "rb") as f:
+            actual = hashlib.sha256(f.read()).hexdigest()
+        if actual != expected:
+            problems.append(f"{rel}: locked file was edited (hash {actual[:12]}, expected {expected[:12]}); "
+                            "restore it with: git checkout HEAD -- \"" + rel + "\"")
+    return problems
+
+
+def main():
+    problems = check()
+    for p in problems:
+        print(f"error: {p}", file=sys.stderr)
+    with open(MANIFEST, encoding="utf-8") as f:
+        n = len((yaml.safe_load(f) or {}).get("locked") or [])
+    print(f"{n} locked files checked: {'OK' if not problems else f'{len(problems)} problem(s)'}")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
