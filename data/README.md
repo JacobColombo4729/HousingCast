@@ -1,6 +1,8 @@
 # Data
 
-Do **not** commit raw or large data to this repository. The root `.gitignore` ignores everything in `data/` except this README, `DATA_SOURCES.md` and the `sample/` folder.
+Do **not** commit raw or large data to this repository. The root `.gitignore` already ignores everything in `data/` except this README and the `sample/` folder.
+
+It also keeps `DATA_SOURCES.md`, the organizers' list of data sources, tracked.
 
 ## How to obtain the data
 

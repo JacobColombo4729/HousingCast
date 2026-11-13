@@ -15,11 +15,11 @@ What the organizers' starter template adds beyond these documents is tracked sep
 
 | Status | Gates | Required | Scored | Guidance | Process | Total |
 |---|---|---|---|---|---|---|
-| Not met | 4 | 14 | 11 | 0 | 0 | 29 |
+| Not met | 2 | 14 | 9 | 0 | 0 | 25 |
 | Not started | 0 | 10 | 0 | 2 | 2 | 14 |
 | To confirm | 0 | 10 | 0 | 0 | 0 | 10 |
-| Partly met | 2 | 17 | 17 | 7 | 1 | 44 |
-| Met | 2 | 4 | 1 | 2 | 0 | 9 |
+| Partly met | 4 | 17 | 19 | 6 | 1 | 47 |
+| Met | 2 | 4 | 1 | 3 | 0 | 10 |
 | n/a | 0 | 2 | 1 | 1 | 4 | 8 |
 | **All** | | | | | | **114** |
 
@@ -122,7 +122,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 
 | ID | Quote | Source | Kind | Status (ours) | Check (ours) | Notes (ours) |
 |---|---|---|---|---|---|---|
-| TECH-1 | Using the template is strongly recommended but not required, provided your Submission satisfies the required Technical, Reproducibility, and Security Requirements as set forth in the Official Rules. | handbook p.3 (Technical, Reproducibility, and Security Guidance) | guidance | Partly met | human | The template's documents are present; its .github workflows (CI, CodeQL, Dependabot) are not. |
+| TECH-1 | Using the template is strongly recommended but not required, provided your Submission satisfies the required Technical, Reproducibility, and Security Requirements as set forth in the Official Rules. | handbook p.3 (Technical, Reproducibility, and Security Guidance) | guidance | Met | human | All 26 starter-template files are present, including its workflows, and checked against their policies (D-071). |
 | TECH-2 | Where a required tool does not support your language (e.g., CodeQL), rely on the remaining tooling and document the gap. | handbook p.3 (Languages) | required | n/a | human | CodeQL supports Python and JavaScript. Revisit if another language is added. |
 
 ## Licensing
@@ -148,12 +148,12 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 
 | ID | Quote | Source | Kind | Status (ours) | Check (ours) | Notes (ours) |
 |---|---|---|---|---|---|---|
-| GATE-1 | The tool runs independently, following the documented setup instructions with no undocumented manual steps. | rules §7d.1 | gate | Not met | ci | README command contract is still placeholders. CI to run setup on a clean checkout. |
-| GATE-2 | Automated tests cover the core analytical logic, pass on a clean checkout, and include a documented command to run them. | rules §7d.2 | gate | Partly met | ci | 27 tests for the ADU cleaner; no model exists to test; no documented command. |
-| GATE-3 | No credentials, API keys, or tokens are committed. Secret scanning is enabled with zero unresolved alerts. | rules §7d.3 | gate | Partly met | ci, human | No keys used (D-048, D-051). Secret scanning can be enabled only once the repository is public. |
-| GATE-4 | Dependabot alerts and CodeQL code scanning are enabled. No unaddressed critical or high-severity findings remain, or each is documented with a justification. | rules §7d.4 | gate | Not met | ci, human | No .github/ folder (no CodeQL or Dependabot configuration). |
+| GATE-1 | The tool runs independently, following the documented setup instructions with no undocumented manual steps. | rules §7d.1 | gate | Partly met | ci | README command contract filled in (bash scripts/setup.sh, run.sh, test.sh) and verified on a clean copy of the repository with CI set. Met once the CI workflow passes on GitHub. |
+| GATE-2 | Automated tests cover the core analytical logic, pass on a clean checkout, and include a documented command to run them. | rules §7d.2 | gate | Partly met | ci | 49 tests, plus the requirements, locked-file and template checks, run by scripts/test.sh, which CI runs on every push (D-072). Tests of the model's core logic will come with the model. |
+| GATE-3 | No credentials, API keys, or tokens are committed. Secret scanning is enabled with zero unresolved alerts. | rules §7d.3 | gate | Partly met | ci, human | No keys used (D-048, D-051); the template's secret patterns are in .gitignore (D-071). Before going public (D-073): scan the full git history locally with gitleaks (MIT; a tool run on this computer, not a project dependency). Secret scanning and push protection are switched on when the repository goes public (around 2026-12-07). |
+| GATE-4 | Dependabot alerts and CodeQL code scanning are enabled. No unaddressed critical or high-severity findings remain, or each is documented with a justification. | rules §7d.4 | gate | Partly met | ci, human | CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions and pip) configured (D-072). CodeQL runs free only once the repository is public; then turn on Dependabot alerts and confirm no critical or high findings. Before going public (D-073): add a CodeQL config that skips the vendored third-party files in design/mockups/vendor/, so findings cover our own code. |
 | GATE-5 | The repository includes one of the approved licenses | rules §7d.5 | gate | Met | ci | Apache-2.0. |
-| GATE-6 | Submissions must live in a public GitHub repository | rules §7d.6 | gate | Not met | human | Plan: public around 2026-11-20 after the pre-publication scrub. |
+| GATE-6 | Submissions must live in a public GitHub repository | rules §7d.6 | gate | Not met | human | Plan (D-073): stay private while building; go public around 2026-12-07, after the pre-publication scrub (local secrets scan of the full history, review of what should stay out), leaving time to clear CodeQL and secret-scanning findings before the 2026-12-10 feature freeze and the 2026-12-12 early submission. |
 | GATE-7 | GitHub generates an SBOM automatically from your dependency manifests | rules §7d.7 | gate | Not met | ci, human | Needs pyproject.toml and package.json first (LIC-3). |
 | GATE-8 | If the failure is not remedied in a timely manner, or if a Submission is reviewed for the first time after the Submission Deadline and fails to constitute a complete Submission, the Submission will be disqualified from the Challenge and will not be scored. | rules §7d | process | Not started | human | Reason to submit early (team date 2026-12-12). Ask the administrator whether a submission can be updated before the deadline. |
 
@@ -232,8 +232,8 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | JUDGE-R3 | Clear data requirements; ability to plug in alternative datasets. | rules §8 (Replicability & Scalability) | scored | Partly met | agent | State packs and the data contract (D-035, D-043). This is what 'scalability' means here (D-054). |
 | JUDGE-R4 | Logical separation of assumptions from mechanics. | rules §8 (Replicability & Scalability) | scored | Partly met | ci, agent | Plan: every assumption in config/parameters.yaml; CI flags numeric assumptions in model code. |
 | JUDGE-R5 | Meaningful test coverage of core logic beyond the gate. | rules §8 (Replicability & Scalability) | scored | Not met | ci |  |
-| JUDGE-R6 | Documented single-command setup and, where present, CI configuration. | rules §8 (Replicability & Scalability) | scored | Not met | ci | Launchers start the dashboard; no single setup command or CI. |
-| JUDGE-R7 | Dependency hygiene—pinned, current, free of unaddressed vulnerabilities. | rules §8 (Replicability & Scalability) | scored | Not met | ci | No manifest or lock file. |
+| JUDGE-R6 | Documented single-command setup and, where present, CI configuration. | rules §8 (Replicability & Scalability) | scored | Partly met | ci | One setup command (bash scripts/setup.sh) and CI configuration in place; the launchers start the dashboard. |
+| JUDGE-R7 | Dependency hygiene—pinned, current, free of unaddressed vulnerabilities. | rules §8 (Replicability & Scalability) | scored | Partly met | ci | Python packages pinned in requirements.txt with licences (D-069); Dependabot watches them and the GitHub Actions versions (D-072). Vendored JavaScript is not yet in a manifest. |
 
 ## Judging: Usability (20%)
 

@@ -26,13 +26,17 @@ Fill in the exact commands a stranger would run. These three commands are what r
 
 | Step  | Command                     | Notes |
 | ----- | --------------------------- | ----- |
-| Setup | `[e.g., pip install -r requirements.txt]` | Installs dependencies |
-| Run   | `[e.g., python app.py]`     | Starts the tool |
-| Test  | `[e.g., pytest]`            | Runs the automated tests |
+| Setup | `bash scripts/setup.sh` | Installs dependencies: creates `.venv/` and installs `requirements.txt` |
+| Run   | `bash scripts/run.sh`       | Starts the tool: serves the dashboard on this computer and opens it in the browser (also: double-click `Start HousingCast.command` on macOS or `Start HousingCast.bat` on Windows) |
+| Test  | `bash scripts/test.sh`      | Runs the automated tests, plus the challenge-requirements, locked-file and starter-template checks. CI runs the same Setup and Test scripts on every push |
 
 If there any assumptions on the environment required to run these commands, list them explicitly. Submissions with complicated build processes should provide a Dockerfile as a convenience.
 
+Environment: Python 3.10 or later, `bash` and `git`, run from the repository root; Setup needs internet access to install packages. The challenge-requirements check also reads the organizers' Official Rules and Handbook PDFs, which are not committed: place them in `docs/challenge-requirements/source/` (in CI that part of the check is skipped).
+
 If your tool needs environment variables, copy `.env.example` to `.env` and fill in the values before running.
+
+HousingCast needs no environment variables.
 
 ## Data
 

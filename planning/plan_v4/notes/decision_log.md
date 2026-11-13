@@ -585,6 +585,30 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy (remove the entries), by decision only.
 - **Where:** `config/locked_files.yaml`, `scripts/check_locked_files.py`, `tests/test_locked_files.py`, `CLAUDE.md`.
 
+### D-071 · Starter template files are kept and change only as their policy allows (adopts P-21, with adjustments)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Settles:** P-21
+- **Decision:** Every file from the organizers' starter template (`theturnout/housing-challenge-starter-template`, pinned at commit 8ba8492) must stay in the repository and may change only as its policy in `config/template_manifest.yaml` allows: **locked** (unchanged), **add-only** (`.gitignore`, `NOTICE`: original lines kept in order), **fill-in** (`README.md`, `data/README.md` and the four document templates: non-placeholder text kept in order, placeholders replaced), or **configured** (edited only where the template says to, pinned to our version). Adjustments to the proposal: `.github/workflows/codeql.yml` is configured (languages: Python and JavaScript) and `.github/dependabot.yml` is configured (a `pip` block for `requirements.txt`, since the template's example uses `uv`); `ci.yml` stays locked because its default job runs our scripts. The six missing template files are restored, the template's `.gitignore` lines (including its secret protections) are restored ahead of ours, and the reworded sentence in `data/README.md` is restored with our note on a new line. `scripts/check_template.py` enforces the policies and reports unreplaced placeholders, which fail from 2026-12-10; `tests/test_check_template.py` runs it. Re-pinning to a newer template needs a decision first.
+- **Why:** The template is the organizers' expected setup; keeping it intact avoids drift and shows reviewers the starting point.
+- **Alternatives considered:** the original P-21 lists (with `codeql.yml` and `dependabot.yml` locked); no rule.
+- **Reversibility:** moderate.
+- **Where:** `config/template_manifest.yaml`, `scripts/check_template.py`, `tests/test_check_template.py`, `.github/`, `.env.example`, `.gitignore`, `data/README.md`.
+
+### D-072 · Command contract and CI: setup, run and test scripts run by the template's workflow
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** `scripts/setup.sh` (creates `.venv/` and installs `requirements.txt`), `scripts/run.sh` (starts the dashboard) and `scripts/test.sh` (unit tests, then `check_requirements.py --check`, `check_locked_files.py` and `check_template.py`) are the README's Setup, Run and Test commands. The template's unchanged `ci.yml` runs setup and test on every push and pull request; `test.sh` fetches full git history in CI so the template-quote check runs. The requirements checker now also fails when an evidence path is git-ignored, since it would be missing from a clean checkout (this caught `data/raw/download_log.tsv` as DATA-1 evidence, now removed). Verified on a clean copy of the repository with `CI` set. CodeQL and Dependabot are configured; CodeQL, secret scanning, push protection and private vulnerability reporting are switched on when the repository goes public.
+- **Why:** GATE-1 and GATE-2 require documented commands that work from a clean checkout, and JUDGE-R6 rewards CI.
+- **Alternatives considered:** a Python-only CI job (would mean editing `ci.yml`); a Makefile.
+- **Reversibility:** easy.
+- **Where:** `scripts/setup.sh`, `scripts/run.sh`, `scripts/test.sh`, `README.md`, `scripts/check_requirements.py`, `docs/challenge-requirements/status.yaml`, `template_guidance.yaml`.
+
+### D-073 · Stay private until about December 7, then go public
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** The repository stays private while the tool is built and goes public around **2026-12-07** (previously planned for about November 20). The rules require a public repository only for the submission (GATE-6). Before going public: (1) scan the full git history locally with gitleaks (MIT; run on this computer, not a project dependency); (2) add a CodeQL configuration that skips the vendored third-party files in `design/mockups/vendor/`, a change the `codeql.yml` policy allows (D-071), recorded when made; (3) review the repository for anything that should not be published, since the decision log, audit and planning notes become public too. On going public: switch on secret scanning, push protection and private vulnerability reporting, confirm CodeQL runs, and clear or justify every finding by the 2026-12-10 feature freeze. Dependabot alerts are switched on now, since they work on private repositories.
+- **Why:** Limits how long other teams can see the approach, while leaving about three days to clear CodeQL and secret-scanning findings (GATE-3, GATE-4) before the freeze and an early submission around 2026-12-12.
+- **Alternatives considered:** going public around November 20 (more time for findings, more exposure); going public on submission day (no time to clear findings).
+- **Reversibility:** easy until the repository is public.
+- **Where:** `docs/challenge-requirements/status.yaml` (GATE-3, GATE-4, GATE-6).
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)
@@ -600,7 +624,7 @@ Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
 | P-14 | Inventory small Arizona cities' current ADU rules | Yes; start with the League's replies | D16 note | No |
 | P-19 | Scope of the in-tool AI (D-045 to D-050) | Make it an optional module, off by default, with tests for the local server's lock-down; or move it to post-competition. It is not required and adds disclosure, testing, security and stability work (AVOID-5, DISC-2, JUDGE-U4) | 2026-11-13 requirements review | No |
 | P-20 | An additional state-specific scenario | Minimum lot size reform (gentler) or no zoning, only with mentor guidance and a live debate in the target state (SCOPE-7); in addition to the three benchmark scenarios, never instead | 2026-11-13 requirements review | No |
-| P-21 | Rule: never edit or delete the original starter template's files; add files instead | Adopt the manifest of locked, add-only, fill-in and configure files in `notes/2026-11-13_template_integrity_rule.md`. **Raise when setting up CI, CodeQL and Dependabot (drift-guard step 3)** | 2026-11-13 template review | No |
+| ~~P-21~~ | ~~Rule: never edit or delete the original starter template's files~~ | **Settled by D-071** (adopted with adjustments) | 2026-11-13 template review | No |
 
 ## Open (needs a choice or a number)
 

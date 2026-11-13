@@ -12,10 +12,11 @@ Version 1.0 · updated 2026-11-13 · template commit `91f0e73`
 
 | Status | Items |
 |---|---|
-| Not met | 7 |
-| Not started | 21 |
+| Not met | 3 |
+| Not started | 20 |
 | To confirm | 1 |
-| Partly met | 1 |
+| Partly met | 3 |
+| Met | 3 |
 | n/a | 4 |
 | **All** | **34** |
 
@@ -26,9 +27,9 @@ Version 1.0 · updated 2026-11-13 · template commit `91f0e73`
 | TG-1 | Under **Push protection**, click **Enable**. | GATE-3 | Not started | human | A repository setting; available free once the repository is public (step 5 of the drift-guard plan). |
 | TG-2 | Enable **Private vulnerability reporting** so issues can be reported to you privately. | GATE-4 | Not started | human | SECURITY.md already says this is enabled, which is not true yet. Turn it on when the repository goes public. |
 | TG-3 | If a secret is ever detected, rotate (invalidate) it immediately — removing it from git history is not enough once it has been pushed. | GATE-3 | n/a | human | The procedure if a secret ever leaks. No keys are used (D-048, D-051). |
-| TG-4 | Next to **CodeQL analysis**, choose **Set up → Default**. | GATE-4 | Not started | human | Default setup, or the template's advanced codeql.yml workflow (not both). |
+| TG-4 | Next to **CodeQL analysis**, choose **Set up → Default**. | GATE-4 | Partly met | human | The template's advanced CodeQL workflow is used, configured for Python and JavaScript (D-071), so default setup must stay off. It runs free once the repository is public. |
 | TG-5 | If your language is not supported by CodeQL (for example, R or Julia), you cannot use it — rely on secret scanning, Dependabot, and dependency review, and note this in `docs/DISCLOSURES.md`. | TECH-2 | n/a | human | CodeQL supports Python and JavaScript. Says where to document a gap if another language is added. |
-| TG-6 | Uncomment the block for your language so it also watches your project dependencies. | GATE-4, JUDGE-R7 | Not met | ci | The template's .github/dependabot.yml is missing from this repository. |
+| TG-6 | Uncomment the block for your language so it also watches your project dependencies. | GATE-4, JUDGE-R7 | Met | ci | pip block added for requirements.txt (D-071). |
 | TG-7 | Use this to complete the dependency table in `docs/DISCLOSURES.md`. | GATE-7, LIC-3, DISC-4 | Not started | human | The exported SBOM fills the Disclosures dependency table; needs dependency manifests first. |
 | TG-8 | Before you submit, confirm each of these shows as enabled under | GATE-3, GATE-4 | Not started | human | Secret scanning, push protection, code scanning, Dependabot alerts and private vulnerability reporting. |
 
@@ -36,16 +37,16 @@ Version 1.0 · updated 2026-11-13 · template commit `91f0e73`
 
 | ID | Guidance (quote) | Relates to | Status | Check | Notes |
 |---|---|---|---|---|---|
-| TG-9 | The default CI workflow (`.github/workflows/ci.yml`) runs the **shell script trio** (`scripts/setup.sh` and `scripts/test.sh`) if present, so that trio is the lowest-friction way to get a green CI check in any language. | GATE-1, GATE-2, JUDGE-R6 | Not met | ci | The template's .github/workflows/ci.yml is missing from this repository. |
+| TG-9 | The default CI workflow (`.github/workflows/ci.yml`) runs the **shell script trio** (`scripts/setup.sh` and `scripts/test.sh`) if present, so that trio is the lowest-friction way to get a green CI check in any language. | GATE-1, GATE-2, JUDGE-R6 | Partly met | ci | The template's ci.yml is restored unchanged and runs scripts/setup.sh and scripts/test.sh (D-072). Met once it passes on GitHub. |
 
 ## `README.md`
 
 | ID | Guidance (quote) | Relates to | Status | Check | Notes |
 |---|---|---|---|---|---|
-| TG-10 | Fill in the exact commands a stranger would run. | GATE-1, GATE-2, DEL-5 | Not met | ci, human | The README command contract (Setup, Run, Test) is still placeholders. |
-| TG-11 | If there any assumptions on the environment required to run these commands, list them explicitly. | GATE-1 | Not met | human | For example the Python version and the packages in requirements.txt. |
+| TG-10 | Fill in the exact commands a stranger would run. | GATE-1, GATE-2, DEL-5 | Met | ci, human | Setup, Run and Test commands filled in (D-072). |
+| TG-11 | If there any assumptions on the environment required to run these commands, list them explicitly. | GATE-1 | Met | human | Python 3.10 or later, bash and git; internet for Setup; the PDFs for the full requirements check. |
 | TG-12 | Submissions with complicated build processes should provide a Dockerfile as a convenience. | GATE-1, JUDGE-R6 | Not started | human | Only if the build turns out to be complicated. |
-| TG-13 | If your tool needs environment variables, copy `.env.example` to `.env` and fill in the values before running. | GATE-3 | n/a | human | No environment variables are needed today. |
+| TG-13 | If your tool needs environment variables, copy `.env.example` to `.env` and fill in the values before running. | GATE-3 | n/a | human | No environment variables are needed; the README says so. .env.example is kept as the template provides it. |
 | TG-14 | All contributors must agree to the license and the challenge's | LEGAL-1, LEGAL-8 | To confirm | human | List team members in the README once the team agrees what to publish (D-002). |
 | TG-15 | Point to the datasets and describe any download or preparation steps. | DATA-1 | Not met | human |  |
 

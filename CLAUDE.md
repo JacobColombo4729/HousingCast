@@ -44,13 +44,10 @@ If a plan, note, request or idea conflicts with a higher source, say so plainly 
 - **Tests (GATE-2, AVOID-5, JUDGE-M5).** Any code you write, including code for AI features, ships with tests of its logic and must be explainable in plain words. Run the tests before saying work is done.
 - **Pre-registration (D-025).** Never edit `config/preregistration.yaml` pass marks or hypotheses directly; changes need a new dated decision-log entry. Claims such as "middle housing beats ADUs" are hypotheses to test, never assumptions.
 - **Locked files (D-070).** Never edit, rename or delete a file listed in `config/locked_files.yaml`, including everything in `docs/audit/`. The test suite fails if one changes. New files may be added next to them.
+- **Starter template files (D-071).** Never delete a file listed in `config/template_manifest.yaml`, and change it only as its policy allows (locked, add-only, fill-in or configured). Add new files instead. Run `bash scripts/test.sh` before saying work is done; CI runs the same script.
 - **Decisions.** Record new decisions in the decision log as new entries; never delete or silently rewrite old ones.
 - **People.** Do not add teammates' or other people's names to files that will be public unless the team has agreed (D-002). Only registered team members may develop the submission (PROC-3).
 - **Plain language.** Documents and screens are for non-technical policymakers first (PRIN-2, JUDGE-U5).
-
-## Pending decisions to raise
-
-- **Before setting up CI, CodeQL, Dependabot or any `.github/` file, or restoring a template file:** raise P-21, the proposed rule against editing the original starter template (`planning/plan_v4/notes/2026-11-13_template_integrity_rule.md`).
 
 ## Disclosure
 

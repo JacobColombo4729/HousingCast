@@ -353,6 +353,8 @@ def check_structure(data):
         for path in s.get("evidence") or []:
             if not os.path.exists(os.path.join(ROOT, path)):
                 errors.append(f"status.yaml {sid}: evidence path does not exist: {path}")
+            elif _ignored_by_git(path):
+                errors.append(f"status.yaml {sid}: evidence path is git-ignored, so it is missing from a clean checkout: {path}")
 
     exclusions = data["coverage"].get("exclusions") or {}
     for field in ("rule", "reviewed_by", "reviewed_on"):
@@ -393,6 +395,15 @@ def check_structure(data):
 
 # ------------------------------------------------- checks against the PDFs
 
+def _ignored_by_git(rel):
+    """True if git ignores this path, so it would not exist in a clean checkout."""
+    git = shutil.which("git")
+    if not git:
+        return False
+    out = subprocess.run([git, "check-ignore", "-q", rel], cwd=ROOT, capture_output=True)
+    return out.returncode == 0
+
+
 def check_guidance_structure(data, idset):
     """template_guidance.yaml: IDs, links to requirements, statuses, paths."""
     errors = []
@@ -422,6 +433,8 @@ def check_guidance_structure(data, idset):
                 for path in e.get("evidence") or []:
                     if not os.path.exists(os.path.join(ROOT, path)):
                         errors.append(f"{where}: evidence path does not exist: {path}")
+                    elif _ignored_by_git(path):
+                        errors.append(f"{where}: evidence path is git-ignored, so it is missing from a clean checkout: {path}")
     return errors
 
 
