@@ -43,7 +43,7 @@ Version 1.0 · updated 2026-11-13 · template commit `91f0e73`
 | ID | Guidance (quote) | Relates to | Status | Check | Notes |
 |---|---|---|---|---|---|
 | TG-10 | Fill in the exact commands a stranger would run. | GATE-1, GATE-2, DEL-5 | Not met | ci, human | The README command contract (Setup, Run, Test) is still placeholders. |
-| TG-11 | If there any assumptions on the environment required to run these commands, list them explicitly. | GATE-1 | Not met | human | For example the Python version and pdftotext. |
+| TG-11 | If there any assumptions on the environment required to run these commands, list them explicitly. | GATE-1 | Not met | human | For example the Python version and the packages in requirements.txt. |
 | TG-12 | Submissions with complicated build processes should provide a Dockerfile as a convenience. | GATE-1, JUDGE-R6 | Not started | human | Only if the build turns out to be complicated. |
 | TG-13 | If your tool needs environment variables, copy `.env.example` to `.env` and fill in the values before running. | GATE-3 | n/a | human | No environment variables are needed today. |
 | TG-14 | All contributors must agree to the license and the challenge's | LEGAL-1, LEGAL-8 | To confirm | human | List team members in the README once the team agrees what to publish (D-002). |

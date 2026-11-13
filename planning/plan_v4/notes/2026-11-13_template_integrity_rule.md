@@ -6,7 +6,7 @@
 
 The organizers' starter template, `theturnout/housing-challenge-starter-template`, pinned at commit `8ba8492` (26 files; a local clone is at `~/dev/housing-challenge-starter-template`). If the organizers update the template, re-pin on purpose and record a decision.
 
-## Where HousingCast2 departs from it today (found 2026-11-13)
+## Where this repository departs from it today (found 2026-11-13, when it was still named HousingCast2)
 
 - **Missing (6):** `.env.example`, `.github/workflows/ci.yml`, `.github/workflows/codeql.yml`, `.github/dependabot.yml`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/copilot-instructions.md`. The first commit never included them.
 - **`.gitignore` replaced:** ours lacks the template's secret protections (`.env.*`, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `credentials.json`, `service-account*.json`, `secrets.*`, `*.secret`) and other defaults. Relevant to GATE-3.

@@ -14,35 +14,35 @@ Status checked 2026-11-08.
 
 | ID | File | Source | Status |
 |---|---|---|---|
-| S1 | `materials/california/S1-terner-reaching-adu-potential.pdf` | Terner: Reaching California's ADU Potential (2020) | Saved |
-| S2 | `materials/california/S2-pfeiffer-regulating-adus-ca.pdf` | Pfeiffer: Regulating ADUs in California (2019) | Saved |
-| S3 | `materials/california/S3-terner-sb9-turns-one.pdf` | Terner: SB 9 Turns One (2023) | Saved |
-| S4 | `materials/california/S4-terner-development-fees.pdf` | Terner: It All Adds Up, development fees (2018) | Saved |
-| S5 | `materials/california/S5-terner-san-diego-adu-bonus.pdf` | Terner: San Diego ADU Bonus Program (2023) | Saved |
-| S6 | `materials/other-states/S6-pew-minneapolis-reforms.pdf` | Pew: Minneapolis land use reforms (2024) | Saved |
-| — | `materials/other-states/portland-middle-housing-progress-report-2018-2024.pdf` | Portland: Middle Housing Progress Report 2018-2024 (Jan 2025) | Saved |
-| — | `materials/other-states/portland-rip-year-one-report-2023.pdf` | Portland: RIP Year-One Report (June 2023) | Saved |
-| — | `materials/california/terner-sb9-duplex-lot-split-brief-2021.pdf` | Terner/Mapcraft: SB 9 duplex and lot-split feasibility (2021) | Saved (the companion spreadsheet is not saved) |
-| — | `materials/california/terner-ca-residential-land-use-survey.pdf` | Terner: California Residential Land Use Survey | Saved |
-| — | `materials/arizona/HB2720.pdf` | Laws 2024, ch. 196 (HB 2720), https://www.azleg.gov/legtext/56leg/2R/laws/0196.pdf | Saved |
-| — | `materials/arizona/2720_House_Bill.pdf` | HB 2720, House bill text (azleg.gov; link to add) | Saved |
-| — | `materials/arizona/HB2720 - Senate Fact Sheet.pdf` | HB 2720 Senate fact sheet (azleg.gov; link to add) | Saved |
-| — | `materials/arizona/HB2928_Senate_Version.pdf` | HB 2928, Senate version; enacted as Laws 2025, ch. 217, https://www.azleg.gov/legtext/57leg/1R/laws/0217.htm | Saved |
-| — | `materials/arizona/HB2928_Fact_Sheet.pdf` | HB 2928 fact sheet (azleg.gov; link to add) | Saved |
-| — | `materials/arizona/ADU_Applicability_Definitions.pdf` | ADU applicability definitions (source and link to add) | Saved |
-| — | `materials/arizona/ARS_9-500.39_Rental_Limits.pdf` | A.R.S. § 9-500.39, rental limits (azleg.gov; link to add) | Saved |
+| S1 | `materials/state-materials/california/S1-terner-reaching-adu-potential.pdf` | Terner: Reaching California's ADU Potential (2020) | Saved |
+| S2 | `materials/state-materials/california/S2-pfeiffer-regulating-adus-ca.pdf` | Pfeiffer: Regulating ADUs in California (2019) | Saved |
+| S3 | `materials/state-materials/california/S3-terner-sb9-turns-one.pdf` | Terner: SB 9 Turns One (2023) | Saved |
+| S4 | `materials/state-materials/california/S4-terner-development-fees.pdf` | Terner: It All Adds Up, development fees (2018) | Saved |
+| S5 | `materials/state-materials/california/S5-terner-san-diego-adu-bonus.pdf` | Terner: San Diego ADU Bonus Program (2023) | Saved |
+| S6 | `materials/state-materials/other-states/S6-pew-minneapolis-reforms.pdf` | Pew: Minneapolis land use reforms (2024) | Saved |
+| — | `materials/state-materials/other-states/portland-middle-housing-progress-report-2018-2024.pdf` | Portland: Middle Housing Progress Report 2018-2024 (Jan 2025) | Saved |
+| — | `materials/state-materials/other-states/portland-rip-year-one-report-2023.pdf` | Portland: RIP Year-One Report (June 2023) | Saved |
+| — | `materials/state-materials/california/terner-sb9-duplex-lot-split-brief-2021.pdf` | Terner/Mapcraft: SB 9 duplex and lot-split feasibility (2021) | Saved (the companion spreadsheet is not saved) |
+| — | `materials/state-materials/california/terner-ca-residential-land-use-survey.pdf` | Terner: California Residential Land Use Survey | Saved |
+| — | `materials/state-materials/arizona/HB2720.pdf` | Laws 2024, ch. 196 (HB 2720), https://www.azleg.gov/legtext/56leg/2R/laws/0196.pdf | Saved |
+| — | `materials/state-materials/arizona/2720_House_Bill.pdf` | HB 2720, House bill text (azleg.gov; link to add) | Saved |
+| — | `materials/state-materials/arizona/HB2720 - Senate Fact Sheet.pdf` | HB 2720 Senate fact sheet (azleg.gov; link to add) | Saved |
+| — | `materials/state-materials/arizona/HB2928_Senate_Version.pdf` | HB 2928, Senate version; enacted as Laws 2025, ch. 217, https://www.azleg.gov/legtext/57leg/1R/laws/0217.htm | Saved |
+| — | `materials/state-materials/arizona/HB2928_Fact_Sheet.pdf` | HB 2928 fact sheet (azleg.gov; link to add) | Saved |
+| — | `materials/state-materials/arizona/ADU_Applicability_Definitions.pdf` | ADU applicability definitions (source and link to add) | Saved |
+| — | `materials/state-materials/arizona/ARS_9-500.39_Rental_Limits.pdf` | A.R.S. § 9-500.39, rental limits (azleg.gov; link to add) | Saved |
 
 ## Still to get
 
 | Destination | Source | Why | Link |
 |---|---|---|---|
 | `data/raw/ca_hcd_apr/` | HCD Annual Progress Report tables, 2018-2025 (ADU permits by jurisdiction and year) | The California ADU outcome series; this is data, so it goes in `data/`, not `materials/` | https://www.hcd.ca.gov/apr |
-| `materials/california/` | Terner/Mapcraft SB 9 feasibility spreadsheet | Parcel feasibility method closest to our equation | https://ternercenter.berkeley.edu/research-and-policy/duplexes-lot-split-sb-9/ |
-| `materials/arizona/` | Morrison Institute (ASU) brief on ADUs and HB 2720 (March 2026) | Early Arizona outcomes for Step 4 | Search morrisoninstitute.asu.edu |
-| `materials/arizona/` | HB 2721 (middle housing) bill text and fact sheet | Middle housing scenario baseline; not yet in `materials/arizona/` | azleg.gov |
-| `materials/other-states/` | Oregon HB 2001 (2019) and SB 1051 (2017) bill text; DLCD implementation/compliance list by city | Threshold-based coverage for the multi-state design (see `planning/plan_v3/plan_v3_multistate_addendum.md`) | oregonlegislature.gov; oregon.gov/lcd |
-| `materials/other-states/` | Utah HB 82 (2021) internal ADU law | Intermountain ADU reform for training | le.utah.gov |
-| `materials/other-states/` | Washington HB 1337 and HB 1110 (2023) | Forward-test state (compliance mid-2025) | app.leg.wa.gov |
+| `materials/state-materials/california/` | Terner/Mapcraft SB 9 feasibility spreadsheet | Parcel feasibility method closest to our equation | https://ternercenter.berkeley.edu/research-and-policy/duplexes-lot-split-sb-9/ |
+| `materials/state-materials/arizona/` | Morrison Institute (ASU) brief on ADUs and HB 2720 (March 2026) | Early Arizona outcomes for Step 4 | Search morrisoninstitute.asu.edu |
+| `materials/state-materials/arizona/` | HB 2721 (middle housing) bill text and fact sheet | Middle housing scenario baseline; not yet in `materials/state-materials/arizona/` | azleg.gov |
+| `materials/state-materials/other-states/` | Oregon HB 2001 (2019) and SB 1051 (2017) bill text; DLCD implementation/compliance list by city | Threshold-based coverage for the multi-state design (see `planning/plan_v3/plan_v3_multistate_addendum.md`) | oregonlegislature.gov; oregon.gov/lcd |
+| `materials/state-materials/other-states/` | Utah HB 82 (2021) internal ADU law | Intermountain ADU reform for training | le.utah.gov |
+| `materials/state-materials/other-states/` | Washington HB 1337 and HB 1110 (2023) | Forward-test state (compliance mid-2025) | app.leg.wa.gov |
 
 ## Strategy method (HBR; paywalled, needs a subscription)
 

@@ -205,7 +205,7 @@ Each segment is either **included**, with the requirement IDs it supports, or **
 
 Only the first words of each segment are stored (Starts): the documents are the organizers' copyright (D-002). For a full-text view, run `python3 scripts/check_requirements.py --coverage-report outputs/requirements_coverage.md` (local only; `outputs/` is git-ignored).
 
-Handbook segment 77 contains "Can we use ... augmented ... computation?", a note our team added to the PDF, interleaved with the Handbook's dataset list."""
+Under splitter v1, Handbook segment 77 also held a note our team added to the PDF ("Can we use ... augmented ... computation?"). PDFium does not read annotations, so since splitter v2 (D-069) that segment holds only the Handbook's dataset list."""
 
 
 def format_coverage(cov):
