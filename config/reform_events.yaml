@@ -38,7 +38,6 @@ events:
     role: target
     status: verified
     sources:
-      - materials/arizona/HB2720.pdf
       - https://www.azleg.gov/legtext/56leg/2R/laws/0196.pdf
 
   - id: AZ-2025-HB2928
@@ -245,7 +244,7 @@ events:
     role: training
     status: verified
     sources:
-      - materials/other-states/portland-middle-housing-progress-report-2018-2024.pdf
+      - City of Portland, Middle Housing Progress Report 2018-2024 (January 2025); see docs/REFERENCES.md
 
   # ------------------------------------------------------------------ parking
   - id: MN-MPLS-2015-PARKING

@@ -1,0 +1,381 @@
+# Template guidance: what the organizers' starter template adds beyond the two documents
+#
+# Decision log D-064. NOT challenge requirements. The challenge's requirements
+# come only from the Official Rules and the Participant Handbook
+# (challenge_requirements.yaml). These items come from the starter template the Handbook
+# "strongly recommend[s]" (TECH-1): its document templates, setup guide and
+# examples. We track them because they show how the organizers expect the
+# requirements to be met.
+#
+# Every quote is verbatim from the template file as it was first committed to
+# this repository (commit `template_commit`), so filling in a template later
+# does not break the check. scripts/check_requirements.py verifies each quote
+# with `git show` where git history is available.
+#
+# Fields
+#   id          stable TG-n; never reused
+#   source      the template file the quote comes from
+#   quote       verbatim excerpt (whitespace normalized)
+#   relates_to  requirement IDs this guidance helps meet
+#   status      met | partial | not_met | not_started | to_confirm | not_applicable | retired
+#   check       ci | agent | human
+#   evidence    files that show it (paths must exist)
+#   as_of       date the status was last checked
+#   notes       our notes
+#
+# Where a template file says something different from the Official Rules or the
+# Handbook, the two documents prevail (PRIN-6); such differences are not tracked
+# here (D-067). TD IDs used earlier are retired and not reused.
+
+version: 1.0
+updated: 2026-11-13
+template_commit: 91f0e73
+
+guidance:
+
+  # ------------------------------------------------ repository settings
+  - id: TG-1
+    source: docs/REPO_SETUP_GUIDE.md
+    quote: "Under **Push protection**, click **Enable**."
+    relates_to: [GATE-3]
+    status: not_started
+    check: [human]
+    evidence: []
+    as_of: 2026-11-13
+    notes: "A repository setting; available free once the repository is public (step 5 of the drift-guard plan)."
+
+  - id: TG-2
+    source: docs/REPO_SETUP_GUIDE.md
+    quote: "Enable **Private vulnerability reporting** so issues can be reported to you privately."
+    relates_to: [GATE-4]
+    status: not_started
+    check: [human]
+    evidence: [SECURITY.md]
+    as_of: 2026-11-13
+    notes: "SECURITY.md already says this is enabled, which is not true yet. Turn it on when the repository goes public."
+
+  - id: TG-3
+    source: docs/REPO_SETUP_GUIDE.md
+    quote: "If a secret is ever detected, rotate (invalidate) it immediately — removing it from git history is not enough once it has been pushed."
+    relates_to: [GATE-3]
+    status: not_applicable
+    check: [human]
+    evidence: [SECURITY.md]
+    as_of: 2026-11-13
+    notes: "The procedure if a secret ever leaks. No keys are used (D-048, D-051)."
+
+  - id: TG-4
+    source: docs/REPO_SETUP_GUIDE.md
+    quote: "Next to **CodeQL analysis**, choose **Set up → Default**."
+    relates_to: [GATE-4]
+    status: not_started
+    check: [human]
+    evidence: []
+    as_of: 2026-11-13
+    notes: "Default setup, or the template's advanced codeql.yml workflow (not both)."
+
+  - id: TG-5
+    source: docs/REPO_SETUP_GUIDE.md
+    quote: "If your language is not supported by CodeQL (for example, R or Julia), you cannot use it — rely on secret scanning, Dependabot, and dependency review, and note this in `docs/DISCLOSURES.md`."
+    relates_to: [TECH-2]
+    status: not_applicable
+    check: [human]
+    evidence: []
+    as_of: 2026-11-13
+    notes: "CodeQL supports Python and JavaScript. Says where to document a gap if another language is added."
+
+  - id: TG-6
+    source: docs/REPO_SETUP_GUIDE.md
+    quote: "Uncomment the block for your language so it also watches your project dependencies."
+    relates_to: [GATE-4, JUDGE-R7]
+    status: not_met
+    check: [ci]
+    evidence: []
+    as_of: 2026-11-13
+    notes: "The template's .github/dependabot.yml is missing from this repository."
+
+  - id: TG-7
+    source: docs/REPO_SETUP_GUIDE.md
+    quote: "Use this to complete the dependency table in `docs/DISCLOSURES.md`."
+    relates_to: [GATE-7, LIC-3, DISC-4]
+    status: not_started
+    check: [human]
+    evidence: [docs/DISCLOSURES.md]
+    as_of: 2026-11-13
+    notes: "The exported SBOM fills the Disclosures dependency table; needs dependency manifests first."
+
+  - id: TG-8
+    source: docs/REPO_SETUP_GUIDE.md
+    quote: "Before you submit, confirm each of these shows as enabled under"
+    relates_to: [GATE-3, GATE-4]
+    status: not_started
+    check: [human]
+    evidence: []
+    as_of: 2026-11-13
+    notes: "Secret scanning, push protection, code scanning, Dependabot alerts and private vulnerability reporting."
+
+  # ---------------------------------------------------------- CI and README
+  - id: TG-9
+    source: examples/command-contract/README.md
+    quote: "The default CI workflow (`.github/workflows/ci.yml`) runs the **shell script trio** (`scripts/setup.sh` and `scripts/test.sh`) if present, so that trio is the lowest-friction way to get a green CI check in any language."
+    relates_to: [GATE-1, GATE-2, JUDGE-R6]
+    status: not_met
+    check: [ci]
+    evidence: []
+    as_of: 2026-11-13
+    notes: "The template's .github/workflows/ci.yml is missing from this repository."
+
+  - id: TG-10
+    source: README.md
+    quote: "Fill in the exact commands a stranger would run."
+    relates_to: [GATE-1, GATE-2, DEL-5]
+    status: not_met
+    check: [ci, human]
+    evidence: [README.md]
+    as_of: 2026-11-13
+    notes: "The README command contract (Setup, Run, Test) is still placeholders."
+
+  - id: TG-11
+    source: README.md
+    quote: "If there any assumptions on the environment required to run these commands, list them explicitly."
+    relates_to: [GATE-1]
+    status: not_met
+    check: [human]
+    evidence: [README.md]
+    as_of: 2026-11-13
+    notes: "For example the Python version and pdftotext."
+
+  - id: TG-12
+    source: README.md
+    quote: "Submissions with complicated build processes should provide a Dockerfile as a convenience."
+    relates_to: [GATE-1, JUDGE-R6]
+    status: not_started
+    check: [human]
+    evidence: []
+    as_of: 2026-11-13
+    notes: "Only if the build turns out to be complicated."
+
+  - id: TG-13
+    source: README.md
+    quote: "If your tool needs environment variables, copy `.env.example` to `.env` and fill in the values before running."
+    relates_to: [GATE-3]
+    status: not_applicable
+    check: [human]
+    evidence: []
+    as_of: 2026-11-13
+    notes: "No environment variables are needed today."
+
+  - id: TG-14
+    source: README.md
+    quote: "All contributors must agree to the license and the challenge's"
+    relates_to: [LEGAL-1, LEGAL-8]
+    status: to_confirm
+    check: [human]
+    evidence: []
+    as_of: 2026-11-13
+    notes: "List team members in the README once the team agrees what to publish (D-002)."
+
+  - id: TG-15
+    source: README.md
+    quote: "Point to the datasets and describe any download or preparation steps."
+    relates_to: [DATA-1]
+    status: not_met
+    check: [human]
+    evidence: [README.md]
+    as_of: 2026-11-13
+    notes: ""
+
+  # ------------------------------------------------------ data provenance
+  - id: TG-16
+    source: docs/DATA_PROVENANCE.md
+    quote: "describe how to obtain it here and keep only small samples in `data/sample/`."
+    relates_to: [DATA-1]
+    status: partial
+    check: [ci]
+    evidence: [.gitignore]
+    as_of: 2026-11-13
+    notes: "No data is committed; data/sample/ does not exist yet."
+
+  - id: TG-17
+    source: docs/DATA_PROVENANCE.md
+    quote: "| Dataset | Source | Version / vintage | Access date | License / terms | Category |"
+    relates_to: [DATA-2]
+    status: not_met
+    check: [ci, human]
+    evidence: [docs/DATA_PROVENANCE.md]
+    as_of: 2026-11-13
+    notes: "One row per dataset, with a category: public, state-provided, third-party or team-created."
+
+  - id: TG-18
+    source: docs/DATA_PROVENANCE.md
+    quote: "[State whether any dataset involves individuals, households, addresses, facilities, or restricted records."
+    relates_to: [DATA-3]
+    status: not_met
+    check: [human]
+    evidence: [docs/DATA_PROVENANCE.md]
+    as_of: 2026-11-13
+    notes: "Permit records involve addresses and names; only counts are kept (D-014)."
+
+  # ----------------------------------------------------------- disclosures
+  - id: TG-19
+    source: docs/DISCLOSURES.md
+    quote: "Confirm that the tool's terms permit submitting and openly licensing the generated output."
+    relates_to: [DISC-1]
+    status: not_started
+    check: [human]
+    evidence: [docs/DISCLOSURES.md]
+    as_of: 2026-11-13
+    notes: "Check the terms for Claude and any other AI tool used."
+
+  - id: TG-20
+    source: docs/DISCLOSURES.md
+    quote: "Flag any noncommercial, field-of-use, or acceptable-use restrictions."
+    relates_to: [DISC-2]
+    status: not_started
+    check: [human]
+    evidence: [docs/DISCLOSURES.md]
+    as_of: 2026-11-13
+    notes: "For the in-browser models, if the AI module is kept (P-19)."
+
+  - id: TG-21
+    source: docs/DISCLOSURES.md
+    quote: "Note whether there is a free tier, whether access could lapse, and any terms limiting commercial, government, or downstream use."
+    relates_to: [DISC-3, AVOID-3]
+    status: not_started
+    check: [human]
+    evidence: [docs/DISCLOSURES.md]
+    as_of: 2026-11-13
+    notes: "For each data host and model download host."
+
+  - id: TG-22
+    source: docs/DISCLOSURES.md
+    quote: "Ensure attribution requirements (e.g., an entry in NOTICE) are met."
+    relates_to: [DISC-4, LEGAL-3]
+    status: not_started
+    check: [human]
+    evidence: [NOTICE]
+    as_of: 2026-11-13
+    notes: "Vendored d3, topojson-client and web-llm; us-atlas boundaries."
+
+  # ------------------------------------------- model and assumptions overview
+  - id: TG-23
+    source: docs/MODEL_AND_ASSUMPTIONS.md
+    quote: "| Assumption | Value / choice | Rationale | Source |"
+    relates_to: [DEL-4, PRIN-3, JUDGE-M2]
+    status: not_started
+    check: [human]
+    evidence: [docs/MODEL_AND_ASSUMPTIONS.md]
+    as_of: 2026-11-13
+    notes: "An assumptions table with a value, a rationale and a source for each."
+
+  - id: TG-24
+    source: docs/MODEL_AND_ASSUMPTIONS.md
+    quote: "Just as important: for what decisions should it NOT be used?"
+    relates_to: [DEL-4, JUDGE-P3]
+    status: not_started
+    check: [human]
+    evidence: [docs/MODEL_AND_ASSUMPTIONS.md]
+    as_of: 2026-11-13
+    notes: ""
+
+  - id: TG-25
+    source: docs/MODEL_AND_ASSUMPTIONS.md
+    quote: "Keep it concise; clarity beats length."
+    relates_to: [DEL-4]
+    status: not_started
+    check: [human]
+    evidence: [docs/MODEL_AND_ASSUMPTIONS.md]
+    as_of: 2026-11-13
+    notes: ""
+
+  # ----------------------------------------------- policy scenario comparison
+  - id: TG-26
+    source: docs/POLICY_SCENARIO_COMPARISON.md
+    quote: "Rank the scenarios by their modeled effect on housing supply, relative to the baseline."
+    relates_to: [DEL-6, JUDGE-P1]
+    status: not_started
+    check: [human]
+    evidence: [docs/POLICY_SCENARIO_COMPARISON.md]
+    as_of: 2026-11-13
+    notes: ""
+
+  - id: TG-27
+    source: docs/POLICY_SCENARIO_COMPARISON.md
+    quote: "| Scenario | Modeled effect vs. baseline | Confidence | Notes |"
+    relates_to: [DEL-6, AVOID-4]
+    status: not_started
+    check: [human]
+    evidence: [docs/POLICY_SCENARIO_COMPARISON.md]
+    as_of: 2026-11-13
+    notes: "A ranking table with a confidence level for each scenario."
+
+  - id: TG-28
+    source: docs/POLICY_SCENARIO_COMPARISON.md
+    quote: "If you defined additional scenarios with your mentor, list them here too."
+    relates_to: [DEL-6, SCOPE-7]
+    status: not_applicable
+    check: [human]
+    evidence: []
+    as_of: 2026-11-13
+    notes: "Only if an extra scenario is adopted (P-20)."
+
+  # ------------------------------------------------- deck and demo video
+  - id: TG-29
+    source: docs/PRESENTATION_GUIDE.md
+    quote: "A concise deck (≤30 slides) covering:"
+    relates_to: [DEL-2]
+    status: not_started
+    check: [human]
+    evidence: []
+    as_of: 2026-11-13
+    notes: "Problem and tool; scenarios addressed; how it works; key findings; assumptions and limitations; how to use it."
+
+  - id: TG-30
+    source: docs/PRESENTATION_GUIDE.md
+    quote: "The tool running on real inputs (not slides about the tool)."
+    relates_to: [DEL-3]
+    status: not_started
+    check: [human]
+    evidence: []
+    as_of: 2026-11-13
+    notes: ""
+
+  - id: TG-31
+    source: docs/PRESENTATION_GUIDE.md
+    quote: "At least one scenario comparison from start to result."
+    relates_to: [DEL-3, JUDGE-U2]
+    status: not_started
+    check: [human]
+    evidence: []
+    as_of: 2026-11-13
+    notes: ""
+
+  - id: TG-32
+    source: docs/PRESENTATION_GUIDE.md
+    quote: "Where a user changes inputs and what changes in the output."
+    relates_to: [DEL-3, JUDGE-T4]
+    status: not_started
+    check: [human]
+    evidence: []
+    as_of: 2026-11-13
+    notes: ""
+
+  - id: TG-33
+    source: docs/PRESENTATION_GUIDE.md
+    quote: "Host it somewhere reviewers can view without an account, and put the link in your submission."
+    relates_to: [DEL-3, PROC-1]
+    status: not_started
+    check: [human]
+    evidence: []
+    as_of: 2026-11-13
+    notes: ""
+
+  - id: TG-34
+    source: docs/PRESENTATION_GUIDE.md
+    quote: "Name your biggest assumption out loud — reviewers reward honesty."
+    relates_to: [JUDGE-P2, PROC-7]
+    status: not_started
+    check: [human]
+    evidence: []
+    as_of: 2026-11-13
+    notes: ""

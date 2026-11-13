@@ -426,6 +426,157 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `Start HousingCast.command`, `Start HousingCast.bat`, `.gitattributes`, `scripts/serve_dashboard.py`; `design/README.md`.
 
+
+### D-051 · Data comes from its publisher by script; APIs are not required
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** Every dataset the tool requires is downloaded by script (`scripts/get_data.sh` or a successor) directly from the organization that publishes it, with its URL, version, access date, licence or terms and a SHA-256 checksum logged. An API is used only when it needs no key and no account. No large source dataset is committed. Data that cannot be fetched by script (records requests, interviews, reports) may only be an optional, documented check, never a required input.
+- **Why:** The Official Rules (§7b.iii) and the Handbook (Data and Resources) require "an automated data acquisition process that retrieves all required datasets from their authoritative source"; they do not require APIs. Keyless downloads avoid a manual sign-up step and a secret that must never be committed (requirements GATE-1, GATE-3, DATA-1).
+- **Alternatives considered:** requiring APIs (Census now needs a key, D-013); committing data (prohibited).
+- **Reversibility:** easy.
+- **Where:** `scripts/get_data.sh`; `docs/DATA_PROVENANCE.md`; `docs/requirements/register.yaml` (DATA-1, DATA-5). Follow-up: `us-atlas` boundaries are a third-party repackaging of Census files; fetch Census cartographic boundaries directly or document it as derived.
+
+### D-052 · Model family: simple supervised models, Monte Carlo ranges and sensitivity
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** Effects are estimated with simple supervised models whose effects can be read directly (for example a regularized linear model and a shallow tree). Two or three are fitted and their disagreement is shown as part of the uncertainty, not averaged away. Results are reported as Monte Carlo ranges with sensitivity charts. No unsupervised machine learning. The model family is fixed before results are seen.
+- **Why:** The Handbook asks to avoid opaque-box models and "point predictions without uncertainty", and prefers "direction, magnitude, uncertainty, and drivers" over forecasting complexity (AVOID-2, AVOID-4, PRIN-1).
+- **Alternatives considered:** a single complex model (causal forest) as the main estimate; arguing ML against probability analysis (the documents do not set them against each other).
+- **Reversibility:** moderate.
+- **Where:** plan (method sections, to update). Does not change `config/preregistration.yaml`; H1's comparison of a causal forest with a linear model is revisited in its own dated entry when the model is built.
+
+### D-053 · Financial feasibility is the mechanism linking policy to permits
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** A simple feasibility check for a typical 2-6-unit project (revenue from ACS rents and home values; construction cost from Census permit construction values; financing from a published mortgage-rate series; fees at the $50,000 benchmark) explains why a reform adds homes in some places and not others. Financing enters as a sensitivity input; the 50% fee scenario is one input to the same check. It is not a calibrated pro forma. Each source's terms are checked before use; paid cost data (for example RSMeans) is not used.
+- **Why:** Financing plays a central role in whether middle housing gets built, and the rubric rewards "alignment with economic and land-use logic" (JUDGE-M1). It also gives H4 its mechanism.
+- **Alternatives considered:** a full calibrated pro forma (OPTIONS_NOTE_2 option D; data risk); leaving finance out.
+- **Reversibility:** easy.
+- **Where:** plan (to update); `config/parameters.yaml` (to add); register SCN-5, JUDGE-M1, JUDGE-M2.
+
+### D-054 · Larger (30-100-unit) projects are a side note
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** The middle housing scenario follows the challenge definition: 2-6 units on parcels now limited to single-family use, up to three stories (townhouses and 2-6-unit buildings). Larger projects appear only in the scalability discussion and where findings transfer (for example parking), never as a main argument. Reforms that matter only for taller buildings (for example single-stair) are out of scope.
+- **Why:** Scenario 2 is defined that way (SCN-2). "Scalability" in the rubric means other states and datasets (JUDGE-R3), not larger buildings.
+- **Alternatives considered:** a full pivot to 30-100-unit projects (option B).
+- **Reversibility:** easy.
+- **Where:** plan; register SCN-2, JUDGE-R3.
+
+### D-055 · The requirements register is the baseline for every check against drift
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** `docs/requirements/register.yaml` lists every requirement in the Official Rules and the Handbook with an ID, a short quote, its source, how it is checked (CI, review agent or person), the evidence and its status. Authority order: Official Rules, then Handbook, then the register, then this log, then the plan. The two PDFs stay local and git-ignored (D-002); the register pins their SHA-256 checksums. A root `CLAUDE.md` points every Claude session to the register. The team's own interpretations live in the register's `interpretations` section, labelled as ours, never mixed with the documents' text.
+- **Why:** Plans and notes keep growing and can drift from the two documents that decide eligibility and scoring.
+- **Alternatives considered:** committing the PDFs (redistribution rights unclear); a checklist in prose only (not machine-checkable).
+- **Reversibility:** easy.
+- **Where:** `docs/requirements/`, `CLAUDE.md`; CI and review agents (steps 3-4 of the drift-guard plan).
+
+### D-056 · Requirements split into separate files, with a sentence-level coverage ledger (amends D-055)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-055
+- **Decision:** `docs/requirements/register.yaml` is replaced by four files. `requirements.yaml` holds only what the Official Rules and the Handbook say (ID, source, verbatim quote, kind and the words that decided the kind). `status.yaml` holds our tracking (status, evidence, notes). `team_rules.yaml` holds the rules we set for ourselves (OURS-n) and team dates. `coverage.yaml` maps every sentence, list item and heading of both documents (469 in all) to a requirement or to a stated exclusion (heading, context, definition, organizer, legal). `scripts/check_requirements.py` fails if any sentence is unassigned, any requirement traces to no sentence, any quote is not word for word, or any sentence inside a quote is not mapped to it. Building the ledger added 29 requirements that had been missed (now 111), including participant eligibility, the main dependency-licence rule, the template recommendation, the demo-round guidance and the legal terms that need action (for example no unauthorized use of the Sponsor's name or logo). LIC-2 is marked not applicable (it applies only to licences other than Apache-2.0). A new status, `to_confirm`, marks facts only a person can confirm.
+- **Why:** Requirements must be strictly limited to the two documents, and comprehensiveness must be checkable rather than assumed.
+- **Alternatives considered:** keeping one file with an interpretations section (D-055); storing the documents' full text in the ledger (rejected: copyright, D-002; only the first words are stored, and a full-text view is written locally to the git-ignored `outputs/`).
+- **Reversibility:** easy.
+- **Where:** `docs/requirements/`, `scripts/check_requirements.py`, `CLAUDE.md`.
+
+### D-057 · Context exclusions reviewed: 13 sentences mapped, two requirements added (amends D-056)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-056
+- **Decision:** After reviewing the 26 sentences excluded as "context", 13 are mapped to requirements. Two new requirements: PRIN-5, the Challenge's purpose (Rules background: tools that estimate the likely effects of reforms before implementation, understandable to non-specialists, not too data-intensive to apply broadly), and PRIN-6, the Official Rules prevail over the Handbook (with the Handbook's note that its checklist is advisory). Handbook text calling the Challenge methodology-agnostic is mapped to PRIN-4; the comparability rationale to SCOPE-3; "AI-assisted development is permitted and expected" to JUDGE-T7. The remaining 13 stay excluded as context, described as preamble, Arnold Ventures name and logo, platform, mentors and office hours, and FAQs. Now 113 requirements.
+- **Why:** Some context carries meaning the project depends on (its purpose and which document prevails).
+- **Alternatives considered:** leaving all context excluded and linked.
+- **Reversibility:** easy.
+- **Where:** `docs/requirements/requirements.yaml`, `status.yaml`, `coverage.yaml`.
+
+### D-058 · An ordered classification procedure with closed codes; FAQ fully included; team rules file dropped (amends D-056, D-057)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-056, D-057
+- **Decision:** `coverage.yaml` now defines an ordered procedure; each sentence takes the first code that fits, with no catch-all. Step 1 `definition` (Glossary); step 2 `faq` (every FAQ sentence is mapped, questions and one-word answers to the same IDs as their answer); step 3 `heading.number`, `heading.title`, `heading.navigation`, `heading.footer`; step 4 mapped, if any of seven tests M1-M7 applies; step 5 nine `legal.*` codes by legal effect; step 6 `context.platform`, `context.mentors`, `context.party`; step 7 `organizer`. Each code has a guard the checker enforces, and excluded headings, context or organizer sentences containing obligation words need a written note. Kinds are decided by ordered rules K1-K6 recorded in `requirements.yaml`. Applying the procedure strictly reclassified several sentences (for example "Please read these Official Rules" is mapped to LEGAL-1; paragraph labels are headings, and 11 quotes were trimmed to drop them), added JUDGE-W1 (criterion weights) and changed four kinds to required (AVOID-2, AVOID-5, PROC-1, PROC-2). Now 114 requirements. `team_rules.yaml` is dropped; the team's own rules stay in this log (D-051 to D-055).
+- **Why:** No grey area between included and excluded, and the same inputs must always give the same requirements folder.
+- **Alternatives considered:** free-text exclusion reasons (D-056); keeping a team rules file.
+- **Reversibility:** easy.
+- **Where:** `docs/requirements/`, `scripts/check_requirements.py`, `CLAUDE.md`.
+
+### D-059 · Exclusions manually reviewed; inclusion is the default; the FAQ is excluded (amends D-058)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-058
+- **Decision:** The seven mapping tests (M1-M7) are dropped. Every sentence of the two documents is included and mapped to the requirements it supports, unless it was manually reviewed and placed in an exclusion category: definition, faq, headings, legal, platform, mentors, party or organizer. Jacob reviewed all 212 candidates on 2026-11-13: the 196 already excluded stay excluded (including the Glossary definitions, mentors and organizer sentences offered for inclusion), and all 16 FAQ sentences are now excluded as `faq`, linked to the requirements their answers restate. No requirement depended on the FAQ alone. Totals: 114 requirements; 257 sentences included, 212 excluded. A person must review any future change to an exclusion; Claude may propose one but not make it (CLAUDE.md).
+- **Why:** One simple rule (included unless reviewed and excluded) with a closed set of categories is easier to check and to repeat than tests applied to every sentence.
+- **Alternatives considered:** keeping M1-M7; keeping the FAQ always included (D-058).
+- **Reversibility:** easy.
+- **Where:** `docs/requirements/coverage.yaml`, `scripts/check_requirements.py`, `CLAUDE.md`.
+
+### D-060 · One code each for headings and legal terms (amends D-058, D-059)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-058, D-059
+- **Decision:** The four heading codes (number, title, navigation, footer) become one code, `heading`, and the nine legal codes become one code, `legal`. The exclusion categories are now: definition, faq, heading, legal, platform, mentors, party, organizer. Guards: `heading` is at most 10 words or website navigation; `legal` applies to the Official Rules only. No sentence changed between included and excluded.
+- **Why:** Simpler categories; the sub-types added detail nobody needed for review.
+- **Alternatives considered:** keeping the sub-types.
+- **Reversibility:** easy.
+- **Where:** `docs/requirements/coverage.yaml`, `scripts/check_requirements.py`.
+
+### D-061 · Exclusion categories defined in one sentence each (amends D-060)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-060
+- **Decision:** Each of the eight exclusion categories is defined in exactly one sentence, and the checker enforces it. `definition` now reads: "A Glossary entry, which explains a term but adds no requirement of its own." No sentence changed between included and excluded.
+- **Why:** Short, unambiguous definitions are easier to apply the same way every time.
+- **Alternatives considered:** multi-sentence definitions (D-058 to D-060).
+- **Reversibility:** easy.
+- **Where:** `docs/requirements/coverage.yaml`, `scripts/check_requirements.py`.
+
+### D-062 · Status and coverage kept as Markdown tables (amends D-056)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-056
+- **Decision:** `docs/requirements/status.yaml` and `coverage.yaml` become `STATUS.md` and `COVERAGE.md`, so they read well on GitHub. Each holds its data in Markdown tables with a fixed layout that `scripts/check_requirements.py` parses. `--format` rewrites both in canonical layout and `--check` fails if either is not in it, so the same data always gives the same files. The data did not change (verified by a round trip). `requirements.yaml` stays YAML. The category guards are now listed in the checker rather than in the coverage file.
+- **Why:** Easier to read and review in the repository.
+- **Alternatives considered:** keeping YAML (easier for scripts, harder to read).
+- **Reversibility:** easy.
+- **Where:** `docs/requirements/`, `scripts/check_requirements.py`, `CLAUDE.md`.
+
+### D-063 · YAML stays the source; STATUS.md and COVERAGE.md are generated views (supersedes D-062)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Supersedes:** D-062
+- **Decision:** `status.yaml` and `coverage.yaml` remain the files people edit. `STATUS.md` and `COVERAGE.md` are generated from them by `scripts/check_requirements.py`, alongside `REQUIREMENTS.md`, for reading on GitHub, and are never edited by hand. `--check` fails if any of the three views is out of date. The data is unchanged.
+- **Why:** D-062 misread the request: the Markdown files were meant to supplement the YAML, not replace it.
+- **Alternatives considered:** Markdown as the source (D-062).
+- **Reversibility:** easy.
+- **Where:** `docs/requirements/`, `scripts/check_requirements.py`, `CLAUDE.md`.
+
+### D-064 · Track the starter template's guidance separately from the requirements
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** `docs/requirements/template_guidance.yaml` tracks 34 items (TG-1 to TG-34) that the organizers' starter template adds beyond the Official Rules and the Handbook, from `docs/REPO_SETUP_GUIDE.md`, `examples/command-contract/README.md`, `README.md`, `docs/DATA_PROVENANCE.md`, `docs/DISCLOSURES.md`, `docs/MODEL_AND_ASSUMPTIONS.md`, `docs/POLICY_SCENARIO_COMPARISON.md`, `docs/PRESENTATION_GUIDE.md` and `SECURITY.md`. Each has a verbatim quote, the requirements it helps meet, a status and notes. It also lists four places where `docs/CHALLENGE_SPEC.md` disagrees with the two documents (TD-1 to TD-4); the two documents win. Quotes are checked against the template files as first committed (commit 91f0e73), so filling in a template does not break the check. `TEMPLATE_GUIDANCE.md` is generated from it. These items are not requirements and never enter `requirements.yaml`.
+- **Why:** The template shows how the organizers expect the requirements to be met; tracking it catches gaps such as the missing `.github/` workflows, push protection and private vulnerability reporting.
+- **Alternatives considered:** folding the items into the step 2 and 3 work without tracking; adding them to `requirements.yaml` (rejected: requirements come only from the two documents).
+- **Reversibility:** easy.
+- **Where:** `docs/requirements/template_guidance.yaml`, `TEMPLATE_GUIDANCE.md`, `scripts/check_requirements.py`, `CLAUDE.md`.
+
+### D-065 · Challenge requirements renamed and given one home, with the source PDFs inside it
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** `docs/requirements/` becomes `docs/challenge-requirements/`; `requirements.yaml` becomes `challenge_requirements.yaml` and `REQUIREMENTS.md` becomes `CHALLENGE_REQUIREMENTS.md`. The Official Rules and Handbook PDFs move from `materials/rules_and_competition/` to `docs/challenge-requirements/source/`, which is git-ignored (D-002). The checker now fails when a PDF is missing on a team member's computer, and skips the document checks only in CI (where the `CI` environment variable is set). `CHALLENGE_REQUIREMENTS.md` shows each requirement's Check (CI, agent or human) again.
+- **Why:** One folder for everything about the challenge requirements; the name says whose requirements they are. Moving the PDFs into `docs/` had left them un-ignored and the checker silently skipping its document checks.
+- **Alternatives considered:** keeping the PDFs in `materials/` (already ignored); the folder name `challenge_requirements` (the hyphenated form matches other repository paths such as `command-contract` and reads well in URLs).
+- **Reversibility:** easy.
+- **Where:** `docs/challenge-requirements/`, `scripts/check_requirements.py`, `.gitignore`, `CLAUDE.md`, `materials/TO_DOWNLOAD.md`.
+
+### D-066 · Template guidance carries a Check, like the requirements (amends D-064)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-064
+- **Decision:** Every TG and TD item in `template_guidance.yaml` has a `check` (ci, agent, human), validated by the checker and shown as a Check column in `TEMPLATE_GUIDANCE.md`. The four discrepancies (TD-1 to TD-4) are checked by a review agent and a person.
+- **Why:** Template guidance should be verified the same way the challenge requirements are.
+- **Reversibility:** easy.
+- **Where:** `docs/challenge-requirements/template_guidance.yaml`, `TEMPLATE_GUIDANCE.md`, `scripts/check_requirements.py`.
+
+### D-067 · Template discrepancies are not tracked; the two documents prevail (amends D-064, D-066)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-064, D-066
+- **Decision:** TD-1 to TD-4 (places where `docs/CHALLENGE_SPEC.md` differs from the Official Rules and the Handbook) are removed. Where any template file differs from the two documents, the Official Rules and the Handbook prevail (PRIN-6), so no list of differences is kept and no note is added to `CHALLENGE_SPEC.md`. TD IDs are retired.
+- **Why:** The precedence is already settled by the documents themselves; tracking each difference adds nothing.
+- **Reversibility:** easy.
+- **Where:** `docs/challenge-requirements/template_guidance.yaml`, `CLAUDE.md`.
+
+### D-068 · All of materials/ is git-ignored; the source list moves to docs/REFERENCES.md (settles O-07)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Settles:** O-07
+- **Decision:** `.gitignore` ignores the whole `materials/` folder instead of selected files. `materials/TO_DOWNLOAD.md` moves to `docs/REFERENCES.md`, which lists every reference document and where to get it. The seven Arizona statute and fact-sheet PDFs are untracked (local copies kept); they remain in earlier commits, which is acceptable for public government documents. Two citations in `config/reform_events.yaml` that named local files now give the official link or a citation instead. `Claude outputs/` is also git-ignored.
+- **Why:** One rule instead of per-file decisions, so nothing new in `materials/` (reports, notes, recordings) can be committed by accident; sources are fetched from where they are published (DATA-1).
+- **Alternatives considered:** keeping the Arizona PDFs tracked; ignoring `materials/` but keeping `TO_DOWNLOAD.md` inside it.
+- **Reversibility:** easy.
+- **Where:** `.gitignore`, `docs/REFERENCES.md`, `config/reform_events.yaml`.
+
+### D-069 · The requirements checker reads the PDFs with PDFium, not Poppler; Python packages listed in requirements.txt
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** `scripts/check_requirements.py` reads the Official Rules and Handbook PDFs with `pypdfium2` (Apache-2.0 or BSD-3-Clause) instead of Poppler's `pdftotext` (GPL). Its normalization also turns PDFium's line-break hyphen marker (U+FFFE) into a hyphen and removes the challenge website's menu, like the page headers and footers. The coverage ledger moves to `splitter: v2` (version 3.4): three entries got new hashes (the opening sentence of each document, where `pdftotext` had mixed in the website menu) and Handbook segments 77 and 78 (the dataset list, which `pdftotext` had split around a note our team added to the PDF) are now one segment mapped to DATA-5 and DATA-6, so later Handbook segments are numbered one lower (468 segments). No sentence moved between included and excluded, and no requirement changed. A new `requirements.txt` lists every Python package the project uses, pinned with its licence: PyYAML (MIT), pypdfium2, openpyxl (MIT).
+- **Why:** Poppler is copyleft; dependencies must be permissive (LIC-3, LIC-4), and the checker could not run without it. The project had no dependency manifest, so the SBOM could not see PyYAML or openpyxl (LIC-3: "Your SBOM ... is the source of truth").
+- **Alternatives considered:** installing Poppler locally and flagging it under LIC-3 (copyleft tool in the workflow); pdfminer.six and pypdf (both permissive, but they matched far fewer recorded sentences).
+- **Reversibility:** easy.
+- **Where:** `scripts/check_requirements.py`, `docs/challenge-requirements/coverage.yaml`, `requirements.txt`, `tests/test_check_requirements.py`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)
@@ -439,13 +590,16 @@ Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
 | P-09 | Publication format [16] | LaTeX, sharing the plan's typesetting | Plan v4 | No |
 | P-10 | GitHub Pages [18] | Optional extra, disclosed; local run required | Plan v4 | No |
 | P-14 | Inventory small Arizona cities' current ADU rules | Yes; start with the League's replies | D16 note | No |
+| P-19 | Scope of the in-tool AI (D-045 to D-050) | Make it an optional module, off by default, with tests for the local server's lock-down; or move it to post-competition. It is not required and adds disclosure, testing, security and stability work (AVOID-5, DISC-2, JUDGE-U4) | 2026-11-13 requirements review | No |
+| P-20 | An additional state-specific scenario | Minimum lot size reform (gentler) or no zoning, only with mentor guidance and a live debate in the target state (SCOPE-7); in addition to the three benchmark scenarios, never instead | 2026-11-13 requirements review | No |
+| P-21 | Rule: never edit or delete the original starter template's files; add files instead | Adopt the manifest of locked, add-only, fill-in and configure files in `notes/2026-11-13_template_integrity_rule.md`. **Raise when setting up CI, CodeQL and Dependabot (drift-guard step 3)** | 2026-11-13 template review | No |
 
 ## Open (needs a choice or a number)
 
 | ID | Decision | What is needed | Source | Blocks next week? |
 |---|---|---|---|---|
 | O-01 | Population count for Arizona coverage [9] | Which count defines "above 75,000": state (OEO) estimates, Census 2024 estimates (now in the League file) or ACS; test both | Plan v4 | No |
-| O-07 | Arizona statute PDFs | Keep tracked in git or add to `.gitignore` | Next steps | No |
+| ~~O-07~~ | ~~Arizona statute PDFs~~ | **Settled by D-068:** all of `materials/` is git-ignored | Next steps | No |
 | O-08 | Fee threshold in records requests | Amount above which cities must send an estimate (drafts use $50) | Records request drafts | No |
 
 ## Already settled by entries above

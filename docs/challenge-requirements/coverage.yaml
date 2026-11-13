@@ -1,0 +1,515 @@
+# Coverage ledger: every sentence of both documents, classified
+#
+# Decision log D-056 to D-058. scripts/check_requirements.py splits each local PDF
+# into segments (sentences, list items and headings) the same way every time
+# ("splitter: v2": text read with PDFium, D-069), and compares them with this list
+# in order, by hash.
+#
+# Every segment is included by default and maps to the requirement IDs it
+# supports (ids). A segment is excluded only if it was manually reviewed and
+# placed in one of the categories under `exclusions` (excluded), optionally
+# linked to related requirements (see).
+#
+# Excluded heading, platform, mentors, party and organizer segments that
+# contain must, shall, should, required, may not, encouraged, recommended or
+# only need a `note` saying why they are not requirements.
+#
+# Only the first words of each segment are stored (starts), not the full text:
+# the documents are the organizers' copyright (D-002). For a full-text view, run:
+#   python3 scripts/check_requirements.py --coverage-report outputs/requirements_coverage.md
+#
+# Note: under splitter v1 (pdftotext), handbook segment 77 contained "Can we use ...
+# augmented ... computation?", a note our team added to the PDF. PDFium does not read
+# annotations, so since v2 that segment holds only the Handbook's dataset list (D-069).
+
+version: 3.4
+updated: 2026-11-13
+splitter: v2
+
+exclusions:
+  rule: "Every sentence is included (mapped to the requirement IDs it supports) unless it was manually reviewed and placed in one of the categories below. If a sentence fits two categories, the first one listed wins."
+  reviewed_by: Jacob
+  reviewed_on: 2026-11-13
+  categories:
+    - {group: Definitions, code: definition, definition: "A Glossary entry, which explains a term but adds no requirement of its own.", guard: "Only Glossary sentences may use it, and every Glossary sentence must."}
+    - {group: FAQ, code: faq, definition: "A Frequently Asked Questions sentence, whose answer only restates a requirement already captured from the Official Rules or the Handbook.", guard: "Only FAQ sentences may use it, and every FAQ sentence must."}
+    - {group: Headings, code: heading, definition: "A section title, paragraph label, list number, navigation link or page footer with no content of its own (list items and lead-ins containing must, shall, should, may or required are content, not headings).", guard: "At most 10 words, or website navigation text (contains \"About Schedule FAQ\")."}
+    - {group: Legal, code: legal, definition: "An Official Rules legal term (a notice, disclaimer, release, consent, dispute, transfer, survival, discretion or indemnity clause) that binds participants but needs nothing in the tool or documents.", guard: "Official Rules only."}
+    - {group: Platform, code: platform, definition: "A sentence describing the Challenge Platform or the resources it provides.", guard: "Contains \"Platform\"."}
+    - {group: Mentors, code: mentors, definition: "A sentence describing the mentors or their office hours.", guard: "Contains \"mentor\"."}
+    - {group: Party, code: party, definition: "A sentence naming the Sponsor or Administrator or giving their address.", guard: "Contains \"Arnold Ventures\", \"The Turnout\" or \"Box 7316\"."}
+    - {group: Organizer, code: organizer, definition: "A sentence describing what the Sponsor, Administrator or judges do, decide, schedule or award (judging, eligibility review, demo-round logistics, prizes, announcements, the gallery, the report, and requests for the winner list or the Rules).", guard: "Contains one of: Sponsor, Administrator, judg, Judg, winner, Winner, prize, Prize, win, demo, presentation, Period, Request, gallery, report."}
+
+segments:
+
+  handbook:
+    - {n: 0, hash: "34b3eae4ab5f", ids: [PRIN-6], starts: "Housing Data and Technology Innovation Challenge Participant"}
+    - {n: 1, hash: "802e5819c224", ids: [PRIN-6], starts: "In the event of any conflict between"}
+    - {n: 2, hash: "2edf0d7131c0", ids: [SCOPE-1], starts: "The Challenge We invite Teams of eligible"}
+    - {n: 3, hash: "810a4acce520", ids: [SCOPE-1, SCOPE-3, PRIN-2, LIC-1], starts: "Each tool should:"}
+    - {n: 4, hash: "c977dbe78522", excluded: heading, starts: "1."}
+    - {n: 5, hash: "901ff3e77026", ids: [SCOPE-1], starts: "Address housing supply at the state level."}
+    - {n: 6, hash: "246f1f08fa1e", ids: [SCOPE-1], starts: "Tools should estimate aggregate, statewide impacts of"}
+    - {n: 7, hash: "1a7de775f0bf", ids: [SCOPE-1], starts: "Tools may estimate impacts at smaller levels"}
+    - {n: 8, hash: "6bc54f13bea5", excluded: heading, starts: "2."}
+    - {n: 9, hash: "cb1e2b56dc5d", ids: [SCOPE-3], starts: "Respond to a standard set of policy"}
+    - {n: 10, hash: "ddd4001a4f17", ids: [SCOPE-2, SCOPE-3], starts: "All Submissions must estimate a baseline scenario,"}
+    - {n: 11, hash: "76cc88c8dac9", ids: [SCOPE-3], starts: "This ensures cross-team comparability while allowing teams"}
+    - {n: 12, hash: "267c23695b6e", excluded: heading, starts: "3."}
+    - {n: 13, hash: "b1711d62d0f3", ids: [PRIN-2], starts: "Be transparent, replicable, and explainable."}
+    - {n: 14, hash: "0e6ebea6f822", ids: [PRIN-2], starts: "A policymaker without a technical background should"}
+    - {n: 15, hash: "a41f61830dc0", ids: [PRIN-3], starts: "Teams may make modeling and policy design"}
+    - {n: 16, hash: "23f663630e2f", excluded: heading, starts: "4."}
+    - {n: 17, hash: "8733bda0b652", ids: [LIC-1], starts: "Be open source."}
+    - {n: 18, hash: "947bacd4372a", ids: [LIC-1], starts: "All Submissions must be published under an"}
+    - {n: 19, hash: "d81bb1439faa", ids: [PRIN-4], starts: "The Challenge is methodology-agnostic."}
+    - {n: 20, hash: "3aa8cca26a2c", ids: [PRIN-4], starts: "Your tool might be an econometric model,"}
+    - {n: 21, hash: "72449ba1c1d7", ids: [PRIN-4], starts: "What matters is that it rigorously and"}
+    - {n: 22, hash: "b674be7448e0", ids: [PRIN-1], starts: "Precise forecasts are less important than tools"}
+    - {n: 23, hash: "6c703a949be7", ids: [PRIN-1], starts: "Successful Submissions will prioritize transparency, interpretability, and"}
+    - {n: 24, hash: "2be598798f9f", excluded: heading, starts: "What to Avoid Parcel-level precision."}
+    - {n: 25, hash: "4c0d25089982", ids: [AVOID-1], starts: "State-or region-level breadth and policy relevance will"}
+    - {n: 26, hash: "99d2dddbf4ae", ids: [AVOID-1], starts: "Tools that sacrifice transparency for fine-grained precision"}
+    - {n: 27, hash: "7c44bdd5dd01", excluded: heading, starts: "Opaque-box models."}
+    - {n: 28, hash: "18642b4a403d", ids: [AVOID-2], starts: "Machine learning approaches are welcome, but only"}
+    - {n: 29, hash: "5688b68a0447", ids: [AVOID-2], starts: "A model that produces numbers without explaining"}
+    - {n: 30, hash: "4f138e70a3e9", excluded: heading, starts: "Closed or paywalled dependencies without a free-access"}
+    - {n: 31, hash: "fc9f8cfe3a05", ids: [LIC-1], starts: "Submissions must be open source."}
+    - {n: 32, hash: "d775f2b49848", ids: [AVOID-3], starts: "Tools that rely on paid licenses, proprietary"}
+    - {n: 33, hash: "d1825ebaa54c", excluded: heading, starts: "Point predictions without uncertainty."}
+    - {n: 34, hash: "9723891eeaaf", ids: [AVOID-4], starts: "We prefer tools that present results as"}
+    - {n: 35, hash: "4d8297f71723", excluded: heading, starts: "Unverified AI-generated code."}
+    - {n: 36, hash: "7807aa016db8", ids: [AVOID-5], starts: "AI-assisted development is welcome, but Submissions must"}
+    - {n: 37, hash: "476ec8038ac2", ids: [AVOID-5], starts: "Code that the Team cannot explain, that"}
+    - {n: 38, hash: "51416f7208ab", ids: [SCOPE-2], starts: "Benchmark Policy Scenarios To enable meaningful comparison"}
+    - {n: 39, hash: "148995075fce", ids: [SCOPE-4], starts: "Teams should assume a five year time"}
+    - {n: 40, hash: "d59902e57f34", ids: [SCOPE-5], starts: "Teams may choose the housing outcome they"}
+    - {n: 41, hash: "f09215179a41", ids: [SCOPE-3], starts: "Teams must also estimate the change in"}
+    - {n: 42, hash: "680b6a7a4e8a", ids: [SCOPE-6], starts: "For each scenario addressed, Teams should demonstrate:"}
+    - {n: 43, hash: "c4354477075f", ids: [SCOPE-6], starts: "How the scenario changes the tool's outputs"}
+    - {n: 44, hash: "fa2e350e840a", ids: [SCOPE-6], starts: "What drives the differences (assumptions, data, model"}
+    - {n: 45, hash: "463254cf678a", ids: [SCOPE-6], starts: "How sensitive the results are to key"}
+    - {n: 46, hash: "3a0f31e571a9", ids: [SCOPE-2], starts: "Baseline scenario Housing production under the current"}
+    - {n: 47, hash: "bc0dc5104406", excluded: heading, starts: "The five scenarios 1."}
+    - {n: 48, hash: "44e5a0c4f1ec", ids: [SCN-1], starts: "Accessory Dwelling Units (ADUs) Model the effect"}
+    - {n: 49, hash: "d2653a474546", ids: [SCN-1], starts: "Assume detached and semi-detached ADUs of at"}
+    - {n: 50, hash: "6bc54f13bea5", excluded: heading, starts: "2."}
+    - {n: 51, hash: "2511faf19820", ids: [SCN-2], starts: "Missing Middle/Gentle Density Model the effect of"}
+    - {n: 52, hash: "2362118e9ccc", ids: [SCN-2], starts: "This scenario reflects the \"gentle density\" reforms"}
+    - {n: 53, hash: "52aa240a4ad8", ids: [SCN-2], starts: "Teams may assume that setback and lot"}
+    - {n: 54, hash: "267c23695b6e", excluded: heading, starts: "3."}
+    - {n: 55, hash: "6635471a957b", ids: [SCN-3], starts: "Transit-Oriented Density Model the effect of increasing"}
+    - {n: 56, hash: "9e12c2475dca", ids: [SCN-3], starts: "Teams should define major transit stops and"}
+    - {n: 57, hash: "2fa285df11a0", ids: [SCN-3], starts: "Teams may assume that parking requirements are"}
+    - {n: 58, hash: "23f663630e2f", excluded: heading, starts: "4."}
+    - {n: 59, hash: "bfe53ec82e05", ids: [SCN-4], starts: "Parking Requirement Reduction Model the effects of"}
+    - {n: 60, hash: "e11ac8634317", ids: [SCN-4], starts: "Specify assumptions about developer-provided parking in the"}
+    - {n: 61, hash: "540dd397b2d3", excluded: heading, starts: "5."}
+    - {n: 62, hash: "04a8196680e6", ids: [SCN-5], starts: "Development Fee Reduction Model the effect of"}
+    - {n: 63, hash: "3f36e0aeeae7", ids: [SCN-5], starts: "For comparability across submissions, Teams should assume"}
+    - {n: 64, hash: "9d9b1695df85", ids: [SCOPE-7], starts: "Teams are encouraged to develop additional state-specific"}
+    - {n: 65, hash: "16eb19162b27", excluded: heading, starts: "Technical, Reproducibility, and Security Guidance Starter template"}
+    - {n: 66, hash: "07132a1c406c", ids: [TECH-1], starts: "To put every Team on equal footing,"}
+    - {n: 67, hash: "70c95165d757", ids: [TECH-1], starts: "The template pre-configures the required workflows and"}
+    - {n: 68, hash: "aae7fc10eab2", ids: [TECH-1], starts: "Using the template is strongly recommended but"}
+    - {n: 69, hash: "4e5ab2d57b54", excluded: heading, starts: "Languages."}
+    - {n: 70, hash: "32e1abd28831", ids: [PROC-4], starts: "Any memory-safe language is acceptable (e.g., Python,"}
+    - {n: 71, hash: "7f8d54e7a650", ids: [TECH-2], starts: "Where a required tool does not support"}
+    - {n: 72, hash: "e68e889e8674", excluded: heading, starts: "Data and Resources Provided data."}
+    - {n: 73, hash: "c6f0b4047425", ids: [DATA-6], starts: "Teams should use available real-world datasets, which"}
+    - {n: 74, hash: "69aacde36a49", excluded: heading, note: "Title; \"Recommended\" describes the list below it, which is mapped (DATA-5).", starts: "Recommended public data sources."}
+    - {n: 75, hash: "9f0e2b025267", ids: [DATA-5], starts: "Teams are encouraged to use nationally available"}
+    - {n: 76, hash: "5e4eb7c58d53", ids: [DATA-5], starts: "U.S."}
+    - {n: 77, hash: "f31c615ddef3", ids: [DATA-5, DATA-6], starts: "Census Bureau/American Community Survey (ACS) Bureau of"}
+    - {n: 78, hash: "b183470af4cd", ids: [DATA-6], starts: "Teams may augment the provided datasets with"}
+    - {n: 79, hash: "435b00ee2626", excluded: heading, starts: "Provenance."}
+    - {n: 80, hash: "00e1c251f891", ids: [DATA-2], starts: "Document every dataset's source, version, access date,"}
+    - {n: 81, hash: "0897e73825cb", excluded: heading, starts: "Sensitive and restricted data."}
+    - {n: 82, hash: "00225ba9b81d", ids: [DATA-3], starts: "Do not use sensitive, confidential, restricted-use, or"}
+    - {n: 83, hash: "f57b855bb085", ids: [DATA-3], starts: "If you use de-identified or aggregated data,"}
+    - {n: 84, hash: "7a5024b7bd4f", excluded: heading, starts: "Embedding data."}
+    - {n: 85, hash: "0143c1a06e75", ids: [DATA-1], starts: "Teams must not include large source datasets"}
+    - {n: 86, hash: "e8f906d69cd9", ids: [DATA-1], starts: "Instead, Submissions must include an automated data"}
+    - {n: 87, hash: "7a62c3bcbb85", ids: [DATA-4], starts: "You are solely responsible for complying with"}
+    - {n: 88, hash: "36920e0f447d", excluded: platform, see: [TECH-1], starts: "Starter Materials and Resources The Challenge Platform"}
+    - {n: 89, hash: "f486980c9253", ids: [TECH-1], starts: "Template repository — a pre-configured GitHub template"}
+    - {n: 90, hash: "57f96b18f35a", ids: [TECH-1], starts: "Reference example — a small, transparent example"}
+    - {n: 91, hash: "9cbbc83b2bf5", ids: [TECH-1], starts: "Document templates — Model & Assumptions Overview,"}
+    - {n: 92, hash: "33d8b68f4bd2", ids: [TECH-1], starts: "Repository setup guide — steps to enable"}
+    - {n: 93, hash: "ca6dbfe1d438", ids: [DATA-5], starts: "Curated dataset list — starting-point datasets with"}
+    - {n: 94, hash: "9a58c73d96e0", excluded: heading, starts: "Publication and Post-Challenge Public gallery."}
+    - {n: 95, hash: "5f603b8b461f", excluded: organizer, starts: "Submissions may be featured in a public"}
+    - {n: 96, hash: "3cc45bdaf770", ids: [LIC-1], starts: "Because all submissions are open source, their"}
+    - {n: 97, hash: "e9fcf27dece7", excluded: heading, starts: "Post-challenge report."}
+    - {n: 98, hash: "f5a4c0b185ad", excluded: organizer, starts: "Sponsor or Administrator may publish a report"}
+    - {n: 99, hash: "99e272035db5", excluded: heading, starts: "Continued availability."}
+    - {n: 100, hash: "7aafa38dbf05", ids: [PROC-8], starts: "Winning teams are encouraged to keep their"}
+    - {n: 101, hash: "c2e7a65dea4e", excluded: faq, see: [PROC-4], starts: "Frequently Asked Questions Can I use any"}
+    - {n: 102, hash: "5f9a2b795615", excluded: faq, see: [PROC-4], starts: "Yes."}
+    - {n: 103, hash: "437d585d12bf", excluded: faq, see: [PROC-4], starts: "Any language is acceptable, provided your Submission"}
+    - {n: 104, hash: "9280576d13b5", excluded: faq, see: [TECH-1], starts: "Do I have to use the starter"}
+    - {n: 105, hash: "3189409b52d2", excluded: faq, see: [TECH-1], starts: "No, but it is strongly recommended—it pre-configures"}
+    - {n: 106, hash: "47901e021d8e", excluded: faq, see: [AVOID-5, DISC-1], starts: "Can I use AI tools to write"}
+    - {n: 107, hash: "5f9a2b795615", excluded: faq, see: [AVOID-5, DISC-1], starts: "Yes."}
+    - {n: 108, hash: "de33d2120655", excluded: faq, see: [AVOID-5, DISC-1], starts: "You must be able to explain, test,"}
+    - {n: 109, hash: "41e7e1ce1d75", excluded: faq, see: [SCOPE-3], starts: "Which scenarios must I model?"}
+    - {n: 110, hash: "062dc54fde99", excluded: faq, see: [SCOPE-3], starts: "The baseline plus at least three of"}
+    - {n: 111, hash: "869e5826907b", excluded: faq, see: [LIC-1], starts: "Does open-sourcing my code mean I give"}
+    - {n: 112, hash: "38178a20b470", excluded: faq, see: [LIC-1], starts: "No."}
+    - {n: 113, hash: "15b2d8d98c09", excluded: faq, see: [LIC-1], starts: "An open-source license grants use rights; it"}
+    - {n: 114, hash: "efc61a916d54", excluded: faq, see: [AVOID-3, DISC-3, DISC-4], starts: "Can I use paid or proprietary data"}
+    - {n: 115, hash: "05788053f25a", excluded: faq, see: [AVOID-3], starts: "Yes, if there is a clear path"}
+    - {n: 116, hash: "773bd1586a62", excluded: faq, see: [DISC-3, DISC-4], starts: "In addition, you must disclose all such"}
+    - {n: 117, hash: "83753ada1e3a", excluded: definition, see: [SCN-1], starts: "Glossary ADU (Accessory Dwelling Unit): a secondary"}
+    - {n: 118, hash: "139d1be8532f", excluded: definition, see: [SCN-2], starts: "Missing middle: housing types between single-family homes"}
+    - {n: 119, hash: "592175b8e50b", excluded: definition, see: [SCN-3], starts: "Floor area ratio (FAR): the ratio of"}
+    - {n: 120, hash: "e1de7072cc64", excluded: definition, starts: "Pro forma: a financial model estimating a"}
+    - {n: 121, hash: "618d38fec151", excluded: definition, see: [SCOPE-2], starts: "Baseline: modeled housing production under current rules,"}
+    - {n: 122, hash: "12de6fb81aae", excluded: definition, see: [GATE-1], starts: "Eligibility gate: a pass/fail requirement a submission"}
+    - {n: 123, hash: "e63519411723", excluded: definition, see: [GATE-4], starts: "CodeQL:"}
+    - {n: 124, hash: "4cded97043b4", excluded: definition, see: [GATE-4], starts: "GitHub's code-scanning tool that detects security vulnerabilities"}
+    - {n: 125, hash: "28dce497736a", excluded: definition, see: [GATE-4], starts: "Dependabot:"}
+    - {n: 126, hash: "6fd33c1cc3f3", excluded: definition, see: [GATE-4], starts: "GitHub's tool that flags and updates dependencies"}
+    - {n: 127, hash: "f3bb8be73812", excluded: definition, see: [GATE-3], starts: "Secret scanning:"}
+    - {n: 128, hash: "79e4f006f0b3", excluded: definition, see: [GATE-3], starts: "GitHub's detection of committed credentials."}
+    - {n: 129, hash: "ce3e3f99ca2f", excluded: definition, see: [GATE-7], starts: "SBOM (Software Bill of Materials): an inventory"}
+    - {n: 130, hash: "81ad8740a91f", excluded: definition, see: [LIC-1], starts: "OSI-compliant license: a license approved by the"}
+    - {n: 131, hash: "ec2e4da62ed6", ids: [PRIN-6], starts: "Submission Checklist This Checklist is advisory and"}
+    - {n: 132, hash: "9bfa8120678f", ids: [PRIN-6], starts: "Refer to the Official Rules at Official"}
+    - {n: 133, hash: "64868dcf0c0d", excluded: heading, starts: "Eligibility gates"}
+    - {n: 134, hash: "e0d8eb2579e2", ids: [GATE-1], starts: "Reproducible setup from documented commands"}
+    - {n: 135, hash: "c25374eead4b", ids: [GATE-2], starts: "Automated tests covering core logic, with a"}
+    - {n: 136, hash: "95d229bb6037", ids: [GATE-3], starts: "No committed secrets; secret scanning enabled, zero"}
+    - {n: 137, hash: "b364448db0aa", ids: [GATE-4], starts: "Dependabot alerts and CodeQL enabled; no unaddressed"}
+    - {n: 138, hash: "14940fe6b937", ids: [GATE-5, LIC-1], starts: "Approved OSI-compliant license (Apache-2.0 default;"}
+    - {n: 139, hash: "ee41f353f70b", ids: [GATE-5, LIC-1], starts: "MIT/BSD-2/BSD-3 allowed) Deliverables"}
+    - {n: 140, hash: "2767225964cd", ids: [DEL-1], starts: "Interactive tool (functional)"}
+    - {n: 141, hash: "5e0924197250", ids: [DEL-2], starts: "Slide deck (≤ 30 slides, PDF)"}
+    - {n: 142, hash: "93df5fb628f5", ids: [DEL-3], starts: "Demo video (5 minutes, viewable without an"}
+    - {n: 143, hash: "013b28bc78c0", ids: [DEL-4], starts: "Model & Assumptions Overview (≤ 25 pages)"}
+    - {n: 144, hash: "2b9f59bf015a", ids: [DEL-5, GATE-6], starts: "Source code (public GitHub repo)"}
+    - {n: 145, hash: "101ec02c3aed", ids: [DEL-7], starts: "Software Bill of Materials (SBOM)"}
+    - {n: 146, hash: "27637d32502f", ids: [DEL-6], starts: "Policy scenario comparison (≤ 4 pages) Scope"}
+    - {n: 147, hash: "9badb0336863", ids: [SCOPE-3], starts: "Baseline + at least three benchmark scenarios"}
+    - {n: 148, hash: "a4a3c3c5ca52", ids: [DATA-2], starts: "Data provenance documented"}
+    - {n: 149, hash: "aca0736626b0", ids: [DISC-1, DISC-2, DISC-3, DISC-4], starts: "AI tools, models, APIs, and dependencies disclosed"}
+    - {n: 150, hash: "21f29224bb65", excluded: heading, starts: "All rights reserved."}
+
+  rules:
+    - {n: 0, hash: "b6bbc5d914c6", excluded: heading, starts: "Housing Data and Technology Innovation Challenge Official"}
+    - {n: 1, hash: "7a7499d9bf60", ids: [LEGAL-1], starts: "Please read these Official Rules before entering"}
+    - {n: 2, hash: "f8061fe43853", ids: [LEGAL-1], starts: "By participating in the Challenge, each participant"}
+    - {n: 3, hash: "95e34457b47b", ids: [LEGAL-1], starts: "These Official Rules form a binding agreement"}
+    - {n: 4, hash: "5a0b01b747f0", excluded: legal, starts: "VOID WHERE PROHIBITED."}
+    - {n: 5, hash: "d66ac65c1360", excluded: legal, starts: "NO PURCHASE, PAYMENT, OR FINANCIAL CONTRIBUTION OF"}
+    - {n: 6, hash: "1f2332cb4564", excluded: legal, starts: "PURCHASE, PAYMENT, OR FINANCIAL CONTRIBUTION WILL NOT"}
+    - {n: 7, hash: "8012c51bd4fd", excluded: heading, starts: "Background Information."}
+    - {n: 8, hash: "a864ebc8bdaf", ids: [PRIN-5], starts: "The United States faces a persistent housing"}
+    - {n: 9, hash: "aa26d78f937d", ids: [PRIN-5], starts: "In response, policymakers are pursuing reforms, such"}
+    - {n: 10, hash: "ae971699c267", ids: [PRIN-5], starts: "Yet, decisionmakers often lack accessible and transparent"}
+    - {n: 11, hash: "953e94646e93", ids: [PRIN-5], starts: "Existing models tend to be either difficult"}
+    - {n: 12, hash: "c3e3f41fc108", ids: [PRIN-5], starts: "The Housing Data and Technology Innovation Challenge"}
+    - {n: 13, hash: "79d21c8f40b0", ids: [SCOPE-1, PRIN-2], starts: "The Challenge is a skill-based, fully remote,"}
+    - {n: 14, hash: "51d70465d229", excluded: organizer, starts: "The materials that eligible Participants develop and"}
+    - {n: 15, hash: "82fd9725f26d", excluded: organizer, starts: "Prizes will be awarded to the three"}
+    - {n: 16, hash: "641cfe33d298", ids: [PRIN-6], starts: "See below and the Housing Data and"}
+    - {n: 17, hash: "c977dbe78522", excluded: heading, starts: "1."}
+    - {n: 18, hash: "8575e86b1e84", excluded: heading, starts: "Sponsor and Administrator."}
+    - {n: 19, hash: "915b904af7c5", excluded: party, see: [LEGAL-6], starts: "The Sponsor of the Challenge is Arnold"}
+    - {n: 20, hash: "6a3e565b4899", excluded: party, see: [PROC-9], starts: "The Administrator of the Challenge is The"}
+    - {n: 21, hash: "f15126b653c4", excluded: party, see: [PROC-9], starts: "Box 7316, Silver Spring, MD 20907."}
+    - {n: 22, hash: "6bc54f13bea5", excluded: heading, starts: "2."}
+    - {n: 23, hash: "60724dec76c8", excluded: heading, starts: "Eligibility."}
+    - {n: 24, hash: "9cf7cf432af5", ids: [ELIG-1], starts: "The Challenge is open only to legal"}
+    - {n: 25, hash: "696eda978aea", ids: [ELIG-2], starts: "Directors, officers, and employees of Sponsor, Administrator,"}
+    - {n: 26, hash: "f7b03a832c1d", ids: [ELIG-3], starts: "Participants are solely responsible for complying with"}
+    - {n: 27, hash: "da92bea1adf5", ids: [ELIG-2], starts: "In addition, individuals whose participation in the"}
+    - {n: 28, hash: "91a6012ade05", ids: [PROC-1], starts: "To be eligible to win a prize,"}
+    - {n: 29, hash: "50150fe73e81", ids: [LEGAL-1], starts: "All applicable federal, state, and local laws"}
+    - {n: 30, hash: "4d8372465c69", ids: [ELIG-1, ELIG-2, ELIG-3], starts: "IF YOU DO NOT SATISFY ALL OF"}
+    - {n: 31, hash: "267c23695b6e", excluded: heading, starts: "3."}
+    - {n: 32, hash: "f5ce19e2a0e6", excluded: heading, starts: "Challenge Period."}
+    - {n: 33, hash: "a224bd56688c", excluded: organizer, starts: "The Challenge Period begins on the first"}
+    - {n: 34, hash: "ae3f2ecf80b9", ids: [ELIG-4], starts: "The Registration Period will begin at 9:00"}
+    - {n: 35, hash: "a233d6247082", ids: [ELIG-4], starts: "Eastern Time (\"ET\") on September 14, 2026"}
+    - {n: 36, hash: "55ef97cd331c", ids: [ELIG-4], starts: "ET on October 7, 2026."}
+    - {n: 37, hash: "fb79ec61cca3", ids: [PROC-1], starts: "The Coding Period will begin at 9:01"}
+    - {n: 38, hash: "08badaf05b0c", excluded: organizer, starts: "The Judging Period begins at the Submission"}
+    - {n: 39, hash: "60f5131b978e", excluded: organizer, starts: "Winners will be announced on or about"}
+    - {n: 40, hash: "543c67e28751", excluded: organizer, see: [PROC-1], starts: "The Administrator's computers will serve as the"}
+    - {n: 41, hash: "29407d94054d", ids: [ELIG-4, PROC-1], starts: "All Participants must register during the Registration"}
+    - {n: 42, hash: "23f663630e2f", excluded: heading, starts: "4."}
+    - {n: 43, hash: "29aa027efcee", excluded: heading, starts: "Registration."}
+    - {n: 44, hash: "3d02c63af9c1", ids: [ELIG-4], starts: "Each eligible Participant must complete a Registration"}
+    - {n: 45, hash: "d060c49df269", ids: [LEGAL-1], starts: "By participating in the Challenge, you agree"}
+    - {n: 46, hash: "dbec1c6fa4d2", ids: [LEGAL-1], starts: "You also understand and agree that these"}
+    - {n: 47, hash: "b0bb794c6d0a", excluded: organizer, see: [ELIG-1], starts: "The Administrator will notify you if the"}
+    - {n: 48, hash: "dcdac5194ebb", excluded: organizer, see: [ELIG-1], starts: "You will be provided an opportunity to"}
+    - {n: 49, hash: "9dd04f8aff8e", excluded: legal, see: [ELIG-1], starts: "All eligibility decisions are final."}
+    - {n: 50, hash: "2a4426bce47c", excluded: organizer, starts: "If the Administrator does not notify you"}
+    - {n: 51, hash: "bcc160e21496", ids: [ELIG-4], starts: "Only registered participants will be able to"}
+    - {n: 52, hash: "5e81d597281e", excluded: platform, starts: "The Challenge Platform refers to the integrated"}
+    - {n: 53, hash: "9890f3bb9d11", excluded: platform, starts: "The Challenge Platform will provide various resources"}
+    - {n: 54, hash: "dd442142562f", excluded: mentors, see: [SCOPE-7], starts: "The mentors will be experienced in economics,"}
+    - {n: 55, hash: "25c5dfa25109", excluded: platform, starts: "The Challenge Platform will also include a"}
+    - {n: 56, hash: "540dd397b2d3", excluded: heading, starts: "5."}
+    - {n: 57, hash: "f5e3895bb02f", excluded: heading, starts: "Teams and Team Leaders."}
+    - {n: 58, hash: "e00726ada767", ids: [ELIG-5], starts: "Each submission in the Challenge (a \"Submission\")"}
+    - {n: 59, hash: "1f8d440241db", ids: [ELIG-5], starts: "Each Team may consist of between one"}
+    - {n: 60, hash: "940dbf54725c", ids: [ELIG-5, PROC-2], starts: "A Participant may join only one Team,"}
+    - {n: 61, hash: "a49594f1835b", ids: [ELIG-6], starts: "Team composition is not final until the"}
+    - {n: 62, hash: "af5e03e9ec2b", ids: [ELIG-6], starts: "Any requested changes to Team composition after"}
+    - {n: 63, hash: "f51918e0393d", ids: [ELIG-7], starts: "Each Team must designate one Team member"}
+    - {n: 64, hash: "953334195927", ids: [ELIG-7], starts: "The Team Leader will be the person"}
+    - {n: 65, hash: "fd8cc8bb6774", ids: [PROC-3], starts: "Team members may receive guidance from non-Team"}
+    - {n: 66, hash: "d80edd7fb074", excluded: heading, starts: "6."}
+    - {n: 67, hash: "a82575db975c", excluded: heading, starts: "How to Enter a Submission."}
+    - {n: 68, hash: "5c7440e98b14", ids: [PROC-1], starts: "All Submissions must be submitted during the"}
+    - {n: 69, hash: "12008f719928", ids: [PROC-2], starts: "Each Team may submit only one (1)"}
+    - {n: 70, hash: "c66778b9b563", ids: [PROC-1], starts: "No Submissions will be accepted after the"}
+    - {n: 71, hash: "1f81fdd9290a", ids: [LEGAL-1], starts: "All Submissions must comply with the terms"}
+    - {n: 72, hash: "a50aa8b9a980", excluded: heading, starts: "7."}
+    - {n: 73, hash: "4dbe7574a801", excluded: heading, starts: "Submission Requirements. a."}
+    - {n: 74, hash: "9c525df47625", excluded: heading, note: "Title; \"Required\" describes the list below it, which is mapped (DEL-1 to DEL-6).", starts: "Required Components."}
+    - {n: 75, hash: "7a42b42ecc04", ids: [DEL-1, DEL-2, DEL-3, DEL-4, DEL-5, DEL-6], starts: "A complete Submission must include all of"}
+    - {n: 76, hash: "c977dbe78522", excluded: heading, starts: "1."}
+    - {n: 77, hash: "dfc6be92b364", excluded: heading, starts: "Interactive Tool."}
+    - {n: 78, hash: "90f2252aa29f", ids: [DEL-1], starts: "A working simulator, dashboard, model, or analytical"}
+    - {n: 79, hash: "8a00686384ed", ids: [DEL-1], starts: "It must be functional, not a mockup."}
+    - {n: 80, hash: "6bc54f13bea5", excluded: heading, starts: "2."}
+    - {n: 81, hash: "c35d957ef869", excluded: heading, starts: "Slide Deck."}
+    - {n: 82, hash: "a4813b27b318", ids: [DEL-2], starts: "A concise presentation (no more than 30"}
+    - {n: 83, hash: "bf216c10cdd5", ids: [DEL-2], starts: "Submit it as a PDF."}
+    - {n: 84, hash: "267c23695b6e", excluded: heading, starts: "3."}
+    - {n: 85, hash: "7c70f6c672f4", excluded: heading, starts: "Demo Video."}
+    - {n: 86, hash: "d66e6f143db1", ids: [DEL-3], starts: "A video recording showing the tool in"}
+    - {n: 87, hash: "b118f869a1c8", ids: [DEL-3], starts: "The video must be no longer than"}
+    - {n: 88, hash: "23f663630e2f", excluded: heading, starts: "4."}
+    - {n: 89, hash: "71895c0060d2", excluded: heading, starts: "Model & Assumptions Overview."}
+    - {n: 90, hash: "e40e7d6889f4", ids: [DEL-4], starts: "A structured document (no more than 25"}
+    - {n: 91, hash: "a34e9e76ce15", ids: [DEL-4], starts: "Purpose and scope;"}
+    - {n: 92, hash: "b5a00255f827", ids: [DEL-4], starts: "Core assumptions and their rationale;"}
+    - {n: 93, hash: "995d80c4ab00", ids: [DEL-4], starts: "Data sources and data cleaning steps;"}
+    - {n: 94, hash: "5a4e3e611754", ids: [DEL-4], starts: "Methodological approach (equations, logic flows, scenario definitions);"}
+    - {n: 95, hash: "b4269512445d", ids: [DEL-4], starts: "Limitations and known edge cases;"}
+    - {n: 96, hash: "2579ff313805", ids: [DEL-4], starts: "Sensitivity notes (what changes when input changes);"}
+    - {n: 97, hash: "540dd397b2d3", excluded: heading, starts: "5."}
+    - {n: 98, hash: "f1dedbe27ec0", excluded: heading, starts: "Source code."}
+    - {n: 99, hash: "0a0340c0a149", ids: [DEL-5], starts: "Source code published under one of the"}
+    - {n: 100, hash: "d80edd7fb074", excluded: heading, starts: "6."}
+    - {n: 101, hash: "48f7c7ded6d3", excluded: heading, starts: "Policy Scenario Comparison."}
+    - {n: 102, hash: "f61aa4ffc212", ids: [DEL-6], starts: "A non-technical written analysis (up to 4"}
+    - {n: 103, hash: "76de2365a9db", ids: [SCOPE-1, SCOPE-3], starts: "A Submission must model a baseline scenario"}
+    - {n: 104, hash: "d2864b5ae3a7", ids: [SCOPE-8], starts: "A Submission must be the original work"}
+    - {n: 105, hash: "edd10df9eeb4", ids: [SCOPE-3, DEL-1, DEL-2, DEL-3, DEL-4, DEL-5, DEL-6], starts: "Incomplete Submissions will not be scored. b."}
+    - {n: 106, hash: "dad0e28fde43", excluded: heading, starts: "Open Source Licensing Requirements i."}
+    - {n: 107, hash: "6aebb10f73b5", ids: [LIC-1], starts: "Source Code Requirements First-party code for all"}
+    - {n: 108, hash: "5d1e372b0b00", ids: [LIC-1], starts: "Apache License 2.0 MIT License BSD 3-Clause"}
+    - {n: 109, hash: "5b0d04bfcad0", ids: [LIC-2], starts: "If you choose one of the other"}
+    - {n: 110, hash: "584ae0372d76", ids: [LIC-1], starts: "(Please note that an open-source license grants"}
+    - {n: 111, hash: "1607c0ad3de8", ids: [LIC-1], starts: "This includes, by way of example only,"}
+    - {n: 112, hash: "6ae17ba64177", ids: [LIC-4], starts: "Dependencies Requirements All dependencies in your Submission"}
+    - {n: 113, hash: "28c2b678867d", ids: [LIC-3], starts: "Copyleft, source-available but not open-source, noncommercial, or"}
+    - {n: 114, hash: "6ea16fb782a9", ids: [LIC-3], starts: "Your SBOM (Software Bill of Materials) is"}
+    - {n: 115, hash: "74e7abeccc2a", ids: [LIC-5], starts: "Exceptions must be summarized in your disclosures."}
+    - {n: 116, hash: "8d1755a40655", ids: [DATA-4], starts: "Data and Data License Requirements The code"}
+    - {n: 117, hash: "d7bf299ca9ee", ids: [DATA-4], starts: "Data licenses and terms of use are"}
+    - {n: 118, hash: "e0921f4533d6", ids: [DATA-4], starts: "Participants are responsible for reviewing those terms"}
+    - {n: 119, hash: "64cc895e642f", ids: [DATA-7], starts: "Ideally, datasets used in a Submission should"}
+    - {n: 120, hash: "fb6911f712e6", ids: [DATA-4], starts: "If a dataset is subject to restrictions,"}
+    - {n: 121, hash: "b09c7dcc82a0", ids: [DATA-4], starts: "For example, a dataset that prohibits commercial"}
+    - {n: 122, hash: "fcd22e0d3fd5", ids: [AVOID-3], starts: "Datasets that rely on paid licenses or"}
+    - {n: 123, hash: "fd84cea2e4c0", ids: [DATA-1], starts: "Your Submission must not include large source"}
+    - {n: 124, hash: "3eda050993ed", ids: [DATA-1], starts: "Instead, Submissions must include an automated data"}
+    - {n: 125, hash: "b4cfb22fdd72", ids: [DISC-1, DISC-2, DISC-3, DISC-4], starts: "Disclosure Requirements You must disclose any use"}
+    - {n: 126, hash: "9d4eda9a3f49", ids: [DISC-1], starts: "AI-assisted code-generation tools;"}
+    - {n: 127, hash: "d48d6301e003", ids: [DISC-2], starts: "Pretrained models, weights, or embeddings;"}
+    - {n: 128, hash: "bd8b2952a913", ids: [DISC-3, DISC-4], starts: "External APIs or hosted services; and Any"}
+    - {n: 129, hash: "f84c8b03d4b4", ids: [GATE-1, GATE-2, GATE-3, GATE-4, GATE-5, GATE-6, GATE-7], starts: "Technical, Reproducibility, and Security Requirements Each Submission"}
+    - {n: 130, hash: "c977dbe78522", excluded: heading, starts: "1."}
+    - {n: 131, hash: "5d96cd8a3628", excluded: heading, starts: "Reproducible setup."}
+    - {n: 132, hash: "b1f062a8bae8", ids: [GATE-1], starts: "The tool runs independently, following the documented"}
+    - {n: 133, hash: "6bc54f13bea5", excluded: heading, starts: "2."}
+    - {n: 134, hash: "ac9e813062ea", excluded: heading, starts: "Automated tests."}
+    - {n: 135, hash: "0ac901b664c5", ids: [GATE-2], starts: "Automated tests cover the core analytical logic,"}
+    - {n: 136, hash: "267c23695b6e", excluded: heading, starts: "3."}
+    - {n: 137, hash: "291fc4e02ad5", excluded: heading, starts: "No committed secrets."}
+    - {n: 138, hash: "7002f7551058", ids: [GATE-3], starts: "No credentials, API keys, or tokens are"}
+    - {n: 139, hash: "7b56c85d9c15", ids: [GATE-3], starts: "Secret scanning is enabled with zero unresolved"}
+    - {n: 140, hash: "23f663630e2f", excluded: heading, starts: "4."}
+    - {n: 141, hash: "f01d31b390b0", excluded: heading, starts: "Security scanning configured."}
+    - {n: 142, hash: "4f1fb94fe66f", ids: [GATE-4], starts: "Dependabot alerts and CodeQL code scanning are"}
+    - {n: 143, hash: "493205659a13", ids: [GATE-4], starts: "No unaddressed critical or high-severity findings remain,"}
+    - {n: 144, hash: "540dd397b2d3", excluded: heading, starts: "5."}
+    - {n: 145, hash: "faf5b6436fcb", excluded: heading, starts: "OSI-compliant license."}
+    - {n: 146, hash: "3de2d026cf70", ids: [GATE-5], starts: "The repository includes one of the approved"}
+    - {n: 147, hash: "d80edd7fb074", excluded: heading, starts: "6."}
+    - {n: 148, hash: "c786180dcd63", excluded: heading, starts: "Public GitHub repository."}
+    - {n: 149, hash: "f96972581897", ids: [GATE-6], starts: "Submissions must live in a public GitHub"}
+    - {n: 150, hash: "38f4185790f6", ids: [GATE-3, GATE-4, GATE-6], starts: "These features are repository settings; enabling them"}
+    - {n: 151, hash: "a50aa8b9a980", excluded: heading, starts: "7."}
+    - {n: 152, hash: "df2bd4b344c8", excluded: heading, starts: "Software bill of materials (SBOM)."}
+    - {n: 153, hash: "b642c5b33327", ids: [GATE-7], starts: "GitHub generates an SBOM automatically from your"}
+    - {n: 154, hash: "64dcaab995fc", ids: [GATE-7, LIC-3], starts: "Use it to document your dependencies (see"}
+    - {n: 155, hash: "78a46512c955", ids: [GATE-8], starts: "All Submissions will be reviewed to make"}
+    - {n: 156, hash: "b10acbd50f9a", ids: [GATE-8], starts: "If a Submission is reviewed prior to"}
+    - {n: 157, hash: "e09e0927819e", ids: [GATE-8], starts: "If the failure is not remedied in"}
+    - {n: 158, hash: "6ce012fd1056", excluded: heading, starts: "8."}
+    - {n: 159, hash: "924d20f74ab4", excluded: heading, starts: "Judging Criteria."}
+    - {n: 160, hash: "6a5e3d917556", excluded: organizer, starts: "All eligible Submissions will be evaluated using"}
+    - {n: 161, hash: "a40915c5320b", excluded: organizer, starts: "Judges will recuse themselves from judging any"}
+    - {n: 162, hash: "468cd85c6588", ids: [JUDGE-W1], starts: "Submissions will be scored using the following"}
+    - {n: 163, hash: "a9cbf4039808", ids: [JUDGE-T1, JUDGE-W1], starts: "CRITERION WEIGHT Transparency & Explainability 30% Replicability"}
+    - {n: 164, hash: "201a10188ffc", ids: [JUDGE-T2], starts: "A clear description of what data was"}
+    - {n: 165, hash: "3d71a1dfa512", ids: [JUDGE-T3], starts: "Data sources are well-defined and retrievable; limitations"}
+    - {n: 166, hash: "c9519a7505c5", ids: [JUDGE-T4], starts: "Sensitivity considerations: how changes in inputs affect"}
+    - {n: 167, hash: "7ac671328a76", ids: [JUDGE-T5], starts: "Interpretability for non-technical policymakers; a technical companion"}
+    - {n: 168, hash: "316845078f99", ids: [JUDGE-T6], starts: "Well-annotated models will score higher."}
+    - {n: 169, hash: "85fcfabd89c9", ids: [JUDGE-T7], starts: "The Team has explained what their code"}
+    - {n: 170, hash: "1150f05446e4", excluded: heading, starts: "Note:"}
+    - {n: 171, hash: "4e8dfe6df7b7", ids: [JUDGE-T7], starts: "AI-assisted development is permitted and expected."}
+    - {n: 172, hash: "10ec1bcc32ff", ids: [JUDGE-T7], starts: "Teams will not be penalized for AI"}
+    - {n: 173, hash: "991f2d3499f9", ids: [AVOID-5], starts: "Teams remain responsible for understanding, testing, and"}
+    - {n: 174, hash: "9f5eeda35859", ids: [GATE-6], starts: "The required security tooling is free for"}
+    - {n: 175, hash: "fd5d43293340", ids: [JUDGE-R1], starts: "Replicability & Scalability (25%) Open-source licensing and"}
+    - {n: 176, hash: "862df9a3d230", ids: [JUDGE-R2], starts: "Modular, well-documented code."}
+    - {n: 177, hash: "c59ddea762d9", ids: [JUDGE-R3], starts: "Clear data requirements; ability to plug in"}
+    - {n: 178, hash: "6660f275f988", ids: [JUDGE-R4], starts: "Logical separation of assumptions from mechanics."}
+    - {n: 179, hash: "fe35b76b8fc1", ids: [JUDGE-R5], starts: "Meaningful test coverage of core logic beyond"}
+    - {n: 180, hash: "82e556d68995", ids: [JUDGE-R6], starts: "Documented single-command setup and, where present, CI"}
+    - {n: 181, hash: "60bde9776055", ids: [JUDGE-R7], starts: "Dependency hygiene—pinned, current, free of unaddressed vulnerabilities."}
+    - {n: 182, hash: "4da5f5457c08", ids: [JUDGE-U1], starts: "Usability (20%) Interface clarity (web or notebook);"}
+    - {n: 183, hash: "2e802b72ce96", ids: [JUDGE-U2], starts: "Ease of scenario comparison."}
+    - {n: 184, hash: "b76f950d91ce", ids: [JUDGE-U3], starts: "Clear labeling, instructions, and outputs."}
+    - {n: 185, hash: "9ca72d7d6a20", ids: [JUDGE-U4], starts: "Responsiveness and stability."}
+    - {n: 186, hash: "c2922070b2de", ids: [JUDGE-U5], starts: "Plain-language explanation of technical terms."}
+    - {n: 187, hash: "921b0036f068", ids: [JUDGE-M1], starts: "Methodological Soundness (15%) Alignment with economic and"}
+    - {n: 188, hash: "ffc04d5df631", ids: [JUDGE-M2], starts: "Validity of parameter choices."}
+    - {n: 189, hash: "c747bb63ce24", ids: [JUDGE-M3], starts: "Reasonableness of sensitivity ranges."}
+    - {n: 190, hash: "c0b7d854e540", ids: [JUDGE-M4], starts: "Internal consistency."}
+    - {n: 191, hash: "606bfb570cee", ids: [JUDGE-M5], starts: "Tests demonstrate the code implements the stated"}
+    - {n: 192, hash: "2aead624ba84", ids: [JUDGE-P1], starts: "Policy Insight & Interpretation (10%) Drivers behind"}
+    - {n: 193, hash: "84b0f6493fbb", ids: [JUDGE-P2], starts: "Which assumptions matter most, with evidence they"}
+    - {n: 194, hash: "6c2480a8b817", ids: [JUDGE-P3], starts: "What the model cannot say, and where"}
+    - {n: 195, hash: "1c962c4e3145", ids: [JUDGE-P4], starts: "A lack of comprehensive data is a"}
+    - {n: 196, hash: "c304e7f80c3a", ids: [JUDGE-P4], starts: "As a result, participants demonstrating the ability"}
+    - {n: 197, hash: "7855e9a8f763", ids: [JUDGE-P4], starts: "The methodological approach and all necessary assumptions"}
+    - {n: 198, hash: "5c01c6378529", excluded: organizer, see: [PROC-5], starts: "The five Submissions with the highest overall"}
+    - {n: 199, hash: "ddb8d7f9c15d", ids: [JUDGE-TIE], starts: "In the event of a tie, the"}
+    - {n: 200, hash: "cb1cbebe5693", excluded: organizer, see: [JUDGE-TIE], starts: "If a tie still exists, a different"}
+    - {n: 201, hash: "11a31e5df729", ids: [PROC-5], starts: "On or about January 18, 2027, Administrator"}
+    - {n: 202, hash: "94f47f70df3f", ids: [PROC-5], starts: "The demo round will be conducted remotely"}
+    - {n: 203, hash: "95fb42731f4e", ids: [PROC-5], starts: "During the demo round, each advancing Team"}
+    - {n: 204, hash: "93df386070a8", ids: [PROC-7], starts: "Slide decks are permitted, but Teams should"}
+    - {n: 205, hash: "1b06043873f4", excluded: organizer, starts: "No other Team or other participant will"}
+    - {n: 206, hash: "bc83a60c4708", excluded: organizer, starts: "The order of the presentations will be"}
+    - {n: 207, hash: "1b642e414a3b", ids: [LEGAL-9], starts: "Each Team advancing to the demo round"}
+    - {n: 208, hash: "6632e773d14a", excluded: organizer, see: [PROC-5], starts: "The judges will use the information learned"}
+    - {n: 209, hash: "53084aab8689", excluded: legal, starts: "All judging decisions are final."}
+    - {n: 210, hash: "99a1b84b9865", excluded: heading, starts: "9."}
+    - {n: 211, hash: "c3f6a5849d1b", excluded: heading, starts: "Prizes."}
+    - {n: 212, hash: "44627008acd9", excluded: organizer, starts: "The Teams with the three highest scores"}
+    - {n: 213, hash: "d611db87635e", excluded: heading, starts: "First Place Prize."}
+    - {n: 214, hash: "041b90c84f7c", excluded: organizer, starts: "The highest scoring Team will win Twenty"}
+    - {n: 215, hash: "10a3371df5fc", excluded: heading, starts: "Second Place Prize."}
+    - {n: 216, hash: "e3563f57b63a", excluded: organizer, starts: "The second highest scoring Team will win"}
+    - {n: 217, hash: "50ac91a7121c", excluded: heading, starts: "Third Place Prize."}
+    - {n: 218, hash: "81fc8b20cf0e", excluded: organizer, starts: "The third highest scoring Team will win"}
+    - {n: 219, hash: "4d927756662e", ids: [LEGAL-10], starts: "Prizes will be paid by ACH to"}
+    - {n: 220, hash: "445b3eb4a80d", ids: [LEGAL-10], starts: "ALL FEDERAL, STATE, AND LOCAL TAXES ASSOCIATED"}
+    - {n: 221, hash: "034a6e675829", ids: [LEGAL-10], starts: "Each winning Team is responsible for allocating"}
+    - {n: 222, hash: "e4f191d5ea4d", excluded: legal, starts: "Sponsor and Administrator have no involvement in"}
+    - {n: 223, hash: "ac747e852c69", ids: [LEGAL-10], starts: "Any prize may be forfeited and awarded"}
+    - {n: 224, hash: "6b2b41c2382f", excluded: legal, starts: "In the alternative, Administrator may decide not"}
+    - {n: 225, hash: "3acf9f757cfe", excluded: legal, starts: "Prizes are not transferable."}
+    - {n: 226, hash: "8eb254ea9d34", excluded: legal, starts: "All prizes are awarded \"AS IS\" and"}
+    - {n: 227, hash: "efbc1ef40d98", excluded: organizer, starts: "Limit one prize per Team."}
+    - {n: 228, hash: "e3b7e7a038be", excluded: heading, starts: "10."}
+    - {n: 229, hash: "95731e663a19", excluded: heading, starts: "Representations and Warranties."}
+    - {n: 230, hash: "9adcd97cf4c1", ids: [LEGAL-1], starts: "Each Participant represents and warrants that: a."}
+    - {n: 231, hash: "1b411a38361f", ids: [LEGAL-1], starts: "The Participant's participation in the Challenge does"}
+    - {n: 232, hash: "c93b8ce391c2", ids: [LEGAL-1], starts: "The Participant will comply with all the"}
+    - {n: 233, hash: "d55e3441fde8", ids: [LEGAL-2], starts: "The Participant's contributions to the Submission will"}
+    - {n: 234, hash: "8365d5b5cc5a", ids: [LEGAL-3], starts: "All third-party code, dependencies, datasets, models, APIs,"}
+    - {n: 235, hash: "1237db34db57", ids: [PROC-6], starts: "The Submission will not contain any confidential,"}
+    - {n: 236, hash: "7da0540b9530", ids: [ELIG-3], starts: "The Participant has satisfied all applicable employer,"}
+    - {n: 237, hash: "b70cb54706dd", ids: [LEGAL-4], starts: "All information the Participant provides in connection"}
+    - {n: 238, hash: "321d320e5c87", ids: [LEGAL-5], starts: "The Participant will at all times behave"}
+    - {n: 239, hash: "d38726fff77f", ids: [LEGAL-5], starts: "The Participant understands that harassment, discrimination, abusive"}
+    - {n: 240, hash: "6f71e352e1f8", ids: [LEGAL-7], starts: "Administrator reserves the right to request copies"}
+    - {n: 241, hash: "2a63b82b10c7", ids: [LEGAL-7], starts: "Failure to provide such documents upon request"}
+    - {n: 242, hash: "5bc524c305cc", excluded: heading, starts: "11."}
+    - {n: 243, hash: "da42da55d9fd", excluded: heading, starts: "Intellectual Property:"}
+    - {n: 244, hash: "4ade88420d3d", excluded: heading, starts: "Ownership and Licensing."}
+    - {n: 245, hash: "dcaf5879c5f9", ids: [LEGAL-8], starts: "Each Team is responsible for determining amongst"}
+    - {n: 246, hash: "1cf83e39b8e3", excluded: legal, see: [LEGAL-8], starts: "Sponsor and Administrator have no involvement in,"}
+    - {n: 247, hash: "7a21c65b8985", ids: [LIC-1], starts: "Notwithstanding the foregoing, each Participant understands and"}
+    - {n: 248, hash: "de791945c3dc", excluded: legal, see: [LIC-1], starts: "In addition, each Participant hereby grants Sponsor"}
+    - {n: 249, hash: "542bc7d1c57e", excluded: legal, starts: "This license is in addition to the"}
+    - {n: 250, hash: "25602777cecc", excluded: heading, starts: "12."}
+    - {n: 251, hash: "b26568cc6cc8", excluded: heading, starts: "Publicity."}
+    - {n: 252, hash: "d283ef3b7a8a", excluded: legal, starts: "Except where prohibited by law, entry into"}
+    - {n: 253, hash: "8fab15d558e1", ids: [LEGAL-10], starts: "As a condition of being awarded any"}
+    - {n: 254, hash: "352e15aaca7d", excluded: heading, starts: "13."}
+    - {n: 255, hash: "b73733dacb3c", excluded: heading, starts: "Use of Personal Information."}
+    - {n: 256, hash: "1a6dbb5eb8fa", excluded: legal, starts: "By entering the Challenge, each Participant consents"}
+    - {n: 257, hash: "476e38867caa", excluded: legal, starts: "Each Participant also consents to Administrator sharing"}
+    - {n: 258, hash: "45d873d4bfdc", excluded: heading, starts: "14."}
+    - {n: 259, hash: "d9bd8c4401d4", excluded: heading, starts: "Participant Public Statements."}
+    - {n: 260, hash: "c48b38724de0", ids: [LEGAL-6], starts: "Participant agrees to refrain, both during the"}
+    - {n: 261, hash: "014c6b2603c7", ids: [LEGAL-6], starts: "A violation or threatened violation of this"}
+    - {n: 262, hash: "205812a9ce3f", excluded: heading, starts: "15."}
+    - {n: 263, hash: "af9e7439875e", excluded: heading, starts: "Odds."}
+    - {n: 264, hash: "e4e12915bc3e", excluded: legal, starts: "The odds of winning a prize depend"}
+    - {n: 265, hash: "3ec1d1e80d46", excluded: heading, starts: "16."}
+    - {n: 266, hash: "42d4a5b96466", excluded: heading, starts: "Disclaimer."}
+    - {n: 267, hash: "8386e23943c3", excluded: legal, starts: "To the maximum extent permitted by law,"}
+    - {n: 268, hash: "c78690160419", excluded: legal, starts: "Sponsor and Administrator, and each of their"}
+    - {n: 269, hash: "6de0e9fea1d2", excluded: legal, starts: "(a) any late, lost, misrouted, garbled, distorted,"}
+    - {n: 270, hash: "065a3d26e4f8", excluded: legal, starts: "(b) telephone, electronic, hardware, software, network, Internet,"}
+    - {n: 271, hash: "28f264201fec", excluded: legal, starts: "(c) any Challenge disruptions, injuries, losses, or"}
+    - {n: 272, hash: "264c32868d21", excluded: heading, starts: "17."}
+    - {n: 273, hash: "c68f97a21590", excluded: heading, starts: "Affidavit & Release."}
+    - {n: 274, hash: "be25baf038b4", ids: [LEGAL-10], starts: "As a condition of being awarded any"}
+    - {n: 275, hash: "7b2d3fe05317", excluded: heading, starts: "18."}
+    - {n: 276, hash: "bbf0921a00dc", excluded: heading, starts: "Winner List;"}
+    - {n: 277, hash: "7cf4e5bdea15", excluded: heading, starts: "Official Rules Request."}
+    - {n: 278, hash: "4fcd099a435d", excluded: organizer, starts: "For a copy of the winner list,"}
+    - {n: 279, hash: "67fb4f63cc73", excluded: organizer, starts: "Housing Data and Technology Innovation Challenge –"}
+    - {n: 280, hash: "d8aa526b4b0e", excluded: organizer, starts: "Housing Data and Technology Innovation Challenge –"}
+    - {n: 281, hash: "186b7f12022b", excluded: heading, starts: "19."}
+    - {n: 282, hash: "778edc44d79a", excluded: heading, starts: "General Release."}
+    - {n: 283, hash: "de5f0880f1f7", excluded: legal, starts: "By entering the Challenge, each Participant releases"}
+    - {n: 284, hash: "bd06af1fc2ce", excluded: legal, starts: "Subject to the foregoing and to the"}
+    - {n: 285, hash: "3ee75658be97", excluded: legal, starts: "(a) any and all disputes, claims, and"}
+    - {n: 286, hash: "a3a5d1ce9c2e", excluded: legal, starts: "(b) any and all claims, judgments, and"}
+    - {n: 287, hash: "8481f75fec24", excluded: legal, starts: "SOME JURISDICTIONS DO NOT ALLOW THE LIMITATIONS"}
+    - {n: 288, hash: "84a510185c89", excluded: heading, starts: "20."}
+    - {n: 289, hash: "8daaa8726155", excluded: heading, starts: "Indemnification."}
+    - {n: 290, hash: "77738ff67558", excluded: legal, starts: "Each Participant agrees to defend, indemnify, and"}
+    - {n: 291, hash: "fa304ca5b126", excluded: legal, starts: "(b) a breach these Official Rules; or"}
+    - {n: 292, hash: "92c62d38adae", excluded: heading, starts: "21."}
+    - {n: 293, hash: "25d9b82ecb14", excluded: heading, starts: "Governing Law;"}
+    - {n: 294, hash: "64e8a03fecf2", excluded: heading, starts: "Jurisdiction;"}
+    - {n: 295, hash: "19d9b0c2a75a", excluded: heading, starts: "Claims."}
+    - {n: 296, hash: "35aa94a0a2d6", excluded: legal, starts: "Each Participant agrees that all disputes, claims,"}
+    - {n: 297, hash: "0651ab468df0", excluded: legal, starts: "All issues and questions concerning the construction,"}
+    - {n: 298, hash: "5d6b2f655d91", excluded: legal, starts: "EACH PARTICIPANT HEREBY IRREVOCABLY WAIVES, TO THE"}
+    - {n: 299, hash: "aea93f22f11b", excluded: heading, starts: "22."}
+    - {n: 300, hash: "e626ddd57b48", excluded: heading, starts: "Miscellaneous."}
+    - {n: 301, hash: "47c865fcf6da", ids: [LEGAL-1], starts: "Each Participant agrees to be bound by"}
+    - {n: 302, hash: "7c7405c14385", excluded: legal, starts: "Any provision of these Official Rules deemed"}
+    - {n: 303, hash: "b4035ac54a7a", ids: [LEGAL-11], starts: "Sponsor and Administrator reserve the right to"}
+    - {n: 304, hash: "9e138f75a8c4", ids: [LEGAL-1], starts: "Participants who violate these Official Rules, violate"}
+    - {n: 305, hash: "0399167aa0f7", excluded: legal, see: [ELIG-1], starts: "Sponsor and Administrator reserve the right not"}
+    - {n: 306, hash: "75be651d156a", excluded: legal, starts: "Those provisions that are intended to survive"}
+    - {n: 307, hash: "bc4334f31265", excluded: heading, starts: "23."}
+    - {n: 308, hash: "4e317e6500b9", excluded: heading, starts: "Binding Effect."}
+    - {n: 309, hash: "499aa8409629", ids: [LEGAL-1], starts: "Each Participant acknowledges that they have read,"}
+    - {n: 310, hash: "93f102c32126", ids: [LEGAL-1], starts: "Each Participant acknowledges that by registering for"}
+    - {n: 311, hash: "499f7e94aa80", ids: [LEGAL-10], starts: "Sponsor or Administrator may, but are not"}
+    - {n: 312, hash: "855c97bb5265", excluded: heading, starts: "24."}
+    - {n: 313, hash: "426f4b82195d", excluded: heading, starts: "Questions."}
+    - {n: 314, hash: "2e97ef0c583b", ids: [PROC-9], starts: "If you have any questions about these"}
+    - {n: 315, hash: "2324f247d153", excluded: heading, starts: "ADMINISTERED BY SPONSORED BY © 2026 The"}
+    - {n: 316, hash: "21f29224bb65", excluded: heading, starts: "All rights reserved."}
