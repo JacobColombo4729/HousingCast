@@ -1,0 +1,56 @@
+# HousingCast: instructions for Claude sessions
+
+HousingCast is an entry in the Housing Data and Technology Innovation Challenge (submission deadline December 16, 2026, 11:59 pm ET). Two documents decide whether it is scored and how well: the **Official Rules** and the **Participant Handbook**. Everything in this repository must stay consistent with them.
+
+## Read first, every session
+
+1. `docs/challenge-requirements/CHALLENGE_REQUIREMENTS.md`: every requirement in both documents, with its ID, quote, source and our current status. It, `STATUS.md`, `COVERAGE.md` and `TEMPLATE_GUIDANCE.md` are generated from the YAML files below; never edit the Markdown views by hand.
+2. `planning/plan_v4/notes/decision_log.md`: what the team has decided, and why.
+
+The files behind it, in `docs/challenge-requirements/`:
+
+- `challenge_requirements.yaml`: what the documents say, and nothing else (ID, source, verbatim quote, kind), plus the ordered rules that decide each kind.
+- `status.yaml`: our tracking (status, evidence, notes).
+- `coverage.yaml`: every sentence of both documents. Each is included (mapped to the requirements it supports) unless a person reviewed it and placed it in one of the exclusion categories defined there.
+- `template_guidance.yaml`: what the organizers' starter template adds beyond the two documents (TG-n). **Not requirements**; never cite a TG item as a challenge requirement. Template files, including `docs/CHALLENGE_SPEC.md`, never override the Official Rules or the Handbook: where they differ, the two documents prevail.
+
+Never exclude a sentence yourself: propose it, with its category, for the team to review. Never invent a category; new categories need a decision-log entry.
+
+The full documents are at `docs/challenge-requirements/source/` (git-ignored; read them when a question needs more than the quote) and online at https://housingchallenge.turnout.rocks/rules.html and https://housingchallenge.turnout.rocks/handbook.html.
+
+## Authority order
+
+1. Official Rules (binding; prevail over the Handbook)
+2. Participant Handbook
+3. `docs/challenge-requirements/challenge_requirements.yaml` (our transcription; if it disagrees with 1 or 2, it is wrong: fix it)
+4. The decision log
+5. The plan and its addenda
+
+If a plan, note, request or idea conflicts with a higher source, say so plainly and cite the requirement ID before doing anything. Do not quietly work around a requirement.
+
+## Rules that apply to every change
+
+- **Cite requirement IDs.** Say which IDs a change serves or affects (for example `GATE-2`, `SCN-2`, `JUDGE-R4`) in commit messages and pull request descriptions. If a change moves a requirement's status, update `status.yaml` and run `python3 scripts/check_requirements.py`.
+- **Ours versus theirs.** Never present a team decision as a challenge requirement. `challenge_requirements.yaml` holds only the documents' words; team decisions live in the decision log. Never add a requirement that no sentence of the documents supports: the checker will fail.
+- **Data (DATA-1, D-051).** Never commit source datasets. Every required dataset is downloaded by script from the organization that publishes it, with URL, version, access date, terms and checksum logged. APIs only when keyless. Data that cannot be fetched by script (records requests, interviews, reports) is an optional check, never a required input.
+- **No secrets (GATE-3).** No keys, tokens or credentials in any file.
+- **Licences (LIC-1, LIC-3).** First-party code is Apache-2.0. Every dependency must be permissive (MIT, BSD, Apache-2.0, ISC and similar). Never add copyleft (GPL, AGPL, LGPL, MPL, EUPL), noncommercial, source-available or unknown-licence code or data. Add every dependency to a manifest so the SBOM sees it.
+- **Assumptions apart from mechanics (JUDGE-R4).** Every number the model assumes lives in `config/` with a source and a range. No numeric assumptions in model code.
+- **Uncertainty (AVOID-4, PRIN-1).** Every result is a range (low, middle, high) with its drivers, never a bare point estimate.
+- **Interpretable models (AVOID-2, D-052).** Simple supervised models whose effects can be read directly; disagreement between models shown as uncertainty; no unsupervised ML.
+- **State level (SCOPE-1, AVOID-1).** Smaller geographies must add up to the state. Never present parcel-level results.
+- **Every scenario gets four parts (SCOPE-6):** change from the baseline, what drives it, how sensitive it is, and what the model cannot tell policymakers.
+- **Scenario definitions are fixed (SCN-1 to SCN-5).** Use the Handbook's exact definitions (for example 2-6 units, up to three stories, for middle housing; $50,000 per unit and a 50% cut for fees). Larger projects are a side note (D-054).
+- **Tests (GATE-2, AVOID-5, JUDGE-M5).** Any code you write, including code for AI features, ships with tests of its logic and must be explainable in plain words. Run the tests before saying work is done.
+- **Pre-registration (D-025).** Never edit `config/preregistration.yaml` pass marks or hypotheses directly; changes need a new dated decision-log entry. Claims such as "middle housing beats ADUs" are hypotheses to test, never assumptions.
+- **Decisions.** Record new decisions in the decision log as new entries; never delete or silently rewrite old ones.
+- **People.** Do not add teammates' or other people's names to files that will be public unless the team has agreed (D-002). Only registered team members may develop the submission (PROC-3).
+- **Plain language.** Documents and screens are for non-technical policymakers first (PRIN-2, JUDGE-U5).
+
+## Pending decisions to raise
+
+- **Before setting up CI, CodeQL, Dependabot or any `.github/` file, or restoring a template file:** raise P-21, the proposed rule against editing the original starter template (`planning/plan_v4/notes/2026-11-13_template_integrity_rule.md`).
+
+## Disclosure
+
+Claude is used for AI-assisted development; this must be disclosed in `docs/DISCLOSURES.md` (DISC-1), along with any review agents.

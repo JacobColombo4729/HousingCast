@@ -1,0 +1,815 @@
+# Requirement status: OUR tracking of where each requirement stands
+#
+# Decision log D-056. One entry per requirement in challenge_requirements.yaml (same IDs,
+# same order). Nothing here is a requirement; it is our assessment of the repo.
+#
+#   status    met | partial | not_met | not_started | to_confirm (a person must
+#             confirm a fact the repo cannot show) | not_applicable | retired
+#   check     how it is verified: ci | agent | human
+#   evidence  files that show it (paths must exist)
+#   as_of     date the status was last checked
+#   notes     gaps and next steps
+#
+# After changing a status, run: python3 scripts/check_requirements.py
+
+updated: 2026-11-13
+
+status:
+
+  - id: "PRIN-1"
+    status: "partial"
+    check: ["agent", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "D-052 adopts ranges and sensitivity. No real ranges exist yet; every dashboard figure is illustrative."
+
+  - id: "PRIN-2"
+    status: "partial"
+    check: ["agent", "human"]
+    evidence: ["design/mockups/v4/"]
+    as_of: "2026-11-13"
+    notes: "Mockup has plain-language text; needs a usability test with a non-technical reader."
+
+  - id: "PRIN-3"
+    status: "partial"
+    check: ["agent", "human"]
+    evidence: ["planning/plan_v4/notes/decision_log.md"]
+    as_of: "2026-11-13"
+    notes: "Assumptions are recorded in the decision log; they must also be described and justified in the tool and the Model & Assumptions Overview."
+
+  - id: "PRIN-4"
+    status: "partial"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Usability test with the intended audience still to do."
+
+  - id: "PRIN-5"
+    status: "partial"
+    check: ["agent", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "The background sets the yardstick: estimate the likely effects of reforms before they are implemented, in a way non-specialists understand, without being too data-intensive to apply broadly (JUDGE-P4)."
+
+  - id: "PRIN-6"
+    status: "met"
+    check: ["human"]
+    evidence: ["CLAUDE.md", "docs/challenge-requirements/challenge_requirements.yaml"]
+    as_of: "2026-11-13"
+    notes: "The authority order in CLAUDE.md and challenge_requirements.yaml follows it. The Handbook's checklist is advisory; the Official Rules decide completeness."
+
+  - id: "SCOPE-1"
+    status: "not_met"
+    check: ["ci", "agent"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "No model yet. CI should test that place and county results sum to the state total."
+
+  - id: "SCOPE-2"
+    status: "partial"
+    check: ["ci", "agent"]
+    evidence: ["planning/plan_v4/notes/decision_log.md"]
+    as_of: "2026-11-13"
+    notes: "Baseline defined (D-030, D-036) but not computed by tested code. Two figures exist (about 51,600 and 59,300 a year); pick one and record why."
+
+  - id: "SCOPE-3"
+    status: "not_met"
+    check: ["ci", "agent"]
+    evidence: ["config/states/AZ.yaml"]
+    as_of: "2026-11-13"
+    notes: "Three scenarios configured with placeholder effects only. Direction under review (middle housing led)."
+
+  - id: "SCOPE-4"
+    status: "partial"
+    check: ["ci"]
+    evidence: ["config/states/AZ.yaml"]
+    as_of: "2026-11-13"
+    notes: "Planned (plan v4); CI should assert horizon = 5 in every scenario output."
+
+  - id: "SCOPE-5"
+    status: "partial"
+    check: ["agent", "human"]
+    evidence: ["planning/plan_v4/notes/decision_log.md"]
+    as_of: "2026-11-13"
+    notes: "D-017 chooses total units permitted; the justification must appear in the Model & Assumptions Overview and in the tool."
+
+  - id: "SCOPE-6"
+    status: "not_met"
+    check: ["ci", "agent"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Plan: a fixed four-part card per scenario in the tool and the documents; CI fails if any part is empty."
+
+  - id: "SCOPE-7"
+    status: "not_started"
+    check: ["human"]
+    evidence: ["planning/plan_v4/notes/decision_log.md"]
+    as_of: "2026-11-13"
+    notes: "Optional. P-20 (lot-size reform or no zoning). Counts in addition to the three benchmark scenarios, never instead."
+
+  - id: "SCOPE-8"
+    status: "partial"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "This repository starts 2026-11-06. Confirm any code reused from earlier repositories (for example the causal forest prototype) was written on or after 2026-09-14, the start of the Registration Period."
+
+  - id: "SCN-1"
+    status: "partial"
+    check: ["ci", "agent"]
+    evidence: ["config/states/AZ.yaml", "config/reform_events.yaml"]
+    as_of: "2026-11-13"
+    notes: "One of five; at least three required. Needed if ADUs are compared with middle housing."
+
+  - id: "SCN-2"
+    status: "not_met"
+    check: ["ci", "agent"]
+    evidence: ["config/reform_events.yaml"]
+    as_of: "2026-11-13"
+    notes: "Teams may assume setbacks and lot coverage do not constrain 2-6 units. D-054: larger projects are a side note."
+
+  - id: "SCN-3"
+    status: "not_started"
+    check: ["agent", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Only if chosen. Higher heights and/or FAR near major transit; parking may be assumed reduced or eliminated."
+
+  - id: "SCN-4"
+    status: "not_met"
+    check: ["agent", "human"]
+    evidence: ["config/states/AZ.yaml"]
+    as_of: "2026-11-13"
+    notes: "Only if chosen. The feasibility check (D-053) can answer it: builders provide the spaces that pay for themselves."
+
+  - id: "SCN-5"
+    status: "partial"
+    check: ["ci"]
+    evidence: ["config/states/AZ.yaml"]
+    as_of: "2026-11-13"
+    notes: "Only if chosen. 50% cut across planning, environmental review, building and impact fees. Benchmark set in AZ.yaml; CI should assert 50,000 and 0.5."
+
+  - id: "AVOID-1"
+    status: "met"
+    check: ["agent"]
+    evidence: ["planning/plan_v4/notes/decision_log.md"]
+    as_of: "2026-11-13"
+    notes: "D-027, D-028: results by city, county and state. Parcels may be used inside the model, never shown as results."
+
+  - id: "AVOID-2"
+    status: "partial"
+    check: ["agent", "human"]
+    evidence: ["planning/plan_v4/notes/decision_log.md"]
+    as_of: "2026-11-13"
+    notes: "D-052: simple supervised models whose effects can be read directly; no unsupervised ML."
+
+  - id: "AVOID-3"
+    status: "met"
+    check: ["ci", "agent"]
+    evidence: ["scripts/get_data.sh"]
+    as_of: "2026-11-13"
+    notes: "Target is zero such dependencies (D-051). CI licence allowlist to enforce."
+
+  - id: "AVOID-4"
+    status: "partial"
+    check: ["ci", "agent"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Mockup shows ranges, but they come from made-up spreads. CI should check every published result has a low, middle and high value."
+
+  - id: "AVOID-5"
+    status: "not_met"
+    check: ["ci", "agent", "human"]
+    evidence: ["tests/test_adu_permits.py"]
+    as_of: "2026-11-13"
+    notes: "Applies to all AI-assisted code and to the in-tool AI features (P-19). Only the ADU cleaner is tested; no JavaScript tests."
+
+  - id: "DATA-1"
+    status: "partial"
+    check: ["ci", "human"]
+    evidence: ["scripts/get_data.sh", "data/raw/download_log.tsv", ".gitignore"]
+    as_of: "2026-11-13"
+    notes: "D-051. data/ is git-ignored and history is clean. Gaps: records-request data cannot be fetched by script (optional checks only); us-atlas boundaries are a third-party repackaging; generated JS data under design/mockups/data must be rebuildable by script."
+
+  - id: "DATA-2"
+    status: "not_met"
+    check: ["ci", "agent"]
+    evidence: ["docs/DATA_PROVENANCE.md", "data/DATA_SOURCES.md"]
+    as_of: "2026-11-13"
+    notes: "DATA_PROVENANCE.md is still the template. CI should check every source in get_data.sh has a row."
+
+  - id: "DATA-3"
+    status: "partial"
+    check: ["agent", "human"]
+    evidence: ["src/housing_model/ingest/adu_permits.py"]
+    as_of: "2026-11-13"
+    notes: "Permit descriptions stay local and only counts are published (D-014); document the method and small-cell risk."
+
+  - id: "DATA-4"
+    status: "partial"
+    check: ["human"]
+    evidence: ["planning/plan_v4/notes/2026-11-09_D17_arizona_adu_permit_data.md"]
+    as_of: "2026-11-13"
+    notes: "Mesa, Tempe and League terms unconfirmed."
+
+  - id: "DATA-5"
+    status: "met"
+    check: ["agent"]
+    evidence: ["scripts/get_data.sh"]
+    as_of: "2026-11-13"
+    notes: "Census BPS, ACS and Gazetteer in use; BLS, FHFA HPI, National Transit Database and building footprints are on the list."
+
+  - id: "DATA-6"
+    status: "met"
+    check: ["agent"]
+    evidence: ["scripts/get_data.sh"]
+    as_of: "2026-11-13"
+    notes: "Census permits, ACS and Gazetteer are real-world data."
+
+  - id: "DATA-7"
+    status: "partial"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Census data are unrestricted; Mesa, Tempe and League terms unconfirmed."
+
+  - id: "TECH-1"
+    status: "partial"
+    check: ["human"]
+    evidence: ["docs/REPO_SETUP_GUIDE.md", "SUBMISSION_CHECKLIST.md"]
+    as_of: "2026-11-13"
+    notes: "The template's documents are present; its .github workflows (CI, CodeQL, Dependabot) are not."
+
+  - id: "TECH-2"
+    status: "not_applicable"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "CodeQL supports Python and JavaScript. Revisit if another language is added."
+
+  - id: "LIC-1"
+    status: "met"
+    check: ["ci"]
+    evidence: ["LICENSE"]
+    as_of: "2026-11-13"
+    notes: "Apache-2.0. Approved: Apache-2.0, MIT, BSD-3-Clause, BSD-2-Clause. Not allowed: copyleft and public-domain dedications."
+
+  - id: "LIC-2"
+    status: "not_applicable"
+    check: ["ci"]
+    evidence: ["README.md"]
+    as_of: "2026-11-13"
+    notes: "We use Apache-2.0, so this does not apply. JUDGE-R1 still scores \"licensing and rationale\"."
+
+  - id: "LIC-3"
+    status: "not_met"
+    check: ["ci"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "No dependency manifest, so the SBOM would be empty; vendored d3, topojson and web-llm are invisible to it. tqdm (MPL-2.0) in the earlier causal-forest environment."
+
+  - id: "LIC-4"
+    status: "not_met"
+    check: ["ci"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Cannot be verified until dependency manifests exist; tqdm (MPL-2.0) in the earlier causal-forest environment."
+
+  - id: "LIC-5"
+    status: "not_started"
+    check: ["ci", "human"]
+    evidence: ["docs/DISCLOSURES.md"]
+    as_of: "2026-11-13"
+    notes: "No exceptions known yet; DISCLOSURES.md is still the template."
+
+  - id: "DISC-1"
+    status: "not_met"
+    check: ["ci", "human"]
+    evidence: ["docs/DISCLOSURES.md"]
+    as_of: "2026-11-13"
+    notes: "Disclose Claude (and any other assistant) and the review agents (drift-guard step 4)."
+
+  - id: "DISC-2"
+    status: "not_met"
+    check: ["ci", "human"]
+    evidence: ["docs/DISCLOSURES.md", "scripts/get_ai_model.py"]
+    as_of: "2026-11-13"
+    notes: "Qwen3 and other WebLLM models; Ollama models if offered (P-19)."
+
+  - id: "DISC-3"
+    status: "not_met"
+    check: ["ci", "human"]
+    evidence: ["docs/DISCLOSURES.md"]
+    as_of: "2026-11-13"
+    notes: "Data hosts used by get_data.sh; Hugging Face and GitHub for model downloads."
+
+  - id: "DISC-4"
+    status: "partial"
+    check: ["ci", "human"]
+    evidence: ["docs/DISCLOSURES.md", "design/mockups/vendor/README.md"]
+    as_of: "2026-11-13"
+    notes: "Vendor README lists licences; DISCLOSURES.md is still the template."
+
+  - id: "GATE-1"
+    status: "not_met"
+    check: ["ci"]
+    evidence: ["README.md"]
+    as_of: "2026-11-13"
+    notes: "README command contract is still placeholders. CI to run setup on a clean checkout."
+
+  - id: "GATE-2"
+    status: "partial"
+    check: ["ci"]
+    evidence: ["tests/"]
+    as_of: "2026-11-13"
+    notes: "27 tests for the ADU cleaner; no model exists to test; no documented command."
+
+  - id: "GATE-3"
+    status: "partial"
+    check: ["ci", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "No keys used (D-048, D-051). Secret scanning can be enabled only once the repository is public."
+
+  - id: "GATE-4"
+    status: "not_met"
+    check: ["ci", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "No .github/ folder (no CodeQL or Dependabot configuration)."
+
+  - id: "GATE-5"
+    status: "met"
+    check: ["ci"]
+    evidence: ["LICENSE"]
+    as_of: "2026-11-13"
+    notes: "Apache-2.0."
+
+  - id: "GATE-6"
+    status: "not_met"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Plan: public around 2026-11-20 after the pre-publication scrub."
+
+  - id: "GATE-7"
+    status: "not_met"
+    check: ["ci", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Needs pyproject.toml and package.json first (LIC-3)."
+
+  - id: "GATE-8"
+    status: "not_started"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Reason to submit early (team date 2026-12-12). Ask the administrator whether a submission can be updated before the deadline."
+
+  - id: "DEL-1"
+    status: "not_met"
+    check: ["ci", "human"]
+    evidence: ["design/mockups/v4/"]
+    as_of: "2026-11-13"
+    notes: "Mockup only; all forecasts illustrative."
+
+  - id: "DEL-2"
+    status: "not_started"
+    check: ["ci", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "CI to count PDF pages."
+
+  - id: "DEL-3"
+    status: "not_started"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: ""
+
+  - id: "DEL-4"
+    status: "not_started"
+    check: ["ci", "agent", "human"]
+    evidence: ["docs/MODEL_AND_ASSUMPTIONS.md"]
+    as_of: "2026-11-13"
+    notes: "Must cover: purpose and scope; core assumptions and rationale; data sources and cleaning; method (equations, logic flows, scenario definitions); limitations and edge cases; sensitivity notes; intended users and appropriate uses. CI to count pages and check the seven headings."
+
+  - id: "DEL-5"
+    status: "partial"
+    check: ["ci", "human"]
+    evidence: ["README.md", "LICENSE"]
+    as_of: "2026-11-13"
+    notes: "Licence in place; operating documentation missing."
+
+  - id: "DEL-6"
+    status: "not_started"
+    check: ["ci", "agent", "human"]
+    evidence: ["docs/POLICY_SCENARIO_COMPARISON.md"]
+    as_of: "2026-11-13"
+    notes: "CI to count pages."
+
+  - id: "DEL-7"
+    status: "not_met"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Export from Insights, Dependency graph, Export SBOM once manifests exist (GATE-7)."
+
+  - id: "ELIG-1"
+    status: "to_confirm"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Each team member confirms."
+
+  - id: "ELIG-2"
+    status: "to_confirm"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Each team member confirms no excluded affiliation or conflict of interest."
+
+  - id: "ELIG-3"
+    status: "to_confirm"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Each team member checks employer or university rules."
+
+  - id: "ELIG-4"
+    status: "to_confirm"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Registration Period ended 2026-10-07. Confirm every team member registered."
+
+  - id: "ELIG-5"
+    status: "to_confirm"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Team of three; confirm the registered roster."
+
+  - id: "ELIG-6"
+    status: "to_confirm"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Team composition is fixed; any change needs the Administrator."
+
+  - id: "ELIG-7"
+    status: "to_confirm"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Confirm who the registered Team Leader is; only that person can submit (PROC-2)."
+
+  - id: "PROC-1"
+    status: "not_started"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Only the Team Leader submits. Deadline 2026-12-16 23:59 ET. Questions: housing.challenge@turnout.rocks."
+
+  - id: "PROC-2"
+    status: "not_started"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: ""
+
+  - id: "PROC-3"
+    status: "met"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Advisers who are not on the registered team (fixed after 2026-10-07) may review and advise, not write code, agents or documents that ship."
+
+  - id: "PROC-4"
+    status: "met"
+    check: ["ci"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Python and JavaScript."
+
+  - id: "PROC-5"
+    status: "not_started"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Demo round 2027-01-20, remote. Judges adjust scores after it."
+
+  - id: "PROC-6"
+    status: "partial"
+    check: ["ci", "human"]
+    evidence: [".gitignore"]
+    as_of: "2026-11-13"
+    notes: "Third-party PDFs and meeting material are git-ignored (D-002); scrub before going public."
+
+  - id: "PROC-7"
+    status: "not_started"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Applies to the demo round (PROC-5)."
+
+  - id: "PROC-8"
+    status: "not_applicable"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Only if the Team wins."
+
+  - id: "PROC-9"
+    status: "not_applicable"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Reference."
+
+  - id: "LEGAL-1"
+    status: "to_confirm"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Ongoing. docs/challenge-requirements/ exists to support it."
+
+  - id: "LEGAL-2"
+    status: "partial"
+    check: ["agent", "human"]
+    evidence: ["design/mockups/vendor/README.md"]
+    as_of: "2026-11-13"
+    notes: "Check fonts, images, map data and quoted material before going public."
+
+  - id: "LEGAL-3"
+    status: "partial"
+    check: ["ci", "human"]
+    evidence: ["docs/DISCLOSURES.md"]
+    as_of: "2026-11-13"
+    notes: "Same work as DISC-4 and LIC-3."
+
+  - id: "LEGAL-4"
+    status: "partial"
+    check: ["agent", "human"]
+    evidence: ["docs/audit/STATUS_SUMMARY_2026-11-11.md"]
+    as_of: "2026-11-13"
+    notes: "The status audit found unexplained figures (0.49, \"six hypotheses\") and illustrative numbers in the mockup. Every figure must be traceable or labeled."
+
+  - id: "LEGAL-5"
+    status: "to_confirm"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: ""
+
+  - id: "LEGAL-6"
+    status: "to_confirm"
+    check: ["agent", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Check the dashboard, deck and documents for Sponsor or Administrator names, logos or trademarks used without permission; no news-media contact about or for them."
+
+  - id: "LEGAL-7"
+    status: "not_started"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Keep copies or links of every licence and terms page relied on."
+
+  - id: "LEGAL-8"
+    status: "not_started"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Team agreement on ownership of the Submission."
+
+  - id: "LEGAL-9"
+    status: "not_applicable"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Only if the Team reaches the demo round."
+
+  - id: "LEGAL-10"
+    status: "not_applicable"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Only if the Team wins."
+
+  - id: "LEGAL-11"
+    status: "partial"
+    check: ["ci", "human"]
+    evidence: ["scripts/check_requirements.py"]
+    as_of: "2026-11-13"
+    notes: "The checker detects a changed local PDF; nothing yet checks the live web pages."
+
+  - id: "JUDGE-T1"
+    status: "partial"
+    check: ["agent"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: ""
+
+  - id: "JUDGE-T2"
+    status: "partial"
+    check: ["agent"]
+    evidence: ["config/states/"]
+    as_of: "2026-11-13"
+    notes: "State packs hold this; show it on screen per state."
+
+  - id: "JUDGE-T3"
+    status: "partial"
+    check: ["ci", "agent"]
+    evidence: ["scripts/get_data.sh"]
+    as_of: "2026-11-13"
+    notes: ""
+
+  - id: "JUDGE-T4"
+    status: "not_met"
+    check: ["agent"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: ""
+
+  - id: "JUDGE-T5"
+    status: "partial"
+    check: ["agent", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: ""
+
+  - id: "JUDGE-T6"
+    status: "not_met"
+    check: ["agent"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: ""
+
+  - id: "JUDGE-T7"
+    status: "partial"
+    check: ["agent", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Rules note: teams score lower if their code cannot be verified, explained, or reproduced."
+
+  - id: "JUDGE-R1"
+    status: "partial"
+    check: ["ci"]
+    evidence: ["LICENSE", "README.md"]
+    as_of: "2026-11-13"
+    notes: "Rationale missing from README (LIC-2)."
+
+  - id: "JUDGE-R2"
+    status: "partial"
+    check: ["agent"]
+    evidence: ["src/"]
+    as_of: "2026-11-13"
+    notes: ""
+
+  - id: "JUDGE-R3"
+    status: "partial"
+    check: ["agent"]
+    evidence: ["config/states/TEMPLATE.yaml"]
+    as_of: "2026-11-13"
+    notes: "State packs and the data contract (D-035, D-043). This is what 'scalability' means here (D-054)."
+
+  - id: "JUDGE-R4"
+    status: "partial"
+    check: ["ci", "agent"]
+    evidence: ["config/"]
+    as_of: "2026-11-13"
+    notes: "Plan: every assumption in config/parameters.yaml; CI flags numeric assumptions in model code."
+
+  - id: "JUDGE-R5"
+    status: "not_met"
+    check: ["ci"]
+    evidence: ["tests/"]
+    as_of: "2026-11-13"
+    notes: ""
+
+  - id: "JUDGE-R6"
+    status: "not_met"
+    check: ["ci"]
+    evidence: ["Start HousingCast.command", "Start HousingCast.bat"]
+    as_of: "2026-11-13"
+    notes: "Launchers start the dashboard; no single setup command or CI."
+
+  - id: "JUDGE-R7"
+    status: "not_met"
+    check: ["ci"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "No manifest or lock file."
+
+  - id: "JUDGE-U1"
+    status: "partial"
+    check: ["agent", "human"]
+    evidence: ["design/mockups/v4/"]
+    as_of: "2026-11-13"
+    notes: "Needs a test with a person who has not seen the tool."
+
+  - id: "JUDGE-U2"
+    status: "partial"
+    check: ["agent", "human"]
+    evidence: ["planning/plan_v4/notes/decision_log.md"]
+    as_of: "2026-11-13"
+    notes: "D-032 compare view."
+
+  - id: "JUDGE-U3"
+    status: "partial"
+    check: ["agent", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: ""
+
+  - id: "JUDGE-U4"
+    status: "partial"
+    check: ["ci", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "In-tool AI is the main stability risk (P-19)."
+
+  - id: "JUDGE-U5"
+    status: "partial"
+    check: ["agent"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Add a glossary in the tool."
+
+  - id: "JUDGE-M1"
+    status: "partial"
+    check: ["agent", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "D-053 feasibility mechanism."
+
+  - id: "JUDGE-M2"
+    status: "not_met"
+    check: ["agent", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Every parameter needs a source and a range."
+
+  - id: "JUDGE-M3"
+    status: "not_met"
+    check: ["agent", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: ""
+
+  - id: "JUDGE-M4"
+    status: "partial"
+    check: ["ci", "agent"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "One results file feeds the tool and the documents (plan v4); CI to check the numbers match."
+
+  - id: "JUDGE-M5"
+    status: "not_met"
+    check: ["ci", "agent"]
+    evidence: ["config/preregistration.yaml"]
+    as_of: "2026-11-13"
+    notes: ""
+
+  - id: "JUDGE-P1"
+    status: "not_met"
+    check: ["agent", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: ""
+
+  - id: "JUDGE-P2"
+    status: "not_met"
+    check: ["agent", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: ""
+
+  - id: "JUDGE-P3"
+    status: "not_met"
+    check: ["agent", "human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: ""
+
+  - id: "JUDGE-P4"
+    status: "partial"
+    check: ["agent", "human"]
+    evidence: ["config/states/NV.yaml"]
+    as_of: "2026-11-13"
+    notes: "Plan: demonstrate a state with less complete data (registry, maturity labels, state packs)."
+
+  - id: "JUDGE-W1"
+    status: "not_applicable"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "Reference: how the five criteria are weighted. Transparency carries the most weight and breaks ties (JUDGE-TIE)."
+
+  - id: "JUDGE-TIE"
+    status: "not_applicable"
+    check: ["human"]
+    evidence: []
+    as_of: "2026-11-13"
+    notes: "One more reason Transparency comes first."

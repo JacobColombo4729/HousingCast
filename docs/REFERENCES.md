@@ -1,10 +1,12 @@
-# Source materials: status
+# References
 
-Reference documents for the plan live under `materials/`. Data files do **not** go here: `scripts/get_data.sh` downloads datasets into `data/raw/` (git-ignored; the current copies are in `data copy/raw/`), and they are documented in `docs/DATA_PROVENANCE.md`.
+The reports, statutes and other documents the project relies on, and where to get each. (Moved from `materials/TO_DOWNLOAD.md` on 2026-11-13, D-068.)
+
+Local copies live under `materials/`, which is git-ignored in full: each teammate downloads their own from the links here. Data files do **not** go in `materials/`: `scripts/get_data.sh` downloads datasets into `data/raw/` (git-ignored; the current copies are in `data copy/raw/`), and they are documented in `docs/DATA_PROVENANCE.md`.
 
 File names use the source ID, e.g. `S1-terner-reaching-adu-potential.pdf`. For a web page, use Cmd+P → Save as PDF.
 
-> **Not committed:** the root `.gitignore` excludes the third-party PDFs (`california/`, `other-states/`, `rules_and_competition/`) and internal notes that name people (the team meeting notes and `webinars/`). Each teammate keeps a local copy; this file records the sources. The Arizona statute and fact-sheet PDFs are public government documents and are still tracked.
+> **Not committed:** nothing under `materials/` is committed (D-068), including the Arizona statute PDFs, which were tracked until 2026-11-13. The challenge's Official Rules and Handbook are kept, also git-ignored, in `docs/challenge-requirements/source/`. Internal notes that name people (the team meeting notes, webinar summaries and recordings) stay local only.
 
 Status checked 2026-11-08.
 
@@ -22,7 +24,13 @@ Status checked 2026-11-08.
 | — | `materials/other-states/portland-rip-year-one-report-2023.pdf` | Portland: RIP Year-One Report (June 2023) | Saved |
 | — | `materials/california/terner-sb9-duplex-lot-split-brief-2021.pdf` | Terner/Mapcraft: SB 9 duplex and lot-split feasibility (2021) | Saved (the companion spreadsheet is not saved) |
 | — | `materials/california/terner-ca-residential-land-use-survey.pdf` | Terner: California Residential Land Use Survey | Saved |
-| — | `materials/arizona/` (7 files) | HB 2720 (bill, fact sheets), HB 2928 (Senate version, fact sheet), ADU applicability definitions, A.R.S. 9-500.39 | Saved |
+| — | `materials/arizona/HB2720.pdf` | Laws 2024, ch. 196 (HB 2720), https://www.azleg.gov/legtext/56leg/2R/laws/0196.pdf | Saved |
+| — | `materials/arizona/2720_House_Bill.pdf` | HB 2720, House bill text (azleg.gov; link to add) | Saved |
+| — | `materials/arizona/HB2720 - Senate Fact Sheet.pdf` | HB 2720 Senate fact sheet (azleg.gov; link to add) | Saved |
+| — | `materials/arizona/HB2928_Senate_Version.pdf` | HB 2928, Senate version; enacted as Laws 2025, ch. 217, https://www.azleg.gov/legtext/57leg/1R/laws/0217.htm | Saved |
+| — | `materials/arizona/HB2928_Fact_Sheet.pdf` | HB 2928 fact sheet (azleg.gov; link to add) | Saved |
+| — | `materials/arizona/ADU_Applicability_Definitions.pdf` | ADU applicability definitions (source and link to add) | Saved |
+| — | `materials/arizona/ARS_9-500.39_Rental_Limits.pdf` | A.R.S. § 9-500.39, rental limits (azleg.gov; link to add) | Saved |
 
 ## Still to get
 

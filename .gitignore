@@ -5,15 +5,13 @@ data/*
 !data/sample/
 data copy/raw/
 
-# Third-party reports and challenge documents: cite links, don't redistribute
-# (see materials/TO_DOWNLOAD.md for the sources)
-materials/california/*.pdf
-materials/other-states/*.pdf
-materials/rules_and_competition/*.pdf
-
-# Internal notes that name people
-materials/HousingCast Team Meeting Notes.pdf
-materials/webinars/*.pdf
+# Reference materials: reports, statutes, notes and recordings stay local (D-002, D-068).
+# Where to get each is listed in docs/REFERENCES.md.
+materials/
+# The challenge's Official Rules and Handbook (organizers' copyright, D-002)
+docs/challenge-requirements/source/
+# Copies of files delivered in Claude sessions (may contain the challenge documents' text)
+Claude outputs/
 
 # Generated outputs
 outputs/

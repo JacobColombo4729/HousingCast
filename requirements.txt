@@ -1,0 +1,18 @@
+# Python packages HousingCast needs beyond the standard library.
+# Install with: pip install -r requirements.txt
+#
+# Every package must have a permissive licence (LIC-1, LIC-3, LIC-4); the licence
+# is noted beside each one. Versions are pinned so runs are reproducible.
+
+# Reads the YAML files in config/ and docs/challenge-requirements/
+# (scripts/check_requirements.py, design/build_mockup_data.py). MIT.
+PyYAML==6.0.3
+
+# Reads the challenge's Official Rules and Handbook PDFs for the requirements
+# checker (scripts/check_requirements.py, D-069). Apache-2.0 or BSD-3-Clause;
+# the bundled PDFium and its libraries are BSD-style (FreeType under its FTL option).
+pypdfium2==5.13.0
+
+# Reads the League of Arizona Cities and Towns spreadsheet
+# (design/build_mockup_data.py). MIT.
+openpyxl==3.1.5

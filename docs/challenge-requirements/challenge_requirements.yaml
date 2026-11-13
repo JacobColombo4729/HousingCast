@@ -1,0 +1,740 @@
+# Challenge requirements: what the two documents say, and nothing else
+#
+# Decision log D-055 to D-058. Every entry comes from the Official Rules or the
+# Participant Handbook. Our tracking (status, evidence, notes) is in status.yaml.
+# This file changes only when the organizers change a document or a
+# transcription error is fixed.
+#
+# Authority order: Official Rules, then Handbook, then this file (PRIN-6). If this
+# file disagrees with either document, this file is wrong.
+#
+# Comprehensiveness: coverage.yaml accounts for every sentence of both documents
+# (included, or excluded after manual review). scripts/check_requirements.py fails if a
+# sentence is unclassified or a requirement traces to no sentence.
+#
+# Fields
+#   id      stable; never reused or renumbered
+#   source  rules §... | handbook p.N (section), printed 2026-10-05
+#   quote   verbatim excerpt (whitespace normalized; checked against the PDFs).
+#           Quotes contain content sentences only, never paragraph labels.
+#   kind    decided by kind_rules below, applied to all the sentences coverage.yaml
+#           maps to the requirement: the first rule that fits wins
+#   basis   the rule code (K1-K6) and the words that decided it
+
+version: 3.0
+updated: 2026-11-13
+
+documents:
+- key: rules
+  title: Housing Data and Technology Innovation Challenge Official Rules
+  url: https://housingchallenge.turnout.rocks/rules.html
+  local_copy: docs/challenge-requirements/source/Official Rules — Housing Data and Technology Innovation Challenge.pdf
+  printed: '2026-10-05'
+  sha256: 0f60fcfbf5a8b48ef7701be926574284e97e4990f9ea3fd440903744b80c8936
+- key: handbook
+  title: Housing Data and Technology Innovation Challenge Participant Handbook
+  url: https://housingchallenge.turnout.rocks/handbook.html
+  local_copy: docs/challenge-requirements/source/Housing Data and Technology Innovation Challenge.pdf
+  printed: '2026-10-05'
+  sha256: 927bd619de7baccf3690ce97d8873afd14ebcfa9902a31950a5605e92445a2c4
+
+key_dates:
+  coding_period_start: '2026-10-14'
+  submission_deadline: 2026-12-16 23:59 ET
+  demo_round_notice: on or about 2027-01-18
+  demo_round: '2027-01-20'
+  challenge_period_end: '2027-01-30'
+
+kind_rules:
+  - {code: K1, kind: gate, rule: "The requirement is one of the seven Technical, Reproducibility, and Security Requirements in Rules §7d, or an item under \"Eligibility gates\" in the Handbook checklist."}
+  - {code: K2, kind: process, rule: "Every sentence mapped to it applies only if the Team advances to the demo round or wins a prize."}
+  - {code: K3, kind: required, rule: "A mapped sentence (a) says must, must not, shall, may not, only, or is/are responsible for; (b) is an instruction addressed to the Team (for example \"Document\", \"Do not use\", \"Specify\", \"Submit it\"); (c) is a representation or agreement a Participant makes (Rules §10, §14); (d) states a condition of eligibility, completeness or acceptability (\"open only to\", \"acceptable\", \"provided\", \"require\"), or a penalty for not meeting it; or (e) defines the baseline or a benchmark scenario (Rules §7a requires them as the Handbook defines them), or names a required component or deliverable."}
+  - {code: K4, kind: scored, rule: "A mapped sentence is a Rules §8 judging criterion or weight, or says something will score, be judged or be prioritized higher or lower."}
+  - {code: K5, kind: guidance, rule: "A mapped sentence says should, encouraged, recommended, prefer, ideally or welcome, or states the Challenge's purpose, what matters or what is less important."}
+  - {code: K6, kind: process, rule: "Anything else: dates, logistics, and steps the organizers take that the Team needs to know about."}
+
+requirements:
+
+  - id: "PRIN-1"
+    source: "handbook p.1 (The Challenge)"
+    quote: "Precise forecasts are less important than tools that convey the likely direction, magnitude, uncertainty, and drivers of policy impacts."
+    kind: "guidance"
+    basis: "K5: \"less important than\" (statement of preference)"
+
+  - id: "PRIN-2"
+    source: "handbook p.1 (The Challenge, item 3)"
+    quote: "A policymaker without a technical background should understand what your tool does, what it assumes, and what it cannot tell them."
+    kind: "guidance"
+    basis: "K5: \"should\" (The Challenge, item 3)"
+
+  - id: "PRIN-3"
+    source: "handbook p.1 (The Challenge, item 3)"
+    quote: "Teams may make modeling and policy design assumptions provided those assumptions are clearly described and justified."
+    kind: "required"
+    basis: "K3: \"provided those assumptions are clearly described and justified\""
+
+  - id: "PRIN-4"
+    source: "handbook p.1 (The Challenge)"
+    quote: "What matters is that it rigorously and transparently addresses real policy questions and is usable by its intended audience."
+    kind: "guidance"
+    basis: "K5: statement of what matters"
+
+  - id: "PRIN-5"
+    source: "rules preamble (Background Information)"
+    quote: "Yet, decisionmakers often lack accessible and transparent tools to estimate the likely effects of those reforms before their implementation."
+    kind: "guidance"
+    basis: "K5: the Challenge's stated aim; the demo should show how the tool supports the Challenge's goals (PROC-7)"
+
+  - id: "PRIN-6"
+    source: "handbook p.1; rules preamble"
+    quote: "In the event of any conflict between the Official Rules and this Handbook, the terms of the Official Rules shall prevail."
+    kind: "required"
+    basis: "K3: \"shall prevail\""
+
+  - id: "SCOPE-1"
+    source: "rules §7a; handbook p.1 (item 1)"
+    quote: "Tools may estimate impacts at smaller levels of geography but should aggregate them to the state level."
+    kind: "required"
+    basis: "K3: Rules §7a \"must model ... aggregated to the state level\""
+
+  - id: "SCOPE-2"
+    source: "rules §7a; handbook p.2 (Benchmark Policy Scenarios)"
+    quote: "all tools must estimate a baseline scenario, which models housing production under the current regulatory and economic environment without policy changes."
+    kind: "required"
+    basis: "K3: \"must estimate a baseline scenario\""
+
+  - id: "SCOPE-3"
+    source: "rules §7a; handbook p.2"
+    quote: "A Submission must model a baseline scenario plus at least three of the five benchmark policy scenarios defined in the Benchmark Policy Scenarios section of the Challenge Handbook aggregated to the state level."
+    kind: "required"
+    basis: "K3: \"must model a baseline scenario plus at least three\""
+
+  - id: "SCOPE-4"
+    source: "handbook p.2"
+    quote: "Teams should assume a five year time horizon."
+    kind: "required"
+    basis: "K3: defines the benchmark scenarios, which Rules §7a requires"
+
+  - id: "SCOPE-5"
+    source: "handbook p.2"
+    quote: "Teams may choose the housing outcome they model (e.g., permits, starts, completions, or housing stock growth), but must clearly define and justify that choice."
+    kind: "required"
+    basis: "K3: \"must clearly define and justify\""
+
+  - id: "SCOPE-6"
+    source: "handbook p.2"
+    quote: "For each scenario addressed, Teams should demonstrate: How the scenario changes the tool's outputs relative to the baseline; What drives the differences (assumptions, data, model mechanics); How sensitive the results are to key inputs and assumptions; and What the model cannot tell policymakers about the scenario."
+    kind: "required"
+    basis: "K3: defines the benchmark scenarios, which Rules §7a requires"
+
+  - id: "SCOPE-7"
+    source: "handbook p.3"
+    quote: "Teams are encouraged to develop additional state-specific scenarios with mentor guidance, particularly those reflecting state-specific policy debates in the chosen jurisdiction."
+    kind: "guidance"
+    basis: "K5: \"encouraged\""
+
+  - id: "SCOPE-8"
+    source: "rules §7a"
+    quote: "A Submission must be the original work of the Team, created during the Registration and/or Coding Periods, except for properly disclosed pre-existing open-source components and public data"
+    kind: "required"
+    basis: "K3: \"must be the original work of the Team\""
+
+  - id: "SCN-1"
+    source: "handbook p.2 (scenario 1)"
+    quote: "Model the effect of allowing one ADU on parcels with existing single-family buildings. Assume detached and semi-detached ADUs of at least 600 square feet are allowed, and no additional parking is required."
+    kind: "required"
+    basis: "K3: benchmark scenario definition (Rules §7a)"
+
+  - id: "SCN-2"
+    source: "handbook p.2-3 (scenario 2)"
+    quote: "Model the effect of allowing 2–6 dwelling units on parcels currently restricted to single-family use, with building heights up to three stories."
+    kind: "required"
+    basis: "K3: benchmark scenario definition (Rules §7a)"
+
+  - id: "SCN-3"
+    source: "handbook p.3 (scenario 3)"
+    quote: "Teams should define major transit stops and justify their transit proximity threshold."
+    kind: "required"
+    basis: "K3: benchmark scenario definition (Rules §7a)"
+
+  - id: "SCN-4"
+    source: "handbook p.3 (scenario 4)"
+    quote: "Specify assumptions about developer-provided parking in the absence of mandates."
+    kind: "required"
+    basis: "K3: benchmark scenario definition (Rules §7a)"
+
+  - id: "SCN-5"
+    source: "handbook p.3 (scenario 5)"
+    quote: "For comparability across submissions, Teams should assume development fees total $50,000 per unit across all major fee categories."
+    kind: "required"
+    basis: "K3: benchmark scenario definition (Rules §7a)"
+
+  - id: "AVOID-1"
+    source: "handbook p.2 (What to Avoid)"
+    quote: "State- or region-level breadth and policy relevance will be prioritized over parcel-level granularity."
+    kind: "scored"
+    basis: "K4: \"will be prioritized\"; \"will score lower\""
+
+  - id: "AVOID-2"
+    source: "handbook p.2 (What to Avoid)"
+    quote: "Machine learning approaches are welcome, but only if they include meaningful interpretability and explainability components."
+    kind: "required"
+    basis: "K3: \"only if they include meaningful interpretability and explainability components\""
+
+  - id: "AVOID-3"
+    source: "handbook p.2 (What to Avoid); rules §7b.iii"
+    quote: "Tools that rely on paid licenses, proprietary APIs, or closed-source dependencies are eligible only if there is a clear path to continued access to the data, and the data can be made available to end users for free."
+    kind: "required"
+    basis: "K3: \"eligible only if\""
+
+  - id: "AVOID-4"
+    source: "handbook p.2 (What to Avoid)"
+    quote: "We prefer tools that present results as estimates, ranges, or sensitivity analyses rather than single-point forecasts that claim precision."
+    kind: "guidance"
+    basis: "K5: \"We prefer\""
+
+  - id: "AVOID-5"
+    source: "handbook p.2 (What to Avoid)"
+    quote: "Code that the Team cannot explain, that lacks tests of its core logic, or that ships with unaddressed security findings will not score well."
+    kind: "required"
+    basis: "K3: \"Submissions must be tested, explainable, and secure\""
+
+  - id: "DATA-1"
+    source: "rules §7b.iii; handbook p.4 (Embedding data)"
+    quote: "Your Submission must not include large source datasets. Instead, Submissions must include an automated data acquisition process that retrieves all required datasets from their authoritative source and reproduces the analysis environment with minimal manual intervention."
+    kind: "required"
+    basis: "K3: \"must not include\"; \"must include an automated data acquisition process\""
+
+  - id: "DATA-2"
+    source: "handbook p.4 (Provenance)"
+    quote: "Document every dataset's source, version, access date, license, cleaning steps, and known limitations in your Model & Assumptions Overview and the data-provenance template."
+    kind: "required"
+    basis: "K3: imperative \"Document every dataset\""
+
+  - id: "DATA-3"
+    source: "handbook p.4 (Sensitive and restricted data)"
+    quote: "Do not use sensitive, confidential, restricted-use, or personally identifiable data. If you use de-identified or aggregated data, describe the method and any re-identification or small-cell risk."
+    kind: "required"
+    basis: "K3: imperative \"Do not use\""
+
+  - id: "DATA-4"
+    source: "rules §7b.iii"
+    quote: "If a dataset is subject to restrictions, the Team must comply with those restrictions and ensure that they do not impair, limit, or create legal or practical risk for downstream users of the tool."
+    kind: "required"
+    basis: "K3: \"must comply with those restrictions\""
+
+  - id: "DATA-5"
+    source: "handbook p.3 (Recommended public data sources)"
+    quote: "Teams are encouraged to use nationally available datasets"
+    kind: "guidance"
+    basis: "K5: \"encouraged\""
+
+  - id: "DATA-6"
+    source: "handbook p.3 (Data and Resources)"
+    quote: "Teams should use available real-world datasets, which may include satellite data, zoning and land-use maps, parcel characteristics, and building permit histories."
+    kind: "guidance"
+    basis: "K5: \"should\""
+
+  - id: "DATA-7"
+    source: "rules §7b.iii"
+    quote: "Ideally, datasets used in a Submission should be free of use restrictions."
+    kind: "guidance"
+    basis: "K5: \"Ideally ... should\""
+
+  - id: "TECH-1"
+    source: "handbook p.3 (Technical, Reproducibility, and Security Guidance)"
+    quote: "Using the template is strongly recommended but not required, provided your Submission satisfies the required Technical, Reproducibility, and Security Requirements as set forth in the Official Rules."
+    kind: "guidance"
+    basis: "K5: \"strongly recommended but not required\""
+
+  - id: "TECH-2"
+    source: "handbook p.3 (Languages)"
+    quote: "Where a required tool does not support your language (e.g., CodeQL), rely on the remaining tooling and document the gap."
+    kind: "required"
+    basis: "K3: imperative \"document the gap\""
+
+  - id: "LIC-1"
+    source: "rules §7b.i"
+    quote: "First-party code for all Submissions must be published under one of the following approved, permissive, OSI-compliant licenses"
+    kind: "gate"
+    basis: "K1: Rules §7d.5 and \"must be published under\""
+
+  - id: "LIC-2"
+    source: "rules §7b.i"
+    quote: "If you choose one of the other approved licenses, include the full license text and note your choice in the README."
+    kind: "required"
+    basis: "K3: applies only if a licence other than Apache-2.0 is chosen"
+
+  - id: "LIC-3"
+    source: "rules §7b.ii"
+    quote: "Copyleft, source-available but not open-source, noncommercial, or unknown-license dependencies must be flagged and resolved. Your SBOM (Software Bill of Materials) is the source of truth."
+    kind: "required"
+    basis: "K3: \"must be flagged and resolved\""
+
+  - id: "LIC-4"
+    source: "rules §7b.ii"
+    quote: "All dependencies in your Submission must use a permissive, OSI-compliant license compatible with closed-source downstream integration."
+    kind: "required"
+    basis: "K3: \"must use\""
+
+  - id: "LIC-5"
+    source: "rules §7b.ii"
+    quote: "Exceptions must be summarized in your disclosures."
+    kind: "required"
+    basis: "K3: \"must be summarized\""
+
+  - id: "DISC-1"
+    source: "rules §7c"
+    quote: "AI-assisted code-generation tools;"
+    kind: "required"
+    basis: "K3: \"You must disclose\""
+
+  - id: "DISC-2"
+    source: "rules §7c"
+    quote: "Pretrained models, weights, or embeddings;"
+    kind: "required"
+    basis: "K3: \"You must disclose\""
+
+  - id: "DISC-3"
+    source: "rules §7c"
+    quote: "External APIs or hosted services; and"
+    kind: "required"
+    basis: "K3: \"You must disclose\""
+
+  - id: "DISC-4"
+    source: "rules §7c"
+    quote: "Any third-party code, dependencies, and/or datasets, along with the license or terms governing each."
+    kind: "required"
+    basis: "K3: \"You must disclose\""
+
+  - id: "GATE-1"
+    source: "rules §7d.1"
+    quote: "The tool runs independently, following the documented setup instructions with no undocumented manual steps."
+    kind: "gate"
+    basis: "K1: Rules §7d.1"
+
+  - id: "GATE-2"
+    source: "rules §7d.2"
+    quote: "Automated tests cover the core analytical logic, pass on a clean checkout, and include a documented command to run them."
+    kind: "gate"
+    basis: "K1: Rules §7d.2"
+
+  - id: "GATE-3"
+    source: "rules §7d.3"
+    quote: "No credentials, API keys, or tokens are committed. Secret scanning is enabled with zero unresolved alerts."
+    kind: "gate"
+    basis: "K1: Rules §7d.3"
+
+  - id: "GATE-4"
+    source: "rules §7d.4"
+    quote: "Dependabot alerts and CodeQL code scanning are enabled. No unaddressed critical or high-severity findings remain, or each is documented with a justification."
+    kind: "gate"
+    basis: "K1: Rules §7d.4"
+
+  - id: "GATE-5"
+    source: "rules §7d.5"
+    quote: "The repository includes one of the approved licenses"
+    kind: "gate"
+    basis: "K1: Rules §7d.5"
+
+  - id: "GATE-6"
+    source: "rules §7d.6"
+    quote: "Submissions must live in a public GitHub repository"
+    kind: "gate"
+    basis: "K1: Rules §7d.6"
+
+  - id: "GATE-7"
+    source: "rules §7d.7"
+    quote: "GitHub generates an SBOM automatically from your dependency manifests"
+    kind: "gate"
+    basis: "K1: Rules §7d.7"
+
+  - id: "GATE-8"
+    source: "rules §7d"
+    quote: "If the failure is not remedied in a timely manner, or if a Submission is reviewed for the first time after the Submission Deadline and fails to constitute a complete Submission, the Submission will be disqualified from the Challenge and will not be scored."
+    kind: "process"
+    basis: "K6: how and when the organizers review Submissions, and the consequence"
+
+  - id: "DEL-1"
+    source: "rules §7a.1"
+    quote: "A working simulator, dashboard, model, or analytical tool (web app, computational notebook, or equivalent). It must be functional, not a mockup."
+    kind: "required"
+    basis: "K3: Rules §7a required component"
+
+  - id: "DEL-2"
+    source: "rules §7a.2"
+    quote: "A concise presentation (no more than 30 slides) summarizing the approach, findings, and policy implications. Submit it as a PDF."
+    kind: "required"
+    basis: "K3: Rules §7a required component"
+
+  - id: "DEL-3"
+    source: "rules §7a.3"
+    quote: "A video recording showing the tool in use, viewable without an account. The video must be no longer than five (5) minutes."
+    kind: "required"
+    basis: "K3: Rules §7a required component"
+
+  - id: "DEL-4"
+    source: "rules §7a.4"
+    quote: "A structured document (no more than 25 pages, single-spaced) explaining:"
+    kind: "required"
+    basis: "K3: Rules §7a required component"
+
+  - id: "DEL-5"
+    source: "rules §7a.5"
+    quote: "Source code published under one of the Challenge's designated OSI-compliant licenses, with documentation sufficient for a third party to operate the tool independently"
+    kind: "required"
+    basis: "K3: Rules §7a required component"
+
+  - id: "DEL-6"
+    source: "rules §7a.6"
+    quote: "A non-technical written analysis (up to 4 pages, single-spaced) comparing the addressed scenarios to the benchmark, explaining the drivers of differences, identifying which assumptions matter most, and articulating what the tool cannot say."
+    kind: "required"
+    basis: "K3: Rules §7a required component"
+
+  - id: "DEL-7"
+    source: "handbook p.6 (Submission Checklist)"
+    quote: "Software Bill of Materials (SBOM)"
+    kind: "required"
+    basis: "K3: Handbook checklist deliverable; Rules §7d.7"
+
+  - id: "ELIG-1"
+    source: "rules §2"
+    quote: "The Challenge is open only to legal residents of any of the fifty (50) United States or the District of Columbia, who are at least eighteen (18) years of age (or the age of majority under the law of their residence) as of September 14, 2026, and who have a U.S. bank account during the entire Challenge Period."
+    kind: "required"
+    basis: "K3: \"open only to\""
+
+  - id: "ELIG-2"
+    source: "rules §2"
+    quote: "individuals whose participation in the Challenge would create, in the sole discretion of Sponsor and/or Administrator, a real or apparent conflict of interest are ineligible to participate in the Challenge."
+    kind: "required"
+    basis: "K3: \"are ineligible\"; also the list of excluded affiliations"
+
+  - id: "ELIG-3"
+    source: "rules §2; rules §10f"
+    quote: "Participants are solely responsible for complying with any rules or restrictions imposed by their employer that could impact their eligibility to enter the Challenge or to win a prize."
+    kind: "required"
+    basis: "K3: \"solely responsible for complying\""
+
+  - id: "ELIG-4"
+    source: "rules §3, §4"
+    quote: "All Participants must register during the Registration Period"
+    kind: "required"
+    basis: "K3: \"must register\""
+
+  - id: "ELIG-5"
+    source: "rules §5"
+    quote: "Each Team may consist of between one (1) and five (5) eligible Participants."
+    kind: "required"
+    basis: "K3: team size limit; one Team per Participant"
+
+  - id: "ELIG-6"
+    source: "rules §5"
+    quote: "Any requested changes to Team composition after that date require exceptional circumstances and the approval of the Administrator"
+    kind: "required"
+    basis: "K3: \"require ... the approval of the Administrator\""
+
+  - id: "ELIG-7"
+    source: "rules §5"
+    quote: "Each Team must designate one Team member to be the Team's representative for the Challenge (each a \"Team Leader\")."
+    kind: "required"
+    basis: "K3: \"must designate\""
+
+  - id: "PROC-1"
+    source: "rules §3, §6"
+    quote: "All Submissions must be submitted during the Coding Period via the Challenge Platform using the Team-specific submission links that will be sent to Team Leaders at the beginning of the Coding Period."
+    kind: "required"
+    basis: "K3: \"must be submitted during the Coding Period via the Challenge Platform\""
+
+  - id: "PROC-2"
+    source: "rules §5, §6"
+    quote: "Each Team may submit only one (1) Submission, and the Submission must be submitted by the Team Leader."
+    kind: "required"
+    basis: "K3: \"may submit only one (1) Submission\"; \"must be submitted by the Team Leader\""
+
+  - id: "PROC-3"
+    source: "rules §5"
+    quote: "Team members may receive guidance from non-Team members, including mentors, but only Team members may assist with development of the Team's Submission."
+    kind: "required"
+    basis: "K3: \"only Team members may assist with development\""
+
+  - id: "PROC-4"
+    source: "handbook p.3 (Languages)"
+    quote: "Any memory-safe language is acceptable (e.g., Python, Java, Go, and others)."
+    kind: "required"
+    basis: "K3: condition \"Any memory-safe language is acceptable\""
+
+  - id: "PROC-5"
+    source: "rules §8"
+    quote: "During the demo round, each advancing Team will have fifteen minutes to present its Submission and demonstrate the use of its tool, and five minutes thereafter to respond to live questions from the judges."
+    kind: "process"
+    basis: "K6: demo round format"
+
+  - id: "PROC-6"
+    source: "rules §10e"
+    quote: "The Submission will not contain any confidential, proprietary, export-controlled, or otherwise restricted material, unless expressly permitted and properly documented;"
+    kind: "required"
+    basis: "K3: representation §10e \"will not contain\""
+
+  - id: "PROC-7"
+    source: "rules §8"
+    quote: "Slide decks are permitted, but Teams should focus primarily on showing their tool in use and explaining how it works, how it should be used, and how it supports the Challenge's goals."
+    kind: "guidance"
+    basis: "K5: \"should focus primarily\""
+
+  - id: "PROC-8"
+    source: "handbook p.4 (Continued availability)"
+    quote: "Winning teams are encouraged to keep their repositories available so the tools can inform ongoing policy work."
+    kind: "guidance"
+    basis: "K5: \"encouraged\""
+
+  - id: "PROC-9"
+    source: "rules §24"
+    quote: "If you have any questions about these Official Rules or the Challenge, please e-mail them to housing.challenge@turnout.rocks"
+    kind: "process"
+    basis: "K6: where questions go"
+
+  - id: "LEGAL-1"
+    source: "rules §6, §10b, §22, §23"
+    quote: "All Submissions must comply with the terms and conditions of these Official Rules."
+    kind: "required"
+    basis: "K3: \"must comply\""
+
+  - id: "LEGAL-2"
+    source: "rules §10c"
+    quote: "The Participant's contributions to the Submission will not infringe any copyright or trademark rights, violate any rights of privacy or publicity, or violate any other law, rule, regulation, or third-party right"
+    kind: "required"
+    basis: "K3: representation and warranty"
+
+  - id: "LEGAL-3"
+    source: "rules §10d"
+    quote: "All third-party code, dependencies, datasets, models, APIs, and services are properly licensed and disclosed as required by these Official Rules"
+    kind: "required"
+    basis: "K3: representation and warranty"
+
+  - id: "LEGAL-4"
+    source: "rules §10g"
+    quote: "All information the Participant provides in connection with the Submission and the Challenge is accurate and complete"
+    kind: "required"
+    basis: "K3: representation and warranty"
+
+  - id: "LEGAL-5"
+    source: "rules §10h"
+    quote: "The Participant will at all times behave professionally and respectfully in connection with the Challenge."
+    kind: "required"
+    basis: "K3: representation; breach \"may result in disqualification\""
+
+  - id: "LEGAL-6"
+    source: "rules §14"
+    quote: "making unauthorized use of the name, logo, or trademark of Sponsor or other Released Parties."
+    kind: "required"
+    basis: "K3: \"Participant agrees to refrain\"; also no defamatory statements and no news-media contact about or for the Sponsor"
+
+  - id: "LEGAL-7"
+    source: "rules §10"
+    quote: "Administrator reserves the right to request copies of all signed license agreements and other appropriate documents to verify compliance with the requirements set forth in these Official Rules."
+    kind: "required"
+    basis: "K3: \"Failure to provide such documents upon request may result in disqualification\""
+
+  - id: "LEGAL-8"
+    source: "rules §11"
+    quote: "Each Team is responsible for determining amongst its members the ownership and rights structure in and to its Submission."
+    kind: "required"
+    basis: "K3: \"is responsible for determining\""
+
+  - id: "LEGAL-9"
+    source: "rules §8"
+    quote: "Each Team advancing to the demo round may be asked to enter into a separate license agreement granting Sponsor the non-exclusive, transferable, non-commercial, royalty-free rights to use and further develop the Team's Submission (the \"Sponsor License\")."
+    kind: "process"
+    basis: "K2: only if the Team reaches the demo round"
+
+  - id: "LEGAL-10"
+    source: "rules §9, §12, §17, §23"
+    quote: "Prizes will be paid by ACH to each Team Leader on behalf of each Team after Administrator's receipt of a completed Form W-9 from the Team Leader."
+    kind: "process"
+    basis: "K2: only if the Team wins; also affidavit, publicity consent and confirmation of the Rules"
+
+  - id: "LEGAL-11"
+    source: "rules §22"
+    quote: "Sponsor and Administrator reserve the right to change these Official Rules at any time"
+    kind: "process"
+    basis: "K6: the documents can change; these files must follow"
+
+  - id: "JUDGE-T1"
+    source: "rules §8 (Transparency & Explainability, 30%)"
+    quote: "Assumptions, model architecture, and logic are clearly defined and interpretable."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-T2"
+    source: "rules §8 (Transparency & Explainability)"
+    quote: "A clear description of what data was available in that state, what data was used, and the model's underlying assumptions."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-T3"
+    source: "rules §8 (Transparency & Explainability)"
+    quote: "Data sources are well-defined and retrievable; limitations are communicated."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-T4"
+    source: "rules §8 (Transparency & Explainability)"
+    quote: "Sensitivity considerations: how changes in inputs affect outputs."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-T5"
+    source: "rules §8 (Transparency & Explainability)"
+    quote: "Interpretability for non-technical policymakers; a technical companion document is provided."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-T6"
+    source: "rules §8 (Transparency & Explainability)"
+    quote: "Well-annotated models will score higher."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-T7"
+    source: "rules §8 (Transparency & Explainability)"
+    quote: "The Team has explained what their code does and why, including AI-assisted code."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-R1"
+    source: "rules §8 (Replicability & Scalability, 25%)"
+    quote: "Open-source licensing and rationale."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-R2"
+    source: "rules §8 (Replicability & Scalability)"
+    quote: "Modular, well-documented code."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-R3"
+    source: "rules §8 (Replicability & Scalability)"
+    quote: "Clear data requirements; ability to plug in alternative datasets."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-R4"
+    source: "rules §8 (Replicability & Scalability)"
+    quote: "Logical separation of assumptions from mechanics."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-R5"
+    source: "rules §8 (Replicability & Scalability)"
+    quote: "Meaningful test coverage of core logic beyond the gate."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-R6"
+    source: "rules §8 (Replicability & Scalability)"
+    quote: "Documented single-command setup and, where present, CI configuration."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-R7"
+    source: "rules §8 (Replicability & Scalability)"
+    quote: "Dependency hygiene—pinned, current, free of unaddressed vulnerabilities."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-U1"
+    source: "rules §8 (Usability, 20%)"
+    quote: "Interface clarity (web or notebook); organized and intuitive."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-U2"
+    source: "rules §8 (Usability)"
+    quote: "Ease of scenario comparison."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-U3"
+    source: "rules §8 (Usability)"
+    quote: "Clear labeling, instructions, and outputs."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-U4"
+    source: "rules §8 (Usability)"
+    quote: "Responsiveness and stability."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-U5"
+    source: "rules §8 (Usability)"
+    quote: "Plain-language explanation of technical terms."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-M1"
+    source: "rules §8 (Methodological Soundness, 15%)"
+    quote: "Alignment with economic and land-use logic."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-M2"
+    source: "rules §8 (Methodological Soundness)"
+    quote: "Validity of parameter choices."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-M3"
+    source: "rules §8 (Methodological Soundness)"
+    quote: "Reasonableness of sensitivity ranges."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-M4"
+    source: "rules §8 (Methodological Soundness)"
+    quote: "Internal consistency."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-M5"
+    source: "rules §8 (Methodological Soundness)"
+    quote: "Tests demonstrate the code implements the stated methodology."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-P1"
+    source: "rules §8 (Policy Insight & Interpretation, 10%)"
+    quote: "Drivers behind differences across scenarios."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-P2"
+    source: "rules §8 (Policy Insight & Interpretation)"
+    quote: "Which assumptions matter most, with evidence they are reasonable."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-P3"
+    source: "rules §8 (Policy Insight & Interpretation)"
+    quote: "What the model cannot say, and where it can be appropriately applied."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-P4"
+    source: "rules §8 (Policy Insight & Interpretation)"
+    quote: "participants demonstrating the ability to apply their methodology to states with less complete data will be judged more favorably than those who model only states with complete datasets."
+    kind: "scored"
+    basis: "K4: Rules §8 rubric"
+
+  - id: "JUDGE-W1"
+    source: "rules §8"
+    quote: "Transparency & Explainability 30% Replicability & Scalability 25% Usability 20% Methodological Soundness 15% Policy Insight & Interpretation 10%"
+    kind: "scored"
+    basis: "K4: Rules §8 criterion weights"
+
+  - id: "JUDGE-TIE"
+    source: "rules §8"
+    quote: "In the event of a tie, the Submission with the higher Transparency & Explainability score will advance to the demo round."
+    kind: "process"
+    basis: "K6: organizer step: which Submission advances on a tie"
