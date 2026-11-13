@@ -15,8 +15,8 @@ Version 1.0 · updated 2026-11-13 · template commit `91f0e73`
 | Not met | 3 |
 | Not started | 20 |
 | To confirm | 1 |
-| Partly met | 3 |
-| Met | 3 |
+| Partly met | 2 |
+| Met | 4 |
 | n/a | 4 |
 | **All** | **34** |
 
@@ -54,7 +54,7 @@ Version 1.0 · updated 2026-11-13 · template commit `91f0e73`
 
 | ID | Guidance (quote) | Relates to | Status | Check | Notes |
 |---|---|---|---|---|---|
-| TG-16 | describe how to obtain it here and keep only small samples in `data/sample/`. | DATA-1 | Partly met | ci | No data is committed; data/sample/ does not exist yet. |
+| TG-16 | describe how to obtain it here and keep only small samples in `data/sample/`. | DATA-1 | Met | ci | No data is committed; data/sample/ does not exist yet and any future sample must stay small (tested in CI, D-074). |
 | TG-17 | \| Dataset \| Source \| Version / vintage \| Access date \| License / terms \| Category \| | DATA-2 | Not met | ci, human | One row per dataset, with a category: public, state-provided, third-party or team-created. |
 | TG-18 | [State whether any dataset involves individuals, households, addresses, facilities, or restricted records. | DATA-3 | Not met | human | Permit records involve addresses and names; only counts are kept (D-014). |
 

@@ -262,18 +262,18 @@ status:
     notes: "We use Apache-2.0, so this does not apply. JUDGE-R1 still scores \"licensing and rationale\"."
 
   - id: "LIC-3"
-    status: "not_met"
+    status: "met"
     check: ["ci"]
-    evidence: []
+    evidence: ["requirements.txt", "package.json", "package-lock.json"]
     as_of: "2026-11-13"
-    notes: "No dependency manifest, so the SBOM would be empty; vendored d3, topojson and web-llm are invisible to it. tqdm (MPL-2.0) in the earlier causal-forest environment."
+    notes: "Every dependency is in a manifest the SBOM reads: Python in requirements.txt, the vendored JavaScript in package.json and package-lock.json (D-078). None is copyleft, source-available or of unknown licence (LIC-4). A test checks package.json matches the vendored files. tqdm (MPL-2.0) was only in the earlier causal-forest environment, not this repository."
 
   - id: "LIC-4"
-    status: "not_met"
+    status: "met"
     check: ["ci"]
-    evidence: []
+    evidence: ["requirements.txt", "package-lock.json"]
     as_of: "2026-11-13"
-    notes: "Cannot be verified until dependency manifests exist; tqdm (MPL-2.0) in the earlier causal-forest environment."
+    notes: "Python packages: licences read from installed metadata. JavaScript: licences npm recorded in package-lock.json for all 43 packages, sub-dependencies included (ISC, MIT, BSD-3-Clause, Apache-2.0, Unlicense) (D-078). Both tested in CI (D-074). The licences of AI model weights web-llm may download are a separate question (P-19)."
 
   - id: "LIC-5"
     status: "not_started"
@@ -336,7 +336,8 @@ status:
     check: ["ci", "human"]
     evidence: [".github/workflows/codeql.yml", ".github/dependabot.yml"]
     as_of: "2026-11-13"
-    notes: "CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions and pip) configured (D-072). CodeQL runs free only once the repository is public; then turn on Dependabot alerts and confirm no critical or high findings. Before going public (D-073): add a CodeQL config that skips the vendored third-party files in design/mockups/vendor/, so findings cover our own code."
+    recheck_days: 7
+    notes: "CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions, pip and npm) configured (D-072, D-078). CodeQL runs free only once the repository is public; then turn on Dependabot alerts and confirm no critical or high findings. Before going public (D-073): add a CodeQL config that skips the vendored third-party files in design/mockups/vendor/, so findings cover our own code. Once met, re-checked every 7 days, since new code can bring new CodeQL or Dependabot findings (D-080)."
 
   - id: "GATE-5"
     status: "met"
@@ -353,11 +354,12 @@ status:
     notes: "Plan (D-073): stay private while building; go public around 2026-12-07, after the pre-publication scrub (local secrets scan of the full history, review of what should stay out), leaving time to clear CodeQL and secret-scanning findings before the 2026-12-10 feature freeze and the 2026-12-12 early submission."
 
   - id: "GATE-7"
-    status: "not_met"
+    status: "partial"
     check: ["ci", "human"]
-    evidence: []
+    evidence: ["requirements.txt", "package.json", "package-lock.json"]
     as_of: "2026-11-13"
-    notes: "Needs pyproject.toml and package.json first (LIC-3)."
+    recheck_days: 7
+    notes: "Manifests GitHub's dependency graph reads are in place (D-078). Left: export the SBOM from GitHub (Insights, Dependency graph, Export SBOM) and confirm it lists every dependency. Once met, re-checked every 7 days, since the SBOM changes with the dependencies (D-080)."
 
   - id: "GATE-8"
     status: "not_started"
@@ -602,7 +604,8 @@ status:
     check: ["ci", "human"]
     evidence: ["scripts/check_requirements.py"]
     as_of: "2026-11-13"
-    notes: "The checker detects a changed local PDF; nothing yet checks the live web pages."
+    recheck_days: 7
+    notes: "The checker detects a changed local PDF. The live pages can change at any time (Rules §22), so a person compares them weekly: once met, the test asks again 7 days after as_of (D-080)."
 
   - id: "JUDGE-T1"
     status: "partial"
@@ -654,11 +657,11 @@ status:
     notes: "Rules note: teams score lower if their code cannot be verified, explained, or reproduced."
 
   - id: "JUDGE-R1"
-    status: "partial"
+    status: "met"
     check: ["ci"]
     evidence: ["LICENSE", "README.md"]
     as_of: "2026-11-13"
-    notes: "Rationale missing from README (LIC-2)."
+    notes: "README states Apache-2.0 and why (its express patent grant protects downstream adopters); tested in CI (D-074)."
 
   - id: "JUDGE-R2"
     status: "partial"
@@ -689,18 +692,18 @@ status:
     notes: ""
 
   - id: "JUDGE-R6"
-    status: "partial"
+    status: "met"
     check: ["ci"]
     evidence: ["README.md", "scripts/setup.sh", ".github/workflows/ci.yml"]
     as_of: "2026-11-13"
-    notes: "One setup command (bash scripts/setup.sh) and CI configuration in place; the launchers start the dashboard."
+    notes: "One setup command (bash scripts/setup.sh) and CI configuration (.github/workflows/ci.yml); tested in CI (D-074)."
 
   - id: "JUDGE-R7"
-    status: "partial"
+    status: "met"
     check: ["ci"]
-    evidence: ["requirements.txt", ".github/dependabot.yml"]
+    evidence: ["requirements.txt", "package.json", "package-lock.json", ".github/dependabot.yml"]
     as_of: "2026-11-13"
-    notes: "Python packages pinned in requirements.txt with licences (D-069); Dependabot watches them and the GitHub Actions versions (D-072). Vendored JavaScript is not yet in a manifest."
+    notes: "Python packages pinned in requirements.txt (D-069); vendored JavaScript pinned in package.json and package-lock.json (D-078). Dependabot watches pip, npm and GitHub Actions (D-072); npm version-update PRs are off because the files are vendored, security alerts stay on."
 
   - id: "JUDGE-U1"
     status: "partial"

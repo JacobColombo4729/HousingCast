@@ -48,8 +48,8 @@ Updated: 2026-11-13
 | TECH-2 | not_applicable | human |  | 2026-11-13 | CodeQL supports Python and JavaScript. Revisit if another language is added. |
 | LIC-1 | met | ci | `LICENSE` | 2026-11-13 | Apache-2.0. Approved: Apache-2.0, MIT, BSD-3-Clause, BSD-2-Clause. Not allowed: copyleft and public-domain dedications. |
 | LIC-2 | not_applicable | ci | `README.md` | 2026-11-13 | We use Apache-2.0, so this does not apply. JUDGE-R1 still scores "licensing and rationale". |
-| LIC-3 | not_met | ci |  | 2026-11-13 | No dependency manifest, so the SBOM would be empty; vendored d3, topojson and web-llm are invisible to it. tqdm (MPL-2.0) in the earlier causal-forest environment. |
-| LIC-4 | not_met | ci |  | 2026-11-13 | Cannot be verified until dependency manifests exist; tqdm (MPL-2.0) in the earlier causal-forest environment. |
+| LIC-3 | met | ci | `requirements.txt`, `package.json`, `package-lock.json` | 2026-11-13 | Every dependency is in a manifest the SBOM reads: Python in requirements.txt, the vendored JavaScript in package.json and package-lock.json (D-078). None is copyleft, source-available or of unknown licence (LIC-4). A test checks package.json matches the vendored files. tqdm (MPL-2.0) was only in the earlier causal-forest environment, not this repository. |
+| LIC-4 | met | ci | `requirements.txt`, `package-lock.json` | 2026-11-13 | Python packages: licences read from installed metadata. JavaScript: licences npm recorded in package-lock.json for all 43 packages, sub-dependencies included (ISC, MIT, BSD-3-Clause, Apache-2.0, Unlicense) (D-078). Both tested in CI (D-074). The licences of AI model weights web-llm may download are a separate question (P-19). |
 | LIC-5 | not_started | ci, human | `docs/DISCLOSURES.md` | 2026-11-13 | No exceptions known yet; DISCLOSURES.md is still the template. |
 | DISC-1 | not_met | ci, human | `docs/DISCLOSURES.md` | 2026-11-13 | Disclose Claude (and any other assistant) and the review agents (drift-guard step 4). |
 | DISC-2 | not_met | ci, human | `docs/DISCLOSURES.md`, `scripts/get_ai_model.py` | 2026-11-13 | Qwen3 and other WebLLM models; Ollama models if offered (P-19). |
@@ -58,10 +58,10 @@ Updated: 2026-11-13
 | GATE-1 | partial | ci | `README.md`, `scripts/setup.sh`, `.github/workflows/ci.yml` | 2026-11-13 | README command contract filled in (bash scripts/setup.sh, run.sh, test.sh) and verified on a clean copy of the repository with CI set. Met once the CI workflow passes on GitHub. |
 | GATE-2 | partial | ci | `tests/`, `scripts/test.sh`, `.github/workflows/ci.yml` | 2026-11-13 | 49 tests, plus the requirements, locked-file and template checks, run by scripts/test.sh, which CI runs on every push (D-072). Tests of the model's core logic will come with the model. |
 | GATE-3 | partial | ci, human |  | 2026-11-13 | No keys used (D-048, D-051); the template's secret patterns are in .gitignore (D-071). Before going public (D-073): scan the full git history locally with gitleaks (MIT; a tool run on this computer, not a project dependency). Secret scanning and push protection are switched on when the repository goes public (around 2026-12-07). |
-| GATE-4 | partial | ci, human | `.github/workflows/codeql.yml`, `.github/dependabot.yml` | 2026-11-13 | CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions and pip) configured (D-072). CodeQL runs free only once the repository is public; then turn on Dependabot alerts and confirm no critical or high findings. Before going public (D-073): add a CodeQL config that skips the vendored third-party files in design/mockups/vendor/, so findings cover our own code. |
+| GATE-4 | partial | ci, human | `.github/workflows/codeql.yml`, `.github/dependabot.yml` | 2026-11-13 | CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions, pip and npm) configured (D-072, D-078). CodeQL runs free only once the repository is public; then turn on Dependabot alerts and confirm no critical or high findings. Before going public (D-073): add a CodeQL config that skips the vendored third-party files in design/mockups/vendor/, so findings cover our own code. Once met, re-checked every 7 days, since new code can bring new CodeQL or Dependabot findings (D-080). |
 | GATE-5 | met | ci | `LICENSE` | 2026-11-13 | Apache-2.0. |
 | GATE-6 | not_met | human |  | 2026-11-13 | Plan (D-073): stay private while building; go public around 2026-12-07, after the pre-publication scrub (local secrets scan of the full history, review of what should stay out), leaving time to clear CodeQL and secret-scanning findings before the 2026-12-10 feature freeze and the 2026-12-12 early submission. |
-| GATE-7 | not_met | ci, human |  | 2026-11-13 | Needs pyproject.toml and package.json first (LIC-3). |
+| GATE-7 | partial | ci, human | `requirements.txt`, `package.json`, `package-lock.json` | 2026-11-13 | Manifests GitHub's dependency graph reads are in place (D-078). Left: export the SBOM from GitHub (Insights, Dependency graph, Export SBOM) and confirm it lists every dependency. Once met, re-checked every 7 days, since the SBOM changes with the dependencies (D-080). |
 | GATE-8 | not_started | human |  | 2026-11-13 | Reason to submit early (team date 2026-12-12). Ask the administrator whether a submission can be updated before the deadline. |
 | DEL-1 | not_met | ci, human | `design/mockups/v4/` | 2026-11-13 | Mockup only; all forecasts illustrative. |
 | DEL-2 | not_started | ci, human |  | 2026-11-13 | CI to count PDF pages. |
@@ -96,7 +96,7 @@ Updated: 2026-11-13
 | LEGAL-8 | not_started | human |  | 2026-11-13 | Team agreement on ownership of the Submission. |
 | LEGAL-9 | not_applicable | human |  | 2026-11-13 | Only if the Team reaches the demo round. |
 | LEGAL-10 | not_applicable | human |  | 2026-11-13 | Only if the Team wins. |
-| LEGAL-11 | partial | ci, human | `scripts/check_requirements.py` | 2026-11-13 | The checker detects a changed local PDF; nothing yet checks the live web pages. |
+| LEGAL-11 | partial | ci, human | `scripts/check_requirements.py` | 2026-11-13 | The checker detects a changed local PDF. The live pages can change at any time (Rules §22), so a person compares them weekly: once met, the test asks again 7 days after as_of (D-080). |
 | JUDGE-T1 | partial | agent |  | 2026-11-13 |  |
 | JUDGE-T2 | partial | agent | `config/states/` | 2026-11-13 | State packs hold this; show it on screen per state. |
 | JUDGE-T3 | partial | ci, agent | `scripts/get_data.sh` | 2026-11-13 |  |
@@ -104,13 +104,13 @@ Updated: 2026-11-13
 | JUDGE-T5 | partial | agent, human |  | 2026-11-13 |  |
 | JUDGE-T6 | not_met | agent |  | 2026-11-13 |  |
 | JUDGE-T7 | partial | agent, human |  | 2026-11-13 | Rules note: teams score lower if their code cannot be verified, explained, or reproduced. |
-| JUDGE-R1 | partial | ci | `LICENSE`, `README.md` | 2026-11-13 | Rationale missing from README (LIC-2). |
+| JUDGE-R1 | met | ci | `LICENSE`, `README.md` | 2026-11-13 | README states Apache-2.0 and why (its express patent grant protects downstream adopters); tested in CI (D-074). |
 | JUDGE-R2 | partial | agent | `src/` | 2026-11-13 |  |
 | JUDGE-R3 | partial | agent | `config/states/TEMPLATE.yaml` | 2026-11-13 | State packs and the data contract (D-035, D-043). This is what 'scalability' means here (D-054). |
 | JUDGE-R4 | partial | ci, agent | `config/` | 2026-11-13 | Plan: every assumption in config/parameters.yaml; CI flags numeric assumptions in model code. |
 | JUDGE-R5 | not_met | ci | `tests/` | 2026-11-13 |  |
-| JUDGE-R6 | partial | ci | `README.md`, `scripts/setup.sh`, `.github/workflows/ci.yml` | 2026-11-13 | One setup command (bash scripts/setup.sh) and CI configuration in place; the launchers start the dashboard. |
-| JUDGE-R7 | partial | ci | `requirements.txt`, `.github/dependabot.yml` | 2026-11-13 | Python packages pinned in requirements.txt with licences (D-069); Dependabot watches them and the GitHub Actions versions (D-072). Vendored JavaScript is not yet in a manifest. |
+| JUDGE-R6 | met | ci | `README.md`, `scripts/setup.sh`, `.github/workflows/ci.yml` | 2026-11-13 | One setup command (bash scripts/setup.sh) and CI configuration (.github/workflows/ci.yml); tested in CI (D-074). |
+| JUDGE-R7 | met | ci | `requirements.txt`, `package.json`, `package-lock.json`, `.github/dependabot.yml` | 2026-11-13 | Python packages pinned in requirements.txt (D-069); vendored JavaScript pinned in package.json and package-lock.json (D-078). Dependabot watches pip, npm and GitHub Actions (D-072); npm version-update PRs are off because the files are vendored, security alerts stay on. |
 | JUDGE-U1 | partial | agent, human | `design/mockups/v4/` | 2026-11-13 | Needs a test with a person who has not seen the tool. |
 | JUDGE-U2 | partial | agent, human | `planning/plan_v4/notes/decision_log.md` | 2026-11-13 | D-032 compare view. |
 | JUDGE-U3 | partial | agent, human |  | 2026-11-13 |  |

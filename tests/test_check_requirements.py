@@ -1,12 +1,20 @@
-"""Tests for how the requirements checker reads the challenge PDFs
-(scripts/check_requirements.py, decision D-069).
+"""Tests for scripts/check_requirements.py (decision log D-055 to D-075).
+
+- Rules: each test breaks one rule in a copy of the real data
+  (challenge_requirements.yaml, status.yaml, coverage.yaml, template_guidance.yaml)
+  and checks that the checker reports it.
+- PDF fingerprints: the Official Rules and Handbook PDFs must match the SHA-256
+  fingerprints pinned in challenge_requirements.yaml (D-075).
 
 Run from the repository root:
     PYTHONPATH=src python3 -m unittest discover -s tests
 """
 
+import copy
 import hashlib
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -16,75 +24,193 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 
 import check_requirements as cr  # noqa: E402
 
-
-class NormalizeTests(unittest.TestCase):
-    def test_line_break_hyphen_marker_becomes_a_hyphen(self):
-        # PDFium writes U+FFFE where a hyphenated word breaks across lines.
-        self.assertEqual(cr.normalize("single￾spaced"), "single-spaced")
-
-    def test_website_menu_is_removed_even_across_lines(self):
-        text = "What to Avoid About Schedule FAQ\nRegister Handbook Official Rules Parcel-level precision."
-        self.assertEqual(cr.normalize(text), "What to Avoid Parcel-level precision.")
-
-    def test_page_breaks_and_curly_quotes(self):
-        self.assertEqual(cr.normalize("“Teams”\fmust"), '"Teams" must')
-
-    def test_text_without_menu_is_unchanged_apart_from_spacing(self):
-        self.assertEqual(cr.normalize("About the  Challenge"), "About the Challenge")
+REAL = cr.load()
+IN_GIT_REPO = bool(shutil.which("git")) and subprocess.run(
+    ["git", "rev-parse", "--is-inside-work-tree"], cwd=cr.ROOT, capture_output=True).returncode == 0
 
 
-class SegmentsTests(unittest.TestCase):
-    def test_splits_sentences_and_checkboxes(self):
-        parts = [t for _, t in cr.segments("Read this. Then that.☐ Item one")]
-        self.assertEqual(parts, ["Read this.", "Then that.", "Item one"])
-
-    def test_hash_is_first_12_hex_of_sha256(self):
-        [(h, t)] = cr.segments("One sentence.")
-        self.assertEqual(h, hashlib.sha256(t.encode()).hexdigest()[:12])
+def errors_for(mutate):
+    data = copy.deepcopy(REAL)
+    mutate(data)
+    return cr.check_structure(data)
 
 
-class MissingReaderTests(unittest.TestCase):
-    """Without pypdfium2 the document checks fail locally and are skipped in CI."""
+def req(data, rid):
+    return next(r for r in data["requirements"]["requirements"] if r["id"] == rid)
 
-    def run_check(self, env):
-        with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
-            f.write(b"not a real pdf")
-            path = f.name
-        self.addCleanup(os.remove, path)
-        digest = hashlib.sha256(b"not a real pdf").hexdigest()
-        data = {"requirements": {"documents": [{"key": "rules", "local_copy": path, "sha256": digest}]}}
-        with mock.patch.dict(sys.modules, {"pypdfium2": None}), mock.patch.dict(os.environ, env, clear=True):
-            return cr.check_documents(data)
 
-    def test_error_on_own_computer(self):
-        errors, notes, texts = self.run_check({})
-        self.assertEqual(texts, {})
-        self.assertTrue(any("pypdfium2 is not installed" in e for e in errors))
+def status(data, rid):
+    return next(s for s in data["status"]["status"] if s["id"] == rid)
 
-    def test_note_only_in_ci(self):
-        errors, notes, texts = self.run_check({"CI": "true"})
+
+def seg(data, doc, n):
+    return data["coverage"]["segments"][doc][n]
+
+
+class RealDataTests(unittest.TestCase):
+    def test_the_committed_files_pass(self):
+        self.assertEqual(cr.check_structure(copy.deepcopy(REAL)), [])
+
+    def test_rendering_is_deterministic(self):
+        self.assertEqual(cr.render(copy.deepcopy(REAL)), cr.render(copy.deepcopy(REAL)))
+        self.assertEqual(cr.format_coverage(REAL["coverage"]), cr.format_coverage(copy.deepcopy(REAL["coverage"])))
+
+
+class RuleTestCase(unittest.TestCase):
+    def assertReports(self, mutate, fragment):
+        errors = errors_for(mutate)
+        self.assertTrue(any(fragment in e for e in errors), f"expected {fragment!r} in {errors}")
+
+
+class ChallengeRequirementsFileTests(RuleTestCase):
+
+    def test_duplicate_id(self):
+        self.assertReports(lambda d: d["requirements"]["requirements"].append(copy.deepcopy(req(d, "GATE-1"))),
+                           "duplicate id GATE-1")
+
+    def test_unknown_kind(self):
+        self.assertReports(lambda d: req(d, "GATE-1").update(kind="optional"), "kind 'optional'")
+
+    def test_basis_must_name_a_rule_for_its_kind(self):
+        self.assertReports(lambda d: req(d, "GATE-1").update(basis="K5: should"), "basis must start with a kind rule")
+
+    def test_tracking_fields_belong_in_status_yaml(self):
+        self.assertReports(lambda d: req(d, "GATE-1").update(status="met"), "belong in status.yaml")
+
+    def test_id_outside_known_sections(self):
+        self.assertReports(lambda d: req(d, "GATE-1").update(id="MISC-1"), "does not belong to a known section")
+
+
+class StatusFileTests(RuleTestCase):
+    def test_unknown_status(self):
+        self.assertReports(lambda d: status(d, "GATE-1").update(status="done"), "status 'done'")
+
+    def test_unknown_check(self):
+        self.assertReports(lambda d: status(d, "GATE-1").update(check=["robot"]), "must be a non-empty subset")
+
+    def test_same_ids_in_the_same_order(self):
+        def swap(d):
+            s = d["status"]["status"]
+            s[0], s[1] = s[1], s[0]
+        self.assertReports(swap, "same IDs as challenge_requirements.yaml, in the same order")
+
+    def test_recheck_days_must_be_positive_whole_number(self):
+        self.assertReports(lambda d: status(d, "GATE-1").update(recheck_days=0), "recheck_days must be a whole number")
+
+    def test_recheck_days_only_for_human_checks(self):
+        self.assertReports(lambda d: status(d, "GATE-1").update(check=["ci"], recheck_days=7),
+                           "recheck_days is only for items a person checks")
+
+    def test_missing_evidence_path(self):
+        self.assertReports(lambda d: status(d, "GATE-1").update(evidence=["no/such/file.md"]), "does not exist")
+
+    @unittest.skipUnless(IN_GIT_REPO, "needs a git repository")
+    def test_git_ignored_evidence_path(self):
+        os.makedirs(os.path.join(cr.ROOT, "outputs"), exist_ok=True)
+        self.assertReports(lambda d: status(d, "GATE-1").update(evidence=["outputs"]), "git-ignored")
+
+    def test_ci_mark_needs_a_test_named_after_the_id(self):
+        self.assertReports(lambda d: status(d, "PRIN-1").update(check=["ci"]), "PRIN-1: marked `ci` but no test")
+
+    def test_a_test_named_after_an_id_needs_a_ci_mark(self):
+        self.assertReports(lambda d: status(d, "GATE-5").update(check=["human"]), "GATE-5: a test is named after it")
+
+
+class CoverageFileTests(RuleTestCase):
+    def test_needs_exactly_one_of_ids_or_excluded(self):
+        self.assertReports(lambda d: seg(d, "handbook", 4).update(ids=["GATE-1"]), "exactly one of ids or excluded")
+
+    def test_undefined_category(self):
+        self.assertReports(lambda d: seg(d, "handbook", 4).update(excluded="misc"), "'misc' is not defined")
+
+    def test_unknown_requirement_in_a_segment(self):
+        self.assertReports(lambda d: seg(d, "handbook", 2).update(ids=["GATE-99"]), "unknown requirement GATE-99")
+
+    def test_every_requirement_traces_to_a_sentence(self):
+        def unmap(d):
+            for e in d["coverage"]["segments"]["handbook"] + d["coverage"]["segments"]["rules"]:
+                if e.get("ids") == ["PRIN-4"]:
+                    e["ids"] = ["PRIN-1"]
+        self.assertReports(unmap, "PRIN-4: no sentence in coverage.yaml maps to it")
+
+    def test_category_definition_is_one_sentence(self):
+        def two(d):
+            d["coverage"]["exclusions"]["categories"][0]["definition"] = "One sentence. Two sentences."
+        self.assertReports(two, "must be exactly one sentence")
+
+    def test_review_sign_off_required(self):
+        self.assertReports(lambda d: d["coverage"]["exclusions"].pop("reviewed_by"), "reviewed by is required")
+
+    def test_segments_numbered_in_order(self):
+        self.assertReports(lambda d: seg(d, "rules", 3).update(n=99), "numbered 0, 1, 2")
+
+
+class TemplateGuidanceFileTests(RuleTestCase):
+    def guidance(self, d, gid):
+        return next(e for e in d["guidance"]["guidance"] if e["id"] == gid)
+
+    def test_unknown_requirement_link(self):
+        self.assertReports(lambda d: self.guidance(d, "TG-1").update(relates_to=["GATE-99"]), "unknown requirement GATE-99")
+
+    def test_id_format(self):
+        self.assertReports(lambda d: self.guidance(d, "TG-1").update(id="TG-one"), "unique TG-n")
+
+    def test_missing_source_file(self):
+        self.assertReports(lambda d: self.guidance(d, "TG-1").update(source="docs/NOPE.md"), "source file does not exist")
+
+
+# ------------------------------------------------------------ PDF fingerprints
+
+class FingerprintTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.pdf = os.path.join(self.tmp.name, "rules.pdf")
+        with open(self.pdf, "wb") as f:
+            f.write(b"%PDF-1.7 original")
+        self.data = {"requirements": {"documents": [{
+            "key": "rules", "local_copy": self.pdf,
+            "sha256": hashlib.sha256(b"%PDF-1.7 original").hexdigest()}]}}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_check(self, ci=False):
+        env = {"CI": "true"} if ci else {}
+        with mock.patch.dict(os.environ, env, clear=False):
+            if not ci:
+                os.environ.pop("CI", None)
+            return cr.check_documents(self.data)
+
+    def test_matching_pdf_passes(self):
+        self.assertEqual(self.run_check(), ([], []))
+
+    def test_changed_pdf_fails_and_asks_for_a_re_review(self):
+        with open(self.pdf, "wb") as f:
+            f.write(b"%PDF-1.7 changed by the organizers")
+        errors, _ = self.run_check()
+        self.assertEqual(len(errors), 1)
+        self.assertIn("re-review", errors[0])
+
+    def test_missing_pdf_fails_on_your_own_computer(self):
+        os.remove(self.pdf)
+        errors, notes = self.run_check()
+        self.assertEqual(len(errors), 1)
+        self.assertIn("PDF not found", errors[0])
+
+    def test_missing_pdf_is_skipped_in_ci(self):
+        os.remove(self.pdf)
+        errors, notes = self.run_check(ci=True)
         self.assertEqual(errors, [])
-        self.assertTrue(any("pypdfium2 not installed in CI" in n for n in notes))
+        self.assertIn("fingerprint check skipped", notes[0])
 
 
-class LedgerTests(unittest.TestCase):
-    """The PDFs, read with PDFium, give exactly the sentences recorded in coverage.yaml.
-    Skipped when the git-ignored PDFs or pypdfium2 are not on this computer."""
-
-    def test_pdf_segments_match_ledger(self):
-        try:
-            import pypdfium2  # noqa: F401
-        except ImportError:
-            self.skipTest("pypdfium2 not installed")
+class RealDocumentTests(unittest.TestCase):
+    def test_local_challenge_pdfs_match_their_fingerprints(self):
         data = cr.load()
-        ledger = data["coverage"]["segments"]
-        for doc in data["requirements"]["documents"]:
-            path = os.path.join(cr.ROOT, doc["local_copy"])
-            if not os.path.exists(path):
-                self.skipTest(f"{doc['local_copy']} not present")
-            with self.subTest(doc=doc["key"]):
-                got = [h for h, _ in cr.segments(cr.pdf_text(path))]
-                self.assertEqual(got, [e["hash"] for e in ledger[doc["key"]]])
+        docs = data["requirements"]["documents"]
+        if not all(os.path.exists(os.path.join(cr.ROOT, d["local_copy"])) for d in docs):
+            self.skipTest("the challenge PDFs are not on this machine (expected in CI)")
+        self.assertEqual(cr.check_documents(copy.deepcopy(data))[0], [])
 
 
 if __name__ == "__main__":

@@ -190,11 +190,11 @@ guidance:
     source: docs/DATA_PROVENANCE.md
     quote: "describe how to obtain it here and keep only small samples in `data/sample/`."
     relates_to: [DATA-1]
-    status: partial
+    status: met
     check: [ci]
     evidence: [.gitignore]
     as_of: 2026-11-13
-    notes: "No data is committed; data/sample/ does not exist yet."
+    notes: "No data is committed; data/sample/ does not exist yet and any future sample must stay small (tested in CI, D-074)."
 
   - id: TG-17
     source: docs/DATA_PROVENANCE.md

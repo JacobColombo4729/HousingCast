@@ -609,6 +609,61 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy until the repository is public.
 - **Where:** `docs/challenge-requirements/status.yaml` (GATE-3, GATE-4, GATE-6).
 
+### D-074 · Every `ci` check has a test named after its requirement, and statuses must match test results
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** `tests/test_challenge_requirements.py` holds one test for each of the 51 items marked `ci` (46 requirements and 5 template-guidance items), named after the item's existing ID (GATE-5 -> `test_GATE_5_...`). `scripts/check_requirements.py` fails if an item marked `ci` has no such test, or a test names an item not marked `ci`. Each test's outcome must agree with the item's status: an item marked `met` or `not_applicable` must pass, or CI fails; for any other status a failing test is a known gap, reported as skipped with the reason; tests that need the model or an unmade deliverable are skipped as pending, with the reason. `tests/test_check_requirements_rules.py` (29 tests) checks that the rules on `challenge_requirements.yaml`, `status.yaml`, `coverage.yaml` and `template_guidance.yaml` are enforced, by breaking each rule in a copy of the real data. `scripts/test.sh` prints each skipped test's reason. On first run, LIC-4, JUDGE-R1, JUDGE-R6 and TG-16 were verified and marked met. Together with the locked audit files (D-070) and the template rule (D-071), the suite is now 129 tests.
+- **Why:** A `ci` mark should mean an automated check exists, and a `met` status should be proven on every run.
+- **Alternatives considered:** a `tests:` field in `status.yaml` (one more thing to keep in sync).
+- **Reversibility:** easy.
+- **Where:** `tests/test_challenge_requirements.py`, `tests/test_check_requirements_rules.py`, `scripts/check_requirements.py`, `scripts/test.sh`, `CLAUDE.md`.
+
+### D-075 · The requirements checker checks the PDFs' fingerprints instead of re-reading their text (amends D-056, D-069)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-056, D-069
+- **Decision:** With the manual review done, `scripts/check_requirements.py` no longer extracts the PDFs' text, splits it into sentences, re-verifies the quotes or matches `coverage.yaml` sentence by sentence; the per-category guards and the full-text coverage report go with it. It now checks that each PDF matches the SHA-256 fingerprint in `challenge_requirements.yaml`; if either document changes (Rules §22, LEGAL-11), the check fails and that document's requirements and coverage are re-reviewed by hand. Everything else stays: the structure checks on all four YAML files, the `ci` test links (D-074), the template-guidance quote check, git-ignored evidence detection and the four generated Markdown views. `coverage.yaml` keeps its hashes and first words as the record of the review. `pypdfium2` is removed from `requirements.txt`. `tests/test_check_requirements.py` now tests the fingerprint check; the guard tests are removed from `tests/test_check_requirements_rules.py`. The two files are then merged into one, `tests/test_check_requirements.py`, holding the rule tests and the fingerprint tests for the checker. The checker shrinks from about 770 to about 570 lines.
+- **Why:** The review is not meant to be reproduced; what matters on every run is knowing whether a document changed and keeping the YAML files consistent. One less dependency to license, pin and watch.
+- **Alternatives considered:** keeping the full sentence comparison (names exactly which sentences changed); dropping the checker entirely (no consistency checks, views would go stale).
+- **Reversibility:** moderate (the removed code is in git history, commit 13e4924 onward).
+- **Where:** `scripts/check_requirements.py`, `docs/challenge-requirements/coverage.yaml`, `challenge_requirements.yaml`, `requirements.txt`, `tests/test_check_requirements.py`, `tests/test_check_requirements_rules.py`, `README.md`.
+
+### D-076 · The test run reports open items instead of "all passed", and fails on missing packages
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** `scripts/test.sh` ends with the number of known gaps and checks pending the model, and names any eligibility gates (GATE-*) not yet met, instead of "All tests and checks passed." It stops with an error if the packages in `requirements.txt` are not installed, and the licence check treats a missing package as a known gap rather than pending. `scripts/setup.sh` uses `python3 -m venv --clear`, so a `.venv` built on another machine is rebuilt. Known gaps still skip rather than fail.
+- **Why:** Skipped checks read as passes; 42 skips, including unmet gates and a broken environment, sat under "All tests and checks passed."
+- **Alternatives considered:** failing known gaps after a set date (not adopted yet).
+- **Reversibility:** easy.
+- **Where:** `scripts/test.sh`, `scripts/setup.sh`, `tests/test_challenge_requirements.py`.
+
+### D-077 · A Makefile and an opt-in pre-commit hook
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** A root `Makefile` with `setup`, `test` and `run` targets that only call the three scripts, and a `hooks` target that sets `core.hooksPath` to the tracked `.githooks/` folder, whose `pre-commit` runs `scripts/test.sh` and blocks the commit on failure. Each clone opts in once with `make hooks`; `git commit --no-verify` skips it. CI on GitHub stays the check of record.
+- **Why:** Catch failures before they are committed, not only after a push.
+- **Alternatives considered:** the `pre-commit` framework (another dependency); a hook outside version control (not shared).
+- **Reversibility:** easy.
+- **Where:** `Makefile`, `.githooks/pre-commit`, `README.md`.
+
+### D-078 · The vendored JavaScript is listed in package.json and package-lock.json
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** A root `package.json` lists the libraries copied into `design/mockups/vendor/` (d3 7.9.0, topojson-client 3.1.0, @mlc-ai/web-llm 0.2.86, us-atlas 3.0.1) at exact versions, and `package-lock.json` (made with `npm install --package-lock-only --ignore-scripts`) pins their 43 packages with licences. Nothing is installed; the vendored files stay as they are. Dependabot watches npm with version-update PRs off (`open-pull-requests-limit: 0`), since those would change `package.json` but not the vendored files; security alerts still apply. The LIC-3 test checks that each vendored file's version matches `package.json` and the vendor README; the LIC-4 test reads the JavaScript licences from `package-lock.json` instead of our hand-written table. `node_modules/` is git-ignored.
+- **Why:** The SBOM is the source of truth (LIC-3) and is built from manifests; without one the vendored JavaScript was invisible to it and to Dependabot. Closes LIC-3, LIC-4 and JUDGE-R7; GATE-7 waits only for the SBOM export on GitHub.
+- **Alternatives considered:** installing the libraries with npm and dropping the vendored copies (adds a build step and `node_modules`); leaving version-update PRs on (they would leave the vendored files behind).
+- **Reversibility:** easy.
+- **Where:** `package.json`, `package-lock.json`, `.github/dependabot.yml`, `config/template_manifest.yaml`, `.gitignore`, `design/mockups/vendor/README.md`, `tests/test_challenge_requirements.py`, `docs/challenge-requirements/status.yaml`.
+
+### D-079 · The test summary lists each open item, separating what a person must check
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-076
+- **Decision:** `tests/test_challenge_requirements.py` gains a third outcome, `YouCheck`: everything automated passes and a person must confirm the rest (GATE-1, GATE-3, GATE-4, GATE-7, LEGAL-11, PROC-6, TG-9). Once that person marks the item met, its test passes. GATE-2 and JUDGE-U4 move from known gap to pending the model. `scripts/summarize_tests.py` ends every `scripts/test.sh` run with four lists: YOU CHECK and KNOWN GAPS (each item with its reason), PENDING THE MODEL (IDs), and the count of items with no automated test (checked by a person, per the Check column), then every eligibility gate not yet met, from `status.yaml`.
+- **Why:** "Known gap" did not say whether code or a person was needed, and the count alone did not say which items were open.
+- **Reversibility:** easy.
+- **Where:** `tests/test_challenge_requirements.py`, `scripts/summarize_tests.py`, `tests/test_summarize_tests.py`, `scripts/test.sh`.
+
+### D-080 · Person-checked items can expire and come back for re-checking
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-079
+- **Decision:** An entry in `status.yaml` may set `recheck_days` (a whole number, only where `check` includes `human`). Once the item is met, its YouCheck test passes only until `as_of` plus `recheck_days`; after that it returns to the YOU CHECK list as "re-check due" until a person checks again and sets `as_of` to that day. It is a reminder, not a failure, so commits are not blocked. LEGAL-11 (live Official Rules and Handbook pages), GATE-4 (CodeQL and Dependabot findings) and GATE-7 (the SBOM) get `recheck_days: 7`.
+- **Why:** Some confirmations go stale: the organizers can change the live documents during the challenge (Rules §22), so a one-time "met" would hide a later change.
+- **Alternatives considered:** failing the run when overdue (would block commits for a reading task).
+- **Reversibility:** easy.
+- **Where:** `scripts/check_requirements.py`, `tests/test_challenge_requirements.py`, `tests/test_check_requirements.py`, `docs/challenge-requirements/status.yaml`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

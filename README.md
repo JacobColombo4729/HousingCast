@@ -32,7 +32,9 @@ Fill in the exact commands a stranger would run. These three commands are what r
 
 If there any assumptions on the environment required to run these commands, list them explicitly. Submissions with complicated build processes should provide a Dockerfile as a convenience.
 
-Environment: Python 3.10 or later, `bash` and `git`, run from the repository root; Setup needs internet access to install packages. The challenge-requirements check also reads the organizers' Official Rules and Handbook PDFs, which are not committed: place them in `docs/challenge-requirements/source/` (in CI that part of the check is skipped).
+Shortcuts: `make setup`, `make test` and `make run` call the same scripts. `make hooks` turns on a pre-commit hook that runs `bash scripts/test.sh` before each commit.
+
+Environment: Python 3.10 or later, `bash` and `git`, run from the repository root; Setup needs internet access to install packages. The challenge-requirements check also confirms the organizers' Official Rules and Handbook PDFs are unchanged; they are not committed: place them in `docs/challenge-requirements/source/` (in CI that part of the check is skipped).
 
 If your tool needs environment variables, copy `.env.example` to `.env` and fill in the values before running.
 

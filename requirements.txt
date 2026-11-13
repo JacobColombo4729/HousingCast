@@ -8,11 +8,6 @@
 # (scripts/check_requirements.py, design/build_mockup_data.py). MIT.
 PyYAML==6.0.3
 
-# Reads the challenge's Official Rules and Handbook PDFs for the requirements
-# checker (scripts/check_requirements.py, D-069). Apache-2.0 or BSD-3-Clause;
-# the bundled PDFium and its libraries are BSD-style (FreeType under its FTL option).
-pypdfium2==5.13.0
-
 # Reads the League of Arizona Cities and Towns spreadsheet
 # (design/build_mockup_data.py). MIT.
 openpyxl==3.1.5

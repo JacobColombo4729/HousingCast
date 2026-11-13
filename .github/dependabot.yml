@@ -29,6 +29,14 @@ updates:
   #   directory: "/"
   #   schedule:
   #     interval: "weekly"
+  # HousingCast's JavaScript is vendored in design/mockups/vendor/ and listed in
+  # package.json (D-078). Version-update PRs are off (limit 0) because they would
+  # change package.json but not the vendored files; security alerts still apply.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
 
   # --- Go ---------------------------------------------------------------------
   # - package-ecosystem: "gomod"

@@ -6,7 +6,8 @@ set -eu
 cd "$(dirname "$0")/.."
 
 # A project-local virtual environment, so nothing is installed system-wide.
-python3 -m venv .venv
+# --clear rebuilds it, so a .venv made on another machine or Python is replaced.
+python3 -m venv --clear .venv
 .venv/bin/python -m pip install --quiet --upgrade pip
 .venv/bin/python -m pip install --quiet -r requirements.txt
 

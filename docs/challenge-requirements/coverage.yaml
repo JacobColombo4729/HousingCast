@@ -1,28 +1,21 @@
 # Coverage ledger: every sentence of both documents, classified
 #
-# Decision log D-056 to D-058. scripts/check_requirements.py splits each local PDF
-# into segments (sentences, list items and headings) the same way every time
-# ("splitter: v2": text read with PDFium, D-069), and compares them with this list
-# in order, by hash.
+# Decision log D-056 to D-059, D-075. Recorded in the manual review of November 13,
+# 2026. Each segment (a sentence, list item or heading) is identified by its hash
+# and first words as read then ("splitter: v2": text read with PDFium, D-069).
+# scripts/check_requirements.py no longer re-reads the PDFs' text (D-075): it
+# checks their SHA-256 fingerprints, and if a document changes, this ledger must be
+# re-reviewed by hand for that document.
 #
 # Every segment is included by default and maps to the requirement IDs it
 # supports (ids). A segment is excluded only if it was manually reviewed and
 # placed in one of the categories under `exclusions` (excluded), optionally
-# linked to related requirements (see).
-#
-# Excluded heading, platform, mentors, party and organizer segments that
-# contain must, shall, should, required, may not, encouraged, recommended or
-# only need a `note` saying why they are not requirements.
+# linked to related requirements (see) or explained (note).
 #
 # Only the first words of each segment are stored (starts), not the full text:
-# the documents are the organizers' copyright (D-002). For a full-text view, run:
-#   python3 scripts/check_requirements.py --coverage-report outputs/requirements_coverage.md
-#
-# Note: under splitter v1 (pdftotext), handbook segment 77 contained "Can we use ...
-# augmented ... computation?", a note our team added to the PDF. PDFium does not read
-# annotations, so since v2 that segment holds only the Handbook's dataset list (D-069).
+# the documents are the organizers' copyright (D-002).
 
-version: 3.4
+version: 3.5
 updated: 2026-11-13
 splitter: v2
 

@@ -33,9 +33,9 @@ files:
 - path: .github/dependabot.yml
   policy: configured
   template_sha256: a261aab7906d795b4651ea36a6d8d1963bc9e3798a79b1d2d4945a53dbeac1eb
-  sha256: 457520fd2237d6e883e5128875b63776832dc706991aeb9ae406057c283c809c
-  decision: D-071
-  change: Adds a pip block for requirements.txt; the template's commented Python example uses uv, which HousingCast does not use.
+  sha256: c496d129b87538af2557e7da19a649a63e04c50cd0b1b816b9eda50f2293cbce
+  decision: D-071, D-078
+  change: Adds a pip block for requirements.txt (the template's commented Python example uses uv, which HousingCast does not use) and an npm block for package.json with version-update PRs off.
 - path: .github/workflows/ci.yml
   policy: locked
   template_sha256: 799fd10627f5f5c46c35c3962d4125d9f8258d9dc6d095ea96095e58464eee1a
