@@ -62,6 +62,10 @@ class AtFreeze(YouCheck):
     """A person's check that only means something at the code freeze (2026-12-10, D-084)."""
 
 
+class BeforePublic(YouCheck):
+    """A person's check due in the week before the repository goes public (around 2026-12-07, D-086)."""
+
+
 class Pending(Exception):
     """The requirement cannot be tested until something is built."""
 
@@ -182,6 +186,10 @@ class ChallengeRequirementTests(unittest.TestCase):
             check()
         except Pending as p:
             self.skipTest(f"{rid} pending: {p}")
+        except BeforePublic as b:
+            if status in ("met", "not_applicable"):
+                return
+            self.skipTest(f"{rid} before public ({status}): {b}")
         except AtFreeze as a:
             if status in ("met", "not_applicable"):
                 return
@@ -502,8 +510,19 @@ class ChallengeRequirementTests(unittest.TestCase):
         def check():
             if not (exists("requirements.txt") and exists("package-lock.json")):
                 raise Gap("dependency manifests are missing, so the SBOM would be incomplete (GATE-7)")
-            raise AtFreeze("export the SBOM (Insights, Dependency graph, Export SBOM) for the submission; "
-                           "export again only if a dependency changes after the freeze")
+            note = ""
+            sbom_file = next((n for n in ("sbom.json", "SBOM.json") if exists(n)), None)
+            if sbom_file:  # a local, git-ignored export; never present in CI
+                sys.path.insert(0, os.path.join(ROOT, "scripts"))
+                import check_sbom
+                with open(os.path.join(ROOT, sbom_file), encoding="utf-8") as f:
+                    missing, extra = check_sbom.compare(check_sbom.manifest_packages(),
+                                                        check_sbom.sbom_packages(json.load(f)))
+                note = (f" (your local {sbom_file} matches the manifests)" if not (missing or extra)
+                        else f" (your local {sbom_file} is out of date: {len(missing)} missing, {len(extra)} extra; "
+                             "python3 scripts/check_sbom.py lists them)")
+            raise AtFreeze("export the SBOM (Insights, Dependency graph, Export SBOM) for the submission" + note
+                           + "; export again only if a dependency changes after the freeze")
         self.verify("DEL-7", check)
 
     def test_DEL_6_policy_scenario_comparison(self):
@@ -524,7 +543,9 @@ class ChallengeRequirementTests(unittest.TestCase):
                    or f.endswith(".zip") or (f.endswith(".pdf") and not f.startswith("planning/"))]
             if bad:
                 raise Gap("third-party or confidential files would be committed: " + ", ".join(bad))
-            raise YouCheck("files are clean; the pre-publication review (D-073) is still to do")
+            raise BeforePublic("no third-party or confidential files are tracked now; this does not check git history. "
+                               "Left: decide whether the Arizona bill PDFs and old plan PDFs in git history may be published, "
+                               "and re-run the gitleaks scan of the full history")
         self.verify("PROC-6", check)
 
     def test_LEGAL_11_challenge_documents_unchanged(self):

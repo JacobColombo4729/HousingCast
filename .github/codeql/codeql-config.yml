@@ -1,0 +1,7 @@
+# HousingCast CodeQL configuration (D-073, D-086), used by .github/workflows/codeql.yml.
+# Skips third-party libraries copied into the repository, so findings cover our own code.
+# Those libraries are listed in package.json and watched by Dependabot instead (D-078).
+name: HousingCast CodeQL config
+
+paths-ignore:
+  - design/mockups/vendor

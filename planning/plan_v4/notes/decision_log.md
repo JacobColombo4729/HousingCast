@@ -700,6 +700,20 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `tests/test_challenge_requirements.py`, `scripts/summarize_tests.py`, `docs/challenge-requirements/status.yaml`.
 
+### D-086 · Pre-publication review started; SBOM checked by script; CodeQL skips vendored libraries
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-073, D-085
+- **Decision:** `scripts/check_sbom.py` compares a GitHub SBOM export (git-ignored `sbom.json`) with `requirements.txt` and `package-lock.json`; the export after merging PR #2 lists all 45 pinned packages, so GATE-7 is met. DEL-7 runs the same script at the freeze, and its test reports whether a local export still matches the manifests (CI has no export, so there it only lists DEL-7). `.github/codeql/codeql-config.yml` makes CodeQL skip `design/mockups/vendor/`, referenced from `codeql.yml` (allowed by its policy, D-071). A sixth test outcome, `BeforePublic`, lists PROC-6 under a new BEFORE GOING PUBLIC section. Pre-publication review so far: gitleaks found no secrets in the full history; Jacob reviewed `planning/` and `docs/audit/` and found nothing private. Left: decide whether the Arizona bill PDFs (once in `materials/arizona/`) and the plan v1 to v4 PDFs in `planning/`, both in git history, may be published, and re-run gitleaks before going public.
+- **Why:** Eyeballing a 50-entry dependency graph is error-prone; the PROC-6 test checks only the files tracked now, not git history, which also becomes public.
+- **Reversibility:** easy.
+- **Where:** `scripts/check_sbom.py`, `tests/test_check_sbom.py`, `.github/codeql/codeql-config.yml`, `.github/workflows/codeql.yml`, `config/template_manifest.yaml`, `tests/test_challenge_requirements.py`, `scripts/summarize_tests.py`, `docs/challenge-requirements/status.yaml`.
+
+### D-087 · Corrections to D-074, D-075, D-079 and D-080 (record only)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Corrects:** D-074, D-075, D-079, D-080
+- **Decision:** No change to what was decided; this entry corrects the record. (1) D-074 says the suite "is now 129 tests". The count when D-074 was recorded was 120; it is 136 after D-086. (2) D-074 and D-075 name `tests/test_check_requirements_rules.py`. That file never reached a commit: its rule tests were merged into `tests/test_check_requirements.py` (D-075), which is where they live. (3) The test summary list D-079 and D-080 introduced as **YOU CHECK** was renamed **TO CHECK** (D-081 and D-085 use the new name). Commit e44caeb also replaced "YOU CHECK" with "TO CHECK" inside the text of D-079 and D-080, editing two recorded entries in place. Those two entries are left as they now stand rather than edited a second time; this entry records that the original wording was "YOU CHECK" (see commit d16e8cc). The test outcome class is still named `YouCheck` in `tests/test_challenge_requirements.py`.
+- **Why:** The decision log is kept as written (entries are never silently rewritten); errors are corrected by a new entry.
+- **Reversibility:** not applicable.
+- **Where:** `planning/plan_v4/notes/decision_log.md`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

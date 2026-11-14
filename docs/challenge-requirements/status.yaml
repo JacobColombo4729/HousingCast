@@ -338,14 +338,14 @@ status:
     check: ["ci", "human"]
     evidence: []
     as_of: "2026-11-13"
-    notes: "No keys used (D-048, D-051); the template's secret patterns are in .gitignore (D-071). Before going public (D-073): scan the full git history locally with gitleaks (MIT; a tool run on this computer, not a project dependency). Secret scanning and push protection are switched on when the repository goes public (around 2026-12-07); listed under ONCE PUBLIC in the test summary (D-082)."
+    notes: "No keys used (D-048, D-051); the template's secret patterns are in .gitignore (D-071). gitleaks (MIT; run on this computer, not a project dependency) found no secrets in the full git history on 2026-11-13; re-run before going public (PROC-6). Secret scanning and push protection are switched on when the repository goes public (around 2026-12-07); listed under ONCE PUBLIC in the test summary (D-082)."
 
   - id: "GATE-4"
     status: "partial"
     check: ["ci", "human"]
     evidence: [".github/workflows/codeql.yml", ".github/dependabot.yml"]
     as_of: "2026-11-13"
-    notes: "CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions, pip and npm) configured (D-072, D-078). Dependabot alerts are on (Jacob, 2026-11-13). CodeQL runs free only once the repository is public, so its job skips itself while private (D-081); then confirm no critical or high findings. Before going public (D-073): add a CodeQL config that skips the vendored third-party files in design/mockups/vendor/, so findings cover our own code. Listed under ONCE PUBLIC in the test summary; once met, add a remind line for the Security tab (D-082)."
+    notes: "CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions, pip and npm) configured (D-072, D-078). Dependabot alerts are on (Jacob, 2026-11-13). CodeQL runs free only once the repository is public, so its job skips itself while private (D-081); then confirm no critical or high findings. CodeQL skips the vendored third-party files in design/mockups/vendor/ (.github/codeql/codeql-config.yml, D-086). Listed under ONCE PUBLIC in the test summary; once met, add a remind line for the Security tab (D-082)."
 
   - id: "GATE-5"
     status: "met"
@@ -362,11 +362,11 @@ status:
     notes: "Plan (D-073): stay private while building; go public around 2026-12-07, after the pre-publication scrub (local secrets scan of the full history, review of what should stay out), leaving time to clear CodeQL and secret-scanning findings before the 2026-12-10 feature freeze and the 2026-12-12 early submission."
 
   - id: "GATE-7"
-    status: "partial"
+    status: "met"
     check: ["ci", "human"]
-    evidence: ["requirements.txt", "package.json", "package-lock.json"]
+    evidence: ["requirements.txt", "package.json", "package-lock.json", "scripts/check_sbom.py"]
     as_of: "2026-11-13"
-    notes: "Manifests GitHub's dependency graph reads are in place (D-078). Left: export the SBOM from GitHub (Insights, Dependency graph, Export SBOM) and confirm it lists every dependency. Met once a person confirms the dependency graph lists them; GitHub then keeps the SBOM current on every push. The export for the submission is DEL-7, at the code freeze (D-085)."
+    notes: "GitHub generates the SBOM from requirements.txt and package-lock.json. Checked by Jacob 2026-11-13 after merging PR #2: the exported SBOM lists all 45 pinned packages at the right versions (scripts/check_sbom.py, D-086). GitHub keeps it current on every push; the export for the submission is DEL-7, at the code freeze."
 
   - id: "GATE-8"
     status: "not_started"
@@ -513,7 +513,7 @@ status:
     check: ["ci", "human"]
     evidence: [".gitignore"]
     as_of: "2026-11-13"
-    notes: "Third-party PDFs and meeting material are git-ignored (D-002); scrub before going public."
+    notes: "Third-party PDFs and meeting material are git-ignored (D-002). Pre-publication review (D-073), listed under BEFORE GOING PUBLIC (D-086): gitleaks found no secrets in the full history (2026-11-13; re-run before going public); planning/ and docs/audit/ reviewed by Jacob, nothing private (2026-11-13); CodeQL skips vendored libraries (D-086). Left: decide whether the Arizona bill PDFs (once in materials/arizona/) and the plan v1 to v4 PDFs in planning/, both in git history, may be published."
 
   - id: "PROC-7"
     status: "not_started"
