@@ -45,6 +45,7 @@ Exit code 0 when everything passes, 1 otherwise. Standard library plus PyYAML.
 """
 
 import argparse
+import datetime
 import hashlib
 import os
 import re
@@ -224,6 +225,13 @@ def check_structure(data):
             errors.append(f"challenge_requirements.yaml {rid}: id does not belong to a known section")
 
     status = data["status"].get("status") or []
+    for m in data["status"].get("milestones") or []:
+        try:
+            datetime.date.fromisoformat(str(m.get("date")))
+        except ValueError:
+            errors.append(f"status.yaml milestones: date {m.get('date')!r} is not YYYY-MM-DD")
+        if not m.get("what"):
+            errors.append(f"status.yaml milestones {m.get('date')}: needs what")
     if [s.get("id") for s in status] != ids:
         missing = idset - {s.get("id") for s in status}
         extra = {s.get("id") for s in status} - idset
@@ -238,12 +246,7 @@ def check_structure(data):
             errors.append(f"status.yaml {sid}: check {s.get('check')} must be a non-empty subset of {sorted(CHECKS)}")
         if not s.get("as_of"):
             errors.append(f"status.yaml {sid}: missing as_of")
-        if "recheck_days" in s:
-            r = s["recheck_days"]
-            if not isinstance(r, int) or isinstance(r, bool) or r < 1:
-                errors.append(f"status.yaml {sid}: recheck_days must be a whole number of days, at least 1")
-            elif "human" not in (s.get("check") or []):
-                errors.append(f"status.yaml {sid}: recheck_days is only for items a person checks (check includes human)")
+        errors += _recheck_errors(s, f"status.yaml {sid}")
         for path in s.get("evidence") or []:
             if not os.path.exists(os.path.join(ROOT, path)):
                 errors.append(f"status.yaml {sid}: evidence path does not exist: {path}")
@@ -321,6 +324,21 @@ def check_test_links(data, idset):
     return errors
 
 
+def _recheck_errors(entry, where):
+    """recheck_days (D-080): a whole number of days, only on items a person checks.
+    remind (D-081): a non-empty sentence printed by every test run."""
+    if "remind" in entry and not (isinstance(entry["remind"], str) and entry["remind"].strip()):
+        return [f"{where}: remind must be a non-empty sentence"]
+    if "recheck_days" not in entry:
+        return []
+    r = entry["recheck_days"]
+    if not isinstance(r, int) or isinstance(r, bool) or r < 1:
+        return [f"{where}: recheck_days must be a whole number of days, at least 1"]
+    if "human" not in (entry.get("check") or []):
+        return [f"{where}: recheck_days is only for items a person checks (check includes human)"]
+    return []
+
+
 def check_guidance_structure(data, idset):
     """template_guidance.yaml: IDs, links to requirements, statuses, paths."""
     errors = []
@@ -346,6 +364,7 @@ def check_guidance_structure(data, idset):
                 errors.append(f"{where}: status {e.get('status')!r} not in {STATUSES}")
             if not e.get("check") or not set(e["check"]) <= CHECKS:
                 errors.append(f"{where}: check must be a non-empty subset of {sorted(CHECKS)}")
+            errors += _recheck_errors(e, where)
             if kind == "guidance":
                 for path in e.get("evidence") or []:
                     if not os.path.exists(os.path.join(ROOT, path)):

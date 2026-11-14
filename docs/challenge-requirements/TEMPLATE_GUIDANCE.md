@@ -15,8 +15,8 @@ Version 1.0 · updated 2026-11-13 · template commit `91f0e73`
 | Not met | 3 |
 | Not started | 20 |
 | To confirm | 1 |
-| Partly met | 2 |
-| Met | 4 |
+| Partly met | 1 |
+| Met | 5 |
 | n/a | 4 |
 | **All** | **34** |
 
@@ -37,7 +37,7 @@ Version 1.0 · updated 2026-11-13 · template commit `91f0e73`
 
 | ID | Guidance (quote) | Relates to | Status | Check | Notes |
 |---|---|---|---|---|---|
-| TG-9 | The default CI workflow (`.github/workflows/ci.yml`) runs the **shell script trio** (`scripts/setup.sh` and `scripts/test.sh`) if present, so that trio is the lowest-friction way to get a green CI check in any language. | GATE-1, GATE-2, JUDGE-R6 | Partly met | ci | The template's ci.yml is restored unchanged and runs scripts/setup.sh and scripts/test.sh (D-072). Met once it passes on GitHub. |
+| TG-9 | The default CI workflow (`.github/workflows/ci.yml`) runs the **shell script trio** (`scripts/setup.sh` and `scripts/test.sh`) if present, so that trio is the lowest-friction way to get a green CI check in any language. | GATE-1, GATE-2, JUDGE-R6 | Met | ci, human | The template's ci.yml is restored unchanged and runs scripts/setup.sh and scripts/test.sh (D-072). Passed on GitHub (CI #1, commit d16e8cc, 2026-11-13), confirmed by Jacob. The reminder to look at the latest run is on GATE-1 (D-081). |
 
 ## `README.md`
 

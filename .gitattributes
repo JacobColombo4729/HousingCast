@@ -1,3 +1,0 @@
-# Launchers: keep the line endings each OS needs
-*.bat text eol=crlf
-*.command text eol=lf

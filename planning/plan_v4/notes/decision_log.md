@@ -651,18 +651,54 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ### D-079 · The test summary lists each open item, separating what a person must check
 - **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-076
-- **Decision:** `tests/test_challenge_requirements.py` gains a third outcome, `YouCheck`: everything automated passes and a person must confirm the rest (GATE-1, GATE-3, GATE-4, GATE-7, LEGAL-11, PROC-6, TG-9). Once that person marks the item met, its test passes. GATE-2 and JUDGE-U4 move from known gap to pending the model. `scripts/summarize_tests.py` ends every `scripts/test.sh` run with four lists: YOU CHECK and KNOWN GAPS (each item with its reason), PENDING THE MODEL (IDs), and the count of items with no automated test (checked by a person, per the Check column), then every eligibility gate not yet met, from `status.yaml`.
+- **Decision:** `tests/test_challenge_requirements.py` gains a third outcome, `YouCheck`: everything automated passes and a person must confirm the rest (GATE-1, GATE-3, GATE-4, GATE-7, LEGAL-11, PROC-6, TG-9). Once that person marks the item met, its test passes. GATE-2 and JUDGE-U4 move from known gap to pending the model. `scripts/summarize_tests.py` ends every `scripts/test.sh` run with four lists: TO CHECK and KNOWN GAPS (each item with its reason), PENDING THE MODEL (IDs), and the count of items with no automated test (checked by a person, per the Check column), then every eligibility gate not yet met, from `status.yaml`.
 - **Why:** "Known gap" did not say whether code or a person was needed, and the count alone did not say which items were open.
 - **Reversibility:** easy.
 - **Where:** `tests/test_challenge_requirements.py`, `scripts/summarize_tests.py`, `tests/test_summarize_tests.py`, `scripts/test.sh`.
 
 ### D-080 · Person-checked items can expire and come back for re-checking
 - **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-079
-- **Decision:** An entry in `status.yaml` may set `recheck_days` (a whole number, only where `check` includes `human`). Once the item is met, its YouCheck test passes only until `as_of` plus `recheck_days`; after that it returns to the YOU CHECK list as "re-check due" until a person checks again and sets `as_of` to that day. It is a reminder, not a failure, so commits are not blocked. LEGAL-11 (live Official Rules and Handbook pages), GATE-4 (CodeQL and Dependabot findings) and GATE-7 (the SBOM) get `recheck_days: 7`.
+- **Decision:** An entry in `status.yaml` may set `recheck_days` (a whole number, only where `check` includes `human`). Once the item is met, its YouCheck test passes only until `as_of` plus `recheck_days`; after that it returns to the TO CHECK list as "re-check due" until a person checks again and sets `as_of` to that day. It is a reminder, not a failure, so commits are not blocked. LEGAL-11 (live Official Rules and Handbook pages), GATE-4 (CodeQL and Dependabot findings) and GATE-7 (the SBOM) get `recheck_days: 7` (GATE-4 and GATE-7 later dropped it, D-082).
 - **Why:** Some confirmations go stale: the organizers can change the live documents during the challenge (Rules §22), so a one-time "met" would hide a later change.
 - **Alternatives considered:** failing the run when overdue (would block commits for a reading task).
 - **Reversibility:** easy.
 - **Where:** `scripts/check_requirements.py`, `tests/test_challenge_requirements.py`, `tests/test_check_requirements.py`, `docs/challenge-requirements/status.yaml`.
+
+### D-081 · CodeQL skips itself while the repository is private; GATE-1 and TG-9 met with weekly re-checks
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-072, D-080
+- **Decision:** The CodeQL job in `.github/workflows/codeql.yml` runs only when the repository is public (`if: github.event.repository.private == false`), so while private (D-073) it shows as skipped instead of failing, and a red mark on a commit always means something real. It starts running on its own when the repository goes public, when GATE-4 needs it. GATE-1 and TG-9 are met: CI #1 passed on GitHub for commit d16e8cc, confirmed by Jacob. Both include `human` in `check`. A new optional field, `remind`, prints a line under REMINDERS on every test run with nothing to record; GATE-1 uses it ("glance at the Actions tab on GitHub: the latest CI run should be green"), so a later red run is noticed without editing status.yaml weekly. `recheck_days` and `remind` are validated in `template_guidance.yaml` too.
+- **Why:** Expected CodeQL failures on every push would hide a real CI failure; the local tests cannot see GitHub's run results.
+- **Alternatives considered:** reading run results from the GitHub API in `scripts/test.sh` (needs a token, and cannot work inside CI itself); `recheck_days` on GATE-1 and TG-9 (a weekly edit for something that only needs a glance).
+- **Reversibility:** easy.
+- **Where:** `.github/workflows/codeql.yml`, `config/template_manifest.yaml`, `scripts/check_requirements.py`, `docs/challenge-requirements/status.yaml`, `docs/challenge-requirements/template_guidance.yaml`.
+
+### D-082 · ONCE PUBLIC items, and a countdown in the test summary
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-079, D-080
+- **Decision:** A fourth test outcome, `OncePublic` (a kind of person's check), is for checks that can only happen after the repository goes public: GATE-3 (secret scanning and push protection), GATE-4 (a clean CodeQL run; Dependabot alerts are already on) and GATE-6 (making it public, which now has a test, so its check is `ci, human`). They are listed last in the test summary under ONCE PUBLIC instead of TO CHECK; PROC-6 stays on TO CHECK because it comes before going public. GATE-4 drops `recheck_days`; once met it gets a `remind` line for the Security tab. GATE-7 drops `recheck_days`, since GitHub rebuilds the SBOM on every push; one export near submission is enough. LEGAL-11 keeps its weekly re-check. The summary opens with COMING UP: upcoming official key dates from `challenge_requirements.yaml` (marked [official]) and our milestones from a new `milestones` list in `status.yaml` (requirements review 12-01, public 12-07, placeholders and feature freeze 12-10, early submission 12-12), each with days left. The gate line lists only requirements of kind `gate`, so GATE-8 (kind `process`: what happens if a gate fails) is left out, and the person-checked count is renamed NOT TESTED BY THIS RUN (reviewed at the Dec 1 full requirements review). ONCE PUBLIC prints just before the gate line.
+- **Why:** Checks that cannot be done yet should not sit on the list of things to do now, and dates were nowhere in the run output.
+- **Reversibility:** easy.
+- **Where:** `tests/test_challenge_requirements.py`, `scripts/summarize_tests.py`, `tests/test_summarize_tests.py`, `scripts/check_requirements.py`, `tests/test_check_requirements.py`, `docs/challenge-requirements/status.yaml`.
+
+### D-083 · Remove the double-click launchers (supersedes the launcher part of D-050)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Supersedes:** D-050 (launchers only)
+- **Decision:** `Start HousingCast.bat`, `Start HousingCast.command` and `.gitattributes` (which only set their line endings) are deleted. They were not in the starter template. The dashboard starts through the README command contract: `bash scripts/run.sh` or `make run`. The dashboard mockup and `scripts/serve_dashboard.py` stay. Whether HousingCast becomes a double-click application is decided later.
+- **Why:** Keep one documented way to run the tool until we choose to package it as an application; the launchers also disagreed with the README on the Python version (3.8 against 3.10).
+- **Reversibility:** easy (the files are in git history, commit f555202).
+- **Where:** `README.md`, `design/README.md`, `scripts/serve_dashboard.py`, `design/mockups/v4/js/` (`llm.js`, `chat.js`, `pages.js`).
+
+### D-084 · AT CODE FREEZE items in the test summary
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-082
+- **Decision:** A fifth test outcome, `AtFreeze` (a kind of person's check), is for checks that only mean something after the last code change. GATE-7 (export the SBOM and confirm it lists every dependency) moves from TO CHECK to a new AT CODE FREEZE section, printed after ONCE PUBLIC, to be done on 2026-12-10 (feature freeze).
+- **Why:** The SBOM export works on a private repository, but GitHub rebuilds it on every push, so an export before the freeze would go stale.
+- **Reversibility:** easy.
+- **Where:** `tests/test_challenge_requirements.py`, `scripts/summarize_tests.py`, `tests/test_summarize_tests.py`, `docs/challenge-requirements/status.yaml`.
+
+### D-085 · GATE-7 closes once; the SBOM export (DEL-7) and the disclosures check (DISC-4) move to the code freeze; shorter summary headings
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-084
+- **Decision:** GATE-7 ("GitHub generates an SBOM automatically from your dependency manifests") goes back to TO CHECK: a person confirms once that the dependency graph lists the packages, and it stays met, since GitHub keeps the SBOM current on every push. The export for the submission belongs to DEL-7, which gets a test (check `ci, human`) and is listed under AT CODE FREEZE: export at the freeze, and again only if a dependency changes after it. DISC-4, once DISCLOSURES.md is filled in, is also listed under AT CODE FREEZE: compare its Dependency Licenses section with the exported SBOM and summarize exceptions (LIC-5). Summary headings are shortened to REMINDERS, TO CHECK, KNOWN GAPS and ONCE PUBLIC, and the "Still open:" line is removed.
+- **Why:** An exported SBOM is a snapshot; only the final one matters for the submission, while the gate itself is about GitHub generating it.
+- **Reversibility:** easy.
+- **Where:** `tests/test_challenge_requirements.py`, `scripts/summarize_tests.py`, `docs/challenge-requirements/status.yaml`.
 
 ---
 

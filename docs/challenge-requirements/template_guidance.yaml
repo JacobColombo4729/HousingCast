@@ -119,11 +119,11 @@ guidance:
     source: examples/command-contract/README.md
     quote: "The default CI workflow (`.github/workflows/ci.yml`) runs the **shell script trio** (`scripts/setup.sh` and `scripts/test.sh`) if present, so that trio is the lowest-friction way to get a green CI check in any language."
     relates_to: [GATE-1, GATE-2, JUDGE-R6]
-    status: partial
-    check: [ci]
+    status: met
+    check: [ci, human]
     evidence: [.github/workflows/ci.yml, scripts/setup.sh, scripts/test.sh]
     as_of: 2026-11-13
-    notes: "The template's ci.yml is restored unchanged and runs scripts/setup.sh and scripts/test.sh (D-072). Met once it passes on GitHub."
+    notes: "The template's ci.yml is restored unchanged and runs scripts/setup.sh and scripts/test.sh (D-072). Passed on GitHub (CI #1, commit d16e8cc, 2026-11-13), confirmed by Jacob. The reminder to look at the latest run is on GATE-1 (D-081)."
 
   - id: TG-10
     source: README.md

@@ -27,7 +27,7 @@ Fill in the exact commands a stranger would run. These three commands are what r
 | Step  | Command                     | Notes |
 | ----- | --------------------------- | ----- |
 | Setup | `bash scripts/setup.sh` | Installs dependencies: creates `.venv/` and installs `requirements.txt` |
-| Run   | `bash scripts/run.sh`       | Starts the tool: serves the dashboard on this computer and opens it in the browser (also: double-click `Start HousingCast.command` on macOS or `Start HousingCast.bat` on Windows) |
+| Run   | `bash scripts/run.sh`       | Starts the tool: serves the dashboard on this computer and opens it in the browser |
 | Test  | `bash scripts/test.sh`      | Runs the automated tests, plus the challenge-requirements, locked-file and starter-template checks. CI runs the same Setup and Test scripts on every push |
 
 If there any assumptions on the environment required to run these commands, list them explicitly. Submissions with complicated build processes should provide a Dockerfile as a convenience.

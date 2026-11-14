@@ -54,6 +54,14 @@ class YouCheck(Gap):
     Once that person marks the item met, the test passes."""
 
 
+class OncePublic(YouCheck):
+    """A person's check that can only happen once the repository is public (D-073, D-082)."""
+
+
+class AtFreeze(YouCheck):
+    """A person's check that only means something at the code freeze (2026-12-10, D-084)."""
+
+
 class Pending(Exception):
     """The requirement cannot be tested until something is built."""
 
@@ -174,6 +182,14 @@ class ChallengeRequirementTests(unittest.TestCase):
             check()
         except Pending as p:
             self.skipTest(f"{rid} pending: {p}")
+        except AtFreeze as a:
+            if status in ("met", "not_applicable"):
+                return
+            self.skipTest(f"{rid} at freeze ({status}): {a}")
+        except OncePublic as o:
+            if status in ("met", "not_applicable"):
+                return
+            self.skipTest(f"{rid} once public ({status}): {o}")
         except YouCheck as y:
             if status in ("met", "not_applicable"):
                 age = recheck_overdue(rid)
@@ -303,6 +319,7 @@ class ChallengeRequirementTests(unittest.TestCase):
             text = read("docs/DISCLOSURES.md")
             for h in ("Dependency Licenses", "Generated or Copied Code"):
                 filled(section(text, h), f"Disclosures: {h}")
+            raise AtFreeze("filled in; compare Dependency Licenses with the exported SBOM (DEL-7), and summarize any exceptions (LIC-5)")
         self.verify("LEGAL-3", check)
 
     def test_PROC_4_only_memory_safe_languages(self):
@@ -432,7 +449,7 @@ class ChallengeRequirementTests(unittest.TestCase):
                     continue
             if found:
                 raise Gap("possible secrets in: " + ", ".join(found))
-            raise YouCheck("no secrets found in the files; secret scanning is switched on when the repository is public (D-073)")
+            raise OncePublic("no secrets found in the files; turn on secret scanning and push protection (Settings, Code security) and confirm no alerts")
         self.verify("GATE-3", check)
 
     def test_GATE_4_codeql_and_dependabot_configured(self):
@@ -444,15 +461,20 @@ class ChallengeRequirementTests(unittest.TestCase):
             for eco in ("github-actions", "pip", "npm"):
                 if not re.search(rf'^\s*- package-ecosystem: "{eco}"', dependabot, re.M):
                     raise Gap(f"Dependabot does not watch {eco}")
-            raise YouCheck("files configured; the GitHub settings and a clean CodeQL run are confirmed when the repository is public")
+            raise OncePublic("files configured; confirm CodeQL runs clean and the Security tab shows no critical or high CodeQL or Dependabot alerts")
         self.verify("GATE-4", check)
+
+    def test_GATE_6_repository_is_public(self):
+        def check():
+            raise OncePublic("make the repository public (Settings, General, Danger Zone), around 2026-12-07 and after the PROC-6 review (D-073)")
+        self.verify("GATE-6", check)
 
     def test_GATE_7_dependency_manifests_for_the_sbom(self):
         def check():
             missing = [m for m in ("requirements.txt", "package.json", "package-lock.json") if not exists(m)]
             if missing:
                 raise Gap("missing dependency manifests: " + ", ".join(missing))
-            raise YouCheck("manifests in place; export the SBOM from GitHub (Insights, Dependency graph, Export SBOM) and confirm it lists every dependency")
+            raise YouCheck("manifests in place; open Insights, Dependency graph on GitHub and confirm it lists the packages from requirements.txt and package.json")
         self.verify("GATE-7", check)
 
     # -------------------------------------------------------- deliverables
@@ -475,6 +497,14 @@ class ChallengeRequirementTests(unittest.TestCase):
             readme = read("README.md")
             filled(readme.split("## Command contract")[0], "README (title and description)")
         self.verify("DEL-5", check)
+
+    def test_DEL_7_sbom_exported_for_the_submission(self):
+        def check():
+            if not (exists("requirements.txt") and exists("package-lock.json")):
+                raise Gap("dependency manifests are missing, so the SBOM would be incomplete (GATE-7)")
+            raise AtFreeze("export the SBOM (Insights, Dependency graph, Export SBOM) for the submission; "
+                           "export again only if a dependency changes after the freeze")
+        self.verify("DEL-7", check)
 
     def test_DEL_6_policy_scenario_comparison(self):
         def check():

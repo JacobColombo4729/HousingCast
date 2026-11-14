@@ -101,6 +101,13 @@ class StatusFileTests(RuleTestCase):
         self.assertReports(lambda d: status(d, "GATE-1").update(check=["ci"], recheck_days=7),
                            "recheck_days is only for items a person checks")
 
+    def test_remind_must_be_a_sentence(self):
+        self.assertReports(lambda d: status(d, "GATE-1").update(remind=""), "remind must be a non-empty sentence")
+
+    def test_milestone_date_must_be_a_date(self):
+        self.assertReports(lambda d: d["status"].setdefault("milestones", []).append({"date": "Dec 1", "what": "x"}),
+                           "is not YYYY-MM-DD")
+
     def test_missing_evidence_path(self):
         self.assertReports(lambda d: status(d, "GATE-1").update(evidence=["no/such/file.md"]), "does not exist")
 

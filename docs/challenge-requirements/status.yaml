@@ -14,6 +14,14 @@
 
 updated: 2026-11-13
 
+# Our own milestones, shown in the countdown at the end of every test run with the
+# official key dates (D-082). These are our plan, not the documents' requirements.
+milestones:
+  - {date: "2026-12-01", what: "full requirements review"}
+  - {date: "2026-12-07", what: "repository goes public (D-073)"}
+  - {date: "2026-12-10", what: "template placeholders fail; feature freeze"}
+  - {date: "2026-12-12", what: "early submission target"}
+
 status:
 
   - id: "PRIN-1"
@@ -308,14 +316,15 @@ status:
     check: ["ci", "human"]
     evidence: ["docs/DISCLOSURES.md", "design/mockups/vendor/README.md"]
     as_of: "2026-11-13"
-    notes: "Vendor README lists licences; DISCLOSURES.md is still the template."
+    notes: "Vendor README lists licences; DISCLOSURES.md is still the template. Once filled in, its Dependency Licenses section is compared with the exported SBOM at the code freeze (D-085)."
 
   - id: "GATE-1"
-    status: "partial"
-    check: ["ci"]
+    status: "met"
+    check: ["ci", "human"]
     evidence: ["README.md", "scripts/setup.sh", ".github/workflows/ci.yml"]
     as_of: "2026-11-13"
-    notes: "README command contract filled in (bash scripts/setup.sh, run.sh, test.sh) and verified on a clean copy of the repository with CI set. Met once the CI workflow passes on GitHub."
+    remind: "glance at the Actions tab on GitHub: the latest CI run should be green"
+    notes: "README command contract filled in (bash scripts/setup.sh, run.sh, test.sh). The CI workflow passed on GitHub (CI #1, commit d16e8cc, 2026-11-13), confirmed by Jacob. Every test run reminds you to look at the latest CI run; nothing to record (D-081)."
 
   - id: "GATE-2"
     status: "partial"
@@ -329,15 +338,14 @@ status:
     check: ["ci", "human"]
     evidence: []
     as_of: "2026-11-13"
-    notes: "No keys used (D-048, D-051); the template's secret patterns are in .gitignore (D-071). Before going public (D-073): scan the full git history locally with gitleaks (MIT; a tool run on this computer, not a project dependency). Secret scanning and push protection are switched on when the repository goes public (around 2026-12-07)."
+    notes: "No keys used (D-048, D-051); the template's secret patterns are in .gitignore (D-071). Before going public (D-073): scan the full git history locally with gitleaks (MIT; a tool run on this computer, not a project dependency). Secret scanning and push protection are switched on when the repository goes public (around 2026-12-07); listed under ONCE PUBLIC in the test summary (D-082)."
 
   - id: "GATE-4"
     status: "partial"
     check: ["ci", "human"]
     evidence: [".github/workflows/codeql.yml", ".github/dependabot.yml"]
     as_of: "2026-11-13"
-    recheck_days: 7
-    notes: "CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions, pip and npm) configured (D-072, D-078). CodeQL runs free only once the repository is public; then turn on Dependabot alerts and confirm no critical or high findings. Before going public (D-073): add a CodeQL config that skips the vendored third-party files in design/mockups/vendor/, so findings cover our own code. Once met, re-checked every 7 days, since new code can bring new CodeQL or Dependabot findings (D-080)."
+    notes: "CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions, pip and npm) configured (D-072, D-078). Dependabot alerts are on (Jacob, 2026-11-13). CodeQL runs free only once the repository is public, so its job skips itself while private (D-081); then confirm no critical or high findings. Before going public (D-073): add a CodeQL config that skips the vendored third-party files in design/mockups/vendor/, so findings cover our own code. Listed under ONCE PUBLIC in the test summary; once met, add a remind line for the Security tab (D-082)."
 
   - id: "GATE-5"
     status: "met"
@@ -348,7 +356,7 @@ status:
 
   - id: "GATE-6"
     status: "not_met"
-    check: ["human"]
+    check: ["ci", "human"]
     evidence: []
     as_of: "2026-11-13"
     notes: "Plan (D-073): stay private while building; go public around 2026-12-07, after the pre-publication scrub (local secrets scan of the full history, review of what should stay out), leaving time to clear CodeQL and secret-scanning findings before the 2026-12-10 feature freeze and the 2026-12-12 early submission."
@@ -358,15 +366,14 @@ status:
     check: ["ci", "human"]
     evidence: ["requirements.txt", "package.json", "package-lock.json"]
     as_of: "2026-11-13"
-    recheck_days: 7
-    notes: "Manifests GitHub's dependency graph reads are in place (D-078). Left: export the SBOM from GitHub (Insights, Dependency graph, Export SBOM) and confirm it lists every dependency. Once met, re-checked every 7 days, since the SBOM changes with the dependencies (D-080)."
+    notes: "Manifests GitHub's dependency graph reads are in place (D-078). Left: export the SBOM from GitHub (Insights, Dependency graph, Export SBOM) and confirm it lists every dependency. Met once a person confirms the dependency graph lists them; GitHub then keeps the SBOM current on every push. The export for the submission is DEL-7, at the code freeze (D-085)."
 
   - id: "GATE-8"
     status: "not_started"
     check: ["human"]
     evidence: []
     as_of: "2026-11-13"
-    notes: "Reason to submit early (team date 2026-12-12). Ask the administrator whether a submission can be updated before the deadline."
+    notes: "Kind process, not gate: it says what happens if a gate fails, so the test summary does not list it among the gates (D-082). Reason to submit early (team date 2026-12-12). Ask the administrator whether a submission can be updated before the deadline."
 
   - id: "DEL-1"
     status: "not_met"
@@ -412,10 +419,10 @@ status:
 
   - id: "DEL-7"
     status: "not_met"
-    check: ["human"]
-    evidence: []
+    check: ["ci", "human"]
+    evidence: ["requirements.txt", "package.json", "package-lock.json"]
     as_of: "2026-11-13"
-    notes: "Export from Insights, Dependency graph, Export SBOM once manifests exist (GATE-7)."
+    notes: "Export from Insights, Dependency graph, Export SBOM at the code freeze (2026-12-10), and again only if a dependency changes after it; listed under AT CODE FREEZE (D-085). The exported file is a snapshot; GitHub's own SBOM updates on every push (GATE-7)."
 
   - id: "ELIG-1"
     status: "to_confirm"

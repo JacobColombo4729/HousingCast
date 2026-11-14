@@ -18,12 +18,12 @@ What the organizers' starter template adds beyond these documents is tracked sep
 | Not met | 1 | 12 | 9 | 0 | 0 | 22 |
 | Not started | 0 | 10 | 0 | 2 | 2 | 14 |
 | To confirm | 0 | 10 | 0 | 0 | 0 | 10 |
-| Partly met | 5 | 17 | 16 | 6 | 1 | 45 |
-| Met | 2 | 6 | 4 | 3 | 0 | 15 |
+| Partly met | 4 | 17 | 16 | 6 | 1 | 44 |
+| Met | 3 | 6 | 4 | 3 | 0 | 16 |
 | n/a | 0 | 2 | 1 | 1 | 4 | 8 |
 | **All** | | | | | | **114** |
 
-**Open eligibility gates:** GATE-1, GATE-2, GATE-3, GATE-4, GATE-6, GATE-7.
+**Open eligibility gates:** GATE-2, GATE-3, GATE-4, GATE-6, GATE-7.
 
 ## Coverage of the documents
 
@@ -142,20 +142,20 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | DISC-1 | AI-assisted code-generation tools; | rules §7c | required | Not met | ci, human | Disclose Claude (and any other assistant) and the review agents (drift-guard step 4). |
 | DISC-2 | Pretrained models, weights, or embeddings; | rules §7c | required | Not met | ci, human | Qwen3 and other WebLLM models; Ollama models if offered (P-19). |
 | DISC-3 | External APIs or hosted services; and | rules §7c | required | Not met | ci, human | Data hosts used by get_data.sh; Hugging Face and GitHub for model downloads. |
-| DISC-4 | Any third-party code, dependencies, and/or datasets, along with the license or terms governing each. | rules §7c | required | Partly met | ci, human | Vendor README lists licences; DISCLOSURES.md is still the template. |
+| DISC-4 | Any third-party code, dependencies, and/or datasets, along with the license or terms governing each. | rules §7c | required | Partly met | ci, human | Vendor README lists licences; DISCLOSURES.md is still the template. Once filled in, its Dependency Licenses section is compared with the exported SBOM at the code freeze (D-085). |
 
 ## Eligibility gates (pass/fail)
 
 | ID | Quote | Source | Kind | Status (ours) | Check (ours) | Notes (ours) |
 |---|---|---|---|---|---|---|
-| GATE-1 | The tool runs independently, following the documented setup instructions with no undocumented manual steps. | rules §7d.1 | gate | Partly met | ci | README command contract filled in (bash scripts/setup.sh, run.sh, test.sh) and verified on a clean copy of the repository with CI set. Met once the CI workflow passes on GitHub. |
+| GATE-1 | The tool runs independently, following the documented setup instructions with no undocumented manual steps. | rules §7d.1 | gate | Met | ci, human | README command contract filled in (bash scripts/setup.sh, run.sh, test.sh). The CI workflow passed on GitHub (CI #1, commit d16e8cc, 2026-11-13), confirmed by Jacob. Every test run reminds you to look at the latest CI run; nothing to record (D-081). |
 | GATE-2 | Automated tests cover the core analytical logic, pass on a clean checkout, and include a documented command to run them. | rules §7d.2 | gate | Partly met | ci | 49 tests, plus the requirements, locked-file and template checks, run by scripts/test.sh, which CI runs on every push (D-072). Tests of the model's core logic will come with the model. |
-| GATE-3 | No credentials, API keys, or tokens are committed. Secret scanning is enabled with zero unresolved alerts. | rules §7d.3 | gate | Partly met | ci, human | No keys used (D-048, D-051); the template's secret patterns are in .gitignore (D-071). Before going public (D-073): scan the full git history locally with gitleaks (MIT; a tool run on this computer, not a project dependency). Secret scanning and push protection are switched on when the repository goes public (around 2026-12-07). |
-| GATE-4 | Dependabot alerts and CodeQL code scanning are enabled. No unaddressed critical or high-severity findings remain, or each is documented with a justification. | rules §7d.4 | gate | Partly met | ci, human | CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions, pip and npm) configured (D-072, D-078). CodeQL runs free only once the repository is public; then turn on Dependabot alerts and confirm no critical or high findings. Before going public (D-073): add a CodeQL config that skips the vendored third-party files in design/mockups/vendor/, so findings cover our own code. Once met, re-checked every 7 days, since new code can bring new CodeQL or Dependabot findings (D-080). |
+| GATE-3 | No credentials, API keys, or tokens are committed. Secret scanning is enabled with zero unresolved alerts. | rules §7d.3 | gate | Partly met | ci, human | No keys used (D-048, D-051); the template's secret patterns are in .gitignore (D-071). Before going public (D-073): scan the full git history locally with gitleaks (MIT; a tool run on this computer, not a project dependency). Secret scanning and push protection are switched on when the repository goes public (around 2026-12-07); listed under ONCE PUBLIC in the test summary (D-082). |
+| GATE-4 | Dependabot alerts and CodeQL code scanning are enabled. No unaddressed critical or high-severity findings remain, or each is documented with a justification. | rules §7d.4 | gate | Partly met | ci, human | CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions, pip and npm) configured (D-072, D-078). Dependabot alerts are on (Jacob, 2026-11-13). CodeQL runs free only once the repository is public, so its job skips itself while private (D-081); then confirm no critical or high findings. Before going public (D-073): add a CodeQL config that skips the vendored third-party files in design/mockups/vendor/, so findings cover our own code. Listed under ONCE PUBLIC in the test summary; once met, add a remind line for the Security tab (D-082). |
 | GATE-5 | The repository includes one of the approved licenses | rules §7d.5 | gate | Met | ci | Apache-2.0. |
-| GATE-6 | Submissions must live in a public GitHub repository | rules §7d.6 | gate | Not met | human | Plan (D-073): stay private while building; go public around 2026-12-07, after the pre-publication scrub (local secrets scan of the full history, review of what should stay out), leaving time to clear CodeQL and secret-scanning findings before the 2026-12-10 feature freeze and the 2026-12-12 early submission. |
-| GATE-7 | GitHub generates an SBOM automatically from your dependency manifests | rules §7d.7 | gate | Partly met | ci, human | Manifests GitHub's dependency graph reads are in place (D-078). Left: export the SBOM from GitHub (Insights, Dependency graph, Export SBOM) and confirm it lists every dependency. Once met, re-checked every 7 days, since the SBOM changes with the dependencies (D-080). |
-| GATE-8 | If the failure is not remedied in a timely manner, or if a Submission is reviewed for the first time after the Submission Deadline and fails to constitute a complete Submission, the Submission will be disqualified from the Challenge and will not be scored. | rules §7d | process | Not started | human | Reason to submit early (team date 2026-12-12). Ask the administrator whether a submission can be updated before the deadline. |
+| GATE-6 | Submissions must live in a public GitHub repository | rules §7d.6 | gate | Not met | ci, human | Plan (D-073): stay private while building; go public around 2026-12-07, after the pre-publication scrub (local secrets scan of the full history, review of what should stay out), leaving time to clear CodeQL and secret-scanning findings before the 2026-12-10 feature freeze and the 2026-12-12 early submission. |
+| GATE-7 | GitHub generates an SBOM automatically from your dependency manifests | rules §7d.7 | gate | Partly met | ci, human | Manifests GitHub's dependency graph reads are in place (D-078). Left: export the SBOM from GitHub (Insights, Dependency graph, Export SBOM) and confirm it lists every dependency. Met once a person confirms the dependency graph lists them; GitHub then keeps the SBOM current on every push. The export for the submission is DEL-7, at the code freeze (D-085). |
+| GATE-8 | If the failure is not remedied in a timely manner, or if a Submission is reviewed for the first time after the Submission Deadline and fails to constitute a complete Submission, the Submission will be disqualified from the Challenge and will not be scored. | rules §7d | process | Not started | human | Kind process, not gate: it says what happens if a gate fails, so the test summary does not list it among the gates (D-082). Reason to submit early (team date 2026-12-12). Ask the administrator whether a submission can be updated before the deadline. |
 
 ## Deliverables
 
@@ -167,7 +167,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | DEL-4 | A structured document (no more than 25 pages, single-spaced) explaining: | rules §7a.4 | required | Not started | ci, agent, human | Must cover: purpose and scope; core assumptions and rationale; data sources and cleaning; method (equations, logic flows, scenario definitions); limitations and edge cases; sensitivity notes; intended users and appropriate uses. CI to count pages and check the seven headings. |
 | DEL-5 | Source code published under one of the Challenge's designated OSI-compliant licenses, with documentation sufficient for a third party to operate the tool independently | rules §7a.5 | required | Partly met | ci, human | Licence in place; operating documentation missing. |
 | DEL-6 | A non-technical written analysis (up to 4 pages, single-spaced) comparing the addressed scenarios to the benchmark, explaining the drivers of differences, identifying which assumptions matter most, and articulating what the tool cannot say. | rules §7a.6 | required | Not started | ci, agent, human | CI to count pages. |
-| DEL-7 | Software Bill of Materials (SBOM) | handbook p.6 (Submission Checklist) | required | Not met | human | Export from Insights, Dependency graph, Export SBOM once manifests exist (GATE-7). |
+| DEL-7 | Software Bill of Materials (SBOM) | handbook p.6 (Submission Checklist) | required | Not met | ci, human | Export from Insights, Dependency graph, Export SBOM at the code freeze (2026-12-10), and again only if a dependency changes after it; listed under AT CODE FREEZE (D-085). The exported file is a snapshot; GitHub's own SBOM updates on every push (GATE-7). |
 
 ## Participant eligibility and teams
 

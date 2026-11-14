@@ -37,7 +37,7 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
     if(it==="data"){ dataAction(c, text); return; }
     pickDefault();
     if(it==="check"){ checkAction(c, text); return; }
-    if(!S.ref){ S.notice = LLM.S.secure===false ? "AI is off: to turn it on, double-click “Start HousingCast” in the project folder (or run python3 scripts/serve_dashboard.py). That keeps everything on this computer." : "Choose a model first: load one in this browser or connect Ollama in AI setup."; S.draft=text; S.drawerSetup=true; S.setup=true; renderAll(); return; }
+    if(!S.ref){ S.notice = LLM.S.secure===false ? "AI is off: to turn it on, run make run (or bash scripts/run.sh) in the project folder. That keeps everything on this computer." : "Choose a model first: load one in this browser or connect Ollama in AI setup."; S.draft=text; S.drawerSetup=true; S.setup=true; renderAll(); return; }
     S.notice=""; S.draft=""; S.drawerSetup=false;
     if(c.title==="New chat") c.title=text.trim().slice(0,48)+(text.trim().length>48?"…":"");
     const ref=S.ref, turn={role:"assistant", ref, text:"", thinking:"", streaming:true, status:""};
@@ -180,7 +180,7 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
   function setupHTML(){
     const L=LLM.S, b=L.browser, d=L.download, busy=d.state==="running", gpu=LLM.hasWebGPU(), pull=L.ollama.pull;
     const lock = L.secure===true ? `<div class="lock ok">🔒 <b>Locked to this computer.</b> The page can connect only to the local dashboard server and to Ollama on this computer. No third-party services, no web access. AI sees only the public project documents and figures, never data you enter.</div>`
-      : `<div class="lock no">🔓 <b>AI is off.</b> To turn it on, double-click <b>Start HousingCast</b> in the project folder (or run <code>python3 scripts/serve_dashboard.py</code>). AI runs only when the dashboard is started that way, because its security policy blocks every connection except this computer. ${L.secure===null?"Checking…":"This page wasn't opened that way."}</div>`;
+      : `<div class="lock no">🔓 <b>AI is off.</b> To turn it on, run <code>make run</code> (or <code>bash scripts/run.sh</code>) in the project folder. AI runs only when the dashboard is started that way, because its security policy blocks every connection except this computer. ${L.secure===null?"Checking…":"This page wasn't opened that way."}</div>`;
     const pct = (a,t) => t ? Math.min(100, Math.round(a/t*100)) : 0;
     const browserRow = m => { const inst = m.id in L.installed, mine = busy && d.model===m.id;
       let act;
@@ -299,7 +299,7 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
     const c=(S.cur && !S.cur.turns.length) ? S.cur : newChat(); c.title=title;
     if(!location.hash.startsWith("#chat")) openDrawer(); else renderAll();
     pickDefault();
-    if(S.ref) send(prompt); else { S.notice = LLM.S.secure===false ? "AI is off: to turn it on, double-click “Start HousingCast” in the project folder (or run python3 scripts/serve_dashboard.py). That keeps everything on this computer." : "Choose a model to answer: load one in this browser or connect Ollama."; S.draft=prompt; S.drawerSetup=true; S.setup=true; renderAll(); }
+    if(S.ref) send(prompt); else { S.notice = LLM.S.secure===false ? "AI is off: to turn it on, run make run (or bash scripts/run.sh) in the project folder. That keeps everything on this computer." : "Choose a model to answer: load one in this browser or connect Ollama."; S.draft=prompt; S.drawerSetup=true; S.setup=true; renderAll(); }
   }
   RENDER.chat = renderTab;
   RENDER.chat_sub = () => renderTab();

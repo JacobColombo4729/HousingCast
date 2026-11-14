@@ -26,6 +26,9 @@ on:
 jobs:
   analyze:
     name: Analyze
+    # HousingCast: code scanning is free only on public repositories, so skip
+    # while the repository is private (until about 2026-12-07, D-073, D-081).
+    if: github.event.repository.private == false
     runs-on: ubuntu-latest
     permissions:
       security-events: write

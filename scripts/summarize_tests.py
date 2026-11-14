@@ -1,9 +1,11 @@
-"""Summarize a verbose unittest log: what still needs a person, what needs work, what waits on the model.
+"""Summarize a verbose unittest log: what you still need to check, what needs work, what waits on the model.
 
-Usage: python scripts/summarize_tests.py LOGFILE   (scripts/test.sh calls this; D-079)
-Reads the skip messages written by tests/test_challenge_requirements.py and
-docs/challenge-requirements/status.yaml for items no automated test covers.
+Usage: python scripts/summarize_tests.py LOGFILE   (scripts/test.sh calls this; D-079, D-081, D-082)
+Reads the skip messages written by tests/test_challenge_requirements.py, plus
+docs/challenge-requirements/ for reminders, milestones, key dates and items no
+automated test covers.
 """
+import datetime
 import os
 import re
 import sys
@@ -11,18 +13,20 @@ import sys
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIP = re.compile(r"\.\.\. skipped ['\"](\S+) (pending|you check|known gap)(?: \((\w+)\))?: (.*)['\"]\s*$")
+REQ = os.path.join(ROOT, "docs", "challenge-requirements")
+SKIP = re.compile(r"\.\.\. skipped ['\"](\S+) (pending|you check|once public|at freeze|known gap)(?: \((\w+)\))?: (.*)['\"]\s*$")
 DONE = ("met", "not_applicable", "retired")
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
-def load_status():
-    with open(os.path.join(ROOT, "docs/challenge-requirements/status.yaml"), encoding="utf-8") as f:
-        return yaml.safe_load(f)["status"]
+def _load(name):
+    with open(os.path.join(REQ, name), encoding="utf-8") as f:
+        return yaml.safe_load(f)
 
 
 def parse(lines):
-    """Group skip messages into {"you check": [(id, message)], "known gap": [...], "pending": [...]}."""
-    groups = {"you check": [], "known gap": [], "pending": []}
+    """Group skip messages by kind: {"you check": [(id, message)], "once public": [...], ...}."""
+    groups = {"you check": [], "once public": [], "at freeze": [], "known gap": [], "pending": []}
     for line in lines:
         m = SKIP.search(line)
         if m:
@@ -31,30 +35,67 @@ def parse(lines):
     return groups
 
 
-def main(log_path):
+def upcoming(key_dates, milestones, today):
+    """[(date, label, official)] for dates from today on, soonest first."""
+    items = []
+    for key, value in (key_dates or {}).items():
+        m = DATE.search(str(value))
+        if m:
+            items.append((datetime.date.fromisoformat(m.group()), key.replace("_", " "), True))
+    for ms in milestones or []:
+        items.append((datetime.date.fromisoformat(str(ms["date"])), ms["what"], False))
+    return sorted(i for i in items if i[0] >= today)
+
+
+def countdown(key_dates, milestones, today):
+    parts = []
+    for d, label, official in upcoming(key_dates, milestones, today):
+        tag = " [official]" if official else ""
+        parts.append(f"  {d:%b} {d.day:<2}  {label}{tag} ({(d - today).days} days)")
+    return parts
+
+
+def main(log_path, today=None):
+    today = today or datetime.date.today()
     with open(log_path, encoding="utf-8") as f:
         groups = parse(f)
-    status = load_status()
-    gates = [s["id"] for s in status if s["id"].startswith("GATE-") and s["status"] not in DONE]
+    st_file = _load("status.yaml")
+    status = st_file["status"]
+    guidance = _load("template_guidance.yaml")["guidance"]
+    reqs = _load("challenge_requirements.yaml")
+    key_dates = reqs.get("key_dates")
+    gate_ids = {r["id"] for r in reqs["requirements"] if r.get("kind") == "gate"}  # GATE-8 is kind process
+    gates = [s["id"] for s in status if s["id"] in gate_ids and s["status"] not in DONE]
     human_only = [s["id"] for s in status if "human" in s["check"] and "ci" not in s["check"] and s["status"] not in DONE]
+    reminders = [(e["id"], e["remind"]) for e in status + guidance if e.get("remind")]
 
     def mark(rid):
-        return f"{rid} *" if rid.startswith("GATE-") else rid
+        return f"{rid} *" if rid in gates else rid
 
     def block(title, items):
         print(f"\n{title} ({len(items)})")
         for rid, msg in items:
             print(f"  {mark(rid):<11} {msg}")
 
-    print("\n== Summary: no failures. Still open:")
-    block("YOU CHECK: the automated part passes; a person confirms the rest, then marks it met in status.yaml",
-          groups["you check"])
-    block("KNOWN GAPS: work still to do", groups["known gap"])
+    print("\n== Summary: no failures.")
+    dates = countdown(key_dates, st_file.get("milestones"), today)
+    if dates:
+        print("\nCOMING UP")
+        print("\n".join(dates))
+    if reminders:
+        print(f"\nREMINDERS ({len(reminders)})")
+        for rid, text in reminders:
+            print(f"  {rid:<11} {text}")
+    block("TO CHECK", groups["you check"])
+    block("KNOWN GAPS", groups["known gap"])
     pend = groups["pending"]
     print(f"\nPENDING THE MODEL ({len(pend)}): " + ", ".join(rid for rid, _ in pend))
-    print(f"\nNO AUTOMATED TEST, checked by a person ({len(human_only)}): see the Check column in "
-          "docs/challenge-requirements/STATUS.md. Gates among them: "
-          + (", ".join(g for g in gates if g in human_only) or "none"))
+    print(f"\nNOT TESTED BY THIS RUN ({len(human_only)}): open requirements that need judgment rather than a test, "
+          "such as eligibility, legal terms, and judging criteria like interface clarity or policy insight. "
+          "Nothing to do now; you review them at the full requirements review (Dec 1). "
+          "Each one's status: docs/challenge-requirements/STATUS.md")
+    block("ONCE PUBLIC", groups["once public"])
+    block("AT CODE FREEZE", groups["at freeze"])
     print("\nEligibility gates not yet met (Rules 7d), marked *: " + (", ".join(gates) or "none"))
 
 
