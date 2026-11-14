@@ -42,9 +42,9 @@ files:
 - path: .github/workflows/codeql.yml
   policy: configured
   template_sha256: 5c31dad165d514bc50fd5e45bba1a2c1c70a7f7562a4a4bbe4f69415f09e2359
-  sha256: 763548e44395cd725b0a98655afa99cea8efacd6bdb25b831a68f95f1bf23069
-  decision: D-071, D-081
-  change: Sets the language matrix to python and javascript-typescript, as the template instructs, and skips the job while the repository is private.
+  sha256: 86389c70d2484f8c75743dfb29577a7dec34791e14f76f482f2915236f284eae
+  decision: D-071, D-081, D-086
+  change: Sets the language matrix to python and javascript-typescript, as the template instructs, skips the job while the repository is private, and points CodeQL at .github/codeql/codeql-config.yml to skip vendored libraries.
 - path: .gitignore
   policy: add_only
   template_sha256: d77d43675cb64c29e4244a4a0ac54999903ebbf778b315c089550c13d3a7ff28

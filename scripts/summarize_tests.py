@@ -14,7 +14,7 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REQ = os.path.join(ROOT, "docs", "challenge-requirements")
-SKIP = re.compile(r"\.\.\. skipped ['\"](\S+) (pending|you check|once public|at freeze|known gap)(?: \((\w+)\))?: (.*)['\"]\s*$")
+SKIP = re.compile(r"\.\.\. skipped ['\"](\S+) (pending|you check|before public|once public|at freeze|known gap)(?: \((\w+)\))?: (.*)['\"]\s*$")
 DONE = ("met", "not_applicable", "retired")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
@@ -26,7 +26,7 @@ def _load(name):
 
 def parse(lines):
     """Group skip messages by kind: {"you check": [(id, message)], "once public": [...], ...}."""
-    groups = {"you check": [], "once public": [], "at freeze": [], "known gap": [], "pending": []}
+    groups = {"you check": [], "before public": [], "once public": [], "at freeze": [], "known gap": [], "pending": []}
     for line in lines:
         m = SKIP.search(line)
         if m:
@@ -94,6 +94,7 @@ def main(log_path, today=None):
           "such as eligibility, legal terms, and judging criteria like interface clarity or policy insight. "
           "Nothing to do now; you review them at the full requirements review (Dec 1). "
           "Each one's status: docs/challenge-requirements/STATUS.md")
+    block("BEFORE GOING PUBLIC", groups["before public"])
     block("ONCE PUBLIC", groups["once public"])
     block("AT CODE FREEZE", groups["at freeze"])
     print("\nEligibility gates not yet met (Rules 7d), marked *: " + (", ".join(gates) or "none"))

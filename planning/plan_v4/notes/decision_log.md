@@ -700,6 +700,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `tests/test_challenge_requirements.py`, `scripts/summarize_tests.py`, `docs/challenge-requirements/status.yaml`.
 
+### D-086 · Pre-publication review started; SBOM checked by script; CodeQL skips vendored libraries
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-073, D-085
+- **Decision:** `scripts/check_sbom.py` compares a GitHub SBOM export (git-ignored `sbom.json`) with `requirements.txt` and `package-lock.json`; the export after merging PR #2 lists all 45 pinned packages, so GATE-7 is met. DEL-7 runs the same script at the freeze, and its test reports whether a local export still matches the manifests (CI has no export, so there it only lists DEL-7). `.github/codeql/codeql-config.yml` makes CodeQL skip `design/mockups/vendor/`, referenced from `codeql.yml` (allowed by its policy, D-071). A sixth test outcome, `BeforePublic`, lists PROC-6 under a new BEFORE GOING PUBLIC section. Pre-publication review so far: gitleaks found no secrets in the full history; Jacob reviewed `planning/` and `docs/audit/` and found nothing private. Left: decide whether the Arizona bill PDFs (once in `materials/arizona/`) and the plan v1 to v4 PDFs in `planning/`, both in git history, may be published, and re-run gitleaks before going public.
+- **Why:** Eyeballing a 50-entry dependency graph is error-prone; the PROC-6 test checks only the files tracked now, not git history, which also becomes public.
+- **Reversibility:** easy.
+- **Where:** `scripts/check_sbom.py`, `tests/test_check_sbom.py`, `.github/codeql/codeql-config.yml`, `.github/workflows/codeql.yml`, `config/template_manifest.yaml`, `tests/test_challenge_requirements.py`, `scripts/summarize_tests.py`, `docs/challenge-requirements/status.yaml`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

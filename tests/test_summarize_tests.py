@@ -16,11 +16,13 @@ class ParseTests(unittest.TestCase):
             "test_SCOPE_1_x (m.C) ... skipped \"SCOPE-1 pending: needs the model's results\"",
             "test_GATE_6_x (m.C) ... skipped 'GATE-6 once public (not_met): make it public'",
             "test_GATE_7_x (m.C) ... skipped 'GATE-7 at freeze (partial): export the SBOM'",
+            "test_PROC_6_x (m.C) ... skipped 'PROC-6 before public (partial): decide on the PDFs'",
             "test_LIC_1_x (m.C) ... ok",
         ]
         g = summarize_tests.parse(log)
         self.assertEqual(g["you check"], [("GATE-7", "export the SBOM")])
         self.assertEqual(g["at freeze"], [("GATE-7", "export the SBOM")])
+        self.assertEqual(g["before public"], [("PROC-6", "decide on the PDFs")])
         self.assertEqual(g["known gap"], [("DISC-1", "placeholders")])
         self.assertEqual(g["pending"], [("SCOPE-1", "needs the model's results")])
         self.assertEqual(g["once public"], [("GATE-6", "make it public")])
