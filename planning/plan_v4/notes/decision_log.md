@@ -714,6 +714,14 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** not applicable.
 - **Where:** `planning/plan_v4/notes/decision_log.md`.
 
+### D-088 · Pre-publication review: keep git history as it is
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-086
+- **Decision:** The Arizona bill PDFs that are in git history (tracked in `materials/arizona/` until 13e4924) stay there: they are public legislative records, so no history rewrite. The plan PDFs in `planning/` are published with the repository. Reference PDFs, Arizona's included, stay in `materials/`, git-ignored, and are listed in `docs/REFERENCES.md` (D-068); none go under `docs/`. PROC-6's remaining step: just before going public, re-run gitleaks over the full history and check what was committed since 2026-11-13, then mark it met.
+- **Why:** Rewriting history would change every commit hash and require recreating the GitHub repository (pull request refs keep old commits) for files that are fine to publish.
+- **Alternatives considered:** rewriting history with git filter-repo; starting a fresh repository from one commit (loses the record of the work).
+- **Reversibility:** easy until the repository is public.
+- **Where:** `docs/challenge-requirements/status.yaml` (PROC-6), `tests/test_challenge_requirements.py`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

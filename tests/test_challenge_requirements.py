@@ -543,9 +543,8 @@ class ChallengeRequirementTests(unittest.TestCase):
                    or f.endswith(".zip") or (f.endswith(".pdf") and not f.startswith("planning/"))]
             if bad:
                 raise Gap("third-party or confidential files would be committed: " + ", ".join(bad))
-            raise BeforePublic("no third-party or confidential files are tracked now; this does not check git history. "
-                               "Left: decide whether the Arizona bill PDFs and old plan PDFs in git history may be published, "
-                               "and re-run the gitleaks scan of the full history")
+            raise BeforePublic("review done 2026-11-13; before going public, re-run gitleaks over the full history "
+                               "and check what was committed since")
         self.verify("PROC-6", check)
 
     def test_LEGAL_11_challenge_documents_unchanged(self):
