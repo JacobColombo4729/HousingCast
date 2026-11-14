@@ -10,6 +10,7 @@ const EXPLORE = (function(){
   const O = () => M.S.origin, END = () => O()+H-1;
 
   /* ------------------------------------------------------------ layout */
+  /** Write the Explore tab's page structure (state bar, map, timeline, cards, chart, sliders). */
   function shell(){
     const stateOpts = US_LIST.map(s=>`<option value="${s.fips}">${s.name}${PACKS[s.fips]?(PACKS[s.fips].ready?" · ready":" · stub pack"):STATES[s.fips]?" · not set up":""}</option>`).join("");
     document.getElementById("tab-explore").innerHTML = `
@@ -89,18 +90,24 @@ const EXPLORE = (function(){
   }
 
   /* ------------------------------------------------------------ values */
+  /** Permits a reform adds to place pl in forecast year t: its county's added permits, shared by covered homes (ADU) or by baseline (others). */
   const placeAdded = (pl,t) => { const S=M.SUM[active], cAdded=S.county[pl.county].per[t];
     if(active==="adu"){ const e=S.expo[pl.county]; return (e>0 && M.covered(pl,M.params.adu.threshold)) ? cAdded*(pl.sf_homes||0)/e : 0; }
     const cb=M.baseLevel(pl.county); return cb>0 ? cAdded*M.placeBaseLevel(pl)/cb : 0; };
+  /** Place pl's value in year y: Census permits before the start year, then baseline plus added (or added only). */
   function placeYear(pl,y){ const added = y>=O() ? placeAdded(pl,y-O()) : 0; const total = y<O() ? pl.permits[M.yi(y)] : M.placeBaselineYear(pl,y)+added; return metric==="added" ? added : total; }
+  /** The same for county c, per 1,000 single-family homes. */
   function countyYear(c,y){ const added = y>=O() ? M.SUM[active].county[c].per[y-O()] : 0; const total = y<O() ? D.counties[c].permits[M.yi(y)] : M.baselineYear(c,y)+added; return (metric==="added"?added:total)/D.counties[c].sf_homes*1000; }
+  /** f at a fractional year y, blended between the two whole years, so playback moves smoothly. */
   const blend = (f,y) => { const y0=Math.floor(y), y1=Math.min(END(),y0+1), w=y-y0; return f(y0)*(1-w)+f(y1)*w; };
   const stateProjected = y => M.stateBaseline(y) + M.SUM[active].years[y-O()].p50;
   const stateTotalAt = y => blend(yy => yy<O() ? D.state_permits[M.yi(yy)] : stateProjected(yy), y);
+  /** Middle-estimate permits added from the start year up to year y. */
   function addedSoFar(y){ let s=0; for(let t=0;t<H;t++){ const yy=O()+t; s+=M.SUM[active].years[t].p50*Math.max(0,Math.min(1,y-(yy-0.5))); } return s; }
 
   /* ------------------------------------------------------------ map */
   let azmap, cpaths, circles, plabels, pulseG, RSCALE, CSCALE, EVENTS, centroid;
+  /** Draw the Arizona map once: counties, place circles, labels, and reform events placed on it. */
   function buildMap(){
     const azGeo = topojson.feature(window.AZ_COUNTIES, window.AZ_COUNTIES.objects.counties);
     const proj = d3.geoMercator().fitSize([520,560], azGeo), azPath = d3.geoPath(proj);
@@ -124,21 +131,25 @@ const EXPLORE = (function(){
     EVENTS = D.events.map(e=>({...e, yf:eventYear(e), place: e.city ? M.PLACES.find(p=>!p.uninc && p.name===e.city) : null}));
   }
   /* hover details */
+  /** Show the map tooltip with html next to the pointer. */
   function tip(e, html){ const el=document.getElementById("maptip"), box=el.parentNode.getBoundingClientRect();
     el.innerHTML=html; el.style.opacity=1; el.style.whiteSpace="normal"; el.style.maxWidth="260px";
     const x=e.clientX-box.left+14, y=e.clientY-box.top+14; el.style.left=Math.min(x, box.width-270)+"px"; el.style.top=y+"px"; }
   function hideTip(){ const el=document.getElementById("maptip"); if(el) el.style.opacity=0; }
+  /** Tooltip text for a place in the current year: Census permits, or the forecast with its parts and ADU coverage. */
   function placeTip(p){ const y=Math.round(year), inF=y>=O(), t=y-O();
     const actual = y<=LAST_HIST ? p.permits[M.yi(y)] : null, added = inF ? placeAdded(p,t) : 0;
     const cov = active==="adu" && M.covered(p,M.params.adu.threshold);
     return `<b>${esc(p.name)}</b>${p.population?` · ${fmt0(p.population)} people`:""}<br>${y}: `+
       (inF ? `${fmt0(r50(M.placeBaselineYear(p,y)+added))} permits forecast (current law ${fmt0(r50(M.placeBaselineYear(p,y)))} + ${fmt0(r50(added))} added)${actual!=null?`; actual ${fmt0(actual)}`:""}` : `${fmt0(actual)} permits (Census)`)+
       (active==="adu" ? `<br>${p.uninc?"Unincorporated: covered by HB 2928 from 2026":cov?"Newly covered by the ADU extension":p.population>M.LAW?"Already covered by HB 2720":"Not covered at this threshold"}` : ""); }
+  /** Tooltip text for a county in the current year. */
   function countyTip(c){ const C=D.counties[c], y=Math.round(year), inF=y>=O();
     const total = y<O() ? C.permits[M.yi(y)] : M.baselineYear(c,y)+M.SUM[active].county[c].per[y-O()];
     return `<b>${C.name} County</b><br>${y}: ${fmt0(r50(total))} permits${inF?" (forecast)":" (Census)"} · ${(total/C.sf_homes*1000).toFixed(1)} per 1,000 homes`+
       (inF ? `<br>Added by ${P[active].name.toLowerCase().replace("adu","ADU")}: +${fmt0(r50(M.SUM[active].county[c].per[y-O()]))}` : "")+`<br><span style="opacity:.75">Click for county detail</span>`; }
 
+  /** Set the circle-size and county-colour scales from the largest value in the years shown. */
   function scales(){
     const yrs = metric==="added" ? M.fut() : d3.range(2010, END()+1);
     const pmax = d3.max(M.PLACES, p=>d3.max(yrs, y=>placeYear(p,y))) || 1;
@@ -146,6 +157,7 @@ const EXPLORE = (function(){
     const cmax = d3.max(M.COUNTY_IDS, c=>d3.max(yrs, y=>countyYear(c,y))) || 1;
     CSCALE = metric==="added" ? d3.scaleSequentialSqrt([0,cmax],t=>d3.interpolateOranges(0.08+0.55*t)) : d3.scaleSequentialSqrt([0,cmax],t=>d3.interpolateBlues(0.05+0.5*t));
   }
+  /** Redraw the map for the current year: county colours, circle sizes, covered cities and reform pulses. */
   function drawMap(){
     cpaths.attr("fill",d=>CSCALE(blend(y=>countyYear(d.id,y),year))).classed("sel",d=>d.id===selCounty);
     const proj = year>=O()-0.5;
@@ -157,6 +169,7 @@ const EXPLORE = (function(){
     const y=Math.round(year), kind = y<O() ? "Census" : `projected under ${P[active].name}`;
     document.getElementById("maptitle").textContent = (metric==="added" ? `Homes added by the reform, ${y}` : `Permits, ${y}`) + ` · ${kind}`;
   }
+  /** Redraw the map legend and note. */
   function drawMapLegend(){
     const cm=CSCALE.domain()[1], pm=RSCALE.domain()[1];
     document.getElementById("maplegend").innerHTML =
@@ -168,13 +181,16 @@ const EXPLORE = (function(){
   }
 
   /* ------------------------------------------------------------ this-year panel */
+  /** The timeline's three chapters: history, the five baseline years, and the forecast. */
   const chapters = () => [{from:2010,to:O()-5.5,name:"History",color:"--ch-hist",ink:"--muted"},{from:O()-5.5,to:O()-0.5,name:"Baseline window",color:"--ch-base",ink:"--warn"},{from:O()-0.5,to:END()+0.5,name:"Forecast",color:"--ch-scen",ink:"--accent"}];
   const chapterOf = y => chapters().find(c=>y>=c.from && y<c.to) || chapters()[2];
   const EVTEXT = {"AZ-2024-HB2720":"HB 2720 takes effect (large cities must allow ADUs)","AZ-2025-HB2928":"HB 2928 signed (counties must allow ADUs from 2026)","AZ-QC-2015-ADU":"ADUs allowed by right","AZ-TUC-2022-ADU":"casitas with kitchens allowed","AZ-PHX-2023-ADU":"detached ADUs with kitchens approved"};
+  /** One line describing reform k's current settings. */
   function scenarioCaption(k){ const p=M.params[k];
     return k==="adu" ? `ADU extension · cities over ${p.threshold<=0?"0 (every city)":fmt0(p.threshold)} · ${Math.round(p.theta*100)}% implementation · ${Math.round(p.net*100)}% new homes · ${p.years.toFixed(1)} yrs to full effect`
       : k==="parking" ? `Parking reduction · binds on ${Math.round(p.bind*100)}% of projects · $${fmt0(p.cost)} saved per home · elasticity ${p.eps.toFixed(2)} · ${Math.round(p.theta*100)}% implementation`
       : `Fee cut ${Math.round(p.cut*100)}% of $${fmt0(p.fee)} · ${Math.round(p.phi*100)}% absorbed by land prices · elasticity ${p.eps.toFixed(2)}`; }
+  /** Redraw the "This year" panel: chapter, permits, events and what is added. */
   function drawThisYear(){
     const y=Math.round(year), ch=chapterOf(year), el=document.getElementById("thisyear");
     const evs = EVENTS.filter(e=>Math.floor(e.yf)===y);

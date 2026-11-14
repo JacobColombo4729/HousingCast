@@ -9,6 +9,8 @@ import summarize_tests  # noqa: E402
 
 
 class ParseTests(unittest.TestCase):
+    """Grouping the skip messages in a unittest log by kind."""
+
     def test_groups_each_kind_of_skip(self):
         log = [
             "test_GATE_7_x (m.C) ... skipped 'GATE-7 you check (partial): export the SBOM'",
@@ -33,6 +35,8 @@ class ParseTests(unittest.TestCase):
 
 
 class CountdownTests(unittest.TestCase):
+    """The COMING UP list of key dates and milestones."""
+
     def test_only_future_dates_soonest_first_official_marked(self):
         key_dates = {"coding_period_start": "2026-10-14", "submission_deadline": "2026-12-16 23:59 ET",
                      "demo_round_notice": "on or about 2027-01-18"}

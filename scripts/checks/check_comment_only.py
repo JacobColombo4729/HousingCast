@@ -70,6 +70,7 @@ NORMALIZERS = {".py": python_code, ".sh": shell_code, ".js": javascript_code}
 # --- Compare each changed file with its version at the base commit ---
 
 def git(*args, root=ROOT):
+    """Run a git command in the repository and return the finished process (output as text)."""
     return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
 
 
@@ -105,7 +106,10 @@ def problems_since(base, root=ROOT):
     return problems
 
 
+# --- Command line ---
+
 def main(argv):
+    """Print each problem and return the exit code (0 when only comments changed)."""
     base = argv[1] if len(argv) > 1 else "HEAD"
     problems = problems_since(base)
     for p in problems:

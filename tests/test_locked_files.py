@@ -16,12 +16,17 @@ import check_locked_files as clf  # noqa: E402
 
 
 class RepositoryLockTests(unittest.TestCase):
+    """The real locked files in this repository."""
+
     def test_locked_files_in_this_repository_are_unchanged(self):
         self.assertEqual(clf.check(), [])
 
 
 class CheckLogicTests(unittest.TestCase):
+    """The check itself, on a temporary folder with one locked file."""
+
     def setUp(self):
+        """Create a temporary folder with one file and a manifest pinning its hash."""
         self.tmp = tempfile.TemporaryDirectory()
         self.root = self.tmp.name
         os.makedirs(os.path.join(self.root, "locked"))
@@ -34,6 +39,7 @@ class CheckLogicTests(unittest.TestCase):
             f.write(f'locked:\n  - path: "locked/a.md"\n    sha256: "{digest}"\n    decision: D-000\n')
 
     def tearDown(self):
+        """Delete the temporary folder."""
         self.tmp.cleanup()
 
     def test_unchanged_file_passes(self):

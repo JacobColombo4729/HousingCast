@@ -1,20 +1,26 @@
 "use strict";
-/* Audit (A2, D-038, D-042) and Data (A3, D-039, D-043) tabs. */
+/* Audit (A2, D-038, D-042) and Data (A3, D-039, D-043) tabs.
+   Audit runs the checks in checks.js and shows the hypotheses, forward predictions and model health;
+   Data shows the intake pages (intake.js), the data log, the source digest, releases and documents. */
 
-/* =============================================================== CHECK OUR WORK */
+// --- Audit tab ---
 const AUDIT_SECTIONS = [["run","Run checks"],["hypotheses","Hypotheses"],["predictions","Sealed and forward predictions"],["health","Model health"]];
 let showExample=false;
+/** Draw the Audit tab's frame; audit_sub fills in the chosen section. */
 RENDER.audit = function(){
   document.getElementById("tab-audit").innerHTML = `<div class="wrap"><section style="padding-bottom:10px"><div class="kicker">Audit</div><h1>Run the checks yourself</h1>
     <p class="dek">Preset checks on the data, the model and the pre-registration run here, in your browser. Add your own. These checks show the code does what it says and how the method performed where we know the outcome; <b>they cannot show that Arizona's future will match.</b></p><div class="subnav" id="au-nav"></div></section><div id="au-body"></div></div>`;
 };
+/** Show one Audit section: run checks, hypotheses, predictions or model health. */
 RENDER.audit_sub = function(sub){
   const cur = AUDIT_SECTIONS.some(s=>s[0]===sub) ? sub : "run";
   subnav(document.getElementById("au-nav"), AUDIT_SECTIONS, cur, k=>location.hash="audit/"+k);
   const el=document.getElementById("au-body");
   ({run:auditRun, hypotheses:auditScoreboard, predictions:auditPredictions, health:auditHealth})[cur](el);
 };
+// Labels and colours for check results.
 const RES_LAB={pass:"Passed",fail:"Failed",warn:"Passed with notes"}, RES_CLS={pass:"st-pass",fail:"st-fail",warn:"st-rev"};
+/** "Run checks": every check with its result, a form to add your own, and checks suggested by AI. */
 function auditRun(el){
   const C=CHECKS, all=C.all(), groups=[...new Set(all.map(c=>c.group))];
   const runnable=all.filter(c=>!c.blocked), ran=runnable.filter(c=>C.results[c.id]);
@@ -36,6 +42,7 @@ function auditRun(el){
           <div class="row"><button class="btn" id="nc-add">Add and run</button><span class="sub" id="nc-preview" style="margin:0"></span></div></div></div>
       <div class="card"><h3>${AIT} Suggested by AI</h3><p class="sub">The model you've chosen in ✦ Ask AI (on this computer) reads the public project documents and the current values, and suggests exploratory checks. You approve or dismiss each; approved checks run like your own. Larger models suggest better checks.</p>
         <div class="row" style="margin-bottom:6px"><button class="btn small" id="sg-go" ${LLM.firstAvailable()||CHAT.S.ref?"":"disabled"}>✦ Suggest checks</button><span class="sub" id="sg-status" style="margin:0">${LLM.firstAvailable()||CHAT.S.ref?"Using "+esc(LLM.label(CHAT.S.ref&&LLM.available(CHAT.S.ref)?CHAT.S.ref:LLM.firstAvailable()))+".":'Choose a model first: ✦ Ask AI → ⚙.'}</span></div><div id="sugg"></div></div></div></section>`;
+  // Buttons: run, delete, explain and export.
   const rerun=()=>auditRun(el);
   el.querySelector("#runall").onclick=()=>{ runnable.forEach(c=>C.runOne(c.id)); rerun(); };
   el.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>{ C.runOne(b.dataset.run); rerun(); });
@@ -43,6 +50,7 @@ function auditRun(el){
   el.querySelectorAll("[data-exp]").forEach(b=>b.onclick=()=>{ const c=all.find(x=>x.id===b.dataset.exp); AI.open({type:"check", check:c, res:C.results[c.id]}); });
   el.querySelector("#export").onclick=()=>{ const out={commit:SITE.commit, built:SITE.built, run_at:new Date().toISOString(), results:ran.map(c=>({id:c.id,group:c.group,name:c.name,...C.results[c.id]}))};
     try { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:"application/json"})); a.download="housingcast_checks.json"; document.body.appendChild(a); a.click(); a.remove(); } catch(e){} };
+  // The add-a-check form: parameter menus for the chosen metric, a live preview, and Add.
   const params=()=>{ const m=C.METRICS[el.querySelector("#nc-metric").value];
     el.querySelector("#nc-params").innerHTML = m.params.map(p=> p==="reform"?`<select data-p="reform">${MODEL.PKEYS.map(k=>`<option value="${k}">${MODEL.POLICIES[k].name}</option>`).join("")}</select>`
       : p==="county"?`<select data-p="county">${MODEL.COUNTY_IDS.map(c=>`<option value="${c}">${AZD.counties[c].name}</option>`).join("")}</select>`
@@ -56,6 +64,7 @@ function auditRun(el){
   const today=new Date().toISOString().slice(0,10), nextId=()=>"U-"+String(C.userChecks.length+1).padStart(2,"0")+"-"+Date.now().toString(36).slice(-3);
   el.querySelector("#nc-add").onclick=()=>{ const s=spec(); if(isNaN(s.a)||String(el.querySelector("#nc-a").value).trim()==="") { el.querySelector("#nc-preview").textContent="Enter a value."; return; }
     const id=nextId(); C.userChecks.push({...s, id, name:el.querySelector("#nc-name").value.trim()||C.describe(s), source:"hand", added:today}); C.save(); C.runOne(id); rerun(); };
+  // Suggestions from the AI model: accept (added as exploratory) or dismiss.
   const sg=el.querySelector("#sugg"), pending=C.SUGGESTED.filter(s=>!C.userChecks.some(u=>u.from===s.id) && !s.dismissed);
   sg.innerHTML = pending.map(s=>`<div style="border-bottom:1px solid var(--rule);padding:10px 0" data-s="${s.id}"><b>${esc(s.name)}</b><p style="margin:4px 0;font-size:13px">${esc(C.describe(s))}. <span class="sub">Why: ${esc(s.why)}</span></p><div class="row"><button class="btn small" data-a="ok">Approve and run</button><button class="btn ghost small" data-a="no">Dismiss</button></div></div>`).join("");
   sg.querySelectorAll("[data-s]").forEach(d=>d.querySelectorAll("button").forEach(b=>b.onclick=()=>{ const s=C.SUGGESTED.find(x=>x.id===d.dataset.s);
@@ -82,6 +91,7 @@ function auditPredictions(el){
     <h3 style="margin-top:24px">How a scored prediction will look ${ILL}</h3>
     <div class="card"><div class="row between"><b>Colorado ADU permits, 2026</b><span class="status st-pass">Inside the range</span></div><p class="sub">Sealed Dec 2, 2026 in commit 9f3e2a1 (model v1.0). Predicted +1,900 (likely 900 to 3,400). Actual: +2,350 (Colorado state data, Jan 2027). Scored by v1.0, then added to training in v1.1.</p></div></section>`;
 }
+/** "Model health": example charts of held-out error by release and movement of the headline (illustrative). */
 function auditHealth(el){
   el.innerHTML = `<section><p class="dek">How well each release predicts states it never saw, and how far the headline moved between releases. ${ILL}</p>
     <div class="grid cols2"><div class="card health"><h3>Leave-one-state-out error by release</h3><svg id="hl1" viewBox="0 0 520 240"></svg><p class="foot">Mean absolute error per 1,000 homes. Gate 4: new data may not raise the pooled error.</p></div>
@@ -102,8 +112,9 @@ function auditHealth(el){
     .attr("y",d=>y2(Math.max(0,d[1]))).attr("height",d=>Math.abs(y2(d[1])-y2(0))).attr("fill",d=>Math.abs(d[1])>0.10?"var(--warn)":"var(--data)");
 }
 
-/* =============================================================== DATA */
+// --- Data tab ---
 const DATA_SECTIONS = [["add","Add data"],["state","Add or update a state"],["log","Data log"],["digest","Source digest"],["releases","Releases"],["documents","Documents"]];
+// Quality flags: key -> [label, meaning, whether it is a hard flag that needs a person's review].
 const FLAGS = {
   duplicate:["Duplicate or overlap","The same fact is already held, or the data are derived from data we hold.",false],
   conflict:["Conflict","A value disagrees with an official source; the official source wins and the item goes to review.",true],
@@ -128,10 +139,12 @@ const LOG = [   // illustrative submissions (A6 §5)
   {d:"2026-12-05",who:"City planning department",st:"AZ",ds:"Chandler permits by city and county",g:["ok","no","skip","skip"],out:"Needs review",fl:["geomix"],rel:"—",note:"Rows mix city and county totals; Arizona uses places and county unincorporated areas."},
   {d:"2026-11-20",who:"University researcher",st:"MN",ds:"Minneapolis permits, 2010-2025",g:["ok","ok","ok","ok"],out:"Accepted",fl:["stale"],rel:"v1.0",note:"2021 is three times the city's own average; checked against the city's annual report and kept."}];
 let logSel=0;
+/** Draw the Data tab's frame; data_sub fills in the chosen section. */
 RENDER.data = function(){
   document.getElementById("tab-data").innerHTML = `<div class="wrap"><section style="padding-bottom:10px"><div class="kicker">Data</div><h1>Add data, and see what gets in</h1>
     <p class="dek">Add a dataset or a whole state; every submission is checked, flagged and logged. The model's weights change only in versioned releases, never live (A3 §6).</p><div class="subnav" id="da-nav"></div></section><div id="da-body"></div></div>`;
 };
+/** Show one Data section; #data/state/<FIPS> opens the state wizard for that state. */
 RENDER.data_sub = function(sub){
   const [s0, arg] = (sub||"").split("/");
   const cur = DATA_SECTIONS.some(s=>s[0]===s0) ? s0 : "add";
@@ -139,6 +152,7 @@ RENDER.data_sub = function(sub){
   const el=document.getElementById("da-body");
   ({add:INTAKE.renderAdd, state:e=>INTAKE.renderState(e,arg), digest:dataDigest, log:dataLog, releases:dataReleases, documents:dataDocuments})[cur](el);
 };
+/** "Source digest": each data/raw/ folder with its file count and checksum results. */
 function dataDigest(el){
   const DESC={census_bps:["Census Building Permits Survey","Permits by place, 2010-2025, three regions","Public domain"],census_acs:["American Community Survey 5-year","Homes, values, rents, population","Public domain"],
     census_gazetteer:["Census Gazetteer","City locations","Public domain"],league_city_town:["League of Arizona Cities and Towns","City populations, counties, services","No license stated: derived values only"],
@@ -147,6 +161,7 @@ function dataDigest(el){
     ${SITE.digest.map(g=>{ const d=DESC[g.folder]||[g.folder,"",""]; return `<tr><td><b>${d[0]}</b><div class="sub" style="margin:0"><code>data/raw/${g.folder}/</code></div></td><td>${d[1]}</td><td class="n">${g.files}</td><td>${g.mismatch||g.missing?`<span class="status st-fail">${g.mismatch} differ, ${g.missing} missing</span>`:`<span class="status st-pass">${g.match} match</span>`}<div class="sub" style="margin:2px 0 0">e.g. ${g.example_sha}…</div></td><td>${g.latest}</td><td>${d[2]}</td></tr>`; }).join("")}
     </tbody></table></div><p class="foot">Plus us-atlas 3.0.1 boundaries (ISC) and the challenge's data source list. Requested and not yet received: Phoenix, Tucson and Queen Creek ADU permit records; League survey of city ADU rules.</p></section>`;
 }
+/** "Data log": your submissions and the example ones, with search, filters and a detail panel. */
 function dataLog(el){
   const outs=["All","Accepted","Needs review","Context only","Rejected"];
   const LOGALL = INTAKE.userLog.concat(LOG);
@@ -175,6 +190,7 @@ function dataLog(el){
   ["lq","lo","lf","ls"].forEach(id=>document.getElementById(id)[id==="lq"?"oninput":"onchange"]=draw);
   draw(); detail();
 }
+/** "Releases": an illustrative timeline of model releases. */
 function dataReleases(el){
   const R=[["v1.3","2027-05-02","Data through 2026 · forecasts 2027-2031","Census 2026 permits added; forecast start moves to 2027; HB 2720's remaining ramp-up enters the baseline. ADU headline +12%: reviewed and logged."],
     ["v1.2","2027-03-06","Data through 2025","Mesa 2026 and Spokane added. ADU range narrowed from 1,900-5,200 to 2,000-4,900."],
@@ -184,6 +200,7 @@ function dataReleases(el){
   el.innerHTML = `<section><p class="sub">${ILL} Each release is a full rebuild with its data checksums, audit report and a change record. Earlier releases stay reproducible from their git tag.</p>
     <div class="timeline-v">${R.map(r=>`<div class="rel"><div class="row"><b style="font-family:var(--serif);font-size:18px">${r[0]}</b><span class="sub" style="margin:0">${r[1]} · ${r[2]}</span></div><p style="margin:4px 0 0">${r[3]}</p></div>`).join("")}</div></section>`;
 }
+/** "Documents": the reform events table, records requests and statutes. */
 function dataDocuments(el){
   const states=[...new Set(SITE.events.map(e=>e.state))];
   el.innerHTML = `<section><h3>Reform events ${REAL}</h3><p class="sub"><code>config/reform_events.yaml</code> · ${SITE.events.length} events · dates are confirmed against statute or ordinance text before use.</p>

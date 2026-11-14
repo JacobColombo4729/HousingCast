@@ -8,19 +8,25 @@
    to browser storage. Everything ends when the page reloads; use the export buttons to keep it. */
 const STORE = (function(){ const m=new Map(); return { get(k, d){ return m.has(k) ? m.get(k) : d; }, set(k, v){ m.set(k, v); } }; })();
 const INTAKE = (function(){
+  // --- Data the checks compare against ---
   const AZ = window.AZ_DATA, CUR_YEAR = 2026;
   const userLog = STORE.get("userlog", []);
   const byKey = Object.fromEntries(AZ.places.map(p=>[p.key,p]));
   const byName = Object.fromEntries(AZ.places.filter(p=>!p.uninc).map(p=>[p.name.toLowerCase(),p]));
   const heldADU = Object.fromEntries(SITE.adu_counts.map(r=>[r.city.toLowerCase()+"|"+r.year, +r.adu]));
+  /** The data contract category with key k. */
   const cat = k => CONTRACT.find(c=>c.key===k);
   const ABBR = {"04":"AZ","32":"NV"};
+  // Every state (FIPS below 60, so no territories), sorted by name.
   const usStates = topojson.feature(window.US_STATES, window.US_STATES.objects.states).features.filter(f=>+f.id<60)
     .map(f=>({fips:f.id, name:f.properties.name})).sort((a,b)=>a.name.localeCompare(b.name));
   const stateName = f => (usStates.find(s=>s.fips===f)||{}).name || f;
 
-  /* ------------------------------------------------------------ checks (real) */
+  // --- Checks (real) ---
+
+  /** Run the four gates (fit, quality, integrity, value) and flags on an uploaded table; returns {gates, flags, notes, outcome}. */
   function check(category, fips, rows, cols){
+    // Gate 1, fit: required columns present and numbers where numbers belong.
     const c = cat(category), need = c.columns || [], res = {gates:[], flags:[], notes:[]};
     const missing = need.filter(x=>!cols.includes(x));
     const numCols = ["year","units","sf_homes","median_value","median_rent","population","adu_permits","fee_per_home","parking_min_per_unit","lat","lon","value"].filter(x=>cols.includes(x));
@@ -29,6 +35,7 @@ const INTAKE = (function(){
     res.gates.push({name:"Fit", status: fit?"ok":"no", text: !rows.length ? "The file has no rows." : missing.length ? `Missing columns: ${missing.join(", ")}.` : bad ? `${bad} rows have text where a number is expected.` : `${rows.length} rows; all ${need.length||"expected"} columns present; numbers parse.`});
     if(!fit){ res.gates.push({name:"Quality",status:"skip",text:"Not reached."},{name:"Integrity",status:"skip",text:"Not reached."},{name:"Value",status:"skip",text:"Not reached."}); res.outcome="Rejected"; return res; }
 
+    // Compare with data already held: duplicates, conflicts with the official source, outliers.
     let dup=0, conflict=[], outlier=[], held=0;
     const partial = cols.includes("neighborhood")||cols.includes("district");
     if(category==="permits" && fips==="04"){
@@ -47,11 +54,13 @@ const INTAKE = (function(){
     else if(dup) res.notes.push(`${dup} rows match data already held and would be skipped.`);
     if(conflict.length) res.flags.push(["conflict",`${conflict.length} ${conflict.length===1?"value differs":"values differ"} from the official source: ${conflict.slice(0,3).join("; ")}${conflict.length>3?"…":""}. The official source governs; sent for review.`]);
     if(outlier.length) res.flags.push(["stale",`Outlier: ${outlier.slice(0,2).join("; ")}.`]);
+    // Flags any table can raise: stale years, mixed geography levels, possible confounds.
     const years=rows.map(r=>+r.year).filter(y=>y>1900);
     if(years.length && d3.max(years) < CUR_YEAR-3) res.flags.push(["stale",`Latest year is ${d3.max(years)}; older than three years.`]);
     const fipsLens=new Set(rows.map(r=>String(r.place_fips||r.geoid||"").length).filter(n=>n));
     if(fipsLens.size>1 || (cols.includes("level") && new Set(rows.map(r=>r.level)).size>1)) res.flags.push(["geomix","Rows mix geography levels (for example cities and counties)."]);
     if(category==="adu_counts" && (STATES[fips]||[])[1]==="control" && rows.some(r=>+r.year>=2020 && +r.adu_permits>0)) res.flags.push(["confound",`${stateName(fips)} is a control state (H7). ADU permits after 2020 may mean a local reform; its placebo role needs a decision.`]);
+    // Gates 2 to 4: quality (repeated keys, coverage), integrity (sources, conflicts), value (pending a model release).
     const keyCols = need.filter(k=>["place_fips","geoid","year","id","item"].includes(k)), seen=new Set(); let within=0;
     if(keyCols.length) rows.forEach(r=>{ const k=keyCols.map(c=>r[c]).join("|"); if(seen.has(k)) within++; seen.add(k); });
     const qBad = within>0 || res.flags.some(f=>f[0]==="geomix"||f[0]==="selective");
@@ -64,7 +73,7 @@ const INTAKE = (function(){
     return res;
   }
 
-  /* ------------------------------------------------------------ sample files (built from real data, some deliberately wrong) */
+  // --- Sample files (built from real data, some deliberately wrong) ---
   const tempe=byName["tempe"], scott=byName["scottsdale"];
   const SAMPLES = [
     {id:"tempe", label:"Tempe permits 2024-2025, one value mistyped", category:"permits", fips:"04",
@@ -77,13 +86,16 @@ const INTAKE = (function(){
       csv:()=>"geoid,name,sf_homes,median_value,median_rent,population,source\n"+Object.entries(window.NV_PACK.counties).slice(0,6).map(([id,c],i)=>`${id},${c.name},${[512000,104000,18000,9000,6000,4000][i]},${[421000,489000,265000,240000,215000,198000][i]},${[1480,1390,1050,990,940,910][i]},${[2300000,500000,60000,55000,28000,19000][i]},ACS 5-year 2020-2024 (sample values)`).join("\n")}
   ];
 
-  /* ------------------------------------------------------------ add data */
+  // --- Add data ---
   const outCls={"Accepted":"st-pass","Ready for the next release":"st-pass","Needs review":"st-rev","Context only":"st-wait","Rejected":"st-fail"};
   const gateCls = s => ({ok:"ok",no:"no",rev:"rev",skip:"skip",pend:"skip"})[s];
   const gateLab = s => ({ok:"Passed",no:"Failed",rev:"Review",skip:"Not reached",pend:"Pending release"})[s];
+  /** The four gates as HTML boxes. */
   function gatesHTML(res){ return `<div class="gates">${res.gates.map((g,i)=>`<div class="gate ${gateCls(g.status)}"><b>${i+1}. ${g.name}</b>${gateLab(g.status)}<div class="sub" style="margin:4px 0 0;font-size:11.5px">${esc(g.text)}</div></div>`).join("")}</div>`; }
+  /** The flags and notes as HTML. */
   function flagsHTML(res){ return res.flags.map(([k,t])=>`<p style="margin:6px 0"><span class="flag ${FLAGS[k][2]?"hard":""}">${FLAGS[k][0]}</span> ${esc(t)}</p>`).join("") + res.notes.map(n=>`<p class="sub" style="margin:4px 0">${esc(n)}</p>`).join(""); }
 
+  /** Draw the "Add data" page into el: choose a state and kind of data, upload a file or a sample, see the checks. */
   function renderAdd(el){
     const stateOpts = usStates.map(s=>`<option value="${s.fips}" ${s.fips==="04"?"selected":""}>${s.name}${PACKS[s.fips]?"":" (no pack yet)"}</option>`).join("");
     el.innerHTML = `<section><p class="dek">Add a dataset to an existing state, or fill a gap. The format and quality checks run here, now, against the data HousingCast holds. ${REAL} Nothing leaves this computer, AI never sees the file, and nothing is saved after you reload.</p>
@@ -107,10 +119,12 @@ const INTAKE = (function(){
     document.getElementById("ad-file").onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>run(r.result,f.name); r.readAsText(f); };
     el.querySelectorAll("[data-sample]").forEach(b=>b.onclick=()=>{ const s=SAMPLES.find(x=>x.id===b.dataset.sample); document.getElementById("ad-cat").value=s.category; document.getElementById("ad-state").value=s.fips; help(); run(s.csv(), "Sample: "+s.label); });
   }
+  /** Add an entry to the top of the data log (memory only). */
   function addLog(entry){ userLog.unshift(entry); STORE.set("userlog", userLog); }
 
-  /* ------------------------------------------------------------ state pack wizard */
+  // --- State pack wizard ---
   const STATUS = ["complete","partial","missing","not_applicable"];
+  /** The draft pack for a state: the saved draft, else a copy of its committed pack, else a blank one. */
   function draftFor(fips){
     const saved = STORE.get("pack."+fips, null); if(saved) return saved;
     const pk = PACKS[fips], raw = pk ? pk.raw : null;
@@ -120,6 +134,7 @@ const INTAKE = (function(){
       reforms: raw ? raw.reforms.map(r=>r.type) : [],
       future: [], status: Object.fromEntries(CONTRACT.map(c=>[c.key, raw&&raw.status[c.key] ? {status:raw.status[c.key].status, sources:(raw.status[c.key].sources||[]).join("; "), notes:raw.status[c.key].notes||""} : {status:c.key==="boundaries"?"complete":"missing", sources:c.key==="boundaries"?"us-atlas 3.0.1 counties":"", notes:""}])) };
   }
+  /** Draw the state pack wizard for fips (Nevada by default) and wire its controls. */
   function renderState(el, fips){
     fips = fips || "32";
     const D = draftFor(fips), save=()=>STORE.set("pack."+fips, D);
@@ -151,6 +166,7 @@ const INTAKE = (function(){
           <label class="sub" style="margin:0">Sources<br><input type="text" data-src="${c.key}" value="${esc(s.sources)}" style="width:100%"></label>
           <label class="sub" style="margin:0">Notes or gaps<br><input type="text" data-notes="${c.key}" value="${esc(s.notes)}" style="width:100%"></label></div>
         <div class="row" style="margin-top:8px"><input type="file" data-file="${c.key}" accept=".csv,text/csv"><span class="sub" style="margin:0" id="fr-${c.key}"></span></div></details>`; }).join("");
+    // Controls: every change updates the draft; changes that affect the progress also redraw.
     const rerender=()=>{ save(); renderState(el,fips); };
     document.getElementById("sw-state").onchange=e=>{ location.hash="data/state/"+e.target.value; };
     document.getElementById("sw-reset").onclick=()=>{ try{ localStorage.removeItem("hc.v4.pack."+fips); }catch(e){} renderState(el,fips); };
@@ -175,6 +191,7 @@ const INTAKE = (function(){
       try { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([t],{type:"text/yaml"})); a.download=(D.state.abbr||"STATE")+".yaml"; document.body.appendChild(a); a.click(); a.remove(); } catch(e){} };
     document.getElementById("sw-sub").onclick=()=>{ addLog({d:new Date().toISOString().slice(0,10),who:"You (this computer)",st:D.state.abbr||stateName(fips),ds:`State pack ${PACKS[fips]?"update":"(new)"}: ${D.state.name}`,g:["ok",done===req.length?"ok":"rev","rev","skip"],out:"Needs review",fl:[],rel:"—",note:`${done} of ${req.length} required and ${recDone} of ${rec.length} recommended categories complete. A person reviews the pack before it is merged into config/states/.`,mine:true}); location.hash="data/log"; };
   }
+  /** The draft as a pack file in the config/states/TEMPLATE.yaml format. */
   function toYAML(D){
     const q=v=>v===null||v===undefined||v===""?'""':(/^[\w ./()-]+$/.test(String(v))&&!/^\d/.test(String(v))?String(v):JSON.stringify(String(v)));
     const L=[`# ${D.state.name} state pack (format: config/states/TEMPLATE.yaml)`,`# Drafted in the HousingCast data wizard on ${new Date().toISOString().slice(0,10)}`,"",

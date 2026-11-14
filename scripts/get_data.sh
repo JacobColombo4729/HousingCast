@@ -33,6 +33,7 @@
 # Requires: bash, curl, python3 (standard library only), and shasum or sha256sum.
 set -euo pipefail
 
+# --- Settings ---
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DATA_DIR="${DATA_DIR:-$ROOT/data/raw}"
 case "$DATA_DIR" in /*) ;; *) DATA_DIR="$ROOT/$DATA_DIR" ;; esac
@@ -44,6 +45,7 @@ ACS_YEAR="${ACS_YEAR:-2024}"
 ACS_TABLES="${ACS_TABLES:-b01003 b19013 b25003 b25024 b25064 b25077}"
 ACS_PLACE_STATES="${ACS_PLACE_STATES:-AZ CA MN OR}"
 ACS_COUNTY_STATES="${ACS_COUNTY_STATES:-AZ}"
+# No colon in ${...-...}: setting it to an empty value turns county subdivisions off.
 ACS_COUNTY_SUBDIVISION_STATES="${ACS_COUNTY_SUBDIVISION_STATES-CT ME NH VT}"
 
 GAZ_YEAR="${GAZ_YEAR:-2024}"
@@ -53,6 +55,7 @@ LEAGUE_URL="${LEAGUE_URL:-https://azleague.org/DocumentCenter/View/1599/CITY_AND
 BPS_BASE="https://www2.census.gov/econ/bps/Place"
 ACS_BASE="https://www2.census.gov/programs-surveys/acs/summary_file/${ACS_YEAR}/table-based-SF"
 
+# --- Check the tools and start the download log ---
 LOG="$DATA_DIR/download_log.tsv"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -66,6 +69,7 @@ else echo "error: sha256sum or shasum is required" >&2; exit 1; fi
 mkdir -p "$DATA_DIR"
 [ -s "$LOG" ] || printf 'downloaded_utc\tfile\turl\tsha256\n' > "$LOG"
 
+# --- Helpers ---
 # Path as recorded in the log: relative to the repo root when inside it.
 relpath() { case "$1" in "$ROOT"/*) echo "${1#"$ROOT"/}" ;; *) echo "$1" ;; esac; }
 
@@ -82,7 +86,7 @@ fetch() {  # fetch <url> <dest>: download atomically, with retries
   mv "$2.part" "$2"
 }
 
-# --- 1. Census Building Permits Survey: annual place files ---------------------
+# --- 1. Census Building Permits Survey: annual place files ---
 echo "== Census Building Permits Survey, ${BPS_START}-${BPS_END} (${BPS_REGIONS})"
 mkdir -p "$DATA_DIR/census_bps"
 for year in $(seq "$BPS_START" "$BPS_END"); do
@@ -101,7 +105,7 @@ for year in $(seq "$BPS_START" "$BPS_END"); do
   done
 done
 
-# --- 2. American Community Survey 5-year summary files -------------------------
+# --- 2. American Community Survey 5-year summary files ---
 # The national files are large (the geography file alone is ~90 MB), so each is
 # streamed through a filter and only the selected geographies are kept.
 echo "== ACS 5-year ${ACS_YEAR}: places in ${ACS_PLACE_STATES}; counties in ${ACS_COUNTY_STATES}; county subdivisions in ${ACS_COUNTY_SUBDIVISION_STATES:-none}"
@@ -110,6 +114,8 @@ mkdir -p "$ACS_DIR"
 changed=0
 
 # Re-filter everything if the geography filters differ from the last run.
+# A download with no filters.txt counts as having used places in AZ CA MN OR,
+# counties in AZ and no county subdivisions.
 filters="places=${ACS_PLACE_STATES}|counties=${ACS_COUNTY_STATES}|county_subdivisions=${ACS_COUNTY_SUBDIVISION_STATES}"
 stale=0
 if [ -s "$ACS_DIR/geos.txt" ] && [ "$(cat "$ACS_DIR/filters.txt" 2>/dev/null || echo "places=AZ CA MN OR|counties=AZ|county_subdivisions=")" != "$filters" ]; then
@@ -117,6 +123,7 @@ if [ -s "$ACS_DIR/geos.txt" ] && [ "$(cat "$ACS_DIR/filters.txt" 2>/dev/null || 
   stale=1
 fi
 
+# The geography list, filtered to the chosen places, counties and county subdivisions.
 geos="$ACS_DIR/geos.txt"
 geos_url="$ACS_BASE/documentation/Geos${ACS_YEAR}5YR.txt"
 if [ "$stale" = "1" ] || need "$geos"; then
@@ -148,6 +155,7 @@ PY
   changed=1
 fi
 
+# Each ACS table, streamed and filtered to the geographies kept above.
 for table in $ACS_TABLES; do
   dest="$ACS_DIR/${table}.dat"
   url="$ACS_BASE/data/5YRData/acsdt5y${ACS_YEAR}-${table}.dat"
@@ -203,7 +211,7 @@ PY
   mv "$joined.part" "$joined"
 fi
 
-# --- 3. Census Gazetteer place files (coordinates) ----------------------------
+# --- 3. Census Gazetteer place files (coordinates) ---
 # One row per place: GEOID (state + place FIPS, matching the permit and ACS
 # files), name, land area and an internal point (latitude, longitude).
 echo "== Census Gazetteer places ${GAZ_YEAR} (states ${GAZ_STATES})"
@@ -218,7 +226,7 @@ for st in $GAZ_STATES; do
   fi
 done
 
-# --- 3b. League of Arizona Cities and Towns: city and town data ---------------
+# --- 3b. League of Arizona Cities and Towns: city and town data ---
 # One row per Arizona city and town: 2024 Census population estimate, county,
 # legislative district, incorporation date, services (including wastewater) and
 # finances. Source page: https://www.azleague.org/199/Arizona-City-Town-Data
@@ -234,7 +242,7 @@ if need "$league"; then
   log "$league" "$LEAGUE_URL"
 fi
 
-# --- 4. Arizona city ADU permits (Mesa, Tempe open data) ----------------------
+# --- 4. Arizona city ADU permits (Mesa, Tempe open data) ---
 # Candidate permits mentioning ADUs, casitas or guest houses, from each city's
 # keyless open data API. Addresses, parcels, coordinates, applicant and
 # contractor details are dropped at download (see the script). The cities
@@ -249,7 +257,7 @@ if need "$AZP/mesa_adu_candidates.csv" || need "$AZP/tempe_adu_candidates.csv"; 
   log "$AZP/tempe_adu_candidates.csv" "https://services.arcgis.com/lQySeXwbBg53XWDi/arcgis/rest/services/building_permits/FeatureServer/0"
 fi
 
-# --- 5. California HCD Annual Progress Reports (manual) ------------------------
+# --- 5. California HCD Annual Progress Reports (manual) ---
 HCD="$DATA_DIR/ca_hcd_apr"
 if [ ! -d "$HCD" ] || [ -z "$(ls -A "$HCD" 2>/dev/null)" ]; then
   echo "== California HCD Annual Progress Reports: manual step"

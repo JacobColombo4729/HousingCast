@@ -17,12 +17,16 @@ import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
+# --- Read the schedule and the repository files ---
+
 def load_schedule(root=ROOT):
+    """The agents section of config/agent_schedule.yaml: {agent name: entry}."""
     with open(os.path.join(root, "config", "agent_schedule.yaml"), encoding="utf-8") as f:
         return (yaml.safe_load(f) or {}).get("agents") or {}
 
 
 def _matches(path, pattern):
+    """True if path is the watched file, or lies inside the watched folder (a pattern ending in /)."""
     return path.startswith(pattern) if pattern.endswith("/") else path == pattern
 
 
@@ -39,6 +43,8 @@ def reading_list(agent_md):
     text = text.split("For context only", 1)[0]
     return re.findall(r"`([^`\s]+(?:/|\.[A-Za-z]+))`", text)
 
+
+# --- Coverage: every file has an agent or a reason it has none (D-093) ---
 
 def coverage_problems(root=ROOT, files=None):
     """Every file has an owner; watched paths exist; no path both watched and unwatched;
@@ -74,6 +80,8 @@ def coverage_problems(root=ROOT, files=None):
     return problems
 
 
+# --- Decide which agents are due (D-091) ---
+
 def last_review(name, root=ROOT):
     """(date string, commit) of the agent's latest review, or (None, None)."""
     paths = sorted(glob.glob(os.path.join(root, "docs", "reviews", "*", f"{name}.yaml")))
@@ -93,6 +101,7 @@ def changed_since(commit, watches, root=ROOT):
                                cwd=root, capture_output=True, text=True, check=True).stdout.splitlines()
     except (OSError, subprocess.CalledProcessError):
         return None
+    # Porcelain lines are "XY path": two status letters and a space before the file name.
     return sorted(set(committed) | {line[3:] for line in local if len(line) > 3})
 
 
@@ -129,7 +138,10 @@ def status(root=ROOT, today=None):
     return rows
 
 
+# --- Command line ---
+
 def main(argv):
+    """Print every agent and whether it is due, or with --due only the due names; return 0."""
     rows = status()
     if "--due" in argv:
         for name, _, reasons in rows:

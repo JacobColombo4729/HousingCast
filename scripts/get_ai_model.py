@@ -40,8 +40,10 @@ HOSTS = {"huggingface.co", "raw.githubusercontent.com"}   # the only hosts a dow
 UA = {"User-Agent": "housingcast-get-ai-model"}
 
 
+# --- Where each file comes from ---
+
 class Cancelled(Exception):
-    pass
+    """Raised inside install() when the person cancels the download."""
 
 
 def record(model_id):
@@ -60,12 +62,14 @@ def record(model_id):
 
 
 def _open(url):
+    """Open an https URL for reading, refusing any host not in HOSTS."""
     if urllib.parse.urlparse(url).hostname not in HOSTS or not url.startswith("https://"):
         raise ValueError(f"refusing to download from {url}")
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60)
 
 
 def _inside(base, rel):
+    """The full path of rel under base; refuses names that would escape base (such as ../)."""
     full = os.path.realpath(os.path.join(base, rel))
     if not full.startswith(os.path.realpath(base) + os.sep):
         raise ValueError(f"unsafe file name: {rel}")
@@ -73,6 +77,7 @@ def _inside(base, rel):
 
 
 def is_installed(model_id):
+    """True once the model's MANIFEST.json exists (written only after every file is checked)."""
     return os.path.isfile(os.path.join(OUT, model_id, "MANIFEST.json"))
 
 
@@ -98,6 +103,8 @@ def plan(model_id):
     return out, model_url, lib_url
 
 
+# --- Download, check and remove models ---
+
 def install(model_id, progress=None, cancel=None):
     """Download one model into ai_models/. progress(dict) is called as it goes; cancel() returning
     True stops it. On failure or cancel, the model's partial files are removed."""
@@ -107,7 +114,7 @@ def install(model_id, progress=None, cancel=None):
     total = sum(f[2] or 0 for f in files)
     os.makedirs(OUT, exist_ok=True)
     free = shutil.disk_usage(OUT).free
-    if total and free < total * 1.1 + 200e6:
+    if total and free < total * 1.1 + 200e6:  # a margin of 10% plus 200 MB
         raise ValueError(f"not enough disk space: needs about {total/1e9:.1f} GB, {free/1e9:.1f} GB free")
     dest = os.path.join(OUT, model_id)
     manifest = {"model": model_id, "license": MODELS[model_id], "source": model_url, "lib_source": lib_url, "files": {}}
@@ -144,12 +151,16 @@ def install(model_id, progress=None, cancel=None):
 
 
 def remove(model_id):
+    """Delete an installed model's folder (only for models in MODELS)."""
     if model_id not in MODELS:
         raise ValueError("unknown model")
     shutil.rmtree(os.path.join(OUT, model_id), ignore_errors=True)
 
 
+# --- Command line ---
+
 def main():
+    """List the models, or download one and print each file as it starts."""
     ap = argparse.ArgumentParser(description="Download an in-browser AI model for the HousingCast dashboard.")
     ap.add_argument("model", nargs="?")
     ap.add_argument("--list", action="store_true", help="list the models you can download")
@@ -161,6 +172,7 @@ def main():
     last = [None]
 
     def show(p):
+        """Print a line when a new file starts downloading."""
         if p["file"] != last[0]:
             last[0] = p["file"]
             print(f"[{p['i']}/{p['n']}] {p['file']}")

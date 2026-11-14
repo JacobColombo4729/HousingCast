@@ -29,8 +29,10 @@ import time
 import urllib.parse
 import urllib.request
 
+# --- Data sources and the columns we keep ---
+
 USER_AGENT = "HousingCast data download (open-source research project)"
-PAGE = 2000
+PAGE = 2000  # records per request
 
 MESA_URL = "https://data.mesaaz.gov/resource/m2kk-w2hz.json"
 MESA_WHERE = (
@@ -67,7 +69,10 @@ COLUMNS = [
 ]
 
 
+# --- Shared helpers ---
+
 def get_json(url, params, tries=4):
+    """GET a JSON response, retrying with a growing wait (2, 4, 6 seconds) before giving up."""
     full = url + "?" + urllib.parse.urlencode(params)
     for attempt in range(tries):
         try:
@@ -98,7 +103,10 @@ def day(value):
     return str(value)[:10]
 
 
+# --- Download each city, page by page ---
+
 def fetch_mesa():
+    """Every Mesa candidate permit, as rows with COLUMNS (address and parcel replaced by site_key)."""
     rows, offset = [], 0
     select = ",".join(MESA_KEEP + ["parcel_number", "property_address"])
     while True:
@@ -127,6 +135,7 @@ def fetch_mesa():
 
 
 def fetch_tempe():
+    """Every Tempe candidate permit, as rows with COLUMNS (address replaced by site_key)."""
     rows, offset = [], 0
     out_fields = ",".join(TEMPE_KEEP + ["OriginalAddress1"])
     while True:
@@ -159,7 +168,10 @@ def fetch_tempe():
         offset += len(feats)
 
 
+# --- Write the CSV files ---
+
 def write(path, rows):
+    """Write rows to a CSV sorted by issue date, replacing the file only once it is complete."""
     tmp = path + ".part"
     with open(tmp, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=COLUMNS)
@@ -169,6 +181,7 @@ def write(path, rows):
 
 
 def main():
+    """Download both cities into OUT_DIR; exit with an error if a city returns no records."""
     if len(sys.argv) != 2:
         sys.exit("usage: fetch_az_adu_permits.py OUT_DIR")
     out = sys.argv[1]

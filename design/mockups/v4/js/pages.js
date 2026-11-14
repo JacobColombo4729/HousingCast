@@ -2,9 +2,12 @@
 /* Home, Research and About tabs. Content comes from window.SITE (generated from the repository). */
 const SITE = window.SITE, AZD = window.AZ_DATA;
 const DECLOG = "../../../planning/plan_v4/notes/decision_log.md";
+/** A link to decision log entry id. */
 const decLink = id => `<a href="${DECLOG}" target="_blank" title="Decision log entry ${id}">${id}</a>`;
 
-/* =============================================================== HOME */
+// --- Home tab ---
+
+/** Draw the Home tab: the question, one tile per reform, how it works and the design decisions. */
 RENDER.home = function(){
   const M = MODEL, O = M.S.origin, base = M.stateBaseLevel();
   const tiles = M.PKEYS.map(k=>{ const p=M.POLICIES[k], t=M.SUM[k].total;
@@ -60,12 +63,15 @@ RENDER.home = function(){
 </div>`;
 };
 
-/* =============================================================== RESEARCH */
+// --- Research tab ---
+
 const RESEARCH_SECTIONS = [["overview","Questions"],["hypotheses","Hypotheses"],["arizona","What we found for Arizona"],["evidence","Evidence states"],["method","Method and limits"]];
+/** Draw the Research tab's frame; research_sub fills in the chosen section. */
 RENDER.research = function(){
   document.getElementById("tab-research").innerHTML = `<div class="wrap"><section style="padding-bottom:10px"><div class="kicker">Research</div><h1>The research behind the numbers</h1>
     <p class="dek">A separate research publication backs the dashboard (${decLink("D-009")}). This tab summarizes it. Hypotheses and pass marks are the committed pre-registration, version ${SITE.prereg.version}.</p><div class="subnav" id="rs-nav"></div></section><div id="rs-body"></div></div>`;
 };
+/** Show one Research section (questions, hypotheses, Arizona, evidence states, method). */
 RENDER.research_sub = function(sub){
   const cur = RESEARCH_SECTIONS.some(s=>s[0]===sub) ? sub : "overview";
   subnav(document.getElementById("rs-nav"), RESEARCH_SECTIONS, cur, k=>location.hash="research/"+k);
@@ -97,6 +103,7 @@ RENDER.research_sub = function(sub){
       <li>Total permits show whether ADU reforms raised permitting, not how many ADUs were added.</li><li>Fee and parking effects rest on published elasticities, because no state cut fees statewide.</li></ul>
       <div class="card"><h3>The publication</h3><p class="sub">Model and Assumptions Overview (up to 25 pages) and Policy Scenario Comparison (up to 4 pages). Drafted by December 10. ${ILL}</p><button class="btn ghost small" disabled>Download PDF (not yet written)</button></div></div></div></section>`;
 };
+/** Draw "What we found for Arizona": descriptive facts and two charts from the data held (no model results). */
 function researchArizona(el){
   const sp=AZD.state_permits, Y=AZD.years, i=y=>Y.indexOf(y);
   const base=Math.round(d3.mean([2021,2022,2023,2024,2025],y=>sp[i(y)]));
@@ -120,10 +127,12 @@ function researchArizona(el){
       <div class="card"><h3>Largest permitting places, 2025</h3><table><thead><tr><th>Place</th><th class="n">2025</th><th class="n">2021-25 avg</th></tr></thead><tbody>${top.map(p=>`<tr><td>${p.name}</td><td class="n">${fmt0(p.permits[15])}</td><td class="n">${fmt0(p.baseline_avg)}</td></tr>`).join("")}</tbody></table>
         <h3 style="margin-top:16px">Early adopters</h3><p class="sub">Queen Creek (2015), Tucson (2022) and Phoenix (2023) changed ADU rules before HB 2720. They train the model and are excluded from the H3 test ${decLink("D-026")}. Records requests for their permit data were sent November 9-11, 2026; replies pending.</p></div>
     </div></section>`;
+  // Chart: Arizona permits by year, 2021 on highlighted as the baseline years.
   const svg=d3.select("#az-hist"), xs=d3.scaleBand(Y,[44,510]).padding(.2), ys=d3.scaleLinear([0,d3.max(sp)*1.08],[180,10]);
   svg.append("g").attr("class","axis").attr("transform","translate(0,180)").call(d3.axisBottom(xs).tickValues(Y.filter(y=>y%3===1)).tickFormat(d3.format("d")));
   svg.append("g").attr("class","axis").attr("transform","translate(44,0)").call(d3.axisLeft(ys).ticks(4).tickFormat(d3.format("~s")));
   svg.selectAll("rect").data(Y).join("rect").attr("x",y=>xs(y)).attr("width",xs.bandwidth()).attr("y",y=>ys(sp[i(y)])).attr("height",y=>180-ys(sp[i(y)])).attr("fill",y=>y>=2021?"var(--warn)":"var(--data)").attr("opacity",.8);
+  // Chart: ADU permits in Mesa and Tempe; the line after 2025 (a partial year) is dashed.
   const a=d3.select("#az-adu"), ay=[...new Set(adu.map(r=>r.year))].sort(), ax=d3.scaleLinear(d3.extent(ay),[40,496]), amax=d3.max(adu,r=>+r.adu);
   const ays=d3.scaleLinear([0,amax*1.15],[180,10]);
   a.append("g").attr("class","axis").attr("transform","translate(0,180)").call(d3.axisBottom(ax).ticks(6).tickFormat(d3.format("d")));
@@ -133,6 +142,7 @@ function researchArizona(el){
     a.append("path").attr("fill","none").attr("stroke",`var(${col})`).attr("stroke-width",2).attr("stroke-dasharray","3 3").attr("d",d3.line().x(r=>ax(r.year)).y(r=>ays(+r.adu))(rows.filter(r=>r.year>=2025)));
     a.selectAll(null).data(rows).join("circle").attr("cx",r=>ax(r.year)).attr("cy",r=>ays(+r.adu)).attr("r",3).attr("fill",`var(${col})`).append("title").text(r=>`${c} ${r.year}: ${r.adu}`); });
 }
+/** Draw "Evidence states": a US map coloured by each state's role, and the reform events used. */
 function researchEvidence(el){
   el.innerHTML = `<section><div class="grid cols"><div class="card"><svg id="evmap" viewBox="0 0 975 610" role="img" aria-label="United States map colored by each state's role"></svg><div class="legend" id="evlegend"></div></div><div class="card" id="evinfo"><h3>Click a state</h3><p class="sub">Each state has one role per policy (${decLink("D-018")}). Arizona is the target; Nevada is the second state pack, as a stub.</p></div></div>
     <h3 style="margin-top:24px">Reform events used ${REAL}</h3><p class="sub">From <code>config/reform_events.yaml</code> (committed ${esc(SITE.events_commit||"")}). Full list in <a href="#data/documents">Data → Documents</a>.</p>
@@ -143,6 +153,7 @@ function researchEvidence(el){
     .attr("fill",d=>css(ROLE[(STATES[d.id]||[])[1]||"none"][1])).attr("tabindex",0)
     .on("click",(e,d)=>pick(d)).on("keydown",(e,d)=>{ if(e.key==="Enter"){ pick(d); } });
   document.getElementById("evlegend").innerHTML = Object.values(ROLE).map(r=>`<span><i style="background:var(${r[1]})"></i>${r[0]}</span>`).join("");
+  /** Show the role, reform events and readiness of the state clicked on the map. */
   function pick(d){
     d3.selectAll("#evmap .state").classed("sel",x=>x.id===d.id).filter(x=>x.id===d.id).raise();
     const s=STATES[d.id], role=s?s[1]:"none", name=s?s[0]:d.properties.name, pk=PACKS[d.id];
@@ -152,9 +163,12 @@ function researchEvidence(el){
       <a class="btn ${pk&&pk.ready?"":"ghost"}" href="#explore/${d.id}">${pk&&pk.ready?"Explore "+name:"See its readiness"}</a>`;
   }
 }
+/** A coloured tag for a reform event's verification status. */
 const statusTag = s => `<span class="status ${s==="verified"?"st-pass":s==="partly_verified"?"st-rev":"st-wait"}">${esc((s||"").replace("_"," "))}</span>`;
 
-/* =============================================================== ABOUT */
+// --- About tab ---
+
+/** Draw the About tab: team, challenge, what is real, how to reproduce it and how AI is used. */
 RENDER.about = function(){
   document.getElementById("tab-about").innerHTML = `<div class="wrap">
   <section><div class="kicker">About</div><h1>Who built this, and how to check it</h1></section>
@@ -185,4 +199,5 @@ python3 -I design/build_mockup_data.py GEO_DIR       # rebuild this mockup's dat
   <section><h2>License and citation</h2><p>Code: Apache License 2.0. Data: each source keeps its own terms, listed in <a href="#data/digest">Data → Digest</a>.</p><p class="sub">Cite as: HousingCast (2026). <i>Forecasting housing permits under state reforms.</i> Version and commit shown in the Audit tab.</p></section>
 </div>`;
 };
+/** #about/real scrolls to "What's real in this mockup". */
 RENDER.about_sub = function(sub){ if(sub==="real") setTimeout(()=>document.getElementById("about-real").scrollIntoView(),30); };

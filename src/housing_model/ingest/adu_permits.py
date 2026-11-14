@@ -49,8 +49,11 @@ import re
 import sys
 from collections import defaultdict
 
-DEDUP_WINDOW_DAYS = 540
+# --- Settings and the wording patterns behind each decision ---
 
+DEDUP_WINDOW_DAYS = 540  # about 18 months
+
+# Patterns are matched against upper-cased text: the description, or "category | subcategory".
 ADU_TERMS = re.compile(
     r"\bADUS?\b|ACCESSORY\s+DWELLING|CASITAS?\b|GUEST\s*HOUSES?\b|GUEST\s+QUARTERS?\b"
 )
@@ -80,6 +83,7 @@ CONVERSION = re.compile(r"\bCONVER(T|TING|SION)\b|GARAGE\s+INTO")
 ATTACHED = re.compile(r"\bATTACHED\b")
 DETACHED = re.compile(r"\bDETACHED\b")
 
+# Output columns.
 DECISION_COLUMNS = [
     "city", "permit_number", "issued_date", "year", "decision", "reason",
     "adu_type", "site_key", "duplicate_of", "category", "subcategory", "description",
@@ -89,12 +93,15 @@ EXCLUSION_REASONS = ["not_issued", "non_residential", "park_model", "no_adu_term
                      "new_home", "existing_adu_work"]
 
 
+# --- Decide one permit ---
+
 def classify(row):
     """Return (reason, adu_type) for one permit row (dict with the candidate columns)."""
     text = (row.get("description") or "").upper()
     category = f"{row.get('category') or ''} | {row.get('subcategory') or ''}".upper()
     in_adu_category = bool(ADU_CATEGORY.search(category))
 
+    # Steps 1 to 6 in the module docstring: clear-cut exclusions.
     if not row.get("issued_date"):
         return "not_issued", ""
     if NON_RESIDENTIAL.search(category):
@@ -107,6 +114,7 @@ def classify(row):
         return "ancillary_permit", ""
     if DEMOLITION.search(text) and not CREATES_UNIT.search(text):
         return "demolition", ""
+    # Step 7: a new home that includes a casita, unless the ADU itself is what is new.
     subject = ADU_IS_SUBJECT.search(text)
     home = NEW_HOME_TEXT.search(text)
     # "New house ... and new guest house": the house comes first, so it is a new-home permit.
@@ -118,11 +126,13 @@ def classify(row):
             return "new_home", ""
         if NEW_HOME_CATEGORY.search(category) and not ADDS_TO_HOME.search(text):
             return "new_home", ""
+    # Step 8: work on an ADU that already exists, or wording that creates no unit.
     if not in_adu_category and EXISTING_ADU.search(text):
         return "existing_adu_work", ""
     if not in_adu_category and not CREATES_UNIT.search(text):
         return "existing_adu_work", ""
 
+    # Step 9: counted; classify the type of ADU.
     if CONVERSION.search(text):
         adu_type = "conversion"
     elif DETACHED.search(text) or (in_adu_category and not ATTACHED.search(text)):
@@ -134,12 +144,16 @@ def classify(row):
     return "counted", adu_type
 
 
+# --- De-duplicate and count ---
+
 def _date(value):
+    """A YYYY-MM-DD string as a date, or None if empty."""
     return datetime.date.fromisoformat(value) if value else None
 
 
 def decide(rows):
     """Classify and de-duplicate rows; return one decision dict per unique permit."""
+    # Drop exact duplicate permit numbers (same city), keeping the first.
     seen, unique = set(), []
     for r in rows:
         key = (r["city"], r["permit_number"])
@@ -148,6 +162,7 @@ def decide(rows):
         seen.add(key)
         unique.append(r)
 
+    # Classify each permit.
     out = []
     for r in unique:
         reason, adu_type = classify(r)
@@ -161,10 +176,11 @@ def decide(rows):
             "subcategory": r.get("subcategory", ""), "description": r.get("description", ""),
         })
 
+    # Mark later permits at the same property within the window as the same project.
     last_counted = {}
     for d in sorted((d for d in out if d["decision"] == "counted"),
                     key=lambda d: (d["issued_date"], d["permit_number"])):
-        if not d["site_key"]:
+        if not d["site_key"]:  # no address or parcel: cannot be matched, so always counted
             continue
         site = (d["city"], d["site_key"])
         prev = last_counted.get(site)
@@ -201,7 +217,10 @@ def count(decisions):
     return rows
 
 
+# --- Read the candidate files and write the results ---
+
 def run(in_dir, out_dir):
+    """Read every *_adu_candidates.csv in in_dir, write the two output CSVs to out_dir; return (decisions, counts)."""
     rows = []
     for path in sorted(glob.glob(os.path.join(in_dir, "*_adu_candidates.csv"))):
         with open(path, newline="", encoding="utf-8") as f:

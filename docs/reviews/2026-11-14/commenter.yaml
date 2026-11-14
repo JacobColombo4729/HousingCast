@@ -1,0 +1,100 @@
+reviewer: commenter
+date: 2026-11-14
+commit: 89ce607
+branch: chore/comments-2026-11-14
+summary: >-
+  First full run over src/, scripts/, tests/, design/build_mockup_data.py and design/mockups/v4/js/
+  (36 files, comments and docstrings only; check_comment_only.py and scripts/test.sh pass). Every file
+  now follows the same pattern: a header, `--- name ---` section markers (the old long-dash and
+  `/* ==== */` markers were changed to this style), and a short docstring on every function and
+  class. Two stale comments were fixed. Test methods and nested check() helpers inside tests were
+  left without docstrings on purpose: their names already say what they check, and unittest -v would
+  print a docstring's first line in the log that summarize_tests.py reads. explore.js was only
+  partly done because the comment check sees most of it as string text (see questions).
+changes:
+  - file: scripts/test.sh
+    what: Added section markers (pick the Python, unit tests, repository checks, summary).
+  - file: scripts/get_data.sh
+    what: Changed the numbered step markers to the standard style; added Settings, tools/log and Helpers sections; explained the ${VAR-default} form and the filters.txt fallback.
+  - file: scripts/get_ai_model.py
+    what: Added sections and docstrings for Cancelled, _open, _inside, is_installed, remove, main; noted the disk-space margin.
+  - file: scripts/fetch_az_adu_permits.py
+    what: Added sections and docstrings for get_json, fetch_mesa, fetch_tempe, write and main.
+  - file: scripts/serve_dashboard.py
+    what: Added sections (security settings, downloads, allowlist, server, command line) and docstrings for every handler method; explained the 421 and 302 responses and the 4 KB request limit.
+  - file: scripts/checks/check_requirements.py
+    what: Changed the old dash markers to the standard style and put helper checks under their own section; added docstrings for load, the view builders, check_structure and main, and block comments inside check_structure, render and main.
+  - file: scripts/checks/check_template.py
+    what: Added sections; docstrings for sha256 and main; expanded check()'s docstring; explained the header rewrite in pin().
+  - file: scripts/checks/check_reviews.py
+    what: Added sections; docstrings for _paths_missing and main; marked the verdicts-format block.
+  - file: scripts/checks/check_locked_files.py
+    what: Added sections and a docstring for main.
+  - file: scripts/checks/check_sbom.py
+    what: Added sections and a docstring for main; explained why the lock file's "" entry is skipped.
+  - file: scripts/checks/check_comment_only.py
+    what: Added docstrings for git and main and a command-line section.
+  - file: scripts/checks/summarize_tests.py
+    what: Added sections, docstrings for _load, countdown, main and its inner helpers, and block comments inside main; explained the SKIP pattern.
+  - file: scripts/checks/agent_schedule.py
+    what: Added sections and docstrings for load_schedule, _matches and main; explained the porcelain path offset.
+  - file: src/housing_model/ingest/adu_permits.py
+    what: Added sections, tied each block in classify() to the numbered steps in the module docstring, documented the de-duplication steps, and added docstrings for _date and run.
+  - file: design/build_mockup_data.py
+    what: Changed the v4 marker to the standard style; added sections and docstrings for every helper; explained the BPS unit columns, the ACS missing-value codes and the steps in main().
+  - file: design/mockups/v4/js/main.js
+    what: Added a file header and section markers.
+  - file: design/mockups/v4/js/core.js
+    what: Added sections and docstrings for the helpers, ROLE, STATES, route and subnav; changed the router marker to the standard style.
+  - file: design/mockups/v4/js/model.js
+    what: Added sections (data, random draws, reforms, baseline, exposure, simulate) and docstrings for every named function.
+  - file: design/mockups/v4/js/ai.js
+    what: Added sections and docstrings for nm and the figures functions.
+  - file: design/mockups/v4/js/checks.js
+    what: Changed the group markers to plain comments; added sections and docstrings for every helper.
+  - file: design/mockups/v4/js/llm.js
+    what: Changed the long-dash markers to the standard style; added docstrings for every function; noted that BROWSER_MODELS must match get_ai_model.py.
+  - file: design/mockups/v4/js/intake.js
+    what: Changed the markers to the standard style; added docstrings and comments marking the gates inside check().
+  - file: design/mockups/v4/js/pages.js
+    what: Changed the tab markers to the standard style; added docstrings for every render function and the two Arizona charts.
+  - file: design/mockups/v4/js/chat.js
+    what: Changed the long-dash markers to the standard style; added docstrings for every function.
+  - file: design/mockups/v4/js/audit_data.js
+    what: Expanded the header; changed the tab markers; added docstrings where the comment check allows (not auditScoreboard or auditPredictions, see questions).
+  - file: design/mockups/v4/js/explore.js
+    what: Added docstrings for the layout, values, map and this-year functions; left the rest unchanged (see questions).
+  - file: tests/test_challenge_requirements.py
+    what: Changed the long-dash markers to the standard style; added sections, helper and class docstrings; explained the generator throw() idiom; fixed the stale AI_CODE comment (it is a list, not a mapping).
+  - file: tests/test_adu_permits.py
+    what: Moved the misplaced "Excluded" marker (two counted cases sat under it); added class and helper docstrings.
+  - file: tests/test_check_requirements.py
+    what: Changed the PDF marker to the standard style; added sections and docstrings for helpers, classes and mutators.
+  - file: tests/test_check_reviews.py
+    what: Added class and helper docstrings.
+  - file: tests/test_check_template.py
+    what: Added class and helper docstrings.
+  - file: tests/test_locked_files.py
+    what: Added class, setUp and tearDown docstrings.
+  - file: tests/test_agent_schedule.py
+    what: Added class docstrings.
+  - file: tests/test_summarize_tests.py
+    what: Added class docstrings.
+  - file: tests/test_check_sbom.py
+    what: Added class and helper docstrings.
+  - file: tests/test_check_comment_only.py
+    what: Added class docstrings.
+questions:
+  - scripts/checks/check_comment_only.py:43 the JavaScript normalizer does not know about regex literals, so a quote inside a regex (core.js esc, chat.js mdToHtml, explore.js, audit_data.js) makes it treat the following lines as string text, and any comment added there counts as a code change. That blocks about 300 lines of explore.js (its `/* ---- */` markers and docstrings) and two functions in audit_data.js. Should the check learn regex literals?
+  - design/mockups/v4/js/intake.js:172 "Reset draft" removes localStorage hc.v4.pack.<fips>, but drafts are kept in the in-memory STORE (D-048), so the reset seems not to clear the draft. Intended?
+  - design/mockups/v4/js/chat.js:57 send() reads out.usage, out.fellBack, out.refusal, out.sentFigures and out.claudeBlocks, which LLM.run never returns (only text, thinking, model). Left over from the earlier Claude chat (D-045)?
+  - design/mockups/v4/js/audit_data.js:38 the Add a check card says "Saved in this browser", but checks are memory only (D-048). Should the text change?
+  - design/mockups/v4/js/pages.js:16 Home says ranges come from 10,000 simulations, but model.js:18 uses K = 600 draws; pages.js:58 says "Ask Claude anything" though AI is local only. Is the text about the planned model, or stale?
+  - src/housing_model/ingest/adu_permits.py:54 where does DEDUP_WINDOW_DAYS = 540 come from? A source or decision entry would make a good comment.
+  - src/housing_model/ingest/adu_permits.py:70 EXISTING_ADU has `AN\s+|AN\s+` twice; was one meant to be `A\s+`?
+  - design/mockups/v4/js/model.js:92 the illustrative constants (take-up 0.0026, tau = years / 2.3, draw spreads 0.40 / 0.22 / 0.35, $350,000 in feas) have no stated source. Are they placeholders to label as such, or from a document?
+  - design/build_mockup_data.py:331 is 75,000 here HB 2720's population cutoff (model.js calls it LAW)? If so, the comment can say so.
+  - scripts/get_data.sh:76 log(), need() and fetch() use end-of-line comments, against the shell rule (full-line only). Changing them counts as code for the check. Leave them, or make an exception?
+  - scripts/get_data.sh:121 why does a download with no filters.txt count as having used "places=AZ CA MN OR|counties=AZ|county_subdivisions="?
+  - scripts/checks/check_requirements.py:599 the --check help text names only CHALLENGE_REQUIREMENTS.md, but the check covers all four views.
+  - scripts/serve_dashboard.py:141 the allowlist branch checks startswith(realpath(target)) without the os.sep the /models/ branch adds. Intended?

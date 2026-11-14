@@ -27,7 +27,10 @@ RISKS = ("low", "medium", "high")
 DECISIONS = ("pending", "yes", "no", "later")
 
 
+# --- Check each review format ---
+
 def _paths_missing(paths, root):
+    """The paths (with any :line suffix dropped) that do not exist under root."""
     return [p for p in paths if not os.path.exists(os.path.join(root, str(p).split(":")[0]))]
 
 
@@ -98,6 +101,8 @@ def check_changes(rel, review, root):
     return problems
 
 
+# --- Check one review file ---
+
 def assignments(status_entries):
     """{reviewer: [requirement IDs]} from status.yaml entries."""
     out = {}
@@ -127,6 +132,7 @@ def check_review(path, review, assigned, root=ROOT):
         return problems + check_proposals(rel, review, root)
     if "changes" in review:
         return problems + check_changes(rel, review, root)
+    # The verdicts format: every assigned item exactly once, each with a verdict and evidence.
     items = review.get("items") or []
     ids = [i.get("id") for i in items]
     mine = assigned.get(name, [])
@@ -166,7 +172,10 @@ def latest_reviews(root=ROOT):
     return latest
 
 
+# --- Command line ---
+
 def main(root=ROOT):
+    """Check every review file under docs/reviews/; print problems and return the exit code."""
     req = os.path.join(root, "docs", "challenge-requirements")
     with open(os.path.join(req, "status.yaml"), encoding="utf-8") as f:
         entries = yaml.safe_load(f)["status"]

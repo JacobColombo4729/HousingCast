@@ -19,12 +19,16 @@ import check_template as ct  # noqa: E402
 
 
 class RepositoryTemplateTests(unittest.TestCase):
+    """The real template files in this repository."""
+
     def test_template_files_in_this_repository_follow_their_policies(self):
         problems, _ = ct.check()
         self.assertEqual(problems, [])
 
 
 class FillInParsingTests(unittest.TestCase):
+    """Splitting a fill_in template into kept lines and placeholders."""
+
     def test_placeholders_links_and_comment_block(self):
         text = ("<!--\ndelete me\n-->\n# [Project name]\n## Data\n"
                 "See [the rules](https://example.org) first.\n"
@@ -39,14 +43,19 @@ class FillInParsingTests(unittest.TestCase):
 
 
 class CheckPolicyTests(unittest.TestCase):
+    """Each policy (locked, add_only, fill_in, configured), on a temporary folder."""
+
     def setUp(self):
+        """Create an empty temporary folder."""
         self.tmp = tempfile.TemporaryDirectory()
         self.root = self.tmp.name
 
     def tearDown(self):
+        """Delete the temporary folder."""
         self.tmp.cleanup()
 
     def write(self, rel, text):
+        """Write text to rel in the temporary folder; return its SHA-256."""
         path = os.path.join(self.root, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w") as f:
@@ -54,6 +63,7 @@ class CheckPolicyTests(unittest.TestCase):
         return hashlib.sha256(text.encode()).hexdigest()
 
     def manifest(self, files, deadline="2026-12-10"):
+        """Write a manifest listing files; return its path."""
         path = os.path.join(self.root, "manifest.yaml")
         with open(path, "w") as f:
             yaml.safe_dump({"template": {"repository": "t/t", "commit": "abc1234"},

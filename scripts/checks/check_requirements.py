@@ -105,9 +105,10 @@ SECTIONS = [  # (key, title, pattern an ID must match in full)
     ("JUDGE-TIE", "Judging: tie-break", r"JUDGE-TIE"),
 ]
 
-# --------------------------------------------------------------- loading
+# --- Load the source files ---
 
 def load():
+    """The four source YAML files, parsed: {"requirements", "status", "coverage", "guidance"}."""
     data = {}
     for key, path in FILES.items():
         with open(path, encoding="utf-8") as f:
@@ -115,10 +116,10 @@ def load():
     return data
 
 
-# ------------------------------------------------------ Markdown views
-# STATUS.md and COVERAGE.md are generated from status.yaml and coverage.yaml.
+# --- Build the STATUS.md and COVERAGE.md views ---
 
 def _cell(text):
+    """Text made safe for one Markdown table cell (pipes escaped, line breaks removed)."""
     return str(text).replace("|", "\\|").replace("\n", " ")
 
 
@@ -136,6 +137,7 @@ Our own tracking of where each requirement stands. Nothing here is a challenge r
 
 
 def format_status(st):
+    """The text of STATUS.md, from status.yaml."""
     lines = [STATUS_INTRO, "", f"Updated: {st['updated']}", "", "| " + " | ".join(STATUS_HEADER) + " |",
              "|" + "---|" * len(STATUS_HEADER)]
     for s in st["status"]:
@@ -160,6 +162,7 @@ Only the first words of each segment are stored: the documents are the organizer
 
 
 def format_coverage(cov):
+    """The text of COVERAGE.md, from coverage.yaml."""
     ex = cov["exclusions"]
     lines = [COVERAGE_INTRO, "", f"Version: {cov['version']} · Splitter: {cov['splitter']}", "",
              "## Exclusions", "", f"Rule: {ex['rule']}", "",
@@ -191,12 +194,15 @@ def categories(data):
 
 
 def codes(data):
+    """The exclusion category codes, in order."""
     return [c["code"] for c in categories(data)]
 
 
-# -------------------------------------------------------- structure checks
+# --- Check the structure of the source files ---
 
 def check_structure(data):
+    """Every structure problem across the source files, as a list of messages (check 1 above)."""
+    # challenge_requirements.yaml: unique IDs, required fields, a kind and a basis that agree.
     errors = []
     req = data["requirements"]
     reqs = req.get("requirements") or []
@@ -224,6 +230,7 @@ def check_structure(data):
         if section_of(rid) is None:
             errors.append(f"challenge_requirements.yaml {rid}: id does not belong to a known section")
 
+    # status.yaml: milestones, the same IDs in the same order, valid statuses and evidence.
     status = data["status"].get("status") or []
     for m in data["status"].get("milestones") or []:
         try:
@@ -254,6 +261,7 @@ def check_structure(data):
             elif _ignored_by_git(path):
                 errors.append(f"status.yaml {sid}: evidence path is git-ignored, so it is missing from a clean checkout: {path}")
 
+    # coverage.yaml: defined exclusion categories, numbered segments, every requirement traced.
     exclusions = data["coverage"].get("exclusions") or {}
     for field in ("rule", "reviewed_by", "reviewed_on"):
         if not exclusions.get(field):
@@ -292,7 +300,7 @@ def check_structure(data):
     return errors
 
 
-# ------------------------------------------------- checks against the PDFs
+# --- Helper checks: git-ignored paths, test names, reviewers, reminders, template guidance ---
 
 def _ignored_by_git(rel):
     """True if git ignores this path, so it would not exist in a clean checkout."""
@@ -399,6 +407,8 @@ def check_guidance_structure(data, idset):
     return errors
 
 
+# --- Check against outside sources: the template's git history and the challenge PDFs ---
+
 def check_guidance_quotes(data):
     """Each quote must appear in its template file as first committed. Returns (errors, notes)."""
     g = data["guidance"]
@@ -447,13 +457,16 @@ def check_documents(data):
     return errors, notes
 
 
-# ------------------------------------------------------------- rendering
+# --- Build the CHALLENGE_REQUIREMENTS.md and TEMPLATE_GUIDANCE.md views ---
 
 def esc(text):
+    """Text made safe for one Markdown table cell (same as _cell)."""
     return str(text).replace("|", "\\|").replace("\n", " ")
 
 
 def render(data):
+    """The text of CHALLENGE_REQUIREMENTS.md: every requirement with our status, plus coverage and kind rules."""
+    # Title and introduction.
     req = data["requirements"]
     reqs = req.get("requirements") or []
     status = {s["id"]: s for s in data["status"].get("status") or []}
@@ -479,6 +492,7 @@ def render(data):
     for doc in req.get("documents") or []:
         lines.append(f"- [{doc['title']}]({doc['url']}) (printed {doc['printed']})")
 
+    # Status at a glance: a count per status and kind.
     lines += ["", "## Status at a glance (our tracking)", "",
               "| Status | Gates | Required | Scored | Guidance | Process | Total |", "|---|---|---|---|---|---|---|"]
     kinds = {r["id"]: r["kind"] for r in reqs}
@@ -492,7 +506,7 @@ def render(data):
     if open_gates:
         lines += ["", "**Open eligibility gates:** " + ", ".join(open_gates) + "."]
 
-    # Coverage
+    # Coverage of the documents, the exclusion categories and the kind rules.
     lines += ["", "## Coverage of the documents", "",
               "Every sentence, list item and heading of both documents is accounted for in `coverage.yaml` (shown in `COVERAGE.md`): "
               "included and mapped to the requirements it supports, or excluded after manual review. The checker "
@@ -520,6 +534,7 @@ def render(data):
         n = sum(1 for r in reqs if str(r.get("basis", "")).startswith(k["code"] + ":"))
         lines.append(f"| {k['code']} | {k['kind']} | {esc(k['rule'])} | {n} |")
 
+    # One table per section of requirements.
     for key, title, _ in SECTIONS:
         rows = [r for r in reqs if section_of(r["id"])[0] == key]
         if not rows:
@@ -544,6 +559,7 @@ Each quote is verbatim from the template file as first committed to this reposit
 
 
 def format_guidance(g):
+    """The text of TEMPLATE_GUIDANCE.md, from template_guidance.yaml."""
     items = g.get("guidance") or []
     lines = [GUIDANCE_INTRO, "", f"Version {g.get('version')} · updated {g.get('updated')} · template commit `{g.get('template_commit')}`",
              "", "## Status at a glance", "", "| Status | Items |", "|---|---|"]
@@ -575,11 +591,15 @@ def format_guidance(g):
     return "\n".join(lines) + "\n"
 
 
+# --- Command line ---
+
 def main():
+    """Run every check, then write the Markdown views (or with --check, fail if any is stale)."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="do not write; fail if CHALLENGE_REQUIREMENTS.md is stale")
     args = parser.parse_args()
 
+    # Check the structure, the PDF fingerprints and the template quotes.
     data = load()
     errors = check_structure(data)
     doc_errors, notes = check_documents(data)
@@ -589,9 +609,11 @@ def main():
     notes += guidance_notes
 
     def views(d):
+        """All four Markdown views for the parsed source files d: {view key: text}."""
         return {"requirements": render(d), "status": format_status(d["status"]),
                 "coverage": format_coverage(d["coverage"]), "guidance": format_guidance(d["guidance"])}
 
+    # Render twice to confirm the views are deterministic, then compare with the files on disk.
     generated = views(data)
     if views(load()) != generated:
         errors.append("rendering is not deterministic: two renders of the same files differ")

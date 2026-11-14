@@ -9,7 +9,10 @@ import check_reviews as cr  # noqa: E402
 
 
 class ReviewFileTests(unittest.TestCase):
+    """Each review format: verdicts, proposals (simplifier) and changes (commenter)."""
+
     def setUp(self):
+        """Create a temporary repository with one agent definition and one evidence file."""
         self.tmp = tempfile.TemporaryDirectory()
         self.root = self.tmp.name
         os.makedirs(os.path.join(self.root, ".claude", "agents"))
@@ -19,9 +22,11 @@ class ReviewFileTests(unittest.TestCase):
         self.assigned = {"methods-reviewer": ["SCN-1", "SCN-2"]}
 
     def tearDown(self):
+        """Delete the temporary repository."""
         self.tmp.cleanup()
 
     def review(self, **changes):
+        """A valid verdicts review, with any top-level fields replaced by changes."""
         r = {"reviewer": "methods-reviewer", "date": "2026-11-14", "commit": "54e1d8f", "summary": "Fine.",
              "items": [{"id": "SCN-1", "verdict": "meets", "evidence": ["MODEL.md:3"], "reasoning": "Stated."},
                        {"id": "SCN-2", "verdict": "cannot_assess", "evidence": [], "reasoning": "No model yet."}]}
@@ -29,6 +34,7 @@ class ReviewFileTests(unittest.TestCase):
         return r
 
     def problems(self, review):
+        """The problems check_review finds in review."""
         return cr.check_review(self.path, review, self.assigned, self.root)
 
     def test_valid_review(self):

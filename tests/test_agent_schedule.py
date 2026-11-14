@@ -12,6 +12,8 @@ ENTRY = {"max_age_days": 7, "milestones": ["2026-12-01"]}
 
 
 class DueTests(unittest.TestCase):
+    """When an agent is due: never reviewed, files changed, too old, or a milestone passed."""
+
     def test_never_reviewed_is_due(self):
         self.assertEqual(s.reasons_due(ENTRY, None, [], TODAY), ["never reviewed"])
 
@@ -43,6 +45,8 @@ class DueTests(unittest.TestCase):
 
 
 class OwnershipTests(unittest.TestCase):
+    """Every file is watched by an agent or listed as unwatched (D-093)."""
+
     def test_every_file_has_an_owner_and_reading_lists_are_watched(self):
         problems = s.coverage_problems()
         self.assertEqual(problems, [], "\n" + "\n".join(problems))

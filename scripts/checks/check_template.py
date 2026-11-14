@@ -42,7 +42,10 @@ POLICIES = {"locked", "add_only", "fill_in", "configured"}
 LINK = re.compile(r"\[[^\]]*\]\([^)]*\)")
 
 
+# --- Compare text line by line ---
+
 def sha256(data):
+    """The SHA-256 hash of bytes, as hex."""
     return hashlib.sha256(data).hexdigest()
 
 
@@ -90,8 +93,10 @@ def in_order(needles, haystack):
     return None
 
 
+# --- Check each template file against its policy ---
+
 def check(manifest_path=MANIFEST, root=ROOT, today=None):
-    """Return (problems, notes)."""
+    """Return (problems, notes); notes list placeholders not yet replaced, which fail only from the deadline."""
     with open(manifest_path, encoding="utf-8") as f:
         manifest = yaml.safe_load(f) or {}
     today = today or datetime.date.today()
@@ -138,6 +143,8 @@ def check(manifest_path=MANIFEST, root=ROOT, today=None):
     return problems, notes
 
 
+# --- Re-pin the manifest to a template clone ---
+
 def pin(template_dir, manifest_path=MANIFEST, root=ROOT):
     """Rebuild the manifest from a template clone, keeping policies and decisions."""
     with open(manifest_path, encoding="utf-8") as f:
@@ -168,6 +175,7 @@ def pin(template_dir, manifest_path=MANIFEST, root=ROOT):
         files.append(entry)
     old["template"]["commit"] = commit
     old["files"] = files
+    # Keep the manifest's comment header; rewrite everything from "template:" on.
     header = open(manifest_path, encoding="utf-8").read().split("\ntemplate:")[0]
     body = yaml.safe_dump({k: old[k] for k in ("template", "placeholder_deadline", "files")},
                           sort_keys=False, allow_unicode=True, width=1000)
@@ -176,7 +184,10 @@ def pin(template_dir, manifest_path=MANIFEST, root=ROOT):
     return commit, len(files)
 
 
+# --- Command line ---
+
 def main():
+    """Check the template files, or re-pin with --pin; return the exit code."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--pin", metavar="TEMPLATE_DIR", help="rebuild the manifest from a template clone")
     args = parser.parse_args()
