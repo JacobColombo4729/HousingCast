@@ -513,7 +513,7 @@ status:
     check: ["ci", "human"]
     evidence: [".gitignore"]
     as_of: "2026-11-13"
-    notes: "Third-party PDFs and meeting material are git-ignored (D-002). Pre-publication review (D-073), listed under BEFORE GOING PUBLIC (D-086): gitleaks found no secrets in the full history (2026-11-13; re-run before going public); planning/ and docs/audit/ reviewed by Jacob, nothing private (2026-11-13); CodeQL skips vendored libraries (D-086). Left: decide whether the Arizona bill PDFs (once in materials/arizona/) and the plan v1 to v4 PDFs in planning/, both in git history, may be published."
+    notes: "Third-party PDFs and meeting material are git-ignored (D-002). Pre-publication review (D-073), listed under BEFORE GOING PUBLIC (D-086): gitleaks found no secrets in the full history (2026-11-13; re-run before going public); planning/ and docs/audit/ reviewed by Jacob, nothing private (2026-11-13); CodeQL skips vendored libraries (D-086). The Arizona bill PDFs in git history (once in materials/arizona/) stay: public records Jacob is happy to publish, so no history rewrite; the plan PDFs in planning/ are published with it (D-088). Reference PDFs stay in materials/, git-ignored, listed in docs/REFERENCES.md (D-068). Left: just before going public, re-run gitleaks over the full history and check what was committed since, then mark met."
 
   - id: "PROC-7"
     status: "not_started"
