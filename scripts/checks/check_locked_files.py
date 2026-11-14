@@ -4,7 +4,7 @@
 The locked files and their SHA-256 hashes are listed in config/locked_files.yaml
 (decision log D-070). Run from anywhere:
 
-    python3 scripts/check_locked_files.py
+    python3 scripts/checks/check_locked_files.py
 
 Exit code 0 when every locked file is present and unchanged, 1 otherwise.
 Standard library plus PyYAML.
@@ -16,7 +16,7 @@ import sys
 
 import yaml
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MANIFEST = os.path.join(ROOT, "config", "locked_files.yaml")
 
 

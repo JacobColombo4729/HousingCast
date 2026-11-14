@@ -15,8 +15,8 @@ its policy allows:
 
 New files are always allowed. Usage:
 
-    python3 scripts/check_template.py               # check (CI runs this)
-    python3 scripts/check_template.py --pin DIR     # rebuild the manifest from a
+    python3 scripts/checks/check_template.py               # check (CI runs this)
+    python3 scripts/checks/check_template.py --pin DIR     # rebuild the manifest from a
                                                     # template clone (re-pinning
                                                     # needs a decision-log entry)
 
@@ -36,7 +36,7 @@ import sys
 
 import yaml
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MANIFEST = os.path.join(ROOT, "config", "template_manifest.yaml")
 POLICIES = {"locked", "add_only", "fill_in", "configured"}
 LINK = re.compile(r"\[[^\]]*\]\([^)]*\)")

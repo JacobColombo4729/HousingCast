@@ -2,7 +2,7 @@
 (decision log D-074).
 
 Each test is named after the ID it checks (GATE-5 -> test_GATE_5_...), and
-scripts/check_requirements.py fails if an item marked `ci` has no test, or a test
+scripts/checks/check_requirements.py fails if an item marked `ci` has no test, or a test
 names an item not marked `ci`. Each test's outcome must agree with the item's
 status in status.yaml or template_guidance.yaml:
 
@@ -513,14 +513,14 @@ class ChallengeRequirementTests(unittest.TestCase):
             note = ""
             sbom_file = next((n for n in ("sbom.json", "SBOM.json") if exists(n)), None)
             if sbom_file:  # a local, git-ignored export; never present in CI
-                sys.path.insert(0, os.path.join(ROOT, "scripts"))
+                sys.path.insert(0, os.path.join(ROOT, "scripts", "checks"))
                 import check_sbom
                 with open(os.path.join(ROOT, sbom_file), encoding="utf-8") as f:
                     missing, extra = check_sbom.compare(check_sbom.manifest_packages(),
                                                         check_sbom.sbom_packages(json.load(f)))
                 note = (f" (your local {sbom_file} matches the manifests)" if not (missing or extra)
                         else f" (your local {sbom_file} is out of date: {len(missing)} missing, {len(extra)} extra; "
-                             "python3 scripts/check_sbom.py lists them)")
+                             "python3 scripts/checks/check_sbom.py lists them)")
             raise AtFreeze("export the SBOM (Insights, Dependency graph, Export SBOM) for the submission" + note
                            + "; export again only if a dependency changes after the freeze")
         self.verify("DEL-7", check)

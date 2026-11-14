@@ -9,7 +9,7 @@
 #
 # Every quote is verbatim from the template file as it was first committed to
 # this repository (commit `template_commit`), so filling in a template later
-# does not break the check. scripts/check_requirements.py verifies each quote
+# does not break the check. scripts/checks/check_requirements.py verifies each quote
 # with `git show` where git history is available.
 #
 # Fields

@@ -1,6 +1,6 @@
 """Compare a GitHub SBOM export with our dependency manifests (GATE-7, DEL-7; D-086).
 
-Usage: python3 scripts/check_sbom.py [SBOM_FILE]   (default: sbom.json or SBOM.json in the repo root)
+Usage: python3 scripts/checks/check_sbom.py [SBOM_FILE]   (default: sbom.json or SBOM.json in the repo root)
 
 Export the SBOM from GitHub: Insights, Dependency graph, Export SBOM (SPDX JSON). The file is
 git-ignored. Every package pinned in requirements.txt and package-lock.json must appear in
@@ -14,7 +14,7 @@ import re
 import sys
 import urllib.parse
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def manifest_packages(root=ROOT):

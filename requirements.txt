@@ -5,7 +5,7 @@
 # is noted beside each one. Versions are pinned so runs are reproducible.
 
 # Reads the YAML files in config/ and docs/challenge-requirements/
-# (scripts/check_requirements.py, design/build_mockup_data.py). MIT.
+# (scripts/checks/check_requirements.py, design/build_mockup_data.py). MIT.
 PyYAML==6.0.3
 
 # Reads the League of Arizona Cities and Towns spreadsheet

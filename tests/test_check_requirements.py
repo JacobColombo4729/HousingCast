@@ -1,4 +1,4 @@
-"""Tests for scripts/check_requirements.py (decision log D-055 to D-075).
+"""Tests for scripts/checks/check_requirements.py (decision log D-055 to D-075).
 
 - Rules: each test breaks one rule in a copy of the real data
   (challenge_requirements.yaml, status.yaml, coverage.yaml, template_guidance.yaml)
@@ -20,7 +20,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts", "checks"))
 
 import check_requirements as cr  # noqa: E402
 

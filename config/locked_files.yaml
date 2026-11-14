@@ -1,6 +1,6 @@
 # Locked files: never edited, renamed or deleted (decision log D-070)
 #
-# Each file is pinned to its SHA-256. scripts/check_locked_files.py fails if a
+# Each file is pinned to its SHA-256. scripts/checks/check_locked_files.py fails if a
 # locked file is missing or its content differs, and the test suite runs that
 # check (tests/test_locked_files.py), so CI enforces it.
 #

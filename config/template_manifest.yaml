@@ -1,6 +1,6 @@
 # Starter template files and how each may change (decision log D-071)
 #
-# The organizers' starter template is pinned below. scripts/check_template.py
+# The organizers' starter template is pinned below. scripts/checks/check_template.py
 # checks every template file against its policy; the test suite and CI run it.
 #
 #   locked      byte-for-byte unchanged
@@ -12,7 +12,7 @@
 #
 # New files are always allowed; template files are never deleted. To re-pin to
 # a newer template, record a decision-log entry, then run:
-#   python3 scripts/check_template.py --pin <template clone>
+#   python3 scripts/checks/check_template.py --pin <template clone>
 # (`--pin` keeps each file's policy, decision and change.)
 
 template:

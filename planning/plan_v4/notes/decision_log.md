@@ -722,6 +722,14 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy until the repository is public.
 - **Where:** `docs/challenge-requirements/status.yaml` (PROC-6), `tests/test_challenge_requirements.py`.
 
+### D-089 · The repository-check scripts move to scripts/checks/
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** `check_requirements.py`, `check_template.py`, `check_locked_files.py`, `check_sbom.py` and `summarize_tests.py` move from `scripts/` to `scripts/checks/`. They police the repository rather than make up the tool. The command contract (`setup.sh`, `run.sh`, `test.sh`) stays in `scripts/`, where the template's locked `ci.yml` looks for it, along with the tool's own scripts (`get_data.sh`, `fetch_az_adu_permits.py`, `serve_dashboard.py`, `get_ai_model.py`). References are updated in `scripts/test.sh`, the tests, the YAML files and their generated views, `config/`, `requirements.txt` and `CLAUDE.md`. Earlier decision-log entries, planning notes and the locked audit files keep the old paths as history.
+- **Why:** Separate how we check the repository from what the tool does, while the number of scripts is small.
+- **Alternatives considered:** splitting by language (would separate `get_data.sh` from `fetch_az_adu_permits.py`); a top-level `command-contracts/` folder (CI and the README's commands expect `scripts/`).
+- **Reversibility:** easy.
+- **Where:** `scripts/checks/`, `scripts/test.sh`, `tests/`, `docs/challenge-requirements/`, `config/`, `requirements.txt`, `CLAUDE.md`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

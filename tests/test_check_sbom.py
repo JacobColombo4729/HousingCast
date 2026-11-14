@@ -1,9 +1,9 @@
-"""Tests for scripts/check_sbom.py (D-086)."""
+"""Tests for scripts/checks/check_sbom.py (D-086)."""
 import os
 import sys
 import unittest
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts", "checks"))
 import check_sbom  # noqa: E402
 
 

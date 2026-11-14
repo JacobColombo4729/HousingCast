@@ -1,6 +1,6 @@
 """Summarize a verbose unittest log: what you still need to check, what needs work, what waits on the model.
 
-Usage: python scripts/summarize_tests.py LOGFILE   (scripts/test.sh calls this; D-079, D-081, D-082)
+Usage: python scripts/checks/summarize_tests.py LOGFILE   (scripts/test.sh calls this; D-079, D-081, D-082)
 Reads the skip messages written by tests/test_challenge_requirements.py, plus
 docs/challenge-requirements/ for reminders, milestones, key dates and items no
 automated test covers.
@@ -12,7 +12,7 @@ import sys
 
 import yaml
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REQ = os.path.join(ROOT, "docs", "challenge-requirements")
 SKIP = re.compile(r"\.\.\. skipped ['\"](\S+) (pending|you check|before public|once public|at freeze|known gap)(?: \((\w+)\))?: (.*)['\"]\s*$")
 DONE = ("met", "not_applicable", "retired")

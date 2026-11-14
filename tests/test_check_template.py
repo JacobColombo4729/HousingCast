@@ -1,4 +1,4 @@
-"""Tests for the starter-template check (scripts/check_template.py, decision D-071).
+"""Tests for the starter-template check (scripts/checks/check_template.py, decision D-071).
 
 Run from the repository root:
     PYTHONPATH=src python3 -m unittest discover -s tests
@@ -13,7 +13,7 @@ import unittest
 
 import yaml
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts", "checks"))
 
 import check_template as ct  # noqa: E402
 

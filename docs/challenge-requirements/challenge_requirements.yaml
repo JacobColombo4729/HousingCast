@@ -9,7 +9,7 @@
 # file disagrees with either document, this file is wrong.
 #
 # Comprehensiveness: coverage.yaml accounts for every sentence of both documents
-# (included, or excluded after manual review). scripts/check_requirements.py fails if a
+# (included, or excluded after manual review). scripts/checks/check_requirements.py fails if a
 # sentence is unclassified or a requirement traces to no sentence.
 #
 # Fields

@@ -1,10 +1,10 @@
-"""Tests for scripts/summarize_tests.py (D-079)."""
+"""Tests for scripts/checks/summarize_tests.py (D-079)."""
 import datetime
 import os
 import sys
 import unittest
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts", "checks"))
 import summarize_tests  # noqa: E402
 
 

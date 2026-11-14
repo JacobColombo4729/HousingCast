@@ -30,7 +30,7 @@ If a plan, note, request or idea conflicts with a higher source, say so plainly 
 
 ## Rules that apply to every change
 
-- **Cite requirement IDs.** Say which IDs a change serves or affects (for example `GATE-2`, `SCN-2`, `JUDGE-R4`) in commit messages and pull request descriptions. If a change moves a requirement's status, update `status.yaml` and run `python3 scripts/check_requirements.py`.
+- **Cite requirement IDs.** Say which IDs a change serves or affects (for example `GATE-2`, `SCN-2`, `JUDGE-R4`) in commit messages and pull request descriptions. If a change moves a requirement's status, update `status.yaml` and run `python3 scripts/checks/check_requirements.py`.
 - **Ours versus theirs.** Never present a team decision as a challenge requirement. `challenge_requirements.yaml` holds only the documents' words; team decisions live in the decision log. Never add a requirement that no sentence of the documents supports: the checker will fail.
 - **Data (DATA-1, D-051).** Never commit source datasets. Every required dataset is downloaded by script from the organization that publishes it, with URL, version, access date, terms and checksum logged. APIs only when keyless. Data that cannot be fetched by script (records requests, interviews, reports) is an optional check, never a required input.
 - **No secrets (GATE-3).** No keys, tokens or credentials in any file.

@@ -10,7 +10,7 @@
 #   as_of     date the status was last checked
 #   notes     gaps and next steps
 #
-# After changing a status, run: python3 scripts/check_requirements.py
+# After changing a status, run: python3 scripts/checks/check_requirements.py
 
 updated: 2026-11-13
 
@@ -364,9 +364,9 @@ status:
   - id: "GATE-7"
     status: "met"
     check: ["ci", "human"]
-    evidence: ["requirements.txt", "package.json", "package-lock.json", "scripts/check_sbom.py"]
+    evidence: ["requirements.txt", "package.json", "package-lock.json", "scripts/checks/check_sbom.py"]
     as_of: "2026-11-13"
-    notes: "GitHub generates the SBOM from requirements.txt and package-lock.json. Checked by Jacob 2026-11-13 after merging PR #2: the exported SBOM lists all 45 pinned packages at the right versions (scripts/check_sbom.py, D-086). GitHub keeps it current on every push; the export for the submission is DEL-7, at the code freeze."
+    notes: "GitHub generates the SBOM from requirements.txt and package-lock.json. Checked by Jacob 2026-11-13 after merging PR #2: the exported SBOM lists all 45 pinned packages at the right versions (scripts/checks/check_sbom.py, D-086). GitHub keeps it current on every push; the export for the submission is DEL-7, at the code freeze."
 
   - id: "GATE-8"
     status: "not_started"
@@ -609,7 +609,7 @@ status:
   - id: "LEGAL-11"
     status: "partial"
     check: ["ci", "human"]
-    evidence: ["scripts/check_requirements.py"]
+    evidence: ["scripts/checks/check_requirements.py"]
     as_of: "2026-11-13"
     recheck_days: 7
     notes: "The checker detects a changed local PDF. The live pages can change at any time (Rules §22), so a person compares them weekly: once met, the test asks again 7 days after as_of (D-080)."
