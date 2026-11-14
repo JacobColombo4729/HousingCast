@@ -41,6 +41,8 @@ import urllib.parse
 import urllib.request
 import webbrowser
 
+# --- Security settings: what the page may load and connect to ---
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODELS = os.path.join(ROOT, "ai_models")
 OLLAMA = "http://127.0.0.1:11434 http://localhost:11434"
@@ -73,6 +75,7 @@ ALLOW = {
     "/design/mockups/": os.path.join(ROOT, "design", "mockups"),
     "/planning/plan_v4/notes/decision_log.md": os.path.join(ROOT, "planning", "plan_v4", "notes", "decision_log.md"),
 }
+# The model downloader, scripts/get_ai_model.py, loaded as a module (scripts/ is not a package).
 _spec = importlib.util.spec_from_file_location("get_ai_model", os.path.join(ROOT, "scripts", "get_ai_model.py"))
 GET = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(GET)
@@ -83,8 +86,12 @@ JOB_LOCK = threading.Lock()
 CANCEL = threading.Event()
 
 
+# --- Model downloads, run by this server when the page asks (D-049) ---
+
 def _download(model):
+    """Download one model in the background, recording progress and the outcome in JOB."""
     def progress(p):
+        """Copy the latest progress into JOB for the page to poll."""
         JOB.update(p)
     try:
         GET.install(model, progress, CANCEL.is_set)
@@ -96,6 +103,7 @@ def _download(model):
 
 
 def start_download(model):
+    """Start downloading a model in a background thread; return an error message, or None if started."""
     with JOB_LOCK:
         if JOB["state"] == "running":
             return "another download is running"
@@ -105,6 +113,10 @@ def start_download(model):
         JOB.update(state="running", model=model, file="", i=0, n=0, bytes=0, total=0, error="")
         threading.Thread(target=_download, args=(model,), daemon=True).start()
     return None
+
+
+# --- Map URL paths to files on the allowlist ---
+
 mimetypes.add_type("application/wasm", ".wasm")
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/markdown; charset=utf-8", ".md")
@@ -143,16 +155,23 @@ def installed():
     return out
 
 
+# --- The web server ---
+
 class Server(http.server.ThreadingHTTPServer):
+    """A threaded server that answers each request in its own thread."""
+
     request_queue_size = 128   # the default (5) makes macOS reset connections when the page loads its ~30 files at once
     daemon_threads = True
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
+    """Answers each request: allowlisted files, the health and progress APIs, and model requests."""
+
     server_version = "HousingCastLocal"
-    sys_version = ""
+    sys_version = ""  # leave the Python version out of the Server header
 
     def _headers(self, status, ctype=None, length=None):
+        """Send the status line and the security headers, plus content type and length if given."""
         self.send_response(status)
         for k, v in HEADERS.items():
             self.send_header(k, v)
@@ -163,18 +182,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
 
     def _json(self, status, obj):
+        """Send obj as a JSON response."""
         body = json.dumps(obj).encode()
         self._headers(status, "application/json", len(body))
         self.wfile.write(body)
 
     def _local_host(self):
+        """True if the request is addressed to 127.0.0.1 or localhost on our port, so another website can't reach us by renaming itself."""
         return self.headers.get("Host", "") in (f"127.0.0.1:{PORT}", f"localhost:{PORT}")
 
     def do_GET(self, head=False):
-        if not self._local_host():
+        """Serve the APIs and allowlisted files; with head=True send only the headers."""
+        if not self._local_host():  # 421: the request was meant for another host name
             self._headers(421, length=0)
             return
-        if self.path in ("/", ""):
+        if self.path in ("/", ""):  # redirect to the dashboard (Location is added in send_response)
             self._headers(302, length=0)
             return
         if self.path.split("?")[0] == "/api/models/progress":
@@ -205,9 +227,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     self.wfile.write(chunk)
 
     def do_HEAD(self):
+        """Same as GET without the body."""
         self.do_GET(head=True)
 
     def send_response(self, code, message=None):
+        """Send the status line; a redirect always points to the dashboard's start page."""
         super().send_response(code, message)
         if code == 302:
             self.send_header("Location", "/design/mockups/v4/index.html")
@@ -223,7 +247,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         try:
             n = int(self.headers.get("Content-Length") or 0)
-            req = json.loads(self.rfile.read(min(n, 4096)) or b"{}")
+            req = json.loads(self.rfile.read(min(n, 4096)) or b"{}")  # at most 4 KB: a request is only a model name
         except ValueError:
             return self._json(400, {"error": "bad request"})
         model = req.get("model")
@@ -233,6 +257,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == "/api/models/cancel":
             CANCEL.set()
             return self._json(200, {"cancelling": JOB["state"] == "running"})
+        # Otherwise the request is remove; refuse while that model is downloading.
         if JOB["state"] == "running" and JOB["model"] == model:
             return self._json(409, {"error": "that model is downloading"})
         try:
@@ -242,17 +267,22 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return self._json(200, {"removed": model})
 
     def do_PUT(self):
+        """Refuse PUT, DELETE and PATCH (405)."""
         self._headers(405, length=0)
 
     do_DELETE = do_PATCH = do_PUT
 
     def log_message(self, fmt, *args):
+        """Log each request to the terminal, unless HC_QUIET is set."""
         if os.environ.get("HC_QUIET"):
             return
         sys.stderr.write("%s %s\n" % (self.log_date_time_string(), fmt % args))
 
 
+# --- Command line ---
+
 def main():
+    """Start the server on 127.0.0.1 and open the dashboard, or open the copy already running."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-open", action="store_true", help="don't open the dashboard in the browser")

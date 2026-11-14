@@ -20,6 +20,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 MANIFEST = os.path.join(ROOT, "config", "locked_files.yaml")
 
 
+# --- Compare each locked file with its pinned hash ---
+
 def check(manifest_path=MANIFEST, root=ROOT):
     """Return a list of problems; empty when every locked file is intact."""
     with open(manifest_path, encoding="utf-8") as f:
@@ -45,7 +47,10 @@ def check(manifest_path=MANIFEST, root=ROOT):
     return problems
 
 
+# --- Command line ---
+
 def main():
+    """Print the problems and a one-line result; return the exit code (0 when all is intact)."""
     problems = check()
     for p in problems:
         print(f"error: {p}", file=sys.stderr)

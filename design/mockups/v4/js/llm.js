@@ -13,6 +13,8 @@
    question) and the dashboard's public and illustrative figures. Never uploaded files, data-log
    entries, state-pack drafts or anything else a user enters as data. */
 const LLM = (function(){
+  // --- Models and state ---
+  // Must match MODELS in scripts/get_ai_model.py.
   const BROWSER_MODELS = [
     {id:"Qwen3-1.7B-q4f16_1-MLC", label:"Qwen3 1.7B", size:"about 1 GB", vram:"2 GB", license:"Apache 2.0", qwen3:true},
     {id:"Qwen3-4B-q4f16_1-MLC", label:"Qwen3 4B", size:"about 2.3 GB", vram:"3.4 GB", license:"Apache 2.0", qwen3:true},
@@ -30,7 +32,9 @@ const LLM = (function(){
   const ui = () => typeof CHAT!=="undefined" ? CHAT : null;   // chat.js loads after this file; top-level const isn't on window
   const hasWebGPU = () => typeof navigator!=="undefined" && !!navigator.gpu;
 
-  /* ---------------------------------------------------------------- lock-down check */
+  // --- Lock-down check ---
+
+  /** True if the page is served by scripts/serve_dashboard.py with its security policy; also reads the installed models. */
   async function checkSecure(){
     if(location.protocol!=="http:" || !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)){ S.secure=false; return false; }
     try { const r=await fetch("/api/health", {cache:"no-store"}); const j=await r.json(); S.secure = j.server==="housingcast-local" && j.csp===true; S.installed=j.models||{}; }
@@ -39,9 +43,12 @@ const LLM = (function(){
     return S.secure;
   }
 
-  /* ---------------------------------------------------------------- downloads (D-049): the server downloads, the page only asks */
+  // --- Downloads (D-049): the server downloads, the page only asks ---
+
+  /** POST a JSON body to the dashboard server. */
   const post = (path, body) => fetch(path, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body||{})});
   let polling=false;
+  /** Poll the server's download progress every 0.6 seconds until it stops running, redrawing AI setup each time. */
   async function pollDownload(){
     if(polling) return; polling=true;
     try { for(;;){
@@ -53,6 +60,7 @@ const LLM = (function(){
     catch(e){ S.download.state="error"; S.download.error="Lost contact with the dashboard server. Is it still running?"; }
     finally { polling=false; ui()?.renderAll(); }
   }
+  /** Ask the server to download browser model id, then follow its progress. */
   async function downloadBrowser(id){
     if(!S.secure) throw new Error("AI is off: run make run (or bash scripts/run.sh) in the project folder.");
     const r = await post("/api/models/install", {model:id});
@@ -61,6 +69,7 @@ const LLM = (function(){
     pollDownload();
   }
   async function cancelDownload(){ await post("/api/models/cancel"); }
+  /** Remove browser model id: unload it, delete its files on the server and its copy in the browser cache. */
   async function removeBrowser(id){
     if(S.browser.loaded===id) await unloadBrowser();
     const r = await post("/api/models/remove", {model:id});
@@ -85,7 +94,9 @@ const LLM = (function(){
   }
   function cancelPull(){ S.ollama.pull?.ctl?.abort(); }
 
-  /* ---------------------------------------------------------------- model menu */
+  // --- Model menu ---
+
+  /** The model menu: browser models and Ollama models, each marked disabled when it cannot run now. */
   function menu(){
     return [
       {group:"In this browser", items: BROWSER_MODELS.map(m=>{ const inst=m.id in S.installed;
@@ -93,16 +104,22 @@ const LLM = (function(){
       {group:"Ollama on this computer", items: S.ollama.models.length ? S.ollama.models.map(n=>({ref:"ollama:"+n, label:n, disabled:!S.secure})) :
         [{ref:"", label: S.ollama.status==="ok" ? "No models yet: download one in AI setup" : "Not connected: see AI setup", disabled:true}]}];
   }
+  /** Split a model ref such as "ollama:qwen3:4b" into {kind, model}. */
   function parse(ref){ const i=ref.indexOf(":"); return {kind:ref.slice(0,i), model:ref.slice(i+1)}; }
+  /** The menu label for a ref, without its status suffix. */
   function label(ref){ for(const g of menu()) for(const i of g.items) if(i.ref===ref) return i.label.replace(/ · (loaded|not downloaded)$/,""); return ref; }
+  /** True if the model can answer now (lock-down on, and downloaded or offered by Ollama). */
   function available(ref){ if(!ref || !S.secure) return false; const r=parse(ref);
     if(r.kind==="browser") return hasWebGPU() && (r.model in S.installed);
     if(r.kind==="ollama") return S.ollama.models.includes(r.model);
     return false; }
+  /** The loaded browser model if any, else the first available model in the menu, else "". */
   function firstAvailable(){ if(S.browser.loaded && available("browser:"+S.browser.loaded)) return "browser:"+S.browser.loaded;
     for(const g of menu()) for(const i of g.items) if(i.ref && !i.disabled && available(i.ref)) return i.ref; return ""; }
 
-  /* ---------------------------------------------------------------- Ollama (this computer only) */
+  // --- Ollama (this computer only) ---
+
+  /** List the Ollama models on this computer, hiding "cloud" models. */
   async function discoverOllama(){
     if(!S.secure){ S.ollama.status="down"; S.ollama.err="AI is off: run make run (or bash scripts/run.sh) in the project folder."; return S.ollama; }
     try { const r = await fetch(OLLAMA+"/api/tags"); if(!r.ok) throw new Error("HTTP "+r.status);
@@ -114,7 +131,9 @@ const LLM = (function(){
     return S.ollama;
   }
 
-  /* ---------------------------------------------------------------- in-browser engine (vendored; model files from this computer) */
+  // --- In-browser engine (vendored; model files from this computer) ---
+
+  /** Load browser model id into WebLLM (replacing any loaded model) and return the engine. */
   async function loadBrowser(id, onProgress){
     if(S.browser.loaded===id && S.browser.engine) return S.browser.engine;
     if(!S.secure) throw new Error("AI is off: run make run (or bash scripts/run.sh) in the project folder.");
@@ -129,15 +148,18 @@ const LLM = (function(){
     } catch(e){ S.browser.err = e.message; throw e; }
     finally { S.browser.loading=null; onProgress && onProgress(S.browser); }
   }
+  /** WebLLM settings that point at the model files served by the dashboard server. */
   function appConfigFor(id){ const origin=location.origin;
     return {useIndexedDBCache:true, model_list:[{model:`${origin}/models/${id}/resolve/main/`, model_id:id,
       model_lib:`${origin}/models/libs/${S.installed[id]}`, overrides:{context_window_size:4096}}]}; }
   async function unloadBrowser(){ if(S.browser.engine){ try { await S.browser.engine.unload(); } catch(e){} } S.browser.engine=null; S.browser.loaded=null; }
 
-  /* ---------------------------------------------------------------- retrieval over the committed public documents */
+  // --- Retrieval over the committed public documents ---
   const STOP = new Set("the and for are but not you all any can had her was one our out has have this that with from they will would there their what about which when your into than then them these some how does why who where its also more most such only other just over under".split(" "));
+  /** The searchable words in s: lowercase, three letters or more, common words dropped. */
   const words = s => (s.toLowerCase().match(/[a-z0-9][a-z0-9-]{2,}/g)||[]).filter(w=>!STOP.has(w));
   let CHUNKS=null, DF=null, AVG=0;
+  /** Split each document into overlapping passages (1,600 characters every 1,400) under their headings, and count words. */
   function buildChunks(){
     CHUNKS=[];
     window.CHAT_DOCS.docs.forEach(d=>{
@@ -149,6 +171,7 @@ const LLM = (function(){
     DF={}; CHUNKS.forEach(c=>{ c.tf={}; const w=words(c.head+" "+c.text); c.len=w.length; w.forEach(x=>c.tf[x]=(c.tf[x]||0)+1); Object.keys(c.tf).forEach(x=>DF[x]=(DF[x]||0)+1); });
     AVG=d3.mean(CHUNKS,c=>c.len);
   }
+  /** The passages most relevant to query (BM25 scoring), up to about budget characters. */
   function retrieve(query, budget){
     if(!CHUNKS) buildChunks();
     const q=[...new Set(words(query))], N=CHUNKS.length;
@@ -157,10 +180,13 @@ const LLM = (function(){
     for(const {c,s} of scored){ if(s<=0) break; if(used+c.text.length>budget) continue; out.push(c); used+=c.text.length; if(used>budget*0.9) break; }
     return out;
   }
+  /** The retrieved passages, wrapped in tags for the model's prompt. */
   const context = (query, budget) => `<project_passages note="the passages from HousingCast's public documents most relevant to the question">\n` +
     retrieve(query, budget).map(c=>`<passage source="${c.path}${c.head?" · "+c.head:""}">\n${c.text}\n</passage>`).join("\n") + "\n</project_passages>";
 
-  /* ---------------------------------------------------------------- streaming helpers */
+  // --- Streaming helpers ---
+
+  /** Read a streamed response one JSON object per line. */
   async function* ndjson(res){ const reader=res.body.getReader(), dec=new TextDecoder(); let buf="";
     for(;;){ const {value,done}=await reader.read(); if(done) break; buf+=dec.decode(value,{stream:true});
       let i; while((i=buf.indexOf("\n"))>=0){ const line=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(line) yield JSON.parse(line); } }
@@ -171,8 +197,10 @@ const LLM = (function(){
       if(inThink){ const e=pend.indexOf("</think>"); if(e<0){ const keep=Math.max(0,pend.length-8); if(keep){ h.onThinking(pend.slice(0,keep)); pend=pend.slice(keep); } return; } h.onThinking(pend.slice(0,e)); pend=pend.slice(e+8); inThink=false; }
       else { const s=pend.indexOf("<think>"); if(s<0){ const keep=Math.max(0,pend.length-7); if(keep){ h.onText(pend.slice(0,keep)); pend=pend.slice(keep); } return; } if(s) h.onText(pend.slice(0,s)); pend=pend.slice(s+7); inThink=true; } } }; }
 
-  /* ---------------------------------------------------------------- run
-     req = {system, figures, history:[{role, text}], question, json?:schema}; h = {onText, onThinking, onStatus} */
+  // --- Ask a model ---
+
+  /** Ask the model in ref one question with the project passages and figures, streaming the answer to h.
+      req = {system, figures, history:[{role, text}], question, json?:schema}; h = {onText, onThinking, onStatus} */
   async function run(ref, req, h, signal){
     if(!S.secure) throw new Error("AI is off: run make run (or bash scripts/run.sh) in the project folder.");
     const r=parse(ref); h = Object.assign({onText(){}, onThinking(){}, onStatus(){}}, h);
@@ -206,6 +234,7 @@ const LLM = (function(){
     return JSON.parse(t.slice(a,b+1));
   }
 
+  // On load: check the lock-down, then look for Ollama, then redraw the chat.
   checkSecure().then(ok=>{ if(ok) discoverOllama().then(()=>ui()?.renderAll()); else ui()?.renderAll(); });
   return {S, BROWSER_MODELS, OLLAMA_SUGGEST, downloadBrowser, cancelDownload, removeBrowser, pullOllama, cancelPull, menu, parse, label, available, firstAvailable, checkSecure, discoverOllama, loadBrowser, unloadBrowser, run, json, retrieve, hasWebGPU};
 })();

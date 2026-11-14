@@ -29,25 +29,35 @@ IN_GIT_REPO = bool(shutil.which("git")) and subprocess.run(
     ["git", "rev-parse", "--is-inside-work-tree"], cwd=cr.ROOT, capture_output=True).returncode == 0
 
 
+# --- Helpers: copy the real data, break one rule, and look up entries ---
+
 def errors_for(mutate):
+    """The structure errors after mutate(data) changes a deep copy of the real data."""
     data = copy.deepcopy(REAL)
     mutate(data)
     return cr.check_structure(data)
 
 
 def req(data, rid):
+    """The requirement with ID rid in challenge_requirements.yaml."""
     return next(r for r in data["requirements"]["requirements"] if r["id"] == rid)
 
 
 def status(data, rid):
+    """The status.yaml entry for rid."""
     return next(s for s in data["status"]["status"] if s["id"] == rid)
 
 
 def seg(data, doc, n):
+    """Segment n of doc ("handbook" or "rules") in coverage.yaml."""
     return data["coverage"]["segments"][doc][n]
 
 
+# --- Rules: each test breaks one rule ---
+
 class RealDataTests(unittest.TestCase):
+    """The committed source files pass, and render the same way twice."""
+
     def test_the_committed_files_pass(self):
         self.assertEqual(cr.check_structure(copy.deepcopy(REAL)), [])
 
@@ -57,12 +67,16 @@ class RealDataTests(unittest.TestCase):
 
 
 class RuleTestCase(unittest.TestCase):
+    """Base class: assertReports checks that breaking one rule produces the expected error."""
+
     def assertReports(self, mutate, fragment):
+        """Assert that some error contains fragment after mutate breaks the data."""
         errors = errors_for(mutate)
         self.assertTrue(any(fragment in e for e in errors), f"expected {fragment!r} in {errors}")
 
 
 class ChallengeRequirementsFileTests(RuleTestCase):
+    """Rules for challenge_requirements.yaml."""
 
     def test_duplicate_id(self):
         self.assertReports(lambda d: d["requirements"]["requirements"].append(copy.deepcopy(req(d, "GATE-1"))),
@@ -82,6 +96,8 @@ class ChallengeRequirementsFileTests(RuleTestCase):
 
 
 class StatusFileTests(RuleTestCase):
+    """Rules for status.yaml."""
+
     def test_unknown_status(self):
         self.assertReports(lambda d: status(d, "GATE-1").update(status="done"), "status 'done'")
 
@@ -90,6 +106,7 @@ class StatusFileTests(RuleTestCase):
 
     def test_same_ids_in_the_same_order(self):
         def swap(d):
+            """Swap the first two status entries."""
             s = d["status"]["status"]
             s[0], s[1] = s[1], s[0]
         self.assertReports(swap, "same IDs as challenge_requirements.yaml, in the same order")
@@ -130,6 +147,8 @@ class StatusFileTests(RuleTestCase):
 
 
 class CoverageFileTests(RuleTestCase):
+    """Rules for coverage.yaml."""
+
     def test_needs_exactly_one_of_ids_or_excluded(self):
         self.assertReports(lambda d: seg(d, "handbook", 4).update(ids=["GATE-1"]), "exactly one of ids or excluded")
 
@@ -141,6 +160,7 @@ class CoverageFileTests(RuleTestCase):
 
     def test_every_requirement_traces_to_a_sentence(self):
         def unmap(d):
+            """Point every segment mapped only to PRIN-4 at PRIN-1 instead."""
             for e in d["coverage"]["segments"]["handbook"] + d["coverage"]["segments"]["rules"]:
                 if e.get("ids") == ["PRIN-4"]:
                     e["ids"] = ["PRIN-1"]
@@ -148,6 +168,7 @@ class CoverageFileTests(RuleTestCase):
 
     def test_category_definition_is_one_sentence(self):
         def two(d):
+            """Give the first exclusion category a two-sentence definition."""
             d["coverage"]["exclusions"]["categories"][0]["definition"] = "One sentence. Two sentences."
         self.assertReports(two, "must be exactly one sentence")
 
@@ -159,7 +180,10 @@ class CoverageFileTests(RuleTestCase):
 
 
 class TemplateGuidanceFileTests(RuleTestCase):
+    """Rules for template_guidance.yaml."""
+
     def guidance(self, d, gid):
+        """The template_guidance.yaml entry with ID gid."""
         return next(e for e in d["guidance"]["guidance"] if e["id"] == gid)
 
     def test_unknown_requirement_link(self):
@@ -172,10 +196,13 @@ class TemplateGuidanceFileTests(RuleTestCase):
         self.assertReports(lambda d: self.guidance(d, "TG-1").update(source="docs/NOPE.md"), "source file does not exist")
 
 
-# ------------------------------------------------------------ PDF fingerprints
+# --- PDF fingerprints ---
 
 class FingerprintTests(unittest.TestCase):
+    """The fingerprint check, on a stand-in PDF in a temporary folder."""
+
     def setUp(self):
+        """Write a stand-in PDF and pin its SHA-256."""
         self.tmp = tempfile.TemporaryDirectory()
         self.pdf = os.path.join(self.tmp.name, "rules.pdf")
         with open(self.pdf, "wb") as f:
@@ -185,9 +212,11 @@ class FingerprintTests(unittest.TestCase):
             "sha256": hashlib.sha256(b"%PDF-1.7 original").hexdigest()}]}}
 
     def tearDown(self):
+        """Delete the temporary folder."""
         self.tmp.cleanup()
 
     def run_check(self, ci=False):
+        """Run check_documents with the CI environment variable set (ci=True) or unset."""
         env = {"CI": "true"} if ci else {}
         with mock.patch.dict(os.environ, env, clear=False):
             if not ci:
@@ -218,6 +247,8 @@ class FingerprintTests(unittest.TestCase):
 
 
 class RealDocumentTests(unittest.TestCase):
+    """The real challenge PDFs, when they are on this machine."""
+
     def test_local_challenge_pdfs_match_their_fingerprints(self):
         data = cr.load()
         docs = data["requirements"]["documents"]

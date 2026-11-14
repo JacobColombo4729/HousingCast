@@ -14,12 +14,16 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REQ = os.path.join(ROOT, "docs", "challenge-requirements")
+# One skip message from tests/test_challenge_requirements.py: "<ID> <kind> (<status>): <message>".
 SKIP = re.compile(r"\.\.\. skipped ['\"](\S+) (pending|you check|before public|once public|at freeze|known gap)(?: \((\w+)\))?: (.*)['\"]\s*$")
 DONE = ("met", "not_applicable", "retired")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
+# --- Read the test log and the requirement files ---
+
 def _load(name):
+    """The parsed YAML file docs/challenge-requirements/<name>."""
     with open(os.path.join(REQ, name), encoding="utf-8") as f:
         return yaml.safe_load(f)
 
@@ -35,6 +39,8 @@ def parse(lines):
     return groups
 
 
+# --- Key dates and milestones ---
+
 def upcoming(key_dates, milestones, today):
     """[(date, label, official)] for dates from today on, soonest first."""
     items = []
@@ -48,6 +54,7 @@ def upcoming(key_dates, milestones, today):
 
 
 def countdown(key_dates, milestones, today):
+    """Lines for COMING UP: each upcoming date, its label and the days left."""
     parts = []
     for d, label, official in upcoming(key_dates, milestones, today):
         tag = " [official]" if official else ""
@@ -55,7 +62,11 @@ def countdown(key_dates, milestones, today):
     return parts
 
 
+# --- Print the summary ---
+
 def main(log_path, today=None):
+    """Print the end-of-run summary for the unittest log at log_path."""
+    # --- Gather the open requirements, gates and reminders ---
     today = today or datetime.date.today()
     with open(log_path, encoding="utf-8") as f:
         groups = parse(f)
@@ -70,13 +81,16 @@ def main(log_path, today=None):
     reminders = [(e["id"], e["remind"]) for e in status + guidance if e.get("remind")]
 
     def mark(rid):
+        """The requirement ID, with * when it is an eligibility gate still open."""
         return f"{rid} *" if rid in gates else rid
 
     def block(title, items):
+        """Print a titled list of (ID, message) pairs with its count."""
         print(f"\n{title} ({len(items)})")
         for rid, msg in items:
             print(f"  {mark(rid):<11} {msg}")
 
+    # --- Dates, reminders and the test results that need a person ---
     print("\n== Summary: no failures.")
     dates = countdown(key_dates, st_file.get("milestones"), today)
     if dates:
@@ -90,6 +104,7 @@ def main(log_path, today=None):
     block("KNOWN GAPS", groups["known gap"])
     pend = groups["pending"]
     print(f"\nPENDING THE MODEL ({len(pend)}): " + ", ".join(rid for rid, _ in pend))
+    # --- Agent reviews that are due (D-091) ---
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import agent_schedule
     agent_items = [x for x in status + guidance if "agent" in x["check"] and x["status"] not in DONE]
@@ -109,6 +124,7 @@ def main(log_path, today=None):
     if pending:
         print(f"  paths no agent watches yet ({len(pending)}), waiting for: "
               + ", ".join(sorted({u["until"] for u in pending})))
+    # --- Requirements no test covers, then the later checklists ---
     print(f"\nNOT TESTED BY THIS RUN ({len(human_only)}): open requirements that need judgment rather than a test, "
           "such as eligibility, legal terms, and judging criteria like interface clarity or policy insight. "
           "Nothing to do now; you review them at the full requirements review (Dec 1). "

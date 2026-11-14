@@ -32,18 +32,22 @@ import urllib.request
 
 import yaml
 
+# --- Settings ---
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 REQ_DIR = os.path.join(ROOT, "docs", "challenge-requirements")
-PASSING_BUT_NOT_MET = []
+PASSING_BUT_NOT_MET = []  # filled as tests run; printed at the end by tearDownModule
 
 # Licences a dependency may have (LIC-3, LIC-4): permissive and OSI-approved.
 PERMISSIVE = ("MIT", "BSD", "Apache", "ISC", "PSF", "Python Software Foundation", "Zlib", "Unlicense")
 # Tracked files larger than this are flagged as possible embedded data (DATA-1).
 LARGE_FILE_BYTES = 2_000_000
 LARGE_FILE_ALLOWED = {"design/mockups/vendor/web-llm-0.2.86.js"}  # vendored library (D-048)
-# AI-related code that must have tests (AVOID-5): file name -> where it lives.
+# AI-related code that must have tests (AVOID-5): file names, matched without their extension.
 AI_CODE = ["get_ai_model.py", "serve_dashboard.py", "llm.js", "chat.js", "ai.js"]
 
+
+# --- Outcomes a check can raise, besides passing ---
 
 class Gap(Exception):
     """The requirement is not met yet."""
@@ -70,7 +74,10 @@ class Pending(Exception):
     """The requirement cannot be tested until something is built."""
 
 
+# --- Helpers: statuses, files and document sections ---
+
 def _entries():
+    """Every status.yaml and template_guidance.yaml entry: {ID: entry}."""
     with open(os.path.join(REQ_DIR, "status.yaml"), encoding="utf-8") as f:
         st = {s["id"]: s for s in yaml.safe_load(f)["status"]}
     with open(os.path.join(REQ_DIR, "template_guidance.yaml"), encoding="utf-8") as f:
@@ -93,11 +100,13 @@ def recheck_overdue(rid, today=None):
 
 
 def read(rel):
+    """The text of a repository file."""
     with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
         return f.read()
 
 
 def exists(rel):
+    """True if the repository path exists."""
     return os.path.exists(os.path.join(ROOT, rel))
 
 
@@ -177,9 +186,13 @@ def installed_licences():
     return result
 
 
+# --- One test per item marked ci ---
+
 class ChallengeRequirementTests(unittest.TestCase):
+    """One test per item marked `ci`, named after its ID; verify() matches the outcome to its status."""
 
     def verify(self, rid, check):
+        """Run check() for item rid and turn its outcome into pass, skip (with the reason) or fail, by status."""
         status = STATUS.get(rid)
         self.assertIsNotNone(status, f"{rid} has no status")
         try:
@@ -215,7 +228,8 @@ class ChallengeRequirementTests(unittest.TestCase):
             if status not in ("met", "not_applicable", "retired"):
                 PASSING_BUT_NOT_MET.append(f"{rid} (status {status})")
 
-    # ---------------------------------------------------------- the model
+    # --- The model ---
+    # Until the model exists these raise Pending; a lambda cannot raise, so a generator's throw() does it.
     def test_SCOPE_1_results_add_up_to_the_state(self):
         self.verify("SCOPE-1", lambda: (_ for _ in ()).throw(Pending("needs the model's results")))
 
@@ -267,7 +281,7 @@ class ChallengeRequirementTests(unittest.TestCase):
     def test_JUDGE_M5_tests_implement_the_stated_method(self):
         self.verify("JUDGE-M5", lambda: (_ for _ in ()).throw(Pending("needs the model and its tests")))
 
-    # ------------------------------------------------- licences and code
+    # --- Licences and code ---
     def test_LIC_1_license_is_apache_2(self):
         def check():
             if not read("LICENSE").lstrip().startswith("Apache License"):
@@ -350,7 +364,7 @@ class ChallengeRequirementTests(unittest.TestCase):
                 raise Gap("AI-related code without tests: " + ", ".join(untested))
         self.verify("AVOID-5", check)
 
-    # --------------------------------------------------------------- data
+    # --- Data ---
     def test_DATA_1_no_large_source_datasets_committed(self):
         def check():
             files = repo_files()
@@ -394,7 +408,7 @@ class ChallengeRequirementTests(unittest.TestCase):
         self.verify("TG-17", lambda: filled(section(read("docs/DATA_PROVENANCE.md"), "Dataset Inventory"),
                                             "Data Provenance: Dataset Inventory"))
 
-    # -------------------------------------------------------- disclosures
+    # --- Disclosures ---
     def test_DISC_1_ai_coding_tools_disclosed(self):
         self.verify("DISC-1", lambda: filled(section(read("docs/DISCLOSURES.md"), "AI-Assisted Code Generation"),
                                              "Disclosures: AI-Assisted Code Generation"))
@@ -414,7 +428,7 @@ class ChallengeRequirementTests(unittest.TestCase):
                 filled(section(text, h), f"Disclosures: {h}")
         self.verify("DISC-4", check)
 
-    # -------------------------------------------------------------- gates
+    # --- Eligibility gates ---
     def test_GATE_1_documented_setup_run_and_test(self):
         def check():
             readme = read("README.md")
@@ -485,7 +499,7 @@ class ChallengeRequirementTests(unittest.TestCase):
             raise YouCheck("manifests in place; open Insights, Dependency graph on GitHub and confirm it lists the packages from requirements.txt and package.json")
         self.verify("GATE-7", check)
 
-    # -------------------------------------------------------- deliverables
+    # --- Deliverables ---
     def test_DEL_2_slide_deck_at_most_30_slides(self):
         self.verify("DEL-2", lambda: (_ for _ in ()).throw(Pending("the slide deck is not made yet")))
 
@@ -535,7 +549,7 @@ class ChallengeRequirementTests(unittest.TestCase):
                 raise Gap("longer than about 4 single-spaced pages")
         self.verify("DEL-6", check)
 
-    # -------------------------------------------------------------- other
+    # --- Other requirements ---
     def test_PROC_6_no_confidential_or_third_party_material(self):
         def check():
             files = repo_files()
@@ -616,14 +630,14 @@ class ChallengeRequirementTests(unittest.TestCase):
             raise Pending("the server starts and answers; dashboard responsiveness with real results is checked once the model exists")
         self.verify("JUDGE-U4", check)
 
-    # --------------------------------------------------- template guidance
+    # --- Template guidance ---
     def test_TG_6_dependabot_watches_python_packages(self):
         def check():
             if not re.search(r'^\s*- package-ecosystem: "pip"', read(".github/dependabot.yml"), re.M):
                 raise Gap("no pip block in .github/dependabot.yml")
         self.verify("TG-6", check)
 
-    # ------------------------- .github/copilot-instructions.md rules (D-092)
+    # --- .github/copilot-instructions.md rules (D-092) ---
     def test_TG_37_readme_contract_matches_the_scripts(self):
         def check():
             readme = read("README.md")
@@ -709,7 +723,11 @@ class ChallengeRequirementTests(unittest.TestCase):
         self.verify("TG-10", check)
 
 
+# --- Re-check intervals and the closing note ---
+
 class RecheckTests(unittest.TestCase):
+    """recheck_overdue: an item a person confirmed is due again only after recheck_days."""
+
     def test_overdue_only_after_the_interval(self):
         ENTRIES["_X"] = {"status": "met", "as_of": "2026-11-01", "recheck_days": 7}
         try:
@@ -727,6 +745,7 @@ class RecheckTests(unittest.TestCase):
 
 
 def tearDownModule():
+    """After all tests, list the checks that pass but whose status is not yet met."""
     if PASSING_BUT_NOT_MET:
         print("\nnote: these checks now pass; consider updating their status: " + ", ".join(PASSING_BUT_NOT_MET))
 

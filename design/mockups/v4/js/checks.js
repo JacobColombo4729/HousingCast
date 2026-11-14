@@ -6,10 +6,13 @@
    (H1-H7) can't run until the model produces its outputs. */
 const CHECKS = (function(){
   const AZ=window.AZ_DATA, M=MODEL, Y=AZ.years;
+  /** True if two permit totals agree to within rounding. */
   const near=(a,b)=>Math.abs(a-b)<0.5;
+  /** A check result: pass, fail, or another state such as "warn", with a detail line. */
   const ok=(pass,detail)=>({result:pass===true?"pass":pass===false?"fail":pass,detail});
+  // --- Preset checks ---
   const PRESETS = [
-    /* ---- data ---- */
+    // Data checks, on the Census data the page holds.
     {id:"D1",group:"Data",name:"Places add up to the state",what:"For every year 2010-2025, Arizona's place and unincorporated permits sum to the state total.",
       run(){ const bad=Y.filter((y,i)=>!near(d3.sum(AZ.places,p=>p.permits[i]),AZ.state_permits[i])); return ok(!bad.length, bad.length?`Mismatch in ${bad.join(", ")}`:`All ${Y.length} years match (2025: ${fmt0(AZ.state_permits[15])}).`); }},
     {id:"D2",group:"Data",name:"Places add up to counties",what:"For every county and year, its places sum to the county total.",
@@ -29,7 +32,7 @@ const CHECKS = (function(){
     {id:"D8",group:"Data",name:"State packs are complete enough to predict",what:"Each state pack's required categories are complete before it predicts.",
       run(){ const rows=Object.values(PACKS).map(p=>`${p.name}: ${p.items.filter(i=>i.required&&DONE(i.status)).length}/${p.items.filter(i=>i.required).length} required${p.ready?" (predicts)":" (no predictions)"}`);
         const wrong=Object.values(PACKS).filter(p=>p.ready!==p.items.filter(i=>i.required).every(i=>DONE(i.status))); return ok(!wrong.length, rows.join("; ")); }},
-    /* ---- model ---- */
+    // Model checks, on the illustrative model.
     {id:"M1",group:"Model",name:"Same seed, same answer",what:"Running the model twice (fixed seed 20261216) gives identical results.",
       run(){ const a=M.summaryWith("adu").total, b=M.summaryWith("adu").total; return ok(a.p10===b.p10&&a.p50===b.p50&&a.p90===b.p90, `Both runs: ${fmt0(a.p50)} (${fmt0(a.p10)} to ${fmt0(a.p90)}).`); }},
     {id:"M2",group:"Model",name:"Ranges are ordered",what:"For every reform and year, 10th ≤ 25th ≤ 50th ≤ 75th ≤ 90th percentile.",
@@ -46,16 +49,17 @@ const CHECKS = (function(){
       run(){ const sets=[["adu","parking"],["adu","fees"],["parking","fees"],["adu","parking","fees"]]; const bad=sets.filter(s=>d3.max(s,k=>M.SUM[k].total.p50)>d3.sum(s,k=>M.SUM[k].total.p50)); return ok(!bad.length, `${sets.length} combinations checked.`); }},
     {id:"M8",group:"Model",name:"Counties add up to the state",what:"The sum of county middle estimates is within 10% of the state middle estimate, for every reform.",
       run(){ const r=M.PKEYS.map(k=>{ const s=d3.sum(M.COUNTY_IDS,c=>M.SUM[k].county[c].mid), t=M.SUM[k].total.p50; return [k,s/t]; }); const bad=r.filter(([,x])=>Math.abs(x-1)>0.1); return ok(!bad.length, r.map(([k,x])=>`${M.POLICIES[k].name} ${(x*100).toFixed(1)}%`).join("; ")); }},
-    /* ---- pre-registration ---- */
+    // Pre-registration checks, on config/preregistration.yaml as built into the page.
     {id:"P1",group:"Pre-registration",name:"Every hypothesis has a pass mark",what:"H1-H7 each have a claim, a test and a pass mark in config/preregistration.yaml.",
       run(){ const bad=SITE.prereg.hypotheses.filter(h=>!(h.claim&&h.test&&h.pass)); return ok(!bad.length && SITE.prereg.hypotheses.length===7, `${SITE.prereg.hypotheses.length} hypotheses; ${bad.length} incomplete.`); }},
     {id:"P2",group:"Pre-registration",name:"Pass marks unchanged since they were committed",what:"config/preregistration.yaml has no uncommitted changes (checked when the page data were built).",
       run(){ return ok(SITE.prereg_clean===true, SITE.prereg_clean?`No changes since ${SITE.prereg_commit}.`:"The file has uncommitted changes: a change needs a decision-log entry (D-025)."); }},
     {id:"P3",group:"Pre-registration",name:"Influence limits are set",what:"Per-submission (5%) and per-submitter (10%) influence limits are present.",
       run(){ const i=SITE.prereg.influence; return ok(i.per_submission===0.05&&i.per_submitter_cumulative===0.10, `Per submission ${i.per_submission*100}%; per submitter ${i.per_submitter_cumulative*100}%.`); }},
+    // The hypotheses H1-H7 follow, blocked until the model exists.
   ].concat(SITE.prereg.hypotheses.map(h=>({id:h.id,group:"Hypotheses",name:h.claim,what:"Pass mark: "+h.pass,blocked:"Needs the model's outputs (first full run at CP2, Nov 26)."})));
 
-  /* ---- rule builder: metrics a user check can test ---- */
+  // --- Rule builder: metrics a user check can test ---
   const places = AZ.places.filter(p=>!p.uninc).sort((a,b)=>a.name.localeCompare(b.name));
   const METRICS = {
     reform_mid:{label:"Added permits over 5 years, middle estimate",params:["reform"],f:p=>M.SUM[p.reform].total.p50},
@@ -68,14 +72,19 @@ const CHECKS = (function(){
     census_place:{label:"A city's Census permits in a year",params:["place","year"],f:p=>(AZ.places.find(x=>x.key===p.place)||{permits:[]}).permits[Y.indexOf(+p.year)]},
     adu_count:{label:"ADU permits in a year (Mesa or Tempe)",params:["city","year"],f:p=>{ const r=SITE.adu_counts.find(r=>r.city===p.city&&r.year===+p.year); return r?+r.adu:undefined; }}
   };
+  /** A user check in words, e.g. "Added permits ... (Mesa, 2024) is at least 100". */
   const describe = s => { const m=METRICS[s.metric], p=s.params||{}; const bits=[];
     if(p.reform) bits.push(M.POLICIES[p.reform].name); if(p.county) bits.push(AZ.counties[p.county].name+" County"); if(p.place) bits.push((AZ.places.find(x=>x.key===p.place)||{}).name); if(p.city) bits.push(p.city); if(p.year) bits.push(p.year);
     const op = s.op==="between" ? `between ${fmt(s.a)} and ${fmt(s.b)}` : `${s.op==="ge"?"at least":"at most"} ${fmt(s.a)}`;
     return `${m.label}${bits.length?" ("+bits.join(", ")+")":""} is ${op}`; };
+  /** Run a user check: compare its metric's value with its pass mark. */
   function runSpec(s){ const v=METRICS[s.metric].f(s.params||{}); if(v===undefined||isNaN(v)) return ok(false,"No value for these settings.");
     const pass = s.op==="ge" ? v>=s.a : s.op==="le" ? v<=s.a : v>=s.a && v<=s.b; return ok(pass, `Value: ${fmt(Math.round(v*10)/10)}.`); }
+  // Checks the user added, saved in this browser.
   const userChecks = STORE.get("checks", []);
   const SUGGESTED = [];   // filled by the chosen AI model on request (Audit tab, "Suggest checks"); kept for this session only
+
+  // --- Checks suggested by an AI model ---
 
   /* Checks written by an AI model (the Audit tab's suggestions, or "/check" in the chat): the model returns
      JSON in this shape; each check is validated against the metrics before anyone sees it. */
@@ -83,6 +92,7 @@ const CHECKS = (function(){
   const ITEM = {type:"object", additionalProperties:false, required:["name","why","metric","reform","county","place","city","year","op","a","b"],
     properties:{name:{type:"string"}, why:{type:"string"}, metric:{type:"string", enum:Object.keys(METRICS)}, reform:{type:"string", enum:["adu","parking","fees","none"]},
       county:{type:"string"}, place:{type:"string"}, city:{type:"string", enum:["Mesa","Tempe","none"]}, year:{type:"integer"}, op:{type:"string", enum:["ge","le","between"]}, a:{type:"number"}, b:{type:"number"}}};
+  /** The metrics, parameters and current values, as text for the model's prompt. */
   function guide(){
     const metricList = Object.entries(METRICS).map(([k,m])=>`- ${k}: ${m.label}; needs ${m.params.length?m.params.join(", "):"nothing"}`).join("\n");
     const current = [...M.PKEYS.map(k=>`${M.POLICIES[k].name} (${k}): middle ${fmt0(M.SUM[k].total.p50)}, range ${fmt0(M.SUM[k].total.p10)} to ${fmt0(M.SUM[k].total.p90)}, ${(M.SUM[k].total.p50/5/M.stateBaseLevel()*100).toFixed(1)}% of baseline a year`),
@@ -95,6 +105,7 @@ Comparison: ge (at least a), le (at most a) or between (a to b).
 Current values (dashboard projections are illustrative):
 ${current.join("\n")}`;
   }
+  /** A model's check turned into a user check spec, or null if any field is unknown or out of range. */
   function fromModel(s){
     const m=METRICS[s.metric], p={}; if(!m) return null;
     for(const need of m.params){
@@ -107,7 +118,9 @@ ${current.join("\n")}`;
     if(!["ge","le","between"].includes(s.op) || !isFinite(s.a) || (s.op==="between" && !isFinite(s.b))) return null;
     return {name:String(s.name||"").slice(0,90), why:String(s.why||"").slice(0,300), metric:s.metric, params:p, op:s.op, a:s.a, b:s.b};
   }
+  /** The chat's chosen model if available, else the first available one; throws if there is none. */
   const modelRef = () => { const r=(CHAT.S.ref && LLM.available(CHAT.S.ref)) ? CHAT.S.ref : LLM.firstAvailable(); if(!r) throw new Error("Choose a model first: ✦ Ask AI → ⚙ AI setup."); return r; };
+  /** Ask the model for four new checks; keep the valid ones in SUGGESTED. Returns {count, skipped}. */
   async function suggest(){
     const existing = PRESETS.map(c=>`${c.id} ${c.name}`).concat(userChecks.map(u=>`${u.id} ${u.name}`)).join("; ");
     const prompt = `Suggest four exploratory checks for HousingCast's Audit tab. Each check compares one metric with a pass mark. Good checks catch data or model errors, or test whether results are plausible against the evidence in the project documents. Don't repeat existing checks, and don't restate a pre-registered hypothesis.
@@ -132,9 +145,13 @@ Give a short name and one sentence on why the check is useful.`;
     const s = await LLM.json(modelRef(), CHAT.systemPrompt(), prompt, ITEM);
     return fromModel(s);
   }
+  // --- Save and run checks ---
+
+  /** Save a user check, run it, and return its new ID. */
   function addSpec(spec, source){ const id="U-"+String(userChecks.length+1).padStart(2,"0")+"-"+Date.now().toString(36).slice(-3);
     userChecks.push({metric:spec.metric, params:spec.params, op:spec.op, a:spec.a, b:spec.b, id, name:spec.name||describe(spec), source, added:new Date().toISOString().slice(0,10), from:spec.from}); STORE.set("checks", userChecks); runOne(id); return id; }
   const results = {};   // id -> {result, detail, ms, at}
+  /** Run one preset or user check and record the result and the time it took. */
   function runOne(id){ const c=PRESETS.find(x=>x.id===id) || userChecks.find(x=>x.id===id); if(!c||c.blocked) return;
     const t0=performance.now(); let r; try { r = c.run ? c.run() : runSpec(c); } catch(e){ r={result:"fail",detail:"Error: "+e.message}; }
     results[id]={...r, ms:performance.now()-t0, at:new Date().toLocaleTimeString()}; }

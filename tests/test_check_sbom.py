@@ -8,10 +8,13 @@ import check_sbom  # noqa: E402
 
 
 def sbom(*purls):
+    """A minimal SPDX SBOM listing one package per package URL (purl)."""
     return {"packages": [{"externalRefs": [{"referenceType": "purl", "referenceLocator": p}]} for p in purls]}
 
 
 class SbomTests(unittest.TestCase):
+    """Reading the SBOM and the manifests, and comparing them."""
+
     def test_reads_pip_and_npm_and_skips_actions(self):
         got = check_sbom.sbom_packages(sbom("pkg:pypi/PyYAML@6.0.3", "pkg:npm/%40mlc-ai/web-llm@0.2.86",
                                             "pkg:githubactions/actions/checkout@7.%2A.%2A"))

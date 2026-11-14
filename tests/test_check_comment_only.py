@@ -8,6 +8,8 @@ import check_comment_only as c  # noqa: E402
 
 
 class PythonTests(unittest.TestCase):
+    """Python: comments and docstrings are ignored, any other change is caught."""
+
     def test_comments_and_docstrings_ignored(self):
         a = "def f(x):\n    return x + 1\n"
         b = '"""Module."""\n# --- Add one ---\ndef f(x):\n    """Return x plus one."""\n    return x + 1  # why\n'
@@ -21,12 +23,16 @@ class PythonTests(unittest.TestCase):
 
 
 class ShellTests(unittest.TestCase):
+    """Shell: full-line comments are ignored; the #! line counts as code."""
+
     def test_comment_lines_ignored_but_shebang_kept(self):
         self.assertEqual(c.shell_code("#!/bin/sh\necho hi\n"), c.shell_code("#!/bin/sh\n# --- Greet ---\n\necho hi\n"))
         self.assertNotEqual(c.shell_code("#!/bin/sh\necho hi\n"), c.shell_code("#!/bin/bash\necho hi\n"))
 
 
 class JavaScriptTests(unittest.TestCase):
+    """JavaScript: comments are ignored, but comment markers inside strings are code."""
+
     def test_comments_ignored(self):
         a = "function f(x){ return x+1; }"
         b = "/** Add one. */\n// --- Math ---\nfunction f(x){\n  return x+1; // why\n}"

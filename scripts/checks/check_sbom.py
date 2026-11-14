@@ -17,6 +17,8 @@ import urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
+# --- Read the packages from our manifests and from the SBOM ---
+
 def manifest_packages(root=ROOT):
     """{("pypi"|"npm", name, version)} pinned in requirements.txt and package-lock.json."""
     found = set()
@@ -27,7 +29,7 @@ def manifest_packages(root=ROOT):
                 found.add(("pypi", m.group(1).lower().replace("_", "-"), m.group(2)))
     with open(os.path.join(root, "package-lock.json"), encoding="utf-8") as f:
         for key, pkg in json.load(f).get("packages", {}).items():
-            if key:
+            if key:  # the "" entry is the project itself, not a dependency
                 found.add(("npm", key.split("node_modules/")[-1], pkg.get("version", "")))
     return found
 
@@ -49,12 +51,17 @@ def sbom_packages(sbom):
     return found
 
 
+# --- Compare the two lists ---
+
 def compare(expected, listed):
     """(missing from the SBOM, in the SBOM but not in a manifest), each sorted."""
     return sorted(expected - listed), sorted(listed - expected)
 
 
+# --- Command line ---
+
 def main(argv):
+    """Find the SBOM, print what is missing or extra, and return the exit code."""
     path = argv[1] if len(argv) > 1 else next(
         (os.path.join(ROOT, n) for n in ("sbom.json", "SBOM.json") if os.path.exists(os.path.join(ROOT, n))), None)
     if not path or not os.path.exists(path):

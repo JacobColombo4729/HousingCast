@@ -5,6 +5,8 @@ set -eu
 
 cd "$(dirname "$0")/.."
 
+# --- Pick the Python to use ---
+# $PYTHON wins if set; otherwise the project .venv from setup.sh, then the system python3.
 PY="${PYTHON:-python3}"
 if [ -z "${PYTHON:-}" ] && [ -x .venv/bin/python ]; then PY=.venv/bin/python; fi
 
@@ -20,6 +22,8 @@ if [ "$(git rev-parse --is-shallow-repository 2>/dev/null || echo false)" = "tru
   git fetch --quiet --unshallow || echo "warning: could not fetch git history"
 fi
 
+# --- Run the unit tests ---
+# The full log is kept for the summary at the end; only the totals are printed here.
 echo "== Unit tests"
 LOG="$(mktemp)"; trap 'rm -f "$LOG"' EXIT
 if PYTHONPATH=src "$PY" -m unittest discover -s tests -v >"$LOG" 2>&1; then
@@ -28,6 +32,7 @@ else
   cat "$LOG"; echo "Unit tests failed."; exit 1
 fi
 
+# --- Run the repository checks ---
 echo "== Challenge requirements (docs/challenge-requirements/)"
 "$PY" scripts/checks/check_requirements.py --check
 
@@ -40,4 +45,5 @@ echo "== Agent reviews (docs/reviews/)"
 echo "== Starter template files (config/template_manifest.yaml)"
 "$PY" scripts/checks/check_template.py
 
+# --- Print the summary of the test run ---
 "$PY" scripts/checks/summarize_tests.py "$LOG"

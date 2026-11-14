@@ -15,19 +15,23 @@ from housing_model.ingest.adu_permits import classify, count, decide  # noqa: E4
 
 def permit(description, category="RES", subcategory="Additions", issued="2024-03-01",
            city="Mesa", number="P1", site="s1"):
+    """One candidate permit row, with defaults for every column but the description."""
     return {"city": city, "permit_number": number, "issued_date": issued,
             "category": category, "subcategory": subcategory,
             "description": description, "site_key": site}
 
 
 class ClassifyTests(unittest.TestCase):
+    """One decision per permit, as listed in the adu_permits module docstring."""
+
     def assertReason(self, row, reason, adu_type=None):
+        """Assert classify() gives this reason, and this ADU type when one is given."""
         got_reason, got_type = classify(row)
         self.assertEqual(got_reason, reason)
         if adu_type is not None:
             self.assertEqual(got_type, adu_type)
 
-    # Counted, with type
+    # --- Counted, with type ---
     def test_mesa_guesthouse_category_is_detached(self):
         self.assertReason(permit("Construction of a 560 S.F. guest house with 60 SF covered porch",
                                  subcategory="Guesthouse"), "counted", "detached")
@@ -49,7 +53,6 @@ class ClassifyTests(unittest.TestCase):
                                  category="Single Family Residential Permit", subcategory=""),
                           "counted", "detached")
 
-    # Excluded
     def test_tempe_new_adu_under_new_single_family_category_is_counted(self):
         self.assertReason(permit("CONSTRUCT NEW SINGLE STORY ADU", city="Tempe",
                                  category="New Single Family Residential", subcategory="Building Permit"),
@@ -60,6 +63,7 @@ class ClassifyTests(unittest.TestCase):
                                  "dwelling unit including MEP", subcategory="Remodeling With Addition"),
                           "counted", "detached")
 
+    # --- Excluded ---
     def test_builder_master_plan_with_optional_casita(self):
         self.assertReason(permit("MASTER PLAN #5531 FOR DESERT PLACE. SINGLE STORY DWELLING. INCLUDES OPT. "
                                  "GUEST HOUSE", subcategory="Res (SFR) -- Single Family (Detached)"),
@@ -128,6 +132,8 @@ class ClassifyTests(unittest.TestCase):
 
 
 class DedupTests(unittest.TestCase):
+    """Later permits at the same property within DEDUP_WINDOW_DAYS are the same project."""
+
     def test_same_site_within_window_is_one_project(self):
         rows = [permit("New detached casita", number="A", issued="2024-01-10"),
                 permit("Revision: new detached casita", number="B", issued="2024-09-01")]
@@ -152,6 +158,8 @@ class DedupTests(unittest.TestCase):
 
 
 class CountTests(unittest.TestCase):
+    """The counts by city and year add up to the candidate permits."""
+
     def test_counts_add_up(self):
         rows = [permit("New detached casita", number="A", site="s1"),
                 permit("Revision new detached casita", number="B", site="s1", issued="2024-05-01"),
