@@ -6,7 +6,8 @@ Compares every changed file with its version at BASE, ignoring comments:
 - Python: the syntax tree with docstrings removed must be identical.
 - Shell: the non-comment lines must be identical (the #! line counts as code).
 - JavaScript: the code with comments removed and whitespace collapsed must be identical.
-Any other changed, added or deleted file is reported. Exits 1 on any problem.
+Any other changed, added or deleted file is reported, except agent review files in docs/reviews/
+(the commenter records its work there). Exits 1 on any problem.
 """
 import ast
 import os
@@ -74,8 +75,10 @@ def git(*args, root=ROOT):
 
 def problems_since(base, root=ROOT):
     """Problems: files whose code changed, files of other types, added or deleted files."""
-    changed = git("diff", "--name-only", base, root=root).stdout.split()
-    added = git("ls-files", "-o", "--exclude-standard", root=root).stdout.split()
+    def reviewed(f):
+        return f.startswith("docs/reviews/")
+    changed = [f for f in git("diff", "--name-only", base, root=root).stdout.split() if not reviewed(f)]
+    added = [f for f in git("ls-files", "-o", "--exclude-standard", root=root).stdout.split() if not reviewed(f)]
     problems = [f"{f}: new file (the commenter only edits existing code files)" for f in added]
     for f in changed:
         ext = os.path.splitext(f)[1]
