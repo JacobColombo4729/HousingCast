@@ -1,4 +1,4 @@
-"""Tests for the locked-file check (scripts/check_locked_files.py, decision D-070).
+"""Tests for the locked-file check (scripts/checks/check_locked_files.py, decision D-070).
 
 Run from the repository root:
     PYTHONPATH=src python3 -m unittest discover -s tests
@@ -10,7 +10,7 @@ import sys
 import tempfile
 import unittest
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts", "checks"))
 
 import check_locked_files as clf  # noqa: E402
 

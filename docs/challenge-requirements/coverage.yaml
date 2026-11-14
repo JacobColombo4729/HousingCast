@@ -3,7 +3,7 @@
 # Decision log D-056 to D-059, D-075. Recorded in the manual review of November 13,
 # 2026. Each segment (a sentence, list item or heading) is identified by its hash
 # and first words as read then ("splitter: v2": text read with PDFium, D-069).
-# scripts/check_requirements.py no longer re-reads the PDFs' text (D-075): it
+# scripts/checks/check_requirements.py no longer re-reads the PDFs' text (D-075): it
 # checks their SHA-256 fingerprints, and if a document changes, this ledger must be
 # re-reviewed by hand for that document.
 #

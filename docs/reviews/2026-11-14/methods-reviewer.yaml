@@ -1,0 +1,382 @@
+reviewer: methods-reviewer
+date: 2026-11-14
+commit: 54e1d8f
+summary: >-
+  The method is well designed on paper (pre-registered tests, state packs that keep settings out
+  of code, a feasibility mechanism, parcels kept internal), but almost none of it is visible in
+  the deliverables yet: docs/MODEL_AND_ASSUMPTIONS.md and docs/POLICY_SCENARIO_COMPARISON.md are
+  still the unfilled template, no model computes a baseline or any scenario, and every projection
+  and range in the mockup is illustrative. Only AVOID-1 is met. The most important fix is to fill
+  the Model & Assumptions Overview now with the outcome definition, baseline rule, scenario
+  definitions and a sourced parameter table, and to make the Arizona ADU scenario match the
+  Handbook's scenario 1 wording (one ADU, at least 600 sq ft, detached or semi-detached, no added
+  parking) rather than "extend HB 2720".
+items:
+
+  - id: PRIN-3
+    verdict: partly
+    evidence:
+      - docs/MODEL_AND_ASSUMPTIONS.md:11
+      - config/states/AZ.yaml:22
+      - config/preregistration.yaml:9
+      - planning/plan_v4/notes/decision_log.md:438
+    reasoning: >-
+      The Handbook allows assumptions "provided those assumptions are clearly described and
+      justified". Assumptions are named in config (AZ.yaml reform settings, preregistration
+      definitions) and justified in the decision log, but the decision log is a planning file; the
+      deliverable's "Core Assumptions and Their Rationale" section is still the template prompt
+      with an example row, so a judge sees no described or justified assumptions.
+    fixes:
+      - Fill the assumptions table in docs/MODEL_AND_ASSUMPTIONS.md (one row per assumption, value, rationale, source), carrying over D-017, D-030/D-036, D-052 and D-053 in plain language.
+      - Describe each AZ.yaml reform setting (current_threshold, default_threshold, binding_share, cost_saved_per_home, benchmark_fee, benchmark_cut) with its meaning and justification.
+
+  - id: SCOPE-1
+    verdict: cannot_assess
+    evidence:
+      - config/states/AZ.yaml:16
+      - design/build_mockup_data.py:400
+    reasoning: >-
+      The requirement is that tools "may estimate impacts at smaller levels of geography but
+      should aggregate them to the state level". The geography (county and place) is configured,
+      but no model produces impacts at any level, so there is no aggregation to check; the
+      mockup's state totals are illustrative.
+    fixes:
+      - When the model exists, add a test that place results sum to county results and county results (including unincorporated areas) sum to the state total for every scenario, year and Monte Carlo draw summary.
+
+  - id: SCOPE-2
+    verdict: partly
+    evidence:
+      - planning/plan_v4/notes/decision_log.md:261
+      - planning/plan_v4/notes/decision_log.md:309
+      - design/build_mockup_data.py:369
+      - docs/audit/OPTIONS_NOTE_2026-11-11.md:36
+    reasoning: >-
+      "All tools must estimate a baseline scenario, which models housing production under the
+      current regulatory and economic environment without policy changes." The baseline rule is
+      defined (2021-2025 average plus ramp-up of laws in force, D-036) and a flat average is
+      computed for the mockup, but only in a mockup build script, not in tested model code, the
+      HB 2720/HB 2928 ramp-up part is not implemented, and two baseline figures (about 51,600 and
+      59,300 a year) still circulate.
+    fixes:
+      - Implement the D-036 baseline in src/housing_model with tests (flat average equals the D-030 value when no law is ramping; ramp-up of HB 2720 and HB 2928 shown separately).
+      - State the baseline definition and its single headline figure in docs/MODEL_AND_ASSUMPTIONS.md, and retire the 51,600 figure explicitly.
+      - Explain how the baseline reflects the "current economic environment" (interest rates, the 2021-2022 boom inside the averaging window), or say why a flat average is acceptable.
+
+  - id: SCOPE-3
+    verdict: partly
+    evidence:
+      - config/states/AZ.yaml:22
+      - planning/plan_v4/notes/decision_log.md:149
+      - design/mockups/v4/js/model.js:2
+    reasoning: >-
+      "A Submission must model a baseline scenario plus at least three of the five benchmark
+      policy scenarios ... aggregated to the state level." Three scenarios (ADU, parking, fee cut)
+      are chosen and configured, but none is modeled: the only implementation is the mockup's
+      illustrative model, and the configured settings are placeholders. The status note says the
+      direction may change to middle housing, which would change the set of three.
+    fixes:
+      - Settle the three scenarios (D-016 or a middle-housing-led set) in a dated decision and update AZ.yaml roles and reforms to match.
+      - Build the model for the baseline and each chosen scenario and publish state-level results for all of them from one results file.
+
+  - id: SCOPE-5
+    verdict: partly
+    evidence:
+      - config/preregistration.yaml:10
+      - planning/plan_v4/notes/decision_log.md:157
+      - docs/MODEL_AND_ASSUMPTIONS.md:9
+    reasoning: >-
+      Teams "must clearly define and justify that choice" of outcome. The outcome is defined
+      (total units permitted, per 1,000 existing single-family homes, in preregistration.yaml) and
+      justified in D-017, but neither definition nor justification appears in the Model &
+      Assumptions Overview or the tool, so a judge cannot see it.
+    fixes:
+      - Add an "Outcome" paragraph to docs/MODEL_AND_ASSUMPTIONS.md defining units permitted (Census BPS, all structure types) and why permits rather than completions, including the known gap that permits are not homes built.
+      - Note in the same place that ADUs are often missing or misclassified in BPS (the reason adu_permits.py exists) and how this affects the measured effect.
+
+  - id: SCOPE-6
+    verdict: cannot_assess
+    evidence:
+      - docs/POLICY_SCENARIO_COMPARISON.md:14
+    reasoning: >-
+      For each scenario Teams should demonstrate how it changes outputs relative to the baseline,
+      what drives the differences, how sensitive results are, and "What the model cannot tell
+      policymakers about the scenario." No scenario output exists, so the first three parts cannot
+      be shown; the fourth could be written now but the document is still the template.
+    fixes:
+      - Write the "what the model cannot tell policymakers" part for each chosen scenario now; it does not depend on results.
+      - Add the planned four-part card per scenario and a CI check that no part is empty.
+
+  - id: SCN-1
+    verdict: partly
+    evidence:
+      - config/states/AZ.yaml:23
+      - design/mockups/v4/js/model.js:22
+      - src/housing_model/ingest/adu_permits.py:34
+      - design/build_mockup_data.py:359
+    reasoning: >-
+      The Handbook says: "Model the effect of allowing one ADU on parcels with existing
+      single-family buildings. Assume detached and semi-detached ADUs of at least 600 square feet
+      are allowed, and no additional parking is required." The configured scenario is
+      "extend HB 2720's ADU rules" to smaller cities (threshold 75,000 to 0), which is a different
+      policy (HB 2720 allows more than one ADU per lot), and nothing encodes the one-ADU limit, the
+      600 sq ft minimum, detached/semi-detached types or the parking condition. Exposure counts
+      1-unit detached plus attached homes (B25024 E002+E003), which includes townhouses rather
+      than parcels with single-family buildings. No effect is modeled yet.
+    fixes:
+      - Define the ADU scenario in the deliverables with each Handbook condition stated and mapped to a setting (one ADU per parcel, at least 600 sq ft, detached or semi-detached, no added parking), and explain how the HB 2720 extension relates to it.
+      - Use 1-unit detached homes (or parcels with a single-family building) as exposure, or justify including attached homes.
+      - Explain how evidence from places allowing more than one ADU or smaller ADUs is adjusted to the one-ADU, 600 sq ft benchmark.
+
+  - id: SCN-2
+    verdict: cannot_assess
+    evidence:
+      - config/reform_events.yaml:222
+      - planning/plan_v4/notes/decision_log.md:454
+    reasoning: >-
+      "Model the effect of allowing 2-6 dwelling units on parcels currently restricted to
+      single-family use, with building heights up to three stories." No middle housing scenario
+      is configured for Arizona (AZ.yaml has no middle_housing reform); only Oregon training
+      events exist. It is required only if chosen among the three.
+    fixes:
+      - If middle housing becomes one of the three scenarios, add a middle_housing reform to AZ.yaml with the 2-6 unit and three-story conditions stated, and define which Arizona parcels count as "currently restricted to single-family use".
+
+  - id: SCN-3
+    verdict: cannot_assess
+    evidence: []
+    reasoning: >-
+      "Teams should define major transit stops and justify their transit proximity threshold."
+      The transit scenario is future work (D-016); nothing defines transit stops or a threshold.
+      It is required only if chosen.
+    fixes: []
+
+  - id: SCN-4
+    verdict: partly
+    evidence:
+      - config/states/AZ.yaml:26
+      - design/mockups/v4/js/model.js:27
+      - config/reform_events.yaml:34
+    reasoning: >-
+      The Handbook asks Teams to "Specify assumptions about developer-provided parking in the
+      absence of mandates." A binding_share of 0.3 implies that in 70% of projects builders would
+      provide at least the required parking anyway, but this is never stated as an assumption
+      about developer-provided parking, has no source, and cost_saved_per_home (25,000) is
+      unsourced. ADUs in HB 2720 cities already need no added parking, which the scenario does not
+      address.
+    fixes:
+      - State the developer-provided-parking assumption in words in docs/MODEL_AND_ASSUMPTIONS.md (for example, builders provide the spaces that pay for themselves, per D-053) and tie binding_share to it with a source (for example Minneapolis or other post-reform evidence in reform_events.yaml).
+      - Source cost_saved_per_home by building type and say whether the parking scenario excludes ADUs already exempt under HB 2720.
+
+  - id: AVOID-1
+    verdict: meets
+    evidence:
+      - config/states/AZ.yaml:16
+      - config/states/TEMPLATE.yaml:35
+      - planning/plan_v4/notes/decision_log.md:237
+      - planning/plan_v4/notes/decision_log.md:245
+    reasoning: >-
+      "State- or region-level breadth and policy relevance will be prioritized over parcel-level
+      granularity." Results are configured at county and place level for whole states through
+      state packs, and parcels are used only as an internal exposure check, never as results.
+    fixes: []
+
+  - id: AVOID-2
+    verdict: partly
+    evidence:
+      - config/preregistration.yaml:33
+      - planning/plan_v4/notes/decision_log.md:438
+    reasoning: >-
+      "Machine learning approaches are welcome, but only if they include meaningful
+      interpretability and explainability components." D-052 chooses directly readable models,
+      but the binding pre-registration still lets a causal forest become the reported model (H1
+      model_choice) and names no interpretability or explainability component for it; no model
+      exists to show such components.
+    fixes:
+      - Record in a dated decision whether H1 keeps the causal forest option; if it does, name its explainability outputs (variable importance with stability, partial dependence or effect-by-condition plots) and show them in the tool.
+      - Describe in docs/MODEL_AND_ASSUMPTIONS.md how a reader can see which conditions drive each county's effect.
+
+  - id: AVOID-4
+    verdict: partly
+    evidence:
+      - config/preregistration.yaml:16
+      - design/mockups/v4/index.html:10
+      - design/mockups/v4/js/model.js:15
+    reasoning: >-
+      "We prefer tools that present results as estimates, ranges, or sensitivity analyses rather
+      than single-point forecasts that claim precision." Ranges are planned (80% Monte Carlo
+      interval) and shown in the mockup, but the spreads are hand-set lognormal widths labeled
+      illustrative, not derived from data or model uncertainty.
+    fixes:
+      - Derive ranges from estimation uncertainty, model disagreement (D-052) and parameter ranges, and document each source of spread.
+      - Add the planned CI check that every published result has a low, middle and high value.
+
+  - id: JUDGE-T1
+    verdict: partly
+    evidence:
+      - docs/MODEL_AND_ASSUMPTIONS.md:23
+      - config/states/TEMPLATE.yaml:7
+      - config/preregistration.yaml:9
+      - design/mockups/v4/js/model.js:2
+    reasoning: >-
+      "Assumptions, model architecture, and logic are clearly defined and interpretable." The
+      architecture is sensibly modular (shared model, state packs, pre-registered tests) and the
+      mockup states a master equation (added = exposure x effect per unit), but the
+      "Methodological Approach" section is the template prompt, and the logic from input to output
+      is documented only in planning files and illustrative code.
+    fixes:
+      - Write the Methodological Approach section with the master equation, each term's definition and data source, and a diagram from inputs to state totals.
+      - Mark which parts are estimated, which are assumed and which come from the Handbook benchmark (the mockup's obs/est/ass badges are a good start).
+
+  - id: JUDGE-T4
+    verdict: cannot_assess
+    evidence:
+      - docs/MODEL_AND_ASSUMPTIONS.md:31
+    reasoning: >-
+      "Sensitivity considerations: how changes in inputs affect outputs." No model exists, so no
+      sensitivity results; the mockup's sliders and tornado-style spread ranking use illustrative
+      draws, and the Sensitivity Notes section is the template prompt.
+    fixes:
+      - When the model runs, produce one-at-a-time sensitivity for every slider parameter over its documented range and report it in Sensitivity Notes and the tool.
+
+  - id: JUDGE-M1
+    verdict: partly
+    evidence:
+      - config/preregistration.yaml:54
+      - planning/plan_v4/notes/decision_log.md:446
+      - design/mockups/v4/js/model.js:35
+    reasoning: >-
+      "Alignment with economic and land-use logic." The intended mechanism is sound: a
+      feasibility check (rents and values against construction cost, financing and fees), a test
+      that response is larger where building pays (H4), fee incidence into land prices, and a
+      placebo test against Sunbelt booms (H7). None of it is built or described in the
+      deliverables, and two logic gaps are open: parking reform is applied without removing ADUs
+      already exempt under HB 2720, and the baseline's flat 2021-2025 average does not respond to
+      current financing conditions.
+    fixes:
+      - Implement the D-053 feasibility check (config/parameters.yaml) and describe it in docs/MODEL_AND_ASSUMPTIONS.md as the link from each policy to permits.
+      - Make scenarios that act on the same homes non-overlapping (ADUs and parking), and say how fee cuts change ADU feasibility.
+
+  - id: JUDGE-M2
+    verdict: partly
+    evidence:
+      - config/states/AZ.yaml:26
+      - config/states/AZ.yaml:28
+      - src/housing_model/ingest/adu_permits.py:52
+      - design/mockups/v4/js/model.js:30
+    reasoning: >-
+      "Validity of parameter choices." The fee benchmark (50,000 and 0.5) follows the Handbook,
+      but the parking parameters (binding share 0.3, 25,000 saved per home) and the mockup's
+      elasticity (1.5), land-price absorption (0.4) and net-new share (0.85) have no sources, and
+      DEDUP_WINDOW_DAYS = 540 is unexplained. The planned config/parameters.yaml does not exist.
+    fixes:
+      - Create config/parameters.yaml with every parameter's value, low-high range, unit and citation, and generate the Model & Assumptions table from it.
+      - Justify DEDUP_WINDOW_DAYS (for example from the distribution of gaps between permits at the same site) and test how ADU counts change at 365 and 730 days.
+
+  - id: JUDGE-M3
+    verdict: cannot_assess
+    evidence:
+      - design/mockups/v4/js/model.js:27
+    reasoning: >-
+      "Reasonableness of sensitivity ranges." Only illustrative slider ranges exist (for example
+      supply elasticity 0.5 to 3.0, parking cost 5,000 to 60,000), with no sources; there are no
+      real sensitivity ranges to judge.
+    fixes:
+      - Give every range a source or stated rule (published estimates, observed spread across states), and keep slider limits equal to the documented ranges.
+
+  - id: JUDGE-M4
+    verdict: partly
+    evidence:
+      - config/states/AZ.yaml:19
+      - config/states/AZ.yaml:20
+      - config/states/AZ.yaml:35
+      - config/states/AZ.yaml:36
+      - config/reform_events.yaml:61
+      - docs/audit/OPTIONS_NOTE_2026-11-11.md:36
+    reasoning: >-
+      "Internal consistency." No results exist to check totals or reproducibility (a fixed seed
+      is set, which is good), but the configuration already disagrees with itself: AZ-2025-HB2928
+      is listed in both current_law and future_law; current_law and reforms are marked complete
+      while Queen Creek has no citation or dates and the reform settings are placeholders; and two
+      baseline figures exist.
+    fixes:
+      - Decide whether HB 2928 is current or future law for the 2026 start and list it once; mark current_law and reforms as partial until events are verified and settings sourced.
+      - Add CI checks that state packs match reform_events.yaml (event IDs exist, statuses agree) and, once the model exists, that the same inputs and seed give identical outputs in Python and the browser (D-031).
+
+  - id: JUDGE-P1
+    verdict: cannot_assess
+    evidence:
+      - docs/POLICY_SCENARIO_COMPARISON.md:26
+    reasoning: >-
+      "Drivers behind differences across scenarios." There are no scenario results, and the
+      "What Drives the Differences" section is the template prompt.
+    fixes:
+      - After results exist, attribute each scenario's effect to exposure, feasibility and implementation terms so differences can be traced to causes.
+
+  - id: JUDGE-P2
+    verdict: cannot_assess
+    evidence:
+      - docs/POLICY_SCENARIO_COMPARISON.md:31
+    reasoning: >-
+      "Which assumptions matter most, with evidence they are reasonable." Requires sensitivity
+      results and sourced parameters, neither of which exists yet.
+    fixes:
+      - Rank assumptions by their effect on the scenario ranking and pair each top assumption with its source and a check (for example a back-test).
+
+  - id: JUDGE-P3
+    verdict: partly
+    evidence:
+      - docs/MODEL_AND_ASSUMPTIONS.md:27
+      - docs/POLICY_SCENARIO_COMPARISON.md:35
+      - config/states/TEMPLATE.yaml:11
+      - config/states/NV.yaml:2
+      - planning/plan_v4/notes/decision_log.md:245
+    reasoning: >-
+      "What the model cannot say, and where it can be appropriately applied." Some limits are
+      built in and visible (a state predicts only when its required data are complete; no
+      predictions for unconfigured states; reforms are compared, never added), but the
+      Limitations, Intended Users and "What the Tool Cannot Say" sections are all still template
+      prompts.
+    fixes:
+      - Write those three sections now, including that permits are not completions, that results are not parcel or project forecasts, that reforms are not additive, and that states without complete packs get no prediction.
+
+  - id: JUDGE-P4
+    verdict: partly
+    evidence:
+      - config/states/NV.yaml:1
+      - config/states/TEMPLATE.yaml:46
+      - design/mockups/v4/data/nv_pack.js
+    reasoning: >-
+      Participants "demonstrating the ability to apply their methodology to states with less
+      complete data will be judged more favorably". The state-pack design and readiness checklist
+      show how a less complete state would be added, but Nevada is a stub that predicts nothing,
+      so the methodology has not yet been applied to a state with less complete data.
+    fixes:
+      - Run the method for a state with incomplete inputs (for example Nevada with fee schedules and ADU counts missing) using only the required categories, and show how ranges widen when optional data are absent.
+
+  - id: TG-35
+    verdict: partly
+    evidence:
+      - planning/plan_v4/notes/decision_log.md:438
+      - config/preregistration.yaml:69
+      - docs/MODEL_AND_ASSUMPTIONS.md:1
+    reasoning: >-
+      The template says: "Favor clarity and honest, policy-relevant insight over forecasting
+      complexity." D-052 chooses simple readable models, but the pre-registered design still
+      includes a causal forest option, target-adaptive weighting (H6) and nested
+      leave-one-state-out tests, and the deliverable that should make it clear is unwritten.
+    fixes:
+      - Explain in docs/MODEL_AND_ASSUMPTIONS.md, in plain language, why each layer of complexity (stacked event study, weighting, multiple models) is needed, and drop layers H1 and H6 do not justify.
+
+  - id: TG-36
+    verdict: partly
+    evidence:
+      - config/states/TEMPLATE.yaml:8
+      - config/states/AZ.yaml:22
+      - src/housing_model/ingest/adu_permits.py:52
+    reasoning: >-
+      The template asks to "Keep assumptions explicit, named, and separated from mechanics" with
+      "clear parameter definitions." State packs separate settings from model code and the
+      settings are named, but they are not defined anywhere (for example what binding_share or
+      default_threshold means), the mockup's parameters live in JavaScript, and DEDUP_WINDOW_DAYS
+      is a constant in code without documentation.
+    fixes:
+      - Define every setting (meaning, unit, range, source) in TEMPLATE.yaml or config/parameters.yaml, and have both the Python model and the browser read parameters from that file.

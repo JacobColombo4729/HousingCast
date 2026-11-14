@@ -29,12 +29,15 @@ else
 fi
 
 echo "== Challenge requirements (docs/challenge-requirements/)"
-"$PY" scripts/check_requirements.py --check
+"$PY" scripts/checks/check_requirements.py --check
 
 echo "== Locked files (config/locked_files.yaml)"
-"$PY" scripts/check_locked_files.py
+"$PY" scripts/checks/check_locked_files.py
+
+echo "== Agent reviews (docs/reviews/)"
+"$PY" scripts/checks/check_reviews.py
 
 echo "== Starter template files (config/template_manifest.yaml)"
-"$PY" scripts/check_template.py
+"$PY" scripts/checks/check_template.py
 
-"$PY" scripts/summarize_tests.py "$LOG"
+"$PY" scripts/checks/summarize_tests.py "$LOG"

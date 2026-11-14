@@ -1,0 +1,320 @@
+reviewer: distiller
+date: 2026-11-14
+commit: 89ce607
+summary: >-
+  Concept map. THE MODEL (src/, config/states/, config/reform_events.yaml, config/preregistration.yaml)
+  is meant to estimate how state reforms change housing permits, as ranges with drivers; today it is
+  one ADU-permit cleaner plus state packs, reform events and pre-registered hypotheses (ADU work is on
+  hold, so this review leaves its substance alone). THE DATA PIPELINE (scripts/get_data.sh,
+  scripts/fetch_az_adu_permits.py) downloads every dataset from its publisher with a checksummed log,
+  so a stranger can rebuild the inputs (DATA-1, D-051). THE DASHBOARD (design/mockups/v4/, served by
+  scripts/serve_dashboard.py through scripts/run.sh, fed by design/build_mockup_data.py) is the tool
+  a policymaker sees; it still lives under "mockups" and carries a local AI module. REPOSITORY CHECKS
+  (scripts/checks/, tests/, scripts/test.sh) keep the repository honest against the two challenge
+  documents: requirement register consistency, one test per `ci` item, starter-template and locked
+  files, SBOM, review files, and a summary of what is open. AGENT TOOLING (.claude/,
+  config/agent_schedule.yaml, docs/reviews/) gives judgment-based requirements an independent,
+  recorded reviewer, run by hand when due. DOCUMENTATION (README.md and the template deliverables in
+  docs/, docs/challenge-requirements/) explains the tool to judges; the deliverables are still mostly
+  placeholders. PLANS (planning/) record intent: four plan versions, addenda, dated notes, and the
+  decision log, which is the project's real memory and outranks the plan.
+  Overall picture: the checking and agent machinery is careful and mostly earns its keep; the
+  complexity worth removing is in leftovers from retired decisions, an outcome model that encodes
+  timing as exception classes, superseded mockups and an untested AI module still in the tool, and a
+  planning folder whose most important file is filed under the plan that is about to be replaced.
+  The most valuable change before the plan revamp is giving the decision log a home that outlives
+  plan v4 (S1) and a planning index (S2). Considered and left alone: a shared helper module for the
+  check scripts (the repeated ROOT line is a clear one-liner and only repo_files is truly duplicated);
+  the agent ownership rule (D-093, new and cheap); and running each repository check both as a unit
+  test and as a standalone step in test.sh (the unit tests prove the logic, the standalone runs give
+  readable output and check that the generated views are current).
+proposals:
+  - id: S1
+    title: Give the decision log a home that outlives plan v4
+    concept: >-
+      The decision log is the project's memory and fourth in the authority order (CLAUDE.md). It
+      lives at planning/plan_v4/notes/decision_log.md, as if it were a working note of one plan
+      version, and is referenced from CLAUDE.md, status.yaml evidence, the dashboard server, the
+      dashboard builder and the agent definitions.
+    files:
+      - planning/plan_v4/notes/decision_log.md
+      - CLAUDE.md
+      - scripts/serve_dashboard.py
+      - design/build_mockup_data.py
+      - design/mockups/v4/js/pages.js
+      - docs/challenge-requirements/status.yaml
+      - config/preregistration.yaml
+      - .claude/agents/methods-reviewer.md
+      - design/README.md
+    change: restructure
+    proposal: >-
+      Before plan v5 is written, move the file with git mv to planning/decision_log.md (or
+      docs/decision_log.md if the team wants judges to find it beside the other documents) and
+      update the live references (about 36 in 12 files, including the ALLOW entry in
+      serve_dashboard.py and the CHAT_DOCS list in build_mockup_data.py). Record it in a new entry;
+      earlier entries, notes and the locked audit keep the old path as history, as D-089 did for
+      scripts/checks/. The "Proposed" and "Open" tables, which use plan v4's CP1 numbering, can be
+      re-baselined in the same entry when the new plan lands.
+    why_simpler: >-
+      A teammate, a judge or a fresh Claude session finds the decisions at a stable, obvious path,
+      and the revamp does not leave the authoritative log inside a superseded plan folder or force a
+      second move later. Plan folders then hold only plans.
+    what_it_costs: >-
+      The current path keeps the log beside the notes it grew from, and every reference works today.
+      One commit of reference updates; git log --follow keeps history. The decision log rule
+      (entries never rewritten) is unaffected because only the file's location changes.
+    risk: low
+    protects: [D-001, D-089, PRIN-3, "CLAUDE.md authority order", tests/test_agent_schedule.py]
+    decision: "yes"
+
+  - id: S2
+    title: A planning index that says which plan is current
+    concept: >-
+      planning/ holds plan v1 to v4 (each a .tex source and its PDF), a v3 addendum, v4's addenda,
+      summaries, hypotheses and dated notes. Nothing in the folder says which plan is current, which
+      are frozen history (D-001) or how the new plan should be laid out.
+    files:
+      - planning/plan_v1/Arizona_Housing_Reform_Plan.tex
+      - planning/plan_v2/plan_v2.tex
+      - planning/plan_v3/plan_v3.tex
+      - planning/plan_v3/plan_v3_multistate_addendum.md
+      - planning/plan_v4/plan_v4.tex
+      - planning/plan_v4/notes/2026-11-09_next_steps.md
+    change: add
+    proposal: >-
+      Add a short planning/README.md: one line per plan version with its date and status (current,
+      or superseded and frozen), where decisions live (S1), what the dated notes are (working papers
+      that decisions cite, never requirements), and the layout plan v5 should follow (one folder:
+      the plan, its addenda, its notes). Mark plan v4 superseded when v5 is adopted. Do not move or
+      edit the old plans.
+    why_simpler: >-
+      Judges and teammates stop guessing which of four plans to read, and the coming revamp has a
+      ready slot instead of inventing a fifth layout. It also makes plain that plans are not
+      requirements (CLAUDE.md authority order).
+    what_it_costs: >-
+      One more file to keep current when a plan version changes. Nothing is removed; the old plans
+      stay as the record D-001 and D-088 intend.
+    risk: low
+    protects: [D-001, D-003, D-088]
+    decision: "yes"
+
+  - id: S3
+    title: Remove code and text left behind by retired decisions
+    concept: >-
+      The checks still carry branches for things the team has retired, and a few headers describe
+      the project as it was days ago.
+    files:
+      - scripts/checks/check_requirements.py
+      - scripts/checks/check_reviews.py
+      - design/build_mockup_data.py
+    change: cut
+    proposal: >-
+      In check_requirements.py, remove the template "discrepancies" (TD-n, conflicts_with) handling in
+      check_guidance_structure, check_guidance_quotes and format_guidance (TD items were retired by
+      D-067 and template_guidance.yaml has none), the module docstring's "where a template file
+      disagrees with them", and the hard-coded "decision log D-055 to D-058" in the rendered header of
+      CHALLENGE_REQUIREMENTS.md (replace it with the range that is true or drop it). In
+      check_reviews.py, remove latest_reviews(), which nothing calls (agent_schedule.last_review does
+      the job). In build_mockup_data.py, correct the header: it builds data for v2, v3 and v4, needs
+      PyYAML and openpyxl (not "standard library only"), and chat_docs.js is for the local AI, not
+      sent to Claude (D-048 superseded D-045).
+    why_simpler: >-
+      Fewer code paths to read and test, and headers that tell a judge or the commenter agent the
+      truth. Each item is a deletion or a one-line correction.
+    what_it_costs: >-
+      The TD branch would let discrepancies come back without code changes, but D-067 decided they
+      are not tracked; git history keeps the code. Regenerate the Markdown views in the same commit so
+      check_requirements.py --check stays green.
+    risk: low
+    protects: [D-067, D-075, D-090, tests/test_check_requirements.py, tests/test_check_reviews.py]
+    decision: "yes"
+
+  - id: S4
+    title: Take the untested in-tool AI out of the submission (carry out P-19)
+    concept: >-
+      The dashboard carries a local AI module: an in-browser model and an Ollama client (llm.js,
+      chat.js, ai.js), a 220 KB snapshot of project documents (chat_docs.js, built 2026-11-11 and
+      already stale), a model downloader (get_ai_model.py) and download, cancel and remove endpoints
+      in serve_dashboard.py, plus a 6.6 MB vendored library. None of it is tested (AVOID-5 is not_met),
+      it must be disclosed (DISC-2), and P-19 already recommends making it optional or moving it to
+      after the competition.
+    files:
+      - design/mockups/v4/js/llm.js
+      - design/mockups/v4/js/chat.js
+      - design/mockups/v4/js/ai.js
+      - design/mockups/v4/data/chat_docs.js
+      - design/mockups/v4/index.html
+      - scripts/get_ai_model.py
+      - scripts/serve_dashboard.py
+      - tests/test_challenge_requirements.py
+      - planning/plan_v4/addenda/A6_adaptable_tool_and_ai.md
+    change: cut
+    proposal: >-
+      As part of the revamp, decide P-19 in favour of "post-competition": remove the Chat tab, the
+      Ask AI sidebar and the AI setup, delete get_ai_model.py and chat_docs.js (and its build step),
+      and cut serve_dashboard.py down to the localhost-only static server with its security headers,
+      without the model download API or the ai_models/ route. Shrink AI_CODE in the AVOID-5 test to
+      what remains. What happens to the vendored web-llm file and its package.json entry is a
+      separate decision outside this review (vendor/ is out of scope). If the team wants to keep AI,
+      the fallback is P-19's other option: one off-by-default module with its own tests.
+    why_simpler: >-
+      About a thousand lines of untested JavaScript and Python and a stale document snapshot leave the
+      tool, AVOID-5 becomes reachable without writing JavaScript tests for a feature no requirement
+      asks for, the disclosures shrink, and the server a judge runs becomes easy to read.
+    what_it_costs: >-
+      The AI is a differentiator the team chose (D-045 to D-049) and lets users ask about the
+      dashboard in plain words. It is recoverable from git history. This reverses decided entries, so
+      it needs a new decision-log entry and agreement from the team; it is product scope, so a person
+      must weigh it, not this review.
+    risk: medium
+    protects: [AVOID-5, DISC-2, JUDGE-U4, D-048, D-049, P-19]
+    decision: "yes"
+
+  - id: S5
+    title: One kind of person's check, with its timing in status.yaml
+    concept: >-
+      The requirement tests report six outcomes through exception classes (Gap, YouCheck, OncePublic,
+      AtFreeze, BeforePublic, Pending). Three of them exist only to say when a person should check
+      (before public, once public, at freeze), and are raised six times in all. Each adds an except
+      branch in verify(), a phrase in the skip message, an alternative in summarize_tests.py's regex
+      and a summary block. Fourteen tests also mark themselves pending with the idiom
+      lambda: (_ for _ in ()).throw(Pending(...)).
+    files:
+      - tests/test_challenge_requirements.py
+      - scripts/checks/summarize_tests.py
+      - tests/test_summarize_tests.py
+      - docs/challenge-requirements/status.yaml
+      - scripts/checks/check_requirements.py
+    change: restructure
+    proposal: >-
+      Keep Gap, YouCheck and Pending. Move the timing to data: an optional `when` field on the status
+      entry (before_public, once_public, at_freeze), validated by check_requirements.py like
+      recheck_days. verify() handles YouCheck once and puts `when` in the skip message;
+      summarize_tests.py groups TO CHECK items by it. Replace the generator-throw lambdas with a small
+      helper, for example self.pending(rid, "needs the model's results"). The printed summary stays
+      the same.
+    why_simpler: >-
+      One place says when each check is due (the status entry, beside recheck_days and remind),
+      verify() drops three near-identical branches and three classes, and a new timing (say "at
+      submission") is a data change instead of a new class, branch, regex term and block. The pending
+      tests become readable to a judge.
+    what_it_costs: >-
+      The class names make the timing visible inside each test, and the current scheme works and is
+      tested. The skip-message format is a contract between the tests and summarize_tests.py, so both
+      change together with test_summarize_tests.py. D-082, D-084 and D-086 describe the classes; a new
+      entry would record the change.
+    risk: medium
+    protects: [D-074, D-079, D-082, D-084, D-085, D-086, tests/test_summarize_tests.py]
+    decision: "no"
+
+  - id: S6
+    title: Retire the superseded dashboard mockups from the working tree
+    concept: >-
+      design/mockups/ holds dashboard_v1, v2 and v3 (about 1,550 lines of HTML, each marked
+      "superseded, kept for comparison") next to v4, the dashboard run.sh actually serves.
+      design/README.md describes all four in detail, promises a real dashboard in a site/ folder that
+      does not exist, and cites a #decisions link to a tab removed by D-041.
+    files:
+      - design/mockups/dashboard_v1.html
+      - design/mockups/dashboard_v2.html
+      - design/mockups/dashboard_v3.html
+      - design/README.md
+      - design/build_mockup_data.py
+    change: cut
+    proposal: >-
+      Tag the current commit (for example mockups-v1-v3) and delete the three HTML files; v4 keeps
+      mockups/data/, which it reuses. Rewrite design/README.md around what exists: what v4 is, what in
+      it is real and what is illustrative, how to rebuild its data, and one line pointing to the tag
+      for the earlier designs. Drop the site/ promise unless the revamp keeps it.
+    why_simpler: >-
+      A judge who opens design/ sees the dashboard, not four of them, and the README shrinks to the
+      parts that are true today. Fewer files for the commenter and code reviewer to cover.
+    what_it_costs: >-
+      Side-by-side comparison of earlier designs in the working tree (still one checkout of the tag
+      away). D-010 keeps mockups in this repository, which the tag satisfies; decision-log entries
+      that cite dashboard_v3.html stay as history.
+    risk: low
+    protects: [D-010, D-024, D-041]
+    decision: "yes"
+
+  - id: S7
+    title: A repository map in the README
+    concept: >-
+      The README is the starter template with its command contract filled in. It does not say where
+      anything lives: that the dashboard is design/mockups/v4/, the model is src/, the repository
+      checks are scripts/checks/, the requirement register is docs/challenge-requirements/, reviews
+      are docs/reviews/, and decisions are in the decision log.
+    files:
+      - README.md
+      - CLAUDE.md
+    change: add
+    proposal: >-
+      Add a short "Repository map" section after the command contract (new text is allowed by the
+      README's fill_in policy): one line per top-level folder saying what it is for, in plain words,
+      and which folders are the starter template's or locked. Also mention in the Test row that the
+      run checks the agent review files, which test.sh now does. Leave the project-description
+      placeholders for the revamp.
+    why_simpler: >-
+      Removes the guesswork for a judge cloning the repository and for new teammates, and lets
+      CLAUDE.md point to the map instead of describing folders itself.
+    what_it_costs: >-
+      One more section to keep current when folders move (S1, S6 would update it). Nothing removed.
+    risk: low
+    protects: [D-071, GATE-1, TG-37, JUDGE-R2]
+    decision: "yes"
+
+  - id: S8
+    title: Three generated requirement views instead of four
+    concept: >-
+      check_requirements.py renders four Markdown views. CHALLENGE_REQUIREMENTS.md already shows every
+      requirement's status, check and notes; STATUS.md repeats them and adds only Evidence and As of.
+    files:
+      - docs/challenge-requirements/STATUS.md
+      - docs/challenge-requirements/CHALLENGE_REQUIREMENTS.md
+      - scripts/checks/check_requirements.py
+      - scripts/checks/summarize_tests.py
+      - CLAUDE.md
+    change: merge
+    proposal: >-
+      Add the Evidence (and As of) columns to the per-section tables in CHALLENGE_REQUIREMENTS.md, stop
+      generating STATUS.md, and point summarize_tests.py's "each one's status" line and CLAUDE.md at
+      CHALLENGE_REQUIREMENTS.md. Record it as an amendment to D-063.
+    why_simpler: >-
+      One page to read for "where does requirement X stand", one fewer renderer and staleness check,
+      and no chance of the two pages being read as different sources.
+    what_it_costs: >-
+      STATUS.md is a compact tracking table without the quotes, which is easier to scan on GitHub;
+      D-063 asked for it as a supplement. Wider rows in CHALLENGE_REQUIREMENTS.md. If the team values
+      the compact view, keep it and decline this.
+    risk: low
+    protects: [D-063, tests/test_check_requirements.py]
+    decision: "yes"
+
+  - id: S9
+    title: Data years and states set in one place
+    concept: >-
+      Which years and states the data covers is decided in three places that must agree: the
+      environment defaults in get_data.sh (BPS 2010-2025, ACS 2024, place and Gazetteer states), the
+      constants in build_mockup_data.py (YEARS 2010-2025, AZ = "04"), and the state packs
+      (forecast.last_census_year, state.fips).
+    files:
+      - scripts/get_data.sh
+      - design/build_mockup_data.py
+      - config/states/AZ.yaml
+      - config/states/TEMPLATE.yaml
+    change: restructure
+    proposal: >-
+      Once the revamp settles which states and years the tool covers, keep them in config (the state
+      packs, or one config/data.yaml) and have get_data.sh and the builder read them, keeping the
+      environment variables only as overrides. Until then, leave it.
+    why_simpler: >-
+      Adding a state or a new Census year becomes one edit instead of three that can drift, which is
+      what the state packs (D-035, D-043) were meant to deliver, and it keeps numbers out of code
+      (JUDGE-R4).
+    what_it_costs: >-
+      get_data.sh is plain shell with no dependencies, and reading YAML would need Python in the
+      download step (python3 is already required there). Doing it before the new direction is fixed
+      risks rework, hence the suggestion to schedule it after the revamp.
+    risk: medium
+    protects: [DATA-1, JUDGE-R4, JUDGE-R3, D-035, D-043, D-051]
+    decision: "yes"

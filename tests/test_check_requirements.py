@@ -1,4 +1,4 @@
-"""Tests for scripts/check_requirements.py (decision log D-055 to D-075).
+"""Tests for scripts/checks/check_requirements.py (decision log D-055 to D-075).
 
 - Rules: each test breaks one rule in a copy of the real data
   (challenge_requirements.yaml, status.yaml, coverage.yaml, template_guidance.yaml)
@@ -20,7 +20,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts", "checks"))
 
 import check_requirements as cr  # noqa: E402
 
@@ -107,6 +107,12 @@ class StatusFileTests(RuleTestCase):
     def test_milestone_date_must_be_a_date(self):
         self.assertReports(lambda d: d["status"].setdefault("milestones", []).append({"date": "Dec 1", "what": "x"}),
                            "is not YYYY-MM-DD")
+
+    def test_reviewer_needs_an_agent_definition(self):
+        self.assertReports(lambda d: status(d, "PRIN-1").update(reviewer="no-such-agent"), "has no definition in .claude/agents/")
+
+    def test_reviewer_only_for_agent_checks(self):
+        self.assertReports(lambda d: status(d, "GATE-1").update(reviewer="methods-reviewer"), "reviewer is only for items checked by an agent")
 
     def test_missing_evidence_path(self):
         self.assertReports(lambda d: status(d, "GATE-1").update(evidence=["no/such/file.md"]), "does not exist")

@@ -1,6 +1,6 @@
 """Summarize a verbose unittest log: what you still need to check, what needs work, what waits on the model.
 
-Usage: python scripts/summarize_tests.py LOGFILE   (scripts/test.sh calls this; D-079, D-081, D-082)
+Usage: python scripts/checks/summarize_tests.py LOGFILE   (scripts/test.sh calls this; D-079, D-081, D-082)
 Reads the skip messages written by tests/test_challenge_requirements.py, plus
 docs/challenge-requirements/ for reminders, milestones, key dates and items no
 automated test covers.
@@ -12,7 +12,7 @@ import sys
 
 import yaml
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REQ = os.path.join(ROOT, "docs", "challenge-requirements")
 SKIP = re.compile(r"\.\.\. skipped ['\"](\S+) (pending|you check|before public|once public|at freeze|known gap)(?: \((\w+)\))?: (.*)['\"]\s*$")
 DONE = ("met", "not_applicable", "retired")
@@ -90,6 +90,25 @@ def main(log_path, today=None):
     block("KNOWN GAPS", groups["known gap"])
     pend = groups["pending"]
     print(f"\nPENDING THE MODEL ({len(pend)}): " + ", ".join(rid for rid, _ in pend))
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import agent_schedule
+    agent_items = [x for x in status + guidance if "agent" in x["check"] and x["status"] not in DONE]
+    unassigned = [x["id"] for x in agent_items if not x.get("reviewer")]
+    rows = agent_schedule.status(ROOT, today)
+    due = [name for name, _, reasons in rows if reasons]
+    print(f"\nAGENT REVIEWS ({len(due)} due; run with /review <agent>, /review due or /review all)")
+    for name, last, reasons in rows:
+        n = sum(1 for x in agent_items if x.get("reviewer") == name)
+        state = "DUE: " + "; ".join(reasons) if reasons else "up to date"
+        items = f"{n} open item(s), " if n else ""
+        print(f"  {name:<22} {items}last review {last or 'never'}; {state}")
+    if unassigned:
+        print(f"  no reviewer yet ({len(unassigned)}): " + ", ".join(unassigned))
+    with open(os.path.join(ROOT, "config", "agent_schedule.yaml"), encoding="utf-8") as f:
+        pending = [u for u in (yaml.safe_load(f) or {}).get("unwatched") or [] if u.get("until")]
+    if pending:
+        print(f"  paths no agent watches yet ({len(pending)}), waiting for: "
+              + ", ".join(sorted({u["until"] for u in pending})))
     print(f"\nNOT TESTED BY THIS RUN ({len(human_only)}): open requirements that need judgment rather than a test, "
           "such as eligibility, legal terms, and judging criteria like interface clarity or policy insight. "
           "Nothing to do now; you review them at the full requirements review (Dec 1). "

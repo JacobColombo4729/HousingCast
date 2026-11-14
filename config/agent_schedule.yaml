@@ -1,0 +1,88 @@
+# When each agent in .claude/agents/ is due (D-091). The test summary marks an agent DUE when:
+#   - it has never written a review, or
+#   - a file it watches changed since the commit its last review covered, or
+#   - its last review is older than max_age_days, or
+#   - a milestone date has passed since its last review.
+# An agent with trigger_on_change: false uses its watched paths as scope only: changes there do
+# not make it due, only age and milestones do.
+# Run one any time: /review <agent>   ·   all that are due: /review due   ·   everything: /review all
+# (or ask Claude: "run the methods-reviewer agent"). Nothing runs on its own.
+#
+# Every file in the repository has an owner (D-093): it is watched by at least one agent, or it is
+# listed under `unwatched` with the reason and, where one is planned, the agent that will take it.
+# tests/test_agent_schedule.py fails if a file has no owner, a watched path does not exist, a path is
+# both watched and unwatched, or a file an agent is told to read is not among its watched paths.
+
+agents:
+  methods-reviewer:
+    watches:
+      - src/
+      - config/states/
+      - config/reform_events.yaml
+      - config/preregistration.yaml
+      - docs/MODEL_AND_ASSUMPTIONS.md
+      - docs/POLICY_SCENARIO_COMPARISON.md
+      - tests/test_adu_permits.py
+    max_age_days: 7
+    milestones: ["2026-12-01", "2026-12-10"]
+
+  commenter:
+    watches:
+      - src/
+      - scripts/
+      - tests/
+      - design/build_mockup_data.py
+      - design/mockups/v4/js/
+    max_age_days: 7
+    milestones: ["2026-12-10"]
+
+  distiller:
+    trigger_on_change: false
+    watches:
+      - src/
+      - scripts/
+      - tests/
+      - config/states/
+      - config/reform_events.yaml
+      - config/preregistration.yaml
+      - config/agent_schedule.yaml
+      - design/
+      - docs/challenge-requirements/
+      - docs/CHALLENGE_SPEC.md
+      - docs/CODE_STYLE.md
+      - docs/DESIGN_PRINCIPLES.md
+      - docs/DATA_PROVENANCE.md
+      - docs/DISCLOSURES.md
+      - docs/MODEL_AND_ASSUMPTIONS.md
+      - docs/POLICY_SCENARIO_COMPARISON.md
+      - docs/PRESENTATION_GUIDE.md
+      - docs/REFERENCES.md
+      - docs/REPO_SETUP_GUIDE.md
+      - .claude/
+      - CLAUDE.md
+      - README.md
+      - Makefile
+      - planning/
+    max_age_days: 7
+    milestones: ["2026-12-01", "2026-12-10"]
+
+# Files no agent watches yet. `until` names the planned agent that will take them; remove the
+# entry when that agent is added and watches them.
+unwatched:
+  - {path: docs/audit/, reason: "locked November 11 audit; never changes (D-070)"}
+  - {path: examples/, reason: "starter-template examples; locked by the template check (D-071)"}
+  - {path: .github/, reason: "CI, CodeQL, Dependabot and the locked template files; covered by tests and the template check", until: drift-guard}
+  - {path: .githooks/, reason: "pre-commit hook", until: drift-guard}
+  - {path: .gitignore, reason: "repository settings", until: drift-guard}
+  - {path: .env.example, reason: "repository settings; tested (TG-39)", until: drift-guard}
+  - {path: LICENSE, reason: "tested (LIC-1, TG-42)", until: legal-reviewer}
+  - {path: NOTICE, reason: "third-party notices", until: legal-reviewer}
+  - {path: SECURITY.md, reason: "starter-template security policy", until: legal-reviewer}
+  - {path: SUBMISSION_CHECKLIST.md, reason: "starter-template checklist", until: submission-packager}
+  - {path: requirements.txt, reason: "dependencies; tested (LIC-4, JUDGE-R7)", until: code-reviewer}
+  - {path: package.json, reason: "vendored JavaScript manifest; tested (LIC-3)", until: code-reviewer}
+  - {path: package-lock.json, reason: "vendored JavaScript lock file; tested (LIC-4)", until: code-reviewer}
+  - {path: config/template_manifest.yaml, reason: "template check settings", until: drift-guard}
+  - {path: config/locked_files.yaml, reason: "locked-file check settings", until: drift-guard}
+  - {path: docs/reviews/, reason: "agent review output; checked by scripts/checks/check_reviews.py"}
+  - {path: data/, reason: "data folder notes (datasets are git-ignored)", until: data-reviewer}
