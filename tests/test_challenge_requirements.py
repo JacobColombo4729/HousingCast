@@ -623,6 +623,73 @@ class ChallengeRequirementTests(unittest.TestCase):
                 raise Gap("no pip block in .github/dependabot.yml")
         self.verify("TG-6", check)
 
+    # ------------------------- .github/copilot-instructions.md rules (D-092)
+    def test_TG_37_readme_contract_matches_the_scripts(self):
+        def check():
+            readme = read("README.md")
+            for step, script in (("Setup", "setup.sh"), ("Run", "run.sh"), ("Test", "test.sh")):
+                if not re.search(rf"\|\s*{step}\s*\|\s*`bash scripts/{script}`", readme):
+                    raise Gap(f"README command contract has no {step} row for scripts/{script}")
+            if "requirements.txt" not in read("scripts/setup.sh"):
+                raise Gap("scripts/setup.sh does not install from requirements.txt, so new dependencies would be missed")
+        self.verify("TG-37", check)
+
+    def test_TG_38_core_logic_has_tests(self):
+        def check():
+            if "unittest" not in read("scripts/test.sh"):
+                raise Gap("scripts/test.sh does not run the tests")
+            raise Pending("tests run on every clean checkout; tests of the model's core logic come with the model")
+        self.verify("TG-38", check)
+
+    def test_TG_39_env_ignored_and_example_present(self):
+        def check():
+            if not exists(".env.example"):
+                raise Gap(".env.example is missing")
+            if ".env" in repo_files():
+                raise Gap(".env is committed")
+            out = subprocess.run(["git", "check-ignore", "-q", ".env"], cwd=ROOT)
+            if out.returncode == 128:
+                raise Pending("git is not available")
+            if out.returncode != 0:
+                raise Gap(".env is not git-ignored")
+        self.verify("TG-39", check)
+
+    def test_TG_41_no_datasets_committed_and_provenance_documented(self):
+        def check():
+            files = repo_files()
+            data = [f for f in files if f.startswith("data/") and f not in
+                    ("data/README.md", "data/DATA_SOURCES.md") and not f.startswith("data/sample/")]
+            big = [f for f in files if f not in LARGE_FILE_ALLOWED
+                   and os.path.getsize(os.path.join(ROOT, f)) > LARGE_FILE_BYTES]
+            if data or big:
+                raise Gap("datasets or large files committed: " + ", ".join((data + big)[:5]))
+            filled(section(read("docs/DATA_PROVENANCE.md"), "Dataset Inventory"), "Data Provenance: Dataset Inventory")
+        self.verify("TG-41", check)
+
+    def test_TG_42_license_unchanged(self):
+        def check():
+            if not read("LICENSE").lstrip().startswith("Apache License"):
+                raise Gap("LICENSE is no longer the Apache License 2.0")
+        self.verify("TG-42", check)
+
+    def test_TG_43_no_copyleft_or_unknown_licences(self):
+        def check():
+            bad = [f"{n} ({t or 'no licence metadata'})" for n, t in installed_licences()
+                   if not any(p in t for p in PERMISSIVE) or re.search(r"\b(A?GPL|LGPL|MPL|EUPL)\b", t)]
+            bad += [f"{n} {v} ({t or 'no licence recorded'})" for n, v, t in npm_packages()
+                    if not any(p in t for p in PERMISSIVE) or re.search(r"\b(A?GPL|LGPL|MPL|EUPL)\b", t)]
+            if bad:
+                raise Gap("not clearly permissive: " + ", ".join(bad))
+        self.verify("TG-43", check)
+
+    def test_TG_44_copied_code_recorded(self):
+        def check():
+            if not exists("NOTICE"):
+                raise Gap("NOTICE is missing")
+            filled(section(read("docs/DISCLOSURES.md"), "Generated or Copied Code"),
+                   "Disclosures: Generated or Copied Code")
+        self.verify("TG-44", check)
+
     def test_TG_9_ci_runs_the_script_trio(self):
         def check():
             ci = read(".github/workflows/ci.yml")

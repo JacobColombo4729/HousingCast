@@ -247,6 +247,7 @@ def check_structure(data):
         if not s.get("as_of"):
             errors.append(f"status.yaml {sid}: missing as_of")
         errors += _recheck_errors(s, f"status.yaml {sid}")
+        errors += _reviewer_errors(s, f"status.yaml {sid}")
         for path in s.get("evidence") or []:
             if not os.path.exists(os.path.join(ROOT, path)):
                 errors.append(f"status.yaml {sid}: evidence path does not exist: {path}")
@@ -324,6 +325,29 @@ def check_test_links(data, idset):
     return errors
 
 
+def _reviewer_errors(entry, where):
+    """reviewer (D-090): only on agent checks; must have a definition and a schedule entry (D-091)."""
+    r = entry.get("reviewer")
+    if not r:
+        return []
+    if "agent" not in (entry.get("check") or []):
+        return [f"{where}: reviewer is only for items checked by an agent (check includes agent)"]
+    if not os.path.exists(os.path.join(ROOT, ".claude", "agents", f"{r}.md")):
+        return [f"{where}: reviewer {r!r} has no definition in .claude/agents/"]
+    if r not in _scheduled_agents():
+        return [f"{where}: reviewer {r!r} has no entry in config/agent_schedule.yaml"]
+    return []
+
+
+def _scheduled_agents():
+    """Agent names in config/agent_schedule.yaml (D-091)."""
+    path = os.path.join(ROOT, "config", "agent_schedule.yaml")
+    if not os.path.exists(path):
+        return set()
+    with open(path, encoding="utf-8") as f:
+        return set(((yaml.safe_load(f) or {}).get("agents") or {}).keys())
+
+
 def _recheck_errors(entry, where):
     """recheck_days (D-080): a whole number of days, only on items a person checks.
     remind (D-081): a non-empty sentence printed by every test run."""
@@ -365,6 +389,7 @@ def check_guidance_structure(data, idset):
             if not e.get("check") or not set(e["check"]) <= CHECKS:
                 errors.append(f"{where}: check must be a non-empty subset of {sorted(CHECKS)}")
             errors += _recheck_errors(e, where)
+            errors += _reviewer_errors(e, where)
             if kind == "guidance":
                 for path in e.get("evidence") or []:
                     if not os.path.exists(os.path.join(ROOT, path)):
@@ -382,17 +407,19 @@ def check_guidance_quotes(data):
     git = shutil.which("git")
     for e in (g.get("guidance") or []) + (g.get("discrepancies") or []):
         src = e.get("source", "")
-        if src not in cache:
+        at = str(e.get("template_commit") or commit)
+        key = f"{at}:{src}"
+        if key not in cache:
             text = None
-            if git and commit:
-                out = subprocess.run([git, "show", f"{commit}:{src}"], cwd=ROOT, capture_output=True, text=True)
+            if git and at:
+                out = subprocess.run([git, "show", key], cwd=ROOT, capture_output=True, text=True)
                 text = out.stdout if out.returncode == 0 else None
-            cache[src] = text
-        text = cache[src]
+            cache[key] = text
+        text = cache[key]
         if text is None:
             continue
         if re.sub(r"\s+", " ", e["quote"]).strip() not in re.sub(r"\s+", " ", text):
-            errors.append(f"template_guidance.yaml {e['id']}: quote not found in {src} at commit {commit}")
+            errors.append(f"template_guidance.yaml {e['id']}: quote not found in {src} at commit {at}")
     missing = sorted(k for k, v in cache.items() if v is None)
     if missing:
         notes.append(f"template quotes not checked for {len(missing)} file(s): git history for commit {commit} not available")

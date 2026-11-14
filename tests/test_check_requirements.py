@@ -108,6 +108,12 @@ class StatusFileTests(RuleTestCase):
         self.assertReports(lambda d: d["status"].setdefault("milestones", []).append({"date": "Dec 1", "what": "x"}),
                            "is not YYYY-MM-DD")
 
+    def test_reviewer_needs_an_agent_definition(self):
+        self.assertReports(lambda d: status(d, "PRIN-1").update(reviewer="no-such-agent"), "has no definition in .claude/agents/")
+
+    def test_reviewer_only_for_agent_checks(self):
+        self.assertReports(lambda d: status(d, "GATE-1").update(reviewer="methods-reviewer"), "reviewer is only for items checked by an agent")
+
     def test_missing_evidence_path(self):
         self.assertReports(lambda d: status(d, "GATE-1").update(evidence=["no/such/file.md"]), "does not exist")
 

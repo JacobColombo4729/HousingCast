@@ -19,6 +19,8 @@
 #   relates_to  requirement IDs this guidance helps meet
 #   status      met | partial | not_met | not_started | to_confirm | not_applicable | retired
 #   check       ci | agent | human
+#   reviewer    for agent checks: the agent in .claude/agents/ that reviews it (D-090)
+#   template_commit  optional: the commit to check this quote against, if not the file-wide one
 #   evidence    files that show it (paths must exist)
 #   as_of       date the status was last checked
 #   notes       our notes
@@ -28,7 +30,7 @@
 # here (D-067). TD IDs used earlier are retired and not reused.
 
 version: 1.0
-updated: 2026-11-13
+updated: 2026-11-14
 template_commit: 91f0e73
 
 guidance:
@@ -379,3 +381,164 @@ guidance:
     evidence: []
     as_of: 2026-11-13
     notes: ""
+
+  # ------------------------------------------------ .github/copilot-instructions.md (D-092)
+  # Rules the template gives AI assistants; they apply to Claude (CLAUDE.md). The file was added in
+  # commit 0e585c5, so these quotes are checked against that commit. Its list of gating requirements
+  # repeats GATE-1 to GATE-5 and its project summary repeats SCOPE-3, SCOPE-4 and SCN-5, so neither
+  # is tracked again here.
+  - id: TG-35
+    source: .github/copilot-instructions.md
+    template_commit: 0e585c5
+    quote: "The challenge is methodology-agnostic. Favor clarity and honest, policy-relevant insight over forecasting complexity."
+    relates_to: [PRIN-1, AVOID-4]
+    status: partial
+    check: [agent]
+    reviewer: methods-reviewer
+    evidence: [docs/MODEL_AND_ASSUMPTIONS.md]
+    as_of: 2026-11-14
+    notes: ""
+
+  - id: TG-36
+    source: .github/copilot-instructions.md
+    template_commit: 0e585c5
+    quote: "A non-technical policymaker should be able to follow what the tool does and what it assumes. Keep assumptions explicit, named, and separated from mechanics. Prefer readable, well-labeled code and clear parameter definitions."
+    relates_to: [PRIN-2, JUDGE-T1, JUDGE-R4]
+    status: partial
+    check: [agent]
+    reviewer: methods-reviewer
+    evidence: [docs/MODEL_AND_ASSUMPTIONS.md, config/states/AZ.yaml]
+    as_of: 2026-11-14
+    notes: "The code part moves to the code reviewer when it is added."
+
+  - id: TG-37
+    source: .github/copilot-instructions.md
+    template_commit: 0e585c5
+    quote: "The tool must run from a clean checkout using only the documented setup, run, and test commands in the README. Do not introduce undocumented manual steps. If you add a dependency or a command, update the README's command contract."
+    relates_to: [GATE-1, DEL-5]
+    status: met
+    check: [ci]
+    evidence: [README.md, scripts/setup.sh, requirements.txt]
+    as_of: 2026-11-14
+    notes: "Test: the README contract names all three scripts and setup.sh installs from requirements.txt."
+
+  - id: TG-38
+    source: .github/copilot-instructions.md
+    template_commit: 0e585c5
+    quote: "Write and maintain automated tests for the core analytical logic. Tests must pass on a clean checkout and have a documented run command. When you change the model, update its tests."
+    relates_to: [GATE-2, JUDGE-M5]
+    status: partial
+    check: [ci]
+    evidence: [scripts/test.sh, tests/test_adu_permits.py]
+    as_of: 2026-11-14
+    notes: "Tests of the model's core logic come with the model."
+
+  - id: TG-39
+    source: .github/copilot-instructions.md
+    template_commit: 0e585c5
+    quote: "Never hardcode or commit secrets, API keys, or tokens; read them from environment variables (see `.env.example`) and keep `.env` gitignored."
+    relates_to: [GATE-3]
+    status: met
+    check: [ci]
+    evidence: [.gitignore, .env.example]
+    as_of: 2026-11-14
+    notes: "Test: .env is git-ignored, no .env file is tracked, .env.example exists."
+
+  - id: TG-40
+    source: .github/copilot-instructions.md
+    template_commit: 0e585c5
+    quote: "Avoid introducing dependencies with known critical/high vulnerabilities."
+    relates_to: [GATE-4, JUDGE-R7]
+    status: partial
+    check: [human]
+    evidence: [.github/dependabot.yml]
+    as_of: 2026-11-14
+    notes: "Dependabot alerts are on; confirm none critical or high when adding a dependency."
+
+  - id: TG-41
+    source: .github/copilot-instructions.md
+    template_commit: 0e585c5
+    quote: "Do not commit raw or large datasets. Point to sources and document provenance in docs/DATA_PROVENANCE.md."
+    relates_to: [DATA-1, DATA-2]
+    status: partial
+    check: [ci]
+    evidence: [scripts/get_data.sh, docs/DATA_PROVENANCE.md]
+    as_of: 2026-11-14
+    notes: "Test: no data files or large files tracked; DATA_PROVENANCE.md's dataset inventory filled in."
+
+  - id: TG-42
+    source: .github/copilot-instructions.md
+    template_commit: 0e585c5
+    quote: "Do not change the license without the participant's explicit instruction."
+    relates_to: [LIC-1, GATE-5]
+    status: met
+    check: [ci]
+    evidence: [LICENSE]
+    as_of: 2026-11-14
+    notes: "Test: LICENSE is still the Apache License 2.0 (also locked by the template check)."
+
+  - id: TG-43
+    source: .github/copilot-instructions.md
+    template_commit: 0e585c5
+    quote: "Do **not** add dependencies under copyleft licenses (GPL, AGPL, LGPL, MPL, EUPL) or with noncommercial or unknown licenses."
+    relates_to: [LIC-3, LIC-4]
+    status: met
+    check: [ci]
+    evidence: [requirements.txt, package-lock.json]
+    as_of: 2026-11-14
+    notes: "Test: licences from installed Python metadata and package-lock.json are all permissive."
+
+  - id: TG-44
+    source: .github/copilot-instructions.md
+    template_commit: 0e585c5
+    quote: "If you copy or adapt external code, note it and its license so it can be recorded in NOTICE and docs/DISCLOSURES.md."
+    relates_to: [DISC-4, LEGAL-3]
+    status: not_met
+    check: [ci, human]
+    evidence: [NOTICE, design/mockups/vendor/README.md]
+    as_of: 2026-11-14
+    notes: "Vendored libraries are listed in the vendor README; DISCLOSURES.md's Generated or Copied Code section is still the template."
+
+  - id: TG-45
+    source: .github/copilot-instructions.md
+    template_commit: 0e585c5
+    quote: "When you generate substantive logic, incorporate a pretrained model, or add an external API or hosted service, remind the participant to record it in docs/DISCLOSURES.md, and confirm the terms permit open-source release and downstream use."
+    relates_to: [DISC-1, DISC-2, DISC-3]
+    status: partial
+    check: [agent, human]
+    evidence: [CLAUDE.md]
+    as_of: 2026-11-14
+    notes: "Applies to Claude. The drift guard will check pull requests for it when added."
+
+  - id: TG-46
+    source: .github/copilot-instructions.md
+    template_commit: 0e585c5
+    quote: "Match the participant's existing stack; do not switch languages or frameworks without being asked."
+    relates_to: [PROC-4]
+    status: met
+    check: [agent]
+    evidence: [requirements.txt, package.json]
+    as_of: 2026-11-14
+    notes: "Python and vendored JavaScript. The drift guard will check pull requests for it when added."
+
+  - id: TG-47
+    source: .github/copilot-instructions.md
+    template_commit: 0e585c5
+    quote: "If a required tool does not support the chosen language (for example, CodeQL), rely on the remaining tooling and note the gap rather than forcing a change."
+    relates_to: [TECH-2]
+    status: not_applicable
+    check: [human]
+    evidence: [.github/workflows/codeql.yml]
+    as_of: 2026-11-14
+    notes: "CodeQL supports both languages used (Python, JavaScript)."
+
+  - id: TG-48
+    source: .github/copilot-instructions.md
+    template_commit: 0e585c5
+    quote: "slide deck no more than 30 slides; Model & Assumptions Overview no more than 25 pages; policy scenario comparison up to 4 pages; demo video 5 minutes."
+    relates_to: [DEL-2, DEL-3, DEL-4, DEL-6]
+    status: not_started
+    check: [human]
+    evidence: []
+    as_of: 2026-11-14
+    notes: "The submission packager will count these at the freeze when added."

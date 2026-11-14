@@ -6,6 +6,7 @@
 #   status    met | partial | not_met | not_started | to_confirm (a person must
 #             confirm a fact the repo cannot show) | not_applicable | retired
 #   check     how it is verified: ci | agent | human
+#   reviewer  for agent checks: the agent in .claude/agents/ that reviews it (D-090)
 #   evidence  files that show it (paths must exist)
 #   as_of     date the status was last checked
 #   notes     gaps and next steps
@@ -41,6 +42,7 @@ status:
   - id: "PRIN-3"
     status: "partial"
     check: ["agent", "human"]
+    reviewer: "methods-reviewer"
     evidence: ["planning/plan_v4/notes/decision_log.md"]
     as_of: "2026-11-13"
     notes: "Assumptions are recorded in the decision log; they must also be described and justified in the tool and the Model & Assumptions Overview."
@@ -69,6 +71,7 @@ status:
   - id: "SCOPE-1"
     status: "not_met"
     check: ["ci", "agent"]
+    reviewer: "methods-reviewer"
     evidence: []
     as_of: "2026-11-13"
     notes: "No model yet. CI should test that place and county results sum to the state total."
@@ -76,16 +79,18 @@ status:
   - id: "SCOPE-2"
     status: "partial"
     check: ["ci", "agent"]
+    reviewer: "methods-reviewer"
     evidence: ["planning/plan_v4/notes/decision_log.md"]
     as_of: "2026-11-13"
     notes: "Baseline defined (D-030, D-036) but not computed by tested code. Two figures exist (about 51,600 and 59,300 a year); pick one and record why."
 
   - id: "SCOPE-3"
-    status: "not_met"
+    status: "partial"
     check: ["ci", "agent"]
+    reviewer: "methods-reviewer"
     evidence: ["config/states/AZ.yaml"]
-    as_of: "2026-11-13"
-    notes: "Three scenarios configured with placeholder effects only. Direction under review (middle housing led)."
+    as_of: "2026-11-14"
+    notes: "Three scenarios configured with placeholder effects only. Direction under review (middle housing led). Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met."
 
   - id: "SCOPE-4"
     status: "partial"
@@ -97,6 +102,7 @@ status:
   - id: "SCOPE-5"
     status: "partial"
     check: ["agent", "human"]
+    reviewer: "methods-reviewer"
     evidence: ["planning/plan_v4/notes/decision_log.md"]
     as_of: "2026-11-13"
     notes: "D-017 chooses total units permitted; the justification must appear in the Model & Assumptions Overview and in the tool."
@@ -104,6 +110,7 @@ status:
   - id: "SCOPE-6"
     status: "not_met"
     check: ["ci", "agent"]
+    reviewer: "methods-reviewer"
     evidence: []
     as_of: "2026-11-13"
     notes: "Plan: a fixed four-part card per scenario in the tool and the documents; CI fails if any part is empty."
@@ -125,6 +132,7 @@ status:
   - id: "SCN-1"
     status: "partial"
     check: ["ci", "agent"]
+    reviewer: "methods-reviewer"
     evidence: ["config/states/AZ.yaml", "config/reform_events.yaml"]
     as_of: "2026-11-13"
     notes: "One of five; at least three required. Needed if ADUs are compared with middle housing."
@@ -132,6 +140,7 @@ status:
   - id: "SCN-2"
     status: "not_met"
     check: ["ci", "agent"]
+    reviewer: "methods-reviewer"
     evidence: ["config/reform_events.yaml"]
     as_of: "2026-11-13"
     notes: "Teams may assume setbacks and lot coverage do not constrain 2-6 units. D-054: larger projects are a side note."
@@ -139,16 +148,18 @@ status:
   - id: "SCN-3"
     status: "not_started"
     check: ["agent", "human"]
+    reviewer: "methods-reviewer"
     evidence: []
     as_of: "2026-11-13"
     notes: "Only if chosen. Higher heights and/or FAR near major transit; parking may be assumed reduced or eliminated."
 
   - id: "SCN-4"
-    status: "not_met"
+    status: "partial"
     check: ["agent", "human"]
+    reviewer: "methods-reviewer"
     evidence: ["config/states/AZ.yaml"]
-    as_of: "2026-11-13"
-    notes: "Only if chosen. The feasibility check (D-053) can answer it: builders provide the spaces that pay for themselves."
+    as_of: "2026-11-14"
+    notes: "Only if chosen. The feasibility check (D-053) can answer it: builders provide the spaces that pay for themselves. Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met."
 
   - id: "SCN-5"
     status: "partial"
@@ -160,6 +171,7 @@ status:
   - id: "AVOID-1"
     status: "met"
     check: ["agent"]
+    reviewer: "methods-reviewer"
     evidence: ["planning/plan_v4/notes/decision_log.md"]
     as_of: "2026-11-13"
     notes: "D-027, D-028: results by city, county and state. Parcels may be used inside the model, never shown as results."
@@ -167,6 +179,7 @@ status:
   - id: "AVOID-2"
     status: "partial"
     check: ["agent", "human"]
+    reviewer: "methods-reviewer"
     evidence: ["planning/plan_v4/notes/decision_log.md"]
     as_of: "2026-11-13"
     notes: "D-052: simple supervised models whose effects can be read directly; no unsupervised ML."
@@ -181,6 +194,7 @@ status:
   - id: "AVOID-4"
     status: "partial"
     check: ["ci", "agent"]
+    reviewer: "methods-reviewer"
     evidence: []
     as_of: "2026-11-13"
     notes: "Mockup shows ranges, but they come from made-up spreads. CI should check every published result has a low, middle and high value."
@@ -617,6 +631,7 @@ status:
   - id: "JUDGE-T1"
     status: "partial"
     check: ["agent"]
+    reviewer: "methods-reviewer"
     evidence: []
     as_of: "2026-11-13"
     notes: ""
@@ -638,6 +653,7 @@ status:
   - id: "JUDGE-T4"
     status: "not_met"
     check: ["agent"]
+    reviewer: "methods-reviewer"
     evidence: []
     as_of: "2026-11-13"
     notes: ""
@@ -750,20 +766,23 @@ status:
   - id: "JUDGE-M1"
     status: "partial"
     check: ["agent", "human"]
+    reviewer: "methods-reviewer"
     evidence: []
     as_of: "2026-11-13"
     notes: "D-053 feasibility mechanism."
 
   - id: "JUDGE-M2"
-    status: "not_met"
+    status: "partial"
     check: ["agent", "human"]
+    reviewer: "methods-reviewer"
     evidence: []
-    as_of: "2026-11-13"
-    notes: "Every parameter needs a source and a range."
+    as_of: "2026-11-14"
+    notes: "Every parameter needs a source and a range. Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met."
 
   - id: "JUDGE-M3"
     status: "not_met"
     check: ["agent", "human"]
+    reviewer: "methods-reviewer"
     evidence: []
     as_of: "2026-11-13"
     notes: ""
@@ -771,6 +790,7 @@ status:
   - id: "JUDGE-M4"
     status: "partial"
     check: ["ci", "agent"]
+    reviewer: "methods-reviewer"
     evidence: []
     as_of: "2026-11-13"
     notes: "One results file feeds the tool and the documents (plan v4); CI to check the numbers match."
@@ -785,6 +805,7 @@ status:
   - id: "JUDGE-P1"
     status: "not_met"
     check: ["agent", "human"]
+    reviewer: "methods-reviewer"
     evidence: []
     as_of: "2026-11-13"
     notes: ""
@@ -792,20 +813,23 @@ status:
   - id: "JUDGE-P2"
     status: "not_met"
     check: ["agent", "human"]
+    reviewer: "methods-reviewer"
     evidence: []
     as_of: "2026-11-13"
     notes: ""
 
   - id: "JUDGE-P3"
-    status: "not_met"
+    status: "partial"
     check: ["agent", "human"]
+    reviewer: "methods-reviewer"
     evidence: []
-    as_of: "2026-11-13"
-    notes: ""
+    as_of: "2026-11-14"
+    notes: " Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met."
 
   - id: "JUDGE-P4"
     status: "partial"
     check: ["agent", "human"]
+    reviewer: "methods-reviewer"
     evidence: ["config/states/NV.yaml"]
     as_of: "2026-11-13"
     notes: "Plan: demonstrate a state with less complete data (registry, maturity labels, state packs)."

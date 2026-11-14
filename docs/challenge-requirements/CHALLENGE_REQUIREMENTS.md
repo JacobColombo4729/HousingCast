@@ -15,10 +15,10 @@ What the organizers' starter template adds beyond these documents is tracked sep
 
 | Status | Gates | Required | Scored | Guidance | Process | Total |
 |---|---|---|---|---|---|---|
-| Not met | 1 | 12 | 9 | 0 | 0 | 22 |
+| Not met | 1 | 10 | 7 | 0 | 0 | 18 |
 | Not started | 0 | 10 | 0 | 2 | 2 | 14 |
 | To confirm | 0 | 10 | 0 | 0 | 0 | 10 |
-| Partly met | 3 | 17 | 16 | 6 | 1 | 43 |
+| Partly met | 3 | 19 | 18 | 6 | 1 | 47 |
 | Met | 4 | 6 | 4 | 3 | 0 | 17 |
 | n/a | 0 | 2 | 1 | 1 | 4 | 8 |
 | **All** | | | | | | **114** |
@@ -79,7 +79,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 |---|---|---|---|---|---|---|
 | SCOPE-1 | Tools may estimate impacts at smaller levels of geography but should aggregate them to the state level. | rules §7a; handbook p.1 (item 1) | required | Not met | ci, agent | No model yet. CI should test that place and county results sum to the state total. |
 | SCOPE-2 | all tools must estimate a baseline scenario, which models housing production under the current regulatory and economic environment without policy changes. | rules §7a; handbook p.2 (Benchmark Policy Scenarios) | required | Partly met | ci, agent | Baseline defined (D-030, D-036) but not computed by tested code. Two figures exist (about 51,600 and 59,300 a year); pick one and record why. |
-| SCOPE-3 | A Submission must model a baseline scenario plus at least three of the five benchmark policy scenarios defined in the Benchmark Policy Scenarios section of the Challenge Handbook aggregated to the state level. | rules §7a; handbook p.2 | required | Not met | ci, agent | Three scenarios configured with placeholder effects only. Direction under review (middle housing led). |
+| SCOPE-3 | A Submission must model a baseline scenario plus at least three of the five benchmark policy scenarios defined in the Benchmark Policy Scenarios section of the Challenge Handbook aggregated to the state level. | rules §7a; handbook p.2 | required | Partly met | ci, agent | Three scenarios configured with placeholder effects only. Direction under review (middle housing led). Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
 | SCOPE-4 | Teams should assume a five year time horizon. | handbook p.2 | required | Partly met | ci | Planned (plan v4); CI should assert horizon = 5 in every scenario output. |
 | SCOPE-5 | Teams may choose the housing outcome they model (e.g., permits, starts, completions, or housing stock growth), but must clearly define and justify that choice. | handbook p.2 | required | Partly met | agent, human | D-017 chooses total units permitted; the justification must appear in the Model & Assumptions Overview and in the tool. |
 | SCOPE-6 | For each scenario addressed, Teams should demonstrate: How the scenario changes the tool's outputs relative to the baseline; What drives the differences (assumptions, data, model mechanics); How sensitive the results are to key inputs and assumptions; and What the model cannot tell policymakers about the scenario. | handbook p.2 | required | Not met | ci, agent | Plan: a fixed four-part card per scenario in the tool and the documents; CI fails if any part is empty. |
@@ -93,7 +93,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | SCN-1 | Model the effect of allowing one ADU on parcels with existing single-family buildings. Assume detached and semi-detached ADUs of at least 600 square feet are allowed, and no additional parking is required. | handbook p.2 (scenario 1) | required | Partly met | ci, agent | One of five; at least three required. Needed if ADUs are compared with middle housing. |
 | SCN-2 | Model the effect of allowing 2–6 dwelling units on parcels currently restricted to single-family use, with building heights up to three stories. | handbook p.2-3 (scenario 2) | required | Not met | ci, agent | Teams may assume setbacks and lot coverage do not constrain 2-6 units. D-054: larger projects are a side note. |
 | SCN-3 | Teams should define major transit stops and justify their transit proximity threshold. | handbook p.3 (scenario 3) | required | Not started | agent, human | Only if chosen. Higher heights and/or FAR near major transit; parking may be assumed reduced or eliminated. |
-| SCN-4 | Specify assumptions about developer-provided parking in the absence of mandates. | handbook p.3 (scenario 4) | required | Not met | agent, human | Only if chosen. The feasibility check (D-053) can answer it: builders provide the spaces that pay for themselves. |
+| SCN-4 | Specify assumptions about developer-provided parking in the absence of mandates. | handbook p.3 (scenario 4) | required | Partly met | agent, human | Only if chosen. The feasibility check (D-053) can answer it: builders provide the spaces that pay for themselves. Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
 | SCN-5 | For comparability across submissions, Teams should assume development fees total $50,000 per unit across all major fee categories. | handbook p.3 (scenario 5) | required | Partly met | ci | Only if chosen. 50% cut across planning, environmental review, building and impact fees. Benchmark set in AZ.yaml; CI should assert 50,000 and 0.5. |
 
 ## What to avoid
@@ -250,7 +250,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | ID | Quote | Source | Kind | Status (ours) | Check (ours) | Notes (ours) |
 |---|---|---|---|---|---|---|
 | JUDGE-M1 | Alignment with economic and land-use logic. | rules §8 (Methodological Soundness, 15%) | scored | Partly met | agent, human | D-053 feasibility mechanism. |
-| JUDGE-M2 | Validity of parameter choices. | rules §8 (Methodological Soundness) | scored | Not met | agent, human | Every parameter needs a source and a range. |
+| JUDGE-M2 | Validity of parameter choices. | rules §8 (Methodological Soundness) | scored | Partly met | agent, human | Every parameter needs a source and a range. Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
 | JUDGE-M3 | Reasonableness of sensitivity ranges. | rules §8 (Methodological Soundness) | scored | Not met | agent, human |  |
 | JUDGE-M4 | Internal consistency. | rules §8 (Methodological Soundness) | scored | Partly met | ci, agent | One results file feeds the tool and the documents (plan v4); CI to check the numbers match. |
 | JUDGE-M5 | Tests demonstrate the code implements the stated methodology. | rules §8 (Methodological Soundness) | scored | Not met | ci, agent |  |
@@ -261,7 +261,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 |---|---|---|---|---|---|---|
 | JUDGE-P1 | Drivers behind differences across scenarios. | rules §8 (Policy Insight & Interpretation, 10%) | scored | Not met | agent, human |  |
 | JUDGE-P2 | Which assumptions matter most, with evidence they are reasonable. | rules §8 (Policy Insight & Interpretation) | scored | Not met | agent, human |  |
-| JUDGE-P3 | What the model cannot say, and where it can be appropriately applied. | rules §8 (Policy Insight & Interpretation) | scored | Not met | agent, human |  |
+| JUDGE-P3 | What the model cannot say, and where it can be appropriately applied. | rules §8 (Policy Insight & Interpretation) | scored | Partly met | agent, human |  Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
 | JUDGE-P4 | participants demonstrating the ability to apply their methodology to states with less complete data will be judged more favorably than those who model only states with complete datasets. | rules §8 (Policy Insight & Interpretation) | scored | Partly met | agent, human | Plan: demonstrate a state with less complete data (registry, maturity labels, state packs). |
 
 ## Judging: weights

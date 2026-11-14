@@ -34,6 +34,9 @@ echo "== Challenge requirements (docs/challenge-requirements/)"
 echo "== Locked files (config/locked_files.yaml)"
 "$PY" scripts/checks/check_locked_files.py
 
+echo "== Agent reviews (docs/reviews/)"
+"$PY" scripts/checks/check_reviews.py
+
 echo "== Starter template files (config/template_manifest.yaml)"
 "$PY" scripts/checks/check_template.py
 

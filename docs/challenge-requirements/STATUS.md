@@ -21,7 +21,7 @@ Updated: 2026-11-13
 | PRIN-6 | met | human | `CLAUDE.md`, `docs/challenge-requirements/challenge_requirements.yaml` | 2026-11-13 | The authority order in CLAUDE.md and challenge_requirements.yaml follows it. The Handbook's checklist is advisory; the Official Rules decide completeness. |
 | SCOPE-1 | not_met | ci, agent |  | 2026-11-13 | No model yet. CI should test that place and county results sum to the state total. |
 | SCOPE-2 | partial | ci, agent | `planning/plan_v4/notes/decision_log.md` | 2026-11-13 | Baseline defined (D-030, D-036) but not computed by tested code. Two figures exist (about 51,600 and 59,300 a year); pick one and record why. |
-| SCOPE-3 | not_met | ci, agent | `config/states/AZ.yaml` | 2026-11-13 | Three scenarios configured with placeholder effects only. Direction under review (middle housing led). |
+| SCOPE-3 | partial | ci, agent | `config/states/AZ.yaml` | 2026-11-14 | Three scenarios configured with placeholder effects only. Direction under review (middle housing led). Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
 | SCOPE-4 | partial | ci | `config/states/AZ.yaml` | 2026-11-13 | Planned (plan v4); CI should assert horizon = 5 in every scenario output. |
 | SCOPE-5 | partial | agent, human | `planning/plan_v4/notes/decision_log.md` | 2026-11-13 | D-017 chooses total units permitted; the justification must appear in the Model & Assumptions Overview and in the tool. |
 | SCOPE-6 | not_met | ci, agent |  | 2026-11-13 | Plan: a fixed four-part card per scenario in the tool and the documents; CI fails if any part is empty. |
@@ -30,7 +30,7 @@ Updated: 2026-11-13
 | SCN-1 | partial | ci, agent | `config/states/AZ.yaml`, `config/reform_events.yaml` | 2026-11-13 | One of five; at least three required. Needed if ADUs are compared with middle housing. |
 | SCN-2 | not_met | ci, agent | `config/reform_events.yaml` | 2026-11-13 | Teams may assume setbacks and lot coverage do not constrain 2-6 units. D-054: larger projects are a side note. |
 | SCN-3 | not_started | agent, human |  | 2026-11-13 | Only if chosen. Higher heights and/or FAR near major transit; parking may be assumed reduced or eliminated. |
-| SCN-4 | not_met | agent, human | `config/states/AZ.yaml` | 2026-11-13 | Only if chosen. The feasibility check (D-053) can answer it: builders provide the spaces that pay for themselves. |
+| SCN-4 | partial | agent, human | `config/states/AZ.yaml` | 2026-11-14 | Only if chosen. The feasibility check (D-053) can answer it: builders provide the spaces that pay for themselves. Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
 | SCN-5 | partial | ci | `config/states/AZ.yaml` | 2026-11-13 | Only if chosen. 50% cut across planning, environmental review, building and impact fees. Benchmark set in AZ.yaml; CI should assert 50,000 and 0.5. |
 | AVOID-1 | met | agent | `planning/plan_v4/notes/decision_log.md` | 2026-11-13 | D-027, D-028: results by city, county and state. Parcels may be used inside the model, never shown as results. |
 | AVOID-2 | partial | agent, human | `planning/plan_v4/notes/decision_log.md` | 2026-11-13 | D-052: simple supervised models whose effects can be read directly; no unsupervised ML. |
@@ -117,13 +117,13 @@ Updated: 2026-11-13
 | JUDGE-U4 | partial | ci, human |  | 2026-11-13 | In-tool AI is the main stability risk (P-19). |
 | JUDGE-U5 | partial | agent |  | 2026-11-13 | Add a glossary in the tool. |
 | JUDGE-M1 | partial | agent, human |  | 2026-11-13 | D-053 feasibility mechanism. |
-| JUDGE-M2 | not_met | agent, human |  | 2026-11-13 | Every parameter needs a source and a range. |
+| JUDGE-M2 | partial | agent, human |  | 2026-11-14 | Every parameter needs a source and a range. Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
 | JUDGE-M3 | not_met | agent, human |  | 2026-11-13 |  |
 | JUDGE-M4 | partial | ci, agent |  | 2026-11-13 | One results file feeds the tool and the documents (plan v4); CI to check the numbers match. |
 | JUDGE-M5 | not_met | ci, agent | `config/preregistration.yaml` | 2026-11-13 |  |
 | JUDGE-P1 | not_met | agent, human |  | 2026-11-13 |  |
 | JUDGE-P2 | not_met | agent, human |  | 2026-11-13 |  |
-| JUDGE-P3 | not_met | agent, human |  | 2026-11-13 |  |
+| JUDGE-P3 | partial | agent, human |  | 2026-11-14 |  Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
 | JUDGE-P4 | partial | agent, human | `config/states/NV.yaml` | 2026-11-13 | Plan: demonstrate a state with less complete data (registry, maturity labels, state packs). |
 | JUDGE-W1 | not_applicable | human |  | 2026-11-13 | Reference: how the five criteria are weighted. Transparency carries the most weight and breaks ties (JUDGE-TIE). |
 | JUDGE-TIE | not_applicable | human |  | 2026-11-13 | One more reason Transparency comes first. |
