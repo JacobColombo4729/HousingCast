@@ -34,7 +34,7 @@ class DueTests(unittest.TestCase):
                          ["cannot tell what changed since the last review"])
 
     def test_scope_only_agents_ignore_changes(self):
-        self.assertFalse(s.load_schedule()["simplifier"].get("trigger_on_change", True))
+        self.assertFalse(s.load_schedule()["distiller"].get("trigger_on_change", True))
 
     def test_schedule_names_real_agents(self):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

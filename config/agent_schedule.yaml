@@ -36,7 +36,7 @@ agents:
     max_age_days: 7
     milestones: ["2026-12-10"]
 
-  simplifier:
+  distiller:
     trigger_on_change: false
     watches:
       - src/
@@ -50,6 +50,7 @@ agents:
       - docs/challenge-requirements/
       - docs/CHALLENGE_SPEC.md
       - docs/CODE_STYLE.md
+      - docs/DESIGN_PRINCIPLES.md
       - docs/DATA_PROVENANCE.md
       - docs/DISCLOSURES.md
       - docs/MODEL_AND_ASSUMPTIONS.md

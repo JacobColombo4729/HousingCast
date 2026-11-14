@@ -52,29 +52,37 @@ items:
 Every item assigned to the reviewer appears once. `cannot_assess` is for work not built yet
 (say what is missing in `reasoning`).
 
-## Proposals format (the simplifier)
+## Proposals format (the distiller)
 
-The simplifier proposes and a person decides (D-094). Its summary opens with a map of what each area
-of the project is for; then proposals, ranked by value.
+The distiller proposes and a person decides (D-094). Its summary opens with the purpose map (what each
+area, folder and file is for, one sentence each); then proposals, ranked by value. Format 2 (D-095)
+adds `pith`, `principles` (IDs from `docs/DESIGN_PRINCIPLES.md`), `axis` for additions and syntheses,
+and `references` for anything that moves, merges, renames or goes.
 
 ```yaml
-reviewer: simplifier
+reviewer: distiller
 date: 2026-11-14
 commit: 54e1d8f
+format: 2
 summary: >-
-  Concept map: what each area is for, in a few sentences each. Then the overall picture.
+  Purpose map: what each area, folder and file is for, one sentence each. Then the overall picture.
 proposals:
   - id: S1
     title: One loader for the state settings
     concept: What this part of the project is doing, in plain words.
     files: [src/housing_model/ingest/adu_permits.py, scripts/fetch_az_adu_permits.py]
-    change: merge                  # cut | merge | restructure | rewrite | add
+    change: synthesize             # cut | merge | synthesize | restructure | rename | rewrite | add
+    pith: Every caller loads a state's settings the same way, in one place.
+    principles: [DP-3, DP-4]       # IDs from docs/DESIGN_PRINCIPLES.md
+    axis: state                    # add/synthesize: state | dataset | scenario | year | outcome | none
+    references:                    # cut/merge/synthesize/restructure/rename: every file that mentions it
+      - design/build_mockup_data.py
     proposal: What to do.
     why_simpler: What becomes simpler, and for whom (a judge, a teammate, the code).
     what_it_costs: What the current form buys and what would be lost or must be kept.
     risk: low                      # low | medium | high
     protects: [JUDGE-R4]           # requirement IDs, tests or decisions it must keep satisfied
-    decision: pending              # pending | yes | no | later  (set by a person)
+    decision: "pending"            # "pending" | "yes" | "no" | "later", quoted (set by a person)
 ```
 
 ## Changes format (the commenter)

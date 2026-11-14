@@ -6,7 +6,7 @@ Each docs/reviews/<YYYY-MM-DD>/<agent>.yaml must follow docs/reviews/README.md: 
 definition in .claude/agents/ and the date matches the folder. Then, by format:
 - verdicts (`items`): every item assigned to the reviewer in status.yaml or template_guidance.yaml
   appears exactly once with a valid verdict and, unless it is cannot_assess, evidence that exists;
-- proposals (`proposals`, the simplifier): each proposal is complete, with files that exist and a
+- proposals (`proposals`, the distiller): each proposal is complete, with files that exist and a
   decision of pending, yes, no or later;
 - changes (`changes`, the commenter): the branch and each changed file.
 """
@@ -20,7 +20,9 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 VERDICTS = ("meets", "partly", "does_not_meet", "cannot_assess")
-CHANGES = ("cut", "merge", "restructure", "rewrite", "add")
+CHANGES = ("cut", "merge", "synthesize", "restructure", "rename", "rewrite", "add")
+AXES = ("state", "dataset", "scenario", "year", "outcome", "none")
+NEEDS_REFERENCES = ("cut", "merge", "synthesize", "restructure", "rename")
 RISKS = ("low", "medium", "high")
 DECISIONS = ("pending", "yes", "no", "later")
 
@@ -29,9 +31,20 @@ def _paths_missing(paths, root):
     return [p for p in paths if not os.path.exists(os.path.join(root, str(p).split(":")[0]))]
 
 
+def principle_ids(root):
+    """DP-n IDs defined in docs/DESIGN_PRINCIPLES.md (D-095)."""
+    path = os.path.join(root, "docs", "DESIGN_PRINCIPLES.md")
+    if not os.path.exists(path):
+        return set()
+    with open(path, encoding="utf-8") as f:
+        return set(re.findall(r"^### (DP-\d+)", f.read(), re.M))
+
+
 def check_proposals(rel, review, root):
-    """The proposals format (simplifier, D-094)."""
+    """The proposals format (distiller, D-094; format 2 adds pith, principles, axis, references, D-095)."""
     problems = []
+    v2 = review.get("format", 1) >= 2
+    known = principle_ids(root) if v2 else set()
     proposals = review.get("proposals") or []
     if not proposals:
         problems.append(f"{rel}: proposals is empty")
@@ -48,11 +61,26 @@ def check_proposals(rel, review, root):
         if p.get("risk") not in RISKS:
             problems.append(f"{where}: risk {p.get('risk')!r} not in {RISKS}")
         if p.get("decision") not in DECISIONS:
-            problems.append(f"{where}: decision {p.get('decision')!r} not in {DECISIONS}")
+            hint = " (quote it: bare yes/no are read as true/false)" if isinstance(p.get("decision"), bool) else ""
+            problems.append(f"{where}: decision {p.get('decision')!r} not in {DECISIONS}{hint}")
         if not p.get("files"):
             problems.append(f"{where}: needs at least one file")
         for m in _paths_missing(p.get("files") or [], root):
             problems.append(f"{where}: file does not exist: {m}")
+        if not v2:
+            continue
+        if not str(p.get("pith") or "").strip():
+            problems.append(f"{where}: pith is empty (the one sentence the proposed shape captures)")
+        cited = p.get("principles") or []
+        if not cited:
+            problems.append(f"{where}: cite at least one principle from docs/DESIGN_PRINCIPLES.md")
+        for c in cited:
+            if c not in known:
+                problems.append(f"{where}: unknown principle {c!r}")
+        if p.get("change") in ("add", "synthesize") and p.get("axis") not in AXES:
+            problems.append(f"{where}: an {p.get('change')} proposal needs an axis in {AXES}")
+        if p.get("change") in NEEDS_REFERENCES and not p.get("references"):
+            problems.append(f"{where}: a {p.get('change')} proposal must list every file that references what changes")
     return problems
 
 
