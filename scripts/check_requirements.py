@@ -23,44 +23,29 @@ Usage:
 
     python3 scripts/check_requirements.py            # check, then rewrite the Markdown views
     python3 scripts/check_requirements.py --check    # check only; fail if a Markdown view is stale (CI)
-    python3 scripts/check_requirements.py --coverage-report outputs/requirements_coverage.md
-                                                     # also write a full-text view (local only;
-                                                     # outputs/ is git-ignored)
 
 Checks:
-  1. Structure: unique IDs; allowed kinds; each basis cites a kind rule of the same
+  1. Structure: every item marked `ci` has a test named after its ID, and no
+     test names an item not marked `ci` (D-074); unique IDs; allowed kinds; each basis cites a kind rule of the same
      kind; the same IDs in challenge_requirements.yaml and status.yaml; evidence paths exist;
      every coverage entry is either included (ids) or excluded with a defined
      category; every requirement traced to at least one sentence.
-  2. Against the local PDFs in docs/challenge-requirements/source/ (git-ignored;
-     missing PDFs fail on your own computer and are skipped only in CI, where the
-     CI environment variable is set): checksums match; every
-     quote appears word for word; the documents' sentences match coverage.yaml one
-     for one, so a missing, new or changed sentence fails; every sentence inside a
-     quote is mapped to it; and each category's
-     guard holds (for example, only Glossary sentences may be `definition`). Reads the PDFs
-     with pypdfium2 (Apache-2.0/BSD-3-Clause; see requirements.txt and decision D-069).
+  2. The challenge PDFs in docs/challenge-requirements/source/ (git-ignored) still
+     match the SHA-256 fingerprints in challenge_requirements.yaml. If the organizers
+     change a document (Rules §22, LEGAL-11), the fingerprint changes and the check
+     fails: the requirements and coverage must then be re-reviewed by hand. Missing
+     PDFs fail on your own computer and are skipped only in CI, where the CI
+     environment variable is set. (Quotes and coverage were verified against the
+     PDFs' text during the November 13 review; that sentence-by-sentence comparison
+     was retired once the review was done, D-075.)
   3. The Markdown views are exactly what the source files produce. Rendering is a
      pure function of the source files, so the same files always give the same views.
 
-Guards (enforced for excluded sentences when the PDFs are present):
-  definition  only Glossary sentences, and every Glossary sentence
-  faq         only FAQ sentences, and every FAQ sentence
-  heading     at most 10 words, or website navigation text
-  legal       Official Rules only
-  platform    mentions the Platform;  mentors: mentions mentors
-  party       names the Sponsor or Administrator or gives their address
-  organizer   mentions the organizers or what they do
-Excluded heading, platform, mentors, party and organizer sentences that contain
-an obligation word (must, shall, should, required, may not, encouraged,
-recommended, only) need a note saying why they are not requirements.
-
-Exit code 0 when everything passes, 1 otherwise. Standard library plus PyYAML and
-pypdfium2 (pip install -r requirements.txt).
+Exit code 0 when everything passes, 1 otherwise. Standard library plus PyYAML.
 """
 
 import argparse
-import difflib
+import datetime
 import hashlib
 import os
 import re
@@ -120,38 +105,6 @@ SECTIONS = [  # (key, title, pattern an ID must match in full)
     ("JUDGE-TIE", "Judging: tie-break", r"JUDGE-TIE"),
 ]
 
-# Words that make an exclusion need a written `note` (see the docstring).
-TRIGGERS = re.compile(r"\b(must|shall|should|required|may not|must not|encouraged|recommended|only)\b", re.I)
-NOTE_NOT_NEEDED = ("definition", "faq", "legal")  # categories whose wording often contains these words
-
-# What each code's guard enforces (listed in the docstring).
-ORGANIZER_WORDS = ("Sponsor", "Administrator", "judg", "Judg", "winner", "Winner", "prize", "Prize",
-                   " win ", "demo", "presentation", "Period", "Request", "gallery", "report")
-
-
-def guard(code, doc, index, text, sections):
-    """Return an error message if the code's guard fails, else None."""
-    gl, faq = sections.get("glossary", range(0)), sections.get("faq", range(0))
-    if code == "definition":
-        return None if doc == "handbook" and index in gl else "only Glossary sentences may be `definition`"
-    if code == "faq":
-        return None if doc == "handbook" and index in faq else "only FAQ sentences may be `faq`"
-    if code == "heading":
-        return None if (len(text.split()) <= 10 or "About Schedule FAQ" in text) else "`heading` must be at most 10 words, or navigation text"
-    if code == "legal":
-        return None if doc == "rules" else "`legal` applies to the Official Rules only"
-    if code == "platform":
-        return None if "Platform" in text else "`platform` must mention the Platform"
-    if code == "mentors":
-        return None if "mentor" in text else "`mentors` must mention mentors"
-    if code == "party":
-        return None if any(w in text for w in ("Arnold Ventures", "The Turnout", "Box 7316")) else "`party` must name the Sponsor or Administrator"
-    if code == "organizer":
-        padded = f" {text} "
-        return None if any(w in padded for w in ORGANIZER_WORDS) else "`organizer` must mention the organizers or what they do"
-    return None
-
-
 # --------------------------------------------------------------- loading
 
 def load():
@@ -199,13 +152,11 @@ COVERAGE_INTRO = """# Coverage of the two documents
 
 <!-- Generated by scripts/check_requirements.py from coverage.yaml. Do not edit by hand. -->
 
-Every sentence, list item and heading of the Official Rules and the Participant Handbook, accounted for (decision log D-056 to D-063). `scripts/check_requirements.py` splits each local PDF into segments the same way every time and compares them with `coverage.yaml` (shown below), in order, by hash. A new, changed or missing sentence fails the check.
+Every sentence, list item and heading of the Official Rules and the Participant Handbook, accounted for in the manual review of November 13, 2026 (decision log D-056 to D-063, D-075). The hash and first words (Starts) identify each segment as it was read then. The checker no longer re-reads the PDFs' text: it checks their SHA-256 fingerprints, and if either document changes, the review must be redone for that document.
 
-Each segment is either **included**, with the requirement IDs it supports, or **excluded** after manual review, with one category from the table below and, optionally, linked requirements. Excluded heading, platform, mentors, party and organizer segments that contain an obligation word (must, shall, should, required, may not, encouraged, recommended, only) need a note saying why they are not requirements.
+Each segment is either **included**, with the requirement IDs it supports, or **excluded** after manual review, with one category from the table below and, optionally, linked requirements.
 
-Only the first words of each segment are stored (Starts): the documents are the organizers' copyright (D-002). For a full-text view, run `python3 scripts/check_requirements.py --coverage-report outputs/requirements_coverage.md` (local only; `outputs/` is git-ignored).
-
-Handbook segment 77 contains "Can we use ... augmented ... computation?", a note our team added to the PDF, interleaved with the Handbook's dataset list."""
+Only the first words of each segment are stored: the documents are the organizers' copyright (D-002)."""
 
 
 def format_coverage(cov):
@@ -243,68 +194,6 @@ def codes(data):
     return [c["code"] for c in categories(data)]
 
 
-# ------------------------------------------------------ text segmentation
-# Must stay identical to the splitter that built coverage.yaml ("splitter: v2":
-# pdf_text below, then normalize and segments).
-# Changing it changes every hash: bump the version and rebuild the ledger.
-
-# The challenge website's menu, printed on each page; page furniture like the headers and footers.
-SITE_MENU = re.compile(r"About\s+Schedule\s+FAQ\s+Register\s+Handbook\s+Official\s+Rules")
-
-
-def pdf_text(path):
-    """All the text of a PDF, page by page, read with PDFium (pypdfium2).
-    Raises ImportError when pypdfium2 is not installed."""
-    import pypdfium2
-    pdf = pypdfium2.PdfDocument(path)
-    try:
-        pages = []
-        for i in range(len(pdf)):
-            page = pdf[i]
-            textpage = page.get_textpage()
-            pages.append(textpage.get_text_range())
-            textpage.close()
-            page.close()
-        return "\f".join(pages)
-    finally:
-        pdf.close()
-
-
-def normalize(text):
-    """PDF text to a comparable form: no print headers or footers or website menu,
-    straight quotes, single spaces, line-break hyphens joined."""
-    text = text.replace("\f", "\n").replace("\ufffe", "-")  # PDFium marks a hyphen at a line break as U+FFFE
-    text = SITE_MENU.sub(" ", text)
-    text = re.sub(r"^\d+/\d+/\d+, .*$", " ", text, flags=re.M)
-    text = re.sub(r"^https://\S+\s+\d+/\d+\s*$", " ", text, flags=re.M)
-    for a, b in (("\u2019", "'"), ("\u2018", "'"), ("\u201c", '"'), ("\u201d", '"'), ("\ufb00", "ff")):
-        text = text.replace(a, b)
-    text = re.sub(r"\s+", " ", text)
-    return re.sub(r"(\w)- (\w)", r"\1-\2", text).strip()
-
-
-def segments(text):
-    """Split normalized text into sentences, list items and headings."""
-    parts = re.split(r'(?<=[.;:?!])\s+(?=[A-Z0-9☐("])|\s*☐\s*', normalize(text))
-    out = []
-    for part in parts:
-        part = part.strip()
-        if part:
-            out.append((hashlib.sha256(part.encode()).hexdigest()[:12], part))
-    return out
-
-
-def handbook_sections(segs):
-    """Index ranges of the Handbook's FAQ and Glossary, found from their titles."""
-    starts = {name: next((i for i, (_, t) in enumerate(segs) if t.startswith(prefix)), None)
-              for name, prefix in (("faq", "Frequently Asked Questions"), ("glossary", "Glossary"),
-                                   ("checklist", "Submission Checklist"))}
-    if None in starts.values():
-        return {}
-    return {"faq": range(starts["faq"], starts["glossary"]),
-            "glossary": range(starts["glossary"], starts["checklist"])}
-
-
 # -------------------------------------------------------- structure checks
 
 def check_structure(data):
@@ -336,6 +225,13 @@ def check_structure(data):
             errors.append(f"challenge_requirements.yaml {rid}: id does not belong to a known section")
 
     status = data["status"].get("status") or []
+    for m in data["status"].get("milestones") or []:
+        try:
+            datetime.date.fromisoformat(str(m.get("date")))
+        except ValueError:
+            errors.append(f"status.yaml milestones: date {m.get('date')!r} is not YYYY-MM-DD")
+        if not m.get("what"):
+            errors.append(f"status.yaml milestones {m.get('date')}: needs what")
     if [s.get("id") for s in status] != ids:
         missing = idset - {s.get("id") for s in status}
         extra = {s.get("id") for s in status} - idset
@@ -350,9 +246,12 @@ def check_structure(data):
             errors.append(f"status.yaml {sid}: check {s.get('check')} must be a non-empty subset of {sorted(CHECKS)}")
         if not s.get("as_of"):
             errors.append(f"status.yaml {sid}: missing as_of")
+        errors += _recheck_errors(s, f"status.yaml {sid}")
         for path in s.get("evidence") or []:
             if not os.path.exists(os.path.join(ROOT, path)):
                 errors.append(f"status.yaml {sid}: evidence path does not exist: {path}")
+            elif _ignored_by_git(path):
+                errors.append(f"status.yaml {sid}: evidence path is git-ignored, so it is missing from a clean checkout: {path}")
 
     exclusions = data["coverage"].get("exclusions") or {}
     for field in ("rule", "reviewed_by", "reviewed_on"):
@@ -388,10 +287,57 @@ def check_structure(data):
         if rid not in traced:
             errors.append(f"{rid}: no sentence in coverage.yaml maps to it, so it may not come from the documents")
     errors += check_guidance_structure(data, idset)
+    errors += check_test_links(data, idset)
     return errors
 
 
 # ------------------------------------------------- checks against the PDFs
+
+def _ignored_by_git(rel):
+    """True if git ignores this path, so it would not exist in a clean checkout."""
+    git = shutil.which("git")
+    if not git:
+        return False
+    out = subprocess.run([git, "check-ignore", "-q", rel], cwd=ROOT, capture_output=True)
+    return out.returncode == 0
+
+
+def check_test_links(data, idset):
+    """Every requirement or template item marked `ci` has a test named after its ID
+    (GATE-5 -> def test_GATE_5_...), and every such test names an item marked `ci` (D-074)."""
+    errors = []
+    tests_dir = os.path.join(ROOT, "tests")
+    text = ""
+    if os.path.isdir(tests_dir):
+        for name in sorted(os.listdir(tests_dir)):
+            if name.startswith("test_") and name.endswith(".py"):
+                with open(os.path.join(tests_dir, name), encoding="utf-8") as f:
+                    text += f.read()
+    items = [(s["id"], s.get("check") or [], "status.yaml") for s in data["status"].get("status") or []]
+    items += [(e["id"], e.get("check") or [], "template_guidance.yaml") for e in data["guidance"].get("guidance") or []]
+    for item_id, check, where in items:
+        has_test = re.search(rf"\bdef test_{re.escape(item_id.replace('-', '_'))}_", text) is not None
+        if "ci" in check and not has_test:
+            errors.append(f"{where} {item_id}: marked `ci` but no test is named after it (def test_{item_id.replace('-', '_')}_...)")
+        if has_test and "ci" not in check:
+            errors.append(f"{where} {item_id}: a test is named after it, but its check does not include `ci`")
+    return errors
+
+
+def _recheck_errors(entry, where):
+    """recheck_days (D-080): a whole number of days, only on items a person checks.
+    remind (D-081): a non-empty sentence printed by every test run."""
+    if "remind" in entry and not (isinstance(entry["remind"], str) and entry["remind"].strip()):
+        return [f"{where}: remind must be a non-empty sentence"]
+    if "recheck_days" not in entry:
+        return []
+    r = entry["recheck_days"]
+    if not isinstance(r, int) or isinstance(r, bool) or r < 1:
+        return [f"{where}: recheck_days must be a whole number of days, at least 1"]
+    if "human" not in (entry.get("check") or []):
+        return [f"{where}: recheck_days is only for items a person checks (check includes human)"]
+    return []
+
 
 def check_guidance_structure(data, idset):
     """template_guidance.yaml: IDs, links to requirements, statuses, paths."""
@@ -418,10 +364,13 @@ def check_guidance_structure(data, idset):
                 errors.append(f"{where}: status {e.get('status')!r} not in {STATUSES}")
             if not e.get("check") or not set(e["check"]) <= CHECKS:
                 errors.append(f"{where}: check must be a non-empty subset of {sorted(CHECKS)}")
+            errors += _recheck_errors(e, where)
             if kind == "guidance":
                 for path in e.get("evidence") or []:
                     if not os.path.exists(os.path.join(ROOT, path)):
                         errors.append(f"{where}: evidence path does not exist: {path}")
+                    elif _ignored_by_git(path):
+                        errors.append(f"{where}: evidence path is git-ignored, so it is missing from a clean checkout: {path}")
     return errors
 
 
@@ -451,81 +400,24 @@ def check_guidance_quotes(data):
 
 
 def check_documents(data):
-    """Returns (errors, notes, texts). Skips where the local PDFs are absent."""
-    errors, notes, texts = [], [], {}
-    try:
-        import pypdfium2  # noqa: F401
-        have_reader = True
-    except ImportError:
-        have_reader = False
+    """The challenge PDFs must match their pinned SHA-256 fingerprints. Returns (errors, notes)."""
+    errors, notes = [], []
     for doc in data["requirements"].get("documents") or []:
         path = os.path.join(ROOT, doc["local_copy"])
         if not os.path.exists(path):
             if os.environ.get("CI"):
-                notes.append(f"{doc['key']}: no local copy in CI (expected); checks against the document skipped")
+                notes.append(f"{doc['key']}: no local copy in CI (expected); fingerprint check skipped")
             else:
                 errors.append(f"{doc['key']}: PDF not found at {doc['local_copy']}. Put the organizers' PDF there "
-                              "(the folder is git-ignored); without it the quotes and coverage cannot be checked.")
+                              "(the folder is git-ignored) so its fingerprint can be checked.")
             continue
         with open(path, "rb") as f:
             digest = hashlib.sha256(f.read()).hexdigest()
         if digest != doc["sha256"]:
-            errors.append(f"{doc['key']}: local PDF checksum {digest} differs from challenge_requirements.yaml "
-                          f"({doc['sha256']}). The organizers may have changed the document (Rules §22, "
-                          "LEGAL-11): review the coverage differences, update the files, then the checksum.")
-        if not have_reader:
-            if os.environ.get("CI"):
-                notes.append(f"{doc['key']}: pypdfium2 not installed in CI; checks against the document skipped")
-            else:
-                errors.append(f"{doc['key']}: pypdfium2 is not installed, so the PDF cannot be checked "
-                              "(pip install -r requirements.txt)")
-            continue
-        texts[doc["key"]] = pdf_text(path)
-    if not texts:
-        return errors, notes, texts
-
-    normalized = {k: normalize(t) for k, t in texts.items()}
-    reqs = data["requirements"].get("requirements") or []
-    if len(texts) == len(data["requirements"].get("documents") or []):  # quotes can come from either document
-        for r in reqs:
-            if not any(normalize(r["quote"]) in t for t in normalized.values()):
-                errors.append(f"{r['id']}: quote not found word for word in the documents")
-
-    ledger = data["coverage"].get("segments") or {}
-    for key, text in texts.items():
-        actual = segments(text)
-        recorded = ledger.get(key) or []
-        a_hashes, r_hashes = [h for h, _ in actual], [e.get("hash") for e in recorded]
-        if a_hashes != r_hashes:
-            matcher = difflib.SequenceMatcher(a=r_hashes, b=a_hashes, autojunk=False)
-            for op, i1, i2, j1, j2 in matcher.get_opcodes():
-                if op == "equal":
-                    continue
-                for e in recorded[i1:i2]:
-                    errors.append(f"coverage {key}: sentence n={e['n']} ({e['starts']!r}...) is no longer in the document")
-                for j in range(j1, j2):
-                    errors.append(f"coverage {key}: unclassified sentence at position {j}: {actual[j][1][:160]!r}")
-            continue
-        sections = handbook_sections(actual) if key == "handbook" else {}
-        if key == "handbook" and not sections:
-            errors.append("coverage handbook: could not find the FAQ and Glossary sections")
-        for (h, seg_text), e in zip(actual, recorded):
-            code = e.get("excluded")
-            if code:
-                problem = guard(code, key, e["n"], seg_text, sections)
-                if problem:
-                    errors.append(f"coverage {key} n={e['n']}: {problem}")
-                if not code.startswith(NOTE_NOT_NEEDED) and TRIGGERS.search(seg_text) and not e.get("note"):
-                    errors.append(f"coverage {key} n={e['n']}: excluded sentence contains an obligation word; "
-                                  "add a `note` saying why it is not a requirement, or include it")
-            elif key == "handbook" and e["n"] in sections.get("glossary", range(0)):
-                errors.append(f"coverage {key} n={e['n']}: Glossary sentences must be `definition`")
-            if key == "handbook" and e["n"] in sections.get("faq", range(0)) and code != "faq":
-                errors.append(f"coverage {key} n={e['n']}: FAQ sentences must be `faq`")
-            for r in reqs:
-                if len(seg_text) >= 20 and seg_text in normalize(r["quote"]) and r["id"] not in (e.get("ids") or []):
-                    errors.append(f"coverage {key} n={e['n']}: sentence is part of {r['id']}'s quote but not mapped to it")
-    return errors, notes, texts
+            errors.append(f"{doc['key']}: PDF fingerprint {digest[:12]} differs from challenge_requirements.yaml "
+                          f"({doc['sha256'][:12]}). The organizers may have changed the document (Rules §22, "
+                          "LEGAL-11): re-review its requirements and coverage by hand, then update the fingerprint.")
+    return errors, notes
 
 
 # ------------------------------------------------------------- rendering
@@ -577,8 +469,8 @@ def render(data):
     lines += ["", "## Coverage of the documents", "",
               "Every sentence, list item and heading of both documents is accounted for in `coverage.yaml` (shown in `COVERAGE.md`): "
               "included and mapped to the requirements it supports, or excluded after manual review. The checker "
-              "fails if any sentence is unaccounted for, if a requirement traces to no sentence, or if a category's "
-              "guard does not hold.", "",
+              "fails if a segment is neither included nor excluded with a defined category, if a requirement traces "
+              "to no segment, or if either PDF's fingerprint changes.", "",
               "| Document | Sentences | Included | Excluded |", "|---|---|---|---|"]
     for key in docs:
         entries = ledger[key] or []
@@ -656,33 +548,14 @@ def format_guidance(g):
     return "\n".join(lines) + "\n"
 
 
-def coverage_report(data, texts):
-    """Full-text view of the ledger, for local review only (contains document text)."""
-    ledger = data["coverage"].get("segments") or {}
-    lines = ["# Coverage report (local only; contains the documents' text; do not commit)", ""]
-    for key, text in texts.items():
-        lines += [f"## {key}", "", "| n | Classification | Text |", "|---|---|---|"]
-        for (h, seg_text), e in zip(segments(text), ledger.get(key) or []):
-            if e.get("ids"):
-                target = ", ".join(e["ids"])
-            else:
-                target = e.get("excluded", "") + (f" (see {', '.join(e['see'])})" if e.get("see") else "")
-                if e.get("note"):
-                    target += f"; note: {e['note']}"
-            lines.append(f"| {e['n']} | {esc(target)} | {esc(seg_text)} |")
-        lines.append("")
-    return "\n".join(lines)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="do not write; fail if CHALLENGE_REQUIREMENTS.md is stale")
-    parser.add_argument("--coverage-report", metavar="PATH", help="write a full-text coverage view (local only)")
     args = parser.parse_args()
 
     data = load()
     errors = check_structure(data)
-    doc_errors, notes, texts = check_documents(data)
+    doc_errors, notes = check_documents(data)
     errors += doc_errors
     guidance_errors, guidance_notes = check_guidance_quotes(data)
     errors += guidance_errors
@@ -708,23 +581,13 @@ def main():
                 f.write(text)
             notes.append(f"wrote {rel}")
 
-    if args.coverage_report:
-        if texts:
-            path = os.path.join(ROOT, args.coverage_report)
-            os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-            with open(path, "w", encoding="utf-8") as f:
-                f.write(coverage_report(data, texts))
-            notes.append(f"wrote {args.coverage_report}")
-        else:
-            notes.append("coverage report skipped: local PDFs or pypdfium2 not available")
-
     for note in notes:
         print(f"note: {note}")
     for error in errors:
         print(f"error: {error}", file=sys.stderr)
     n = len(data["requirements"].get("requirements") or [])
     segs = sum(len(v or []) for v in (data["coverage"].get("segments") or {}).values())
-    print(f"{n} requirements, {segs} document sentences checked: {'OK' if not errors else f'{len(errors)} problem(s)'}")
+    print(f"{n} requirements, {segs} document segments accounted for: {'OK' if not errors else f'{len(errors)} problem(s)'}")
     return 1 if errors else 0
 
 

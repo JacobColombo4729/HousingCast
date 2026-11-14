@@ -54,7 +54,7 @@ const LLM = (function(){
     finally { polling=false; ui()?.renderAll(); }
   }
   async function downloadBrowser(id){
-    if(!S.secure) throw new Error("AI is off: double-click “Start HousingCast” in the project folder (or run python3 scripts/serve_dashboard.py).");
+    if(!S.secure) throw new Error("AI is off: run make run (or bash scripts/run.sh) in the project folder.");
     const r = await post("/api/models/install", {model:id});
     if(!r.ok){ let m="HTTP "+r.status; try { m=(await r.json()).error||m; } catch(e){} S.download.state="error"; S.download.model=id; S.download.error=m; return; }
     S.download.state="running"; S.download.model=id; S.download.bytes=0; S.download.total=0; S.download.error="";
@@ -104,7 +104,7 @@ const LLM = (function(){
 
   /* ---------------------------------------------------------------- Ollama (this computer only) */
   async function discoverOllama(){
-    if(!S.secure){ S.ollama.status="down"; S.ollama.err="AI is off: double-click “Start HousingCast” in the project folder (or run python3 scripts/serve_dashboard.py)."; return S.ollama; }
+    if(!S.secure){ S.ollama.status="down"; S.ollama.err="AI is off: run make run (or bash scripts/run.sh) in the project folder."; return S.ollama; }
     try { const r = await fetch(OLLAMA+"/api/tags"); if(!r.ok) throw new Error("HTTP "+r.status);
       const j = await r.json(), all=j.models||[];
       const cloud = m => /(^|[-:])cloud($|[-:])/i.test(m.name) || m.remote_host || m.remote_model;   // these send prompts to ollama.com
@@ -117,7 +117,7 @@ const LLM = (function(){
   /* ---------------------------------------------------------------- in-browser engine (vendored; model files from this computer) */
   async function loadBrowser(id, onProgress){
     if(S.browser.loaded===id && S.browser.engine) return S.browser.engine;
-    if(!S.secure) throw new Error("AI is off: double-click “Start HousingCast” in the project folder (or run python3 scripts/serve_dashboard.py).");
+    if(!S.secure) throw new Error("AI is off: run make run (or bash scripts/run.sh) in the project folder.");
     if(!hasWebGPU()) throw new Error("This browser doesn't support WebGPU. Use a recent Chrome or Edge, or Ollama.");
     if(!(id in S.installed)) throw new Error("This model isn't downloaded yet: use Download in AI setup.");
     S.browser.loading=id; S.browser.progress=0; S.browser.err="";
@@ -174,7 +174,7 @@ const LLM = (function(){
   /* ---------------------------------------------------------------- run
      req = {system, figures, history:[{role, text}], question, json?:schema}; h = {onText, onThinking, onStatus} */
   async function run(ref, req, h, signal){
-    if(!S.secure) throw new Error("AI is off: double-click “Start HousingCast” in the project folder (or run python3 scripts/serve_dashboard.py).");
+    if(!S.secure) throw new Error("AI is off: run make run (or bash scripts/run.sh) in the project folder.");
     const r=parse(ref); h = Object.assign({onText(){}, onThinking(){}, onStatus(){}}, h);
     const lastUser = (req.history.filter(t=>t.role==="user").slice(-1)[0]||{text:""}).text;
     const sys = `${req.system}\n\n${context(req.question+" "+lastUser, r.kind==="browser"?5200:11000)}\n\n${req.figures}\n\nYou run on the reader's own computer and see only the passages above. If they don't cover the question, say so plainly.`;

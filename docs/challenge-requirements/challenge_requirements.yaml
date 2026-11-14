@@ -15,7 +15,8 @@
 # Fields
 #   id      stable; never reused or renumbered
 #   source  rules §... | handbook p.N (section), printed 2026-10-05
-#   quote   verbatim excerpt (whitespace normalized; checked against the PDFs).
+#   quote   verbatim excerpt (whitespace normalized), verified against the PDFs' text in
+#           the November 13 review; the PDFs' fingerprints are checked on every run (D-075).
 #           Quotes contain content sentences only, never paragraph labels.
 #   kind    decided by kind_rules below, applied to all the sentences coverage.yaml
 #           maps to the requirement: the first rule that fits wins

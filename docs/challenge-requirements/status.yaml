@@ -14,6 +14,14 @@
 
 updated: 2026-11-13
 
+# Our own milestones, shown in the countdown at the end of every test run with the
+# official key dates (D-082). These are our plan, not the documents' requirements.
+milestones:
+  - {date: "2026-12-01", what: "full requirements review"}
+  - {date: "2026-12-07", what: "repository goes public (D-073)"}
+  - {date: "2026-12-10", what: "template placeholders fail; feature freeze"}
+  - {date: "2026-12-12", what: "early submission target"}
+
 status:
 
   - id: "PRIN-1"
@@ -187,7 +195,7 @@ status:
   - id: "DATA-1"
     status: "partial"
     check: ["ci", "human"]
-    evidence: ["scripts/get_data.sh", "data/raw/download_log.tsv", ".gitignore"]
+    evidence: ["scripts/get_data.sh", ".gitignore"]
     as_of: "2026-11-13"
     notes: "D-051. data/ is git-ignored and history is clean. Gaps: records-request data cannot be fetched by script (optional checks only); us-atlas boundaries are a third-party repackaging; generated JS data under design/mockups/data must be rebuildable by script."
 
@@ -234,11 +242,11 @@ status:
     notes: "Census data are unrestricted; Mesa, Tempe and League terms unconfirmed."
 
   - id: "TECH-1"
-    status: "partial"
+    status: "met"
     check: ["human"]
-    evidence: ["docs/REPO_SETUP_GUIDE.md", "SUBMISSION_CHECKLIST.md"]
+    evidence: [".github/workflows/ci.yml", ".github/workflows/codeql.yml", ".github/dependabot.yml", "config/template_manifest.yaml"]
     as_of: "2026-11-13"
-    notes: "The template's documents are present; its .github workflows (CI, CodeQL, Dependabot) are not."
+    notes: "All 26 starter-template files are present, including its workflows, and checked against their policies (D-071)."
 
   - id: "TECH-2"
     status: "not_applicable"
@@ -262,18 +270,18 @@ status:
     notes: "We use Apache-2.0, so this does not apply. JUDGE-R1 still scores \"licensing and rationale\"."
 
   - id: "LIC-3"
-    status: "not_met"
+    status: "met"
     check: ["ci"]
-    evidence: []
+    evidence: ["requirements.txt", "package.json", "package-lock.json"]
     as_of: "2026-11-13"
-    notes: "No dependency manifest, so the SBOM would be empty; vendored d3, topojson and web-llm are invisible to it. tqdm (MPL-2.0) in the earlier causal-forest environment."
+    notes: "Every dependency is in a manifest the SBOM reads: Python in requirements.txt, the vendored JavaScript in package.json and package-lock.json (D-078). None is copyleft, source-available or of unknown licence (LIC-4). A test checks package.json matches the vendored files. tqdm (MPL-2.0) was only in the earlier causal-forest environment, not this repository."
 
   - id: "LIC-4"
-    status: "not_met"
+    status: "met"
     check: ["ci"]
-    evidence: []
+    evidence: ["requirements.txt", "package-lock.json"]
     as_of: "2026-11-13"
-    notes: "Cannot be verified until dependency manifests exist; tqdm (MPL-2.0) in the earlier causal-forest environment."
+    notes: "Python packages: licences read from installed metadata. JavaScript: licences npm recorded in package-lock.json for all 43 packages, sub-dependencies included (ISC, MIT, BSD-3-Clause, Apache-2.0, Unlicense) (D-078). Both tested in CI (D-074). The licences of AI model weights web-llm may download are a separate question (P-19)."
 
   - id: "LIC-5"
     status: "not_started"
@@ -308,35 +316,36 @@ status:
     check: ["ci", "human"]
     evidence: ["docs/DISCLOSURES.md", "design/mockups/vendor/README.md"]
     as_of: "2026-11-13"
-    notes: "Vendor README lists licences; DISCLOSURES.md is still the template."
+    notes: "Vendor README lists licences; DISCLOSURES.md is still the template. Once filled in, its Dependency Licenses section is compared with the exported SBOM at the code freeze (D-085)."
 
   - id: "GATE-1"
-    status: "not_met"
-    check: ["ci"]
-    evidence: ["README.md"]
+    status: "met"
+    check: ["ci", "human"]
+    evidence: ["README.md", "scripts/setup.sh", ".github/workflows/ci.yml"]
     as_of: "2026-11-13"
-    notes: "README command contract is still placeholders. CI to run setup on a clean checkout."
+    remind: "glance at the Actions tab on GitHub: the latest CI run should be green"
+    notes: "README command contract filled in (bash scripts/setup.sh, run.sh, test.sh). The CI workflow passed on GitHub (CI #1, commit d16e8cc, 2026-11-13), confirmed by Jacob. Every test run reminds you to look at the latest CI run; nothing to record (D-081)."
 
   - id: "GATE-2"
     status: "partial"
     check: ["ci"]
-    evidence: ["tests/"]
+    evidence: ["tests/", "scripts/test.sh", ".github/workflows/ci.yml"]
     as_of: "2026-11-13"
-    notes: "27 tests for the ADU cleaner; no model exists to test; no documented command."
+    notes: "49 tests, plus the requirements, locked-file and template checks, run by scripts/test.sh, which CI runs on every push (D-072). Tests of the model's core logic will come with the model."
 
   - id: "GATE-3"
     status: "partial"
     check: ["ci", "human"]
     evidence: []
     as_of: "2026-11-13"
-    notes: "No keys used (D-048, D-051). Secret scanning can be enabled only once the repository is public."
+    notes: "No keys used (D-048, D-051); the template's secret patterns are in .gitignore (D-071). Before going public (D-073): scan the full git history locally with gitleaks (MIT; a tool run on this computer, not a project dependency). Secret scanning and push protection are switched on when the repository goes public (around 2026-12-07); listed under ONCE PUBLIC in the test summary (D-082)."
 
   - id: "GATE-4"
-    status: "not_met"
+    status: "partial"
     check: ["ci", "human"]
-    evidence: []
+    evidence: [".github/workflows/codeql.yml", ".github/dependabot.yml"]
     as_of: "2026-11-13"
-    notes: "No .github/ folder (no CodeQL or Dependabot configuration)."
+    notes: "CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions, pip and npm) configured (D-072, D-078). Dependabot alerts are on (Jacob, 2026-11-13). CodeQL runs free only once the repository is public, so its job skips itself while private (D-081); then confirm no critical or high findings. Before going public (D-073): add a CodeQL config that skips the vendored third-party files in design/mockups/vendor/, so findings cover our own code. Listed under ONCE PUBLIC in the test summary; once met, add a remind line for the Security tab (D-082)."
 
   - id: "GATE-5"
     status: "met"
@@ -347,24 +356,24 @@ status:
 
   - id: "GATE-6"
     status: "not_met"
-    check: ["human"]
-    evidence: []
-    as_of: "2026-11-13"
-    notes: "Plan: public around 2026-11-20 after the pre-publication scrub."
-
-  - id: "GATE-7"
-    status: "not_met"
     check: ["ci", "human"]
     evidence: []
     as_of: "2026-11-13"
-    notes: "Needs pyproject.toml and package.json first (LIC-3)."
+    notes: "Plan (D-073): stay private while building; go public around 2026-12-07, after the pre-publication scrub (local secrets scan of the full history, review of what should stay out), leaving time to clear CodeQL and secret-scanning findings before the 2026-12-10 feature freeze and the 2026-12-12 early submission."
+
+  - id: "GATE-7"
+    status: "partial"
+    check: ["ci", "human"]
+    evidence: ["requirements.txt", "package.json", "package-lock.json"]
+    as_of: "2026-11-13"
+    notes: "Manifests GitHub's dependency graph reads are in place (D-078). Left: export the SBOM from GitHub (Insights, Dependency graph, Export SBOM) and confirm it lists every dependency. Met once a person confirms the dependency graph lists them; GitHub then keeps the SBOM current on every push. The export for the submission is DEL-7, at the code freeze (D-085)."
 
   - id: "GATE-8"
     status: "not_started"
     check: ["human"]
     evidence: []
     as_of: "2026-11-13"
-    notes: "Reason to submit early (team date 2026-12-12). Ask the administrator whether a submission can be updated before the deadline."
+    notes: "Kind process, not gate: it says what happens if a gate fails, so the test summary does not list it among the gates (D-082). Reason to submit early (team date 2026-12-12). Ask the administrator whether a submission can be updated before the deadline."
 
   - id: "DEL-1"
     status: "not_met"
@@ -410,10 +419,10 @@ status:
 
   - id: "DEL-7"
     status: "not_met"
-    check: ["human"]
-    evidence: []
+    check: ["ci", "human"]
+    evidence: ["requirements.txt", "package.json", "package-lock.json"]
     as_of: "2026-11-13"
-    notes: "Export from Insights, Dependency graph, Export SBOM once manifests exist (GATE-7)."
+    notes: "Export from Insights, Dependency graph, Export SBOM at the code freeze (2026-12-10), and again only if a dependency changes after it; listed under AT CODE FREEZE (D-085). The exported file is a snapshot; GitHub's own SBOM updates on every push (GATE-7)."
 
   - id: "ELIG-1"
     status: "to_confirm"
@@ -602,7 +611,8 @@ status:
     check: ["ci", "human"]
     evidence: ["scripts/check_requirements.py"]
     as_of: "2026-11-13"
-    notes: "The checker detects a changed local PDF; nothing yet checks the live web pages."
+    recheck_days: 7
+    notes: "The checker detects a changed local PDF. The live pages can change at any time (Rules §22), so a person compares them weekly: once met, the test asks again 7 days after as_of (D-080)."
 
   - id: "JUDGE-T1"
     status: "partial"
@@ -654,11 +664,11 @@ status:
     notes: "Rules note: teams score lower if their code cannot be verified, explained, or reproduced."
 
   - id: "JUDGE-R1"
-    status: "partial"
+    status: "met"
     check: ["ci"]
     evidence: ["LICENSE", "README.md"]
     as_of: "2026-11-13"
-    notes: "Rationale missing from README (LIC-2)."
+    notes: "README states Apache-2.0 and why (its express patent grant protects downstream adopters); tested in CI (D-074)."
 
   - id: "JUDGE-R2"
     status: "partial"
@@ -689,18 +699,18 @@ status:
     notes: ""
 
   - id: "JUDGE-R6"
-    status: "not_met"
+    status: "met"
     check: ["ci"]
-    evidence: ["Start HousingCast.command", "Start HousingCast.bat"]
+    evidence: ["README.md", "scripts/setup.sh", ".github/workflows/ci.yml"]
     as_of: "2026-11-13"
-    notes: "Launchers start the dashboard; no single setup command or CI."
+    notes: "One setup command (bash scripts/setup.sh) and CI configuration (.github/workflows/ci.yml); tested in CI (D-074)."
 
   - id: "JUDGE-R7"
-    status: "not_met"
+    status: "met"
     check: ["ci"]
-    evidence: []
+    evidence: ["requirements.txt", "package.json", "package-lock.json", ".github/dependabot.yml"]
     as_of: "2026-11-13"
-    notes: "No manifest or lock file."
+    notes: "Python packages pinned in requirements.txt (D-069); vendored JavaScript pinned in package.json and package-lock.json (D-078). Dependabot watches pip, npm and GitHub Actions (D-072); npm version-update PRs are off because the files are vendored, security alerts stay on."
 
   - id: "JUDGE-U1"
     status: "partial"

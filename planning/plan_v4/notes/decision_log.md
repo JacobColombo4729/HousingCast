@@ -577,6 +577,129 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `scripts/check_requirements.py`, `docs/challenge-requirements/coverage.yaml`, `requirements.txt`, `tests/test_check_requirements.py`.
 
+### D-070 · The November 11 audit files are locked
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** The six files in `docs/audit/` are never edited, renamed or deleted. `config/locked_files.yaml` pins each to its SHA-256 (taken from commit 13e4924, identical to the files as written on November 11); `scripts/check_locked_files.py` fails if one is missing or changed, and `tests/test_locked_files.py` runs that check in the test suite, so CI enforces it once CI runs the tests. A locked file may change only after a dated decision-log entry, with its hash updated in the same commit. New files may be added to `docs/audit/`.
+- **Why:** The audit is a historical record of the project's state at the November 11 checkpoint.
+- **Alternatives considered:** relying on review alone.
+- **Reversibility:** easy (remove the entries), by decision only.
+- **Where:** `config/locked_files.yaml`, `scripts/check_locked_files.py`, `tests/test_locked_files.py`, `CLAUDE.md`.
+
+### D-071 · Starter template files are kept and change only as their policy allows (adopts P-21, with adjustments)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Settles:** P-21
+- **Decision:** Every file from the organizers' starter template (`theturnout/housing-challenge-starter-template`, pinned at commit 8ba8492) must stay in the repository and may change only as its policy in `config/template_manifest.yaml` allows: **locked** (unchanged), **add-only** (`.gitignore`, `NOTICE`: original lines kept in order), **fill-in** (`README.md`, `data/README.md` and the four document templates: non-placeholder text kept in order, placeholders replaced), or **configured** (edited only where the template says to, pinned to our version). Adjustments to the proposal: `.github/workflows/codeql.yml` is configured (languages: Python and JavaScript) and `.github/dependabot.yml` is configured (a `pip` block for `requirements.txt`, since the template's example uses `uv`); `ci.yml` stays locked because its default job runs our scripts. The six missing template files are restored, the template's `.gitignore` lines (including its secret protections) are restored ahead of ours, and the reworded sentence in `data/README.md` is restored with our note on a new line. `scripts/check_template.py` enforces the policies and reports unreplaced placeholders, which fail from 2026-12-10; `tests/test_check_template.py` runs it. Re-pinning to a newer template needs a decision first.
+- **Why:** The template is the organizers' expected setup; keeping it intact avoids drift and shows reviewers the starting point.
+- **Alternatives considered:** the original P-21 lists (with `codeql.yml` and `dependabot.yml` locked); no rule.
+- **Reversibility:** moderate.
+- **Where:** `config/template_manifest.yaml`, `scripts/check_template.py`, `tests/test_check_template.py`, `.github/`, `.env.example`, `.gitignore`, `data/README.md`.
+
+### D-072 · Command contract and CI: setup, run and test scripts run by the template's workflow
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** `scripts/setup.sh` (creates `.venv/` and installs `requirements.txt`), `scripts/run.sh` (starts the dashboard) and `scripts/test.sh` (unit tests, then `check_requirements.py --check`, `check_locked_files.py` and `check_template.py`) are the README's Setup, Run and Test commands. The template's unchanged `ci.yml` runs setup and test on every push and pull request; `test.sh` fetches full git history in CI so the template-quote check runs. The requirements checker now also fails when an evidence path is git-ignored, since it would be missing from a clean checkout (this caught `data/raw/download_log.tsv` as DATA-1 evidence, now removed). Verified on a clean copy of the repository with `CI` set. CodeQL and Dependabot are configured; CodeQL, secret scanning, push protection and private vulnerability reporting are switched on when the repository goes public.
+- **Why:** GATE-1 and GATE-2 require documented commands that work from a clean checkout, and JUDGE-R6 rewards CI.
+- **Alternatives considered:** a Python-only CI job (would mean editing `ci.yml`); a Makefile.
+- **Reversibility:** easy.
+- **Where:** `scripts/setup.sh`, `scripts/run.sh`, `scripts/test.sh`, `README.md`, `scripts/check_requirements.py`, `docs/challenge-requirements/status.yaml`, `template_guidance.yaml`.
+
+### D-073 · Stay private until about December 7, then go public
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** The repository stays private while the tool is built and goes public around **2026-12-07** (previously planned for about November 20). The rules require a public repository only for the submission (GATE-6). Before going public: (1) scan the full git history locally with gitleaks (MIT; run on this computer, not a project dependency); (2) add a CodeQL configuration that skips the vendored third-party files in `design/mockups/vendor/`, a change the `codeql.yml` policy allows (D-071), recorded when made; (3) review the repository for anything that should not be published, since the decision log, audit and planning notes become public too. On going public: switch on secret scanning, push protection and private vulnerability reporting, confirm CodeQL runs, and clear or justify every finding by the 2026-12-10 feature freeze. Dependabot alerts are switched on now, since they work on private repositories.
+- **Why:** Limits how long other teams can see the approach, while leaving about three days to clear CodeQL and secret-scanning findings (GATE-3, GATE-4) before the freeze and an early submission around 2026-12-12.
+- **Alternatives considered:** going public around November 20 (more time for findings, more exposure); going public on submission day (no time to clear findings).
+- **Reversibility:** easy until the repository is public.
+- **Where:** `docs/challenge-requirements/status.yaml` (GATE-3, GATE-4, GATE-6).
+
+### D-074 · Every `ci` check has a test named after its requirement, and statuses must match test results
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** `tests/test_challenge_requirements.py` holds one test for each of the 51 items marked `ci` (46 requirements and 5 template-guidance items), named after the item's existing ID (GATE-5 -> `test_GATE_5_...`). `scripts/check_requirements.py` fails if an item marked `ci` has no such test, or a test names an item not marked `ci`. Each test's outcome must agree with the item's status: an item marked `met` or `not_applicable` must pass, or CI fails; for any other status a failing test is a known gap, reported as skipped with the reason; tests that need the model or an unmade deliverable are skipped as pending, with the reason. `tests/test_check_requirements_rules.py` (29 tests) checks that the rules on `challenge_requirements.yaml`, `status.yaml`, `coverage.yaml` and `template_guidance.yaml` are enforced, by breaking each rule in a copy of the real data. `scripts/test.sh` prints each skipped test's reason. On first run, LIC-4, JUDGE-R1, JUDGE-R6 and TG-16 were verified and marked met. Together with the locked audit files (D-070) and the template rule (D-071), the suite is now 129 tests.
+- **Why:** A `ci` mark should mean an automated check exists, and a `met` status should be proven on every run.
+- **Alternatives considered:** a `tests:` field in `status.yaml` (one more thing to keep in sync).
+- **Reversibility:** easy.
+- **Where:** `tests/test_challenge_requirements.py`, `tests/test_check_requirements_rules.py`, `scripts/check_requirements.py`, `scripts/test.sh`, `CLAUDE.md`.
+
+### D-075 · The requirements checker checks the PDFs' fingerprints instead of re-reading their text (amends D-056, D-069)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-056, D-069
+- **Decision:** With the manual review done, `scripts/check_requirements.py` no longer extracts the PDFs' text, splits it into sentences, re-verifies the quotes or matches `coverage.yaml` sentence by sentence; the per-category guards and the full-text coverage report go with it. It now checks that each PDF matches the SHA-256 fingerprint in `challenge_requirements.yaml`; if either document changes (Rules §22, LEGAL-11), the check fails and that document's requirements and coverage are re-reviewed by hand. Everything else stays: the structure checks on all four YAML files, the `ci` test links (D-074), the template-guidance quote check, git-ignored evidence detection and the four generated Markdown views. `coverage.yaml` keeps its hashes and first words as the record of the review. `pypdfium2` is removed from `requirements.txt`. `tests/test_check_requirements.py` now tests the fingerprint check; the guard tests are removed from `tests/test_check_requirements_rules.py`. The two files are then merged into one, `tests/test_check_requirements.py`, holding the rule tests and the fingerprint tests for the checker. The checker shrinks from about 770 to about 570 lines.
+- **Why:** The review is not meant to be reproduced; what matters on every run is knowing whether a document changed and keeping the YAML files consistent. One less dependency to license, pin and watch.
+- **Alternatives considered:** keeping the full sentence comparison (names exactly which sentences changed); dropping the checker entirely (no consistency checks, views would go stale).
+- **Reversibility:** moderate (the removed code is in git history, commit 13e4924 onward).
+- **Where:** `scripts/check_requirements.py`, `docs/challenge-requirements/coverage.yaml`, `challenge_requirements.yaml`, `requirements.txt`, `tests/test_check_requirements.py`, `tests/test_check_requirements_rules.py`, `README.md`.
+
+### D-076 · The test run reports open items instead of "all passed", and fails on missing packages
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** `scripts/test.sh` ends with the number of known gaps and checks pending the model, and names any eligibility gates (GATE-*) not yet met, instead of "All tests and checks passed." It stops with an error if the packages in `requirements.txt` are not installed, and the licence check treats a missing package as a known gap rather than pending. `scripts/setup.sh` uses `python3 -m venv --clear`, so a `.venv` built on another machine is rebuilt. Known gaps still skip rather than fail.
+- **Why:** Skipped checks read as passes; 42 skips, including unmet gates and a broken environment, sat under "All tests and checks passed."
+- **Alternatives considered:** failing known gaps after a set date (not adopted yet).
+- **Reversibility:** easy.
+- **Where:** `scripts/test.sh`, `scripts/setup.sh`, `tests/test_challenge_requirements.py`.
+
+### D-077 · A Makefile and an opt-in pre-commit hook
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** A root `Makefile` with `setup`, `test` and `run` targets that only call the three scripts, and a `hooks` target that sets `core.hooksPath` to the tracked `.githooks/` folder, whose `pre-commit` runs `scripts/test.sh` and blocks the commit on failure. Each clone opts in once with `make hooks`; `git commit --no-verify` skips it. CI on GitHub stays the check of record.
+- **Why:** Catch failures before they are committed, not only after a push.
+- **Alternatives considered:** the `pre-commit` framework (another dependency); a hook outside version control (not shared).
+- **Reversibility:** easy.
+- **Where:** `Makefile`, `.githooks/pre-commit`, `README.md`.
+
+### D-078 · The vendored JavaScript is listed in package.json and package-lock.json
+- **Date:** 2026-11-13 · **Decided by:** Jacob
+- **Decision:** A root `package.json` lists the libraries copied into `design/mockups/vendor/` (d3 7.9.0, topojson-client 3.1.0, @mlc-ai/web-llm 0.2.86, us-atlas 3.0.1) at exact versions, and `package-lock.json` (made with `npm install --package-lock-only --ignore-scripts`) pins their 43 packages with licences. Nothing is installed; the vendored files stay as they are. Dependabot watches npm with version-update PRs off (`open-pull-requests-limit: 0`), since those would change `package.json` but not the vendored files; security alerts still apply. The LIC-3 test checks that each vendored file's version matches `package.json` and the vendor README; the LIC-4 test reads the JavaScript licences from `package-lock.json` instead of our hand-written table. `node_modules/` is git-ignored.
+- **Why:** The SBOM is the source of truth (LIC-3) and is built from manifests; without one the vendored JavaScript was invisible to it and to Dependabot. Closes LIC-3, LIC-4 and JUDGE-R7; GATE-7 waits only for the SBOM export on GitHub.
+- **Alternatives considered:** installing the libraries with npm and dropping the vendored copies (adds a build step and `node_modules`); leaving version-update PRs on (they would leave the vendored files behind).
+- **Reversibility:** easy.
+- **Where:** `package.json`, `package-lock.json`, `.github/dependabot.yml`, `config/template_manifest.yaml`, `.gitignore`, `design/mockups/vendor/README.md`, `tests/test_challenge_requirements.py`, `docs/challenge-requirements/status.yaml`.
+
+### D-079 · The test summary lists each open item, separating what a person must check
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-076
+- **Decision:** `tests/test_challenge_requirements.py` gains a third outcome, `YouCheck`: everything automated passes and a person must confirm the rest (GATE-1, GATE-3, GATE-4, GATE-7, LEGAL-11, PROC-6, TG-9). Once that person marks the item met, its test passes. GATE-2 and JUDGE-U4 move from known gap to pending the model. `scripts/summarize_tests.py` ends every `scripts/test.sh` run with four lists: TO CHECK and KNOWN GAPS (each item with its reason), PENDING THE MODEL (IDs), and the count of items with no automated test (checked by a person, per the Check column), then every eligibility gate not yet met, from `status.yaml`.
+- **Why:** "Known gap" did not say whether code or a person was needed, and the count alone did not say which items were open.
+- **Reversibility:** easy.
+- **Where:** `tests/test_challenge_requirements.py`, `scripts/summarize_tests.py`, `tests/test_summarize_tests.py`, `scripts/test.sh`.
+
+### D-080 · Person-checked items can expire and come back for re-checking
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-079
+- **Decision:** An entry in `status.yaml` may set `recheck_days` (a whole number, only where `check` includes `human`). Once the item is met, its YouCheck test passes only until `as_of` plus `recheck_days`; after that it returns to the TO CHECK list as "re-check due" until a person checks again and sets `as_of` to that day. It is a reminder, not a failure, so commits are not blocked. LEGAL-11 (live Official Rules and Handbook pages), GATE-4 (CodeQL and Dependabot findings) and GATE-7 (the SBOM) get `recheck_days: 7` (GATE-4 and GATE-7 later dropped it, D-082).
+- **Why:** Some confirmations go stale: the organizers can change the live documents during the challenge (Rules §22), so a one-time "met" would hide a later change.
+- **Alternatives considered:** failing the run when overdue (would block commits for a reading task).
+- **Reversibility:** easy.
+- **Where:** `scripts/check_requirements.py`, `tests/test_challenge_requirements.py`, `tests/test_check_requirements.py`, `docs/challenge-requirements/status.yaml`.
+
+### D-081 · CodeQL skips itself while the repository is private; GATE-1 and TG-9 met with weekly re-checks
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-072, D-080
+- **Decision:** The CodeQL job in `.github/workflows/codeql.yml` runs only when the repository is public (`if: github.event.repository.private == false`), so while private (D-073) it shows as skipped instead of failing, and a red mark on a commit always means something real. It starts running on its own when the repository goes public, when GATE-4 needs it. GATE-1 and TG-9 are met: CI #1 passed on GitHub for commit d16e8cc, confirmed by Jacob. Both include `human` in `check`. A new optional field, `remind`, prints a line under REMINDERS on every test run with nothing to record; GATE-1 uses it ("glance at the Actions tab on GitHub: the latest CI run should be green"), so a later red run is noticed without editing status.yaml weekly. `recheck_days` and `remind` are validated in `template_guidance.yaml` too.
+- **Why:** Expected CodeQL failures on every push would hide a real CI failure; the local tests cannot see GitHub's run results.
+- **Alternatives considered:** reading run results from the GitHub API in `scripts/test.sh` (needs a token, and cannot work inside CI itself); `recheck_days` on GATE-1 and TG-9 (a weekly edit for something that only needs a glance).
+- **Reversibility:** easy.
+- **Where:** `.github/workflows/codeql.yml`, `config/template_manifest.yaml`, `scripts/check_requirements.py`, `docs/challenge-requirements/status.yaml`, `docs/challenge-requirements/template_guidance.yaml`.
+
+### D-082 · ONCE PUBLIC items, and a countdown in the test summary
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-079, D-080
+- **Decision:** A fourth test outcome, `OncePublic` (a kind of person's check), is for checks that can only happen after the repository goes public: GATE-3 (secret scanning and push protection), GATE-4 (a clean CodeQL run; Dependabot alerts are already on) and GATE-6 (making it public, which now has a test, so its check is `ci, human`). They are listed last in the test summary under ONCE PUBLIC instead of TO CHECK; PROC-6 stays on TO CHECK because it comes before going public. GATE-4 drops `recheck_days`; once met it gets a `remind` line for the Security tab. GATE-7 drops `recheck_days`, since GitHub rebuilds the SBOM on every push; one export near submission is enough. LEGAL-11 keeps its weekly re-check. The summary opens with COMING UP: upcoming official key dates from `challenge_requirements.yaml` (marked [official]) and our milestones from a new `milestones` list in `status.yaml` (requirements review 12-01, public 12-07, placeholders and feature freeze 12-10, early submission 12-12), each with days left. The gate line lists only requirements of kind `gate`, so GATE-8 (kind `process`: what happens if a gate fails) is left out, and the person-checked count is renamed NOT TESTED BY THIS RUN (reviewed at the Dec 1 full requirements review). ONCE PUBLIC prints just before the gate line.
+- **Why:** Checks that cannot be done yet should not sit on the list of things to do now, and dates were nowhere in the run output.
+- **Reversibility:** easy.
+- **Where:** `tests/test_challenge_requirements.py`, `scripts/summarize_tests.py`, `tests/test_summarize_tests.py`, `scripts/check_requirements.py`, `tests/test_check_requirements.py`, `docs/challenge-requirements/status.yaml`.
+
+### D-083 · Remove the double-click launchers (supersedes the launcher part of D-050)
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Supersedes:** D-050 (launchers only)
+- **Decision:** `Start HousingCast.bat`, `Start HousingCast.command` and `.gitattributes` (which only set their line endings) are deleted. They were not in the starter template. The dashboard starts through the README command contract: `bash scripts/run.sh` or `make run`. The dashboard mockup and `scripts/serve_dashboard.py` stay. Whether HousingCast becomes a double-click application is decided later.
+- **Why:** Keep one documented way to run the tool until we choose to package it as an application; the launchers also disagreed with the README on the Python version (3.8 against 3.10).
+- **Reversibility:** easy (the files are in git history, commit f555202).
+- **Where:** `README.md`, `design/README.md`, `scripts/serve_dashboard.py`, `design/mockups/v4/js/` (`llm.js`, `chat.js`, `pages.js`).
+
+### D-084 · AT CODE FREEZE items in the test summary
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-082
+- **Decision:** A fifth test outcome, `AtFreeze` (a kind of person's check), is for checks that only mean something after the last code change. GATE-7 (export the SBOM and confirm it lists every dependency) moves from TO CHECK to a new AT CODE FREEZE section, printed after ONCE PUBLIC, to be done on 2026-12-10 (feature freeze).
+- **Why:** The SBOM export works on a private repository, but GitHub rebuilds it on every push, so an export before the freeze would go stale.
+- **Reversibility:** easy.
+- **Where:** `tests/test_challenge_requirements.py`, `scripts/summarize_tests.py`, `tests/test_summarize_tests.py`, `docs/challenge-requirements/status.yaml`.
+
+### D-085 · GATE-7 closes once; the SBOM export (DEL-7) and the disclosures check (DISC-4) move to the code freeze; shorter summary headings
+- **Date:** 2026-11-13 · **Decided by:** Jacob · **Amends:** D-084
+- **Decision:** GATE-7 ("GitHub generates an SBOM automatically from your dependency manifests") goes back to TO CHECK: a person confirms once that the dependency graph lists the packages, and it stays met, since GitHub keeps the SBOM current on every push. The export for the submission belongs to DEL-7, which gets a test (check `ci, human`) and is listed under AT CODE FREEZE: export at the freeze, and again only if a dependency changes after it. DISC-4, once DISCLOSURES.md is filled in, is also listed under AT CODE FREEZE: compare its Dependency Licenses section with the exported SBOM and summarize exceptions (LIC-5). Summary headings are shortened to REMINDERS, TO CHECK, KNOWN GAPS and ONCE PUBLIC, and the "Still open:" line is removed.
+- **Why:** An exported SBOM is a snapshot; only the final one matters for the submission, while the gate itself is about GitHub generating it.
+- **Reversibility:** easy.
+- **Where:** `tests/test_challenge_requirements.py`, `scripts/summarize_tests.py`, `docs/challenge-requirements/status.yaml`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)
@@ -592,7 +715,7 @@ Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
 | P-14 | Inventory small Arizona cities' current ADU rules | Yes; start with the League's replies | D16 note | No |
 | P-19 | Scope of the in-tool AI (D-045 to D-050) | Make it an optional module, off by default, with tests for the local server's lock-down; or move it to post-competition. It is not required and adds disclosure, testing, security and stability work (AVOID-5, DISC-2, JUDGE-U4) | 2026-11-13 requirements review | No |
 | P-20 | An additional state-specific scenario | Minimum lot size reform (gentler) or no zoning, only with mentor guidance and a live debate in the target state (SCOPE-7); in addition to the three benchmark scenarios, never instead | 2026-11-13 requirements review | No |
-| P-21 | Rule: never edit or delete the original starter template's files; add files instead | Adopt the manifest of locked, add-only, fill-in and configure files in `notes/2026-11-13_template_integrity_rule.md`. **Raise when setting up CI, CodeQL and Dependabot (drift-guard step 3)** | 2026-11-13 template review | No |
+| ~~P-21~~ | ~~Rule: never edit or delete the original starter template's files~~ | **Settled by D-071** (adopted with adjustments) | 2026-11-13 template review | No |
 
 ## Open (needs a choice or a number)
 

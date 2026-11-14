@@ -68,11 +68,11 @@ guidance:
     source: docs/REPO_SETUP_GUIDE.md
     quote: "Next to **CodeQL analysis**, choose **Set up → Default**."
     relates_to: [GATE-4]
-    status: not_started
+    status: partial
     check: [human]
-    evidence: []
+    evidence: [.github/workflows/codeql.yml]
     as_of: 2026-11-13
-    notes: "Default setup, or the template's advanced codeql.yml workflow (not both)."
+    notes: "The template's advanced CodeQL workflow is used, configured for Python and JavaScript (D-071), so default setup must stay off. It runs free once the repository is public."
 
   - id: TG-5
     source: docs/REPO_SETUP_GUIDE.md
@@ -88,11 +88,11 @@ guidance:
     source: docs/REPO_SETUP_GUIDE.md
     quote: "Uncomment the block for your language so it also watches your project dependencies."
     relates_to: [GATE-4, JUDGE-R7]
-    status: not_met
+    status: met
     check: [ci]
-    evidence: []
+    evidence: [.github/dependabot.yml]
     as_of: 2026-11-13
-    notes: "The template's .github/dependabot.yml is missing from this repository."
+    notes: "pip block added for requirements.txt (D-071)."
 
   - id: TG-7
     source: docs/REPO_SETUP_GUIDE.md
@@ -119,31 +119,31 @@ guidance:
     source: examples/command-contract/README.md
     quote: "The default CI workflow (`.github/workflows/ci.yml`) runs the **shell script trio** (`scripts/setup.sh` and `scripts/test.sh`) if present, so that trio is the lowest-friction way to get a green CI check in any language."
     relates_to: [GATE-1, GATE-2, JUDGE-R6]
-    status: not_met
-    check: [ci]
-    evidence: []
+    status: met
+    check: [ci, human]
+    evidence: [.github/workflows/ci.yml, scripts/setup.sh, scripts/test.sh]
     as_of: 2026-11-13
-    notes: "The template's .github/workflows/ci.yml is missing from this repository."
+    notes: "The template's ci.yml is restored unchanged and runs scripts/setup.sh and scripts/test.sh (D-072). Passed on GitHub (CI #1, commit d16e8cc, 2026-11-13), confirmed by Jacob. The reminder to look at the latest run is on GATE-1 (D-081)."
 
   - id: TG-10
     source: README.md
     quote: "Fill in the exact commands a stranger would run."
     relates_to: [GATE-1, GATE-2, DEL-5]
-    status: not_met
+    status: met
     check: [ci, human]
     evidence: [README.md]
     as_of: 2026-11-13
-    notes: "The README command contract (Setup, Run, Test) is still placeholders."
+    notes: "Setup, Run and Test commands filled in (D-072)."
 
   - id: TG-11
     source: README.md
     quote: "If there any assumptions on the environment required to run these commands, list them explicitly."
     relates_to: [GATE-1]
-    status: not_met
+    status: met
     check: [human]
     evidence: [README.md]
     as_of: 2026-11-13
-    notes: "For example the Python version and pdftotext."
+    notes: "Python 3.10 or later, bash and git; internet for Setup; the PDFs for the full requirements check."
 
   - id: TG-12
     source: README.md
@@ -163,7 +163,7 @@ guidance:
     check: [human]
     evidence: []
     as_of: 2026-11-13
-    notes: "No environment variables are needed today."
+    notes: "No environment variables are needed; the README says so. .env.example is kept as the template provides it."
 
   - id: TG-14
     source: README.md
@@ -190,11 +190,11 @@ guidance:
     source: docs/DATA_PROVENANCE.md
     quote: "describe how to obtain it here and keep only small samples in `data/sample/`."
     relates_to: [DATA-1]
-    status: partial
+    status: met
     check: [ci]
     evidence: [.gitignore]
     as_of: 2026-11-13
-    notes: "No data is committed; data/sample/ does not exist yet."
+    notes: "No data is committed; data/sample/ does not exist yet and any future sample must stay small (tested in CI, D-074)."
 
   - id: TG-17
     source: docs/DATA_PROVENANCE.md

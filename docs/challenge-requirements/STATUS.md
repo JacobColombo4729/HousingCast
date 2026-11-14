@@ -37,39 +37,39 @@ Updated: 2026-11-13
 | AVOID-3 | met | ci, agent | `scripts/get_data.sh` | 2026-11-13 | Target is zero such dependencies (D-051). CI licence allowlist to enforce. |
 | AVOID-4 | partial | ci, agent |  | 2026-11-13 | Mockup shows ranges, but they come from made-up spreads. CI should check every published result has a low, middle and high value. |
 | AVOID-5 | not_met | ci, agent, human | `tests/test_adu_permits.py` | 2026-11-13 | Applies to all AI-assisted code and to the in-tool AI features (P-19). Only the ADU cleaner is tested; no JavaScript tests. |
-| DATA-1 | partial | ci, human | `scripts/get_data.sh`, `data/raw/download_log.tsv`, `.gitignore` | 2026-11-13 | D-051. data/ is git-ignored and history is clean. Gaps: records-request data cannot be fetched by script (optional checks only); us-atlas boundaries are a third-party repackaging; generated JS data under design/mockups/data must be rebuildable by script. |
+| DATA-1 | partial | ci, human | `scripts/get_data.sh`, `.gitignore` | 2026-11-13 | D-051. data/ is git-ignored and history is clean. Gaps: records-request data cannot be fetched by script (optional checks only); us-atlas boundaries are a third-party repackaging; generated JS data under design/mockups/data must be rebuildable by script. |
 | DATA-2 | not_met | ci, agent | `docs/DATA_PROVENANCE.md`, `data/DATA_SOURCES.md` | 2026-11-13 | DATA_PROVENANCE.md is still the template. CI should check every source in get_data.sh has a row. |
 | DATA-3 | partial | agent, human | `src/housing_model/ingest/adu_permits.py` | 2026-11-13 | Permit descriptions stay local and only counts are published (D-014); document the method and small-cell risk. |
 | DATA-4 | partial | human | `planning/plan_v4/notes/2026-11-09_D17_arizona_adu_permit_data.md` | 2026-11-13 | Mesa, Tempe and League terms unconfirmed. |
 | DATA-5 | met | agent | `scripts/get_data.sh` | 2026-11-13 | Census BPS, ACS and Gazetteer in use; BLS, FHFA HPI, National Transit Database and building footprints are on the list. |
 | DATA-6 | met | agent | `scripts/get_data.sh` | 2026-11-13 | Census permits, ACS and Gazetteer are real-world data. |
 | DATA-7 | partial | human |  | 2026-11-13 | Census data are unrestricted; Mesa, Tempe and League terms unconfirmed. |
-| TECH-1 | partial | human | `docs/REPO_SETUP_GUIDE.md`, `SUBMISSION_CHECKLIST.md` | 2026-11-13 | The template's documents are present; its .github workflows (CI, CodeQL, Dependabot) are not. |
+| TECH-1 | met | human | `.github/workflows/ci.yml`, `.github/workflows/codeql.yml`, `.github/dependabot.yml`, `config/template_manifest.yaml` | 2026-11-13 | All 26 starter-template files are present, including its workflows, and checked against their policies (D-071). |
 | TECH-2 | not_applicable | human |  | 2026-11-13 | CodeQL supports Python and JavaScript. Revisit if another language is added. |
 | LIC-1 | met | ci | `LICENSE` | 2026-11-13 | Apache-2.0. Approved: Apache-2.0, MIT, BSD-3-Clause, BSD-2-Clause. Not allowed: copyleft and public-domain dedications. |
 | LIC-2 | not_applicable | ci | `README.md` | 2026-11-13 | We use Apache-2.0, so this does not apply. JUDGE-R1 still scores "licensing and rationale". |
-| LIC-3 | not_met | ci |  | 2026-11-13 | No dependency manifest, so the SBOM would be empty; vendored d3, topojson and web-llm are invisible to it. tqdm (MPL-2.0) in the earlier causal-forest environment. |
-| LIC-4 | not_met | ci |  | 2026-11-13 | Cannot be verified until dependency manifests exist; tqdm (MPL-2.0) in the earlier causal-forest environment. |
+| LIC-3 | met | ci | `requirements.txt`, `package.json`, `package-lock.json` | 2026-11-13 | Every dependency is in a manifest the SBOM reads: Python in requirements.txt, the vendored JavaScript in package.json and package-lock.json (D-078). None is copyleft, source-available or of unknown licence (LIC-4). A test checks package.json matches the vendored files. tqdm (MPL-2.0) was only in the earlier causal-forest environment, not this repository. |
+| LIC-4 | met | ci | `requirements.txt`, `package-lock.json` | 2026-11-13 | Python packages: licences read from installed metadata. JavaScript: licences npm recorded in package-lock.json for all 43 packages, sub-dependencies included (ISC, MIT, BSD-3-Clause, Apache-2.0, Unlicense) (D-078). Both tested in CI (D-074). The licences of AI model weights web-llm may download are a separate question (P-19). |
 | LIC-5 | not_started | ci, human | `docs/DISCLOSURES.md` | 2026-11-13 | No exceptions known yet; DISCLOSURES.md is still the template. |
 | DISC-1 | not_met | ci, human | `docs/DISCLOSURES.md` | 2026-11-13 | Disclose Claude (and any other assistant) and the review agents (drift-guard step 4). |
 | DISC-2 | not_met | ci, human | `docs/DISCLOSURES.md`, `scripts/get_ai_model.py` | 2026-11-13 | Qwen3 and other WebLLM models; Ollama models if offered (P-19). |
 | DISC-3 | not_met | ci, human | `docs/DISCLOSURES.md` | 2026-11-13 | Data hosts used by get_data.sh; Hugging Face and GitHub for model downloads. |
-| DISC-4 | partial | ci, human | `docs/DISCLOSURES.md`, `design/mockups/vendor/README.md` | 2026-11-13 | Vendor README lists licences; DISCLOSURES.md is still the template. |
-| GATE-1 | not_met | ci | `README.md` | 2026-11-13 | README command contract is still placeholders. CI to run setup on a clean checkout. |
-| GATE-2 | partial | ci | `tests/` | 2026-11-13 | 27 tests for the ADU cleaner; no model exists to test; no documented command. |
-| GATE-3 | partial | ci, human |  | 2026-11-13 | No keys used (D-048, D-051). Secret scanning can be enabled only once the repository is public. |
-| GATE-4 | not_met | ci, human |  | 2026-11-13 | No .github/ folder (no CodeQL or Dependabot configuration). |
+| DISC-4 | partial | ci, human | `docs/DISCLOSURES.md`, `design/mockups/vendor/README.md` | 2026-11-13 | Vendor README lists licences; DISCLOSURES.md is still the template. Once filled in, its Dependency Licenses section is compared with the exported SBOM at the code freeze (D-085). |
+| GATE-1 | met | ci, human | `README.md`, `scripts/setup.sh`, `.github/workflows/ci.yml` | 2026-11-13 | README command contract filled in (bash scripts/setup.sh, run.sh, test.sh). The CI workflow passed on GitHub (CI #1, commit d16e8cc, 2026-11-13), confirmed by Jacob. Every test run reminds you to look at the latest CI run; nothing to record (D-081). |
+| GATE-2 | partial | ci | `tests/`, `scripts/test.sh`, `.github/workflows/ci.yml` | 2026-11-13 | 49 tests, plus the requirements, locked-file and template checks, run by scripts/test.sh, which CI runs on every push (D-072). Tests of the model's core logic will come with the model. |
+| GATE-3 | partial | ci, human |  | 2026-11-13 | No keys used (D-048, D-051); the template's secret patterns are in .gitignore (D-071). Before going public (D-073): scan the full git history locally with gitleaks (MIT; a tool run on this computer, not a project dependency). Secret scanning and push protection are switched on when the repository goes public (around 2026-12-07); listed under ONCE PUBLIC in the test summary (D-082). |
+| GATE-4 | partial | ci, human | `.github/workflows/codeql.yml`, `.github/dependabot.yml` | 2026-11-13 | CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions, pip and npm) configured (D-072, D-078). Dependabot alerts are on (Jacob, 2026-11-13). CodeQL runs free only once the repository is public, so its job skips itself while private (D-081); then confirm no critical or high findings. Before going public (D-073): add a CodeQL config that skips the vendored third-party files in design/mockups/vendor/, so findings cover our own code. Listed under ONCE PUBLIC in the test summary; once met, add a remind line for the Security tab (D-082). |
 | GATE-5 | met | ci | `LICENSE` | 2026-11-13 | Apache-2.0. |
-| GATE-6 | not_met | human |  | 2026-11-13 | Plan: public around 2026-11-20 after the pre-publication scrub. |
-| GATE-7 | not_met | ci, human |  | 2026-11-13 | Needs pyproject.toml and package.json first (LIC-3). |
-| GATE-8 | not_started | human |  | 2026-11-13 | Reason to submit early (team date 2026-12-12). Ask the administrator whether a submission can be updated before the deadline. |
+| GATE-6 | not_met | ci, human |  | 2026-11-13 | Plan (D-073): stay private while building; go public around 2026-12-07, after the pre-publication scrub (local secrets scan of the full history, review of what should stay out), leaving time to clear CodeQL and secret-scanning findings before the 2026-12-10 feature freeze and the 2026-12-12 early submission. |
+| GATE-7 | partial | ci, human | `requirements.txt`, `package.json`, `package-lock.json` | 2026-11-13 | Manifests GitHub's dependency graph reads are in place (D-078). Left: export the SBOM from GitHub (Insights, Dependency graph, Export SBOM) and confirm it lists every dependency. Met once a person confirms the dependency graph lists them; GitHub then keeps the SBOM current on every push. The export for the submission is DEL-7, at the code freeze (D-085). |
+| GATE-8 | not_started | human |  | 2026-11-13 | Kind process, not gate: it says what happens if a gate fails, so the test summary does not list it among the gates (D-082). Reason to submit early (team date 2026-12-12). Ask the administrator whether a submission can be updated before the deadline. |
 | DEL-1 | not_met | ci, human | `design/mockups/v4/` | 2026-11-13 | Mockup only; all forecasts illustrative. |
 | DEL-2 | not_started | ci, human |  | 2026-11-13 | CI to count PDF pages. |
 | DEL-3 | not_started | human |  | 2026-11-13 |  |
 | DEL-4 | not_started | ci, agent, human | `docs/MODEL_AND_ASSUMPTIONS.md` | 2026-11-13 | Must cover: purpose and scope; core assumptions and rationale; data sources and cleaning; method (equations, logic flows, scenario definitions); limitations and edge cases; sensitivity notes; intended users and appropriate uses. CI to count pages and check the seven headings. |
 | DEL-5 | partial | ci, human | `README.md`, `LICENSE` | 2026-11-13 | Licence in place; operating documentation missing. |
 | DEL-6 | not_started | ci, agent, human | `docs/POLICY_SCENARIO_COMPARISON.md` | 2026-11-13 | CI to count pages. |
-| DEL-7 | not_met | human |  | 2026-11-13 | Export from Insights, Dependency graph, Export SBOM once manifests exist (GATE-7). |
+| DEL-7 | not_met | ci, human | `requirements.txt`, `package.json`, `package-lock.json` | 2026-11-13 | Export from Insights, Dependency graph, Export SBOM at the code freeze (2026-12-10), and again only if a dependency changes after it; listed under AT CODE FREEZE (D-085). The exported file is a snapshot; GitHub's own SBOM updates on every push (GATE-7). |
 | ELIG-1 | to_confirm | human |  | 2026-11-13 | Each team member confirms. |
 | ELIG-2 | to_confirm | human |  | 2026-11-13 | Each team member confirms no excluded affiliation or conflict of interest. |
 | ELIG-3 | to_confirm | human |  | 2026-11-13 | Each team member checks employer or university rules. |
@@ -96,7 +96,7 @@ Updated: 2026-11-13
 | LEGAL-8 | not_started | human |  | 2026-11-13 | Team agreement on ownership of the Submission. |
 | LEGAL-9 | not_applicable | human |  | 2026-11-13 | Only if the Team reaches the demo round. |
 | LEGAL-10 | not_applicable | human |  | 2026-11-13 | Only if the Team wins. |
-| LEGAL-11 | partial | ci, human | `scripts/check_requirements.py` | 2026-11-13 | The checker detects a changed local PDF; nothing yet checks the live web pages. |
+| LEGAL-11 | partial | ci, human | `scripts/check_requirements.py` | 2026-11-13 | The checker detects a changed local PDF. The live pages can change at any time (Rules §22), so a person compares them weekly: once met, the test asks again 7 days after as_of (D-080). |
 | JUDGE-T1 | partial | agent |  | 2026-11-13 |  |
 | JUDGE-T2 | partial | agent | `config/states/` | 2026-11-13 | State packs hold this; show it on screen per state. |
 | JUDGE-T3 | partial | ci, agent | `scripts/get_data.sh` | 2026-11-13 |  |
@@ -104,13 +104,13 @@ Updated: 2026-11-13
 | JUDGE-T5 | partial | agent, human |  | 2026-11-13 |  |
 | JUDGE-T6 | not_met | agent |  | 2026-11-13 |  |
 | JUDGE-T7 | partial | agent, human |  | 2026-11-13 | Rules note: teams score lower if their code cannot be verified, explained, or reproduced. |
-| JUDGE-R1 | partial | ci | `LICENSE`, `README.md` | 2026-11-13 | Rationale missing from README (LIC-2). |
+| JUDGE-R1 | met | ci | `LICENSE`, `README.md` | 2026-11-13 | README states Apache-2.0 and why (its express patent grant protects downstream adopters); tested in CI (D-074). |
 | JUDGE-R2 | partial | agent | `src/` | 2026-11-13 |  |
 | JUDGE-R3 | partial | agent | `config/states/TEMPLATE.yaml` | 2026-11-13 | State packs and the data contract (D-035, D-043). This is what 'scalability' means here (D-054). |
 | JUDGE-R4 | partial | ci, agent | `config/` | 2026-11-13 | Plan: every assumption in config/parameters.yaml; CI flags numeric assumptions in model code. |
 | JUDGE-R5 | not_met | ci | `tests/` | 2026-11-13 |  |
-| JUDGE-R6 | not_met | ci | `Start HousingCast.command`, `Start HousingCast.bat` | 2026-11-13 | Launchers start the dashboard; no single setup command or CI. |
-| JUDGE-R7 | not_met | ci |  | 2026-11-13 | No manifest or lock file. |
+| JUDGE-R6 | met | ci | `README.md`, `scripts/setup.sh`, `.github/workflows/ci.yml` | 2026-11-13 | One setup command (bash scripts/setup.sh) and CI configuration (.github/workflows/ci.yml); tested in CI (D-074). |
+| JUDGE-R7 | met | ci | `requirements.txt`, `package.json`, `package-lock.json`, `.github/dependabot.yml` | 2026-11-13 | Python packages pinned in requirements.txt (D-069); vendored JavaScript pinned in package.json and package-lock.json (D-078). Dependabot watches pip, npm and GitHub Actions (D-072); npm version-update PRs are off because the files are vendored, security alerts stay on. |
 | JUDGE-U1 | partial | agent, human | `design/mockups/v4/` | 2026-11-13 | Needs a test with a person who has not seen the tool. |
 | JUDGE-U2 | partial | agent, human | `planning/plan_v4/notes/decision_log.md` | 2026-11-13 | D-032 compare view. |
 | JUDGE-U3 | partial | agent, human |  | 2026-11-13 |  |

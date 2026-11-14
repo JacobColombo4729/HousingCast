@@ -1,0 +1,40 @@
+#!/usr/bin/env sh
+# Run the automated tests and the repository checks (README command contract).
+# CI runs this script (.github/workflows/ci.yml); it exits non-zero on any failure.
+set -eu
+
+cd "$(dirname "$0")/.."
+
+PY="${PYTHON:-python3}"
+if [ -z "${PYTHON:-}" ] && [ -x .venv/bin/python ]; then PY=.venv/bin/python; fi
+
+# Fail early if the packages in requirements.txt are missing, rather than skip tests.
+if ! "$PY" -c "import yaml, openpyxl" 2>/dev/null; then
+  echo "error: the packages in requirements.txt are not installed for $PY; run: bash scripts/setup.sh"
+  exit 1
+fi
+
+# The template-guidance check reads the template files as first committed, so it
+# needs full git history. CI checks out only the latest commit; fetch the rest.
+if [ "$(git rev-parse --is-shallow-repository 2>/dev/null || echo false)" = "true" ]; then
+  git fetch --quiet --unshallow || echo "warning: could not fetch git history"
+fi
+
+echo "== Unit tests"
+LOG="$(mktemp)"; trap 'rm -f "$LOG"' EXIT
+if PYTHONPATH=src "$PY" -m unittest discover -s tests -v >"$LOG" 2>&1; then
+  grep -E "^Ran |^OK|note:" "$LOG" || true
+else
+  cat "$LOG"; echo "Unit tests failed."; exit 1
+fi
+
+echo "== Challenge requirements (docs/challenge-requirements/)"
+"$PY" scripts/check_requirements.py --check
+
+echo "== Locked files (config/locked_files.yaml)"
+"$PY" scripts/check_locked_files.py
+
+echo "== Starter template files (config/template_manifest.yaml)"
+"$PY" scripts/check_template.py
+
+"$PY" scripts/summarize_tests.py "$LOG"

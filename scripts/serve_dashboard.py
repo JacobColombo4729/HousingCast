@@ -1,7 +1,7 @@
 """Serve the HousingCast dashboard on this computer only, locked down (D-048).
 
     python3 scripts/serve_dashboard.py            # opens the dashboard in your browser
-    (or double-click "Start HousingCast.command" on a Mac, "Start HousingCast.bat" on Windows)
+    (or: bash scripts/run.sh, or make run)
     python3 scripts/serve_dashboard.py --port 8765
 
 Why a server: AI features handle data that may be confidential, so the page must be

@@ -1,6 +1,6 @@
 # Vendored libraries and data for the mockups
 
-Copied unchanged from npm (via cdn.jsdelivr.net) so the mockups work offline.
+Copied unchanged from npm (via cdn.jsdelivr.net) so the mockups work offline. They are also listed, with the same versions, in the root `package.json` and `package-lock.json`, so the SBOM and Dependabot can see them (D-078); a test checks the versions match. To update one: replace the file here (version in its name), then change `package.json`, run `npm install --package-lock-only --ignore-scripts`, and update this table.
 
 | File | Package | License |
 |---|---|---|

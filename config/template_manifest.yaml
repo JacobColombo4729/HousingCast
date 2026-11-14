@@ -1,0 +1,321 @@
+# Starter template files and how each may change (decision log D-071)
+#
+# The organizers' starter template is pinned below. scripts/check_template.py
+# checks every template file against its policy; the test suite and CI run it.
+#
+#   locked      byte-for-byte unchanged
+#   add_only    every original line still present, in order; lines may be added
+#   fill_in     every non-placeholder line still present, in order; [bracketed
+#               placeholders] may be replaced; new text may be added
+#   configured  edited only where the template says to; pinned to our configured
+#               version (`sha256`), with the decision and the change recorded
+#
+# New files are always allowed; template files are never deleted. To re-pin to
+# a newer template, record a decision-log entry, then run:
+#   python3 scripts/check_template.py --pin <template clone>
+# (`--pin` keeps each file's policy, decision and change.)
+
+template:
+  repository: theturnout/housing-challenge-starter-template
+  url: https://github.com/theturnout/housing-challenge-starter-template
+  commit: 8ba8492f16db01ee68a3f7652a9fd8f89e62754b
+placeholder_deadline: 2026-12-10
+files:
+- path: .env.example
+  policy: locked
+  template_sha256: 425a0c2de709e8e9e9ccf233e1b1b11110a5a7dbcac718d36e0d9bd6363b979e
+- path: .github/PULL_REQUEST_TEMPLATE.md
+  policy: locked
+  template_sha256: addb7939fc9e9779c382dec47f2ae7975ee08665937d1d8685fbbd59c48734e1
+- path: .github/copilot-instructions.md
+  policy: locked
+  template_sha256: 8083dafaaf891929b0b236ad405805eeeea4ca97e00bfa46c65a89ca31a77237
+- path: .github/dependabot.yml
+  policy: configured
+  template_sha256: a261aab7906d795b4651ea36a6d8d1963bc9e3798a79b1d2d4945a53dbeac1eb
+  sha256: c496d129b87538af2557e7da19a649a63e04c50cd0b1b816b9eda50f2293cbce
+  decision: D-071, D-078
+  change: Adds a pip block for requirements.txt (the template's commented Python example uses uv, which HousingCast does not use) and an npm block for package.json with version-update PRs off.
+- path: .github/workflows/ci.yml
+  policy: locked
+  template_sha256: 799fd10627f5f5c46c35c3962d4125d9f8258d9dc6d095ea96095e58464eee1a
+- path: .github/workflows/codeql.yml
+  policy: configured
+  template_sha256: 5c31dad165d514bc50fd5e45bba1a2c1c70a7f7562a4a4bbe4f69415f09e2359
+  sha256: 763548e44395cd725b0a98655afa99cea8efacd6bdb25b831a68f95f1bf23069
+  decision: D-071, D-081
+  change: Sets the language matrix to python and javascript-typescript, as the template instructs, and skips the job while the repository is private.
+- path: .gitignore
+  policy: add_only
+  template_sha256: d77d43675cb64c29e4244a4a0ac54999903ebbf778b315c089550c13d3a7ff28
+  lines:
+  - '# =============================================================================='
+  - '# Starter .gitignore — language-neutral defaults'
+  - '#'
+  - '# This list covers the things NO submission should ever commit: secrets,'
+  - '# credentials, local environment files, and large or raw data. Add the'
+  - '# ignore rules for your own language/toolchain below the marked section.'
+  - '#'
+  - '# GitHub maintains ready-made .gitignore files for most languages at'
+  - '# https://github.com/github/gitignore — copy the one(s) you need into the'
+  - '# "Language-specific" section.'
+  - '# =============================================================================='
+  - ''
+  - '# --- Secrets and credentials (NEVER commit these) -----------------------------'
+  - .env
+  - .env.*
+  - '!.env.example'
+  - '*.pem'
+  - '*.key'
+  - '*.p12'
+  - '*.pfx'
+  - credentials.json
+  - service-account*.json
+  - secrets.*
+  - '*.secret'
+  - ''
+  - '# --- Local environment / OS ---------------------------------------------------'
+  - .DS_Store
+  - Thumbs.db
+  - .idea/
+  - .vscode/
+  - '*.swp'
+  - '*.log'
+  - ''
+  - '# --- Data (do not commit raw or large data; document how to fetch it) ---------'
+  - '# Keep small sample data in data/sample/ and ignore everything else in data/.'
+  - data/*
+  - '!data/sample/'
+  - '!data/README.md'
+  - '*.csv'
+  - '*.parquet'
+  - '*.xlsx'
+  - '*.sqlite'
+  - '*.db'
+  - ''
+  - '# --- Build / output artifacts -------------------------------------------------'
+  - dist/
+  - build/
+  - out/
+  - '*.bom'
+  - sbom.json
+  - sbom.spdx.json
+  - ''
+  - '# =============================================================================='
+  - '# Language-specific — paste rules for your stack here'
+  - '# (Python, Node, Go, R, Rust, etc.)'
+  - '# =============================================================================='
+- path: LICENSE
+  policy: locked
+  template_sha256: 75efa07c4d2afb14d8226cf00b7763dd2ec1c5585a9dfe919881a3a3fef2ddac
+- path: NOTICE
+  policy: add_only
+  template_sha256: 6fac75b3bee51bcef95d0490a6a1ca86034dee782f17f1671c965977cc2b5dc3
+  lines:
+  - '[Project name]'
+  - Copyright [yyyy] [team or author name]
+  - ''
+  - This product includes software developed for the Housing Data and Technology
+  - Innovation Challenge.
+  - ''
+  - This NOTICE file is required by the Apache License, Version 2.0. If you keep
+  - the default Apache-2.0 license, list here any third-party attributions that
+  - their licenses require you to reproduce (for example, code you adapted from
+  - another Apache-2.0 project). If you do not have any such attributions yet,
+  - you may leave the section below empty.
+  - ''
+  - '--------------------------------------------------------------------------------'
+  - Third-party attributions
+  - '--------------------------------------------------------------------------------'
+  - ''
+  - '[none]'
+- path: README.md
+  policy: fill_in
+  template_sha256: d49df70f1ae18a8577af33fb26953fa171308fe38700af772f37bc4f69d61563
+  keep:
+  - '## What this tool does'
+  - '## Command contract'
+  - Fill in the exact commands a stranger would run. These three commands are what reviewers use to reproduce your tool, so they must work from a clean checkout. Use whatever tooling you like (Make, npm scripts, a justfile, shell scripts, or plain commands) — only the documented commands matter.
+  - '| Step | Command | Notes |'
+  - '| ----- | --------------------------- | ----- |'
+  - If there any assumptions on the environment required to run these commands, list them explicitly. Submissions with complicated build processes should provide a Dockerfile as a convenience.
+  - If your tool needs environment variables, copy `.env.example` to `.env` and fill in the values before running.
+  - '## Data'
+  - '## Documentation'
+  - '- [Model & Assumptions Overview](docs/MODEL_AND_ASSUMPTIONS.md) — how the tool works and what it assumes'
+  - '- [Policy Scenario Comparison](docs/POLICY_SCENARIO_COMPARISON.md) — scenario ranking and drivers'
+  - '- [Data Provenance](docs/DATA_PROVENANCE.md) — sources, licenses, and cleaning steps'
+  - '- [Disclosures](docs/DISCLOSURES.md) — AI tools, pretrained models, and external services'
+  - '- [Presentation Guide](docs/PRESENTATION_GUIDE.md) — slide deck and demo video guidance'
+  - '## License'
+  - This project is licensed under the **Apache License 2.0** (see [LICENSE](LICENSE)), the challenge's recommended default because its express patent grant is the safest choice for tools that may later be adopted or integrated downstream.
+  - The challenge also permits **MIT**, **BSD 3-Clause**, and **BSD 2-Clause**. If you choose one of these instead, replace the LICENSE file with the full text of your chosen license and update this section. Copyleft licenses (GPL, AGPL, LGPL, MPL, EUPL) and public-domain dedications (CC0, the Unlicense) are **not** permitted for submission code. Your dependencies must also be permissively licensed — see docs/DISCLOSURES.md.
+  - '## Team'
+  - '[List team members. All contributors must agree to the license and the challenge''s [Official Rules](https://housingchallenge.turnout.rocks/rules.html).]'
+  placeholders:
+  - '# [Project name]'
+  - '[One or two sentences: what your tool does and who it is for. Example: "A state-level simulator that estimates how many additional homes a set of pro-housing reforms could unlock in [state], with a county-level breakdown."]'
+  - '[Short description of the tool, the state(s) it covers, and the benchmark policy scenarios it addresses. List which of the five benchmark scenarios you implemented (at least three are required).]'
+  - '| Setup | `[e.g., pip install -r requirements.txt]` | Installs dependencies |'
+  - '| Run | `[e.g., python app.py]` | Starts the tool |'
+  - '| Test | `[e.g., pytest]` | Runs the automated tests |'
+  - '[How to obtain the data your tool uses. Do not commit raw or large data — see data/README.md. Point to the datasets and describe any download or preparation steps. Full provenance goes in docs/DATA_PROVENANCE.md.]'
+  skip_comment_block: true
+- path: SECURITY.md
+  policy: locked
+  template_sha256: b6541f092076752023e97fdd4d7338e4f25c3c840939891d10bc3996896dbeca
+- path: SUBMISSION_CHECKLIST.md
+  policy: locked
+  template_sha256: fe101e59bbff173c5ca2d82cdbf4edc5f0ac1834736f1f4c9b311bc2283465b8
+- path: data/DATA_SOURCES.md
+  policy: locked
+  template_sha256: 816c8b2335df6ad575d563abc2bc726b1ca65aef35b467f91b41c4983c12c1a7
+- path: data/README.md
+  policy: fill_in
+  template_sha256: 8fd009eb7bf7bfe9c54e3dcc44068cb44ca617324a872502a70c0103d5ed6f48
+  keep:
+  - '# Data'
+  - Do **not** commit raw or large data to this repository. The root `.gitignore` already ignores everything in `data/` except this README and the `sample/` folder.
+  - '## How to obtain the data'
+  - '## Sample data'
+  - Keep only small, shareable samples in `data/sample/` so tests and demos can run without the full datasets. Confirm that any sample you commit is permitted by that dataset's license and contains no sensitive or restricted records.
+  - '## Provenance'
+  - Full source, version, license, and cleaning details for every dataset go in [docs/DATA_PROVENANCE.md](../docs/DATA_PROVENANCE.md).
+  placeholders:
+  - '[Document the exact steps to fetch the datasets your tool needs — download links, API calls, or a script such as `scripts/get_data.sh`. Someone should be able to reproduce your data setup from these instructions alone.]'
+- path: docs/CHALLENGE_SPEC.md
+  policy: locked
+  template_sha256: 52abba1e0d1adf405e9969eabd98a2567904c18c2fa3bb98a708dff50387878e
+- path: docs/DATA_PROVENANCE.md
+  policy: fill_in
+  template_sha256: 9e279f1219483409b4da0c8f473db83c3053bd9b5b2134e54086a795f2ba2966
+  keep:
+  - '# Data Provenance'
+  - Document every dataset your tool uses. The code license does **not** relicense data—each dataset carries its own terms, and you are responsible for them. Do not commit raw or large data to the repository; describe how to obtain it here and keep only small samples in `data/sample/`.
+  - '# Dataset Inventory'
+  - Complete one row per dataset.
+  - '| Dataset | Source | Version / vintage | Access date | License / terms | Category |'
+  - '| ------- | ------ | ----------------- | ----------- | --------------- | -------- |'
+  - 'Categories:'
+  - '- **Public** — nationally available public datasets (e.g., Census/ACS, BLS).'
+  - '- **State-provided** — datasets supplied by participating states for the challenge.'
+  - '- **Third-party** — commercial, nonprofit, academic, or online sources.'
+  - '- **Team-created** — datasets you built or materially modified.'
+  - '# Cleaning and Preparation'
+  - '# Known Limitations'
+  - '# Restricted, Sensitive, or Personal Data'
+  - '[State whether any dataset involves individuals, households, addresses, facilities, or restricted records. If you used de-identified or aggregated data, describe the method and any re-identification or small-cell risk. Do not use sensitive, confidential, or restricted-use data unless the [Challenge Handbook](https://housingchallenge.turnout.rocks/handbook.html) and the [Official Rules](https://housingchallenge.turnout.rocks/rules.html) expressly permit it and you can document that permission.]'
+  placeholders:
+  - '| [name] | [org + URL] | [year/release] | [YYYY-MM-DD] | [e.g., public domain, CC BY 4.0] | [public / state-provided / third-party / team-created] |'
+  - '[For each dataset, describe the cleaning, joining, filtering, or transformation steps you applied, and any assumptions those steps embed.]'
+  - '[Coverage gaps, staleness, geographic mismatches, or quality issues a user should know about.]'
+- path: docs/DISCLOSURES.md
+  policy: fill_in
+  template_sha256: ec05ed5a402823bc176cb605a9581a7abae87fdb481cbbca7cc213a76976f1a9
+  keep:
+  - '# Disclosures'
+  - AI-assisted development is welcome. This document exists so reviewers can
+  - confirm that your tool's code, models, services, and dependencies are compatible
+  - with the challenge's open-source and downstream-use requirements. Disclose
+  - material use; incidental use of a general coding assistant is lower risk but
+  - should still be noted if its terms affect your submission.
+  - '# AI-Assisted Code Generation'
+  - '# Pretrained Models, Weights, and Embeddings'
+  - '| Model / asset | Source | License / terms | Restrictions |'
+  - '| ------------- | ------ | --------------- | ------------ |'
+  - '# External APIs and Hosted Services'
+  - '# Dependency Licenses'
+  - '| Dependency | License | Runtime or dev-only | Notes |'
+  - '| ---------- | ------- | ------------------- | ----- |'
+  - '# Generated or Copied Code'
+  placeholders:
+  - '[List any AI coding tools you used in a material way (e.g., for generating core'
+  - logic). Confirm that the tool's terms permit submitting and openly licensing the
+  - generated output. You remain responsible for understanding, testing, and
+  - securing all code you submit.]
+  - '[List any pretrained models, model weights, embeddings, or model libraries your'
+  - tool incorporates or requires. For each, give the name, source, and the license
+  - or terms that govern it. Flag any noncommercial, field-of-use, or
+  - acceptable-use restrictions.]
+  - '| [name] | [URL] | [license] | [none / noncommercial / etc.] |'
+  - '[List any API or hosted service your tool needs to function. Note whether there'
+  - is a free tier, whether access could lapse, and any terms limiting commercial,
+  - government, or downstream use. Reviewers prioritize tools whose data and services
+  - remain freely available to end users.]
+  - '[Confirm that your runtime dependencies are permissively licensed and compatible with closed-source downstream integration. Copyleft (GPL, AGPL, LGPL, MPL, EUPL), source-available-but-not-open-source, noncommercial, or unknown-license dependencies must be flagged here and resolved. Your SBOM (exported from GitHub''s dependency graph) is the source of truth; summarize any exceptions.]'
+  - '| [name] | [license] | [runtime / dev] | [ok / flagged] |'
+  - '[Note any code copied or adapted from external sources, and the license it came under. Ensure attribution requirements (e.g., an entry in NOTICE) are met.]'
+- path: docs/MODEL_AND_ASSUMPTIONS.md
+  policy: fill_in
+  template_sha256: 5cfe788eecbbee0eccf72bf9246163b7b61b5c09e3b35f8adc1ae1f1e9320980
+  keep:
+  - '# Model & Assumptions Overview'
+  - This is a required deliverable. It is the single most important document for the Transparency & Explainability criterion (30% of scoring). Write it so a policymaker with no technical background can understand what your tool does, what it assumes, and what it cannot tell them.
+  - '# Purpose and Scope'
+  - '# Core Assumptions and Their Rationale'
+  - '| Assumption | Value / choice | Rationale | Source |'
+  - '| ---------- | -------------- | --------- | ------ |'
+  - '# Data Sources and Cleaning Steps'
+  - '# Methodological Approach'
+  - '# Limitations and Known Edge Cases'
+  - '# Sensitivity Notes'
+  - '# Intended Users and Appropriate Use Cases'
+  placeholders:
+  - Replace every [bracketed prompt] with your content. Keep it concise; clarity beats length.
+  - '[What question does this tool answer, for whom, and over what geography? Which of the five benchmark scenarios does it address (at least three are required)? State plainly what is in scope and what is out of scope.]'
+  - '[List the assumptions your model makes and why each is reasonable. Be explicit about behavioral, economic, and land-use assumptions. Where you chose a parameter value, say where it came from.]'
+  - '| [e.g., share of eligible parcels that redevelop] | [value] | [why] | [citation] |'
+  - '[Summarize the datasets you used and how you prepared them. Full provenance and licensing go in DATA_PROVENANCE.md; summarize here and link to it.]'
+  - '[Explain how the tool works: the equations, logic flows, or rules; how a scenario changes the inputs; and how outputs are produced. Diagrams or pseudocode are welcome. Someone should be able to follow the reasoning from input to output.]'
+  - '[What does the tool get wrong or handle poorly? Where should users be cautious? Honesty here is rewarded, not penalized.]'
+  - '[Which inputs move the results the most? Show what happens when key assumptions change. Ranges and sensitivity analysis are preferred over single-point claims.]'
+  - '[Who should use this tool, and for what decisions? Just as important: for what decisions should it NOT be used?]'
+- path: docs/POLICY_SCENARIO_COMPARISON.md
+  policy: fill_in
+  template_sha256: b3927a7b99939820429f2442e57321f11969d52f61258752a1fffbf1b763439e
+  keep:
+  - '# Policy Scenario Comparison'
+  - This is a required deliverable and the basis for the Policy Insight &
+  - Interpretation criterion. Rank the benchmark scenarios you addressed, explain what drives the differences, identify which assumptions matter most, and be honest about what the tool cannot say.
+  - 'You must model a baseline (housing production under current rules, with no policy changes) and at least three of the five benchmark scenarios:'
+  - 1. Accessory Dwelling Units (ADUs)
+  - 1. Missing Middle / Gentle Density
+  - 1. Transit-Oriented Density
+  - 1. Parking Requirement Reduction
+  - 1. Development Fee Reduction
+  - '# Scenarios Addressed'
+  - '# Ranking of Results'
+  - '| Scenario | Modeled effect vs. baseline | Confidence | Notes |'
+  - '| -------- | --------------------------- | ---------- | ----- |'
+  - '# What Drives the Differences'
+  - '# Which Assumptions Matter Most'
+  - '# What the Tool Cannot Say'
+  placeholders:
+  - '[List the scenarios you modeled. If you defined additional scenarios with your mentor, list them here too.]'
+  - '[Rank the scenarios by their modeled effect on housing supply, relative to the baseline. A table is the clearest format.]'
+  - '| [name] | [e.g., +X units, or a range] | [low/med/high] | [context] |'
+  - '[For each scenario, explain what in your model produces the result — which'
+  - assumptions, data, or mechanics. Tie the numbers back to causes.]
+  - '[Identify the assumptions that most influence the ranking. If a reviewer could change one input and flip the results, name it.]'
+  - '[State the limits of your comparison. What questions do policymakers have that this tool does not answer? Where would over-interpreting the results be a mistake?]'
+- path: docs/PRESENTATION_GUIDE.md
+  policy: locked
+  template_sha256: 830b7d724b847c6f8a2df9f224475b7188a895814427a653edb198e260d0f049
+- path: docs/REPO_SETUP_GUIDE.md
+  policy: locked
+  template_sha256: f6f85011c920ab5c604c99e2018b4accfbe9e1dd7b15ecb24629a15bc2ad00f1
+- path: examples/command-contract/Makefile.example
+  policy: locked
+  template_sha256: 014f60ddfe953c5266ffb65a869536da5a72811b091a51d3618f0e49d5c304ec
+- path: examples/command-contract/README.md
+  policy: locked
+  template_sha256: 21090bcad1ad61dd801f137a7e82005a0fc229b01d5d47805fd1f0c39a89c3b2
+- path: examples/command-contract/scripts/run.sh
+  policy: locked
+  template_sha256: d8ae90d34afb2625b93a5e756a27f947eda78ecca74914eaab2634b9765da0b3
+- path: examples/command-contract/scripts/setup.sh
+  policy: locked
+  template_sha256: 9129f88b352d433a93c67cce02c606c84db6ba033dbee1354679509ed88c2a85
+- path: examples/command-contract/scripts/test.sh
+  policy: locked
+  template_sha256: 308058b3709bc142fd594017046ce07c1c87549c7042bf7c53b425804899aa4b
