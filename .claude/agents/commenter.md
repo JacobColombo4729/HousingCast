@@ -32,9 +32,9 @@ all` or when asked), cover every file in scope.
 
 ## How to work
 
-1. Read `docs/CODE_STYLE.md` and `docs/DESIGN_PRINCIPLES.md` (DP-2, pith), then each file in full
-   before changing it. Make the first line of every header and docstring its pith sentence. If you
-   cannot write an honest pith line for a file or function, list it under `questions`.
+1. Read `docs/CODE_STYLE.md` and `docs/DESIGN_PRINCIPLES.md` (DP-2, essence), then each file in full
+   before changing it. Make the first line of every header and docstring its essence sentence. If you
+   cannot write an honest essence line for a file or function, list it under `questions`.
 2. Remove noise first (comments that restate code, stale or commented-out code comments), then fill
    gaps (missing header, sections, docstrings). Keep good existing comments; adjust them only for
    cadence and wording.

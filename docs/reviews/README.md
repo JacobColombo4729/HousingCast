@@ -56,7 +56,7 @@ Every item assigned to the reviewer appears once. `cannot_assess` is for work no
 
 The distiller proposes and a person decides (D-094). Its summary opens with the purpose map (what each
 area, folder and file is for, one sentence each); then proposals, ranked by value. Format 2 (D-095)
-adds `pith`, `principles` (IDs from `docs/DESIGN_PRINCIPLES.md`), `axis` for additions and syntheses,
+adds `essence`, `principles` (IDs from `docs/DESIGN_PRINCIPLES.md`), `axis` for additions and syntheses,
 and `references` for anything that moves, merges, renames or goes.
 
 ```yaml
@@ -72,7 +72,7 @@ proposals:
     concept: What this part of the project is doing, in plain words.
     files: [src/housing_model/ingest/adu_permits.py, scripts/fetch_az_adu_permits.py]
     change: synthesize             # cut | merge | synthesize | restructure | rename | rewrite | add
-    pith: Every caller loads a state's settings the same way, in one place.
+    essence: Every caller loads a state's settings the same way, in one place.
     principles: [DP-3, DP-4]       # IDs from docs/DESIGN_PRINCIPLES.md
     axis: state                    # add/synthesize: state | dataset | scenario | year | outcome | none
     references:                    # cut/merge/synthesize/restructure/rename: every file that mentions it

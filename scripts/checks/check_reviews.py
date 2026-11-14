@@ -41,7 +41,7 @@ def principle_ids(root):
 
 
 def check_proposals(rel, review, root):
-    """The proposals format (distiller, D-094; format 2 adds pith, principles, axis, references, D-095)."""
+    """The proposals format (distiller, D-094; format 2 adds essence, principles, axis, references, D-095)."""
     problems = []
     v2 = review.get("format", 1) >= 2
     known = principle_ids(root) if v2 else set()
@@ -69,8 +69,8 @@ def check_proposals(rel, review, root):
             problems.append(f"{where}: file does not exist: {m}")
         if not v2:
             continue
-        if not str(p.get("pith") or "").strip():
-            problems.append(f"{where}: pith is empty (the one sentence the proposed shape captures)")
+        if not str(p.get("essence") or "").strip():
+            problems.append(f"{where}: essence is empty (the one sentence the proposed shape captures)")
         cited = p.get("principles") or []
         if not cited:
             problems.append(f"{where}: cite at least one principle from docs/DESIGN_PRINCIPLES.md")

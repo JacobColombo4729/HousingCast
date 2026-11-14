@@ -76,16 +76,16 @@ class ReviewFileTests(unittest.TestCase):
         open(os.path.join(self.root, ".claude", "agents", "distiller.md"), "w").close()
         os.makedirs(os.path.join(self.root, "docs"), exist_ok=True)
         with open(os.path.join(self.root, "docs", "DESIGN_PRINCIPLES.md"), "w") as f:
-            f.write("### DP-1 · Essential\n### DP-4 · Seams\n")
+            f.write("### DP-1 · Necessary\n### DP-4 · Seams\n")
         path = os.path.join(self.root, "docs", "reviews", "2026-11-14", "distiller.yaml")
         p = {"id": "S1", "title": "t", "concept": "c", "files": ["MODEL.md"], "change": "synthesize",
              "proposal": "p", "why_simpler": "w", "what_it_costs": "x", "risk": "low", "protects": [],
-             "decision": "pending", "pith": "One loader for every state.", "principles": ["DP-4"],
+             "decision": "pending", "essence": "One loader for every state.", "principles": ["DP-4"],
              "axis": "state", "references": ["MODEL.md"]}
         r = {"reviewer": "distiller", "date": "2026-11-14", "commit": "54e1d8f", "summary": "Map.",
              "format": 2, "proposals": [p]}
         self.assertEqual(cr.check_review(path, r, {}, self.root), [])
-        p.update(principles=["DP-9"], axis=None, references=[], pith="")
+        p.update(principles=["DP-9"], axis=None, references=[], essence="")
         self.assertEqual(len(cr.check_review(path, r, {}, self.root)), 4)
 
     def test_changes_format(self):

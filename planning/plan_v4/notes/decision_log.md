@@ -775,6 +775,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `docs/DESIGN_PRINCIPLES.md`, `.claude/agents/distiller.md`, `.claude/agents/commenter.md`, `docs/CODE_STYLE.md`, `docs/reviews/README.md`, `scripts/checks/check_reviews.py`, `tests/test_check_reviews.py`, `config/agent_schedule.yaml`, `CLAUDE.md`, `docs/reviews/2026-11-14/distiller.yaml`.
 
+### D-096 · "Pith" becomes "essence"; DP-1 becomes "Necessary"
+- **Date:** 2026-11-14 · **Decided by:** Jacob · **Amends:** D-095
+- **Decision:** The word "pith" is replaced by "essence" throughout the project's working files: DP-2 is now "Essence", CODE_STYLE.md asks for an essence sentence as the first line of every header and docstring, the distiller and commenter use the word, and the proposals format's `pith` field is now `essence` (validated by `check_reviews.py`). So that "Essence" is not confused with DP-1's "Essential", DP-1 is renamed "Necessary" (should it exist at all?); the distiller's three questions are now necessary, essence, whole. Recorded history keeps its wording: D-095 and the 2026-11-14 distiller review still say "pith" and "Essential".
+- **Why:** "Essence" is plain language every judge knows, and matches how the idea was first put ("the very essence of what it is trying to do"); two near-identical principle names would blur two different questions.
+- **Reversibility:** easy.
+- **Where:** `docs/DESIGN_PRINCIPLES.md`, `docs/CODE_STYLE.md`, `.claude/agents/distiller.md`, `.claude/agents/commenter.md`, `docs/reviews/README.md`, `scripts/checks/check_reviews.py`, `tests/test_check_reviews.py`, `CLAUDE.md`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

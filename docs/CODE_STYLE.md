@@ -8,18 +8,18 @@ this across the codebase so every file reads the same way. Decision log D-094.
 
 Every file has three layers, in this order:
 
-The first line of every file header and every docstring is the file's or function's **pith**: one
+The first line of every file header and every docstring is the file's or function's **essence**: one
 honest sentence saying what it is for (DP-2 in `docs/DESIGN_PRINCIPLES.md`). A reader who reads only
 first lines should understand the codebase.
 
-1. **File header.** First line: the file's pith. Then what the file does, where it fits (what calls it, what it produces), and how to
+1. **File header.** First line: the file's essence. Then what the file does, where it fits (what calls it, what it produces), and how to
    run it if it is a script. Two to six lines. Python: the module docstring. Shell and JavaScript:
    a comment block at the top.
 2. **Section comments.** One line before each logical block (usually every 10 to 40 lines), naming
    the step in plain words. Same marker everywhere:
    - Python and shell: `# --- Load the state settings ---`
    - JavaScript: `// --- Draw the map ---`
-3. **Function docstrings.** Every function and class gets one: a first line stating its pith (what it
+3. **Function docstrings.** Every function and class gets one: a first line stating its essence (what it
    returns or does, at its own level), then arguments, return value or side effects only when the name and signature do not make
    them obvious. JavaScript uses a `/** ... */` block.
 

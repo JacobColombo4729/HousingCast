@@ -10,7 +10,7 @@ serves nothing goes. The challenge weights "Replicability & Scalability" at 25% 
 well-documented code" and the "ability to plug in alternative datasets" (JUDGE-W1, JUDGE-R2, JUDGE-R3),
 so structure built for the places the project will grow is part of simplicity, not against it.
 
-### DP-1 · Essential
+### DP-1 · Necessary
 
 Before asking how to simplify something, ask whether it should exist. Fewer things, each done fully.
 A feature, file or document stays if it serves a challenge requirement or the tool's purpose.
@@ -18,7 +18,7 @@ A feature, file or document stays if it serves a challenge requirement or the to
 - Good: the SBOM check exists because GATE-7 and DEL-7 need it, and it does that one job completely.
 - Bad: three superseded dashboard mockups kept beside the current one (retired in distiller S6).
 
-### DP-2 · Pith
+### DP-2 · Essence
 
 Every file and function has one purpose at its own level, and its name and first line state it. A
 low-level function does one thing; a high-level function tells one story, and every step it calls
