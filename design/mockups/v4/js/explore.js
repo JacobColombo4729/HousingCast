@@ -1,5 +1,5 @@
 "use strict";
-/* Explore tab: choose a state, then follow Arizona's permits and each reform's added homes over time.
+/** @file Draw the Explore tab: choose a state, then follow Arizona's permits and each reform's added homes over time.
    v3's dashboard, driven by a state pack and a forecast start year (A6 §1-2): a national map and state bar,
    then for Arizona a timeline, a county and city map, reform cards, a chart and assumption sliders.
    Numbers come from MODEL (model.js); the router in core.js calls RENDER.explore and RENDER.explore_sub. */

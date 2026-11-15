@@ -1,6 +1,7 @@
 "use strict";
-/* "✦ Explain" buttons (D-047): each gathers the figures the page shows for that result and opens a new
-   chat in the sidebar with them, so the model explains from the same numbers the reader sees. Any model
+/** @file Add "✦ Explain" buttons (D-047) that open a chat explaining a result from the figures the page shows.
+   Each button gathers the figures for that result and opens a new chat in the sidebar with them, so the
+   model explains from the same numbers the reader sees. Any model
    on this computer (in this browser or on Ollama) can answer. Only public and illustrative figures are
    sent; never data a user enters (D-048). AI never produces or changes an estimate (D-040). */
 const AI = (function(){

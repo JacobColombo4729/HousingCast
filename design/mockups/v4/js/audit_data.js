@@ -1,5 +1,5 @@
 "use strict";
-/* Audit and Data tabs: where a reader checks the model and sees which data get in.
+/** @file Draw the Audit and Data tabs, where a reader checks the model and sees which data get in.
    Audit: A2, D-038, D-042. Data: A3, D-039, D-043.
    Audit runs the checks in checks.js and shows the hypotheses, forward predictions and model health;
    Data shows the intake pages (intake.js), the data log, the source digest, releases and documents. */

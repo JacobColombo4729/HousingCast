@@ -1,5 +1,5 @@
 "use strict";
-/* Start-up for the v4 dashboard: shows the build date, wires the light/dark theme button and starts
+/** @file Start the v4 dashboard by showing the build date, wiring the light/dark theme button and starting
    the tab router (route() in core.js). Loaded last, after every page script has registered its tab. */
 document.getElementById("builtinfo").textContent = `${SITE.built} from commit ${SITE.commit||"?"}`;
 // --- Theme button: switch light/dark and recolour what is drawn with computed colours ---

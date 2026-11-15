@@ -1,5 +1,5 @@
 "use strict";
-/* Shared helpers, state roles and state packs.
+/** @file Provide the helpers, state roles and state packs that every tab shares.
    In the real tool, packs come from config/states/<ST>.yaml (A6 §1, D-035); here they are defined inline. */
 // --- Formatting and text helpers ---
 

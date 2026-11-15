@@ -1,5 +1,5 @@
 "use strict";
-/* Home, Research and About tabs. Content comes from window.SITE (generated from the repository). */
+/** @file Draw the Home, Research and About tabs. Content comes from window.SITE (generated from the repository). */
 const SITE = window.SITE, AZD = window.AZ_DATA;
 const DECLOG = "../../../planning/plan_v4/notes/decision_log.md";
 /** A link to decision log entry id. */

@@ -1,5 +1,5 @@
 "use strict";
-/* AI models, on this computer only (D-048). Two kinds:
+/** @file Run AI models on this computer only (D-048). There are two kinds:
      browser  a small open model running in this browser (WebLLM 0.2.86, vendored; WebGPU). Model files
               are downloaded once, from AI setup: the page asks scripts/serve_dashboard.py, which
               downloads a model on its fixed list (D-049). The page itself never reaches the internet.

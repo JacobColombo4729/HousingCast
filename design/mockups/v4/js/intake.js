@@ -1,5 +1,5 @@
 "use strict";
-/* Data intake (A6 §5, D-039, D-043): "Add data" and the "Add or update a state" wizard.
+/** @file Check new data before it is used (A6 §5, D-039, D-043): the "Add data" and "Add or update a state" wizard.
    Both use the data contract from config/states/TEMPLATE.yaml. The format and quality checks
    here really run, in the browser, against the data the page holds. Gates 3 (influence) and
    4 (value) need a model release, so they show as pending. Nothing is sent anywhere, AI never sees

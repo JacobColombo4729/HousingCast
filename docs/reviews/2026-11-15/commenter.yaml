@@ -1,7 +1,11 @@
 reviewer: commenter
 date: 2026-11-15
-commit: 5391174
+commit: 3fef5ea
 summary: >-
+  Second run of the day (after D-103 and D-104; comment-only check and scripts/test.sh pass). Every JS file
+  in scope now opens with a JSDoc `/** @file ... */` header whose first sentence is its essence, as
+  docs/CODE_STYLE.md requires; scripts/test.sh comments cover the new Ruff step. Python files already
+  pass `ruff check` and needed nothing more. First run of the day:
   Normal run (comments and docstrings only; check_comment_only.py 5391174 and scripts/test.sh pass).
   Finished what the comment check blocked last time, now that it understands JavaScript regexes,
   nested template literals and shell end-of-line comments (D-101): explore.js has the standard
@@ -54,6 +58,20 @@ changes:
     what: Essence header.
   - file: tests/test_summarize_tests.py
     what: Essence header.
+  - file: design/mockups/v4/js/ai.js
+    what: Header changed to `/** @file` with an essence first sentence (second run).
+  - file: design/mockups/v4/js/audit_data.js
+    what: Header changed to `/** @file` with an essence first sentence (second run).
+  - file: design/mockups/v4/js/chat.js
+    what: Header changed to `/** @file` with an essence first sentence (second run).
+  - file: design/mockups/v4/js/checks.js
+    what: Header changed to `/** @file` with an essence first sentence (second run).
+  - file: design/mockups/v4/js/main.js
+    what: Header changed to `/** @file` with an essence first sentence (second run).
+  - file: design/mockups/v4/js/pages.js
+    what: Header changed to `/** @file` with an essence first sentence (second run).
+  - file: scripts/test.sh
+    what: Comments now cover the Ruff install check and the docstring step, and say each check stops the run on failure.
 questions:
   - design/mockups/v4/js/explore.js:115 stateTotalAt is never called, and packId (line 10) is set in show() but never read. Left over, or meant for something still to come?
   - design/mockups/v4/js/explore.js:8 LAST_HIST = 2025 is fixed, and the county table reads p.permits[15] under a "Permits 2025" heading (line 295). Should these follow the state pack's last Census year (pk.lastCensus) so the 2027 start year works when 2026 data arrive?

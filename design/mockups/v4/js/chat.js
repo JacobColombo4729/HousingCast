@@ -1,6 +1,6 @@
 "use strict";
-/* Chat (D-045, D-047, D-048): one set of chats, shown in the Chat tab and in the sidebar that the "✦ Ask AI"
-   button opens on any tab. Models run on this computer only (llm.js). Nothing is saved: chats end when the
+/** @file Run the chats (D-045, D-047, D-048) shown in the Chat tab and in the "✦ Ask AI" sidebar.
+   The sidebar is opened by the "✦ Ask AI" button on any tab. Models run on this computer only (llm.js). Nothing is saved: chats end when the
    page reloads. AI explains and never produces an estimate (D-040).
    Actions: "/check …" asks the model to draft a check, which you approve before it's added and run;
    "/data" opens an intake card for a file on this computer: the checks run in the page and the model

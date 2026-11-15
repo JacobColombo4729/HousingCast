@@ -1,5 +1,5 @@
 "use strict";
-/* Illustrative model for Arizona: the permits each reform adds, by county and year, with a range.
+/** @file Compute the illustrative Arizona model: the permits each reform adds, by county and year, with a range.
    It mirrors the master equation (D-031).
    added[c,t] = exposure[c] x effect per unit[c,t]; Monte Carlo draws give the range.
    v4: the forecast start year (ORIGIN) is a setting, and the baseline is current law projected

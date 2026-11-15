@@ -1,5 +1,5 @@
 "use strict";
-/* Runnable checks for the Audit tab (A2, D-038, D-042).
+/** @file Run the checks shown on the Audit tab (A2, D-038, D-042).
    Preset checks really run in the browser: data checks on the Census data the page holds, model
    checks on the page's (illustrative) model, and pre-registration checks on the committed file.
    Users add their own checks with a rule builder; those are exploratory and dated. The hypotheses
