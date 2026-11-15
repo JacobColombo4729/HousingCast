@@ -54,7 +54,7 @@ class ReviewFileTests(unittest.TestCase):
         r["items"][0].update(verdict="great", evidence=["nope.md"])
         found = self.problems(r)
         self.assertTrue(any("verdict 'great'" in p for p in found))
-        self.assertTrue(any("does not exist: nope.md" in p for p in found))
+        self.assertTrue(any("nope.md" in p and "does not exist" in p for p in found))
 
     def test_partly_needs_a_fix(self):
         r = self.review()
@@ -80,8 +80,8 @@ class ReviewFileTests(unittest.TestCase):
 
     def test_proposals_format_2(self):
         open(os.path.join(self.root, ".claude", "agents", "distiller.md"), "w").close()
-        os.makedirs(os.path.join(self.root, "docs"), exist_ok=True)
-        with open(os.path.join(self.root, "docs", "DESIGN_PRINCIPLES.md"), "w") as f:
+        os.makedirs(os.path.join(self.root, "docs", "standards"), exist_ok=True)
+        with open(os.path.join(self.root, "docs", "standards", "DESIGN_PRINCIPLES.md"), "w") as f:
             f.write("### DP-1 · Necessary\n### DP-4 · Seams\n")
         path = os.path.join(self.root, "docs", "reviews", "2026-11-14", "distiller.yaml")
         p = {"id": "S1", "title": "t", "concept": "c", "files": ["MODEL.md"], "change": "synthesize",

@@ -2,11 +2,11 @@
 
 The reports, statutes and other documents the project relies on, and where to get each. (Moved from `materials/TO_DOWNLOAD.md` on 2026-11-13, D-068.)
 
-Local copies live under `docs/references/`, next to this file, which is git-ignored in full: each teammate saves their own from the links here (D-097). Data files do **not** go there: `scripts/get_data.sh` downloads datasets into `data/raw/` (git-ignored), and they are documented in `docs/DATA_PROVENANCE.md`.
+Local copies live in this folder, `docs/references/`, beside this list. Everything in the folder except this file is git-ignored: each teammate saves their own copies from the links here (D-097, D-106). Data files do **not** go there: `scripts/get_data.sh` downloads datasets into `data/raw/` (git-ignored), and they are documented in `docs/DATA_PROVENANCE.md`.
 
 File names use the source ID, e.g. `S1-terner-reaching-adu-potential.pdf`. For a web page, use Cmd+P → Save as PDF.
 
-> **Not committed:** nothing under `docs/references/` is committed (D-068, D-097), including the Arizona statute PDFs, which were tracked until 2026-11-13. The challenge's Official Rules and Handbook are kept, also git-ignored, in `docs/challenge-requirements/source/`. Internal notes that name people (the team meeting notes, webinar summaries and recordings) are not references: they live in `private/`, git-ignored and never published (D-002).
+> **Not committed:** nothing in `docs/references/` except this list is committed (D-068, D-097, D-106), including the Arizona statute PDFs, which were tracked until 2026-11-13. The challenge's Official Rules and Handbook are kept, also git-ignored, in `docs/challenge-requirements/source/`. Internal notes that name people (the team meeting notes, webinar summaries and recordings) are not references: they live in `private/`, git-ignored and never published (D-002).
 
 Status checked 2026-11-08.
 

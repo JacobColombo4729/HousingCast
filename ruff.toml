@@ -1,4 +1,4 @@
-# Ruff: checks Python docstrings against PEP 257 in the Google style (docs/CODE_STYLE.md, D-103).
+# Ruff: checks Python docstrings against PEP 257 in the Google style (docs/standards/CODE_STYLE.md, D-103).
 # scripts/test.sh runs `ruff check .`; any problem fails the tests and CI.
 line-length = 120
 extend-exclude = ["design/mockups/vendor", "docs/references", "private", "materials"]

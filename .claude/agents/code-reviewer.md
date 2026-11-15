@@ -22,7 +22,7 @@ code and say exactly what would improve it.
 
 ## What to read
 
-- `docs/DESIGN_PRINCIPLES.md` (DP-1 to DP-8) and `docs/CODE_STYLE.md`: the standard you judge against;
+- `docs/standards/DESIGN_PRINCIPLES.md` (DP-1 to DP-8) and `docs/standards/CODE_STYLE.md`: the standard you judge against;
   cite principle IDs in your reasoning.
 - The code: `src/`, `scripts/`, `design/build_mockup_data.py`, `design/mockups/v4/js/`
 - The tests: `tests/`
@@ -47,7 +47,7 @@ Look in particular for:
   with known answers and limiting cases, or only plumbing? Which core functions have no test?
 - **Security (AVOID-5).** Untrusted input, path handling, network access, secrets, unsafe defaults,
   especially in anything that serves files or downloads. Note what CodeQL or Dependabot would flag.
-- **Annotation (JUDGE-T6).** Does every file follow `docs/CODE_STYLE.md`: an essence line first, section
+- **Annotation (JUDGE-T6).** Does every file follow `docs/standards/CODE_STYLE.md`: an essence line first, section
   markers, docstrings, comments that say why?
 - **Modularity and seams (JUDGE-R2, JUDGE-R3, DP-4, DP-5).** One purpose per module; abstraction along
   the axes that vary (states, datasets, scenarios, years, outcomes); can a new dataset or state plug in

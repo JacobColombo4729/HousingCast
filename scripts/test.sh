@@ -34,8 +34,8 @@ fi
 
 # --- Run the repository checks ---
 # Each check guards one rule of the project; any failure stops the run with a non-zero exit.
-# Ruff reads ruff.toml and checks that every Python docstring follows docs/CODE_STYLE.md.
-echo "== Docstrings (ruff.toml: PEP 257, Google style; docs/CODE_STYLE.md)"
+# Ruff reads ruff.toml and checks that every Python docstring follows docs/standards/CODE_STYLE.md.
+echo "== Docstrings (ruff.toml: PEP 257, Google style; docs/standards/CODE_STYLE.md)"
 "$PY" -m ruff check --quiet . && echo "Python docstrings checked: OK"
 
 echo "== Data provenance table (config/datasets.yaml)"

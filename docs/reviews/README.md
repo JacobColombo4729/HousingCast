@@ -11,9 +11,9 @@ the commit its last review covered, when its last review is older than its maxim
 milestone has passed (D-091). Every test run shows which are due under AGENT REVIEWS, and
 `python3 scripts/checks/agent_schedule.py` lists them. Nothing runs on its own: run them by hand.
 
-- One agent: `/review methods-reviewer` in Claude Code, or ask Claude "run the methods-reviewer agent".
-- Every agent that is due: `/review due`.
-- The whole suite: `/review all` (recommended at the December 1 review and the December 10 freeze).
+- One agent: `/run-agent methods-reviewer` in Claude Code, or ask Claude "run the methods-reviewer agent".
+- Every agent that is due: `/run-agent due`.
+- The whole suite: `/run-agent all` (recommended at the December 1 review and the December 10 freeze).
 
 ## How a review runs
 
@@ -56,7 +56,7 @@ Every item assigned to the reviewer appears once. `cannot_assess` is for work no
 
 The distiller proposes and a person decides (D-094). Its summary opens with the purpose map (what each
 area, folder and file is for, one sentence each); then proposals, ranked by value. Format 2 (D-095)
-adds `essence`, `principles` (IDs from `docs/DESIGN_PRINCIPLES.md`), `axis` for additions and syntheses,
+adds `essence`, `principles` (IDs from `docs/standards/DESIGN_PRINCIPLES.md`), `axis` for additions and syntheses,
 and `references` for anything that moves, merges, renames or goes.
 
 ```yaml
@@ -73,7 +73,7 @@ proposals:
     files: [src/housing_model/ingest/adu_permits.py, scripts/fetch_az_adu_permits.py]
     change: synthesize             # cut | merge | synthesize | restructure | rename | rewrite | add
     essence: Every caller loads a state's settings the same way, in one place.
-    principles: [DP-3, DP-4]       # IDs from docs/DESIGN_PRINCIPLES.md
+    principles: [DP-3, DP-4]       # IDs from docs/standards/DESIGN_PRINCIPLES.md
     axis: state                    # add/synthesize: state | dataset | scenario | year | outcome | none
     references:                    # cut/merge/synthesize/restructure/rename: every file that mentions it
       - design/build_mockup_data.py

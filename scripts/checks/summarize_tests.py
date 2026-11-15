@@ -111,7 +111,7 @@ def main(log_path, today=None):
     unassigned = [x["id"] for x in agent_items if not x.get("reviewer")]
     rows = agent_schedule.status(ROOT, today)
     due = [name for name, _, reasons in rows if reasons]
-    print(f"\nAGENT REVIEWS ({len(due)} due; run with /review <agent>, /review due or /review all)")
+    print(f"\nAGENT REVIEWS ({len(due)} due; run with /run-agent <agent>, /run-agent due or /run-agent all)")
     for name, last, reasons in rows:
         n = sum(1 for x in agent_items if x.get("reviewer") == name)
         state = "DUE: " + "; ".join(reasons) if reasons else "up to date"

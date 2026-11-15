@@ -14,6 +14,7 @@ import datetime
 import glob
 import os
 import re
+import subprocess
 import sys
 
 import yaml
@@ -29,14 +30,24 @@ DECISIONS = ("pending", "yes", "no", "later")
 
 # --- Check each review format ---
 
-def _paths_missing(paths, root):
-    """The paths (with any :line suffix dropped) that do not exist under root."""
-    return [p for p in paths if not os.path.exists(os.path.join(root, str(p).split(":")[0]))]
+def _existed(path, commit, root):
+    """True if path exists now, or existed at the commit a review recorded (files may move later)."""
+    if os.path.exists(os.path.join(root, path)):
+        return True
+    if not commit:
+        return False
+    out = subprocess.run(["git", "cat-file", "-e", f"{commit}:{path}"], cwd=root, capture_output=True)
+    return out.returncode == 0
+
+
+def _paths_missing(paths, root, commit=None):
+    """The paths (with any :line suffix dropped) that exist neither now nor at the review's commit."""
+    return [p for p in paths if not _existed(str(p).split(":")[0], commit, root)]
 
 
 def principle_ids(root):
-    """DP-n IDs defined in docs/DESIGN_PRINCIPLES.md (D-095)."""
-    path = os.path.join(root, "docs", "DESIGN_PRINCIPLES.md")
+    """DP-n IDs defined in docs/standards/DESIGN_PRINCIPLES.md (D-095)."""
+    path = os.path.join(root, "docs", "standards", "DESIGN_PRINCIPLES.md")
     if not os.path.exists(path):
         return set()
     with open(path, encoding="utf-8") as f:
@@ -68,7 +79,7 @@ def check_proposals(rel, review, root):
             problems.append(f"{where}: decision {p.get('decision')!r} not in {DECISIONS}{hint}")
         if not p.get("files"):
             problems.append(f"{where}: needs at least one file")
-        for m in _paths_missing(p.get("files") or [], root):
+        for m in _paths_missing(p.get("files") or [], root, str(review.get("commit") or "")):
             problems.append(f"{where}: file does not exist: {m}")
         if not v2:
             continue
@@ -76,7 +87,7 @@ def check_proposals(rel, review, root):
             problems.append(f"{where}: essence is empty (the one sentence the proposed shape captures)")
         cited = p.get("principles") or []
         if not cited:
-            problems.append(f"{where}: cite at least one principle from docs/DESIGN_PRINCIPLES.md")
+            problems.append(f"{where}: cite at least one principle from docs/standards/DESIGN_PRINCIPLES.md")
         for c in cited:
             if c not in known:
                 problems.append(f"{where}: unknown principle {c!r}")
@@ -94,7 +105,7 @@ def check_changes(rel, review, root):
     for c in changes:
         if not c.get("file") or not str(c.get("what") or "").strip():
             problems.append(f"{rel}: each change needs a file and what was done")
-        elif _paths_missing([c["file"]], root):
+        elif _paths_missing([c["file"]], root, str(review.get("commit") or "")):
             problems.append(f"{rel}: file does not exist: {c['file']}")
     return problems
 
@@ -150,10 +161,8 @@ def check_review(path, review, assigned, root=ROOT):
         evidence = item.get("evidence") or []
         if verdict != "cannot_assess" and not evidence:
             problems.append(f"{where}: needs at least one evidence path")
-        for e in evidence:
-            p = str(e).split(":")[0]
-            if not os.path.exists(os.path.join(root, p)):
-                problems.append(f"{where}: evidence path does not exist: {p}")
+        for p in _paths_missing(evidence, root, str(review.get("commit") or "")):
+            problems.append(f"{where}: evidence path does not exist, now or at the reviewed commit: {p}")
         if verdict in ("partly", "does_not_meet") and not item.get("fixes"):
             problems.append(f"{where}: a {verdict} verdict needs at least one fix")
     return problems

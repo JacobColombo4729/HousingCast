@@ -6,7 +6,7 @@
 #   - a milestone date has passed since its last review.
 # An agent with trigger_on_change: false uses its watched paths as scope only: changes there do
 # not make it due, only age and milestones do.
-# Run one any time: /review <agent>   ·   all that are due: /review due   ·   everything: /review all
+# Run one any time: /run-agent <agent>   ·   all that are due: /run-agent due   ·   everything: /run-agent all
 # (or ask Claude: "run the methods-reviewer agent"). Nothing runs on its own.
 #
 # Every file in the repository has an owner (D-093): it is watched by at least one agent, or it is
@@ -48,8 +48,8 @@ agents:
       - package.json
       - package-lock.json
       - ruff.toml
-      - docs/DESIGN_PRINCIPLES.md
-      - docs/CODE_STYLE.md
+      - docs/standards/DESIGN_PRINCIPLES.md
+      - docs/standards/CODE_STYLE.md
       - docs/DISCLOSURES.md
     max_age_days: 7
     milestones: ["2026-12-01", "2026-12-10"]
@@ -67,17 +67,17 @@ agents:
       - design/
       - docs/challenge-requirements/
       - docs/CHALLENGE_SPEC.md
-      - docs/CODE_STYLE.md
-      - docs/DESIGN_PRINCIPLES.md
-      - docs/GLOSSARY.md
-      - docs/KEY_DECISIONS.md
+      - docs/standards/CODE_STYLE.md
+      - docs/standards/DESIGN_PRINCIPLES.md
+      - docs/guide/GLOSSARY.md
+      - docs/guide/KEY_DECISIONS.md
       - config/datasets.yaml
       - docs/DATA_PROVENANCE.md
       - docs/DISCLOSURES.md
       - docs/MODEL_AND_ASSUMPTIONS.md
       - docs/POLICY_SCENARIO_COMPARISON.md
       - docs/PRESENTATION_GUIDE.md
-      - docs/REFERENCES.md
+      - docs/references/REFERENCES.md
       - docs/REPO_SETUP_GUIDE.md
       - .claude/
       - CLAUDE.md

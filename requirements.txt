@@ -13,5 +13,5 @@ PyYAML==6.0.3
 openpyxl==3.1.5
 
 # Checks Python docstrings against PEP 257 in the Google style (ruff.toml,
-# docs/CODE_STYLE.md, D-103); a development tool, run by scripts/test.sh. MIT.
+# docs/standards/CODE_STYLE.md, D-103); a development tool, run by scripts/test.sh. MIT.
 ruff==0.17.5

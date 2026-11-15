@@ -846,6 +846,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `docs/DISCLOSURES.md`, `config/datasets.yaml`, `scripts/build_provenance.py`, `tests/test_build_provenance.py`, `docs/DATA_PROVENANCE.md`, `docs/GLOSSARY.md`, `docs/KEY_DECISIONS.md`, `scripts/test.sh`, `config/agent_schedule.yaml`.
 
+### D-106 · Our documents move into docs/guide/, docs/standards/ and docs/references/; /review becomes /run-agent
+- **Date:** 2026-11-15 · **Decided by:** Jacob · **Amends:** D-091, D-097, D-104, D-105
+- **Decision:** The starter template's submission documents stay at `docs/`; documents we wrote move into folders by audience: `docs/guide/` for readers and judges (GLOSSARY.md, KEY_DECISIONS.md), `docs/standards/` for how we build (DESIGN_PRINCIPLES.md, CODE_STYLE.md), and `docs/references/REFERENCES.md`, now beside the local reference PDFs it lists; `.gitignore` ignores everything in `docs/references/` except that list. `docs/challenge-requirements/`, `docs/reviews/` and the locked `docs/audit/` are unchanged. References are updated everywhere except recorded history. Review files' evidence is now checked against the commit each review records as well as the current files, so moving a file does not break older reviews. The agent command is renamed from `/review` to `/run-agent`, so it does not clash with Claude Code's built-in `/review`. The commenter's instructions gain an explicit checklist of what "meets the standard" means at the Version A level (plain-language file header with background, a docstring for every class and function, a sentence under each section marker, a comment above every test, every sentence true of the code), after its second run made only small changes because it judged most files acceptable.
+- **Why:** One obvious home per kind of document (DP-7), with the template's documents clearly apart from ours; an agent command that cannot be shadowed; a commenter that applies the level the team chose.
+- **Reversibility:** easy.
+- **Where:** `docs/guide/`, `docs/standards/`, `docs/references/REFERENCES.md`, `.gitignore`, `scripts/checks/check_reviews.py`, `tests/test_check_reviews.py`, `tests/test_challenge_requirements.py`, `.claude/commands/run-agent.md`, `.claude/agents/commenter.md`, and path references across the repository.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

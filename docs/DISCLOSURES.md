@@ -20,12 +20,12 @@ what to build, and decides every change to requirements, statuses and design.
   automatically.
 - **AI reviewers, with their work in the open.** Separate Claude agents, each with written
   instructions in `.claude/agents/`, review the work against the challenge requirements and our
-  design principles (`docs/DESIGN_PRINCIPLES.md`): the methods, the code, simplicity and comments.
+  design principles (`docs/standards/DESIGN_PRINCIPLES.md`): the methods, the code, simplicity and comments.
   Every review is committed in `docs/reviews/`, so anyone can read what was found. Reviewers only
   report and propose; a person decides every status change and every proposed change.
 - **Written rules for AI work.** `CLAUDE.md` sets the rules Claude follows in this repository, and
   includes every rule in the starter template's `.github/copilot-instructions.md`.
-- **Code a person can explain.** Code is commented to the standard in `docs/CODE_STYLE.md`, so each
+- **Code a person can explain.** Code is commented to the standard in `docs/standards/CODE_STYLE.md`, so each
   file says in plain words what it does and why; a separate check confirms that comment-only edits
   change no code.
 

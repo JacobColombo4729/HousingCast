@@ -244,7 +244,7 @@ events:
     role: training
     status: verified
     sources:
-      - City of Portland, Middle Housing Progress Report 2018-2024 (January 2025); see docs/REFERENCES.md
+      - City of Portland, Middle Housing Progress Report 2018-2024 (January 2025); see docs/references/REFERENCES.md
 
   # ------------------------------------------------------------------ parking
   - id: MN-MPLS-2015-PARKING

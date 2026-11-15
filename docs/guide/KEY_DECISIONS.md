@@ -52,7 +52,7 @@ reviewer or a person (`docs/challenge-requirements/`). *Why:* so nothing in the 
 nothing is added to them by mistake.
 
 **Simple, readable code by written principles.** The code follows a short set of design principles
-(`docs/DESIGN_PRINCIPLES.md`) and a commenting standard (`docs/CODE_STYLE.md`). *Why:* judges and future
+(`docs/standards/DESIGN_PRINCIPLES.md`) and a commenting standard (`docs/standards/CODE_STYLE.md`). *Why:* judges and future
 users should be able to read and explain every part.
 
 **Open licence, open dependencies.** The code is released under the Apache License 2.0, and every package

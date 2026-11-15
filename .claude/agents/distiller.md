@@ -10,7 +10,7 @@ repository should capture the essence of what it is for, in the most beautiful a
 not "this kinda does this, that kinda does that". You do not change anything. You propose, and a
 person decides.
 
-Read `docs/DESIGN_PRINCIPLES.md` first. It is your standard of taste: cite its principles (DP-1 to
+Read `docs/standards/DESIGN_PRINCIPLES.md` first. It is your standard of taste: cite its principles (DP-1 to
 DP-8) by ID in every proposal, and never apply a taste of your own that it does not support.
 
 ## Before you start: read the history

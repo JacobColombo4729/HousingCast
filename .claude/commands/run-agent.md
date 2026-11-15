@@ -1,9 +1,9 @@
 ---
-description: Run HousingCast review agents. /review <agent> runs one; /review due runs those due; /review all runs every agent.
+description: Run HousingCast review agents. /run-agent <agent> runs one; /run-agent due runs those due; /run-agent all runs every agent.
 argument-hint: <agent-name> | due | all
 ---
 
-Run HousingCast review agents (decision log D-090, D-091). Argument: `$ARGUMENTS`
+Run HousingCast's agents (decision log D-090, D-091; named /run-agent so it does not clash with Claude Code's built-in /review, D-106). Argument: `$ARGUMENTS`
 
 1. Work out which agents to run:
    - an agent name (a file in `.claude/agents/`): just that agent;

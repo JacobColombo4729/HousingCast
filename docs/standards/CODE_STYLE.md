@@ -8,7 +8,7 @@ codebase consistent with this file; Ruff checks the Python part on every test ru
 ## The one rule everywhere: the first line is the essence
 
 The first line of every file header and docstring is one sentence, ending in a period, saying what the
-file or function is for (DP-2 in `docs/DESIGN_PRINCIPLES.md`). In PEP 257 this is the summary line; in
+file or function is for (DP-2 in `docs/standards/DESIGN_PRINCIPLES.md`). In PEP 257 this is the summary line; in
 JSDoc it is the description's first sentence. A reader who reads only first lines should understand the
 codebase.
 
