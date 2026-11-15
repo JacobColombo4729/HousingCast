@@ -26,6 +26,9 @@ first lines should understand the codebase.
 Inline comments (at the end of a line or inside a block) are for the *why* of a single non-obvious
 line: a unit, a source, an edge case. Shell uses full-line comments only.
 
+Docstrings belong only to files, functions and classes, at their top. Everything inside the code,
+section markers included, is an ordinary comment (`#` or `//`), never a docstring or a `/** */` block.
+
 ## What good comments do
 
 - Say **why** and **what for**, in plain words; the code already says how.

@@ -818,6 +818,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `scripts/checks/check_comment_only.py`, `tests/test_check_comment_only.py`.
 
+### D-102 · design/ is for exploring, so the in-browser AI becomes a placeholder
+- **Date:** 2026-11-15 · **Decided by:** Jacob · **Amends:** D-045 to D-049, D-095
+- **Decision:** Everything in `design/` so far, the v4 dashboard included, is for exploring the data and sketching possible approaches, with placeholders; the product is not being built yet. Reviews judge it as such. The distiller's S4 is carried out by replacing the in-browser AI (chat, Ask AI sidebar, AI setup) with a placeholder panel that shows where an assistant could go, and deleting the code behind it: `llm.js`, the chat logic, `scripts/get_ai_model.py`, the model download routes in `scripts/serve_dashboard.py`, the vendored web-llm library and its `package.json` entry. The commit before removal is tagged so the working version can be restored. Folded into the approved distiller work, beside the Oregon dates bug: the duplicated `AN\s+` in `adu_permits.py`'s regex, the `serve_dashboard.py` fixes (allowlist folder-separator guard, negative Content-Length, non-object JSON body), the `--check` help text in `check_requirements.py`, and the unexplained `filters.txt` default in `get_data.sh`. CODE_STYLE.md now says docstrings belong only to files, functions and classes; comments inside code are ordinary comments.
+- **Why:** The AI was built as a working feature for a dashboard that is itself exploratory; a placeholder keeps the idea visible without untested code to explain, secure and disclose.
+- **Reversibility:** easy (tagged commit).
+- **Where:** `docs/CODE_STYLE.md`; the S4 and fix work to follow in `design/mockups/v4/`, `scripts/`, `src/housing_model/ingest/adu_permits.py`, `package.json`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)
