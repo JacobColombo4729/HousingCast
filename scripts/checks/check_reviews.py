@@ -8,7 +8,7 @@ definition in .claude/agents/ and the date matches the folder. Then, by format:
   appears exactly once with a valid verdict and, unless it is cannot_assess, evidence that exists;
 - proposals (`proposals`, the distiller): each proposal is complete, with files that exist and a
   decision of pending, yes, no or later;
-- changes (`changes`, the commenter): the branch and each changed file.
+- changes (`changes`, the commenter): each changed file.
 """
 import datetime
 import glob
@@ -90,8 +90,6 @@ def check_proposals(rel, review, root):
 def check_changes(rel, review, root):
     """The changes format (commenter, D-094)."""
     problems = []
-    if not str(review.get("branch") or "").strip():
-        problems.append(f"{rel}: branch is empty")
     changes = review.get("changes") or []
     for c in changes:
         if not c.get("file") or not str(c.get("what") or "").strip():

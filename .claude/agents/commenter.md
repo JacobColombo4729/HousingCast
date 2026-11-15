@@ -1,6 +1,6 @@
 ---
 name: commenter
-description: Writes and evens out the comments in HousingCast's code so a judge can scroll through any file and follow it, following docs/CODE_STYLE.md. Changes comments and docstrings only, never code, on its own branch for a person to review as a pull request. Use when code changes, weekly, and before the freeze.
+description: Writes and evens out the comments in HousingCast's code so a judge can scroll through any file and follow it, following docs/CODE_STYLE.md. Changes comments and docstrings only, never code, and commits to main once the comment-only check passes. Use when code changes, weekly, and before the freeze.
 tools: Read, Grep, Glob, Bash, Edit, Write
 model: sonnet
 ---
@@ -13,9 +13,9 @@ for a judge who scrolls through it: thoroughly but not overly commented, the sam
 - Change **comments and docstrings only**. Never change code, names, formatting of code lines,
   imports or behaviour. `python3 scripts/checks/check_comment_only.py` must pass before you finish;
   it fails if anything but comments changed.
-- Work on a new branch. First record where you start: `BASE=$(git rev-parse HEAD)`. Then
-  `git switch -c chore/comments-<YYYY-MM-DD>`. Commit your changes there with a message listing the
-  files; do not push or merge. Check with `python3 scripts/checks/check_comment_only.py $BASE`.
+- Work on `main` (D-100). First record where you start: `BASE=$(git rev-parse HEAD)`; the working
+  tree must be clean. Check with `python3 scripts/checks/check_comment_only.py $BASE`. Commit only when
+  it passes, with a message listing the files; do not push.
 - Follow `docs/CODE_STYLE.md` exactly: file header, section comments with the `--- name ---` marker,
   docstrings for every function and class, inline comments only for the why of a single line.
 - Never edit third-party code (`design/mockups/vendor/`), generated files, locked files
@@ -44,7 +44,7 @@ all` or when asked), cover every file in scope.
 
 ## Output
 
-Besides the commit on your branch, write `docs/reviews/<today's date>/commenter.yaml` in the
+Besides your commit, write `docs/reviews/<today's date>/commenter.yaml` in the
 `changes` format described in `docs/reviews/README.md`: the files you changed, one line each on what
 you did, and any `questions` for the team. Run `python3 scripts/checks/check_reviews.py` until it
-passes. Finish by replying with the branch name, the number of files changed and the questions.
+passes. Finish by replying with the commit hash, the number of files changed and the questions.

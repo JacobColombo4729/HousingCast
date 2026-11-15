@@ -1,6 +1,7 @@
 """Tests for scripts/checks/agent_schedule.py (D-091)."""
 import datetime
 import os
+import subprocess
 import sys
 import unittest
 
@@ -42,6 +43,18 @@ class DueTests(unittest.TestCase):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         for name in s.load_schedule():
             self.assertTrue(os.path.exists(os.path.join(root, ".claude", "agents", f"{name}.md")), name)
+
+
+class CommentOnlyTests(unittest.TestCase):
+    def test_comment_only_change_is_not_a_change(self):
+        """The commenter's merged commit changed only comments in this file."""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if subprocess.run(["git", "cat-file", "-e", "89ce607"], cwd=root, capture_output=True).returncode != 0:
+            self.skipTest("commit 89ce607 is not in this clone")
+        self.assertTrue(s.only_comments_changed("src/housing_model/ingest/adu_permits.py", "89ce607"))
+
+    def test_non_code_files_always_count(self):
+        self.assertFalse(s.only_comments_changed("README.md", "HEAD"))
 
 
 class OwnershipTests(unittest.TestCase):

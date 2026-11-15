@@ -36,7 +36,7 @@ Updated: 2026-11-13
 | AVOID-2 | partial | agent, human | `planning/plan_v4/notes/decision_log.md` | 2026-11-13 | D-052: simple supervised models whose effects can be read directly; no unsupervised ML. |
 | AVOID-3 | met | ci, agent | `scripts/get_data.sh` | 2026-11-13 | Target is zero such dependencies (D-051). CI licence allowlist to enforce. |
 | AVOID-4 | partial | ci, agent |  | 2026-11-13 | Mockup shows ranges, but they come from made-up spreads. CI should check every published result has a low, middle and high value. |
-| AVOID-5 | not_met | ci, agent, human | `tests/test_adu_permits.py` | 2026-11-13 | Applies to all AI-assisted code and to the in-tool AI features (P-19). Only the ADU cleaner is tested; no JavaScript tests. |
+| AVOID-5 | partial | ci, agent, human | `tests/test_adu_permits.py` | 2026-11-15 | Applies to all AI-assisted code and to the in-tool AI features (P-19). Only the ADU cleaner is tested; no JavaScript tests. Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
 | DATA-1 | partial | ci, human | `scripts/get_data.sh`, `.gitignore` | 2026-11-13 | D-051. data/ is git-ignored and history is clean. Gaps: records-request data cannot be fetched by script (optional checks only); us-atlas boundaries are a third-party repackaging; generated JS data under design/mockups/data must be rebuildable by script. |
 | DATA-2 | not_met | ci, agent | `docs/DATA_PROVENANCE.md`, `data/DATA_SOURCES.md` | 2026-11-13 | DATA_PROVENANCE.md is still the template. CI should check every source in get_data.sh has a row. |
 | DATA-3 | partial | agent, human | `src/housing_model/ingest/adu_permits.py` | 2026-11-13 | Permit descriptions stay local and only counts are published (D-014); document the method and small-cell risk. |
@@ -102,7 +102,7 @@ Updated: 2026-11-13
 | JUDGE-T3 | partial | ci, agent | `scripts/get_data.sh` | 2026-11-13 |  |
 | JUDGE-T4 | not_met | agent |  | 2026-11-13 |  |
 | JUDGE-T5 | partial | agent, human |  | 2026-11-13 |  |
-| JUDGE-T6 | not_met | agent |  | 2026-11-13 |  |
+| JUDGE-T6 | partial | agent |  | 2026-11-15 |  Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
 | JUDGE-T7 | partial | agent, human |  | 2026-11-13 | Rules note: teams score lower if their code cannot be verified, explained, or reproduced. |
 | JUDGE-R1 | met | ci | `LICENSE`, `README.md` | 2026-11-13 | README states Apache-2.0 and why (its express patent grant protects downstream adopters); tested in CI (D-074). |
 | JUDGE-R2 | partial | agent | `src/` | 2026-11-13 |  |

@@ -1,0 +1,220 @@
+reviewer: code-reviewer
+date: 2026-11-14
+commit: b79202f
+summary: >-
+  The code that exists is careful: the ADU permit cleaner is explained step by step and tested with known
+  cases, the local server is deliberately locked down, and since the commenter's pass most files follow
+  docs/CODE_STYLE.md. But the model is a placeholder (src/housing_model has only the ingest step;
+  design/mockups/v4/js/model.js is illustrative), so the core-logic tests, the plug-in seam and the
+  assumptions/mechanics split cannot yet be shown, and several things already contradict their own text
+  (chat.js reads fields LLM.run never returns; pages.js says 10,000 simulations where model.js runs 600;
+  docs/DISCLOSURES.md is still the empty template). Most important fix: when the new model is built,
+  put every assumption in named configuration read from the state pack, and test the model's
+  computations (known answers, limiting cases, Python/browser parity per D-031) in scripts/test.sh;
+  before then, fill in DISCLOSURES.md and verify the downloaded WebGPU library by checksum.
+  Note: template_guidance.yaml currently assigns no items to the code reviewer; all seven are from
+  status.yaml.
+items:
+  - id: AVOID-5
+    verdict: partly
+    evidence:
+      - tests/test_adu_permits.py
+      - src/housing_model/ingest/adu_permits.py:98
+      - scripts/test.sh:29
+      - scripts/serve_dashboard.py:141
+      - scripts/serve_dashboard.py:250
+      - scripts/get_ai_model.py:102
+      - scripts/get_ai_model.py:66
+      - design/mockups/v4/js/chat.js:57
+      - design/mockups/v4/js/llm.js:227
+      - design/mockups/v4/js/intake.js:172
+      - docs/DISCLOSURES.md:9
+    reasoning: >-
+      Quote: "Code that the Team cannot explain, that lacks tests of its core logic, or that ships with
+      unaddressed security findings will not score well." The ADU cleaner has 25 known-answer tests
+      (one per decision rule plus de-duplication and counting), and the local server's allowlist,
+      Host/Origin checks and CSP are sound in design. But no test touches model.js, serve_dashboard.py,
+      get_ai_model.py or build_mockup_data.py, and scripts/test.sh runs no JavaScript at all. Security
+      gaps: the WebGPU library (executed by the page) is downloaded with no checksum (sha None,
+      get_ai_model.py:102); the host allowlist is checked only on the first URL, not after redirects
+      (:66); a negative Content-Length makes rfile.read(min(n, 4096)) read to end of stream
+      (serve_dashboard.py:250); a JSON body that is not an object crashes the handler at req.get; and the
+      allowlist branch compares realpath without os.sep (:141), unlike the /models/ branch (:132). Code
+      nobody can currently explain: chat.js:57 reads out.usage, fellBack, refusal, sentFigures and
+      claudeBlocks that LLM.run (llm.js:227) never returns; intake.js:172 "Reset draft" clears
+      localStorage though drafts live in memory (D-048). DP-1, DP-6.
+    fixes:
+      - >-
+        Add tests for serve_dashboard.resolve (traversal, %2e%2e, symlink out of design/mockups, sibling folder such as design/mockups_x) and for do_POST (bad Origin, wrong Content-Type, negative or missing Content-Length, a JSON list body).
+      - >-
+        In serve_dashboard.py add os.sep to the allowlist prefix check (line 141), clamp Content-Length to 0..4096, and reject non-object JSON with 400.
+      - >-
+        Pin the WebGPU library's SHA-256 (for example in MODELS beside the licence) and check it like the weights; after urlopen, check r.geturl()'s host against an allowlist that includes Hugging Face's CDN hosts, or state in the docstring that redirects are trusted.
+      - >-
+        Remove the dead chat.js fields (usage, fellBack, refusal, sentFigures, claudeBlocks) and make "Reset draft" clear the in-memory STORE draft.
+      - >-
+        Add a JavaScript test runner (node with a d3 stub, or a headless run of checks.js) to scripts/test.sh, so the model checks M1-M8 run in CI and not only in the browser.
+      - >-
+        Review CodeQL alerts for py/path-injection in serve_dashboard.py and DOM-XSS in the innerHTML templates (explore.js, intake.js, audit_data.js) and record each as fixed or dismissed with a reason.
+
+  - id: JUDGE-T6
+    verdict: partly
+    evidence:
+      - docs/CODE_STYLE.md
+      - design/mockups/v4/js/model.js:26
+      - design/mockups/v4/js/model.js:65
+      - design/mockups/v4/js/model.js:92
+      - design/mockups/v4/js/explore.js:395
+      - design/mockups/v4/js/audit_data.js
+      - src/housing_model/ingest/adu_permits.py:54
+    reasoning: >-
+      Quote: "Well-annotated models will score higher." The Python files and most JavaScript files now
+      have an essence header, `--- name ---` sections and docstrings, and adu_permits.py ties each block to
+      the numbered rules in its module docstring, a good standard. The model itself is the weakest file:
+      model.js documents 8 of about 25 functions (rampF, bigCity, covered, exposureADU, baselineYear and
+      others have none), uses plain /* */ comments for summaryWith and sensitivity, and its key numbers
+      (take-up 0.0026, tau = years / 2.3, draw spreads 0.40 / 0.22 / 0.35, $350,000, ENACTED_RATE 0.0006)
+      are labelled "illustrative" or not at all, with no source. explore.js (496 lines) has no
+      standard section markers and about 16 docblocks for about 60 functions; two audit_data.js functions
+      lack them. DEDUP_WINDOW_DAYS = 540 has no source.
+    fixes:
+      - >-
+        Give every function in model.js (and its successor) a /** */ docstring, and comment each number with its source or mark it "placeholder, no source" (CODE_STYLE: name sources and assumptions).
+      - >-
+        Fix check_comment_only.py so it understands JavaScript regex literals (commenter question), then bring explore.js and audit_data.js up to the cadence.
+      - >-
+        Cite the source or decision entry for DEDUP_WINDOW_DAYS = 540.
+
+  - id: JUDGE-T7
+    verdict: partly
+    evidence:
+      - docs/DISCLOSURES.md:9
+      - design/mockups/v4/js/core.js:3
+      - design/mockups/v4/js/core.js:45
+      - design/mockups/v4/js/pages.js:16
+      - design/mockups/v4/js/model.js:18
+      - design/mockups/v4/js/checks.js:40
+      - design/mockups/v4/js/audit_data.js:38
+      - src/housing_model/ingest/adu_permits.py:70
+    reasoning: >-
+      Quote: "The Team has explained what their code does and why, including AI-assisted code." File
+      headers explain what and why well (serve_dashboard.py's security rationale, adu_permits.py's
+      decision order). But the "including AI-assisted code" part is absent: docs/DISCLOSURES.md's
+      AI-Assisted Code Generation section is still the template placeholder, though much code was written
+      with AI agents (D-090 to D-094). Several explanations contradict the code: core.js:3 says packs "are
+      defined inline" while core.js:45 builds them from config/states/; pages.js:16, :42 and :99 say 10,000
+      simulations where model.js:18 uses K = 600; pages.js:58 says "Ask Claude" though AI is local only;
+      check M3 claims "No reform, county or draw" is negative but tests only county medians; audit_data.js:38
+      says checks are "Saved in this browser" but they are memory only; EXISTING_ADU repeats `AN\s+`
+      (likely meant `A\s+`).
+    fixes:
+      - >-
+        Fill in the AI-Assisted Code Generation section of docs/DISCLOSURES.md (tools, what they wrote, that their terms allow open licensing, and how the team reviewed and tested it).
+      - >-
+        Correct the contradicting text (core.js:3, pages.js 10,000 and "Claude", audit_data.js:38) and make M3 check every draw or narrow its claim to medians.
+      - >-
+        Fix or explain the duplicated `AN\s+` alternative in EXISTING_ADU and add a test for "to a existing casita" if `A\s+` was intended.
+
+  - id: JUDGE-R2
+    verdict: partly
+    evidence:
+      - src/housing_model/ingest/adu_permits.py
+      - design/mockups/v4/js/model.js:82
+      - design/mockups/v4/js/model.js:130
+      - design/mockups/v4/js/explore.js:396
+      - design/mockups/v4/js/explore.js:410
+      - design/mockups/v4/js/intake.js:19
+      - design/build_mockup_data.py:56
+    reasoning: >-
+      Quote: "Modular, well-documented code." The Python side is modular: the ingest step is one module
+      with one purpose (classify, decide, count, run), and scripts/checks/ is a clean home for repository
+      checks (DP-7). The JavaScript is less so: simulate() switches on the reform name (`p==="adu"` ...
+      `p==="parking"`), a flag that combines three purposes in one function (DP-2) instead of one function
+      per reform behind a shared interface (the scenario seam, DP-4); MODEL exports about 30 names
+      including mutable state S and params, which checks.js and explore.js change directly; explore.js
+      hard-codes Arizona ("04") and has a Nevada-only drawNV(); intake.js keeps its own ABBR map, a second
+      copy of state names (DP-3). src/housing_model has no model module yet, so the model's own structure
+      cannot be judged.
+    fixes:
+      - >-
+        In the new model, make each reform a separate function (or object) with one signature, chosen from a registry keyed by the pack's reform type, so adding a reform adds a file, not a branch.
+      - >-
+        Expose a small model interface (run(pack, settings, origin) returning a summary) instead of mutable S and params; summaryWith already shows the shape.
+      - >-
+        Replace the "04"/"32" and drawNV special cases in explore.js with rendering driven by the pack, and read state abbreviations from SITE.packs instead of intake.js's ABBR map.
+
+  - id: JUDGE-R3
+    verdict: partly
+    evidence:
+      - config/states/TEMPLATE.yaml:17
+      - config/states/AZ.yaml
+      - design/build_mockup_data.py:56
+      - design/build_mockup_data.py:216
+      - design/mockups/v4/js/model.js:9
+      - design/mockups/v4/js/checks.js:8
+    reasoning: >-
+      Quote: "Clear data requirements; ability to plug in alternative datasets." The first half is met
+      well: TEMPLATE.yaml is a readable data contract (each category says why, where to get it, required
+      columns and whether it is required), and build_mockup_data.state_packs() reads it. The second half is
+      not yet shown: build_mockup_data.py is Arizona-specific (AZ = "04", "Arizona" string handling,
+      STUSAB == "AZ"), and model.js and checks.js read window.AZ_DATA directly, so a new state or dataset
+      means editing code, against TEMPLATE.yaml's own promise that "a pack never changes model code".
+      Whether the new model plugs in alternative datasets cannot be judged until it exists.
+    fixes:
+      - >-
+        Build one loader per data category (permits, homes_values, places, adu_counts) that takes a state pack and returns the contract's columns, and have the model read only those (DP-4, dataset and state axes).
+      - >-
+        Parameterize build_mockup_data.py by state (a --state argument reading config/states/<ST>.yaml) and generate a per-state data file instead of window.AZ_DATA.
+      - >-
+        Add a test that loads a second, small fixture state through the same path with no code change.
+
+  - id: JUDGE-R4
+    verdict: partly
+    evidence:
+      - config/states/AZ.yaml
+      - config/reform_events.yaml
+      - config/preregistration.yaml
+      - design/mockups/v4/js/model.js:9
+      - design/mockups/v4/js/model.js:30
+      - design/mockups/v4/js/model.js:62
+      - design/mockups/v4/js/model.js:92
+    reasoning: >-
+      Quote: "Logical separation of assumptions from mechanics." Some separation exists: the reform
+      settings in model.js are gathered in one POLICIES block with an obs/ass/est badge each, and AZ.yaml
+      and reform_events.yaml hold the state's settings and law dates. But they are not connected: model.js
+      hard-codes the same values AZ.yaml holds (LAW = 75000, binding 0.3, $25,000, $50,000, 50%) instead of
+      reading them, and puts assumptions inside the mechanics (0.0026 take-up, / 2.3, the 1.5-year ramp,
+      draw spreads, $350,000 and the $300,000 fallback, ENACTED_RATE, HB 2720's 2024/2025 dates in rampF and
+      hb2720On, the seed 20261216 that preregistration.yaml also defines). config/parameters.yaml, named in
+      the plan, does not exist and no CI check flags numbers in model code. The placeholder will be
+      replaced, so this judges the structure only.
+    fixes:
+      - >-
+        Create the planned config/parameters.yaml (each assumption with value, range, source and badge) and have the model read it plus the state pack; the model code then holds no assumption numbers.
+      - >-
+        Read law dates and coverage thresholds from config/reform_events.yaml and the pack, and the seed from config/preregistration.yaml.
+      - >-
+        Add the planned CI check that fails on numeric literals in model code outside an allowlist (0, 1, array indices).
+
+  - id: JUDGE-M5
+    verdict: cannot_assess
+    evidence:
+      - config/preregistration.yaml
+      - tests/test_adu_permits.py
+      - design/mockups/v4/js/checks.js:30
+      - planning/plan_v4/notes/decision_log.md:269
+    reasoning: >-
+      Quote: "Tests demonstrate the code implements the stated methodology." The stated methodology (stacked
+      event study, effect model, Monte Carlo master equation, H1-H7) has no implementation yet:
+      src/housing_model contains only the ADU ingest step, and model.js is an illustrative stand-in. What
+      exists is a good start: tests/test_adu_permits.py shows the cleaner applies its documented rules, and
+      checks.js M1-M8 are the right kind of property checks (same seed same answer, no reform no effect,
+      monotone coverage), but they run only in the browser against the placeholder, not in CI. Missing: the
+      model, and tests of it.
+    fixes:
+      - >-
+        When the model is built, add tests with known answers (a hand-computed county, the master equation on fixed draws), limiting cases (zero exposure, zero fee cut, infinite elasticity) and the Python/browser parity test D-031 promises, all run by scripts/test.sh.
+      - >-
+        Port checks.js M1-M8 into the automated suite so they guard the real model.
+      - >-
+        Add a small synthetic event-study fixture with a known planted effect, and test that the estimator recovers it.

@@ -790,6 +790,27 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `.gitignore`, `docs/REFERENCES.md`, `tests/test_challenge_requirements.py`, `docs/challenge-requirements/status.yaml`.
 
+### D-098 · The code reviewer
+- **Date:** 2026-11-14 · **Decided by:** Jacob · **Amends:** D-090
+- **Decision:** `.claude/agents/code-reviewer.md` reviews the code against seven requirements: AVOID-5 (code the team can explain, tests of its core logic, no unaddressed security findings), JUDGE-T6 (well annotated), JUDGE-T7 (code explained, including AI-assisted code), JUDGE-R2 (modular, well documented), JUDGE-R3 (plug in alternative datasets), JUDGE-R4 (assumptions apart from mechanics) and JUDGE-M5 (tests show the code implements the method). It judges how well the code meets them by `docs/DESIGN_PRINCIPLES.md` and `docs/CODE_STYLE.md` (cited, not treated as extra requirements), reads the commenter's questions as leads on unexplained code, and writes the verdicts format. Schedule: due when the code, tests, dependency manifests, the two style documents or DISCLOSURES.md change; weekly; December 1 and 10. It takes `requirements.txt`, `package.json` and `package-lock.json` off the unwatched list.
+- **Why:** Judges will scroll through the code; seven requirements depend on its quality, and AVOID-5 explicitly penalises code the team cannot explain or test.
+- **Reversibility:** easy.
+- **Where:** `.claude/agents/code-reviewer.md`, `config/agent_schedule.yaml`, `docs/challenge-requirements/status.yaml`.
+
+### D-099 · Comment-only changes do not make an agent due
+- **Date:** 2026-11-14 · **Decided by:** Jacob · **Amends:** D-091
+- **Decision:** When working out whether an agent is due, `scripts/checks/agent_schedule.py` ignores `.py`, `.sh` and `.js` files whose code is the same as at the agent's last reviewed commit apart from comments and docstrings, using the normalizers of `check_comment_only.py`. Any change to code, and any change to other files, still counts.
+- **Why:** After the commenter's pull request was merged, the methods reviewer and the commenter itself showed as due although no code had changed: the commenter records the commit it started from, so its own edits looked new.
+- **Reversibility:** easy.
+- **Where:** `scripts/checks/agent_schedule.py`, `tests/test_agent_schedule.py`, `config/agent_schedule.yaml`.
+
+### D-100 · Work directly on main
+- **Date:** 2026-11-15 · **Decided by:** Jacob · **Amends:** D-092, D-094
+- **Decision:** The team works directly on `main`, without feature branches; the merged branches are deleted. Safety comes from the pre-commit hook, which runs the full tests before every commit (D-077), and CI on every push. The commenter records its starting commit and commits to `main` once `check_comment_only.py` passes, instead of using its own branch; the `branch` field of its review format becomes optional. The pull request template (D-092) applies whenever a pull request is used. First code review applied: AVOID-5 and JUDGE-T6 move from not_met to partial.
+- **Why:** With one developer, branch switching and pull requests add steps without adding review; the tests already gate every commit.
+- **Reversibility:** easy (branches can be used again at any time, for example when teammates join or the repository is public).
+- **Where:** `CLAUDE.md`, `.claude/agents/commenter.md`, `docs/reviews/README.md`, `scripts/checks/check_reviews.py`, `docs/challenge-requirements/status.yaml`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

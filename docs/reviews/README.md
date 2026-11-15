@@ -87,13 +87,13 @@ proposals:
 
 ## Changes format (the commenter)
 
-The commenter edits comments and docstrings on its own branch (D-094) and records what it did.
+The commenter edits comments and docstrings only (D-094), commits to `main` (D-100) and records what it did.
 
 ```yaml
 reviewer: commenter
 date: 2026-11-14
 commit: 54e1d8f                    # the commit it started from
-branch: chore/comments-2026-11-14
+branch: chore/comments-2026-11-14   # optional: only if it worked on a branch
 summary: >-
   What was evened out across the codebase.
 changes:

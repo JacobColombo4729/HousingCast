@@ -15,10 +15,10 @@ What the organizers' starter template adds beyond these documents is tracked sep
 
 | Status | Gates | Required | Scored | Guidance | Process | Total |
 |---|---|---|---|---|---|---|
-| Not met | 1 | 10 | 7 | 0 | 0 | 18 |
+| Not met | 1 | 9 | 6 | 0 | 0 | 16 |
 | Not started | 0 | 10 | 0 | 2 | 2 | 14 |
 | To confirm | 0 | 10 | 0 | 0 | 0 | 10 |
-| Partly met | 3 | 19 | 18 | 6 | 1 | 47 |
+| Partly met | 3 | 20 | 19 | 6 | 1 | 49 |
 | Met | 4 | 6 | 4 | 3 | 0 | 17 |
 | n/a | 0 | 2 | 1 | 1 | 4 | 8 |
 | **All** | | | | | | **114** |
@@ -104,7 +104,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | AVOID-2 | Machine learning approaches are welcome, but only if they include meaningful interpretability and explainability components. | handbook p.2 (What to Avoid) | required | Partly met | agent, human | D-052: simple supervised models whose effects can be read directly; no unsupervised ML. |
 | AVOID-3 | Tools that rely on paid licenses, proprietary APIs, or closed-source dependencies are eligible only if there is a clear path to continued access to the data, and the data can be made available to end users for free. | handbook p.2 (What to Avoid); rules §7b.iii | required | Met | ci, agent | Target is zero such dependencies (D-051). CI licence allowlist to enforce. |
 | AVOID-4 | We prefer tools that present results as estimates, ranges, or sensitivity analyses rather than single-point forecasts that claim precision. | handbook p.2 (What to Avoid) | guidance | Partly met | ci, agent | Mockup shows ranges, but they come from made-up spreads. CI should check every published result has a low, middle and high value. |
-| AVOID-5 | Code that the Team cannot explain, that lacks tests of its core logic, or that ships with unaddressed security findings will not score well. | handbook p.2 (What to Avoid) | required | Not met | ci, agent, human | Applies to all AI-assisted code and to the in-tool AI features (P-19). Only the ADU cleaner is tested; no JavaScript tests. |
+| AVOID-5 | Code that the Team cannot explain, that lacks tests of its core logic, or that ships with unaddressed security findings will not score well. | handbook p.2 (What to Avoid) | required | Partly met | ci, agent, human | Applies to all AI-assisted code and to the in-tool AI features (P-19). Only the ADU cleaner is tested; no JavaScript tests. Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
 
 ## Data
 
@@ -220,7 +220,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | JUDGE-T3 | Data sources are well-defined and retrievable; limitations are communicated. | rules §8 (Transparency & Explainability) | scored | Partly met | ci, agent |  |
 | JUDGE-T4 | Sensitivity considerations: how changes in inputs affect outputs. | rules §8 (Transparency & Explainability) | scored | Not met | agent |  |
 | JUDGE-T5 | Interpretability for non-technical policymakers; a technical companion document is provided. | rules §8 (Transparency & Explainability) | scored | Partly met | agent, human |  |
-| JUDGE-T6 | Well-annotated models will score higher. | rules §8 (Transparency & Explainability) | scored | Not met | agent |  |
+| JUDGE-T6 | Well-annotated models will score higher. | rules §8 (Transparency & Explainability) | scored | Partly met | agent |  Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
 | JUDGE-T7 | The Team has explained what their code does and why, including AI-assisted code. | rules §8 (Transparency & Explainability) | scored | Partly met | agent, human | Rules note: teams score lower if their code cannot be verified, explained, or reproduced. |
 
 ## Judging: Replicability & Scalability (25%)

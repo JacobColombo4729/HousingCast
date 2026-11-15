@@ -200,11 +200,12 @@ status:
     notes: "Mockup shows ranges, but they come from made-up spreads. CI should check every published result has a low, middle and high value."
 
   - id: "AVOID-5"
-    status: "not_met"
+    status: "partial"
     check: ["ci", "agent", "human"]
+    reviewer: "code-reviewer"
     evidence: ["tests/test_adu_permits.py"]
-    as_of: "2026-11-13"
-    notes: "Applies to all AI-assisted code and to the in-tool AI features (P-19). Only the ADU cleaner is tested; no JavaScript tests."
+    as_of: "2026-11-15"
+    notes: "Applies to all AI-assisted code and to the in-tool AI features (P-19). Only the ADU cleaner is tested; no JavaScript tests. Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met."
 
   - id: "DATA-1"
     status: "partial"
@@ -666,15 +667,17 @@ status:
     notes: ""
 
   - id: "JUDGE-T6"
-    status: "not_met"
+    status: "partial"
     check: ["agent"]
+    reviewer: "code-reviewer"
     evidence: []
-    as_of: "2026-11-13"
-    notes: ""
+    as_of: "2026-11-15"
+    notes: " Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met."
 
   - id: "JUDGE-T7"
     status: "partial"
     check: ["agent", "human"]
+    reviewer: "code-reviewer"
     evidence: []
     as_of: "2026-11-13"
     notes: "Rules note: teams score lower if their code cannot be verified, explained, or reproduced."
@@ -689,6 +692,7 @@ status:
   - id: "JUDGE-R2"
     status: "partial"
     check: ["agent"]
+    reviewer: "code-reviewer"
     evidence: ["src/"]
     as_of: "2026-11-13"
     notes: ""
@@ -696,6 +700,7 @@ status:
   - id: "JUDGE-R3"
     status: "partial"
     check: ["agent"]
+    reviewer: "code-reviewer"
     evidence: ["config/states/TEMPLATE.yaml"]
     as_of: "2026-11-13"
     notes: "State packs and the data contract (D-035, D-043). This is what 'scalability' means here (D-054)."
@@ -703,6 +708,7 @@ status:
   - id: "JUDGE-R4"
     status: "partial"
     check: ["ci", "agent"]
+    reviewer: "code-reviewer"
     evidence: ["config/"]
     as_of: "2026-11-13"
     notes: "Plan: every assumption in config/parameters.yaml; CI flags numeric assumptions in model code."
@@ -798,6 +804,7 @@ status:
   - id: "JUDGE-M5"
     status: "not_met"
     check: ["ci", "agent"]
+    reviewer: "code-reviewer"
     evidence: ["config/preregistration.yaml"]
     as_of: "2026-11-13"
     notes: ""

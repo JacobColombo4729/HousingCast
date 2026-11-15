@@ -1,6 +1,7 @@
 # When each agent in .claude/agents/ is due (D-091). The test summary marks an agent DUE when:
 #   - it has never written a review, or
-#   - a file it watches changed since the commit its last review covered, or
+#   - a file it watches changed since the commit its last review covered (changes to comments
+#     alone in .py, .sh and .js files do not count, D-099), or
 #   - its last review is older than max_age_days, or
 #   - a milestone date has passed since its last review.
 # An agent with trigger_on_change: false uses its watched paths as scope only: changes there do
@@ -35,6 +36,22 @@ agents:
       - design/mockups/v4/js/
     max_age_days: 7
     milestones: ["2026-12-10"]
+
+  code-reviewer:
+    watches:
+      - src/
+      - scripts/
+      - tests/
+      - design/build_mockup_data.py
+      - design/mockups/v4/js/
+      - requirements.txt
+      - package.json
+      - package-lock.json
+      - docs/DESIGN_PRINCIPLES.md
+      - docs/CODE_STYLE.md
+      - docs/DISCLOSURES.md
+    max_age_days: 7
+    milestones: ["2026-12-01", "2026-12-10"]
 
   distiller:
     trigger_on_change: false
@@ -79,9 +96,6 @@ unwatched:
   - {path: NOTICE, reason: "third-party notices", until: legal-reviewer}
   - {path: SECURITY.md, reason: "starter-template security policy", until: legal-reviewer}
   - {path: SUBMISSION_CHECKLIST.md, reason: "starter-template checklist", until: submission-packager}
-  - {path: requirements.txt, reason: "dependencies; tested (LIC-4, JUDGE-R7)", until: code-reviewer}
-  - {path: package.json, reason: "vendored JavaScript manifest; tested (LIC-3)", until: code-reviewer}
-  - {path: package-lock.json, reason: "vendored JavaScript lock file; tested (LIC-4)", until: code-reviewer}
   - {path: config/template_manifest.yaml, reason: "template check settings", until: drift-guard}
   - {path: config/locked_files.yaml, reason: "locked-file check settings", until: drift-guard}
   - {path: docs/reviews/, reason: "agent review output; checked by scripts/checks/check_reviews.py"}

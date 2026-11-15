@@ -15,6 +15,7 @@ import sys
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # for check_comment_only
 
 
 # --- Read the schedule and the repository files ---
@@ -92,8 +93,26 @@ def last_review(name, root=ROOT):
     return os.path.basename(os.path.dirname(paths[-1])), str(review.get("commit") or "")
 
 
+def only_comments_changed(path, commit, root=ROOT):
+    """True if a code file differs from its version at commit only in comments and docstrings (D-099)."""
+    import check_comment_only
+    normalize = check_comment_only.NORMALIZERS.get(os.path.splitext(path)[1])
+    full = os.path.join(root, path)
+    if normalize is None or not os.path.exists(full):
+        return False
+    before = subprocess.run(["git", "show", f"{commit}:{path}"], cwd=root, capture_output=True, text=True)
+    if before.returncode != 0:
+        return False
+    with open(full, encoding="utf-8") as f:
+        now = f.read()
+    try:
+        return normalize(before.stdout) == normalize(now)
+    except SyntaxError:
+        return False
+
+
 def changed_since(commit, watches, root=ROOT):
-    """Watched files changed since commit (committed or not), or None if git cannot tell."""
+    """Watched files whose content, not just comments, changed since commit; None if git cannot tell."""
     try:
         committed = subprocess.run(["git", "diff", "--name-only", f"{commit}..HEAD", "--", *watches],
                                    cwd=root, capture_output=True, text=True, check=True).stdout.split()
@@ -102,7 +121,9 @@ def changed_since(commit, watches, root=ROOT):
     except (OSError, subprocess.CalledProcessError):
         return None
     # Porcelain lines are "XY path": two status letters and a space before the file name.
-    return sorted(set(committed) | {line[3:] for line in local if len(line) > 3})
+    changed = set(committed) | {line[3:] for line in local if len(line) > 3}
+    # Comment-only edits (for example the commenter's) do not make an agent due (D-099).
+    return sorted(f for f in changed if not only_comments_changed(f, commit, root))
 
 
 def reasons_due(entry, last_date, changed, today):
