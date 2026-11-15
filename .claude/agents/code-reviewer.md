@@ -49,9 +49,14 @@ Look in particular for:
   especially in anything that serves files or downloads. Note what CodeQL or Dependabot would flag.
 - **Annotation (JUDGE-T6).** Does every file follow `docs/standards/CODE_STYLE.md`: an essence line first, section
   markers, docstrings, comments that say why?
-- **Modularity and seams (JUDGE-R2, JUDGE-R3, DP-4, DP-5).** One purpose per module; abstraction along
-  the axes that vary (states, datasets, scenarios, years, outcomes); can a new dataset or state plug in
-  without editing the model? No helper sprawl, no god functions.
+- **Modularity and seams (JUDGE-R2, JUDGE-R3, DP-4, DP-5, DP-7).** Check each of these:
+  - one purpose per module and per function, and folders that mirror what the code is for;
+  - abstraction along the axes that vary (states, datasets, scenarios, years, outcomes), with
+    state-specific values in configuration (`config/states/`), never in model code;
+  - a new state or dataset can plug in without editing the model, and a test proves it (a plug-in
+    test that runs the model on a made-up second state from configuration alone);
+  - modules depend in one direction (data, then model, then outputs and dashboard), with no cycles;
+  - no helper sprawl and no god functions.
 - **Assumptions apart from mechanics (JUDGE-R4).** Numbers that are assumptions live in named
   configuration with sources, not inside functions.
 

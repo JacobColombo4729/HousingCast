@@ -83,6 +83,7 @@ agents:
       - CLAUDE.md
       - README.md
       - Makefile
+      - PRIORITY_QUEUE.md
       - ruff.toml
       - planning/
     max_age_days: 7

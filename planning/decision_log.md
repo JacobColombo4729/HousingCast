@@ -860,6 +860,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `planning/decision_log.md`, `planning/README.md`, `scripts/serve_dashboard.py`, `design/mockups/v4/js/pages.js`, `design/build_mockup_data.py`, `design/README.md`, `config/preregistration.yaml`, `.claude/agents/methods-reviewer.md`, `CLAUDE.md`, `docs/challenge-requirements/status.yaml`.
 
+### D-108 · A priority queue; modularity made explicit for the code reviewer
+- **Date:** 2026-11-15 · **Decided by:** Jacob
+- **Decision:** `PRIORITY_QUEUE.md` at the repository root lists every planned task, most important first, grouped by deadline, each with who does it and what it depends on; it is updated in the same commit whenever a task is finished, added or reprioritised (rule in `CLAUDE.md`), and finished tasks leave it. Modularity gets no new agent: JUDGE-R2 and R3 stay with the code reviewer, whose instructions now spell out a modularity checklist (one purpose per module, state-specific values only in configuration, a plug-in test on a made-up second state, one-way module dependencies, no helper sprawl or god functions); the distiller proposes restructuring; and the plug-in test and a no-state-values-in-model-code test are queued for the model build with plan v5. The teammates' names in this log's opening paragraph stay for now (Jacob, 2026-11-15).
+- **Why:** One ordered list of what to do next, against the deadlines; modularity is best proved by a test that adds a state without touching the model.
+- **Reversibility:** easy.
+- **Where:** `PRIORITY_QUEUE.md`, `CLAUDE.md`, `.claude/agents/code-reviewer.md`, `config/agent_schedule.yaml`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)
