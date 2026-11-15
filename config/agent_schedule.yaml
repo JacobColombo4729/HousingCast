@@ -72,6 +72,8 @@ agents:
       - docs/guide/GLOSSARY.md
       - docs/guide/KEY_DECISIONS.md
       - config/datasets.yaml
+      - docs/references/references.yaml
+      - docs/references/notes/
       - docs/DATA_PROVENANCE.md
       - docs/DISCLOSURES.md
       - docs/MODEL_AND_ASSUMPTIONS.md

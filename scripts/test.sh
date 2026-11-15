@@ -51,6 +51,9 @@ echo "== Docstrings (ruff.toml: PEP 257, Google style; docs/standards/CODE_STYLE
 echo "== Data provenance table (config/datasets.yaml)"
 "$PY" scripts/build_provenance.py --check
 
+echo "== Reference list (docs/references/references.yaml)"
+"$PY" scripts/build_references.py --check
+
 echo "== Challenge requirements (docs/challenge-requirements/)"
 "$PY" scripts/checks/check_requirements.py --check
 

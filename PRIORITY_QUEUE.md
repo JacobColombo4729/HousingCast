@@ -67,6 +67,7 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 20. **Confirm the data terms** of the Mesa and Tempe permit data and the League of Arizona Cities
     spreadsheet (`config/datasets.yaml`). *Jacob.*
-21. **Fill the five missing Arizona links** in `docs/references/REFERENCES.md`. *Claude.*
+21. **Fill the missing links** in `docs/references/references.yaml` (entries marked "link to add"), and write
+    notes for the key references in `docs/references/notes/`. *Claude.*
 22. **Decide P-20** (an extra state scenario) in the decision log. *Jacob.*
 23. **Remove the old HousingCast2 folder** from the Claude session's connected folders. *Jacob.*

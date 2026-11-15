@@ -717,7 +717,8 @@ class ChallengeRequirementTests(unittest.TestCase):
             """Raise Gap for third-party or confidential paths, then hand the history review to a person."""
             files = repo_files()
             bad = [f for f in files if f.startswith(("materials/", "private/", "docs/references/", "docs/challenge-requirements/source/"))
-                   and f != "docs/references/REFERENCES.md"
+                   and f not in ("docs/references/REFERENCES.md", "docs/references/references.yaml")
+                   and not (f.startswith("docs/references/notes/") and f.endswith(".md"))
                    or f.endswith(".zip") or (f.endswith(".pdf") and not f.startswith("planning/"))]
             if bad:
                 # Always a failure, whatever PROC-6's status: committing these cannot be undone once the

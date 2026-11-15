@@ -63,10 +63,12 @@ data/*
 !data/sample/
 data copy/raw/
 
-# Reference documents (reports, statutes, papers) stay local; the list beside them, docs/references/REFERENCES.md,
-# is the one tracked file in the folder (D-068, D-097, D-106).
+# Reference documents (reports, statutes, papers) stay local. Tracked in the folder: the list (references.yaml),
+# the page generated from it (REFERENCES.md) and our own notes (notes/) (D-068, D-097, D-106, D-110).
 docs/references/*
 !docs/references/REFERENCES.md
+!docs/references/references.yaml
+!docs/references/notes/
 # Private team material (meeting notes, recordings, webinar summaries) names people; never published (D-002, D-097).
 private/
 # Former location of both; kept ignored so an old copy on a teammate's computer is never committed.

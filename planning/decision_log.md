@@ -874,6 +874,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `tests/test_challenge_requirements.py`.
 
+### D-110 · References organised by place, tagged by Harvard GSD category, listed once in references.yaml
+- **Date:** 2026-11-15 · **Decided by:** Jacob · **Amends:** D-068, D-097, D-106
+- **Decision:** Reference documents live in `docs/references/` in one folder per place (`national/`, `arizona/`, `california/`, `oregon/` (new; Portland's reports moved here from `other-states/`), `other-states/`), git-ignored, with readable file names. Every reference is listed once in `docs/references/references.yaml` with its place, its tags from the Harvard Graduate School of Design's missing middle obstacles and opportunities (Parking; Minimum Lot Size and Efficient Land Use; Lot Coverage and Setback Rules; FAR and Density; Building Code; Development Review Process; Financing: Diversifying the Developer Pool; Public-Private Partnership; Making the Missing Middle Pencil) and the benchmark scenarios it informs. `scripts/build_references.py` generates `REFERENCES.md` with views by category, by place and by scenario, plus websites and tools, what is still to get, and strategy reading; `--check` in `scripts/test.sh` fails if it is out of date or the list has mistakes. 17 new documents were added (R1 to R13 and R21 to R28 among others), and three websites and tools: Cascadia Partners' projects (W1), ShortStack Housing (W2) and the Terner Labs Housing Policy Simulator (W3, which covers Tucson, Phoenix and Flagstaff). Interactive tools cannot be saved, so each use is recorded (inputs, outputs, date) in `docs/references/notes/`, where our own notes on references also go; the list, the page and the notes are committed, the documents are not. Some earlier documents gained tags (S3, S4, S6, R23, R24).
+- **Why:** Many documents fit several categories; one physical home per file plus tags avoids copies, and generated views stay in step with the list.
+- **Reversibility:** easy.
+- **Where:** `docs/references/references.yaml`, `docs/references/REFERENCES.md`, `docs/references/notes/README.md`, `scripts/build_references.py`, `tests/test_build_references.py`, `scripts/test.sh`, `.gitignore`, `tests/test_challenge_requirements.py`, `config/agent_schedule.yaml`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)
