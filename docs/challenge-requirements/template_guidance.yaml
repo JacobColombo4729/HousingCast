@@ -202,11 +202,11 @@ guidance:
     source: docs/DATA_PROVENANCE.md
     quote: "| Dataset | Source | Version / vintage | Access date | License / terms | Category |"
     relates_to: [DATA-2]
-    status: not_met
+    status: partial
     check: [ci, human]
     evidence: [docs/DATA_PROVENANCE.md]
-    as_of: 2026-11-13
-    notes: "One row per dataset, with a category: public, state-provided, third-party or team-created."
+    as_of: 2026-11-15
+    notes: "One row per downloaded dataset, generated from config/datasets.yaml (D-105). Left: confirm the Mesa, Tempe and League of Arizona Cities terms."
 
   - id: TG-18
     source: docs/DATA_PROVENANCE.md
@@ -460,11 +460,11 @@ guidance:
     template_commit: 0e585c5
     quote: "Do not commit raw or large datasets. Point to sources and document provenance in docs/DATA_PROVENANCE.md."
     relates_to: [DATA-1, DATA-2]
-    status: partial
+    status: met
     check: [ci]
     evidence: [scripts/get_data.sh, docs/DATA_PROVENANCE.md]
-    as_of: 2026-11-14
-    notes: "Test: no data files or large files tracked; DATA_PROVENANCE.md's dataset inventory filled in."
+    as_of: 2026-11-15
+    notes: "No datasets or large files committed; every dataset's source and terms are in the generated provenance table (D-105)."
 
   - id: TG-42
     source: .github/copilot-instructions.md

@@ -215,11 +215,11 @@ status:
     notes: "D-051. data/ is git-ignored and history is clean. Gaps: records-request data cannot be fetched by script (optional checks only); us-atlas boundaries are a third-party repackaging; generated JS data under design/mockups/data must be rebuildable by script."
 
   - id: "DATA-2"
-    status: "not_met"
+    status: "partial"
     check: ["ci", "agent"]
-    evidence: ["docs/DATA_PROVENANCE.md", "data/DATA_SOURCES.md"]
-    as_of: "2026-11-13"
-    notes: "DATA_PROVENANCE.md is still the template. CI should check every source in get_data.sh has a row."
+    evidence: ["docs/DATA_PROVENANCE.md", "config/datasets.yaml", "scripts/build_provenance.py"]
+    as_of: "2026-11-15"
+    notes: "Source, version, access date, licence and category for every downloaded dataset, generated from config/datasets.yaml and the download log; CI fails if the table is out of date (D-105). Left: cleaning steps and known limitations; Mesa, Tempe and League of Arizona Cities terms to confirm."
 
   - id: "DATA-3"
     status: "partial"
@@ -306,11 +306,11 @@ status:
     notes: "No exceptions known yet; DISCLOSURES.md is still the template."
 
   - id: "DISC-1"
-    status: "not_met"
+    status: "partial"
     check: ["ci", "human"]
     evidence: ["docs/DISCLOSURES.md"]
-    as_of: "2026-11-13"
-    notes: "Disclose Claude (and any other assistant) and the review agents (drift-guard step 4)."
+    as_of: "2026-11-15"
+    notes: "Claude's use and how its work is reviewed are disclosed, with Anthropic's output terms (D-105). A person confirms the section is complete and accurate before submission."
 
   - id: "DISC-2"
     status: "not_met"

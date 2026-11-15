@@ -69,6 +69,9 @@ agents:
       - docs/CHALLENGE_SPEC.md
       - docs/CODE_STYLE.md
       - docs/DESIGN_PRINCIPLES.md
+      - docs/GLOSSARY.md
+      - docs/KEY_DECISIONS.md
+      - config/datasets.yaml
       - docs/DATA_PROVENANCE.md
       - docs/DISCLOSURES.md
       - docs/MODEL_AND_ASSUMPTIONS.md

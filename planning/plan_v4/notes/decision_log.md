@@ -839,6 +839,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `docs/CODE_STYLE.md`.
 
+### D-105 · Transparency: AI disclosure, a generated provenance table, a glossary and a key decisions guide
+- **Date:** 2026-11-15 · **Decided by:** Jacob
+- **Decision:** (1) `docs/DISCLOSURES.md`'s AI-Assisted Code Generation section describes how Claude was used and how its work is kept accountable (tests on every commit and push, AI reviewers whose reviews are published in `docs/reviews/`, written rules in `CLAUDE.md`, code commented to `docs/CODE_STYLE.md`, a person deciding every change), and records that Anthropic's Commercial Terms (effective 2025-06-17) and Consumer Terms (effective 2025-10-08) assign Anthropic's rights in outputs to the customer or user, so the code can be released under Apache-2.0. (2) `config/datasets.yaml` lists every dataset with publisher, address, folder, release, licence and category; `scripts/build_provenance.py` writes the Dataset Inventory table in `docs/DATA_PROVENANCE.md` from it, taking access dates from the download log, keeping the template's own table header, and `--check` in `scripts/test.sh` fails if the table is out of date. The Mesa and Tempe permit data's licences and the League of Arizona Cities data's reuse terms are marked to confirm. (3) `docs/GLOSSARY.md`: plain-language meanings of the tool's terms. (4) `docs/KEY_DECISIONS.md`: the choices that most shape the project and why, written for judges in its own words; the decision log stays in the repository as the team's working record, not something judges are pointed to. Model-method decisions are added there after the redesign.
+- **Why:** Transparency is 30% of the score (JUDGE-T2, T3, T7, U5, DISC-1, DATA-2), and these four need no model.
+- **Reversibility:** easy.
+- **Where:** `docs/DISCLOSURES.md`, `config/datasets.yaml`, `scripts/build_provenance.py`, `tests/test_build_provenance.py`, `docs/DATA_PROVENANCE.md`, `docs/GLOSSARY.md`, `docs/KEY_DECISIONS.md`, `scripts/test.sh`, `config/agent_schedule.yaml`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

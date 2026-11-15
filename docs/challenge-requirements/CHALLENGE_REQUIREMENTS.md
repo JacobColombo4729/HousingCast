@@ -15,10 +15,10 @@ What the organizers' starter template adds beyond these documents is tracked sep
 
 | Status | Gates | Required | Scored | Guidance | Process | Total |
 |---|---|---|---|---|---|---|
-| Not met | 1 | 9 | 6 | 0 | 0 | 16 |
+| Not met | 1 | 7 | 6 | 0 | 0 | 14 |
 | Not started | 0 | 10 | 0 | 2 | 2 | 14 |
 | To confirm | 0 | 10 | 0 | 0 | 0 | 10 |
-| Partly met | 3 | 20 | 19 | 6 | 1 | 49 |
+| Partly met | 3 | 22 | 19 | 6 | 1 | 51 |
 | Met | 4 | 6 | 4 | 3 | 0 | 17 |
 | n/a | 0 | 2 | 1 | 1 | 4 | 8 |
 | **All** | | | | | | **114** |
@@ -111,7 +111,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | ID | Quote | Source | Kind | Status (ours) | Check (ours) | Notes (ours) |
 |---|---|---|---|---|---|---|
 | DATA-1 | Your Submission must not include large source datasets. Instead, Submissions must include an automated data acquisition process that retrieves all required datasets from their authoritative source and reproduces the analysis environment with minimal manual intervention. | rules §7b.iii; handbook p.4 (Embedding data) | required | Partly met | ci, human | D-051. data/ is git-ignored and history is clean. Gaps: records-request data cannot be fetched by script (optional checks only); us-atlas boundaries are a third-party repackaging; generated JS data under design/mockups/data must be rebuildable by script. |
-| DATA-2 | Document every dataset's source, version, access date, license, cleaning steps, and known limitations in your Model & Assumptions Overview and the data-provenance template. | handbook p.4 (Provenance) | required | Not met | ci, agent | DATA_PROVENANCE.md is still the template. CI should check every source in get_data.sh has a row. |
+| DATA-2 | Document every dataset's source, version, access date, license, cleaning steps, and known limitations in your Model & Assumptions Overview and the data-provenance template. | handbook p.4 (Provenance) | required | Partly met | ci, agent | Source, version, access date, licence and category for every downloaded dataset, generated from config/datasets.yaml and the download log; CI fails if the table is out of date (D-105). Left: cleaning steps and known limitations; Mesa, Tempe and League of Arizona Cities terms to confirm. |
 | DATA-3 | Do not use sensitive, confidential, restricted-use, or personally identifiable data. If you use de-identified or aggregated data, describe the method and any re-identification or small-cell risk. | handbook p.4 (Sensitive and restricted data) | required | Partly met | agent, human | Permit descriptions stay local and only counts are published (D-014); document the method and small-cell risk. |
 | DATA-4 | If a dataset is subject to restrictions, the Team must comply with those restrictions and ensure that they do not impair, limit, or create legal or practical risk for downstream users of the tool. | rules §7b.iii | required | Partly met | human | Mesa, Tempe and League terms unconfirmed. |
 | DATA-5 | Teams are encouraged to use nationally available datasets | handbook p.3 (Recommended public data sources) | guidance | Met | agent | Census BPS, ACS and Gazetteer in use; BLS, FHFA HPI, National Transit Database and building footprints are on the list. |
@@ -139,7 +139,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 
 | ID | Quote | Source | Kind | Status (ours) | Check (ours) | Notes (ours) |
 |---|---|---|---|---|---|---|
-| DISC-1 | AI-assisted code-generation tools; | rules §7c | required | Not met | ci, human | Disclose Claude (and any other assistant) and the review agents (drift-guard step 4). |
+| DISC-1 | AI-assisted code-generation tools; | rules §7c | required | Partly met | ci, human | Claude's use and how its work is reviewed are disclosed, with Anthropic's output terms (D-105). A person confirms the section is complete and accurate before submission. |
 | DISC-2 | Pretrained models, weights, or embeddings; | rules §7c | required | Not met | ci, human | Qwen3 and other WebLLM models; Ollama models if offered (P-19). |
 | DISC-3 | External APIs or hosted services; and | rules §7c | required | Not met | ci, human | Data hosts used by get_data.sh; Hugging Face and GitHub for model downloads. |
 | DISC-4 | Any third-party code, dependencies, and/or datasets, along with the license or terms governing each. | rules §7c | required | Partly met | ci, human | Vendor README lists licences; DISCLOSURES.md is still the template. Once filled in, its Dependency Licenses section is compared with the exported SBOM at the code freeze (D-085). |

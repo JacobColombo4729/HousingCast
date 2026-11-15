@@ -38,6 +38,9 @@ fi
 echo "== Docstrings (ruff.toml: PEP 257, Google style; docs/CODE_STYLE.md)"
 "$PY" -m ruff check --quiet . && echo "Python docstrings checked: OK"
 
+echo "== Data provenance table (config/datasets.yaml)"
+"$PY" scripts/build_provenance.py --check
+
 echo "== Challenge requirements (docs/challenge-requirements/)"
 "$PY" scripts/checks/check_requirements.py --check
 
