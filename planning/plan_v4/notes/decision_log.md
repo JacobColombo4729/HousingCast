@@ -811,6 +811,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy (branches can be used again at any time, for example when teammates join or the repository is public).
 - **Where:** `CLAUDE.md`, `.claude/agents/commenter.md`, `docs/reviews/README.md`, `scripts/checks/check_reviews.py`, `docs/challenge-requirements/status.yaml`.
 
+### D-101 · The comment-only check understands regexes, nested templates and shell end-of-line comments
+- **Date:** 2026-11-15 · **Decided by:** Jacob · **Amends:** D-094
+- **Decision:** `scripts/checks/check_comment_only.py` now keeps JavaScript regular expression literals as code (a `/` starts a regex after an operator, an opening bracket, a comma, the start of the code or a keyword such as `return`), follows template literals with nested `${ ... }` blocks the way JavaScript does, and removes shell end-of-line comments (a `#` outside quotes at the start of a word), while keeping quoted text, `${#var}` and heredoc text as code. Checked by inserting a comment beside every existing comment in every dashboard and shell file: no false alarms, and an added line of code is always caught. The scheduler's comment-only rule (D-099) uses the same code.
+- **Why:** The check misread regexes and nested template literals in the dashboard code and counted shell end-of-line comments as code, which stopped the commenter from finishing `explore.js`, `audit_data.js` and `get_data.sh`.
+- **Reversibility:** easy.
+- **Where:** `scripts/checks/check_comment_only.py`, `tests/test_check_comment_only.py`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)
