@@ -1,4 +1,4 @@
-"""Tests for scripts/checks/check_sbom.py (D-086)."""
+"""Tests that check_sbom.py reads the SBOM and our manifests and reports any difference (D-086)."""
 import os
 import sys
 import unittest

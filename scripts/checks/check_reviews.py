@@ -8,7 +8,7 @@ definition in .claude/agents/ and the date matches the folder. Then, by format:
   appears exactly once with a valid verdict and, unless it is cannot_assess, evidence that exists;
 - proposals (`proposals`, the distiller): each proposal is complete, with files that exist and a
   decision of pending, yes, no or later;
-- changes (`changes`, the commenter): each changed file.
+- changes (`changes`, the commenter): each change names a file that exists and says what was done.
 """
 import datetime
 import glob
@@ -44,7 +44,7 @@ def principle_ids(root):
 
 
 def check_proposals(rel, review, root):
-    """The proposals format (distiller, D-094; format 2 adds essence, principles, axis, references, D-095)."""
+    """Problems with a distiller review (proposals format, D-094; format 2 adds essence, principles, axis, references, D-095)."""
     problems = []
     v2 = review.get("format", 1) >= 2
     known = principle_ids(root) if v2 else set()
@@ -88,7 +88,7 @@ def check_proposals(rel, review, root):
 
 
 def check_changes(rel, review, root):
-    """The changes format (commenter, D-094)."""
+    """Problems with a commenter review (changes format, D-094): each change needs an existing file and what was done."""
     problems = []
     changes = review.get("changes") or []
     for c in changes:

@@ -1,4 +1,5 @@
-"""Tests for scripts/checks/check_requirements.py (decision log D-055 to D-075).
+"""Tests that check_requirements.py catches each broken rule and renders the requirement views the same way twice
+(scripts/checks/check_requirements.py; decision log D-055 to D-075).
 
 - Rules: each test breaks one rule in a copy of the real data
   (challenge_requirements.yaml, status.yaml, coverage.yaml, template_guidance.yaml)

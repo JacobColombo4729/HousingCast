@@ -62,6 +62,7 @@ trap 'rm -rf "$TMP"' EXIT
 
 command -v curl >/dev/null || { echo "error: curl is required" >&2; exit 1; }
 command -v python3 >/dev/null || { echo "error: python3 is required" >&2; exit 1; }
+# sha <file>: the file's SHA-256, using whichever checksum tool is installed.
 if command -v sha256sum >/dev/null; then sha() { sha256sum "$1" | cut -d' ' -f1; }
 elif command -v shasum >/dev/null; then sha() { shasum -a 256 "$1" | cut -d' ' -f1; }
 else echo "error: sha256sum or shasum is required" >&2; exit 1; fi
@@ -73,15 +74,18 @@ mkdir -p "$DATA_DIR"
 # Path as recorded in the log: relative to the repo root when inside it.
 relpath() { case "$1" in "$ROOT"/*) echo "${1#"$ROOT"/}" ;; *) echo "$1" ;; esac; }
 
-log() {  # log <file> <url>
+# log <file> <url>: append the file's time, path, source and SHA-256 to the download log.
+log() {
   printf '%s\t%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(relpath "$1")" "$2" "$(sha "$1")" >> "$LOG"
 }
 
-need() {  # need <file>: true if the file should be (re)downloaded
+# need <file>: true if the file should be (re)downloaded.
+need() {
   [ "$FORCE" = "1" ] || [ ! -s "$1" ]
 }
 
-fetch() {  # fetch <url> <dest>: download atomically, with retries
+# fetch <url> <dest>: download atomically (to a .part file, then renamed), with retries.
+fetch() {
   curl -fsSL --retry 3 --retry-delay 2 -o "$2.part" "$1"
   mv "$2.part" "$2"
 }
@@ -183,6 +187,7 @@ done
 
 # Joined table: one row per geography, estimate (_E) and margin of error (_M)
 # columns from every table. Derived from the files above, so not logged.
+# The state lists in lower case with underscores, for the joined file's name.
 lower() { echo "$1" | tr '[:upper:]' '[:lower:]' | tr ' ' '_'; }
 joined="$DATA_DIR/census_acs/acs5_${ACS_YEAR}_places_$(lower "$ACS_PLACE_STATES")_counties_$(lower "$ACS_COUNTY_STATES")"
 [ -n "$ACS_COUNTY_SUBDIVISION_STATES" ] && joined="${joined}_cousubs_$(lower "$ACS_COUNTY_SUBDIVISION_STATES")"

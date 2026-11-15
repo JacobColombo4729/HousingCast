@@ -8,8 +8,9 @@ const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).
 const fmt = d3.format(","), fmt0 = n => fmt(Math.round(n));
 /** Round for display: to the nearest 50 from 1,000 up, otherwise to the nearest 10. */
 const r50 = n => Math.abs(n) >= 1000 ? Math.round(n/50)*50 : Math.round(n/10)*10;
-/** esc: escape text for safe use inside HTML. md (next line): escape, then render **bold** and `code`. */
+/** Escape text for safe use inside HTML. */
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/** Escape text, then render **bold** and `code` as HTML. */
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
 /* CSV to objects without d3.csvParse, which compiles a function from a string and is (rightly) blocked
    by the dashboard's Content-Security-Policy (no 'unsafe-eval'). d3.csvParseRows does no such thing. */
@@ -45,6 +46,7 @@ const STATES = {
 /* State packs come from config/states/<ST>.yaml (D-035); the data contract from config/states/TEMPLATE.yaml (D-043).
    A pack is ready when every required category is complete (or not applicable). */
 const CONTRACT = SITE.contract;
+/** True if a state pack category's status counts as done: complete or not applicable. */
 const DONE = s => s==="complete" || s==="not_applicable";
 const PACKS = Object.fromEntries(Object.entries(SITE.packs).map(([fips,pk])=>{
   const st = pk.status || {}, last = pk.forecast.last_census_year;

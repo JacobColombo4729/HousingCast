@@ -1,4 +1,4 @@
-"""Build the data files used by design/mockups/dashboard_v2.html and dashboard_v3.html.
+"""Build the real-data files the dashboard mockups load (dashboard_v2.html, dashboard_v3.html and v4).
 
 Standard library only. Run from the repository root:
 

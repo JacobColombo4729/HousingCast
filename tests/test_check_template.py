@@ -1,4 +1,5 @@
-"""Tests for the starter-template check (scripts/checks/check_template.py, decision D-071).
+"""Tests that the starter-template check notices any change the template rules forbid
+(scripts/checks/check_template.py, decision D-071).
 
 Run from the repository root:
     PYTHONPATH=src python3 -m unittest discover -s tests

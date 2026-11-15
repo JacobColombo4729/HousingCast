@@ -34,6 +34,8 @@ def python_code(text):
     return ast.dump(tree, include_attributes=False)
 
 
+# --- Shell: drop # comments outside quotes, keep heredoc text ---
+
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
 
 
@@ -85,6 +87,8 @@ def shell_code(text):
             keep.append(code.strip())
     return keep
 
+
+# --- JavaScript: drop // and /* */ comments, keep strings, templates and regexes ---
 
 # A / after one of these (or at the start) begins a regular expression, not a division.
 REGEX_AFTER = set("(,=:[!&|?{};+-*%<>~^")
@@ -191,6 +195,7 @@ def javascript_code(text):
     return re.sub(r"\s+", " ", "".join(out)).strip()
 
 
+# The function that reduces each kind of code file to its code.
 NORMALIZERS = {".py": python_code, ".sh": shell_code, ".js": javascript_code}
 
 
@@ -204,6 +209,7 @@ def git(*args, root=ROOT):
 def problems_since(base, root=ROOT):
     """Problems: files whose code changed, files of other types, added or deleted files."""
     def reviewed(f):
+        """True for agent review files, which the commenter writes."""
         return f.startswith("docs/reviews/")
     changed = [f for f in git("diff", "--name-only", base, root=root).stdout.split() if not reviewed(f)]
     added = [f for f in git("ls-files", "-o", "--exclude-standard", root=root).stdout.split() if not reviewed(f)]

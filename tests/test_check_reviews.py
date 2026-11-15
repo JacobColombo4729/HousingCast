@@ -1,4 +1,4 @@
-"""Tests for scripts/checks/check_reviews.py (D-090)."""
+"""Tests that check_reviews.py accepts well-formed review files and reports each kind of mistake (D-090)."""
 import os
 import sys
 import tempfile
@@ -9,7 +9,7 @@ import check_reviews as cr  # noqa: E402
 
 
 class ReviewFileTests(unittest.TestCase):
-    """Each review format: verdicts, proposals (simplifier) and changes (commenter)."""
+    """Each review format: verdicts, proposals (distiller) and changes (commenter)."""
 
     def setUp(self):
         """Create a temporary repository with one agent definition and one evidence file."""

@@ -28,6 +28,7 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
 
   /** Start a new chat and make it the current one. */
   function newChat(){ const c={id:++seq, title:"New chat", turns:[], hist:[]}; S.chats.unshift(c); S.cur=c; return c; }
+  /** The current chat, starting one if there is none. */
   const cur = () => S.cur || newChat();
   /** Keep the chosen model if it can still answer; otherwise pick the first available. */
   function pickDefault(){ if(!S.ref || !LLM.available(S.ref)) S.ref = LLM.firstAvailable(); }
@@ -316,7 +317,9 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
     wire(body,"dr");
     if(focused || openFocus){ const i=body.querySelector("[data-in]"); if(i){ i.focus(); i.selectionStart=i.selectionEnd=i.value.length; } openFocus=false; }
   }
+  /** Open the chat sidebar and put the cursor in its message box. */
   function openDrawer(){ drawer.hidden=false; openFocus=true; renderDrawer(); }
+  /** Close the chat sidebar. */
   function closeDrawer(){ drawer.hidden=true; }
   document.getElementById("drawerclose").onclick=closeDrawer;
   document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !drawer.hidden) closeDrawer(); });
@@ -335,6 +338,7 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
     pickDefault();
     if(S.ref) send(prompt); else { S.notice = LLM.S.secure===false ? "AI is off: to turn it on, run make run (or bash scripts/run.sh) in the project folder. That keeps everything on this computer." : "Choose a model to answer: load one in this browser or connect Ollama."; S.draft=prompt; S.drawerSetup=true; S.setup=true; renderAll(); }
   }
+  // Routes: #chat and its sub-routes draw the Chat tab.
   RENDER.chat = renderTab;
   RENDER.chat_sub = () => renderTab();
   return {S, send, newChat, renderAll, renderSetup, mdToHtml, askFrom, openDrawer, closeDrawer, current:()=>S.ref, systemPrompt:()=>SYSTEM};

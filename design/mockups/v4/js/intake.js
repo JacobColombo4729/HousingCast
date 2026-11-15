@@ -20,6 +20,7 @@ const INTAKE = (function(){
   // Every state (FIPS below 60, so no territories), sorted by name.
   const usStates = topojson.feature(window.US_STATES, window.US_STATES.objects.states).features.filter(f=>+f.id<60)
     .map(f=>({fips:f.id, name:f.properties.name})).sort((a,b)=>a.name.localeCompare(b.name));
+  /** A state's name from its FIPS code (the code itself if unknown). */
   const stateName = f => (usStates.find(s=>s.fips===f)||{}).name || f;
 
   // --- Checks (real) ---
@@ -88,6 +89,7 @@ const INTAKE = (function(){
 
   // --- Add data ---
   const outCls={"Accepted":"st-pass","Ready for the next release":"st-pass","Needs review":"st-rev","Context only":"st-wait","Rejected":"st-fail"};
+  /** CSS class and label for a gate result. */
   const gateCls = s => ({ok:"ok",no:"no",rev:"rev",skip:"skip",pend:"skip"})[s];
   const gateLab = s => ({ok:"Passed",no:"Failed",rev:"Review",skip:"Not reached",pend:"Pending release"})[s];
   /** The four gates as HTML boxes. */

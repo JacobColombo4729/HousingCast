@@ -29,7 +29,9 @@ const LLM = (function(){
     ollama:{models:[], status:"unknown", err:"", hidden:[], pull:null},   // pull: {name, status, completed, total, err, ctl}
     download:{state:"idle", model:null, file:"", i:0, n:0, bytes:0, total:0, error:""},   // the server's model download
     browser:{engine:null, loaded:null, loading:null, progress:0, text:"", err:""}};
+  /** The chat module, once it has loaded. */
   const ui = () => typeof CHAT!=="undefined" ? CHAT : null;   // chat.js loads after this file; top-level const isn't on window
+  /** True if this browser offers WebGPU, which in-browser models need. */
   const hasWebGPU = () => typeof navigator!=="undefined" && !!navigator.gpu;
 
   // --- Lock-down check ---
@@ -68,6 +70,7 @@ const LLM = (function(){
     S.download.state="running"; S.download.model=id; S.download.bytes=0; S.download.total=0; S.download.error="";
     pollDownload();
   }
+  /** Ask the server to cancel the model download. */
   async function cancelDownload(){ await post("/api/models/cancel"); }
   /** Remove browser model id: unload it, delete its files on the server and its copy in the browser cache. */
   async function removeBrowser(id){
@@ -92,6 +95,7 @@ const LLM = (function(){
     } catch(e){ S.ollama.pull.status = e.name==="AbortError" ? "cancelled" : "error"; S.ollama.pull.err = e.name==="AbortError" ? "" : e.message; }
     await discoverOllama(); ui()?.renderAll();
   }
+  /** Cancel the running Ollama model download. */
   function cancelPull(){ S.ollama.pull?.ctl?.abort(); }
 
   // --- Model menu ---
@@ -152,6 +156,7 @@ const LLM = (function(){
   function appConfigFor(id){ const origin=location.origin;
     return {useIndexedDBCache:true, model_list:[{model:`${origin}/models/${id}/resolve/main/`, model_id:id,
       model_lib:`${origin}/models/libs/${S.installed[id]}`, overrides:{context_window_size:4096}}]}; }
+  /** Unload the in-browser model, freeing its memory. */
   async function unloadBrowser(){ if(S.browser.engine){ try { await S.browser.engine.unload(); } catch(e){} } S.browser.engine=null; S.browser.loaded=null; }
 
   // --- Retrieval over the committed public documents ---

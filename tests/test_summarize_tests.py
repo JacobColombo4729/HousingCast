@@ -1,4 +1,4 @@
-"""Tests for scripts/checks/summarize_tests.py (D-079)."""
+"""Tests that summarize_tests.py groups the skip messages in a test log and lists the coming dates (D-079)."""
 import datetime
 import os
 import sys

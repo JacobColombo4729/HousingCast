@@ -1,10 +1,12 @@
 "use strict";
-/* Audit (A2, D-038, D-042) and Data (A3, D-039, D-043) tabs.
+/* Audit and Data tabs: where a reader checks the model and sees which data get in.
+   Audit: A2, D-038, D-042. Data: A3, D-039, D-043.
    Audit runs the checks in checks.js and shows the hypotheses, forward predictions and model health;
    Data shows the intake pages (intake.js), the data log, the source digest, releases and documents. */
 
 // --- Audit tab ---
 const AUDIT_SECTIONS = [["run","Run checks"],["hypotheses","Hypotheses"],["predictions","Sealed and forward predictions"],["health","Model health"]];
+// Whether the Hypotheses section shows example results.
 let showExample=false;
 /** Draw the Audit tab's frame; audit_sub fills in the chosen section. */
 RENDER.audit = function(){
@@ -74,7 +76,9 @@ function auditRun(el){
     try { const r=await C.suggest(); rerun(); const s2=el.querySelector("#sg-status"); if(s2) s2.textContent=`${r.count} suggestions${r.skipped?`; ${r.skipped} skipped because they didn't fit the metrics`:""}.`; }
     catch(e){ st.textContent=e.message; go.disabled=false; } };
 }
+/** "Hypotheses": each pre-registered hypothesis with its pass mark and status (or example results). */
 function auditScoreboard(el){
+  // Example results (illustrative), shown only when "Show example results" is ticked.
   const EX={H1:["pass","MAE 0.88 × benchmark (mark 0.95)"],H2:["pass","0.86 × naive; better in 5 of 6 states"],H3:["wait","Not yet testable: Arizona city records not received"],H4:["pass","Difference 1.9 per 1,000 homes, 90% interval 0.6 to 3.1"],H5:["fail","California total outside the range (predicted too low); Spearman 0.41"],H6:["rev","0.97 × equal weights: not enough; equal weights kept"],H7:["pass","Nevada and Idaho ranges include zero"]};
   const lab={wait:"Not yet run",pass:"Passed",fail:"Failed",rev:"Not adopted"}, cls={wait:"st-wait",pass:"st-pass",fail:"st-fail",rev:"st-rev"};
   el.innerHTML = `<section><div class="row between"><p class="sub" style="margin:0">Pass marks fixed ${esc(SITE.prereg_commit||"")}. ${showExample?ILL+" Example results, to show how passes and failures look.":REAL+" Current status: no test has run."}</p>
@@ -83,6 +87,7 @@ function auditScoreboard(el){
       return `<div class="card"><div class="row between"><span class="hid" style="font-family:var(--serif);font-size:24px;font-weight:700;color:var(--accent)">${h.id}</span><span class="status ${cls[s]}">${lab[s]}</span></div><p style="margin:6px 0"><b>${esc(h.claim)}</b></p><p class="sub" style="margin:0"><b>Pass mark:</b> ${esc(h.pass)}</p><p style="font-size:13px;margin:8px 0 0">${esc(res)}</p></div>`; }).join("")}</div></section>`;
   document.getElementById("exres").onchange=e=>{ showExample=e.target.checked; auditScoreboard(el); };
 }
+/** "Sealed and forward predictions": the forward tests still to record, and how a scored one will look (illustrative). */
 function auditPredictions(el){
   const fp=SITE.prereg.forward_predictions||{};
   const rows=[["Washington","2023 statewide ADU and middle housing laws","washington"],["Colorado","2024 ADU and transit-parking laws","colorado"],["Arizona HB 2720 (H3)","Covered cities without earlier local ordinances","arizona_hb2720"]];
@@ -138,6 +143,7 @@ const LOG = [   // illustrative submissions (A6 §5)
   {d:"2026-12-12",who:"University researcher",st:"UT",ds:"Salt Lake County ADU permits",g:["ok","ok","ok","no"],out:"Rejected",fl:[],rel:"—",note:"Gate 4: pooled held-out error rose from 1.98 to 2.04."},
   {d:"2026-12-05",who:"City planning department",st:"AZ",ds:"Chandler permits by city and county",g:["ok","no","skip","skip"],out:"Needs review",fl:["geomix"],rel:"—",note:"Rows mix city and county totals; Arizona uses places and county unincorporated areas."},
   {d:"2026-11-20",who:"University researcher",st:"MN",ds:"Minneapolis permits, 2010-2025",g:["ok","ok","ok","ok"],out:"Accepted",fl:["stale"],rel:"v1.0",note:"2021 is three times the city's own average; checked against the city's annual report and kept."}];
+// The data log row shown in the detail panel.
 let logSel=0;
 /** Draw the Data tab's frame; data_sub fills in the chosen section. */
 RENDER.data = function(){
@@ -175,11 +181,13 @@ function dataLog(el){
       <div class="legend">${Object.values(FLAGS).map(f=>`<span class="flag ${f[2]?"hard":""}" title="${esc(f[1])}">${f[0]}</span>`).join("")}</div></div>
     <div class="card" id="ldetail"></div></div></section>`;
   const outCls={"Accepted":"st-pass","Ready for the next release":"st-pass","Needs review":"st-rev","Context only":"st-wait","Rejected":"st-fail"};
+  // Redraw the log table with the search and filters applied; clicking a row shows its detail.
   const draw=()=>{ const q=document.getElementById("lq").value.toLowerCase(), o=document.getElementById("lo").value, f=document.getElementById("lf").value, s=document.getElementById("ls").value;
     const rows=LOGALL.map((r,i)=>[r,i]).filter(([r])=>(!q||(r.ds+r.who+r.note).toLowerCase().includes(q))&&(o==="All"||r.out===o)&&(!f||(f==="any"?r.fl.length:r.fl.includes(f)))&&(!s||r.st===s));
     document.getElementById("lbody").innerHTML = rows.map(([r,i])=>`<tr data-i="${i}" class="${i===logSel?"sel":""}"><td style="white-space:nowrap">${r.d}</td><td>${esc(r.ds)}<div class="sub" style="margin:0">${esc(r.who)}${r.mine?' <span class="tag real">yours</span>':""}</div></td><td>${r.st}</td><td><span class="status ${outCls[r.out]||"st-wait"}">${r.out}</span></td><td>${r.fl.map(k=>`<span class="flag ${FLAGS[k][2]?"hard":""}">${FLAGS[k][0]}</span>`).join("")}</td></tr>`).join("");
     document.getElementById("lcount").textContent = `${rows.length} of ${LOGALL.length} submissions`;
     document.querySelectorAll("#lbody tr").forEach(tr=>tr.onclick=()=>{ logSel=+tr.dataset.i; draw(); detail(); }); };
+  // The detail panel: the four gates and any flags for the chosen submission.
   const detail=()=>{ const r=LOGALL[logSel]||LOGALL[0], G=[["Fit","Does it match the data contract?"],["Quality","Is it complete, consistent and counted once?"],["Integrity","Is its source declared, and does it conflict, confound or carry too much influence?"],["Value","Does it help predict states the model hasn't seen?"]];
     const lab={ok:"Passed",no:"Failed",rev:"Review",skip:"Not reached / pending"};
     document.getElementById("ldetail").innerHTML = `<div class="kicker">${r.d} · ${r.st}</div><h3>${esc(r.ds)}</h3><p class="sub">${esc(r.who)} · outcome <b>${r.out}</b>${r.rel!=="—"?` · enters ${r.rel}`:""}</p>

@@ -1,4 +1,5 @@
-"""Tests for the locked-file check (scripts/checks/check_locked_files.py, decision D-070).
+"""Tests that the locked-file check notices a locked file being edited, renamed or deleted
+(scripts/checks/check_locked_files.py, decision D-070).
 
 Run from the repository root:
     PYTHONPATH=src python3 -m unittest discover -s tests

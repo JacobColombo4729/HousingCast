@@ -1,9 +1,10 @@
-"""Which agents are due to run (D-091), from config/agent_schedule.yaml and docs/reviews/.
+"""List which reviewer agents are due to run (D-091), from config/agent_schedule.yaml and docs/reviews/.
 
 Usage: python3 scripts/checks/agent_schedule.py          # list every agent and whether it is due
        python3 scripts/checks/agent_schedule.py --due    # names of due agents only, one per line
 
-scripts/checks/summarize_tests.py shows the same in every test run.
+scripts/checks/summarize_tests.py shows the same in every test run. Edits that change only comments
+do not make an agent due (D-099). coverage_problems() checks that every file has an agent (D-093).
 """
 import datetime
 import glob

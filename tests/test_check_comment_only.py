@@ -1,4 +1,4 @@
-"""Tests for scripts/checks/check_comment_only.py (D-094)."""
+"""Tests that check_comment_only.py ignores comments and docstrings but catches every code change (D-094, D-101)."""
 import os
 import sys
 import unittest
@@ -31,6 +31,8 @@ class ShellTests(unittest.TestCase):
 
 
 class ShellEndOfLineTests(unittest.TestCase):
+    """Shell: end-of-line comments are ignored; a # in quotes, inside a word or in heredoc text is code."""
+
     def test_end_of_line_comment_ignored(self):
         self.assertEqual(c.shell_code('fetch "$u"  # retry twice\n'), c.shell_code('# retry twice\nfetch "$u"\n'))
 
@@ -51,6 +53,8 @@ class ShellEndOfLineTests(unittest.TestCase):
 
 
 class JavaScriptRegexTests(unittest.TestCase):
+    """JavaScript: regex literals are code, and a / that divides does not start one."""
+
     def test_regex_with_quote_and_slashes_is_code(self):
         code = 'const r = /["\\/]+/g; let a = 1;'
         commented = 'const r = /["\\/]+/g; // quotes and slashes\nlet a = 1;'
@@ -66,6 +70,8 @@ class JavaScriptRegexTests(unittest.TestCase):
 
 
 class JavaScriptTemplateTests(unittest.TestCase):
+    """JavaScript: nested template literals are code; comments inside their ${ } blocks are ignored."""
+
     def test_nested_template_literals(self):
         code = "const h = `<p>${ok ? `<b>${name}</b>` : ''}</p>`;\nlet a = 1;"
         commented = "const h = `<p>${ok ? `<b>${name}</b>` : ''}</p>`;\n// --- next ---\nlet a = 1;"

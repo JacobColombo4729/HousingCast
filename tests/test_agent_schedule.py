@@ -1,4 +1,6 @@
-"""Tests for scripts/checks/agent_schedule.py (D-091)."""
+"""Tests that agent_schedule.py finds which agents are due, ignores comment-only edits and gives every file
+an owner (scripts/checks/agent_schedule.py; D-091, D-093, D-099).
+"""
 import datetime
 import os
 import subprocess
@@ -46,6 +48,8 @@ class DueTests(unittest.TestCase):
 
 
 class CommentOnlyTests(unittest.TestCase):
+    """Edits that change only comments in code files do not make an agent due; other files always count (D-099)."""
+
     def test_comment_only_change_is_not_a_change(self):
         """The commenter's merged commit changed only comments in this file."""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

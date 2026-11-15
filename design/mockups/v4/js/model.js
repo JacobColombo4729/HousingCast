@@ -1,5 +1,6 @@
 "use strict";
-/* Illustrative model for Arizona (mirrors the master equation; D-031).
+/* Illustrative model for Arizona: the permits each reform adds, by county and year, with a range.
+   It mirrors the master equation (D-031).
    added[c,t] = exposure[c] x effect per unit[c,t]; Monte Carlo draws give the range.
    v4: the forecast start year (ORIGIN) is a setting, and the baseline is current law projected
    forward: the five-year average plus the remaining ramp-up of laws already in force (D-036). */
@@ -50,8 +51,11 @@ const MODEL = (function(){
 
   // --- Baseline: recent permits, plus laws already in force that are still ramping up ---
 
+  /** Index of year y in the data's list of years. */
   const yi = y => YEARS.indexOf(y);
+  /** The five baseline years before the forecast start year. */
   const windowYears = () => d3.range(S.origin-5, S.origin);
+  /** The forecast years. */
   const fut = () => d3.range(S.origin, S.origin+H);
   /** County c's baseline permits a year: the five-year average before the start year, or the last year. */
   function baseLevel(c){ const p=D.counties[c].permits; return S.baseMode==="avg" ? d3.mean(windowYears(), y=>p[yi(y)]) : p[yi(S.origin-1)]; }
@@ -59,21 +63,32 @@ const MODEL = (function(){
   function placeBaseLevel(pl){ return S.baseMode==="avg" ? d3.mean(windowYears(), y=>pl.permits[yi(y)]) : pl.permits[yi(S.origin-1)]; }
 
   /* Laws already in force at the start year, still ramping up (illustrative size). */
+  /** True if HB 2720 is in force at the forecast start year (2025 on). */
   const hb2720On = () => S.origin >= 2025;
+  /** HB 2720's ramp-up in year y: 0 before 2025, then rising towards full effect (1). */
   const rampF = y => y < 2025 ? 0 : 1 - Math.exp(-(y-2024)/1.5);
+  /** True for a city above HB 2720's population cutoff, which the law already covers. */
   const bigCity = pl => !pl.uninc && pl.population!=null && pl.population > LAW;
   const ENACTED_RATE = 0.0006;   // added permits per single-family home per year at full effect (illustrative)
+  // HB 2720's added permits a year at full effect, per county: big-city single-family homes x ENACTED_RATE.
   const enactedA = Object.fromEntries(COUNTY_IDS.map(c=>[c, PLACES.filter(p=>p.county===c && bigCity(p)).reduce((a,p)=>a+(p.sf_homes||0),0)*ENACTED_RATE]));
   /** The share of HB 2720's effect still to come in year y, beyond what the baseline years already show. */
   function rampRemaining(y){ if(!hb2720On()) return 0; const ref = S.baseMode==="avg" ? d3.mean(windowYears(), rampF) : rampF(S.origin-1); return Math.max(0, rampF(y)-ref); }
+  /** HB 2720 permits still to come in county c in year y. */
   const enacted = (c,y) => enactedA[c]*rampRemaining(y);
+  /** County c's current-law forecast for year y: baseline plus HB 2720's remaining ramp-up. */
   const baselineYear = (c,y) => baseLevel(c) + enacted(c,y);
+  /** The same for one place (only cities HB 2720 covers get the ramp-up). */
   const placeBaselineYear = (pl,y) => placeBaseLevel(pl) + (bigCity(pl) ? (pl.sf_homes||0)*ENACTED_RATE*rampRemaining(y) : 0);
+  /** Arizona's current-law forecast for year y. */
   const stateBaseline = y => d3.sum(COUNTY_IDS, c=>baselineYear(c,y));
+  /** Arizona's baseline permits a year. */
   const stateBaseLevel = () => d3.sum(COUNTY_IDS, baseLevel);
 
   // --- Exposure: single-family homes in the cities an ADU extension would cover ---
+  /** True if place p is a city an ADU extension with population threshold th would newly cover. */
   const covered = (p, th) => !p.uninc && p.population!=null && p.population<=LAW && p.population>th;
+  /** Single-family homes in county c's newly covered cities. */
   const exposureADU = (c, th) => PLACES.filter(p=>p.county===c && covered(p,th)).reduce((a,p)=>a+(p.sf_homes||0),0);
 
   // --- Simulate and summarize ---
@@ -111,6 +126,7 @@ const MODEL = (function(){
   }
   // Current results for each reform, recomputed when a setting changes.
   const SUM = {};
+  /** Recompute reform p's results; recomputeAll does every reform. */
   const recompute = p => { SUM[p]=summarize(simulate(p)); };
   const recomputeAll = () => PKEYS.forEach(recompute);
   recomputeAll();

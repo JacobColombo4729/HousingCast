@@ -1,4 +1,5 @@
-"""Tests for the ADU permit cleaning rules (src/housing_model/ingest/adu_permits.py).
+"""Tests that the ADU permit rules classify, de-duplicate and count permits as documented
+(src/housing_model/ingest/adu_permits.py).
 
 Run from the repository root:
     PYTHONPATH=src python3 -m unittest discover -s tests

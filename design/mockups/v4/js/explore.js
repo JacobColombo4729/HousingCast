@@ -1,15 +1,24 @@
 "use strict";
-/* Explore tab: v3's dashboard, driven by a state pack and a forecast start year (A6 §1-2). */
+/* Explore tab: choose a state, then follow Arizona's permits and each reform's added homes over time.
+   v3's dashboard, driven by a state pack and a forecast start year (A6 §1-2): a national map and state bar,
+   then for Arizona a timeline, a county and city map, reform cards, a chart and assumption sliders.
+   Numbers come from MODEL (model.js); the router in core.js calls RENDER.explore and RENDER.explore_sub. */
 const EXPLORE = (function(){
+  // --- Settings and page state ---
   const M = MODEL, D = M.D, YEARS = M.YEARS, LAST_HIST = 2025, H = M.H, P = M.POLICIES, PKEYS = M.PKEYS;
+  // built: the tab has been drawn; packId: the state shown.
   let built=false, packId="04";
+  // Every state (FIPS codes below 60, so no territories), sorted by name, for the state menu.
   const US_LIST = topojson.feature(window.US_STATES, window.US_STATES.objects.states).features.filter(f=>+f.id<60)
     .map(f=>({fips:f.id, name:f.properties.name})).sort((a,b)=>a.name.localeCompare(b.name));
+  /** A state's name from its FIPS code (the code itself if unknown). */
   const nameOf = f => (STATES[f]||[])[0] || (US_LIST.find(s=>s.fips===f)||{name:f}).name;
+  // Reforms on the chart, the one being followed, the map measure, the year shown, the chosen county, bracket on or off.
   let selected=["adu"], active="adu", metric="permits", year=2021, selCounty=null, showBracket=true;
+  /** O: the forecast start year; END: the last forecast year. */
   const O = () => M.S.origin, END = () => O()+H-1;
 
-  /* ------------------------------------------------------------ layout */
+  // --- Layout ---
   /** Write the Explore tab's page structure (state bar, map, timeline, cards, chart, sliders). */
   function shell(){
     const stateOpts = US_LIST.map(s=>`<option value="${s.fips}">${s.name}${PACKS[s.fips]?(PACKS[s.fips].ready?" · ready":" · stub pack"):STATES[s.fips]?" · not set up":""}</option>`).join("");
@@ -89,7 +98,7 @@ const EXPLORE = (function(){
 </div>`;
   }
 
-  /* ------------------------------------------------------------ values */
+  // --- Values for places, counties and the state ---
   /** Permits a reform adds to place pl in forecast year t: its county's added permits, shared by covered homes (ADU) or by baseline (others). */
   const placeAdded = (pl,t) => { const S=M.SUM[active], cAdded=S.county[pl.county].per[t];
     if(active==="adu"){ const e=S.expo[pl.county]; return (e>0 && M.covered(pl,M.params.adu.threshold)) ? cAdded*(pl.sf_homes||0)/e : 0; }
@@ -100,12 +109,14 @@ const EXPLORE = (function(){
   function countyYear(c,y){ const added = y>=O() ? M.SUM[active].county[c].per[y-O()] : 0; const total = y<O() ? D.counties[c].permits[M.yi(y)] : M.baselineYear(c,y)+added; return (metric==="added"?added:total)/D.counties[c].sf_homes*1000; }
   /** f at a fractional year y, blended between the two whole years, so playback moves smoothly. */
   const blend = (f,y) => { const y0=Math.floor(y), y1=Math.min(END(),y0+1), w=y-y0; return f(y0)*(1-w)+f(y1)*w; };
+  /** Arizona's forecast permits in year y: current law plus the followed reform's middle estimate. */
   const stateProjected = y => M.stateBaseline(y) + M.SUM[active].years[y-O()].p50;
+  /** Arizona's permits at a fractional year y: Census before the start year, the forecast after. */
   const stateTotalAt = y => blend(yy => yy<O() ? D.state_permits[M.yi(yy)] : stateProjected(yy), y);
   /** Middle-estimate permits added from the start year up to year y. */
   function addedSoFar(y){ let s=0; for(let t=0;t<H;t++){ const yy=O()+t; s+=M.SUM[active].years[t].p50*Math.max(0,Math.min(1,y-(yy-0.5))); } return s; }
 
-  /* ------------------------------------------------------------ map */
+  // --- Arizona map ---
   let azmap, cpaths, circles, plabels, pulseG, RSCALE, CSCALE, EVENTS, centroid;
   /** Draw the Arizona map once: counties, place circles, labels, and reform events placed on it. */
   function buildMap(){
@@ -130,11 +141,12 @@ const EXPLORE = (function(){
     const eventYear = e => { const d=new Date(e.date+"T00:00:00"); return d.getFullYear()+(d.getMonth()+d.getDate()/31)/12; };
     EVENTS = D.events.map(e=>({...e, yf:eventYear(e), place: e.city ? M.PLACES.find(p=>!p.uninc && p.name===e.city) : null}));
   }
-  /* hover details */
+  // --- Hover details ---
   /** Show the map tooltip with html next to the pointer. */
   function tip(e, html){ const el=document.getElementById("maptip"), box=el.parentNode.getBoundingClientRect();
     el.innerHTML=html; el.style.opacity=1; el.style.whiteSpace="normal"; el.style.maxWidth="260px";
     const x=e.clientX-box.left+14, y=e.clientY-box.top+14; el.style.left=Math.min(x, box.width-270)+"px"; el.style.top=y+"px"; }
+  /** Hide the map tooltip. */
   function hideTip(){ const el=document.getElementById("maptip"); if(el) el.style.opacity=0; }
   /** Tooltip text for a place in the current year: Census permits, or the forecast with its parts and ADU coverage. */
   function placeTip(p){ const y=Math.round(year), inF=y>=O(), t=y-O();
@@ -149,6 +161,7 @@ const EXPLORE = (function(){
     return `<b>${C.name} County</b><br>${y}: ${fmt0(r50(total))} permits${inF?" (forecast)":" (Census)"} · ${(total/C.sf_homes*1000).toFixed(1)} per 1,000 homes`+
       (inF ? `<br>Added by ${P[active].name.toLowerCase().replace("adu","ADU")}: +${fmt0(r50(M.SUM[active].county[c].per[y-O()]))}` : "")+`<br><span style="opacity:.75">Click for county detail</span>`; }
 
+  // --- Redraw the map ---
   /** Set the circle-size and county-colour scales from the largest value in the years shown. */
   function scales(){
     const yrs = metric==="added" ? M.fut() : d3.range(2010, END()+1);
@@ -180,9 +193,10 @@ const EXPLORE = (function(){
     document.getElementById("mapnote").textContent = metric==="added" ? `Blank until ${O()}: the reform starts then.` : "Blue: all permits. Orange: added by the reform.";
   }
 
-  /* ------------------------------------------------------------ this-year panel */
+  // --- This-year panel ---
   /** The timeline's three chapters: history, the five baseline years, and the forecast. */
   const chapters = () => [{from:2010,to:O()-5.5,name:"History",color:"--ch-hist",ink:"--muted"},{from:O()-5.5,to:O()-0.5,name:"Baseline window",color:"--ch-base",ink:"--warn"},{from:O()-0.5,to:END()+0.5,name:"Forecast",color:"--ch-scen",ink:"--accent"}];
+  /** The chapter that year y falls in (the forecast if beyond them). */
   const chapterOf = y => chapters().find(c=>y>=c.from && y<c.to) || chapters()[2];
   const EVTEXT = {"AZ-2024-HB2720":"HB 2720 takes effect (large cities must allow ADUs)","AZ-2025-HB2928":"HB 2928 signed (counties must allow ADUs from 2026)","AZ-QC-2015-ADU":"ADUs allowed by right","AZ-TUC-2022-ADU":"casitas with kitchens allowed","AZ-PHX-2023-ADU":"detached ADUs with kitchens approved"};
   /** One line describing reform k's current settings. */
@@ -207,9 +221,12 @@ const EXPLORE = (function(){
       <div class="scen-cap">Playing: ${scenarioCaption(active)} · forecast from ${O()}</div>`;
   }
 
-  /* ------------------------------------------------------------ timeline */
+  // --- Timeline ---
+  // Timeline size and its year-to-x scale (2010 to 2030).
   const TW=1120, TM={l:120,r:20}, tx=d3.scaleLinear([2010,2030.5],[TM.l,TW-TM.r]);
+  // The timeline's SVG layers, kept between redraws.
   const TL={};
+  /** Draw the timeline's fixed parts once: track labels, year axis, lines, playhead and drag area. */
   function buildTimeline(){
     const tl=d3.select("#timeline");
     TL.ch=tl.append("g");
@@ -227,6 +244,7 @@ const EXPLORE = (function(){
     tl.append("rect").attr("x",TM.l).attr("width",TW-TM.l-TM.r).attr("y",0).attr("height",205).attr("fill","transparent").style("cursor","pointer").call(drag);
     TL.handle.call(drag); TL.handle.raise();
   }
+  /** Redraw the timeline: chapters, Census permits, forecast lines, and state-law and local reform events. */
   function drawTimeline(){
     const chs = chapters().concat(END()<2030 ? [{from:END()+0.5,to:2030.5,name:"Beyond",color:"--bg",ink:"--muted"}] : []);
     const g=TL.ch.selectAll("g").data(chs).join(en=>{ const g=en.append("g"); g.append("rect"); g.append("text").attr("class","chapter-label"); return g; });
@@ -239,6 +257,7 @@ const EXPLORE = (function(){
     const start=[tx(O()-1),TL.ty(D.state_permits[M.yi(O()-1)])];
     TL.base.attr("d",d3.line()([start,...M.fut().map(y=>[tx(y),TL.ty(M.stateBaseline(y))])]));
     TL.proj.attr("stroke",`var(${P[active].color})`).attr("d",d3.line()([start,...M.fut().map(y=>[tx(y),TL.ty(stateProjected(y))])]));
+    // State-law milestones, numbered on the track and explained in the key below it.
     const stateEv=[{yf:2024.7,n:1,label:"HB 2720 in effect, Sept 2024"},{yf:2025.0,n:2,label:"cities comply, Jan 2025"},{yf:2025.4,n:3,label:"HB 2928 signed, May 2025"},{yf:2026.0,n:4,label:"counties comply, Jan 2026"}];
     const sg=TL.state.selectAll("g.ev").data(stateEv).join(en=>{ const g=en.append("g").attr("class","ev"); g.append("circle"); g.append("text"); return g; });
     sg.select("circle").attr("cx",d=>tx(d.yf)).attr("cy",d=>d.n%2?122:136).attr("r",6.5).attr("fill","var(--ink-2)");
@@ -252,17 +271,22 @@ const EXPLORE = (function(){
     lg.select("text").attr("x",e=>tx(e.yf)+7).attr("y",183).text(e=>`${e.city} ${String(e.date).slice(0,4)}${e.verify?" (verify)":""}`);
     movePlayhead();
   }
+  /** Move the playhead line and handle to the current year. */
   const movePlayhead = () => { TL.line.attr("x1",tx(year)).attr("x2",tx(year)); TL.handle.attr("cx",tx(year)); };
 
-  /* ------------------------------------------------------------ county detail */
+  // --- County detail ---
+  /** Select county id (or clear the selection if it is already chosen) and redraw. */
   function toggleCounty(id){ selCounty = selCounty===id ? null : id; cpaths.filter(d=>d.id===selCounty).raise(); circles.raise(); plabels.raise(); drawMap(); drawCountyInfo(); drawTimeline(); }
+  /** Fill the county panel: a table of all counties, or the chosen county's detail. */
   function drawCountyInfo(){
     const el=document.getElementById("countyinfo"), S=M.SUM[active], yrs=`${O()}-${END()}`;
+    // No county chosen: every county, ranked by added permits.
     if(!selCounty){
       const rows = M.COUNTY_IDS.map(c=>[c,S.county[c].mid]).sort((a,b)=>b[1]-a[1]);
       el.innerHTML = `<h3>All counties</h3><p class="sub">${P[active].name}: added permits ${yrs}, middle estimate ${ILL}. Click a county on the map for detail.</p><div class="tablewrap"><table><thead><tr><th>County</th><th class="n">Baseline / yr</th><th class="n">Added, 5 yrs</th><th class="n">80% range</th></tr></thead><tbody>${rows.map(([c,v])=>`<tr><td>${D.counties[c].name}</td><td class="n">${fmt0(M.baseLevel(c))}</td><td class="n">+${fmt0(r50(v))}</td><td class="n">${fmt0(r50(S.county[c].lo))} to ${fmt0(r50(S.county[c].hi))}</td></tr>`).join("")}</tbody></table></div>`;
       return;
     }
+    // One county: its homes, baseline and added permits, and the eight places adding the most.
     const C0=D.counties[selCounty], s=S.county[selCounty];
     const places = M.PLACES.filter(p=>p.county===selCounty).map(p=>[p, d3.sum(d3.range(H),t=>placeAdded(p,t))]).sort((a,b)=>b[1]-a[1]).slice(0,8);
     el.innerHTML = `<div class="kicker">County detail</div><h3 style="font-size:24px">${C0.name} County</h3>
@@ -274,12 +298,14 @@ const EXPLORE = (function(){
     el.querySelector(".explain").onclick=()=>AI.open({type:"county", county:selCounty, policy:active});
   }
 
-  /* ------------------------------------------------------------ cards, chart, headline */
+  // --- Reform cards, chart and headline ---
+  /** Draw the reform chips in the state bar; clicking one puts it on the chart and follows it. */
   function drawChips(){
     const el=document.getElementById("xb-chips"); if(!el) return;
     el.innerHTML = PKEYS.map(k=>`<button class="chip ${k===active?"on":""} ${selected.includes(k)?"sel":""}" style="--pc:var(${P[k].color})" data-chip="${k}" aria-pressed="${k===active}" title="${selected.includes(k)?"Shown":"Not shown"} on the chart; click to follow this reform">${({adu:"ADU extension",parking:"Parking",fees:"Fee cut"})[k]}</button>`).join("");
     el.querySelectorAll("[data-chip]").forEach(b=>b.onclick=()=>{ const k=b.dataset.chip; if(!selected.includes(k)) selected=PKEYS.filter(x=>selected.includes(x)||x===k); active=k; buildSliders(); refresh(true); });
   }
+  /** Draw the reform cards with their added permits; clicking one toggles it on the chart (at least one stays). */
   function drawCards(){
     document.getElementById("policies").innerHTML = PKEYS.map(k=>{ const p=P[k], t=M.SUM[k].total, on=selected.includes(k);
       return `<button class="policy" style="--pc:var(${p.color})" aria-pressed="${on}" data-p="${k}"><span class="tick">${on?"✓":""}</span><div class="pn">${p.name}</div><div class="pd">${p.desc}${k==="adu"&&!M.hb2720On()?" <i>From a 2024 start, HB 2720 itself isn't yet law.</i>":""}</div><div class="pv">+${fmt0(r50(t.p50))}</div><div class="pr">added ${O()}-${END()} · likely ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}</div></button>`; }).join("");
@@ -290,7 +316,9 @@ const EXPLORE = (function(){
       selected=PKEYS.filter(x=>selected.includes(x)); buildSliders(); refresh(true);
     });
   }
+  // Chart size and margins; CH holds its SVG layers and x its year scale.
   const W=720, Hh=340, Mg={t:18,r:20,b:30,l:58}; let CH, x;
+  /** Draw the chart's fixed layers once, with the hatch pattern for the package bracket. */
   function buildChart(){
     const chart=d3.select("#chart");
     CH={chart, grid:chart.append("g"), xAxis:chart.append("g").attr("class","axis").attr("transform",`translate(0,${Hh-Mg.b})`), yAxis:chart.append("g").attr("class","axis").attr("transform",`translate(${Mg.l},0)`),
@@ -299,13 +327,16 @@ const EXPLORE = (function(){
     chart.append("defs").append("pattern").attr("id","hatch").attr("patternUnits","userSpaceOnUse").attr("width",7).attr("height",7).attr("patternTransform","rotate(45)")
       .append("line").attr("x1",0).attr("y1",0).attr("x2",0).attr("y2",7).attr("stroke","var(--ink-2)").attr("stroke-width",1.4).attr("opacity",.45);
   }
+  /** The package bracket for each forecast year: the largest single reform (lo) to the sum of those selected (hi). */
   const bracketYears = () => d3.range(H).map(t=>({lo:d3.max(selected,k=>M.SUM[k].years[t].p50), hi:d3.sum(selected,k=>M.SUM[k].years[t].p50)}));
+  /** Redraw the chart: each selected reform's middle line and 80% range, the bracket and sealed predictions; animate eases the change. */
   function updateChart(animate){
     const key=selected.join(",")+"|"+M.S.baseMode+"|"+showBracket+"|"+O(), keyChanged=key!==CH.key; CH.key=key;
     x=d3.scaleLinear([O()-1.4,END()+0.3],[Mg.l,W-Mg.r]);
     CH.xAxis.call(d3.axisBottom(x).tickValues(d3.range(O()-1,END()+1)).tickFormat(d3.format("d")));
     const brk = selected.length>1 && showBracket;
     const need = d3.max([d3.max(selected,k=>d3.max(M.SUM[k].years,d=>d.p90)), brk?d3.max(bracketYears(),d=>d.hi):0]);
+    // Keep the y-axis steady while sliders move: rescale only when the lines outgrow it or shrink well below it.
     let rescale=false;
     if(keyChanged||CH.top===null){ CH.top=Math.max(300,need*1.3); rescale=true; }
     else if(need>CH.top*0.97){ CH.top=need*1.6; rescale=true; }
@@ -330,7 +361,9 @@ const EXPLORE = (function(){
     document.getElementById("chartlegend").innerHTML = selected.map(k=>`<span><i style="background:var(${P[k].color})"></i>${P[k].name}</span>`).join("")+
       `<span><i style="background:var(--rule)"></i>Shaded: 80% range</span><span><i style="border:2px solid var(--checked);background:var(--surface);border-radius:50%"></i>Sealed prediction</span>`+(brk?`<span><i style="border:1px dashed var(--ink-2)"></i>Package bracket</span>`:"");
   }
+  /** Move the chart's year marker to the current year (hidden left of the chart). */
   const moveChartMark = () => CH.mark.attr("display",year>=O()-1.4?null:"none").attr("x1",x(year)).attr("x2",x(year));
+  /** Add a hover and click strip for each chart year: the tooltip lists each reform's added permits; a click jumps there. */
   function buildOverlay(){
     const tip=document.getElementById("tip");
     CH.overlay.selectAll("rect").data(d3.range(O()-1,END()+1)).join("rect").attr("x",d=>x(d-0.5)).attr("width",d=>x(d+0.5)-x(d-0.5)).attr("y",Mg.t).attr("height",Hh-Mg.t-Mg.b).attr("fill","transparent").style("cursor","pointer")
@@ -341,6 +374,7 @@ const EXPLORE = (function(){
         tip.textContent=s; const r=CH.chart.node().getBoundingClientRect(); tip.style.left=Math.min(e.clientX-r.left+12, r.width-260)+"px"; tip.style.top=(e.clientY-r.top-10)+"px"; tip.style.opacity=1; })
       .on("mouseleave",()=>tip.style.opacity=0);
   }
+  /** Write the headline numbers, the context sentence and the package-bracket box. */
   function drawHeadline(){
     const base=M.stateBaseLevel();
     document.getElementById("headline").innerHTML = selected.map(k=>{ const t=M.SUM[k].total; return `<div class="hl-row"><div class="hl-num" style="color:var(${P[k].color})">+${fmt0(r50(t.p50))}</div><div class="hl-txt"><b>${P[k].name}</b> · likely ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))} <button class="explain" data-k="${k}">✦ Explain</button></div></div>`; }).join("");
@@ -355,9 +389,12 @@ const EXPLORE = (function(){
     else bb.innerHTML="";
   }
 
-  /* ------------------------------------------------------------ sliders */
+  // --- Assumption sliders ---
+  // Evidence badge shown beside each slider: observed, estimated or assumed.
   const BADGE={obs:["Observed","b-obs"],est:["Estimated","b-est"],ass:["Assumed","b-ass"]};
+  /** Slider s's value v in its unit: percent, dollars, population threshold, years or a plain number. */
   function showVal(s,v){ if(s.unit==="pct") return Math.round(v*100)+"%"; if(s.unit==="usd") return "$"+fmt0(v); if(s.unit==="pop") return v<=0?"every city":fmt0(v); if(s.unit==="yrs") return v.toFixed(1)+" yrs"; return v.toFixed(2); }
+  /** Draw the reform tabs and the followed reform's sliders; moving a slider updates its setting and schedules a redraw. */
   function buildSliders(){
     document.getElementById("tabs").innerHTML = selected.map(k=>`<button style="--pc:var(${P[k].color})" aria-pressed="${k===active}" data-t="${k}">${P[k].name}</button>`).join("");
     document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{ active=b.dataset.t; buildSliders(); refresh(true); });
@@ -368,19 +405,28 @@ const EXPLORE = (function(){
       inp.addEventListener("input",()=>{ M.params[active][s.k]=+inp.value; document.getElementById("v-"+s.k).textContent=showVal(s,+inp.value); schedule(); }); });
   }
   let pending=false;
+  /** Recompute and redraw at most once per animation frame while a slider moves. */
   function schedule(){ if(pending) return; pending=true; requestAnimationFrame(()=>{ pending=false; M.recompute(active); refresh(false); }); }
 
-  /* ------------------------------------------------------------ refresh, year, playback */
+  // --- Refresh, year and playback ---
+  /** Redraw everything on the Arizona page; animate eases the chart. */
   function refresh(animate){ drawChips(); scales(); drawMapLegend(); drawMap(); drawThisYear(); drawTimeline(); drawCountyInfo(); drawCards(); updateChart(animate); drawHeadline(); }
+  // The whole year the this-year panel last showed.
   let lastShown=null;
+  /** Show year v (kept between 2010 and the last forecast year); the this-year panel is redrawn only when the whole year changes. */
   function setYear(v){ year=Math.max(2010,Math.min(END(),v)); drawMap(); movePlayhead(); moveChartMark(); hideTip();
     const yb=document.getElementById("xb-year"); if(yb) yb.textContent=Math.round(year);
     const r=Math.round(year); if(r!==lastShown){ lastShown=r; drawThisYear(); } else { const c=document.querySelector(".ty .counter"); if(c) c.textContent="+"+fmt0(r50(addedSoFar(year))); } }
+  // The running playback's animation frame, or null when paused.
   let raf=null;
+  /** Playback speed in years per second: fast through history, slower in the baseline window, slowest in the forecast. */
   const speed = y => y<O()-5.5 ? 3.0 : y<O()-0.5 ? 1.2 : 0.75;
+  /** Stop playback and reset the play buttons. */
   function stopPlay(){ if(raf){ cancelAnimationFrame(raf); raf=null; } document.querySelectorAll(".playbtn").forEach(b=>b.textContent="▶ Play"); }
+  /** The year playback starts from: 2010 if ticked, otherwise the first baseline year. */
   function playStart(){ return document.getElementById("from2010").checked ? 2010 : O()-5; }
 
+  /** Draw the forecast start-year buttons and the note under the timeline; choosing a year recomputes everything. */
   function renderOrigin(){
     const seg=document.getElementById("ex-origin"), pk=PACKS["04"];
     seg.innerHTML = pk.origins.map(o=>`<button aria-pressed="${o===O()}" data-o="${o}" title="${o<=pk.lastCensus?"Back-test: the forecast is shown beside what actually happened":"Forecast from the latest Census data"}">${o}${o<=pk.lastCensus?"*":""}</button>`).join("")+
@@ -392,7 +438,8 @@ const EXPLORE = (function(){
       ` Start years marked * are back-tests; ${PACKS["04"].nextOrigin} opens when 2026 Census data arrive. Hollow markers are dates still to verify. Drag the playhead or click the timeline.`;
   }
 
-  /* ------------------------------------------------------------ other states */
+  // --- Other states ---
+  /** Draw the page for a state that cannot predict yet: its role, readiness checklist and, for Nevada, its permits. */
   function renderOther(fips){
     const el=document.getElementById("ex-other"), s=STATES[fips], pk=PACKS[fips];
     const name = nameOf(fips), role = s ? s[1] : "none";
@@ -407,6 +454,7 @@ const EXPLORE = (function(){
       ${pk && fips==="32" ? `<div class="card"><h3>Statewide permits ${REAL}</h3><svg id="nvline" viewBox="0 0 400 160"></svg><p class="foot">Census Building Permits Survey, total units. Nevada's role is the placebo test (H7): the model should predict no effect here.</p></div>` : ""}</div></div></section>`;
     if(pk && fips==="32") drawNV();
   }
+  /** Draw Nevada's county map and statewide permits line from NV_PACK (the placebo state, H7). */
   function drawNV(){
     const N=window.NV_PACK, geo=topojson.feature(N.topology, N.topology.objects.counties);
     const path=d3.geoPath(d3.geoMercator().fitSize([420,520],geo)), svg=d3.select("#nvmap");
@@ -421,8 +469,9 @@ const EXPLORE = (function(){
     l.append("path").attr("class","hist").attr("d",d3.line()(N.years.map((y,i)=>[xs(y),ys(N.state_permits[i])])));
   }
 
-  /* ------------------------------------------------------------ national map */
+  // --- National map ---
   let usPaths;
+  /** Draw the national map once, each state coloured by its role; clicking a state opens it. */
   function buildUSMap(){
     const geo = topojson.feature(window.US_STATES, window.US_STATES.objects.states);
     const path = d3.geoPath(d3.geoAlbersUsa().fitSize([975,610], geo));
@@ -435,15 +484,21 @@ const EXPLORE = (function(){
     usPaths.append("title").text(d=>`${d.properties.name} · ${ROLE[role(d.id)][0]}`);
     document.getElementById("ex-uslegend").innerHTML = Object.values(ROLE).map(r=>`<span><i style="background:var(${r[1]})"></i>${r[0]}</span>`).join("");
   }
+  // Whether the national map is folded into the one-line strip.
   let collapsed=false;
+  /** Open state fips: fold the national map, route to the state and scroll to the state bar. */
   function pick(fips){ collapsed=true; location.hash="explore/"+fips; setTimeout(()=>document.getElementById("xbar").scrollIntoView({behavior:"smooth",block:"start"}),30); }
+  /** Draw the one-line strip that stands in for the folded national map. */
   function drawStrip(fips){
     const s=STATES[fips], role=s?s[1]:"none", pk=PACKS[fips];
     document.getElementById("ex-natstrip").innerHTML = `<div class="card row" style="padding:10px 16px"><span class="pill" style="background:var(${ROLE[role][1]});${role==="none"?"color:var(--ink-2)":""}">${ROLE[role][0]}</span><b style="font-family:var(--serif);font-size:20px">${esc(nameOf(fips))}</b><span class="sub" style="margin:0">${pk?(pk.ready?"State pack ready":"Stub state pack"):"No state pack yet"}</span><span style="flex:1"></span><button class="btn ghost small" id="ex-expand">Change state on the map ▾</button></div>`;
     document.getElementById("ex-expand").onclick=()=>{ collapsed=false; setCollapsed(); };
   }
+  /** Show the national map or the strip, following collapsed. */
   function setCollapsed(){ document.getElementById("ex-natfull").classList.toggle("hidden",collapsed); document.getElementById("ex-natstrip").classList.toggle("hidden",!collapsed); }
+  // The "See ... over time" button in the state panel scrolls to the state bar.
   document.addEventListener("click",e=>{ if(e.target.closest("[data-scroll-xbar]")) document.getElementById("xbar").scrollIntoView({behavior:"smooth"}); });
+  /** Fill the state panel beside the national map: role, description and state pack progress. */
   function drawStateInfo(fips){
     usPaths.classed("sel",d=>d.id===fips).filter(d=>d.id===fips).raise();
     const s=STATES[fips], pk=PACKS[fips], role=s?s[1]:"none";
@@ -455,11 +510,13 @@ const EXPLORE = (function(){
       ${pk&&pk.ready ? `<button class="btn" data-scroll-xbar>See ${esc(name)} over time ↓</button>` : `<a class="btn ${pk?"":"ghost"}" href="#data/state/${fips}">${pk?"Update this state pack":"Start a state pack"}</a>`}`;
   }
 
-  /* ------------------------------------------------------------ wiring */
+  // --- Wiring ---
+  /** Build the Explore tab once: draw every part, connect the controls and start at the first baseline year. */
   function build(){
     shell(); buildUSMap(); buildMap(); buildTimeline(); buildChart();
     document.getElementById("ex-state").value="04";
     document.getElementById("ex-state").onchange=e=>{ collapsed=true; location.hash = "explore/"+e.target.value; };
+    // Play or pause; playback starts again from the start year if it has reached the end or is before it.
     const togglePlay=()=>{
       if(raf){ stopPlay(); return; }
       if(year>=END() || year<2010.01 || year<playStart()) setYear(playStart());
@@ -479,6 +536,7 @@ const EXPLORE = (function(){
     renderOrigin(); buildSliders(); refresh(false); setYear(O()-5);
     built=true;
   }
+  /** Show state fips: the Arizona page for Arizona, otherwise the page for a state that cannot predict yet. */
   function show(fips){
     packId = fips;
     drawStateInfo(fips); drawStrip(fips); setCollapsed();
@@ -490,7 +548,9 @@ const EXPLORE = (function(){
     document.getElementById("ex-other").classList.toggle("hidden", az);
     if(!az){ stopPlay(); renderOther(fips); }
   }
+  // Routes: #explore builds the tab; #explore/<fips> shows a state (Arizona if the code is not a state's).
   RENDER.explore = build;
   RENDER.explore_sub = sub => { const f = sub && /^\d\d$/.test(sub) && +sub<60 ? sub : "04"; show(f); };
+  // Used by other files: refresh after a change elsewhere, the selected and followed reforms, and stopPlay.
   return { onShow(){}, refresh: ()=>built && refresh(false), selected: ()=>selected, active: ()=>active, stopPlay };
 })();
