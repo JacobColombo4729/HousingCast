@@ -1,4 +1,10 @@
-"""Confirm that only comments and docstrings changed since a base commit (the commenter agent, D-094).
+"""Confirm that the commenter agent changed only comments and docstrings, never the code itself (D-094).
+
+Background: HousingCast's commenter is an AI agent (.claude/agents/commenter.md) that rewrites
+comments so any reader can follow the code. It must never change what the code does, so before it
+commits, this script compares every changed file with its version at a starting ("base") commit
+with all comments removed. Why it matters: it turns "comments only" from a promise into a check,
+so a comment pass can go straight onto the main branch (D-100) without changing behaviour.
 
 Usage: python3 scripts/checks/check_comment_only.py [BASE]    (BASE defaults to HEAD)
 
@@ -21,9 +27,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 
 # --- Normalizers: reduce a file to its code, without comments ---
+# One function per language turns a file into its code alone, so two versions can be compared
+# with a plain equality test.
 
 def python_code(text):
-    """The syntax tree of Python source with docstrings removed, as a string."""
+    """Return the syntax tree of Python source with docstrings removed, as a string.
+
+    Comments never reach the syntax tree, and the docstrings of the module, classes and
+    functions are dropped, so two versions that differ only in those give the same string.
+
+    Raises:
+        SyntaxError: If the text is not valid Python.
+    """
     tree = ast.parse(text)
     for node in ast.walk(tree):
         if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -35,15 +50,24 @@ def python_code(text):
 
 
 # --- Shell: drop # comments outside quotes, keep heredoc text ---
+# Shell has no syntax tree in Python's standard library, so comments are removed line by line,
+# taking care that a # inside quotes or a heredoc is code, not a comment.
 
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
 
 
 def _strip_shell_comment(line, quote):
-    """One shell line without its comment, and the quote still open at its end ('' if none).
+    """Remove the comment from one shell line, keeping track of quotes that run onto the next line.
 
     A # starts a comment only outside quotes and at the start of a word, so "a#b", '#' and
     ${#var} are code.
+
+    Args:
+        line: One line of the script.
+        quote: The quote character left open by the previous line, or "" if none.
+
+    Returns:
+        (the line without its comment, the quote still open at its end or "").
     """
     out, i = [], 0
     while i < len(line):
@@ -69,7 +93,11 @@ def _strip_shell_comment(line, quote):
 
 
 def shell_code(text):
-    """Shell code lines with comments removed, full-line or end-of-line (the #! line and heredoc text are kept)."""
+    """Return a shell script's code lines with comments removed, full-line or end-of-line.
+
+    The #! line and heredoc text are kept exactly; other lines are stripped of surrounding
+    spaces, and lines left empty are dropped.
+    """
     lines = text.splitlines()
     keep = [lines[0].strip()] if lines and lines[0].startswith("#!") else []
     quote, heredoc = "", None
@@ -89,6 +117,8 @@ def shell_code(text):
 
 
 # --- JavaScript: drop // and /* */ comments, keep strings, templates and regexes ---
+# JavaScript is read character by character, because "//" or "/*" inside a string, a template
+# literal or a regular expression is code, and only the context tells them apart.
 
 # A / after one of these (or at the start) begins a regular expression, not a division.
 REGEX_AFTER = set("(,=:[!&|?{};+-*%<>~^")
@@ -97,7 +127,11 @@ REGEX_KEYWORDS = ("return", "typeof", "case", "do", "else", "in", "of", "new", "
 
 
 def _starts_regex(out):
-    """True if a / at this point in the code (everything kept so far) starts a regex literal."""
+    """Return True if a / at this point starts a regular expression rather than a division.
+
+    Args:
+        out: The code kept so far; its last character or word decides.
+    """
     before = "".join(out).rstrip()
     if not before or before[-1] in REGEX_AFTER:
         return True
@@ -106,7 +140,10 @@ def _starts_regex(out):
 
 
 def _regex_end(text, i):
-    """Index just past the regex literal starting at text[i] == "/", flags included."""
+    """Return the index just past the regular expression starting at text[i] == "/", flags included.
+
+    A / inside a [...] character class does not end it; the search stops at the end of the line.
+    """
     j, in_class = i + 1, False
     while j < len(text) and text[j] != "\n":
         c = text[j]
@@ -129,7 +166,13 @@ def _regex_end(text, i):
 def _js_code(text, i, out, inside_braces=False):
     """Copy JavaScript code from text[i] into out, dropping comments; return the index where it stopped.
 
-    With inside_braces, stop at the } that closes a template literal's ${ ... } block.
+    Each /* */ comment is replaced by a space, so the words on either side stay apart.
+
+    Args:
+        text: The whole file.
+        i: Where to start reading.
+        out: The list of code pieces kept so far; added to in place.
+        inside_braces: If True, stop at the } that closes a template literal's ${ ... } block.
     """
     n, depth = len(text), 0
     while i < n:
@@ -166,7 +209,7 @@ def _js_code(text, i, out, inside_braces=False):
 
 
 def _js_template(text, i, out):
-    """Copy the template literal starting at text[i] == "`" into out, following nested ${ ... } code."""
+    """Copy the template literal starting at text[i] == "`" into out, following nested ${ ... } code; return the index after it."""
     out.append("`")
     i += 1
     while i < len(text):
@@ -189,17 +232,23 @@ def _js_template(text, i, out):
 
 
 def javascript_code(text):
-    """JavaScript with // and /* */ comments removed (strings, template literals and regexes kept), whitespace collapsed."""
+    """Return JavaScript with // and /* */ comments removed and every run of whitespace collapsed to one space.
+
+    Strings, template literals and regular expressions are kept as code.
+    """
     out = []
     _js_code(text, 0, out)
     return re.sub(r"\s+", " ", "".join(out)).strip()
 
 
-# The function that reduces each kind of code file to its code.
+# The function that reduces each kind of code file to its code, by file extension; any other
+# file type counts as a problem if it changed.
 NORMALIZERS = {".py": python_code, ".sh": shell_code, ".js": javascript_code}
 
 
 # --- Compare each changed file with its version at the base commit ---
+# The check itself: every changed, added or deleted file is looked at, and anything that is not
+# a comment-only edit to an existing code file is reported.
 
 def git(*args, root=ROOT):
     """Run a git command in the repository and return the finished process (output as text)."""
@@ -207,9 +256,21 @@ def git(*args, root=ROOT):
 
 
 def problems_since(base, root=ROOT):
-    """Problems: files whose code changed, files of other types, added or deleted files."""
+    """List everything since the base commit that is not a comment-only edit of an existing code file.
+
+    That means files whose code changed, changed files of other types, new files (committed or
+    not), deleted files and files that no longer parse. Agent review files in docs/reviews/ are
+    allowed, because the commenter records its work there.
+
+    Args:
+        base: The commit to compare with.
+        root: The repository root.
+
+    Returns:
+        One readable message per problem; an empty list when only comments changed.
+    """
     def reviewed(f):
-        """True for agent review files, which the commenter writes."""
+        """Return True for agent review files, which the commenter writes."""
         return f.startswith("docs/reviews/")
     changed = [f for f in git("diff", "--name-only", base, root=root).stdout.split() if not reviewed(f)]
     added = [f for f in git("ls-files", "-o", "--exclude-standard", root=root).stdout.split() if not reviewed(f)]
@@ -240,9 +301,10 @@ def problems_since(base, root=ROOT):
 
 
 # --- Command line ---
+# Prints the result for a person or the commenter agent, and sets the exit code scripts rely on.
 
 def main(argv):
-    """Print each problem and return the exit code (0 when only comments changed)."""
+    """Print each problem and return the exit code: 0 when only comments changed, 1 otherwise."""
     base = argv[1] if len(argv) > 1 else "HEAD"
     problems = problems_since(base)
     for p in problems:

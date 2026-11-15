@@ -1,6 +1,15 @@
 #!/usr/bin/env sh
 # Run the automated tests and the repository checks (README command contract).
 # CI runs this script (.github/workflows/ci.yml); it exits non-zero on any failure.
+#
+# The challenge asks every team for three documented commands (setup, run, test). This
+# is the "test" command: it runs every unit test in tests/, then the checks that keep
+# the repository honest (docstrings, the data provenance table, the challenge
+# requirements, locked files, AI agent reviews and the organizers' template files),
+# and ends with a summary of what still needs a person. The pre-commit hook and CI
+# run it too, so nothing is committed or merged while it fails.
+#
+#   bash scripts/test.sh           (or: make test)
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -16,8 +25,9 @@ if ! "$PY" -c "import yaml, openpyxl" 2>/dev/null || ! "$PY" -m ruff --version >
   exit 1
 fi
 
-# The template-guidance check reads the template files as first committed, so it
-# needs full git history. CI checks out only the latest commit; fetch the rest.
+# The template-guidance check (part of the challenge-requirements check) reads the
+# template files as first committed, so it needs full git history. CI checks out only
+# the latest commit; fetch the rest.
 if [ "$(git rev-parse --is-shallow-repository 2>/dev/null || echo false)" = "true" ]; then
   git fetch --quiet --unshallow || echo "warning: could not fetch git history"
 fi
@@ -54,4 +64,6 @@ echo "== Starter template files (config/template_manifest.yaml)"
 "$PY" scripts/checks/check_template.py
 
 # --- Print the summary of the test run ---
+# Reached only when everything passed: lists what still needs a person, the coming
+# deadlines and the AI agent reviews that are due.
 "$PY" scripts/checks/summarize_tests.py "$LOG"

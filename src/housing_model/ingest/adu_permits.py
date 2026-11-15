@@ -1,9 +1,20 @@
-"""Turn city building-permit records into ADU counts by city and year.
+"""Count how many new ADUs Arizona cities permitted each year, from their building-permit records.
 
-Input: the candidate CSVs written by scripts/fetch_az_adu_permits.py (one row
-per permit; addresses already replaced by an anonymous `site_key`).
+Background: an accessory dwelling unit (ADU) is a second, smaller home on a lot that
+already has a house, often called a casita or guest house in Arizona. Arizona's HB 2720
+(Laws 2024, ch. 196) requires larger cities to allow them, so the number of ADU permits
+is how HousingCast sees whether such a reform adds homes. Cities publish every building
+permit they issue, but the text search that downloads them also catches pools, repairs,
+new houses with a casita option and many other permits that are not new ADUs.
 
-Each permit gets exactly one decision, applied in this order:
+What this code does: it reads the candidate permits downloaded by
+scripts/fetch_az_adu_permits.py (one per line of a CSV; street addresses already replaced
+by an anonymous `site_key`), reads each permit's category and description, sorts it into
+exactly one outcome, removes repeat permits for the same project, and writes the ADU
+counts per city and year. Why it matters: these counts are the observed ADU numbers the
+model and dashboard rest on, so every rule that drops a permit is listed here.
+
+Each permit gets exactly one outcome (the `reason` column), tested in this order:
 
 1. not_issued        No issue date (applied for, never issued).
 2. non_residential   A commercial or service permit (Mesa COM/SVC; commercial
@@ -50,6 +61,8 @@ import sys
 from collections import defaultdict
 
 # --- Settings and the wording patterns behind each decision ---
+# Each rule in the docstring above is a regular expression here, kept together so a reader can
+# check the wording that sends a permit to each outcome without reading the logic.
 
 DEDUP_WINDOW_DAYS = 540  # about 18 months
 
@@ -83,7 +96,7 @@ CONVERSION = re.compile(r"\bCONVER(T|TING|SION)\b|GARAGE\s+INTO")
 ATTACHED = re.compile(r"\bATTACHED\b")
 DETACHED = re.compile(r"\bDETACHED\b")
 
-# Output columns.
+# Output columns: one row per permit in the decisions file, and the order of the count columns.
 DECISION_COLUMNS = [
     "city", "permit_number", "issued_date", "year", "decision", "reason",
     "adu_type", "site_key", "duplicate_of", "category", "subcategory", "description",
@@ -94,9 +107,21 @@ EXCLUSION_REASONS = ["not_issued", "non_residential", "park_model", "no_adu_term
 
 
 # --- Decide one permit ---
+# The nine-step rule from the module docstring, applied to a single permit on its own, so each
+# outcome can be tested with one real permit description.
 
 def classify(row):
-    """Return (reason, adu_type) for one permit row (dict with the candidate columns)."""
+    """Decide whether one building permit is a new ADU, and if so which type.
+
+    Args:
+        row: One permit as a dict with the candidate columns (`issued_date`, `category`,
+            `subcategory`, `description`).
+
+    Returns:
+        A pair (reason, adu_type). reason is one of the nine outcomes in the module docstring;
+        adu_type is "detached", "attached", "conversion" or "unspecified" for a counted permit,
+        and "" otherwise.
+    """
     text = (row.get("description") or "").upper()
     category = f"{row.get('category') or ''} | {row.get('subcategory') or ''}".upper()
     in_adu_category = bool(ADU_CATEGORY.search(category))
@@ -145,6 +170,8 @@ def classify(row):
 
 
 # --- De-duplicate and count ---
+# One ADU project can produce several permits (revisions, re-issues, split permits), so repeats
+# are removed before the permits are added up per city and year.
 
 def _date(value):
     """A YYYY-MM-DD string as a date, or None if empty."""
@@ -152,7 +179,19 @@ def _date(value):
 
 
 def decide(rows):
-    """Classify and de-duplicate rows; return one decision dict per unique permit."""
+    """Give every downloaded permit its outcome, and mark repeat permits for the same ADU project.
+
+    Exact repeats of a permit number in the same city are dropped first. Among counted permits,
+    a later one at the same property (`site_key`) within DEDUP_WINDOW_DAYS of the last counted
+    one becomes "duplicate" with reason "same_project".
+
+    Args:
+        rows: Permits as dicts with the candidate columns, from every city.
+
+    Returns:
+        One dict per unique permit with the DECISION_COLUMNS; `decision` is "counted",
+        "excluded" or "duplicate".
+    """
     # Drop exact duplicate permit numbers (same city), keeping the first.
     seen, unique = set(), []
     for r in rows:
@@ -192,7 +231,17 @@ def decide(rows):
 
 
 def count(decisions):
-    """Aggregate decisions to one row per city and year."""
+    """Add up the permit outcomes into one line per city and year.
+
+    Permits without an issue date have no year and are left out of the counts.
+
+    Args:
+        decisions: The per-permit dicts returned by decide().
+
+    Returns:
+        A list of dicts sorted by city and year, each with the ADU total, the total per ADU
+        type, the duplicates, the number excluded for each reason and all candidate permits.
+    """
     table = defaultdict(lambda: defaultdict(int))
     for d in decisions:
         if not d["year"]:
@@ -218,9 +267,19 @@ def count(decisions):
 
 
 # --- Read the candidate files and write the results ---
+# The command-line entry point, run by hand after get_data.sh has downloaded the permits (the
+# command is in the module docstring). design/build_mockup_data.py calls decide() and count()
+# directly instead.
 
 def run(in_dir, out_dir):
-    """Read every *_adu_candidates.csv in in_dir, write the two output CSVs to out_dir; return (decisions, counts)."""
+    """Turn every city's downloaded permit file into the per-permit outcomes and the yearly ADU counts.
+
+    Reads every *_adu_candidates.csv in in_dir and writes az_adu_permit_decisions.csv and
+    az_adu_permits_by_city_year.csv to out_dir. Exits with an error if no candidate file is found.
+
+    Returns:
+        A pair (decisions, counts): the lists returned by decide() and count().
+    """
     rows = []
     for path in sorted(glob.glob(os.path.join(in_dir, "*_adu_candidates.csv"))):
         with open(path, newline="", encoding="utf-8") as f:

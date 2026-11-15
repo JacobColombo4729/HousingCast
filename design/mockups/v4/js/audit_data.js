@@ -1,10 +1,17 @@
 "use strict";
 /** @file Draw the Audit and Data tabs, where a reader checks the model and sees which data get in.
+
+   HousingCast asks to be trusted only as far as it can be checked. The Audit tab lets a reader run
+   the checks themselves and see the hypotheses the team committed to before testing; the Data tab
+   shows every data source with its fingerprint check, lets a reader add data or a state, and keeps a
+   log of what was accepted or rejected and why. Why it matters: these two tabs are where a judge or
+   legislator can verify the work instead of taking it on faith.
    Audit: A2, D-038, D-042. Data: A3, D-039, D-043.
    Audit runs the checks in checks.js and shows the hypotheses, forward predictions and model health;
    Data shows the intake pages (intake.js), the data log, the source digest, releases and documents. */
 
 // --- Audit tab ---
+// Four sections, each reachable by its own address (#audit/<section>).
 const AUDIT_SECTIONS = [["run","Run checks"],["hypotheses","Hypotheses"],["predictions","Sealed and forward predictions"],["health","Model health"]];
 // Whether the Hypotheses section shows example results.
 let showExample=false;
@@ -22,7 +29,10 @@ RENDER.audit_sub = function(sub){
 };
 // Labels and colours for check results.
 const RES_LAB={pass:"Passed",fail:"Failed",warn:"Passed with notes"}, RES_CLS={pass:"st-pass",fail:"st-fail",warn:"st-rev"};
-/** "Run checks": every check with its result, a form to add your own, and checks suggested by AI. */
+/**
+ * Draw "Run checks": every check with its result, a form to add your own, and checks suggested by AI.
+ * @param {HTMLElement} el - The section's container; redrawn after every change.
+ */
 function auditRun(el){
   const C=CHECKS, all=C.all(), groups=[...new Set(all.map(c=>c.group))];
   const runnable=all.filter(c=>!c.blocked), ran=runnable.filter(c=>C.results[c.id]);
@@ -59,8 +69,10 @@ function auditRun(el){
       : p==="place"?`<select data-p="place">${C.places.map(x=>`<option value="${x.key}" ${x.name==="Phoenix"?"selected":""}>${esc(x.name)}</option>`).join("")}</select>`
       : p==="city"?`<select data-p="city"><option>Mesa</option><option>Tempe</option></select>`
       : `<select data-p="year">${AZD.years.slice().reverse().map(y=>`<option>${y}</option>`).join("")}</select>`).join(""); preview(); };
+  // The check as the form currently describes it (commas in numbers are ignored).
   const spec=()=>{ const s={metric:el.querySelector("#nc-metric").value, params:{}, op:el.querySelector("#nc-op").value, a:+String(el.querySelector("#nc-a").value).replace(/,/g,""), b:+String(el.querySelector("#nc-b").value).replace(/,/g,"")};
     el.querySelectorAll("#nc-params [data-p]").forEach(x=>s.params[x.dataset.p]=x.dataset.p==="year"?+x.value:x.value); return s; };
+  // Show the metric's current value beside the form, and the second box only for "between".
   const preview=()=>{ const s=spec(); el.querySelector("#nc-b").classList.toggle("hidden", s.op!=="between"); const v=C.METRICS[s.metric].f(s.params); el.querySelector("#nc-preview").textContent = v===undefined?"":`Current value: ${fmt(Math.round(v*10)/10)}`; };
   el.querySelector("#nc-metric").onchange=params; el.querySelector("#nc-op").onchange=preview; el.querySelector("#nc-params").onchange=preview; params();
   const today=new Date().toISOString().slice(0,10), nextId=()=>"U-"+String(C.userChecks.length+1).padStart(2,"0")+"-"+Date.now().toString(36).slice(-3);
@@ -76,7 +88,10 @@ function auditRun(el){
     try { const r=await C.suggest(); rerun(); const s2=el.querySelector("#sg-status"); if(s2) s2.textContent=`${r.count} suggestions${r.skipped?`; ${r.skipped} skipped because they didn't fit the metrics`:""}.`; }
     catch(e){ st.textContent=e.message; go.disabled=false; } };
 }
-/** "Hypotheses": each pre-registered hypothesis with its pass mark and status (or example results). */
+/**
+ * Draw "Hypotheses": each pre-registered hypothesis with its pass mark and status (or example results).
+ * @param {HTMLElement} el - The section's container.
+ */
 function auditScoreboard(el){
   // Example results (illustrative), shown only when "Show example results" is ticked.
   const EX={H1:["pass","MAE 0.88 × benchmark (mark 0.95)"],H2:["pass","0.86 × naive; better in 5 of 6 states"],H3:["wait","Not yet testable: Arizona city records not received"],H4:["pass","Difference 1.9 per 1,000 homes, 90% interval 0.6 to 3.1"],H5:["fail","California total outside the range (predicted too low); Spearman 0.41"],H6:["rev","0.97 × equal weights: not enough; equal weights kept"],H7:["pass","Nevada and Idaho ranges include zero"]};
@@ -87,7 +102,10 @@ function auditScoreboard(el){
       return `<div class="card"><div class="row between"><span class="hid" style="font-family:var(--serif);font-size:24px;font-weight:700;color:var(--accent)">${h.id}</span><span class="status ${cls[s]}">${lab[s]}</span></div><p style="margin:6px 0"><b>${esc(h.claim)}</b></p><p class="sub" style="margin:0"><b>Pass mark:</b> ${esc(h.pass)}</p><p style="font-size:13px;margin:8px 0 0">${esc(res)}</p></div>`; }).join("")}</div></section>`;
   document.getElementById("exres").onchange=e=>{ showExample=e.target.checked; auditScoreboard(el); };
 }
-/** "Sealed and forward predictions": the forward tests still to record, and how a scored one will look (illustrative). */
+/**
+ * Draw "Sealed and forward predictions": the forward tests still to record, and how a scored one will look (illustrative).
+ * @param {HTMLElement} el - The section's container.
+ */
 function auditPredictions(el){
   const fp=SITE.prereg.forward_predictions||{};
   const rows=[["Washington","2023 statewide ADU and middle housing laws","washington"],["Colorado","2024 ADU and transit-parking laws","colorado"],["Arizona HB 2720 (H3)","Covered cities without earlier local ordinances","arizona_hb2720"]];
@@ -96,7 +114,10 @@ function auditPredictions(el){
     <h3 style="margin-top:24px">How a scored prediction will look ${ILL}</h3>
     <div class="card"><div class="row between"><b>Colorado ADU permits, 2026</b><span class="status st-pass">Inside the range</span></div><p class="sub">Sealed Dec 2, 2026 in commit 9f3e2a1 (model v1.0). Predicted +1,900 (likely 900 to 3,400). Actual: +2,350 (Colorado state data, Jan 2027). Scored by v1.0, then added to training in v1.1.</p></div></section>`;
 }
-/** "Model health": example charts of held-out error by release and movement of the headline (illustrative). */
+/**
+ * Draw "Model health": example charts of held-out error by release and movement of the headline (illustrative).
+ * @param {HTMLElement} el - The section's container.
+ */
 function auditHealth(el){
   el.innerHTML = `<section><p class="dek">How well each release predicts states it never saw, and how far the headline moved between releases. ${ILL}</p>
     <div class="grid cols2"><div class="card health"><h3>Leave-one-state-out error by release</h3><svg id="hl1" viewBox="0 0 520 240"></svg><p class="foot">Mean absolute error per 1,000 homes. Gate 4: new data may not raise the pooled error.</p></div>
@@ -118,6 +139,8 @@ function auditHealth(el){
 }
 
 // --- Data tab ---
+// Six sections, each reachable by its own address (#data/<section>); the quality flags and the
+// example log are shared with intake.js and the chat.
 const DATA_SECTIONS = [["add","Add data"],["state","Add or update a state"],["log","Data log"],["digest","Source digest"],["releases","Releases"],["documents","Documents"]];
 // Quality flags: key -> [label, meaning, whether it is a hard flag that needs a person's review].
 const FLAGS = {
@@ -158,7 +181,10 @@ RENDER.data_sub = function(sub){
   const el=document.getElementById("da-body");
   ({add:INTAKE.renderAdd, state:e=>INTAKE.renderState(e,arg), digest:dataDigest, log:dataLog, releases:dataReleases, documents:dataDocuments})[cur](el);
 };
-/** "Source digest": each data/raw/ folder with its file count and checksum results. */
+/**
+ * Draw "Source digest": each data/raw/ folder with its file count and checksum results.
+ * @param {HTMLElement} el - The section's container.
+ */
 function dataDigest(el){
   const DESC={census_bps:["Census Building Permits Survey","Permits by place, 2010-2025, three regions","Public domain"],census_acs:["American Community Survey 5-year","Homes, values, rents, population","Public domain"],
     census_gazetteer:["Census Gazetteer","City locations","Public domain"],league_city_town:["League of Arizona Cities and Towns","City populations, counties, services","No license stated: derived values only"],
@@ -167,7 +193,10 @@ function dataDigest(el){
     ${SITE.digest.map(g=>{ const d=DESC[g.folder]||[g.folder,"",""]; return `<tr><td><b>${d[0]}</b><div class="sub" style="margin:0"><code>data/raw/${g.folder}/</code></div></td><td>${d[1]}</td><td class="n">${g.files}</td><td>${g.mismatch||g.missing?`<span class="status st-fail">${g.mismatch} differ, ${g.missing} missing</span>`:`<span class="status st-pass">${g.match} match</span>`}<div class="sub" style="margin:2px 0 0">e.g. ${g.example_sha}…</div></td><td>${g.latest}</td><td>${d[2]}</td></tr>`; }).join("")}
     </tbody></table></div><p class="foot">Plus us-atlas 3.0.1 boundaries (ISC) and the challenge's data source list. Requested and not yet received: Phoenix, Tucson and Queen Creek ADU permit records; League survey of city ADU rules.</p></section>`;
 }
-/** "Data log": your submissions and the example ones, with search, filters and a detail panel. */
+/**
+ * Draw "Data log": your submissions and the example ones, with search, filters and a detail panel.
+ * @param {HTMLElement} el - The section's container.
+ */
 function dataLog(el){
   const outs=["All","Accepted","Needs review","Context only","Rejected"];
   const LOGALL = INTAKE.userLog.concat(LOG);
@@ -198,7 +227,10 @@ function dataLog(el){
   ["lq","lo","lf","ls"].forEach(id=>document.getElementById(id)[id==="lq"?"oninput":"onchange"]=draw);
   draw(); detail();
 }
-/** "Releases": an illustrative timeline of model releases. */
+/**
+ * Draw "Releases": an illustrative timeline of model releases.
+ * @param {HTMLElement} el - The section's container.
+ */
 function dataReleases(el){
   const R=[["v1.3","2027-05-02","Data through 2026 · forecasts 2027-2031","Census 2026 permits added; forecast start moves to 2027; HB 2720's remaining ramp-up enters the baseline. ADU headline +12%: reviewed and logged."],
     ["v1.2","2027-03-06","Data through 2025","Mesa 2026 and Spokane added. ADU range narrowed from 1,900-5,200 to 2,000-4,900."],
@@ -208,7 +240,10 @@ function dataReleases(el){
   el.innerHTML = `<section><p class="sub">${ILL} Each release is a full rebuild with its data checksums, audit report and a change record. Earlier releases stay reproducible from their git tag.</p>
     <div class="timeline-v">${R.map(r=>`<div class="rel"><div class="row"><b style="font-family:var(--serif);font-size:18px">${r[0]}</b><span class="sub" style="margin:0">${r[1]} · ${r[2]}</span></div><p style="margin:4px 0 0">${r[3]}</p></div>`).join("")}</div></section>`;
 }
-/** "Documents": the reform events table, records requests and statutes. */
+/**
+ * Draw "Documents": the reform events table (filtered by state and status), records requests and statutes.
+ * @param {HTMLElement} el - The section's container.
+ */
 function dataDocuments(el){
   const states=[...new Set(SITE.events.map(e=>e.state))];
   el.innerHTML = `<section><h3>Reform events ${REAL}</h3><p class="sub"><code>config/reform_events.yaml</code> · ${SITE.events.length} events · dates are confirmed against statute or ordinance text before use.</p>
@@ -221,6 +256,7 @@ function dataDocuments(el){
         <tr><td>Queen Creek</td><td>ADU permit records</td><td>Sent Nov 2026</td><td><span class="status st-wait">awaiting reply</span></td></tr>
         <tr><td>League of Arizona Cities and Towns</td><td>City ADU rules and data</td><td>Sent Nov 2026</td><td><span class="status st-wait">awaiting reply</span></td></tr></tbody></table></div>
       <div class="card"><h3>Statutes</h3><p>HB 2720 (Laws 2024, ch. 196; A.R.S. § 9-461.18) and HB 2928 (Laws 2025, ch. 217; A.R.S. § 11-810.01), with links to the Arizona Legislature. ${AIT} Drafting new events from statute text is a maintainer AI task; drafts are marked "verify" until a person confirms them.</p></div></div></section>`;
+  // Redraw the reform events table with the state and status filters applied.
   const draw=()=>{ const s=document.getElementById("es").value, v=document.getElementById("ev").value;
     document.getElementById("ebody").innerHTML = SITE.events.filter(e=>(!s||e.state===s)&&(!v||e.status===v)).map(e=>`<tr><td><b>${esc(e.id)}</b><div class="sub" style="margin:0">${esc(e.policy)} · ${esc(e.kind)}</div></td><td>${esc(e.coverage||e.city||"")}</td><td style="font-size:12px">${Object.entries(e.dates).filter(([,x])=>x).map(([k,x])=>`${k}: ${esc(x)}`).join("<br>")}</td><td style="font-size:12px">${esc(e.citation)}</td><td>${esc(e.role)}</td><td>${statusTag(e.status)}${e.to_verify?`<div class="sub" style="margin:2px 0 0;font-size:11.5px">${esc(e.to_verify)}</div>`:""}</td></tr>`).join(""); };
   document.getElementById("es").onchange=draw; document.getElementById("ev").onchange=draw; draw();

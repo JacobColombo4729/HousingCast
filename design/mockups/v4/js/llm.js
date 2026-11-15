@@ -1,5 +1,13 @@
 "use strict";
-/** @file Run AI models on this computer only (D-048). There are two kinds:
+/** @file Run AI models on this computer only (D-048).
+
+   The dashboard's AI assistant (the Chat tab, the "✦ Ask AI" sidebar, the "✦ Explain" buttons and
+   the suggested checks) needs a language model to answer. Questions about housing policy can
+   involve confidential material, so no AI company's online service is used: the model runs on the
+   reader's own computer. This file finds the models available, loads one, finds the passages of the
+   project's documents that answer a question, and streams the answer back. Why it matters: it is
+   the one place where data could leave the computer, so every rule that prevents that lives here
+   and in scripts/serve_dashboard.py. There are two kinds:
      browser  a small open model running in this browser (WebLLM 0.2.86, vendored; WebGPU). Model files
               are downloaded once, from AI setup: the page asks scripts/serve_dashboard.py, which
               downloads a model on its fixed list (D-049). The page itself never reaches the internet.
@@ -14,6 +22,7 @@
    entries, state-pack drafts or anything else a user enters as data. */
 const LLM = (function(){
   // --- Models and state ---
+  // The models a reader may choose from, and what this page currently knows about each.
   // Must match MODELS in scripts/get_ai_model.py.
   const BROWSER_MODELS = [
     {id:"Qwen3-1.7B-q4f16_1-MLC", label:"Qwen3 1.7B", size:"about 1 GB", vram:"2 GB", license:"Apache 2.0", qwen3:true},
@@ -35,8 +44,13 @@ const LLM = (function(){
   const hasWebGPU = () => typeof navigator!=="undefined" && !!navigator.gpu;
 
   // --- Lock-down check ---
+  // AI stays off unless the page is served by our own server with its security policy, because
+  // only that policy stops the page from sending data elsewhere.
 
-  /** True if the page is served by scripts/serve_dashboard.py with its security policy; also reads the installed models. */
+  /**
+   * Check that the page is served by scripts/serve_dashboard.py with its security policy; also reads the installed models.
+   * @returns {Promise<boolean>} True if it is; false for a page opened from disk or any other server.
+   */
   async function checkSecure(){
     if(location.protocol!=="http:" || !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)){ S.secure=false; return false; }
     try { const r=await fetch("/api/health", {cache:"no-store"}); const j=await r.json(); S.secure = j.server==="housingcast-local" && j.csp===true; S.installed=j.models||{}; }
@@ -46,8 +60,9 @@ const LLM = (function(){
   }
 
   // --- Downloads (D-049): the server downloads, the page only asks ---
+  // The page may not reach the internet itself, so it asks the local server to fetch a model and follows the progress.
 
-  /** POST a JSON body to the dashboard server. */
+  /** POST a JSON body to the dashboard server at path; returns the fetch promise. */
   const post = (path, body) => fetch(path, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body||{})});
   let polling=false;
   /** Poll the server's download progress every 0.6 seconds until it stops running, redrawing AI setup each time. */
@@ -62,7 +77,10 @@ const LLM = (function(){
     catch(e){ S.download.state="error"; S.download.error="Lost contact with the dashboard server. Is it still running?"; }
     finally { polling=false; ui()?.renderAll(); }
   }
-  /** Ask the server to download browser model id, then follow its progress. */
+  /**
+   * Ask the server to download a browser model, then follow its progress (a refusal is shown as a download error).
+   * @param {string} id - One of BROWSER_MODELS.
+   */
   async function downloadBrowser(id){
     if(!S.secure) throw new Error("AI is off: run make run (or bash scripts/run.sh) in the project folder.");
     const r = await post("/api/models/install", {model:id});
@@ -72,7 +90,10 @@ const LLM = (function(){
   }
   /** Ask the server to cancel the model download. */
   async function cancelDownload(){ await post("/api/models/cancel"); }
-  /** Remove browser model id: unload it, delete its files on the server and its copy in the browser cache. */
+  /**
+   * Remove a browser model: unload it, delete its files on the server and its copy in the browser cache.
+   * @param {string} id - One of BROWSER_MODELS.
+   */
   async function removeBrowser(id){
     if(S.browser.loaded===id) await unloadBrowser();
     const r = await post("/api/models/remove", {model:id});
@@ -81,7 +102,11 @@ const LLM = (function(){
     if(r.ok) delete S.installed[id];
     await checkSecure();
   }
-  /* Ollama pulls the model itself, from its own library; the page only asks and shows progress. */
+  /**
+   * Ask Ollama to download (pull) one of the suggested models from its own library, showing its progress.
+   * Does nothing without the lock-down or while another pull runs.
+   * @param {string} name - One of OLLAMA_SUGGEST, such as "qwen3:4b".
+   */
   async function pullOllama(name){
     if(!S.secure || S.ollama.pull?.status==="running") return;
     if(!OLLAMA_SUGGEST.some(m=>m.name===name)) throw new Error("Not a suggested model.");
@@ -99,8 +124,12 @@ const LLM = (function(){
   function cancelPull(){ S.ollama.pull?.ctl?.abort(); }
 
   // --- Model menu ---
+  // Every model is named by a "ref" such as "browser:Qwen3-1.7B-q4f16_1-MLC" or "ollama:qwen3:4b".
 
-  /** The model menu: browser models and Ollama models, each marked disabled when it cannot run now. */
+  /**
+   * Build the model menu: browser models and Ollama models, each marked disabled when it cannot run now.
+   * @returns {Array<{group: string, items: Array<{ref: string, label: string, disabled: boolean}>}>}
+   */
   function menu(){
     return [
       {group:"In this browser", items: BROWSER_MODELS.map(m=>{ const inst=m.id in S.installed;
@@ -122,8 +151,9 @@ const LLM = (function(){
     for(const g of menu()) for(const i of g.items) if(i.ref && !i.disabled && available(i.ref)) return i.ref; return ""; }
 
   // --- Ollama (this computer only) ---
+  // Ollama can also run "cloud" models that send prompts to ollama.com; those are hidden.
 
-  /** List the Ollama models on this computer, hiding "cloud" models. */
+  /** List the Ollama models on this computer, hiding "cloud" models; returns S.ollama with the status. */
   async function discoverOllama(){
     if(!S.secure){ S.ollama.status="down"; S.ollama.err="AI is off: run make run (or bash scripts/run.sh) in the project folder."; return S.ollama; }
     try { const r = await fetch(OLLAMA+"/api/tags"); if(!r.ok) throw new Error("HTTP "+r.status);
@@ -136,8 +166,14 @@ const LLM = (function(){
   }
 
   // --- In-browser engine (vendored; model files from this computer) ---
+  // WebLLM runs the model on the computer's graphics chip (WebGPU), reading the files the server saved.
 
-  /** Load browser model id into WebLLM (replacing any loaded model) and return the engine. */
+  /**
+   * Load a browser model into WebLLM (replacing any loaded model) and return the engine.
+   * @param {string} id - One of BROWSER_MODELS, already downloaded.
+   * @param {function(Object)} [onProgress] - Called with S.browser as loading progresses.
+   * @returns {Promise<Object>} The WebLLM engine.
+   */
   async function loadBrowser(id, onProgress){
     if(S.browser.loaded===id && S.browser.engine) return S.browser.engine;
     if(!S.secure) throw new Error("AI is off: run make run (or bash scripts/run.sh) in the project folder.");
@@ -152,7 +188,7 @@ const LLM = (function(){
     } catch(e){ S.browser.err = e.message; throw e; }
     finally { S.browser.loading=null; onProgress && onProgress(S.browser); }
   }
-  /** WebLLM settings that point at the model files served by the dashboard server. */
+  /** WebLLM settings for model id that point at the model files served by the dashboard server (4,096-token context). */
   function appConfigFor(id){ const origin=location.origin;
     return {useIndexedDBCache:true, model_list:[{model:`${origin}/models/${id}/resolve/main/`, model_id:id,
       model_lib:`${origin}/models/libs/${S.installed[id]}`, overrides:{context_window_size:4096}}]}; }
@@ -160,6 +196,8 @@ const LLM = (function(){
   async function unloadBrowser(){ if(S.browser.engine){ try { await S.browser.engine.unload(); } catch(e){} } S.browser.engine=null; S.browser.loaded=null; }
 
   // --- Retrieval over the committed public documents ---
+  // A small model cannot read every document at once, so only the passages that best match the
+  // question are sent with it. STOP lists common words that carry no meaning for the search.
   const STOP = new Set("the and for are but not you all any can had her was one our out has have this that with from they will would there their what about which when your into than then them these some how does why who where its also more most such only other just over under".split(" "));
   /** The searchable words in s: lowercase, three letters or more, common words dropped. */
   const words = s => (s.toLowerCase().match(/[a-z0-9][a-z0-9-]{2,}/g)||[]).filter(w=>!STOP.has(w));
@@ -169,6 +207,7 @@ const LLM = (function(){
     CHUNKS=[];
     window.CHAT_DOCS.docs.forEach(d=>{
       let head="", buf=[];
+      // Cut the text gathered under the current heading into passages, skipping very short ones.
       const flush=()=>{ const text=buf.join("\n").trim(); if(text.length>80){ for(let i=0;i<text.length;i+=1400) CHUNKS.push({path:d.path, head, text:text.slice(i,i+1600)}); } buf=[]; };
       d.text.split("\n").forEach(l=>{ if(/^#{1,4}\s/.test(l)){ flush(); head=l.replace(/^#+\s/,""); } buf.push(l); });
       flush();
@@ -176,7 +215,12 @@ const LLM = (function(){
     DF={}; CHUNKS.forEach(c=>{ c.tf={}; const w=words(c.head+" "+c.text); c.len=w.length; w.forEach(x=>c.tf[x]=(c.tf[x]||0)+1); Object.keys(c.tf).forEach(x=>DF[x]=(DF[x]||0)+1); });
     AVG=d3.mean(CHUNKS,c=>c.len);
   }
-  /** The passages most relevant to query (BM25 scoring), up to about budget characters. */
+  /**
+   * Find the passages most relevant to a question, scored with BM25 (a standard search-engine formula).
+   * @param {string} query - The question and recent context.
+   * @param {number} budget - About how many characters of passages to return.
+   * @returns {Object[]} Passages ({path, head, text}), best first.
+   */
   function retrieve(query, budget){
     if(!CHUNKS) buildChunks();
     const q=[...new Set(words(query))], N=CHUNKS.length;
@@ -185,27 +229,40 @@ const LLM = (function(){
     for(const {c,s} of scored){ if(s<=0) break; if(used+c.text.length>budget) continue; out.push(c); used+=c.text.length; if(used>budget*0.9) break; }
     return out;
   }
-  /** The retrieved passages, wrapped in tags for the model's prompt. */
+  /** The passages retrieved for query, up to budget characters, wrapped in tags for the model's prompt. */
   const context = (query, budget) => `<project_passages note="the passages from HousingCast's public documents most relevant to the question">\n` +
     retrieve(query, budget).map(c=>`<passage source="${c.path}${c.head?" · "+c.head:""}">\n${c.text}\n</passage>`).join("\n") + "\n</project_passages>";
 
   // --- Streaming helpers ---
+  // Answers arrive a few words at a time, so they can be shown as they are written.
 
-  /** Read a streamed response one JSON object per line. */
+  /** Read a streamed response one JSON object per line, yielding each object. */
   async function* ndjson(res){ const reader=res.body.getReader(), dec=new TextDecoder(); let buf="";
     for(;;){ const {value,done}=await reader.read(); if(done) break; buf+=dec.decode(value,{stream:true});
       let i; while((i=buf.indexOf("\n"))>=0){ const line=buf.slice(0,i).trim(); buf=buf.slice(i+1); if(line) yield JSON.parse(line); } }
     if(buf.trim()) yield JSON.parse(buf); }
-  /* Splits <think>…</think> (Qwen3 and similar) out of a text stream. */
+  /**
+   * Split the model's thinking, written between <think> and </think> (Qwen3 and similar), from its answer as the text streams in.
+   * @param {{onText: function(string), onThinking: function(string)}} h - Receive the answer and the thinking.
+   * @returns {function(string)} Call with each new piece of text.
+   */
   function thinkSplitter(h){ let inThink=false, pend="";
     return t=>{ pend+=t; for(;;){
       if(inThink){ const e=pend.indexOf("</think>"); if(e<0){ const keep=Math.max(0,pend.length-8); if(keep){ h.onThinking(pend.slice(0,keep)); pend=pend.slice(keep); } return; } h.onThinking(pend.slice(0,e)); pend=pend.slice(e+8); inThink=false; }
       else { const s=pend.indexOf("<think>"); if(s<0){ const keep=Math.max(0,pend.length-7); if(keep){ h.onText(pend.slice(0,keep)); pend=pend.slice(keep); } return; } if(s) h.onText(pend.slice(0,s)); pend=pend.slice(s+7); inThink=true; } } }; }
 
   // --- Ask a model ---
+  // Builds the prompt (rules, passages, figures, recent history) and streams the answer from either kind of model.
 
-  /** Ask the model in ref one question with the project passages and figures, streaming the answer to h.
-      req = {system, figures, history:[{role, text}], question, json?:schema}; h = {onText, onThinking, onStatus} */
+  /**
+   * Ask a model one question with the project passages and figures, streaming the answer.
+   * @param {string} ref - The model, such as "ollama:qwen3:4b".
+   * @param {{system: string, figures: string, history: Array<{role: string, text: string}>, question: string, json: ?Object}} req
+   *   The rules, the dashboard figures, earlier turns, the question, and optionally a JSON schema the answer must follow.
+   * @param {{onText: function, onThinking: function, onStatus: function}} h - Receive the answer, thinking and loading status.
+   * @param {AbortSignal} [signal] - Stops the answer when the reader presses Stop.
+   * @returns {Promise<{text: string, thinking: string, model: string}>}
+   */
   async function run(ref, req, h, signal){
     if(!S.secure) throw new Error("AI is off: run make run (or bash scripts/run.sh) in the project folder.");
     const r=parse(ref); h = Object.assign({onText(){}, onThinking(){}, onStatus(){}}, h);
@@ -231,7 +288,14 @@ const LLM = (function(){
     split("<think>");   // flush (an unmatched opener is ignored)
     return {text, thinking, model:r.model};
   }
-  /* One answer as JSON (checks from the chat and the Audit tab), validated by the caller. */
+  /**
+   * Ask for one answer as JSON (checks from the chat and the Audit tab); the caller validates it.
+   * @param {string} ref - The model.
+   * @param {string} system - The rules.
+   * @param {string} question - The request.
+   * @param {Object} schema - The JSON schema the answer must follow.
+   * @returns {Promise<Object>} The answer from its first "{" to its last "}", parsed; throws if there is none.
+   */
   async function json(ref, system, question, schema){
     const out = await run(ref, {system, figures:"", history:[], question, json:schema}, {});
     const t=out.text, a=t.indexOf("{"), b=t.lastIndexOf("}");

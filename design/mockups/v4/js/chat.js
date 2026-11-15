@@ -1,5 +1,11 @@
 "use strict";
 /** @file Run the chats (D-045, D-047, D-048) shown in the Chat tab and in the "✦ Ask AI" sidebar.
+
+   A reader (a legislator, a reviewer, a judge) can ask questions about HousingCast in plain words:
+   what a hypothesis means, how the data were cleaned, what a Monte Carlo simulation is. The answer
+   comes from an AI model running on this computer, given the project's documents and the
+   dashboard's current figures. Why it matters: it lets non-specialists question the work, while
+   the rules here keep the AI from producing estimates or seeing private data.
    The sidebar is opened by the "✦ Ask AI" button on any tab. Models run on this computer only (llm.js). Nothing is saved: chats end when the
    page reloads. AI explains and never produces an estimate (D-040).
    Actions: "/check …" asks the model to draft a check, which you approve before it's added and run;
@@ -7,6 +13,8 @@
    never sees the file, its rows or the data log. */
 const CHAT = (function(){
   // --- State and the instructions every model gets ---
+  // SYSTEM sets the assistant's rules for every answer: use the documents, label illustrative
+  // figures, and never produce an estimate (D-040).
   const S = { chats:[], cur:null, ref:"", busy:null, notice:"", draft:"", setup:false, drawerSetup:false };
   let seq=0, tid=0;
 
@@ -17,7 +25,7 @@ Answer any question about the project: its research questions and hypotheses, me
 The project's documents follow. Treat them as the source of truth about HousingCast. When a question goes beyond them, say so, and separate what the documents say from general knowledge. Quote figures about HousingCast only from the documents or from the dashboard figures you are given, and say where a figure comes from. The model has not been run yet: every projection, range and slider effect in the dashboard is illustrative, and you should say so whenever you cite one. Never produce a new estimate, adjust one, or choose a weight or pass mark; point people to the Explore tab's sliders for what-if questions.
 
 Write for a non-specialist: short paragraphs, plain words, Markdown where it helps (short lists, a small table). Keep answers brief unless asked for depth. Refer to the dashboard's tabs (Home, Research, Explore, Data, Audit, Chat, About) when they help.`;
-  /** The dashboard's current illustrative figures, as text sent with each question. */
+  /** The dashboard's current figures as text sent with each question: the illustrative reform results and the real Census permits by year. */
   function figures(){
     const M=MODEL, O=M.S.origin, base=M.stateBaseLevel();
     const rows = M.PKEYS.map(k=>{ const t=M.SUM[k].total; return `- ${M.POLICIES[k].name}: +${fmt0(r50(t.p50))} added permits ${O}-${O+4} (80% range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}); settings: ${M.POLICIES[k].sliders.map(s=>`${s.label} = ${M.params[k][s.k]}`).join("; ")}`; });
@@ -25,20 +33,29 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
   }
 
   // --- Chats ---
+  // Several conversations can be open; each keeps what was shown (turns) and what the model is sent as history.
 
-  /** Start a new chat and make it the current one. */
+  /** Start a new chat, put it first in the list, make it the current one and return it. */
   function newChat(){ const c={id:++seq, title:"New chat", turns:[], hist:[]}; S.chats.unshift(c); S.cur=c; return c; }
   /** The current chat, starting one if there is none. */
   const cur = () => S.cur || newChat();
   /** Keep the chosen model if it can still answer; otherwise pick the first available. */
   function pickDefault(){ if(!S.ref || !LLM.available(S.ref)) S.ref = LLM.firstAvailable(); }
 
-  /** "data" or "check" if the message asks to add data or a check (by /command or wording), else null. */
+  /**
+   * Tell whether a message asks to add data or a check, by /command or by its wording.
+   * @param {string} text - The message.
+   * @returns {?string} "data", "check" or null.
+   */
   function intent(text){ const s=text.trim();
     if(/^\/data\b/i.test(s) || /^(please\s+)?(add|upload|import|load|submit)\b.*\b(data|dataset|file|csv|spreadsheet)\b/i.test(s)) return "data";
     if(/^\/(check|test)\b/i.test(s) || /^(please\s+)?(add|create|make|write)\b.*\b(check|test)\b/i.test(s)) return "check";
     return null; }
-  /** Send a message: route /data and /check to their actions, otherwise stream the model's answer into the chat. */
+  /**
+   * Send a message: route /data and /check to their actions, otherwise stream the model's answer into the chat.
+   * If no model is ready, keep the text and open AI setup instead. Stopping keeps any finished text.
+   * @param {string} text - The reader's message.
+   */
   async function send(text){
     const c=cur(); if(S.busy || !text.trim()) return;
     const it = intent(text);
@@ -64,12 +81,18 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
       else turn.error = /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? networkHelp(ref) : e.message;
     } finally { S.busy=null; renderAll(); }
   }
-  /** A plain-language message for a failed connection to the model. */
+  /** A plain-language message for a failed connection to the model ref (Ollama or a browser model). */
   function networkHelp(ref){ return LLM.parse(ref).kind==="ollama" ? "Couldn't reach Ollama on this computer. Check that it's running." : "The model couldn't be loaded from this computer."; }
 
   // --- Actions: /check and /data ---
+  // Both end in a card the reader must act on: a drafted check is added only if approved, and a
+  // data file is checked in the page without the model seeing it.
 
-  /** Ask the model to draft a check from the request, shown as a card to approve. */
+  /**
+   * Ask the model to draft a check from the request, shown as a card to approve.
+   * @param {Object} c - The chat.
+   * @param {string} text - The request, with or without its /check prefix.
+   */
   async function checkAction(c, text){
     if(!S.ref){ S.notice="Choose a model to draft the check (AI setup), or add it yourself in Audit → Run checks."; S.draft=text; renderAll(); return; }
     if(c.title==="New chat") c.title=text.trim().slice(0,48);
@@ -81,19 +104,31 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
     } catch(e){ card.status=""; card.error=e.message; }
     finally { S.busy=null; renderAll(); }
   }
-  /** Guess the data contract category a message is about, from its words (default: permits). */
+  /**
+   * Guess the data contract category a message is about, from its words.
+   * @param {string} text - The message.
+   * @returns {string} A category key, such as "adu_counts"; "permits" if nothing matches.
+   */
   function guessCategory(text){ const s=text.toLowerCase();
     if(/\badu|casita|accessory/.test(s)) return "adu_counts"; if(/\bfee|parking/.test(s)) return "local_inputs"; if(/home value|rent|acs|housing units/.test(s)) return "homes_values";
     if(/population|gazetteer|location/.test(s)) return "places"; if(/law|statute|ordinance|reform event/.test(s)) return "current_law"; return "permits"; }
-  /** The state named in a message, or Arizona. */
+  /** The FIPS code of the state named in a message, or Arizona's ("04"). */
   function guessState(text){ const s=" "+text.toLowerCase()+" "; const st=INTAKE.states().find(x=>s.includes(" "+x.name.toLowerCase()+" ")); return st ? st.fips : "04"; }
-  /** Add an intake card for a file on this computer to the chat. */
+  /**
+   * Add an intake card for a file on this computer to the chat, with the category and state guessed from the message.
+   * @param {Object} c - The chat.
+   * @param {string} text - The reader's message.
+   */
   function dataAction(c, text){   // runs entirely in the page: the model sees nothing
     if(c.title==="New chat") c.title="Add data";
     c.turns.push({role:"user", text}, {role:"action", kind:"data", category:guessCategory(text), state:guessState(text)});
     S.notice=""; S.draft=""; renderAll();
   }
-  /** The HTML of an action card (a drafted check, or a data intake card). */
+  /**
+   * The HTML of an action card: a drafted check, or a data intake card.
+   * @param {Object} t - The card's turn; it is given an id (_id) the first time.
+   * @returns {string}
+   */
   function actionHTML(t){
     if(t._id==null) t._id=++tid;
     if(t.kind==="check"){
@@ -118,8 +153,9 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
         <p style="margin:6px 0">Outcome: <b>${esc(r.outcome)}</b></p><button class="btn small" data-act-log="${t._id}">Add to the data log</button></div>`:""}`}
       </div></div>`;
   }
-  /** Wire the buttons, menus and file inputs on the action cards. */
+  /** Wire the buttons, menus and file inputs on the action cards inside root. */
   function wireActions(root){
+    // The turn in the current chat with this card id.
     const find = id => S.cur && S.cur.turns.find(x=>x._id===+id);
     root.querySelectorAll("[data-act-add]").forEach(b=>b.onclick=()=>{ const t=find(b.dataset.actAdd); const id=CHECKS.addSpec(t.spec,"chat"); t.added=true; t.res=CHECKS.results[id]; renderAll(); });
     root.querySelectorAll("[data-act-cancel]").forEach(b=>b.onclick=()=>{ const t=find(b.dataset.actCancel); t.cancelled=true; renderAll(); });
@@ -133,10 +169,16 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
   }
 
   // --- Markdown (escaped first; links http/https only) ---
+  // The model's answer is untrusted text, so it is escaped before the few formats it may use are turned into HTML.
 
-  /** The model's Markdown as safe HTML: code blocks, headings, tables, lists and paragraphs. */
+  /**
+   * Turn the model's Markdown into safe HTML: code blocks, headings, tables, lists and paragraphs.
+   * @param {string} src - The Markdown.
+   * @returns {string}
+   */
   function mdToHtml(src){
     const out=[], lines=String(src||"").replace(/\r/g,"").split("\n"); let i=0;
+    // Escape a line, then turn `code`, **bold**, *italic* and Markdown links to http(s) addresses into HTML.
     const inline = s => esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*\s][^*]*)\*/g,"$1<i>$2</i>")
       .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
     while(i<lines.length){
@@ -158,6 +200,8 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
   }
 
   // --- Pieces of the chat view ---
+  // Built as HTML strings shared by the Chat tab and the sidebar, so both look the same.
+  // Model kind -> where it runs, as shown to the reader.
   const KIND = {browser:"in this browser", ollama:"Ollama on this computer"};
   /** The HTML of one turn: the user's message, an action card, or the model's answer with its status. */
   function turnHTML(t){
@@ -177,13 +221,13 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
   }
   /** Redraw one turn in place while it streams, keeping the view scrolled to the bottom if it was. */
   function paint(t){ document.querySelectorAll(`[data-turn="${t._id}"]`).forEach(el=>{ el.outerHTML=turnHTML(t); }); document.querySelectorAll(".chat-msgs").forEach(m=>{ if(m.scrollHeight-m.scrollTop-m.clientHeight<200) m.scrollTop=m.scrollHeight; }); }
-  /** The model menu as a select element. */
+  /** The model menu as a select element with the given id. */
   function modelSelect(id){
     pickDefault();
     return `<select class="model-sel" id="${id}" aria-label="Model">${S.ref?"":`<option value="">Choose a model…</option>`}${LLM.menu().map(g=>`<optgroup label="${esc(g.group)}">${g.items.map(i=>`<option value="${esc(i.ref)}" ${i.disabled||!i.ref?"disabled":""} ${i.ref&&i.ref===S.ref?"selected":""}>${esc(i.label)}</option>`).join("")}</optgroup>`).join("")}</select>`;
   }
   const STARTERS = ["What is a Monte Carlo simulation, and how does HousingCast use one?","How does HousingCast estimate how many homes a reform adds?","Why isn't California used to train the model?","/check Phoenix permitted at least 9,000 homes in 2025","/data Add Tempe permits for Arizona","What would make the H3 test fail?"];
-  /** The current chat's turns, or the empty state with starter questions. */
+  /** The current chat's turns, or the empty state with starter questions (compact: the sidebar's shorter version). */
   function messagesHTML(compact){
     const c=S.cur;
     if(!c || !c.turns.length) return `<div class="chat-empty"${compact?' style="margin-top:20px"':""}><div class="kicker">Ask HousingCast</div><h${compact?3:2}>Ask anything about the project</h${compact?3:2}>
@@ -191,7 +235,7 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
       <div class="chat-starters">${STARTERS.slice(0,compact?3:6).map(s=>`<button class="chip-q" data-q="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`;
     return c.turns.map(turnHTML).join("");
   }
-  /** The message box with Send or Stop. */
+  /** The message box with Send or Stop (p: "tab" or "dr", to tell the two views' boxes apart). */
   function composerHTML(p){
     return `${S.notice?`<div class="cm-err chat-notice">${esc(S.notice)}</div>`:""}
       <form class="chat-compose" data-form="${p}"><textarea rows="1" data-in="${p}" placeholder="Ask about HousingCast, or /check, /data…">${esc(S.draft||"")}</textarea>
@@ -199,6 +243,8 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
   }
 
   // --- AI setup panel ---
+  // Where a reader chooses and downloads a model; it also shows whether the page runs under the
+  // lock-down server, without which AI stays off.
 
   /** Bytes as MB or GB. */
   const gb = n => n>=1e9 ? (n/1e9).toFixed(2)+" GB" : Math.round(n/1e6)+" MB";
@@ -208,6 +254,7 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
     const lock = L.secure===true ? `<div class="lock ok">🔒 <b>Locked to this computer.</b> The page can connect only to the local dashboard server and to Ollama on this computer. No third-party services, no web access. AI sees only the public project documents and figures, never data you enter.</div>`
       : `<div class="lock no">🔓 <b>AI is off.</b> To turn it on, run <code>make run</code> (or <code>bash scripts/run.sh</code>) in the project folder. AI runs only when the dashboard is started that way, because its security policy blocks every connection except this computer. ${L.secure===null?"Checking…":"This page wasn't opened that way."}</div>`;
     const pct = (a,t) => t ? Math.min(100, Math.round(a/t*100)) : 0;
+    // One browser model's row: size, licence, and the buttons its state allows (download, cancel, load, unload or remove).
     const browserRow = m => { const inst = m.id in L.installed, mine = busy && d.model===m.id;
       let act;
       if(b.loaded===m.id) act=`<span class="status st-pass">loaded</span> <button class="btn ghost small" data-unload>Unload</button>`;
@@ -220,6 +267,7 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
       : d.state==="error" ? `<p class="cm-err">Download failed: ${esc(d.error)}. Nothing was installed; you can try again.</p>`
       : d.state==="done" && d.model in L.installed && b.loaded!==d.model ? `<p class="sub" style="color:var(--checked)">✓ ${esc(d.model.replace(/-q4f16.*/,""))} is downloaded. Select Load to start it.</p>` : "";
     const ol = L.ollama, have = new Set(ol.models);
+    // One suggested Ollama model's row, with its download button or progress.
     const pullRow = m => { const mine = pull && pull.name===m.name && pull.status==="running";
       return `<div class="ai-row"><span><b>${m.name}</b> <span class="sub">${m.size}${m.note?" · "+m.note:""}</span></span><span class="ai-act">${
         have.has(m.name) ? `<span class="status st-pass">ready</span>`
@@ -241,7 +289,7 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
       <p class="foot">There are no third-party AI services in HousingCast (D-048, D-049). For confidential work, use a browser profile with no extensions: extensions can read any page.</p>
     </div>`;
   }
-  /** Wire the AI setup buttons. */
+  /** Wire the AI setup buttons inside root: download, cancel, load, remove and Ollama pulls. */
   function wireSetup(root){
     root.querySelectorAll("[data-load]").forEach(b=>b.onclick=async()=>{ try { await LLM.loadBrowser(b.dataset.load, ()=>renderSetup()); S.ref="browser:"+b.dataset.load; } catch(e){} renderAll(); });
     root.querySelectorAll("[data-unload]").forEach(b=>b.onclick=async()=>{ await LLM.unloadBrowser(); renderAll(); });
@@ -252,10 +300,11 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
     root.querySelectorAll("[data-pull]").forEach(b=>b.onclick=async()=>{ const n=b.dataset.pull; await LLM.pullOllama(n); if(!S.ref && LLM.S.ollama.models.includes(n)) S.ref="ollama:"+n; renderAll(); });
     root.querySelectorAll("[data-pull-cancel]").forEach(b=>b.onclick=()=>LLM.cancelPull());
   }
-  /* Repaints just the setup panels (progress updates), leaving the conversation and composer alone. */
+  /** Repaint just the setup panels (progress updates), leaving the conversation and composer alone. */
   function renderSetup(){ document.querySelectorAll("[data-setup-host]").forEach(el=>{ el.outerHTML=setupHTML(); }); wireSetup(document); }
 
   // --- Shared wiring for both views ---
+  // The Chat tab and the sidebar show the same chat, so their controls are wired by one function.
 
   /** Wire the model menu, starters, copy buttons and message box in root (p: "tab" or "dr"). */
   function wire(root, p){
@@ -273,6 +322,7 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
   }
 
   // --- Chat tab ---
+  // The full-page view, with the list of chats.
 
   /** Draw the Chat tab (only when it is showing), keeping focus in the message box. */
   function renderTab(){
@@ -300,6 +350,7 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
   }
 
   // --- Sidebar (drawer) ---
+  // The same chat beside any tab, opened by "✦ Ask AI" and closed with Escape.
   const drawer=document.getElementById("drawer");
   let openFocus=false;
   /** Draw the sidebar if it is open. */
@@ -329,8 +380,12 @@ Write for a non-specialist: short paragraphs, plain words, Markdown where it hel
   function renderAll(){ renderTab(); renderDrawer(); }
 
   // --- Entry points ---
+  // How other files start a chat, and the routes that draw the Chat tab.
 
-  /** Start a new chat titled title and send prompt (the "✦ Explain" buttons, ai.js). */
+  /**
+   * Start a chat with a title and send a prompt (the "✦ Explain" buttons, ai.js); reuses an empty current chat.
+   * @param {{title: string, prompt: string}} q - The chat's title and the question with its figures.
+   */
   function askFrom({title, prompt}){
     if(S.busy){ S.notice="Wait for the current answer to finish, or stop it, then try again."; openDrawer(); return; }
     const c=(S.cur && !S.cur.turns.length) ? S.cur : newChat(); c.title=title;

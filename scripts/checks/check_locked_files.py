@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
 """Fail if any locked file has been edited, renamed or deleted.
 
-The locked files and their SHA-256 hashes are listed in config/locked_files.yaml
-(decision log D-070). Run from anywhere:
+Some documents in HousingCast are historical records that must never change, such as the
+checkpoint audit of 11 November 2026 in docs/audit/. They are "locked": config/locked_files.yaml
+lists each one with its SHA-256 hash (a fingerprint that changes if even one character of the
+file changes) and the decision that locked it (decision log D-070).
+
+This script recomputes each fingerprint and compares it with the pinned one. Why it matters:
+the test suite and CI run it, so an accidental edit to a historical record is caught before it
+is merged. Run from anywhere:
 
     python3 scripts/checks/check_locked_files.py
 
@@ -21,9 +27,21 @@ MANIFEST = os.path.join(ROOT, "config", "locked_files.yaml")
 
 
 # --- Compare each locked file with its pinned hash ---
+# The check itself, separate from printing, so the tests can run it on a temporary folder.
 
 def check(manifest_path=MANIFEST, root=ROOT):
-    """Return a list of problems; empty when every locked file is intact."""
+    """Check that every locked file still exists and still has its pinned fingerprint.
+
+    Also reports entries without a path, hash or decision, and files listed twice.
+
+    Args:
+        manifest_path: The list of locked files (config/locked_files.yaml by default).
+        root: The folder the listed paths are relative to.
+
+    Returns:
+        One readable message per problem, with the command that restores an edited file;
+        an empty list when every locked file is intact.
+    """
     with open(manifest_path, encoding="utf-8") as f:
         manifest = yaml.safe_load(f) or {}
     problems, seen = [], set()
@@ -48,9 +66,10 @@ def check(manifest_path=MANIFEST, root=ROOT):
 
 
 # --- Command line ---
+# Prints the result for people and sets the exit code that scripts/test.sh and CI rely on.
 
 def main():
-    """Print the problems and a one-line result; return the exit code (0 when all is intact)."""
+    """Print the problems and a one-line result; return the exit code (0 when all is intact, 1 otherwise)."""
     problems = check()
     for p in problems:
         print(f"error: {p}", file=sys.stderr)

@@ -1,5 +1,12 @@
 """Serve the HousingCast dashboard on this computer only, locked down (D-048).
 
+Background: the HousingCast dashboard is a set of web pages (design/mockups/v4/) that show the
+housing forecasts and let a reader try policy scenarios, with an optional AI assistant that runs
+on this computer, either inside the browser or through Ollama (a free program that runs AI
+models locally). This script is what `bash scripts/run.sh` starts: a small web server that only
+this computer can reach. Why it matters: it is the tool's front door, and the security rules
+below are what guarantee the page cannot send a reader's data anywhere.
+
     python3 scripts/serve_dashboard.py            # opens the dashboard in your browser
     (or: bash scripts/run.sh, or make run)
     python3 scripts/serve_dashboard.py --port 8765
@@ -42,6 +49,8 @@ import urllib.request
 import webbrowser
 
 # --- Security settings: what the page may load and connect to ---
+# The browser enforces these headers on every response, so they are the real limit on where the
+# page can send data; the allowlist and the download job are set up here too.
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODELS = os.path.join(ROOT, "ai_models")
@@ -87,9 +96,11 @@ CANCEL = threading.Event()
 
 
 # --- Model downloads, run by this server when the page asks (D-049) ---
+# The page itself may not connect to the internet, so when a reader clicks Download the server
+# fetches the model on its behalf, one model at a time.
 
 def _download(model):
-    """Download one model in the background, recording progress and the outcome in JOB."""
+    """Download one model in the background, recording progress and the outcome (done, cancelled or error) in JOB."""
     def progress(p):
         """Copy the latest progress into JOB for the page to poll."""
         JOB.update(p)
@@ -116,6 +127,8 @@ def start_download(model):
 
 
 # --- Map URL paths to files on the allowlist ---
+# Only the dashboard, the decision log and downloaded AI models can be fetched; every other path,
+# including tricks such as ../, finds nothing.
 
 mimetypes.add_type("application/wasm", ".wasm")
 mimetypes.add_type("text/javascript", ".js")
@@ -123,7 +136,11 @@ mimetypes.add_type("text/markdown; charset=utf-8", ".md")
 
 
 def resolve(path):
-    """Map a URL path to a file under an allowed root, or None."""
+    """Return the file on disk for a requested web address path, or None if it is not on the allowlist.
+
+    /models/<model>/resolve/main/<file> (the form WebLLM asks for) maps to ai_models/<model>/<file>;
+    a folder maps to its index.html.
+    """
     path = posixpath.normpath(urllib.parse.unquote(path.split("?", 1)[0]))
     if path.startswith("/models/"):
         # WebLLM asks for <model>/resolve/main/<file>; files are stored as ai_models/<model>/<file>.
@@ -144,7 +161,7 @@ def resolve(path):
 
 
 def installed():
-    """Models downloaded by scripts/get_ai_model.py: {model_id: WebGPU library file name}."""
+    """Return the AI models fully downloaded by scripts/get_ai_model.py, as {model name: WebGPU library file name}."""
     out = {}
     if os.path.isdir(MODELS):
         for d in sorted(os.listdir(MODELS)):
@@ -156,6 +173,7 @@ def installed():
 
 
 # --- The web server ---
+# Answers each request from the browser, adding the security headers to every response.
 
 class Server(http.server.ThreadingHTTPServer):
     """A threaded server that answers each request in its own thread."""
@@ -182,17 +200,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
 
     def _json(self, status, obj):
-        """Send obj as a JSON response."""
+        """Send obj as a JSON response with the given status code."""
         body = json.dumps(obj).encode()
         self._headers(status, "application/json", len(body))
         self.wfile.write(body)
 
     def _local_host(self):
-        """True if the request is addressed to 127.0.0.1 or localhost on our port, so another website can't reach us by renaming itself."""
+        """Return True if the request is addressed to 127.0.0.1 or localhost on our port, so another website can't reach us by renaming itself."""
         return self.headers.get("Host", "") in (f"127.0.0.1:{PORT}", f"localhost:{PORT}")
 
     def do_GET(self, head=False):
-        """Serve the APIs and allowlisted files; with head=True send only the headers."""
+        """Answer a page or file request: the health and progress APIs, a redirect from /, or an allowlisted file.
+
+        Requests addressed to another host name get 421 and unknown paths get 404. With
+        head=True only the headers are sent.
+        """
         if not self._local_host():  # 421: the request was meant for another host name
             self._headers(421, length=0)
             return
@@ -237,7 +259,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_header("Location", "/design/mockups/v4/index.html")
 
     def do_POST(self):
-        """Model download, cancel and remove: only from the dashboard's own pages."""
+        """Start, cancel or remove an AI model download, accepting the request only from the dashboard's own pages.
+
+        Anything else gets 403 (an /api/ path) or 405; a body that is not JSON gets 400; a
+        second download while one runs, or removing the model being downloaded, gets 409.
+        """
         origin = self.headers.get("Origin", "")
         ok = (self._local_host() and origin in (f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}")
               and self.headers.get("Content-Type", "").split(";")[0].strip() == "application/json")
@@ -280,9 +306,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 
 # --- Command line ---
+# Starts the server and opens the browser; a second launch reuses the copy already running.
 
 def main():
-    """Start the server on 127.0.0.1 and open the dashboard, or open the copy already running."""
+    """Start the server on 127.0.0.1 and open the dashboard, or open the copy already running.
+
+    Exits with a message if the port is taken by another program.
+    """
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-open", action="store_true", help="don't open the dashboard in the browser")

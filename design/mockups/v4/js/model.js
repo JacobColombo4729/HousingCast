@@ -1,11 +1,20 @@
 "use strict";
 /** @file Compute the illustrative Arizona model: the permits each reform adds, by county and year, with a range.
+
+   The dashboard lets a reader try three reforms for Arizona: extending HB 2720 (Arizona's 2024
+   law requiring cities over 75,000 people to allow accessory dwelling units, or ADUs: small second
+   homes on a lot) to smaller cities, removing minimum parking requirements, and cutting the fees
+   charged to build a home. For each, this file estimates how many extra building permits each
+   county would see in each of the next five years, compared with a baseline (what current law
+   alone would bring). The numbers are illustrative until the real model replaces this file; why
+   it matters: every estimate the Explore tab shows comes from here.
    It mirrors the master equation (D-031).
    added[c,t] = exposure[c] x effect per unit[c,t]; Monte Carlo draws give the range.
    v4: the forecast start year (ORIGIN) is a setting, and the baseline is current law projected
    forward: the five-year average plus the remaining ramp-up of laws already in force (D-036). */
 const MODEL = (function(){
   // --- Data and settings ---
+  // The Arizona data built by design/build_mockup_data.py, and the settings a reader can change.
   // H: forecast horizon in years. LAW: HB 2720 applies to cities above this population.
   const D = window.AZ_DATA, YEARS = D.years, H = 5, LAW = 75000;
   const COUNTY_IDS = Object.keys(D.counties).sort((a,b)=>D.counties[b].sf_homes - D.counties[a].sf_homes);
@@ -13,21 +22,32 @@ const MODEL = (function(){
   const S = { origin:2026, baseMode:"avg" };
 
   // --- Random draws for the range (fixed seed, so every visit shows the same numbers) ---
+  // The range around each estimate comes from re-running the model with many random values of the
+  // uncertain inputs (a Monte Carlo simulation); K = 600 sets of values are drawn once, here.
 
-  /** A seeded random number generator returning values in [0, 1). */
+  /**
+   * Make a seeded random number generator, so the same seed always gives the same sequence.
+   * @param {number} seed - Any whole number.
+   * @returns {function(): number} A function returning the next value in [0, 1).
+   */
   function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
   const rand = rng(20261216), K = 600;
-  /** A standard normal draw (Box-Muller). */
+  /** Draw a random number from the bell-shaped standard normal distribution (Box-Muller method). */
   const gauss = () => { let u=0,v=0; while(!u) u=rand(); while(!v) v=rand(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
   // K draws of the uncertain multipliers: statewide, per county, ramp-up speed, elasticity, demand and land-price share.
   const DRAWS = d3.range(K).map(()=>({
     state: Math.exp(0.40*gauss()), county: Object.fromEntries(COUNTY_IDS.map(c=>[c, Math.exp(0.22*gauss())])),
     ramp: Math.exp(0.35*gauss()), eps: Math.exp(0.35*gauss()), eta: 0.5 + rand(), phi: (rand()-0.5)*0.12
   }));
-  /** How feasible an ADU is in county c, scaled by its median home value against $350,000 (illustrative). */
+  /**
+   * How feasible an ADU is in a county, scaled by its median home value against $350,000 (illustrative).
+   * @param {string} c - The county's FIPS code; a county without a value counts as $300,000.
+   * @returns {number} The square root of the value ratio.
+   */
   const feas = c => Math.sqrt((D.counties[c].median_value||300000)/350000);
 
   // --- The three reforms and their settings (one slider each) ---
+  // Each slider is one assumption a reader can move; its badge says whether it is observed, estimated or assumed.
   const POLICIES = {
     adu:{name:"ADU extension", color:"--c-adu", desc:"Extend HB 2720's ADU rules to cities and towns of 75,000 or fewer.", sliders:[
       {k:"threshold",label:"Rules apply to cities over",min:0,max:75000,step:1,def:0,unit:"pop",badge:"obs",note:["Every city","75,000 (current law)"]},
@@ -50,6 +70,8 @@ const MODEL = (function(){
   const params = {}; PKEYS.forEach(p=>params[p]=Object.fromEntries(POLICIES[p].sliders.map(s=>[s.k,s.def])));
 
   // --- Baseline: recent permits, plus laws already in force that are still ramping up ---
+  // Reforms are measured against what would happen anyway, so the baseline includes HB 2720's
+  // effect still to come, not just past permits (D-036).
 
   /** Index of year y in the data's list of years. */
   const yi = y => YEARS.indexOf(y);
@@ -57,24 +79,40 @@ const MODEL = (function(){
   const windowYears = () => d3.range(S.origin-5, S.origin);
   /** The forecast years. */
   const fut = () => d3.range(S.origin, S.origin+H);
-  /** County c's baseline permits a year: the five-year average before the start year, or the last year. */
+  /**
+   * A county's baseline permits a year: the five-year average before the start year, or the last year before it.
+   * @param {string} c - The county's FIPS code.
+   * @returns {number} Permits a year.
+   */
   function baseLevel(c){ const p=D.counties[c].permits; return S.baseMode==="avg" ? d3.mean(windowYears(), y=>p[yi(y)]) : p[yi(S.origin-1)]; }
-  /** The same baseline for one place. */
+  /**
+   * The same baseline for one city, town or unincorporated area.
+   * @param {Object} pl - A place from AZ_DATA.places, with its permits by year.
+   * @returns {number} Permits a year.
+   */
   function placeBaseLevel(pl){ return S.baseMode==="avg" ? d3.mean(windowYears(), y=>pl.permits[yi(y)]) : pl.permits[yi(S.origin-1)]; }
 
-  /* Laws already in force at the start year, still ramping up (illustrative size). */
+  // Laws already in force at the start year, still ramping up (illustrative size).
   /** True if HB 2720 is in force at the forecast start year (2025 on). */
   const hb2720On = () => S.origin >= 2025;
-  /** HB 2720's ramp-up in year y: 0 before 2025, then rising towards full effect (1). */
+  /**
+   * How far HB 2720's effect has built up in a year: 0 before 2025, then rising towards full effect (1).
+   * @param {number} y - The year.
+   * @returns {number} A share from 0 to 1.
+   */
   const rampF = y => y < 2025 ? 0 : 1 - Math.exp(-(y-2024)/1.5);
   /** True for a city above HB 2720's population cutoff, which the law already covers. */
   const bigCity = pl => !pl.uninc && pl.population!=null && pl.population > LAW;
   const ENACTED_RATE = 0.0006;   // added permits per single-family home per year at full effect (illustrative)
   // HB 2720's added permits a year at full effect, per county: big-city single-family homes x ENACTED_RATE.
   const enactedA = Object.fromEntries(COUNTY_IDS.map(c=>[c, PLACES.filter(p=>p.county===c && bigCity(p)).reduce((a,p)=>a+(p.sf_homes||0),0)*ENACTED_RATE]));
-  /** The share of HB 2720's effect still to come in year y, beyond what the baseline years already show. */
+  /**
+   * The share of HB 2720's effect still to come in a year, beyond what the baseline years already show.
+   * @param {number} y - The forecast year.
+   * @returns {number} A share from 0 to 1; 0 if the law is not yet in force at the start year.
+   */
   function rampRemaining(y){ if(!hb2720On()) return 0; const ref = S.baseMode==="avg" ? d3.mean(windowYears(), rampF) : rampF(S.origin-1); return Math.max(0, rampF(y)-ref); }
-  /** HB 2720 permits still to come in county c in year y. */
+  /** HB 2720 permits still to come in county c in year y (c: FIPS code, y: year). */
   const enacted = (c,y) => enactedA[c]*rampRemaining(y);
   /** County c's current-law forecast for year y: baseline plus HB 2720's remaining ramp-up. */
   const baselineYear = (c,y) => baseLevel(c) + enacted(c,y);
@@ -86,14 +124,28 @@ const MODEL = (function(){
   const stateBaseLevel = () => d3.sum(COUNTY_IDS, baseLevel);
 
   // --- Exposure: single-family homes in the cities an ADU extension would cover ---
-  /** True if place p is a city an ADU extension with population threshold th would newly cover. */
+  // ADUs are built on lots that already have a house, so the number of such homes in newly covered
+  // cities sets how large the ADU effect can be.
+
+  /**
+   * True if a place is a city an ADU extension would newly cover: above the chosen threshold, at or below HB 2720's cutoff.
+   * @param {Object} p - A place from AZ_DATA.places.
+   * @param {number} th - The extension's population threshold.
+   * @returns {boolean}
+   */
   const covered = (p, th) => !p.uninc && p.population!=null && p.population<=LAW && p.population>th;
-  /** Single-family homes in county c's newly covered cities. */
+  /** Single-family homes in county c's newly covered cities, for population threshold th. */
   const exposureADU = (c, th) => PLACES.filter(p=>p.county===c && covered(p,th)).reduce((a,p)=>a+(p.sf_homes||0),0);
 
   // --- Simulate and summarize ---
+  // Run every reform through all K draws, then reduce the draws to a middle estimate and a range.
 
-  /** Added permits for reform p in every draw, county and forecast year: {sims, expo}. */
+  /**
+   * Compute the permits a reform adds in every draw, county and forecast year, with the current settings.
+   * @param {string} p - The reform's key: "adu", "parking" or "fees".
+   * @returns {{sims: Object[], expo: ?Object}} sims: per draw, {county: [added permits per year]};
+   *   expo: single-family homes newly covered per county (ADU only, otherwise null).
+   */
   function simulate(p){
     const P=params[p];
     const expo = p==="adu" ? Object.fromEntries(COUNTY_IDS.map(c=>[c,exposureADU(c,P.threshold)])) : null;
@@ -116,7 +168,11 @@ const MODEL = (function(){
     });
     return {sims, expo};
   }
-  /** Percentiles of the draws: by year, the five-year total, and each county's median and 80% range. */
+  /**
+   * Reduce the draws to percentiles: by year, the five-year total, and each county's median and 80% range.
+   * @param {{sims: Object[], expo: ?Object}} result - What simulate() returned.
+   * @returns {Object} {years: [{p10, p25, p50, p75, p90}], total: {p10, p50, p90}, county: {c: {per, mid, lo, hi}}, expo}.
+   */
   function summarize({sims, expo}){
     const q=(a,p)=>d3.quantileSorted(a,p);
     const byYear = d3.range(H).map(t=>sims.map(s=>COUNTY_IDS.reduce((a,c)=>a+s[c][t],0)).sort(d3.ascending));
@@ -131,18 +187,29 @@ const MODEL = (function(){
   const recomputeAll = () => PKEYS.forEach(recompute);
   recomputeAll();
 
-  /* Run a reform with some settings changed, without touching what the page shows. */
+  /**
+   * Run a reform with some settings changed, without touching what the page shows.
+   * @param {string} k - The reform's key.
+   * @param {Object} [overrides] - {slider key: value} to use for this run only.
+   * @param {?number} [origin] - A different forecast start year for this run only.
+   * @returns {Object} The summary, as summarize() returns it.
+   */
   function summaryWith(k, overrides={}, origin=null){
     const saved={...params[k]}, so=S.origin;
     Object.assign(params[k], overrides); if(origin) S.origin=origin;
     try { return summarize(simulate(k)); } finally { params[k]=Object.assign(params[k], saved); S.origin=so; }
   }
-  /* One-at-a-time sensitivity: the five-year middle estimate with each slider at its low and high end. */
+  /**
+   * Show which assumptions matter most: the five-year middle estimate with each slider in turn at its low and high end.
+   * @param {string} k - The reform's key.
+   * @returns {Array<{label: string, lo: number, hi: number, spread: number}>} One entry per slider, largest spread first.
+   */
   function sensitivity(k){
     return POLICIES[k].sliders.map(s=>({label:s.label, lo:summaryWith(k,{[s.k]:s.min}).total.p50, hi:summaryWith(k,{[s.k]:s.max}).total.p50}))
       .map(r=>({...r, spread:Math.abs(r.hi-r.lo)})).sort((a,b)=>b.spread-a.spread);
   }
 
+  // What the other tabs may use.
   return {summaryWith, sensitivity, simulate, summarize, DRAWS,D, YEARS, H, LAW, COUNTY_IDS, PLACES, S, POLICIES, PKEYS, params, SUM, recompute, recomputeAll,
     windowYears, fut, baseLevel, placeBaseLevel, baselineYear, placeBaselineYear, stateBaseline, stateBaseLevel,
     enacted, hb2720On, covered, exposureADU, yi};

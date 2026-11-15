@@ -1,6 +1,13 @@
 #!/usr/bin/env sh
 # Install dependencies and prepare the environment (README command contract).
 # CI runs this script (.github/workflows/ci.yml). Requires Python 3.10 or later.
+#
+# The challenge asks every team for three documented commands (setup, run, test) that
+# a stranger can use on a fresh copy of the repository. This is the "setup" command: it
+# installs the outside Python packages pinned in requirements.txt (such as PyYAML and
+# Ruff) into a private folder, .venv/, which scripts/test.sh then uses. Needs internet.
+#
+#   bash scripts/setup.sh          (or: make setup)
 set -eu
 
 cd "$(dirname "$0")/.."

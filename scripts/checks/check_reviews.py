@@ -1,4 +1,11 @@
-"""Check the agent review files in docs/reviews/ (D-090).
+"""Check that every review written by HousingCast's AI agents is complete and follows the agreed format (D-090).
+
+Background: HousingCast uses AI agents (defined in .claude/agents/) to review the project. Each
+writes a dated YAML file in docs/reviews/: reviewers judge the challenge requirements assigned to
+them, the distiller proposes simplifications, and the commenter records the comments it changed.
+A person then reads these files and decides what to act on. Why it matters: an incomplete review
+(a requirement skipped, evidence pointing at a file that does not exist) would look finished
+while saying nothing, so the test suite rejects it.
 
 Usage: python3 scripts/checks/check_reviews.py      (scripts/test.sh runs this)
 
@@ -29,9 +36,11 @@ DECISIONS = ("pending", "yes", "no", "later")
 
 
 # --- Check each review format ---
+# Each kind of agent writes a different format, so each has its own rules; the helpers first
+# confirm that the files a review cites are real.
 
 def _existed(path, commit, root):
-    """True if path exists now, or existed at the commit a review recorded (files may move later)."""
+    """Return True if path exists now, or existed at the commit a review recorded (files may move later)."""
     if os.path.exists(os.path.join(root, path)):
         return True
     if not commit:
@@ -41,12 +50,15 @@ def _existed(path, commit, root):
 
 
 def _paths_missing(paths, root, commit=None):
-    """The paths (with any :line suffix dropped) that exist neither now nor at the review's commit."""
+    """Return the cited paths (with any :line suffix dropped) that exist neither now nor at the review's commit."""
     return [p for p in paths if not _existed(str(p).split(":")[0], commit, root)]
 
 
 def principle_ids(root):
-    """DP-n IDs defined in docs/standards/DESIGN_PRINCIPLES.md (D-095)."""
+    """Return the design-principle IDs (DP-1, DP-2, ...) defined in docs/standards/DESIGN_PRINCIPLES.md (D-095).
+
+    Returns an empty set if the file does not exist.
+    """
     path = os.path.join(root, "docs", "standards", "DESIGN_PRINCIPLES.md")
     if not os.path.exists(path):
         return set()
@@ -55,7 +67,21 @@ def principle_ids(root):
 
 
 def check_proposals(rel, review, root):
-    """Problems with a distiller review (proposals format, D-094; format 2 adds essence, principles, axis, references, D-095)."""
+    """List the problems with a distiller review, whose proposals suggest ways to simplify the code (D-094).
+
+    Every proposal needs a unique id, the text fields filled in, a known change type, risk and
+    decision, and at least one file that exists. Format 2 (D-095) also needs an essence sentence,
+    at least one known design principle, an axis for "add" and "synthesize" proposals, and the
+    referencing files for changes that move or remove code.
+
+    Args:
+        rel: The review file's path, for messages.
+        review: The review file's contents.
+        root: The repository root.
+
+    Returns:
+        One readable message per problem.
+    """
     problems = []
     v2 = review.get("format", 1) >= 2
     known = principle_ids(root) if v2 else set()
@@ -99,7 +125,16 @@ def check_proposals(rel, review, root):
 
 
 def check_changes(rel, review, root):
-    """Problems with a commenter review (changes format, D-094): each change needs an existing file and what was done."""
+    """List the problems with a commenter review (changes format, D-094): each change needs an existing file and what was done.
+
+    Args:
+        rel: The review file's path, for messages.
+        review: The review file's contents.
+        root: The repository root.
+
+    Returns:
+        One readable message per problem.
+    """
     problems = []
     changes = review.get("changes") or []
     for c in changes:
@@ -111,9 +146,15 @@ def check_changes(rel, review, root):
 
 
 # --- Check one review file ---
+# The rules every review shares (right name, date and commit, a summary), then the format's own rules.
 
 def assignments(status_entries):
-    """{reviewer: [requirement IDs]} from status.yaml entries."""
+    """Return which requirements each reviewer agent must judge, as {reviewer: [requirement IDs]}.
+
+    Args:
+        status_entries: Entries from status.yaml and template_guidance.yaml; those without a
+            `reviewer` are skipped.
+    """
     out = {}
     for s in status_entries:
         if s.get("reviewer"):
@@ -122,7 +163,23 @@ def assignments(status_entries):
 
 
 def check_review(path, review, assigned, root=ROOT):
-    """Problems with one review file (a list of strings)."""
+    """List the problems with one agent review file.
+
+    Every review needs a reviewer matching its file name and an agent definition, a date matching
+    its folder, a commit hash and a summary. Then a proposals or changes review is checked by its
+    own rules; any other is a verdicts review, where every requirement assigned to the reviewer
+    must appear exactly once with a valid verdict, reasoning, evidence that exists (unless
+    cannot_assess) and fixes for a partly or does_not_meet verdict.
+
+    Args:
+        path: The review file's full path.
+        review: Its contents.
+        assigned: {reviewer: [requirement IDs]} from assignments().
+        root: The repository root.
+
+    Returns:
+        One readable message per problem.
+    """
     problems = []
     rel = os.path.relpath(path, root)
     folder, name = os.path.basename(os.path.dirname(path)), os.path.splitext(os.path.basename(path))[0]
@@ -169,7 +226,7 @@ def check_review(path, review, assigned, root=ROOT):
 
 
 def latest_reviews(root=ROOT):
-    """{reviewer: latest review date as a string} from docs/reviews/."""
+    """Return the date of each agent's latest review, as {reviewer: YYYY-MM-DD}, from the folders in docs/reviews/."""
     latest = {}
     for path in glob.glob(os.path.join(root, "docs", "reviews", "*", "*.yaml")):
         day = os.path.basename(os.path.dirname(path))
@@ -180,9 +237,13 @@ def latest_reviews(root=ROOT):
 
 
 # --- Command line ---
+# Loads who is assigned what, checks every review file, and sets the exit code scripts/test.sh relies on.
 
 def main(root=ROOT):
-    """Check every review file under docs/reviews/; print problems and return the exit code."""
+    """Check every review file under docs/reviews/; print the problems and return the exit code (0 when none, 1 otherwise).
+
+    A file in a folder whose name is not a YYYY-MM-DD date is reported without being read.
+    """
     req = os.path.join(root, "docs", "challenge-requirements")
     with open(os.path.join(req, "status.yaml"), encoding="utf-8") as f:
         entries = yaml.safe_load(f)["status"]

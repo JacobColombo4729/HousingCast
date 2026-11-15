@@ -1,25 +1,44 @@
 "use strict";
 /** @file Provide the helpers, state roles and state packs that every tab shares.
-   In the real tool, packs come from config/states/<ST>.yaml (A6 §1, D-035); here they are defined inline. */
-// --- Formatting and text helpers ---
 
-/** The value of a CSS custom property (such as "--role-target") on the page. */
+   HousingCast learns how housing reforms change home building from states that already passed
+   them, and applies that to Arizona. Each state has a role (the target, Arizona; training states
+   that teach the model; comparison "control" states with no reform; test states held back to check
+   it) and a "state pack": its settings and data, read from config/states/<ST>.yaml (A6 §1, D-035)
+   through the generated SITE data. This file holds those shared tables plus the small formatting
+   helpers and the tab router every page uses. Why it matters: it is loaded first, and every other
+   tab's code relies on it. */
+// --- Formatting and text helpers ---
+// Shared so every tab writes numbers, badges and escaped text the same way.
+
+/**
+ * Read a colour or other CSS custom property (such as "--role-target") from the page.
+ * @param {string} v - The property name, with its leading "--".
+ * @returns {string} Its current value, trimmed.
+ */
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+/** fmt: write a number with thousands separators; fmt0: round it to a whole number first. */
 const fmt = d3.format(","), fmt0 = n => fmt(Math.round(n));
-/** Round for display: to the nearest 50 from 1,000 up, otherwise to the nearest 10. */
+/** Round an estimate for display, so it does not look more precise than it is: to the nearest 50 from 1,000 up, otherwise to the nearest 10. */
 const r50 = n => Math.abs(n) >= 1000 ? Math.round(n/50)*50 : Math.round(n/10)*10;
 /** Escape text for safe use inside HTML. */
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /** Escape text, then render **bold** and `code` as HTML. */
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>");
-/* CSV to objects without d3.csvParse, which compiles a function from a string and is (rightly) blocked
-   by the dashboard's Content-Security-Policy (no 'unsafe-eval'). d3.csvParseRows does no such thing. */
+/**
+ * Read CSV text (for example a file a reader uploads on the Data tab) into one object per row.
+ * Avoids d3.csvParse, which compiles a function from a string and is (rightly) blocked by the
+ * dashboard's Content-Security-Policy (no 'unsafe-eval'); d3.csvParseRows does no such thing.
+ * @param {string} text - The CSV, with a header row; a leading byte-order mark is ignored.
+ * @returns {Object[]} One {column: value} object per non-empty row, with the column names in `.columns`.
+ */
 function parseCSV(text){ const rows=d3.csvParseRows(String(text).replace(/^\uFEFF/,"")); const cols=(rows.shift()||[]).map(c=>c.trim());
   const out=rows.filter(r=>r.some(x=>x!=="")).map(r=>Object.fromEntries(cols.map((c,i)=>[c, r[i]===undefined?"":r[i]]))); out.columns=cols; return out; }
 // Badges that mark a figure as real data, illustrative, or written by AI.
 const REAL = '<span class="tag real">Real</span>', ILL = '<span class="tag ill">Illustrative</span>', AIT = '<span class="tag ai">AI</span>';
 
 // --- State roles and the states set up so far ---
+// What each state is used for in the model; the maps colour states by role.
 
 // Role key -> [label, CSS colour variable].
 const ROLE = {target:["Target","--role-target"],training:["Training","--role-training"],control:["Control","--role-control"],
@@ -42,12 +61,14 @@ const STATES = {
 };
 
 // --- State packs ---
+// State packs come from config/states/<ST>.yaml (D-035); the data contract, the list of data
+// categories every pack must cover, from config/states/TEMPLATE.yaml (D-043). A pack is ready
+// when every required category is complete (or not applicable).
 
-/* State packs come from config/states/<ST>.yaml (D-035); the data contract from config/states/TEMPLATE.yaml (D-043).
-   A pack is ready when every required category is complete (or not applicable). */
 const CONTRACT = SITE.contract;
 /** True if a state pack category's status counts as done: complete or not applicable. */
 const DONE = s => s==="complete" || s==="not_applicable";
+// State FIPS -> the pack, with its checklist, readiness, last Census year and forecast start years.
 const PACKS = Object.fromEntries(Object.entries(SITE.packs).map(([fips,pk])=>{
   const st = pk.status || {}, last = pk.forecast.last_census_year;
   const items = CONTRACT.map(c=>({key:c.key, label:c.label, required:c.required, status:(st[c.key]||{}).status||"missing", notes:(st[c.key]||{}).notes||"", sources:(st[c.key]||{}).sources||[]}));
@@ -58,6 +79,7 @@ const PACKS = Object.fromEntries(Object.entries(SITE.packs).map(([fips,pk])=>{
 }));
 
 // --- Router: show the tab named in the URL (#tab/sub) ---
+// Each tab is drawn only the first time it is opened, so the page starts quickly.
 
 const TABS = ["home","research","explore","data","audit","chat","about"];
 const RENDERED = {};
@@ -74,7 +96,13 @@ function route(){
   if(currentTab!==t){ window.scrollTo(0,0); currentTab=t; }
   if(t==="explore" && window.EXPLORE) EXPLORE.onShow();
 }
-/** Fill el with one toggle button per [key, label] item; onPick(key) runs on click. */
+/**
+ * Fill a sub-menu with one toggle button per item, marking the current one as pressed.
+ * @param {HTMLElement} el - The container.
+ * @param {Array<[string, string]>} items - [key, label] pairs.
+ * @param {string} current - The key shown as selected.
+ * @param {function(string)} onPick - Called with the key of the button clicked.
+ */
 function subnav(el, items, current, onPick){
   el.innerHTML = items.map(([k,l])=>`<button aria-pressed="${k===current}" data-k="${k}">${l}</button>`).join("");
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>onPick(b.dataset.k));

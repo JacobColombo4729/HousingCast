@@ -1,10 +1,20 @@
-"""List which reviewer agents are due to run (D-091), from config/agent_schedule.yaml and docs/reviews/.
+"""List which of HousingCast's AI reviewer agents are due to run again (D-091).
+
+Background: HousingCast uses AI agents (Claude Code helpers defined in .claude/agents/, such as
+the commenter and the code reviewer) that each review one part of the repository and write a
+dated review file in docs/reviews/. config/agent_schedule.yaml says which files each agent
+watches and how often it must look again.
+
+What this script does: for every agent it reads the date and commit of its latest review, then
+says the agent is due if it has never reviewed, if a watched file's code changed since that
+commit, if the review is older than the agent's maximum age, or if a milestone date has passed.
+Edits that change only comments do not make an agent due (D-099). coverage_problems() also
+checks that every file in the repository is watched by an agent or listed as unwatched (D-093).
+Why it matters: it keeps the reviews current without anyone tracking dates by hand;
+scripts/checks/summarize_tests.py shows the same list in every test run.
 
 Usage: python3 scripts/checks/agent_schedule.py          # list every agent and whether it is due
        python3 scripts/checks/agent_schedule.py --due    # names of due agents only, one per line
-
-scripts/checks/summarize_tests.py shows the same in every test run. Edits that change only comments
-do not make an agent due (D-099). coverage_problems() checks that every file has an agent (D-093).
 """
 import datetime
 import glob
@@ -20,39 +30,57 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # for check_comm
 
 
 # --- Read the schedule and the repository files ---
+# The inputs every later step needs: the schedule, the list of files in the repository, and
+# what each agent's instructions tell it to read.
 
 def load_schedule(root=ROOT):
-    """The agents section of config/agent_schedule.yaml: {agent name: entry}."""
+    """Return each agent's schedule entry from config/agent_schedule.yaml, as {agent name: entry}."""
     with open(os.path.join(root, "config", "agent_schedule.yaml"), encoding="utf-8") as f:
         return (yaml.safe_load(f) or {}).get("agents") or {}
 
 
 def _matches(path, pattern):
-    """True if path is the watched file, or lies inside the watched folder (a pattern ending in /)."""
+    """Return True if path is the watched file, or lies inside the watched folder (a pattern ending in /)."""
     return path.startswith(pattern) if pattern.endswith("/") else path == pattern
 
 
 def repo_files(root=ROOT):
-    """Files git tracks or would track (not ignored)."""
+    """Return the sorted list of files git tracks, plus new files it would track (those not git-ignored)."""
     out = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=root,
                          capture_output=True, text=True, check=True)
     return sorted(set(out.stdout.splitlines()))
 
 
 def reading_list(agent_md):
-    """Backticked paths an agent definition lists under 'What to read', before the context-only line."""
+    """Return the files and folders an agent's instructions tell it to read.
+
+    These are the backticked paths in the "## What to read" section of the agent's definition,
+    stopping at "For context only" (context reading need not be watched).
+
+    Args:
+        agent_md: The text of the agent's .claude/agents/<name>.md file.
+    """
     text = agent_md.split("## What to read", 1)[-1].split("\n## ", 1)[0]
     text = text.split("For context only", 1)[0]
     return re.findall(r"`([^`\s]+(?:/|\.[A-Za-z]+))`", text)
 
 
 # --- Coverage: every file has an agent or a reason it has none (D-093) ---
+# Without this, a new file could sit outside every agent's watch and never be reviewed.
 
 def coverage_problems(root=ROOT, files=None):
     """List the problems with how the agents' watched paths cover the repository (D-093).
 
-    Every file has an owner; watched paths exist; no path is both watched and unwatched;
-    each agent's reading list is inside its watched paths.
+    Every unwatched entry needs a reason; every watched path matches a file; no path is both
+    watched and unwatched; each agent's reading list is inside its watched paths; and every
+    file is watched by an agent or listed as unwatched, not both.
+
+    Args:
+        root: The repository root.
+        files: The repository files to check; by default, those from repo_files().
+
+    Returns:
+        One readable message per problem; an empty list when the coverage is complete.
     """
     with open(os.path.join(root, "config", "agent_schedule.yaml"), encoding="utf-8") as f:
         cfg = yaml.safe_load(f) or {}
@@ -86,9 +114,16 @@ def coverage_problems(root=ROOT, files=None):
 
 
 # --- Decide which agents are due (D-091) ---
+# The rules that turn an agent's last review, the changes since then and today's date into a
+# list of reasons to run it again.
 
 def last_review(name, root=ROOT):
-    """(date string, commit) of the agent's latest review, or (None, None)."""
+    """Find an agent's most recent review in docs/reviews/.
+
+    Returns:
+        (date folder name, commit recorded in the review), or (None, None) if the agent has
+        never written a review.
+    """
     paths = sorted(glob.glob(os.path.join(root, "docs", "reviews", "*", f"{name}.yaml")))
     if not paths:
         return None, None
@@ -98,7 +133,12 @@ def last_review(name, root=ROOT):
 
 
 def only_comments_changed(path, commit, root=ROOT):
-    """True if a code file differs from its version at commit only in comments and docstrings (D-099)."""
+    """Return True if a code file differs from its version at commit only in comments and docstrings (D-099).
+
+    Uses the comparison rules in check_comment_only.py. Returns False for any file type those
+    rules do not cover (such as Markdown or YAML), for a deleted file, a file not in that commit,
+    or a file that no longer parses.
+    """
     import check_comment_only
     normalize = check_comment_only.NORMALIZERS.get(os.path.splitext(path)[1])
     full = os.path.join(root, path)
@@ -116,7 +156,18 @@ def only_comments_changed(path, commit, root=ROOT):
 
 
 def changed_since(commit, watches, root=ROOT):
-    """Watched files whose content, not just comments, changed since commit; None if git cannot tell."""
+    """List the watched files whose code, not just comments, changed since a commit.
+
+    Counts both committed changes and uncommitted ones in the working folder.
+
+    Args:
+        commit: The commit of the agent's last review.
+        watches: The agent's watched paths.
+        root: The repository root.
+
+    Returns:
+        The sorted file paths, or None if git cannot tell (for example, an unknown commit).
+    """
     try:
         committed = subprocess.run(["git", "diff", "--name-only", f"{commit}..HEAD", "--", *watches],
                                    cwd=root, capture_output=True, text=True, check=True).stdout.split()
@@ -131,7 +182,17 @@ def changed_since(commit, watches, root=ROOT):
 
 
 def reasons_due(entry, last_date, changed, today):
-    """Why an agent is due (empty list: not due). changed is a list of files, or None if unknown."""
+    """Give the reasons an agent is due to run again; an empty list means it is not due.
+
+    Args:
+        entry: The agent's schedule entry (`max_age_days`, `milestones`).
+        last_date: The date of its last review as YYYY-MM-DD, or None if never reviewed.
+        changed: The files changed since that review, or None if unknown.
+        today: Today's date.
+
+    Returns:
+        Readable reasons, such as "never reviewed" or "milestone 2026-12-01 passed".
+    """
     if last_date is None:
         return ["never reviewed"]
     reasons = []
@@ -152,7 +213,13 @@ def reasons_due(entry, last_date, changed, today):
 
 
 def status(root=ROOT, today=None):
-    """[(agent, last review date or None, reasons due)] for every scheduled agent."""
+    """Work out, for every scheduled agent, when it last reviewed and why it is due.
+
+    Agents with `trigger_on_change: false` are not made due by changed files.
+
+    Returns:
+        A list of (agent name, last review date or None, list of reasons due).
+    """
     today = today or datetime.date.today()
     rows = []
     for name, entry in load_schedule(root).items():
@@ -164,9 +231,10 @@ def status(root=ROOT, today=None):
 
 
 # --- Command line ---
+# The two ways to print the result: a full table for people, or bare names for scripts.
 
 def main(argv):
-    """Print every agent and whether it is due, or with --due only the due names; return 0."""
+    """Print every agent and whether it is due, or with --due only the names of due agents; return 0."""
     rows = status()
     if "--due" in argv:
         for name, _, reasons in rows:

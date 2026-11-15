@@ -1,5 +1,13 @@
 """Download an in-browser AI model for the dashboard (D-048, D-049).
 
+Background: the HousingCast dashboard has an optional AI assistant that answers questions about
+the forecasts. It runs entirely in the reader's web browser (using the WebLLM library and the
+computer's graphics chip through WebGPU), so no question or figure is ever sent to an AI
+company. For that, a small open-licensed language model must first be saved on the computer.
+This script fetches one such model and checks every file. Why it matters: it is the only part of
+the AI setup that touches the internet, so it is kept small, limited to a fixed list of models
+and websites, and checked against published fingerprints.
+
 The usual way is the dashboard itself: AI setup -> Download, which asks
 scripts/serve_dashboard.py to run install() below. From a terminal:
 
@@ -41,13 +49,22 @@ UA = {"User-Agent": "housingcast-get-ai-model"}
 
 
 # --- Where each file comes from ---
+# Works out, before anything is downloaded, which files make up a model and where each one is
+# allowed to come from.
 
 class Cancelled(Exception):
     """Raised inside install() when the person cancels the download."""
 
 
 def record(model_id):
-    """The model's URL and WebGPU library URL, read from the vendored WebLLM config."""
+    """Look up where a model's files and its WebGPU library are published, in the copy of WebLLM 0.2.86 we ship.
+
+    Returns:
+        (the model's Hugging Face address, the full address of its WebGPU library).
+
+    Raises:
+        ValueError: If WebLLM 0.2.86 does not list the model.
+    """
     with open(WEBLLM, encoding="utf-8", errors="ignore") as f:
         t = f.read()
     prefix = re.search(r'modelLibURLPrefix\s*=\s*"([^"]+)"', t).group(1)
@@ -62,14 +79,18 @@ def record(model_id):
 
 
 def _open(url):
-    """Open an https URL for reading, refusing any host not in HOSTS."""
+    """Open an https address for reading, refusing plain http and any website not in HOSTS (60-second timeout)."""
     if urllib.parse.urlparse(url).hostname not in HOSTS or not url.startswith("https://"):
         raise ValueError(f"refusing to download from {url}")
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60)
 
 
 def _inside(base, rel):
-    """The full path of rel under base; refuses names that would escape base (such as ../)."""
+    """Return the full path of rel under base, refusing names that would escape base (such as ../).
+
+    Raises:
+        ValueError: For an unsafe file name.
+    """
     full = os.path.realpath(os.path.join(base, rel))
     if not full.startswith(os.path.realpath(base) + os.sep):
         raise ValueError(f"unsafe file name: {rel}")
@@ -77,12 +98,22 @@ def _inside(base, rel):
 
 
 def is_installed(model_id):
-    """True once the model's MANIFEST.json exists (written only after every file is checked)."""
+    """Return True once the model's MANIFEST.json exists (written only after every file is checked)."""
     return os.path.isfile(os.path.join(OUT, model_id, "MANIFEST.json"))
 
 
 def plan(model_id):
-    """[(url, local path, size or None, sha256 or None)] for one model, from its Hugging Face file list."""
+    """List every file to download for one model, from its Hugging Face file list, plus its WebGPU library.
+
+    Hidden files and the README are skipped. The library is saved in ai_models/libs/.
+
+    Returns:
+        (files, model address, library address), where files is a list of (address, local
+        path, size or None, SHA-256 or None), the library last.
+
+    Raises:
+        ValueError: For a model not in MODELS.
+    """
     if model_id not in MODELS:
         raise ValueError(f"choose one of: {', '.join(MODELS)}")
     model_url, lib_url = record(model_id)
@@ -104,12 +135,23 @@ def plan(model_id):
 
 
 # --- Download, check and remove models ---
+# The steps that change the computer: they check free space first and leave no half-installed
+# model behind.
 
 def install(model_id, progress=None, cancel=None):
-    """Download one model into ai_models/.
+    """Download one model into ai_models/, checking each file's SHA-256 where Hugging Face publishes one.
 
-    progress(dict) is called as it goes; cancel() returning True stops it. On failure or
-    cancel, the model's partial files are removed.
+    Refuses to start without room for the model plus 10% and 200 MB. On failure or cancel,
+    the model's partial files are removed and the error is raised again.
+
+    Args:
+        model_id: One of MODELS.
+        progress: Called with a dict (file, i, n, bytes, total) as the download goes.
+        cancel: Checked during the download; returning True stops it.
+
+    Returns:
+        The manifest written to ai_models/<model>/MANIFEST.json: licence, sources, and each
+        file's size and SHA-256.
     """
     progress = progress or (lambda p: None)
     cancel = cancel or (lambda: False)
@@ -161,9 +203,10 @@ def remove(model_id):
 
 
 # --- Command line ---
+# The terminal way to do what the dashboard's AI setup does.
 
 def main():
-    """List the models, or download one and print each file as it starts."""
+    """List the models (with --list or no model named), or download one and print each file as it starts."""
     ap = argparse.ArgumentParser(description="Download an in-browser AI model for the HousingCast dashboard.")
     ap.add_argument("model", nargs="?")
     ap.add_argument("--list", action="store_true", help="list the models you can download")

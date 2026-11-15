@@ -1,16 +1,28 @@
 "use strict";
 /** @file Run the checks shown on the Audit tab (A2, D-038, D-042).
-   Preset checks really run in the browser: data checks on the Census data the page holds, model
+
+   HousingCast lets any reader test it: the Audit tab lists checks such as "Arizona's city permits
+   add up to the state total" or "a 0% fee cut adds no homes", and runs them on the spot. A failing
+   check shows a data or model error in public. Preset checks really run in the browser: data checks on the Census data the page holds, model
    checks on the page's (illustrative) model, and pre-registration checks on the committed file.
    Users add their own checks with a rule builder; those are exploratory and dated. The hypotheses
-   (H1-H7) can't run until the model produces its outputs. */
+   (H1-H7) can't run until the model produces its outputs. An AI model can also suggest checks,
+   which are validated before they are shown. Why it matters: it makes "test it yourself" real,
+   not a promise. */
 const CHECKS = (function(){
   const AZ=window.AZ_DATA, M=MODEL, Y=AZ.years;
   /** True if two permit totals agree to within rounding. */
   const near=(a,b)=>Math.abs(a-b)<0.5;
-  /** A check result: pass, fail, or another state such as "warn", with a detail line. */
+  /**
+   * Build a check result.
+   * @param {boolean|string} pass - true (pass), false (fail), or another state such as "warn".
+   * @param {string} detail - One line explaining the result.
+   * @returns {{result: string, detail: string}}
+   */
   const ok=(pass,detail)=>({result:pass===true?"pass":pass===false?"fail":pass,detail});
   // --- Preset checks ---
+  // Fixed checks on the data, the model and the pre-registration, each with a plain-language
+  // description of what it tests; the hypotheses follow as blocked entries.
   const PRESETS = [
     // Data checks, on the Census data the page holds.
     {id:"D1",group:"Data",name:"Places add up to the state",what:"For every year 2010-2025, Arizona's place and unincorporated permits sum to the state total.",
@@ -60,6 +72,8 @@ const CHECKS = (function(){
   ].concat(SITE.prereg.hypotheses.map(h=>({id:h.id,group:"Hypotheses",name:h.claim,what:"Pass mark: "+h.pass,blocked:"Needs the model's outputs (first full run at CP2, Nov 26)."})));
 
   // --- Rule builder: metrics a user check can test ---
+  // A reader builds a check by picking one of these numbers and a pass mark, so any check is
+  // limited to values the page can actually compute.
   const places = AZ.places.filter(p=>!p.uninc).sort((a,b)=>a.name.localeCompare(b.name));
   const METRICS = {
     reform_mid:{label:"Added permits over 5 years, middle estimate",params:["reform"],f:p=>M.SUM[p.reform].total.p50},
@@ -72,27 +86,35 @@ const CHECKS = (function(){
     census_place:{label:"A city's Census permits in a year",params:["place","year"],f:p=>(AZ.places.find(x=>x.key===p.place)||{permits:[]}).permits[Y.indexOf(+p.year)]},
     adu_count:{label:"ADU permits in a year (Mesa or Tempe)",params:["city","year"],f:p=>{ const r=SITE.adu_counts.find(r=>r.city===p.city&&r.year===+p.year); return r?+r.adu:undefined; }}
   };
-  /** A user check in words, e.g. "Added permits ... (Mesa, 2024) is at least 100". */
+  /**
+   * Describe a user check in words, e.g. "Added permits ... (Mesa, 2024) is at least 100".
+   * @param {Object} s - The check spec: metric, params, op ("ge", "le" or "between"), a and b.
+   * @returns {string}
+   */
   const describe = s => { const m=METRICS[s.metric], p=s.params||{}; const bits=[];
     if(p.reform) bits.push(M.POLICIES[p.reform].name); if(p.county) bits.push(AZ.counties[p.county].name+" County"); if(p.place) bits.push((AZ.places.find(x=>x.key===p.place)||{}).name); if(p.city) bits.push(p.city); if(p.year) bits.push(p.year);
     const op = s.op==="between" ? `between ${fmt(s.a)} and ${fmt(s.b)}` : `${s.op==="ge"?"at least":"at most"} ${fmt(s.a)}`;
     return `${m.label}${bits.length?" ("+bits.join(", ")+")":""} is ${op}`; };
-  /** Run a user check: compare its metric's value with its pass mark. */
+  /**
+   * Run a user check: compare its metric's value with its pass mark.
+   * @param {Object} s - The check spec, as for describe().
+   * @returns {{result: string, detail: string}} A fail with "No value" if the metric has none for these settings.
+   */
   function runSpec(s){ const v=METRICS[s.metric].f(s.params||{}); if(v===undefined||isNaN(v)) return ok(false,"No value for these settings.");
     const pass = s.op==="ge" ? v>=s.a : s.op==="le" ? v<=s.a : v>=s.a && v<=s.b; return ok(pass, `Value: ${fmt(Math.round(v*10)/10)}.`); }
-  // Checks the user added, saved in this browser.
+  // Checks the user added, kept in memory (STORE in intake.js) until the page is reloaded (D-048).
   const userChecks = STORE.get("checks", []);
   const SUGGESTED = [];   // filled by the chosen AI model on request (Audit tab, "Suggest checks"); kept for this session only
 
   // --- Checks suggested by an AI model ---
+  // Checks written by an AI model (the Audit tab's suggestions, or "/check" in the chat): the model
+  // returns JSON in the shape ITEM; each check is validated against the metrics before anyone sees it.
 
-  /* Checks written by an AI model (the Audit tab's suggestions, or "/check" in the chat): the model returns
-     JSON in this shape; each check is validated against the metrics before anyone sees it. */
   const countyByName = Object.fromEntries(Object.entries(AZ.counties).map(([f,c])=>[c.name.toLowerCase(),f]));
   const ITEM = {type:"object", additionalProperties:false, required:["name","why","metric","reform","county","place","city","year","op","a","b"],
     properties:{name:{type:"string"}, why:{type:"string"}, metric:{type:"string", enum:Object.keys(METRICS)}, reform:{type:"string", enum:["adu","parking","fees","none"]},
       county:{type:"string"}, place:{type:"string"}, city:{type:"string", enum:["Mesa","Tempe","none"]}, year:{type:"integer"}, op:{type:"string", enum:["ge","le","between"]}, a:{type:"number"}, b:{type:"number"}}};
-  /** The metrics, parameters and current values, as text for the model's prompt. */
+  /** Describe the metrics, their parameters and the current results as text for the AI model's prompt. */
   function guide(){
     const metricList = Object.entries(METRICS).map(([k,m])=>`- ${k}: ${m.label}; needs ${m.params.length?m.params.join(", "):"nothing"}`).join("\n");
     const current = [...M.PKEYS.map(k=>`${M.POLICIES[k].name} (${k}): middle ${fmt0(M.SUM[k].total.p50)}, range ${fmt0(M.SUM[k].total.p10)} to ${fmt0(M.SUM[k].total.p90)}, ${(M.SUM[k].total.p50/5/M.stateBaseLevel()*100).toFixed(1)}% of baseline a year`),
@@ -105,7 +127,11 @@ Comparison: ge (at least a), le (at most a) or between (a to b).
 Current values (dashboard projections are illustrative):
 ${current.join("\n")}`;
   }
-  /** A model's check turned into a user check spec, or null if any field is unknown or out of range. */
+  /**
+   * Turn a check written by the AI model into a user check spec, rejecting anything unknown or out of range.
+   * @param {Object} s - The model's check, in the ITEM shape.
+   * @returns {?Object} The spec, with names cut to 90 and reasons to 300 characters; null if any needed field is invalid.
+   */
   function fromModel(s){
     const m=METRICS[s.metric], p={}; if(!m) return null;
     for(const need of m.params){
@@ -120,7 +146,10 @@ ${current.join("\n")}`;
   }
   /** The chat's chosen model if available, else the first available one; throws if there is none. */
   const modelRef = () => { const r=(CHAT.S.ref && LLM.available(CHAT.S.ref)) ? CHAT.S.ref : LLM.firstAvailable(); if(!r) throw new Error("Choose a model first: ✦ Ask AI → ⚙ AI setup."); return r; };
-  /** Ask the model for four new checks; keep the valid ones in SUGGESTED. Returns {count, skipped}. */
+  /**
+   * Ask the AI model for four new checks and keep the valid ones in SUGGESTED (replacing earlier suggestions).
+   * @returns {Promise<{count: number, skipped: number}>} How many were kept and how many were rejected.
+   */
   async function suggest(){
     const existing = PRESETS.map(c=>`${c.id} ${c.name}`).concat(userChecks.map(u=>`${u.id} ${u.name}`)).join("; ");
     const prompt = `Suggest four exploratory checks for HousingCast's Audit tab. Each check compares one metric with a pass mark. Good checks catch data or model errors, or test whether results are plausible against the evidence in the project documents. Don't repeat existing checks, and don't restate a pre-registered hypothesis.
@@ -135,7 +164,11 @@ For each check give a short name and one sentence on why it is worth running.`;
     (data.checks||[]).forEach((s,i)=>{ const v=fromModel(s); if(!v){ skipped++; return; } SUGGESTED.push({id:"S-"+(i+1)+"-"+Date.now().toString(36).slice(-3), ...v}); });
     return {count:SUGGESTED.length, skipped};
   }
-  /* "/check …" in the chat: turn a plain-language request into one check spec (validated). */
+  /**
+   * Turn a plain-language request typed as "/check …" in the chat into one check spec (validated).
+   * @param {string} request - The reader's words after /check.
+   * @returns {Promise<?Object>} The spec, or null if the model's answer is invalid.
+   */
   async function fromRequest(request){
     const prompt = `Turn this request into one HousingCast check. Request: "${request}"
 
@@ -146,15 +179,22 @@ Give a short name and one sentence on why the check is useful.`;
     return fromModel(s);
   }
   // --- Save and run checks ---
+  // Results are kept by check ID with the time each took, so the Audit tab can show them.
 
-  /** Save a user check, run it, and return its new ID. */
+  /**
+   * Save a user check, run it, and return its new ID (U-<number>-<short time code>).
+   * @param {Object} spec - The check spec.
+   * @param {string} source - Where it came from, recorded with the check (for example "chat").
+   * @returns {string}
+   */
   function addSpec(spec, source){ const id="U-"+String(userChecks.length+1).padStart(2,"0")+"-"+Date.now().toString(36).slice(-3);
     userChecks.push({metric:spec.metric, params:spec.params, op:spec.op, a:spec.a, b:spec.b, id, name:spec.name||describe(spec), source, added:new Date().toISOString().slice(0,10), from:spec.from}); STORE.set("checks", userChecks); runOne(id); return id; }
   const results = {};   // id -> {result, detail, ms, at}
-  /** Run one preset or user check and record the result and the time it took. */
+  /** Run one preset or user check by ID and record the result and the time it took; blocked checks are skipped and an error counts as a fail. */
   function runOne(id){ const c=PRESETS.find(x=>x.id===id) || userChecks.find(x=>x.id===id); if(!c||c.blocked) return;
     const t0=performance.now(); let r; try { r = c.run ? c.run() : runSpec(c); } catch(e){ r={result:"fail",detail:"Error: "+e.message}; }
     results[id]={...r, ms:performance.now()-t0, at:new Date().toLocaleTimeString()}; }
+  // What the Audit tab and the chat may use.
   return {PRESETS, METRICS, userChecks, SUGGESTED, suggest, fromRequest, addSpec, results, runOne, runSpec, describe, places,
     save(){ STORE.set("checks", userChecks); },
     all(){ return PRESETS.concat(userChecks.map(u=>({...u, group:"Your checks", what:describe(u)}))); }};

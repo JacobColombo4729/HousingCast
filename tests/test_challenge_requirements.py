@@ -1,5 +1,12 @@
 """One automated test for every requirement and template-guidance item marked `ci` (D-074).
 
+Background: HousingCast is an entry in a housing-policy challenge. Its organizers' Official Rules
+and Participant Handbook set requirements (licensing, data, disclosures, deliverables, the model's
+scenarios...), which the team tracks in docs/challenge-requirements/. Wherever a requirement can be
+checked by code, for example "LICENSE is the Apache License 2.0" or "no secrets are committed", it
+is marked `ci` and gets a test here. Why it matters: CI then shows on every push which requirements
+hold, and the end-of-run summary lists those still waiting on a person or on the model.
+
 Each test is named after the ID it checks (GATE-5 -> test_GATE_5_...), and
 scripts/checks/check_requirements.py fails if an item marked `ci` has no test, or a test
 names an item not marked `ci`. Each test's outcome must agree with the item's
@@ -32,6 +39,7 @@ import urllib.request
 import yaml
 
 # --- Settings ---
+# Fixed values the checks share, each with the requirement it serves.
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 REQ_DIR = os.path.join(ROOT, "docs", "challenge-requirements")
@@ -47,9 +55,11 @@ AI_CODE = ["get_ai_model.py", "serve_dashboard.py", "llm.js", "chat.js", "ai.js"
 
 
 # --- Outcomes a check can raise, besides passing ---
+# A requirement can be unmet, waiting on a person, or waiting on something not yet built; each
+# outcome is its own exception so verify() can report it the right way.
 
 class Gap(Exception):
-    """The requirement is not met yet."""
+    """Raised when the requirement is not met yet (a known gap)."""
 
 
 class YouCheck(Gap):
@@ -72,13 +82,15 @@ class BeforePublic(YouCheck):
 
 
 class Pending(Exception):
-    """The requirement cannot be tested until something is built."""
+    """Raised when the requirement cannot be tested until something is built, such as the model."""
 
 
 # --- Helpers: statuses, files and document sections ---
+# Small readers the checks share: our status for each item, repository files, Markdown sections and
+# package licences.
 
 def _entries():
-    """Every status.yaml and template_guidance.yaml entry: {ID: entry}."""
+    """Return every status.yaml and template_guidance.yaml entry, as {ID: entry}."""
     with open(os.path.join(REQ_DIR, "status.yaml"), encoding="utf-8") as f:
         st = {s["id"]: s for s in yaml.safe_load(f)["status"]}
     with open(os.path.join(REQ_DIR, "template_guidance.yaml"), encoding="utf-8") as f:
@@ -91,7 +103,10 @@ STATUS = {rid: e["status"] for rid, e in ENTRIES.items()}
 
 
 def recheck_overdue(rid, today=None):
-    """For an item with recheck_days: how many days since a person last confirmed it, if past due; else None."""
+    """Return how many days ago a person last confirmed item rid, if that is past its recheck_days; else None.
+
+    Items without recheck_days are never overdue.
+    """
     e = ENTRIES.get(rid) or {}
     every = e.get("recheck_days")
     if not every:
@@ -101,18 +116,22 @@ def recheck_overdue(rid, today=None):
 
 
 def read(rel):
-    """The text of a repository file."""
+    """Return the text of a repository file, given its path from the repository root."""
     with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
         return f.read()
 
 
 def exists(rel):
-    """True if the repository path exists."""
+    """Return True if the path, relative to the repository root, exists."""
     return os.path.exists(os.path.join(ROOT, rel))
 
 
 def repo_files():
-    """Files that are, or would be, committed: tracked plus untracked-but-not-ignored."""
+    """Return the files that are, or would be, committed: tracked plus untracked-but-not-ignored.
+
+    Raises:
+        Pending: If git is not available.
+    """
     out = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT,
                          capture_output=True, text=True)
     if out.returncode != 0:
@@ -121,7 +140,11 @@ def repo_files():
 
 
 def section(markdown, heading):
-    """Text under a '# heading' up to the next top-level heading."""
+    """Return the text under a top-level '# heading' of a Markdown document, up to the next one.
+
+    Raises:
+        Gap: If the heading is missing.
+    """
     m = re.search(rf"^# {re.escape(heading)}\s*$(.*?)(?=^# |\Z)", markdown, re.M | re.S)
     if not m:
         raise Gap(f"section '# {heading}' is missing")
@@ -129,7 +152,12 @@ def section(markdown, heading):
 
 
 def filled(text, what):
-    """Fail if text still holds a [bracketed placeholder] (Markdown links are fine) or is empty."""
+    """Raise Gap if text still holds a template [bracketed placeholder] (Markdown links are fine) or is empty.
+
+    Args:
+        text: The section to check.
+        what: Its name, for the message.
+    """
     bare = re.sub(r"\[[^\]]*\]\([^)]*\)", "", text)
     if re.search(r"\[[^\]]+\]", bare):
         raise Gap(f"{what} still has template placeholders")
@@ -138,7 +166,11 @@ def filled(text, what):
 
 
 def npm_packages():
-    """(package, version, licence) for every package in package-lock.json, sub-dependencies included."""
+    """Return (package, version, licence) for every JavaScript package in package-lock.json, sub-dependencies included.
+
+    Raises:
+        Gap: If package-lock.json is missing.
+    """
     if not exists("package-lock.json"):
         raise Gap("package-lock.json is missing; run: npm install --package-lock-only --ignore-scripts")
     lock = json.loads(read("package-lock.json"))
@@ -147,7 +179,11 @@ def npm_packages():
 
 
 def vendored_mismatches():
-    """Problems between package.json and the files in design/mockups/vendor/ (D-078)."""
+    """List the disagreements between package.json and the JavaScript libraries copied into design/mockups/vendor/ (D-078).
+
+    Each dependency needs an exact version; each vendored file needs a version in its name that
+    matches package.json; and the vendor README must list every dependency and version.
+    """
     deps = json.loads(read("package.json")).get("dependencies", {})
     problems = [f"{n} {v} is not an exact version" for n, v in deps.items() if not re.fullmatch(r"\d+\.\d+\.\d+", v)]
     vendor = os.path.join(ROOT, "design/mockups/vendor")
@@ -172,7 +208,11 @@ def vendored_mismatches():
 
 
 def installed_licences():
-    """(package, licence text) for every package in requirements.txt, from installed metadata."""
+    """Return (package, licence text) for every Python package in requirements.txt, read from the installed packages.
+
+    Raises:
+        Gap: If a package is not installed, so its licence cannot be read.
+    """
     names = [re.split(r"[=<>!~ ]", line)[0] for line in read("requirements.txt").splitlines()
              if line.strip() and not line.startswith("#")]
     result = []
@@ -188,12 +228,21 @@ def installed_licences():
 
 
 # --- One test per item marked ci ---
+# The tests themselves, grouped by topic; each one's check() raises an outcome above, or returns to pass.
 
 class ChallengeRequirementTests(unittest.TestCase):
-    """One test per item marked `ci`, named after its ID; verify() matches the outcome to its status."""
+    """Check every requirement or template item marked `ci`, one test each, named after its ID.
+
+    verify() matches each check's outcome to the item's status in our tracking files.
+    """
 
     def verify(self, rid, check):
-        """Run check() for item rid and turn its outcome into pass, skip (with the reason) or fail, by status."""
+        """Run check() for item rid and turn its outcome into pass, skip (with the reason) or fail, by status.
+
+        A failing check on an item marked met fails the test; on any other item it is a skip
+        with the reason. A person's check passes for an item marked met unless its recheck is
+        overdue. A passing check on an item not yet met is noted for the end-of-run message.
+        """
         status = STATUS.get(rid)
         self.assertIsNotNone(status, f"{rid} has no status")
         try:
@@ -230,30 +279,43 @@ class ChallengeRequirementTests(unittest.TestCase):
                 PASSING_BUT_NOT_MET.append(f"{rid} (status {status})")
 
     # --- The model ---
-    # Until the model exists these raise Pending; a lambda cannot raise, so a generator's throw() does it.
+    # Requirements about the forecasting model's results, which cannot be tested until the model exists.
+    # Until then these raise Pending; a lambda cannot raise, so a generator's throw() does it.
+
+    # County results must add up to the state total (SCOPE-1). Skipped as pending until the model exists.
     def test_SCOPE_1_results_add_up_to_the_state(self):
         self.verify("SCOPE-1", lambda: (_ for _ in ()).throw(Pending("needs the model's results")))
 
+    # The baseline forecast (what happens with no new reform) must come from tested code (SCOPE-2). Skipped as pending until the model exists.
     def test_SCOPE_2_baseline_computed_by_tested_code(self):
         self.verify("SCOPE-2", lambda: (_ for _ in ()).throw(Pending("needs the model's baseline")))
 
+    # The tool must show the baseline plus at least three benchmark policy scenarios (SCOPE-3). Skipped as pending until the model exists.
     def test_SCOPE_3_baseline_plus_three_scenarios(self):
         self.verify("SCOPE-3", lambda: (_ for _ in ()).throw(Pending("needs the model's scenario results")))
 
+    # Forecasts must run five years ahead (SCOPE-4). Skipped as pending until the model exists.
     def test_SCOPE_4_five_year_horizon(self):
         self.verify("SCOPE-4", lambda: (_ for _ in ()).throw(Pending("needs the model's results")))
 
+    # Each scenario needs its four-part summary card (SCOPE-6). Skipped as pending until the cards exist.
     def test_SCOPE_6_four_part_card_per_scenario(self):
         self.verify("SCOPE-6", lambda: (_ for _ in ()).throw(Pending("needs the scenario cards")))
 
+    # The ADU scenario must use the Handbook's definition (SCN-1). Skipped as pending until the model's scenario settings exist.
     def test_SCN_1_adu_scenario_definition(self):
         self.verify("SCN-1", lambda: (_ for _ in ()).throw(Pending("needs the model's scenario settings")))
 
+    # The "missing middle" scenario (allowing small apartment buildings, such as duplexes to fourplexes,
+    # where only single houses were allowed) must use the Handbook's definition (SCN-2). Skipped as pending.
     def test_SCN_2_missing_middle_scenario_definition(self):
         self.verify("SCN-2", lambda: (_ for _ in ()).throw(Pending("needs the model's scenario settings")))
 
+    # The fee scenario must start from the Handbook's benchmark: a $50,000 fee per home, cut by half (SCN-5).
+    # A known gap if Arizona's settings (config/states/AZ.yaml) differ; pending if they match, until the model runs it.
     def test_SCN_5_fee_benchmark_is_50000_and_cut_is_half(self):
         def check():
+            """Read Arizona's fee_cut settings and compare them with the benchmark fee and cut."""
             pack = yaml.safe_load(read("config/states/AZ.yaml"))
             fee = [r["settings"] for r in pack.get("reforms", []) if r.get("type") == "fee_cut"]
             if not fee:
@@ -264,46 +326,67 @@ class ChallengeRequirementTests(unittest.TestCase):
             raise Pending("benchmark settings are correct; the scenario's effect needs the model")
         self.verify("SCN-5", check)
 
+    # Every result must come with a range of uncertainty, not a single number (AVOID-4). Skipped as pending until the model exists.
     def test_AVOID_4_every_result_has_a_range(self):
         self.verify("AVOID-4", lambda: (_ for _ in ()).throw(Pending("needs the model's results")))
 
+    # The tool handed in must work, not be a mock-up (DEL-1). Skipped as pending until the model is wired into the dashboard.
     def test_DEL_1_tool_is_functional_not_a_mockup(self):
         self.verify("DEL-1", lambda: (_ for _ in ()).throw(Pending("needs the model wired into the dashboard")))
 
+    # Judges look for assumptions kept apart from the model's mechanics (JUDGE-R4). Skipped as pending until
+    # config/parameters.yaml and the model code exist.
     def test_JUDGE_R4_assumptions_separate_from_mechanics(self):
         self.verify("JUDGE-R4", lambda: (_ for _ in ()).throw(Pending("needs config/parameters.yaml and model code")))
 
+    # Judges look for tests covering the model's core logic (JUDGE-R5). Skipped as pending until the model exists.
     def test_JUDGE_R5_core_logic_test_coverage(self):
         self.verify("JUDGE-R5", lambda: (_ for _ in ()).throw(Pending("needs the model and its tests")))
 
+    # The dashboard and the written documents must show the same numbers (JUDGE-M4). Skipped as pending until
+    # the results file exists.
     def test_JUDGE_M4_tool_and_documents_use_the_same_numbers(self):
         self.verify("JUDGE-M4", lambda: (_ for _ in ()).throw(Pending("needs the results file")))
 
+    # The tests must check the method the documents describe (JUDGE-M5). Skipped as pending until the model exists.
     def test_JUDGE_M5_tests_implement_the_stated_method(self):
         self.verify("JUDGE-M5", lambda: (_ for _ in ()).throw(Pending("needs the model and its tests")))
 
     # --- Licences and code ---
+    # The submission must be open source under an approved licence, with every dependency permissive and declared.
+
+    # HousingCast is released under the Apache License 2.0 (LIC-1): passes when LICENSE starts with it.
     def test_LIC_1_license_is_apache_2(self):
         def check():
+            """Raise Gap unless LICENSE starts with "Apache License"."""
             if not read("LICENSE").lstrip().startswith("Apache License"):
                 raise Gap("LICENSE is not the Apache License 2.0")
         self.verify("LIC-1", check)
 
+    # An approved open-source licence is an eligibility gate (GATE-5): passes when the top of LICENSE names
+    # Apache License, Version 2.0.
     def test_GATE_5_approved_license_present(self):
         def check():
+            """Raise Gap unless the first 300 characters of LICENSE name Apache License, Version 2.0."""
             head = read("LICENSE")[:300]
             if "Apache License" not in head or "Version 2.0" not in head:
                 raise Gap("LICENSE is not an approved licence (Apache-2.0)")
         self.verify("GATE-5", check)
 
+    # LIC-2 only applies to teams that do not use Apache 2.0, so it stays not applicable while LICENSE is
+    # Apache; a known gap (LIC-2 now applies) if the licence ever changes.
     def test_LIC_2_not_applicable_because_license_is_apache(self):
         def check():
+            """Raise Gap if LICENSE is no longer the Apache License."""
             if not read("LICENSE").lstrip().startswith("Apache License"):
                 raise Gap("LICENSE is not Apache-2.0, so LIC-2 now applies")
         self.verify("LIC-2", check)
 
+    # Every outside package must be listed in a manifest (LIC-3): requirements.txt for Python, and
+    # package.json matching the JavaScript files copied into design/mockups/vendor/.
     def test_LIC_3_every_dependency_in_a_manifest(self):
         def check():
+            """Raise Gap if a manifest is missing or package.json and the vendored files disagree."""
             if not exists("requirements.txt"):
                 raise Gap("requirements.txt is missing")
             if not exists("package.json"):
@@ -313,8 +396,11 @@ class ChallengeRequirementTests(unittest.TestCase):
                 raise Gap("package.json and the vendored files disagree: " + "; ".join(problems))
         self.verify("LIC-3", check)
 
+    # Every Python and JavaScript package must have a permissive licence such as MIT, BSD or Apache, and
+    # none a copyleft one such as GPL or MPL (LIC-4). A known gap lists any that are not clearly permissive.
     def test_LIC_4_all_dependencies_are_permissive(self):
         def check():
+            """Raise Gap listing every installed Python or npm package whose licence is not clearly permissive."""
             bad = [f"{n} ({t or 'no licence metadata'})" for n, t in installed_licences()
                    if not any(p in t for p in PERMISSIVE) or re.search(r"\b(A?GPL|LGPL|MPL|EUPL)\b", t)]
             # Vendored JavaScript: licences recorded by npm in package-lock.json (D-078).
@@ -324,8 +410,11 @@ class ChallengeRequirementTests(unittest.TestCase):
                 raise Gap("not clearly permissive: " + ", ".join(bad))
         self.verify("LIC-4", check)
 
+    # No paid or closed-source dependencies (AVOID-3): every Python package has a permissive licence, and
+    # the data download script uses no API key.
     def test_AVOID_3_no_paid_or_closed_dependencies(self):
         def check():
+            """Raise Gap for a package without a permissive licence or an API key in scripts/get_data.sh."""
             bad = [n for n, t in installed_licences() if not any(p in t for p in PERMISSIVE)]
             if bad:
                 raise Gap("packages without a permissive licence: " + ", ".join(bad))
@@ -333,20 +422,28 @@ class ChallengeRequirementTests(unittest.TestCase):
                 raise Gap("scripts/get_data.sh appears to use an API key")
         self.verify("AVOID-3", check)
 
+    # Any licence exceptions must be summarized in docs/DISCLOSURES.md (LIC-5): passes when its Dependency
+    # Licenses section is filled in, with no template placeholders left.
     def test_LIC_5_licence_exceptions_summarized_in_disclosures(self):
         self.verify("LIC-5", lambda: filled(section(read("docs/DISCLOSURES.md"), "Dependency Licenses"),
                                             "Disclosures: Dependency Licenses"))
 
+    # Third-party code and data must be licensed and disclosed (LEGAL-3). Once both Disclosures sections are
+    # filled in, a person compares them with the exported SBOM at the code freeze.
     def test_LEGAL_3_third_party_items_licensed_and_disclosed(self):
         def check():
+            """Check both Disclosures sections are filled in, then hand the SBOM comparison to a person at the freeze."""
             text = read("docs/DISCLOSURES.md")
             for h in ("Dependency Licenses", "Generated or Copied Code"):
                 filled(section(text, h), f"Disclosures: {h}")
             raise AtFreeze("filled in; compare Dependency Licenses with the exported SBOM (DEL-7), and summarize any exceptions (LIC-5)")
         self.verify("LEGAL-3", check)
 
+    # Only memory-safe languages are allowed (PROC-4): a known gap if any C, C++, assembly or Objective-C
+    # source is committed, or if no source files are found at all.
     def test_PROC_4_only_memory_safe_languages(self):
         def check():
+            """Raise Gap for any committed source file in a language that is not memory-safe."""
             code = {".py", ".js", ".sh", ".bat", ".command", ".html", ".css"}
             other = {".c", ".cc", ".cpp", ".h", ".hpp", ".asm", ".s", ".m", ".mm"}
             bad = [f for f in repo_files() if os.path.splitext(f)[1].lower() in other]
@@ -356,8 +453,10 @@ class ChallengeRequirementTests(unittest.TestCase):
                 raise Gap("no source files found")
         self.verify("PROC-4", check)
 
+    # AI-related code must have tests (AVOID-5): every file in AI_CODE must be named in some other test file.
     def test_AVOID_5_ai_code_has_tests(self):
         def check():
+            """Raise Gap listing the AI-related files that no other test file mentions."""
             tests = " ".join(read(os.path.join("tests", f)) for f in os.listdir(os.path.join(ROOT, "tests"))
                              if f.endswith(".py") and f != os.path.basename(__file__))
             untested = [name for name in AI_CODE if name.rsplit(".", 1)[0] not in tests]
@@ -366,8 +465,13 @@ class ChallengeRequirementTests(unittest.TestCase):
         self.verify("AVOID-5", check)
 
     # --- Data ---
+    # Data must be fetched by script from public sources and documented, never committed in bulk.
+
+    # Source datasets must be downloaded by a script, not committed (DATA-1): a known gap if data files or
+    # files over 2 MB are committed, the download script is missing, or the map outlines still come from us-atlas.
     def test_DATA_1_no_large_source_datasets_committed(self):
         def check():
+            """Raise Gap for committed data or large files, a missing download script, or us-atlas map boundaries."""
             files = repo_files()
             data = [f for f in files if f.startswith("data/") and f not in
                     ("data/README.md", "data/DATA_SOURCES.md") and not f.startswith("data/sample/")]
@@ -383,12 +487,17 @@ class ChallengeRequirementTests(unittest.TestCase):
                 raise Gap("map boundaries come from us-atlas, a third-party repackaging of Census files (D-051 follow-up)")
         self.verify("DATA-1", check)
 
+    # Every dataset needs a provenance entry (DATA-2): passes when the Dataset Inventory in
+    # docs/DATA_PROVENANCE.md is filled in.
     def test_DATA_2_every_dataset_has_a_provenance_row(self):
         self.verify("DATA-2", lambda: filled(section(read("docs/DATA_PROVENANCE.md"), "Dataset Inventory"),
                                              "Data Provenance: Dataset Inventory"))
 
+    # Judges must be able to fetch every data source themselves (JUDGE-T3): the download script uses https
+    # only and logs each download, and the Known Limitations section is filled in.
     def test_JUDGE_T3_data_sources_retrievable(self):
         def check():
+            """Raise Gap for plain-http downloads, a missing download log, or an empty Known Limitations section."""
             script = read("scripts/get_data.sh")
             if re.search(r"\bhttp://", script):
                 raise Gap("scripts/get_data.sh downloads over plain http")
@@ -397,41 +506,59 @@ class ChallengeRequirementTests(unittest.TestCase):
             filled(section(read("docs/DATA_PROVENANCE.md"), "Known Limitations"), "Data Provenance: Known Limitations")
         self.verify("JUDGE-T3", check)
 
+    # The template allows only small sample files in data/sample/ (TG-16): a known gap if any is over 200 KB.
     def test_TG_16_only_small_samples_in_data(self):
         def check():
+            """Raise Gap listing sample files larger than 200,000 bytes."""
             files = [f for f in repo_files() if f.startswith("data/sample/")]
             big = [f for f in files if os.path.getsize(os.path.join(ROOT, f)) > 200_000]
             if big:
                 raise Gap("data/sample/ holds large files: " + ", ".join(big))
         self.verify("TG-16", check)
 
+    # The template's Dataset Inventory table must be filled in (TG-17), with no placeholders left.
     def test_TG_17_provenance_inventory_filled_in(self):
         self.verify("TG-17", lambda: filled(section(read("docs/DATA_PROVENANCE.md"), "Dataset Inventory"),
                                             "Data Provenance: Dataset Inventory"))
 
     # --- Disclosures ---
+    # docs/DISCLOSURES.md must say which AI tools, models, outside services and third-party code were used.
+
+    # AI coding tools used to write HousingCast must be disclosed (DISC-1): passes when that Disclosures
+    # section is filled in.
     def test_DISC_1_ai_coding_tools_disclosed(self):
         self.verify("DISC-1", lambda: filled(section(read("docs/DISCLOSURES.md"), "AI-Assisted Code Generation"),
                                              "Disclosures: AI-Assisted Code Generation"))
 
+    # Pretrained AI models (such as the in-browser language model) must be disclosed (DISC-2): passes when
+    # that Disclosures section is filled in.
     def test_DISC_2_pretrained_models_disclosed(self):
         self.verify("DISC-2", lambda: filled(section(read("docs/DISCLOSURES.md"), "Pretrained Models, Weights, and Embeddings"),
                                              "Disclosures: Pretrained Models"))
 
+    # Outside web services and APIs must be disclosed (DISC-3): passes when that Disclosures section is filled in.
     def test_DISC_3_external_services_disclosed(self):
         self.verify("DISC-3", lambda: filled(section(read("docs/DISCLOSURES.md"), "External APIs and Hosted Services"),
                                              "Disclosures: External APIs and Hosted Services"))
 
+    # Third-party code and data must be disclosed (DISC-4): passes when the Dependency Licenses and
+    # Generated or Copied Code sections are both filled in.
     def test_DISC_4_third_party_code_and_data_disclosed(self):
         def check():
+            """Raise Gap if either Disclosures section is missing or still a placeholder."""
             text = read("docs/DISCLOSURES.md")
             for h in ("Dependency Licenses", "Generated or Copied Code"):
                 filled(section(text, h), f"Disclosures: {h}")
         self.verify("DISC-4", check)
 
     # --- Eligibility gates ---
+    # Pass/fail requirements: an entry that misses any of them cannot be judged.
+
+    # A stranger must be able to set up, run and test the tool with documented commands (GATE-1). Once the
+    # README rows and executable scripts are there, a person confirms CI passes on GitHub.
     def test_GATE_1_documented_setup_run_and_test(self):
         def check():
+            """Check the README's Setup, Run and Test rows and that each script is executable."""
             readme = read("README.md")
             for step, script in (("Setup", "setup.sh"), ("Run", "run.sh"), ("Test", "test.sh")):
                 if not re.search(rf"^\|\s*{step}\s*\|\s*`bash scripts/{script}`", readme, re.M):
@@ -441,8 +568,11 @@ class ChallengeRequirementTests(unittest.TestCase):
             raise YouCheck("commands documented and scripts present; met once CI passes on GitHub")
         self.verify("GATE-1", check)
 
+    # Automated tests with a documented command are an eligibility gate (GATE-2). With test files and CI
+    # running scripts/test.sh in place, it is pending until the model's core logic has tests.
     def test_GATE_2_automated_tests_with_a_documented_command(self):
         def check():
+            """Check there are test files and that CI runs scripts/test.sh."""
             tests = [f for f in os.listdir(os.path.join(ROOT, "tests")) if f.startswith("test_") and f.endswith(".py")]
             if len(tests) < 2:
                 raise Gap("too few test files")
@@ -451,8 +581,11 @@ class ChallengeRequirementTests(unittest.TestCase):
             raise Pending("tests and CI in place; tests of the model's core logic come with the model")
         self.verify("GATE-2", check)
 
+    # No passwords or API keys may be committed (GATE-3): files are searched for common key formats and .env
+    # or key files. If none are found, a person turns on GitHub's secret scanning once the repository is public.
     def test_GATE_3_no_committed_secrets(self):
         def check():
+            """Search every committed file under 2 MB for secret patterns, and flag .env and key files."""
             patterns = re.compile(r"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}"
                                   r"|github_pat_[A-Za-z0-9_]{40,}|sk-[A-Za-z0-9]{32,}|sk-ant-[A-Za-z0-9-]{20,}"
                                   r"|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}")
@@ -475,8 +608,11 @@ class ChallengeRequirementTests(unittest.TestCase):
             raise OncePublic("no secrets found in the files; turn on secret scanning and push protection (Settings, Code security) and confirm no alerts")
         self.verify("GATE-3", check)
 
+    # GitHub's code scanning (CodeQL) and dependency alerts (Dependabot) must be set up (GATE-4): CodeQL scans
+    # Python and JavaScript and Dependabot watches Actions, pip and npm; a person checks the alerts once public.
     def test_GATE_4_codeql_and_dependabot_configured(self):
         def check():
+            """Check the CodeQL languages and the Dependabot package ecosystems."""
             codeql, dependabot = read(".github/workflows/codeql.yml"), read(".github/dependabot.yml")
             for lang in ("python", "javascript-typescript"):
                 if f'"{lang}"' not in codeql:
@@ -487,13 +623,18 @@ class ChallengeRequirementTests(unittest.TestCase):
             raise OncePublic("files configured; confirm CodeQL runs clean and the Security tab shows no critical or high CodeQL or Dependabot alerts")
         self.verify("GATE-4", check)
 
+    # The repository must be public (GATE-6): always a person's step, done around 2026-12-07.
     def test_GATE_6_repository_is_public(self):
         def check():
+            """Hand the step to a person: there is nothing to check automatically."""
             raise OncePublic("make the repository public (Settings, General, Danger Zone), around 2026-12-07 and after the PROC-6 review (D-073)")
         self.verify("GATE-6", check)
 
+    # GitHub can only list our dependencies if the manifests exist (GATE-7). Once they do, a person confirms
+    # GitHub's dependency graph shows the packages.
     def test_GATE_7_dependency_manifests_for_the_sbom(self):
         def check():
+            """Raise Gap for a missing manifest, then hand the dependency-graph check to a person."""
             missing = [m for m in ("requirements.txt", "package.json", "package-lock.json") if not exists(m)]
             if missing:
                 raise Gap("missing dependency manifests: " + ", ".join(missing))
@@ -501,11 +642,17 @@ class ChallengeRequirementTests(unittest.TestCase):
         self.verify("GATE-7", check)
 
     # --- Deliverables ---
+    # The documents and files the challenge asks teams to hand in, with their required sections and lengths.
+
+    # The slide deck must have at most 30 slides (DEL-2). Skipped as pending until the deck is made.
     def test_DEL_2_slide_deck_at_most_30_slides(self):
         self.verify("DEL-2", lambda: (_ for _ in ()).throw(Pending("the slide deck is not made yet")))
 
+    # The Model and Assumptions document must have all seven required sections filled in and stay under
+    # about 25 single-spaced pages (DEL-4).
     def test_DEL_4_model_and_assumptions_overview(self):
         def check():
+            """Check each required section is filled in and the document is at most 12,500 words."""
             text = read("docs/MODEL_AND_ASSUMPTIONS.md")
             for h in ("Purpose and Scope", "Core Assumptions and Their Rationale", "Data Sources and Cleaning Steps",
                       "Methodological Approach", "Limitations and Known Edge Cases", "Sensitivity Notes",
@@ -515,14 +662,20 @@ class ChallengeRequirementTests(unittest.TestCase):
                 raise Gap("longer than about 25 single-spaced pages")
         self.verify("DEL-4", check)
 
+    # The README must explain the tool (DEL-5): passes when its title and description, before the command
+    # contract, have no placeholders left.
     def test_DEL_5_documentation_to_operate_the_tool(self):
         def check():
+            """Check the README's opening, before the command contract, is filled in."""
             readme = read("README.md")
             filled(readme.split("## Command contract")[0], "README (title and description)")
         self.verify("DEL-5", check)
 
+    # The SBOM (the list of every package we use) must be exported for the submission (DEL-7). With the
+    # manifests present, a person exports it at the freeze; a local export, if any, is compared with them.
     def test_DEL_7_sbom_exported_for_the_submission(self):
         def check():
+            """Check the manifests exist and compare any local SBOM export, then hand the export to a person."""
             if not (exists("requirements.txt") and exists("package-lock.json")):
                 raise Gap("dependency manifests are missing, so the SBOM would be incomplete (GATE-7)")
             note = ""
@@ -540,8 +693,11 @@ class ChallengeRequirementTests(unittest.TestCase):
                            + "; export again only if a dependency changes after the freeze")
         self.verify("DEL-7", check)
 
+    # The Policy Scenario Comparison must have its five required sections filled in and stay under about
+    # 4 single-spaced pages (DEL-6).
     def test_DEL_6_policy_scenario_comparison(self):
         def check():
+            """Check each required section is filled in and the document is at most 2,000 words."""
             text = read("docs/POLICY_SCENARIO_COMPARISON.md")
             for h in ("Scenarios Addressed", "Ranking of Results", "What Drives the Differences",
                       "Which Assumptions Matter Most", "What the Tool Cannot Say"):
@@ -551,8 +707,14 @@ class ChallengeRequirementTests(unittest.TestCase):
         self.verify("DEL-6", check)
 
     # --- Other requirements ---
+    # Process, legal and judging requirements that do not belong to the groups above.
+
+    # No confidential or third-party files may be committed (PROC-6): a known gap if anything from materials/,
+    # private/, the reference folders, a zip or a PDF outside planning/ would be committed; then a person
+    # re-checks the history before going public.
     def test_PROC_6_no_confidential_or_third_party_material(self):
         def check():
+            """Raise Gap for third-party or confidential paths, then hand the history review to a person."""
             files = repo_files()
             bad = [f for f in files if f.startswith(("materials/", "private/", "docs/references/", "docs/challenge-requirements/source/"))
                    and f != "docs/references/REFERENCES.md"
@@ -563,8 +725,11 @@ class ChallengeRequirementTests(unittest.TestCase):
                                "and check what was committed since")
         self.verify("PROC-6", check)
 
+    # The organizers may change their documents (LEGAL-11): the local PDFs must match their pinned
+    # fingerprints, then a person compares them with the live pages. Pending where the PDFs are absent (CI).
     def test_LEGAL_11_challenge_documents_unchanged(self):
         def check():
+            """Compare each local challenge PDF with its pinned SHA-256 fingerprint."""
             req = yaml.safe_load(read("docs/challenge-requirements/challenge_requirements.yaml"))
             for doc in req["documents"]:
                 path = os.path.join(ROOT, doc["local_copy"])
@@ -577,23 +742,32 @@ class ChallengeRequirementTests(unittest.TestCase):
             raise YouCheck("local PDFs match; compare the live Official Rules and Handbook pages with them")
         self.verify("LEGAL-11", check)
 
+    # Judges look for the licence and why it was chosen in the README (JUDGE-R1): it must name the Apache
+    # License 2.0 and its patent grant.
     def test_JUDGE_R1_license_and_rationale_in_readme(self):
         def check():
+            """Raise Gap unless the README mentions Apache License 2.0 and the patent grant."""
             readme = read("README.md")
             if "Apache License 2.0" not in readme or "patent grant" not in readme:
                 raise Gap("README does not state the licence and why it was chosen")
         self.verify("JUDGE-R1", check)
 
+    # Judges look for one-command setup and CI (JUDGE-R6): the README's Setup row is bash scripts/setup.sh
+    # and a CI workflow exists.
     def test_JUDGE_R6_single_command_setup_and_ci(self):
         def check():
+            """Raise Gap without the README Setup row or the CI workflow file."""
             if not re.search(r"^\|\s*Setup\s*\|\s*`bash scripts/setup.sh`", read("README.md"), re.M):
                 raise Gap("README has no single setup command")
             if not exists(".github/workflows/ci.yml"):
                 raise Gap("no CI configuration")
         self.verify("JUDGE-R6", check)
 
+    # Judges look for pinned, watched dependencies (JUDGE-R7): every Python and JavaScript package has an exact
+    # version, and Dependabot watches package.json.
     def test_JUDGE_R7_dependencies_pinned_and_watched(self):
         def check():
+            """Raise Gap for any package without an exact version, or if Dependabot does not watch npm."""
             reqs = [l for l in read("requirements.txt").splitlines() if l.strip() and not l.startswith("#")]
             unpinned = [l for l in reqs if "==" not in l]
             if unpinned:
@@ -608,8 +782,11 @@ class ChallengeRequirementTests(unittest.TestCase):
                 raise Gap("Dependabot does not watch package.json")
         self.verify("JUDGE-R7", check)
 
+    # Judges must find the dashboard responsive (JUDGE-U4): the local server is started on a free port and must
+    # answer its health check within 5 seconds; pending until it can be timed with real results.
     def test_JUDGE_U4_dashboard_server_starts_and_responds(self):
         def check():
+            """Start scripts/serve_dashboard.py on a free port and wait for /api/health to answer, then stop it."""
             with socket.socket() as s:
                 s.bind(("127.0.0.1", 0))
                 port = s.getsockname()[1]
@@ -633,15 +810,24 @@ class ChallengeRequirementTests(unittest.TestCase):
         self.verify("JUDGE-U4", check)
 
     # --- Template guidance ---
+    # Items from the organizers' starter template (not challenge requirements) that CI can check.
+
+    # The template asks Dependabot to watch Python packages (TG-6): .github/dependabot.yml needs a pip block.
     def test_TG_6_dependabot_watches_python_packages(self):
         def check():
+            """Raise Gap if .github/dependabot.yml has no pip block."""
             if not re.search(r'^\s*- package-ecosystem: "pip"', read(".github/dependabot.yml"), re.M):
                 raise Gap("no pip block in .github/dependabot.yml")
         self.verify("TG-6", check)
 
     # --- .github/copilot-instructions.md rules (D-092) ---
+    # The template's instructions for AI coding assistants, tracked as template items so they are not forgotten.
+
+    # The README's Setup, Run and Test rows must name the real scripts, and setup.sh must install from
+    # requirements.txt so new packages are never missed (TG-37).
     def test_TG_37_readme_contract_matches_the_scripts(self):
         def check():
+            """Check the three README rows and that scripts/setup.sh mentions requirements.txt."""
             readme = read("README.md")
             for step, script in (("Setup", "setup.sh"), ("Run", "run.sh"), ("Test", "test.sh")):
                 if not re.search(rf"\|\s*{step}\s*\|\s*`bash scripts/{script}`", readme):
@@ -650,15 +836,21 @@ class ChallengeRequirementTests(unittest.TestCase):
                 raise Gap("scripts/setup.sh does not install from requirements.txt, so new dependencies would be missed")
         self.verify("TG-37", check)
 
+    # The template asks for tests of the core logic (TG-38). With scripts/test.sh running unittest, it is
+    # pending until the model's own tests exist.
     def test_TG_38_core_logic_has_tests(self):
         def check():
+            """Check scripts/test.sh runs unittest."""
             if "unittest" not in read("scripts/test.sh"):
                 raise Gap("scripts/test.sh does not run the tests")
             raise Pending("tests run on every clean checkout; tests of the model's core logic come with the model")
         self.verify("TG-38", check)
 
+    # Secrets live in a .env file that must never be committed (TG-39): .env.example exists, .env is not
+    # committed, and git ignores .env.
     def test_TG_39_env_ignored_and_example_present(self):
         def check():
+            """Raise Gap for a missing .env.example, a committed .env, or a .env git does not ignore."""
             if not exists(".env.example"):
                 raise Gap(".env.example is missing")
             if ".env" in repo_files():
@@ -670,8 +862,10 @@ class ChallengeRequirementTests(unittest.TestCase):
                 raise Gap(".env is not git-ignored")
         self.verify("TG-39", check)
 
+    # No datasets or files over 2 MB may be committed, and the Dataset Inventory must be filled in (TG-41).
     def test_TG_41_no_datasets_committed_and_provenance_documented(self):
         def check():
+            """Raise Gap for committed data or large files, or an unfilled Dataset Inventory."""
             files = repo_files()
             data = [f for f in files if f.startswith("data/") and f not in
                     ("data/README.md", "data/DATA_SOURCES.md") and not f.startswith("data/sample/")]
@@ -682,14 +876,19 @@ class ChallengeRequirementTests(unittest.TestCase):
             filled(section(read("docs/DATA_PROVENANCE.md"), "Dataset Inventory"), "Data Provenance: Dataset Inventory")
         self.verify("TG-41", check)
 
+    # The template's licence must stay as it is (TG-42): LICENSE still starts with the Apache License.
     def test_TG_42_license_unchanged(self):
         def check():
+            """Raise Gap unless LICENSE starts with "Apache License"."""
             if not read("LICENSE").lstrip().startswith("Apache License"):
                 raise Gap("LICENSE is no longer the Apache License 2.0")
         self.verify("TG-42", check)
 
+    # No package may have a copyleft or unknown licence (TG-43): the same licence test as LIC-4, for
+    # both Python and JavaScript packages.
     def test_TG_43_no_copyleft_or_unknown_licences(self):
         def check():
+            """Raise Gap listing every package whose licence is not clearly permissive."""
             bad = [f"{n} ({t or 'no licence metadata'})" for n, t in installed_licences()
                    if not any(p in t for p in PERMISSIVE) or re.search(r"\b(A?GPL|LGPL|MPL|EUPL)\b", t)]
             bad += [f"{n} {v} ({t or 'no licence recorded'})" for n, v, t in npm_packages()
@@ -698,16 +897,21 @@ class ChallengeRequirementTests(unittest.TestCase):
                 raise Gap("not clearly permissive: " + ", ".join(bad))
         self.verify("TG-43", check)
 
+    # Copied code must be recorded (TG-44): a NOTICE file exists and the Generated or Copied Code section is filled in.
     def test_TG_44_copied_code_recorded(self):
         def check():
+            """Raise Gap without NOTICE or with an unfilled Generated or Copied Code section."""
             if not exists("NOTICE"):
                 raise Gap("NOTICE is missing")
             filled(section(read("docs/DISCLOSURES.md"), "Generated or Copied Code"),
                    "Disclosures: Generated or Copied Code")
         self.verify("TG-44", check)
 
+    # CI must run the same setup and test scripts a person would (TG-9); once configured, a person confirms
+    # the workflow passes on GitHub.
     def test_TG_9_ci_runs_the_script_trio(self):
         def check():
+            """Check CI runs scripts/setup.sh and scripts/test.sh and both exist."""
             ci = read(".github/workflows/ci.yml")
             for s in ("scripts/setup.sh", "scripts/test.sh"):
                 if s not in ci or not exists(s):
@@ -715,8 +919,10 @@ class ChallengeRequirementTests(unittest.TestCase):
             raise YouCheck("configured; met once the workflow passes on GitHub")
         self.verify("TG-9", check)
 
+    # The README's command contract must have exactly the Setup, Run and Test rows, with no placeholders (TG-10).
     def test_TG_10_readme_command_contract_filled_in(self):
         def check():
+            """Check the command contract has the three rows and they are filled in."""
             block = read("README.md").split("## Command contract")[1].split("\n## ")[0]
             rows = [l for l in block.splitlines() if re.match(r"^\|\s*(Setup|Run|Test)\s*\|", l)]
             if len(rows) != 3:
@@ -726,10 +932,13 @@ class ChallengeRequirementTests(unittest.TestCase):
 
 
 # --- Re-check intervals and the closing note ---
+# Items a person confirms are asked for again after a set number of days, so a confirmation never goes stale.
 
 class RecheckTests(unittest.TestCase):
-    """recheck_overdue: an item a person confirmed is due again only after recheck_days."""
+    """Check recheck_overdue: an item a person confirmed is due again only after its recheck_days."""
 
+    # A check a person confirmed on 1 November with a 7-day interval is not due on 8 November and is
+    # 8 days old, so due, on 9 November.
     def test_overdue_only_after_the_interval(self):
         ENTRIES["_X"] = {"status": "met", "as_of": "2026-11-01", "recheck_days": 7}
         try:
@@ -738,6 +947,7 @@ class RecheckTests(unittest.TestCase):
         finally:
             del ENTRIES["_X"]
 
+    # An item without a recheck interval is never due again, however old its confirmation.
     def test_no_interval_never_overdue(self):
         ENTRIES["_Y"] = {"status": "met", "as_of": "2020-01-01"}
         try:

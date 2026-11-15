@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
 # Download every public dataset HousingCast uses. No accounts or API keys.
 #
+# Background: HousingCast forecasts new homes from public data: the Census Bureau's
+# Building Permits Survey (BPS: how many new homes each city and county permits each
+# year), the American Community Survey (ACS: population, income, rents and housing
+# by place), Census Gazetteer coordinates, the League of Arizona Cities and Towns'
+# city data, and building permits for accessory dwelling units (ADUs: small second
+# homes on a lot) from Mesa and Tempe. The data are not committed to git (the
+# challenge forbids bulk data in the repository), so this script fetches them all,
+# keeps only the states we use, and logs where each file came from. Why it matters:
+# anyone can rebuild our data from the original sources with one command.
+#
 #   scripts/get_data.sh            # download anything missing into data/raw/
 #   FORCE=1 scripts/get_data.sh    # re-download everything
 #
@@ -34,6 +44,7 @@
 set -euo pipefail
 
 # --- Settings ---
+# Every default can be overridden from the environment (see the list above).
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DATA_DIR="${DATA_DIR:-$ROOT/data/raw}"
 case "$DATA_DIR" in /*) ;; *) DATA_DIR="$ROOT/$DATA_DIR" ;; esac
@@ -56,13 +67,18 @@ BPS_BASE="https://www2.census.gov/econ/bps/Place"
 ACS_BASE="https://www2.census.gov/programs-surveys/acs/summary_file/${ACS_YEAR}/table-based-SF"
 
 # --- Check the tools and start the download log ---
+# Stop early with a clear message if a required tool is missing, before anything is downloaded.
 LOG="$DATA_DIR/download_log.tsv"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 command -v curl >/dev/null || { echo "error: curl is required" >&2; exit 1; }
 command -v python3 >/dev/null || { echo "error: python3 is required" >&2; exit 1; }
-# sha <file>: the file's SHA-256, using whichever checksum tool is installed.
+# Print a file's SHA-256, using whichever checksum tool is installed.
+# Arguments:
+#   $1: the file.
+# Outputs:
+#   The SHA-256 in hex.
 if command -v sha256sum >/dev/null; then sha() { sha256sum "$1" | cut -d' ' -f1; }
 elif command -v shasum >/dev/null; then sha() { shasum -a 256 "$1" | cut -d' ' -f1; }
 else echo "error: sha256sum or shasum is required" >&2; exit 1; fi
@@ -71,26 +87,43 @@ mkdir -p "$DATA_DIR"
 [ -s "$LOG" ] || printf 'downloaded_utc\tfile\turl\tsha256\n' > "$LOG"
 
 # --- Helpers ---
-# Path as recorded in the log: relative to the repo root when inside it.
+# Small steps every dataset below repeats: record, decide, download.
+
+# Print a path as it is recorded in the log: relative to the repo root when inside it.
+# Arguments:
+#   $1: an absolute path.
 relpath() { case "$1" in "$ROOT"/*) echo "${1#"$ROOT"/}" ;; *) echo "$1" ;; esac; }
 
-# log <file> <url>: append the file's time, path, source and SHA-256 to the download log.
+# Append a downloaded file's UTC time, path, source address and SHA-256 to the download log.
+# Arguments:
+#   $1: the saved file.
+#   $2: the address it came from.
 log() {
   printf '%s\t%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(relpath "$1")" "$2" "$(sha "$1")" >> "$LOG"
 }
 
-# need <file>: true if the file should be (re)downloaded.
+# Decide whether a file should be downloaded (again).
+# Arguments:
+#   $1: the file.
+# Returns:
+#   0 (true) if FORCE=1 or the file is missing or empty; 1 otherwise.
 need() {
   [ "$FORCE" = "1" ] || [ ! -s "$1" ]
 }
 
-# fetch <url> <dest>: download atomically (to a .part file, then renamed), with retries.
+# Download a file with up to 3 retries, saving to a .part file and renaming it only once
+# complete, so an interrupted download never looks finished.
+# Arguments:
+#   $1: the address.
+#   $2: where to save it.
 fetch() {
   curl -fsSL --retry 3 --retry-delay 2 -o "$2.part" "$1"
   mv "$2.part" "$2"
 }
 
 # --- 1. Census Building Permits Survey: annual place files ---
+# How many new homes each city and town permitted each year: the history the forecasts
+# start from. One file per region and year.
 echo "== Census Building Permits Survey, ${BPS_START}-${BPS_END} (${BPS_REGIONS})"
 mkdir -p "$DATA_DIR/census_bps"
 for year in $(seq "$BPS_START" "$BPS_END"); do
@@ -187,7 +220,9 @@ done
 
 # Joined table: one row per geography, estimate (_E) and margin of error (_M)
 # columns from every table. Derived from the files above, so not logged.
-# The state lists in lower case with underscores, for the joined file's name.
+# Print a list of states in lower case with underscores, for the joined file's name.
+# Arguments:
+#   $1: the states, separated by spaces (for example "AZ CA").
 lower() { echo "$1" | tr '[:upper:]' '[:lower:]' | tr ' ' '_'; }
 joined="$DATA_DIR/census_acs/acs5_${ACS_YEAR}_places_$(lower "$ACS_PLACE_STATES")_counties_$(lower "$ACS_COUNTY_STATES")"
 [ -n "$ACS_COUNTY_SUBDIVISION_STATES" ] && joined="${joined}_cousubs_$(lower "$ACS_COUNTY_SUBDIVISION_STATES")"
@@ -263,6 +298,8 @@ if need "$AZP/mesa_adu_candidates.csv" || need "$AZP/tempe_adu_candidates.csv"; 
 fi
 
 # --- 5. California HCD Annual Progress Reports (manual) ---
+# California's housing department (HCD) publishes each city's yearly housing report, but
+# only through its website, so this step prints instructions instead of downloading.
 HCD="$DATA_DIR/ca_hcd_apr"
 if [ ! -d "$HCD" ] || [ -z "$(ls -A "$HCD" 2>/dev/null)" ]; then
   echo "== California HCD Annual Progress Reports: manual step"

@@ -1,89 +1,197 @@
 reviewer: commenter
-date: 2026-11-15
-commit: 3fef5ea
-summary: >-
-  Second run of the day (after D-103 and D-104; comment-only check and scripts/test.sh pass). Every JS file
-  in scope now opens with a JSDoc `/** @file ... */` header whose first sentence is its essence, as
-  docs/CODE_STYLE.md requires; scripts/test.sh comments cover the new Ruff step. Python files already
-  pass `ruff check` and needed nothing more. First run of the day:
-  Normal run (comments and docstrings only; check_comment_only.py 5391174 and scripts/test.sh pass).
-  Finished what the comment check blocked last time, now that it understands JavaScript regexes,
-  nested template literals and shell end-of-line comments (D-101): explore.js has the standard
-  `// --- name ---` markers and a docstring on every function, audit_data.js's last two functions
-  have docstrings, and get_data.sh's end-of-line comments are full-line comments. Commented the code
-  that changed since the last review (agent_schedule.py, check_comment_only.py, check_reviews.py and
-  their tests). Made the first line of headers and docstrings state the essence (DP-2) where it did
-  not: the test files now say what they prove rather than "Tests for X", and core.js's esc/md
-  docstring was split in two. One stale comment fixed (the distiller was still called the simplifier).
+date: '2026-11-15'
+commit: df7f227
+summary: 'Full Version A run (third run of the day; comments and docstrings only; check_comment_only.py df7f227,
+  ruff check and scripts/test.sh pass). Every file in scope was brought up to the checklist in .claude/agents/commenter.md
+  and the Version A example in docs/standards/CODE_STYLE.md (D-104): each file opens with a plain first line and
+  a background paragraph that defines its terms (ADU, SBOM, AI agents, locked files, the dashboard), says what the
+  code does and why it matters; every class and function has a docstring or JSDoc block with Args/Returns where
+  not obvious; every section marker has a sentence saying why the group exists; and every test (192) has a
+  # comment above it describing the real situation and the expected result. Claims were checked against the code;
+  three wrong comments were corrected (how adu_permits.py is run, ''standard library only'' in build_mockup_data.py,
+  and user checks being ''saved in this browser'' in checks.js). The earlier runs'' questions are carried over with
+  updated line numbers, plus one new one about the ACS file name. First lines of the three scripts that print their
+  docstring as --help were left unchanged.'
 changes:
-  - file: design/mockups/v4/js/explore.js
-    what: Rewrote the header with an essence line; changed the 13 `/* ---- name */` markers to the standard style and added Settings, Hover details and Redraw the map sections; added docstrings for every remaining function (timeline, county detail, chips, cards, chart, headline, sliders, playback, other states, national map, wiring) and comments on the page state, the y-axis rescaling rule, the routes and the returned interface.
-  - file: design/mockups/v4/js/audit_data.js
-    what: Header now opens with an essence line; added docstrings for auditScoreboard and auditPredictions and comments on showExample, logSel and the data log's draw and detail helpers.
-  - file: scripts/get_data.sh
-    what: Moved the end-of-line comments on log(), need() and fetch() to full-line comments above them; added comments for sha() and lower().
-  - file: design/mockups/v4/js/core.js
-    what: Split the shared esc/md docstring into one per function; added a docstring for DONE.
-  - file: design/mockups/v4/js/model.js
-    what: Header now opens with an essence line; added docstrings for the baseline and exposure helpers (yi, windowYears, fut, hb2720On, rampF, bigCity, enacted, baselineYear, placeBaselineYear, stateBaseline, stateBaseLevel, covered, exposureADU, recompute) and a comment on enactedA.
-  - file: design/mockups/v4/js/chat.js
-    what: Added docstrings for cur, openDrawer and closeDrawer and a comment on the Chat routes.
-  - file: design/mockups/v4/js/llm.js
-    what: Added docstrings for ui, hasWebGPU, cancelDownload, cancelPull and unloadBrowser.
-  - file: design/mockups/v4/js/intake.js
-    what: Added docstrings for stateName and the gate class and label helpers.
-  - file: scripts/checks/check_comment_only.py
-    what: Added Shell and JavaScript section markers inside the normalizers, a comment on NORMALIZERS and a docstring for the nested reviewed() helper.
-  - file: scripts/checks/agent_schedule.py
-    what: Essence first line; header now mentions the comment-only rule (D-099) and coverage_problems (D-093).
-  - file: scripts/checks/check_reviews.py
-    what: Header and docstrings for check_proposals and check_changes now say what each checks (the changes format no longer needs a branch).
-  - file: design/build_mockup_data.py
-    what: First line now says it builds the real-data files for all the mockups, v4 included.
-  - file: tests/test_check_comment_only.py
-    what: Essence header; class docstrings for the shell end-of-line, JavaScript regex and template test classes.
-  - file: tests/test_agent_schedule.py
-    what: Essence header; class docstring for CommentOnlyTests.
-  - file: tests/test_check_reviews.py
-    what: Essence header; fixed the stale class docstring (proposals come from the distiller, not the simplifier).
-  - file: tests/test_adu_permits.py
-    what: Essence header.
-  - file: tests/test_check_requirements.py
-    what: Essence header.
-  - file: tests/test_check_sbom.py
-    what: Essence header.
-  - file: tests/test_check_template.py
-    what: Essence header.
-  - file: tests/test_locked_files.py
-    what: Essence header.
-  - file: tests/test_summarize_tests.py
-    what: Essence header.
-  - file: design/mockups/v4/js/ai.js
-    what: Header changed to `/** @file` with an essence first sentence (second run).
-  - file: design/mockups/v4/js/audit_data.js
-    what: Header changed to `/** @file` with an essence first sentence (second run).
-  - file: design/mockups/v4/js/chat.js
-    what: Header changed to `/** @file` with an essence first sentence (second run).
-  - file: design/mockups/v4/js/checks.js
-    what: Header changed to `/** @file` with an essence first sentence (second run).
-  - file: design/mockups/v4/js/main.js
-    what: Header changed to `/** @file` with an essence first sentence (second run).
-  - file: design/mockups/v4/js/pages.js
-    what: Header changed to `/** @file` with an essence first sentence (second run).
-  - file: scripts/test.sh
-    what: Comments now cover the Ruff install check and the docstring step, and say each check stops the run on failure.
+- file: src/housing_model/__init__.py
+  what: 'Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters): defines ADU and says the package holds the model''s Python code.'
+- file: src/housing_model/ingest/__init__.py
+  what: 'Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters): what ''ingest'' means for downloaded permit records.'
+- file: src/housing_model/ingest/adu_permits.py
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters) (ADU, HB 2720, why the counts need cleaning); Args/Returns for classify, decide, count and run;
+    a why-sentence under every section marker; corrected how the module is run (by hand, or decide()/count() from
+    design/build_mockup_data.py, not from get_data.sh).
+- file: tests/test_adu_permits.py
+  what: 'Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters), following the Version A example; a # comment above all 27 tests naming the real Mesa or Tempe permit
+    and the expected outcome; class docstrings and section sentences.'
+- file: scripts/fetch_az_adu_permits.py
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters); Args/Returns/Raises for get_json, site_key, the two city downloads and main; section sentences.
+- file: scripts/build_provenance.py
+  what: Header now says what the Dataset Inventory is for; Args/Returns for every function; section sentences.
+- file: tests/test_build_provenance.py
+  what: 'Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters) and run command; # comment above every test; comment on the DATASET fixture.'
+- file: scripts/checks/agent_schedule.py
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters) (what the AI reviewer agents are and when one is due); Args/Returns for coverage_problems, last_review,
+    changed_since, reasons_due and status; section sentences.
+- file: tests/test_agent_schedule.py
+  what: 'Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters); # comment above every test; moved the docstring on test_comment_only_change_is_not_a_change to
+    a # comment (test methods carry no docstrings).'
+- file: scripts/checks/check_comment_only.py
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters) (why the commenter's edits must be checked); Args/Returns/Raises for the normalizers and problems_since;
+    section sentences.
+- file: tests/test_check_comment_only.py
+  what: 'Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters); # comment above all 17 tests describing each snippet pair and the expected verdict.'
+- file: scripts/checks/check_locked_files.py
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters) (what a locked file and a SHA-256 fingerprint are); Args/Returns for check(); section sentences.
+- file: tests/test_locked_files.py
+  what: 'Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters); # comment above every test; class docstrings.'
+- file: scripts/checks/check_sbom.py
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters) (what an SBOM and a manifest are); compare() docstring now matches the CODE_STYLE example; Args/Returns
+    throughout; section sentences.
+- file: tests/test_check_sbom.py
+  what: 'Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters); # comment above every test.'
+- file: scripts/checks/check_reviews.py
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters) (the three review formats and why incomplete reviews are rejected); Args/Returns for every check;
+    section sentences.
+- file: tests/test_check_reviews.py
+  what: 'Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters); # comment above every test, stating the broken field and expected error count.'
+- file: scripts/checks/check_template.py
+  what: Background paragraph after the unchanged first line (it is the --help text); Args/Returns for check, in_order,
+    split_fill_in and pin; section sentences.
+- file: tests/test_check_template.py
+  what: 'Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters); # comment above every test; helper docstrings.'
+- file: scripts/checks/summarize_tests.py
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters) (what the skip messages are and why the summary exists); Args/Returns for parse, upcoming and main;
+    sentences under the three markers inside main().
+- file: tests/test_summarize_tests.py
+  what: 'Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters); # comment above every test.'
+- file: scripts/checks/check_requirements.py
+  what: Background paragraph after the unchanged first line (it is the --help text); Args/Returns for check_structure,
+    the helper checks, check_guidance_quotes, check_documents, render and main; section sentences.
+- file: tests/test_check_requirements.py
+  what: 'Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters); # comment above all 35 tests naming the rule broken and the error expected; section sentences;
+    helper docstrings start with a verb.'
+- file: tests/test_challenge_requirements.py
+  what: 'Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters) (what a `ci` requirement is); # comment above all 62 tests stating the requirement in plain words
+    and the expected outcome (pass, known gap, pending, a person''s check); a one-line docstring for every nested
+    check(); sentences under all 14 section markers; helper docstrings with Raises.'
+- file: scripts/get_ai_model.py
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters) (the in-browser AI assistant and why only this script touches the internet); Args/Returns/Raises
+    for record, plan and install; section sentences.
+- file: scripts/serve_dashboard.py
+  what: Background paragraph after the unchanged first line (it is the --help text), defining Ollama; fuller docstrings
+    for resolve, do_GET, do_POST and main; section sentences.
+- file: scripts/get_data.sh
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters) (BPS, ACS, ADU and why data are not committed); Google-style Arguments/Outputs/Returns comments
+    for sha, relpath, log, need, fetch and lower; sentences under the Settings, tools, Helpers, BPS and HCD markers.
+- file: scripts/run.sh
+  what: Header explains the setup/run/test command contract and how to run it.
+- file: scripts/setup.sh
+  what: Header explains the command contract, what is installed where, and how to run it.
+- file: scripts/test.sh
+  what: Header lists what the test command runs and that the pre-commit hook and CI run it; sentence under the summary
+    marker; the history-fetch comment names the check that needs it.
+- file: design/build_mockup_data.py
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters) (the mockups, HB 2720, ADUs, why the data are reshaped); corrected 'standard library only' (PyYAML
+    and openpyxl are also needed); Args/Returns for every reader and writer; section sentences.
+- file: design/mockups/v4/js/main.js
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters); sentences under both markers.
+- file: design/mockups/v4/js/core.js
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters) (state roles and state packs); JSDoc @param/@returns for css, parseCSV and subnav, and for fmt/fmt0;
+    the block comment under State packs is now // comments with a section sentence.
+- file: design/mockups/v4/js/ai.js
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters); JSDoc @param/@returns for the three figures functions and open; section sentences.
+- file: design/mockups/v4/js/model.js
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters) (the three reforms, baseline, illustrative status); JSDoc for rng, feas, baseLevel, rampF, rampRemaining,
+    covered, simulate, summarize, summaryWith and sensitivity (the last two were /* */ comments); section sentences.
+- file: design/mockups/v4/js/checks.js
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters); JSDoc for ok, describe, runSpec, fromModel, suggest, fromRequest and addSpec; section sentences;
+    fixed the comment that said user checks are saved in this browser (they are memory only, D-048).
+- file: design/mockups/v4/js/pages.js
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters); JSDoc @param for decLink, research_sub, researchArizona, researchEvidence and pick; section sentences.
+- file: design/mockups/v4/js/intake.js
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters) (the four gates and why they exist); JSDoc for check, renderAdd, draftFor, renderState and toYAML;
+    gateLab got its own docstring; STORE's block comment is now // comments; section sentences; comments on the
+    inner helpers.
+- file: design/mockups/v4/js/chat.js
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters); JSDoc for intent, send, checkAction, guessCategory, dataAction, actionHTML, mdToHtml and askFrom;
+    renderSetup's /* */ comment is now JSDoc; section sentences; comments on inner helpers.
+- file: design/mockups/v4/js/llm.js
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters) (why models run locally); JSDoc for checkSecure, downloadBrowser, removeBrowser, pullOllama, menu,
+    loadBrowser, retrieve, thinkSplitter, run and json (three were /* */ comments); section sentences.
+- file: design/mockups/v4/js/audit_data.js
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters); JSDoc @param for every section-drawing function; sentences under both markers; comments on the
+    form helpers.
+- file: design/mockups/v4/js/explore.js
+  what: Version A header (first line in real-world terms, background with domain terms defined, what it does, why
+    it matters); a why-sentence under all 15 section markers; JSDoc @param/@returns for placeAdded, placeYear, countyYear
+    and blend; comments on inner helpers.
 questions:
-  - design/mockups/v4/js/explore.js:115 stateTotalAt is never called, and packId (line 10) is set in show() but never read. Left over, or meant for something still to come?
-  - design/mockups/v4/js/explore.js:8 LAST_HIST = 2025 is fixed, and the county table reads p.permits[15] under a "Permits 2025" heading (line 295). Should these follow the state pack's last Census year (pk.lastCensus) so the 2027 start year works when 2026 data arrive?
-  - design/mockups/v4/js/audit_data.js:92 auditPredictions reads SITE.prereg.forward_predictions into fp but never uses it, and the third field of each row (e.g. "washington") is unused. Should the cards read the pre-registration's slots?
-  - design/mockups/v4/js/intake.js:174 "Reset draft" removes localStorage hc.v4.pack.<fips>, but drafts are kept in the in-memory STORE (D-048), so the reset seems not to clear the draft. Intended?
-  - design/mockups/v4/js/chat.js:58 send() reads out.usage, out.fellBack, out.refusal, out.sentFigures and out.claudeBlocks, which LLM.run never returns (only text, thinking, model). Left over from the earlier Claude chat (D-045)?
-  - design/mockups/v4/js/audit_data.js:40 the Add a check card says "Saved in this browser", but checks are memory only (D-048). Should the text change?
-  - design/mockups/v4/js/pages.js:16 Home says ranges come from 10,000 simulations (also lines 42 and 99), but model.js:19 uses K = 600 draws; pages.js:58 says "Ask Claude anything" though AI is local only. Is the text about the planned model, or stale?
-  - design/mockups/v4/js/model.js:107 the illustrative constants (take-up 0.0026, tau = years / 2.3, draw spreads, $350,000 in feas, ENACTED_RATE 0.0006 at line 72, the 1.5-year ramp in rampF at line 69) have no stated source. Placeholders to label as such, or from a document?
-  - src/housing_model/ingest/adu_permits.py:54 where does DEDUP_WINDOW_DAYS = 540 come from? A source or decision entry would make a good comment.
-  - src/housing_model/ingest/adu_permits.py:70 EXISTING_ADU has `AN\s+|AN\s+` twice; was one meant to be `A\s+`?
-  - design/build_mockup_data.py:331 is 75,000 here HB 2720's population cutoff (model.js calls it LAW)? If so, the comment can say so.
-  - scripts/get_data.sh:125 why does a download with no filters.txt count as having used "places=AZ CA MN OR|counties=AZ|county_subdivisions="?
-  - scripts/checks/check_requirements.py:599 the --check help text names only CHALLENGE_REQUIREMENTS.md, but the check covers all four views.
-  - scripts/serve_dashboard.py:141 the allowlist branch checks startswith(realpath(target)) without the os.sep the /models/ branch adds (line 132). Intended?
+- design/mockups/v4/js/explore.js:146 stateTotalAt is never called, and packId (line 18) is set in show() but never
+  read. Left over, or meant for something still to come?
+- design/mockups/v4/js/explore.js:16 LAST_HIST = 2025 is fixed, and the county table reads p.permits[15] under a
+  "Permits 2025" heading (line 333). Should these follow the state pack's last Census year (pk.lastCensus) so the
+  2027 start year works when 2026 data arrive?
+- design/mockups/v4/js/audit_data.js:110 auditPredictions reads SITE.prereg.forward_predictions into fp but never
+  uses it, and the third field of each row (e.g. "washington") is unused. Should the cards read the pre-registration's
+  slots?
+- design/mockups/v4/js/intake.js:212 "Reset draft" removes localStorage hc.v4.pack.<fips>, but drafts are kept in
+  the in-memory STORE (D-048), so the reset seems not to clear the draft. Intended?
+- design/mockups/v4/js/chat.js:73 send() reads out.usage, out.fellBack, out.refusal, out.sentFigures and out.claudeBlocks,
+  which LLM.run never returns (only text, thinking, model). Left over from the earlier Claude chat (D-045)?
+- design/mockups/v4/js/audit_data.js:50 the Add a check card says "Saved in this browser", but checks are memory
+  only (D-048); this run fixed the matching code comment in checks.js, but the page text is code. Should the text
+  change?
+- design/mockups/v4/js/pages.js:27 Home says ranges come from 10,000 simulations (also in How it works and Method),
+  but model.js:34 uses K = 600 draws; pages.js:69 says "Ask Claude anything" though AI is local only. Is the text
+  about the planned model, or stale?
+- design/mockups/v4/js/model.js:142 the illustrative constants (take-up 0.0026, tau = years / 2.3, draw spreads,
+  $350,000 in feas, ENACTED_RATE 0.0006 at line 106, the 1.5-year ramp in rampF at line 103) have no stated source.
+  Placeholders to label as such, or from a document?
+- src/housing_model/ingest/adu_permits.py:67 where does DEDUP_WINDOW_DAYS = 540 come from? A source or decision
+  entry would make a good comment.
+- src/housing_model/ingest/adu_permits.py:83 EXISTING_ADU has `AN\s+|AN\s+` twice; was one meant to be `A\s+`?
+- design/build_mockup_data.py:422 is 75,000 here HB 2720's population cutoff (model.js calls it LAW)? If so, the
+  comment can say so.
+- design/build_mockup_data.py:165 acs_rows reads acs5_2024_places_az_ca_mn_or_counties_az.csv, but scripts/get_data.sh
+  by default also keeps county subdivisions (CT ME NH VT) and then names the file ..._cousubs_ct_me_nh_vt.csv. Does
+  the build need ACS_COUNTY_SUBDIVISION_STATES= set, or should it find the file another way? (new this run)
+- scripts/get_data.sh:158 why does a download with no filters.txt count as having used "places=AZ CA MN OR|counties=AZ|county_subdivisions="?
+- scripts/checks/check_requirements.py:676 the --check help text names only CHALLENGE_REQUIREMENTS.md, but the check
+  covers all four views.
+- scripts/serve_dashboard.py:158 the allowlist branch checks startswith(realpath(target)) without the os.sep the
+  /models/ branch adds. Intended?

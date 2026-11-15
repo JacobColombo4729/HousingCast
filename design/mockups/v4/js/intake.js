@@ -1,14 +1,23 @@
 "use strict";
 /** @file Check new data before it is used (A6 §5, D-039, D-043): the "Add data" and "Add or update a state" wizard.
-   Both use the data contract from config/states/TEMPLATE.yaml. The format and quality checks
+
+   HousingCast is meant to grow: anyone can offer a new table (say, a city's own permit counts) or
+   set up a new state. Before such data could reach the model it passes four gates: fit (the right
+   columns and numbers), quality (no repeats, whole places, consistent geography), integrity (a
+   declared source, no unexplained conflict with the official figures) and value (whether it
+   improves the model's accuracy), and is labelled with quality flags. Why it matters: one bad
+   file could otherwise move every estimate. Both use the data contract from config/states/TEMPLATE.yaml. The format and quality checks
    here really run, in the browser, against the data the page holds. Gates 3 (influence) and
    4 (value) need a model release, so they show as pending. Nothing is sent anywhere, AI never sees
    the files or the log (D-048), and nothing is saved: everything ends when the page reloads. */
-/* Memory only (D-048): submissions, pack drafts and added checks may be confidential, so nothing is written
-   to browser storage. Everything ends when the page reloads; use the export buttons to keep it. */
+// Memory only (D-048): submissions, pack drafts and added checks may be confidential, so nothing is
+// written to browser storage. Everything ends when the page reloads; use the export buttons to keep it.
+// STORE.get(key, default) and STORE.set(key, value) are shared by every tab.
 const STORE = (function(){ const m=new Map(); return { get(k, d){ return m.has(k) ? m.get(k) : d; }, set(k, v){ m.set(k, v); } }; })();
 const INTAKE = (function(){
   // --- Data the checks compare against ---
+  // New rows are compared with what the page already holds (Census permits, Mesa and Tempe ADU
+  // counts), indexed here for quick lookup.
   const AZ = window.AZ_DATA, CUR_YEAR = 2026;
   const userLog = STORE.get("userlog", []);
   const byKey = Object.fromEntries(AZ.places.map(p=>[p.key,p]));
@@ -24,8 +33,18 @@ const INTAKE = (function(){
   const stateName = f => (usStates.find(s=>s.fips===f)||{}).name || f;
 
   // --- Checks (real) ---
+  // The four gates and the quality flags, run on the table in the browser.
 
-  /** Run the four gates (fit, quality, integrity, value) and flags on an uploaded table; returns {gates, flags, notes, outcome}. */
+  /**
+   * Run the four gates (fit, quality, integrity, value) and the quality flags on an uploaded table.
+   * @param {string} category - The data contract category, such as "permits" or "adu_counts".
+   * @param {string} fips - The state's FIPS code; comparisons with held data run for Arizona ("04").
+   * @param {Object[]} rows - The table's rows, as parseCSV returns them.
+   * @param {string[]} cols - Its column names.
+   * @returns {{gates: Object[], flags: Array<[string, string]>, notes: string[], outcome: string}}
+   *   One {name, status, text} per gate, the flags raised, notes, and the outcome (such as
+   *   "Rejected", "Needs review" or "Ready for the next release").
+   */
   function check(category, fips, rows, cols){
     // Gate 1, fit: required columns present and numbers where numbers belong.
     const c = cat(category), need = c.columns || [], res = {gates:[], flags:[], notes:[]};
@@ -75,6 +94,7 @@ const INTAKE = (function(){
   }
 
   // --- Sample files (built from real data, some deliberately wrong) ---
+  // Each sample shows a different gate or flag at work, so a reader can see the checks without a file of their own.
   const tempe=byName["tempe"], scott=byName["scottsdale"];
   const SAMPLES = [
     {id:"tempe", label:"Tempe permits 2024-2025, one value mistyped", category:"permits", fips:"04",
@@ -88,16 +108,22 @@ const INTAKE = (function(){
   ];
 
   // --- Add data ---
+  // The page where a reader uploads one table and sees each gate's result.
+  // Outcome -> CSS class for its coloured label.
   const outCls={"Accepted":"st-pass","Ready for the next release":"st-pass","Needs review":"st-rev","Context only":"st-wait","Rejected":"st-fail"};
-  /** CSS class and label for a gate result. */
+  /** The CSS class for a gate status (ok, no, rev, skip or pend). */
   const gateCls = s => ({ok:"ok",no:"no",rev:"rev",skip:"skip",pend:"skip"})[s];
+  /** The label shown for a gate status, such as "Passed" or "Pending release". */
   const gateLab = s => ({ok:"Passed",no:"Failed",rev:"Review",skip:"Not reached",pend:"Pending release"})[s];
-  /** The four gates as HTML boxes. */
+  /** The four gates of a check() result as HTML boxes. */
   function gatesHTML(res){ return `<div class="gates">${res.gates.map((g,i)=>`<div class="gate ${gateCls(g.status)}"><b>${i+1}. ${g.name}</b>${gateLab(g.status)}<div class="sub" style="margin:4px 0 0;font-size:11.5px">${esc(g.text)}</div></div>`).join("")}</div>`; }
-  /** The flags and notes as HTML. */
+  /** The flags and notes of a check() result as HTML. */
   function flagsHTML(res){ return res.flags.map(([k,t])=>`<p style="margin:6px 0"><span class="flag ${FLAGS[k][2]?"hard":""}">${FLAGS[k][0]}</span> ${esc(t)}</p>`).join("") + res.notes.map(n=>`<p class="sub" style="margin:4px 0">${esc(n)}</p>`).join(""); }
 
-  /** Draw the "Add data" page into el: choose a state and kind of data, upload a file or a sample, see the checks. */
+  /**
+   * Draw the "Add data" page: choose a state and kind of data, upload a file or a sample, see the checks.
+   * @param {HTMLElement} el - The page's container.
+   */
   function renderAdd(el){
     const stateOpts = usStates.map(s=>`<option value="${s.fips}" ${s.fips==="04"?"selected":""}>${s.name}${PACKS[s.fips]?"":" (no pack yet)"}</option>`).join("");
     el.innerHTML = `<section><p class="dek">Add a dataset to an existing state, or fill a gap. The format and quality checks run here, now, against the data HousingCast holds. ${REAL} Nothing leaves this computer, AI never sees the file, and nothing is saved after you reload.</p>
@@ -108,9 +134,11 @@ const INTAKE = (function(){
         <div class="row"><input type="file" id="ad-file" accept=".csv,text/csv"><span class="sub" style="margin:0">CSV with a header row</span></div>
         <p class="sub" style="margin:14px 0 6px">Or try a sample file:</p><div class="row">${SAMPLES.map(s=>`<button class="btn ghost small" data-sample="${s.id}">${esc(s.label)}</button>`).join("")}</div>
       </div><div class="card" id="ad-result"><h3>Checks</h3><p class="sub">Choose a file or a sample to run the checks.</p></div></div></section>`;
+    // Explain the chosen kind of data: why it matters, where to get it and the columns it needs.
     const help=()=>{ const c=cat(document.getElementById("ad-cat").value);
       document.getElementById("ad-help").innerHTML = `<p style="margin:0"><b>${esc(c.label)}</b> ${c.required?'<span class="status st-rev">required for predictions</span>':'<span class="status st-wait">recommended</span>'}</p><p class="sub" style="margin:4px 0">${esc(c.why)}</p><p class="sub" style="margin:4px 0"><b>Where to get it:</b> ${esc(c.where)}</p>${c.columns.length?`<p class="sub" style="margin:4px 0"><b>Columns:</b> ${c.columns.map(x=>`<code>${x}</code>`).join(" ")} · add <code>source</code> on every row</p>`:""}`; };
     document.getElementById("ad-cat").onchange=help; help();
+    // Check a file's text and show the gates, flags and outcome, with a button to add it to the data log.
     const run=(text,name)=>{ const rows=parseCSV(text), cols=rows.columns||[], category=document.getElementById("ad-cat").value, fips=document.getElementById("ad-state").value;
       const res=check(category,fips,rows,cols), out=document.getElementById("ad-result");
       out.innerHTML = `<div class="kicker">${esc(stateName(fips))} · ${esc(cat(category).label)}</div><h3>${esc(name)}</h3><p class="sub">${rows.length} rows · columns: ${cols.map(c=>`<code>${esc(c)}</code>`).join(" ")}</p>
@@ -125,8 +153,14 @@ const INTAKE = (function(){
   function addLog(entry){ userLog.unshift(entry); STORE.set("userlog", userLog); }
 
   // --- State pack wizard ---
+  // A guided form that walks through every data contract category for a state and produces its
+  // pack file (config/states/<ST>.yaml) for a person to review.
   const STATUS = ["complete","partial","missing","not_applicable"];
-  /** The draft pack for a state: the saved draft, else a copy of its committed pack, else a blank one. */
+  /**
+   * The draft pack for a state: the draft kept in memory, else a copy of its committed pack, else a blank one.
+   * @param {string} fips - The state's FIPS code.
+   * @returns {Object} The draft: state, roles, forecast, reforms, future items and status per category.
+   */
   function draftFor(fips){
     const saved = STORE.get("pack."+fips, null); if(saved) return saved;
     const pk = PACKS[fips], raw = pk ? pk.raw : null;
@@ -136,7 +170,11 @@ const INTAKE = (function(){
       reforms: raw ? raw.reforms.map(r=>r.type) : [],
       future: [], status: Object.fromEntries(CONTRACT.map(c=>[c.key, raw&&raw.status[c.key] ? {status:raw.status[c.key].status, sources:(raw.status[c.key].sources||[]).join("; "), notes:raw.status[c.key].notes||""} : {status:c.key==="boundaries"?"complete":"missing", sources:c.key==="boundaries"?"us-atlas 3.0.1 counties":"", notes:""}])) };
   }
-  /** Draw the state pack wizard for fips (Nevada by default) and wire its controls. */
+  /**
+   * Draw the state pack wizard and wire its controls; every change updates the draft in memory.
+   * @param {HTMLElement} el - The page's container.
+   * @param {string} [fips] - The state's FIPS code; Nevada ("32") by default.
+   */
   function renderState(el, fips){
     fips = fips || "32";
     const D = draftFor(fips), save=()=>STORE.set("pack."+fips, D);
@@ -193,8 +231,13 @@ const INTAKE = (function(){
       try { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([t],{type:"text/yaml"})); a.download=(D.state.abbr||"STATE")+".yaml"; document.body.appendChild(a); a.click(); a.remove(); } catch(e){} };
     document.getElementById("sw-sub").onclick=()=>{ addLog({d:new Date().toISOString().slice(0,10),who:"You (this computer)",st:D.state.abbr||stateName(fips),ds:`State pack ${PACKS[fips]?"update":"(new)"}: ${D.state.name}`,g:["ok",done===req.length?"ok":"rev","rev","skip"],out:"Needs review",fl:[],rel:"—",note:`${done} of ${req.length} required and ${recDone} of ${rec.length} recommended categories complete. A person reviews the pack before it is merged into config/states/.`,mine:true}); location.hash="data/log"; };
   }
-  /** The draft as a pack file in the config/states/TEMPLATE.yaml format. */
+  /**
+   * Write a draft as a pack file in the config/states/TEMPLATE.yaml format.
+   * @param {Object} D - The draft from draftFor().
+   * @returns {string} The YAML text.
+   */
   function toYAML(D){
+    // Write a value as YAML: plain if it is simple text, quoted otherwise, and "" if empty.
     const q=v=>v===null||v===undefined||v===""?'""':(/^[\w ./()-]+$/.test(String(v))&&!/^\d/.test(String(v))?String(v):JSON.stringify(String(v)));
     const L=[`# ${D.state.name} state pack (format: config/states/TEMPLATE.yaml)`,`# Drafted in the HousingCast data wizard on ${new Date().toISOString().slice(0,10)}`,"",
       "state:",`  name: ${q(D.state.name)}`,`  abbr: ${q(D.state.abbr)}`,`  fips: "${D.state.fips}"`,"",
@@ -209,5 +252,6 @@ const INTAKE = (function(){
       L.push(`  ${(c.key+":").padEnd(14)}{${parts.join(", ")}}`); });
     return L.join("\n")+"\n";
   }
+  // What the Data tab and the chat may use.
   return {renderAdd, renderState, userLog, check, SAMPLES, toYAML, addLog, states:()=>usStates, stateName};
 })();

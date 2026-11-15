@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 """Check that the organizers' starter template files are intact (decision log D-071).
 
+Background: the housing challenge's organizers gave every team a starter template repository
+(a README, a submission checklist, CI settings and similar files). Teams may fill in its
+placeholders and add to it, but must not remove or rewrite what the organizers wrote. This
+script compares each template file in HousingCast with the organizers' version under the rule
+(policy) recorded for it. Why it matters: it proves the submission still contains everything
+the organizers require, and it runs in the test suite and CI.
+
 Every file from the starter template (theturnout/housing-challenge-starter-template,
 pinned in config/template_manifest.yaml) must still exist, and may change only as
 its policy allows:
@@ -43,14 +50,16 @@ LINK = re.compile(r"\[[^\]]*\]\([^)]*\)")
 
 
 # --- Compare text line by line ---
+# Small tools the policies share: a file fingerprint, a spacing-blind line form, splitting a
+# template into fixed text and placeholders, and an in-order search.
 
 def sha256(data):
-    """The SHA-256 hash of bytes, as hex."""
+    """Return the SHA-256 fingerprint of some bytes, as hex."""
     return hashlib.sha256(data).hexdigest()
 
 
 def squash(line):
-    """Compare lines ignoring leading, trailing and repeated spaces."""
+    """Return a line with leading and trailing spaces removed and every run of spaces collapsed to one, so spacing edits do not count."""
     return re.sub(r"\s+", " ", line).strip()
 
 
@@ -60,7 +69,10 @@ def split_fill_in(text, skip_comment_block=False):
     A placeholder is any text in [square brackets] that is not a Markdown link;
     a placeholder can span several lines. With skip_comment_block, an HTML
     comment block (<!-- ... -->) is neither kept nor a placeholder: the README
-    template tells teams to delete it.
+    template tells teams to delete it. Empty lines are dropped and spacing is squashed.
+
+    Returns:
+        (lines that must stay, placeholder lines that teams should replace).
     """
     keep, placeholders = [], []
     in_placeholder = in_comment = False
@@ -85,7 +97,12 @@ def split_fill_in(text, skip_comment_block=False):
 
 
 def in_order(needles, haystack):
-    """Return the first needle not found in order in haystack, or None."""
+    """Return the first required line not found, in order, among the current lines, or None if all are there.
+
+    Args:
+        needles: The lines that must appear, in this order.
+        haystack: The file's current lines; other lines may sit between them.
+    """
     it = iter(haystack)
     for needle in needles:
         if not any(needle == hay for hay in it):
@@ -94,9 +111,22 @@ def in_order(needles, haystack):
 
 
 # --- Check each template file against its policy ---
+# The check itself: each file in the manifest is held to its own policy.
 
 def check(manifest_path=MANIFEST, root=ROOT, today=None):
-    """Return (problems, notes); notes list placeholders not yet replaced, which fail only from the deadline."""
+    """Check every starter template file against its policy in the manifest.
+
+    Placeholders not yet replaced are only notes until the manifest's `placeholder_deadline`;
+    from that day they become a problem.
+
+    Args:
+        manifest_path: config/template_manifest.yaml by default.
+        root: The repository root.
+        today: The date to compare with the deadline; today by default.
+
+    Returns:
+        (problems, notes): readable messages; any problem fails the check.
+    """
     with open(manifest_path, encoding="utf-8") as f:
         manifest = yaml.safe_load(f) or {}
     today = today or datetime.date.today()
@@ -144,9 +174,17 @@ def check(manifest_path=MANIFEST, root=ROOT, today=None):
 
 
 # --- Re-pin the manifest to a template clone ---
+# Used only when the organizers update their template and a decision says to follow them.
 
 def pin(template_dir, manifest_path=MANIFEST, root=ROOT):
-    """Rebuild the manifest from a template clone, keeping policies and decisions."""
+    """Rebuild the manifest from a local copy (clone) of the organizers' template, keeping each file's policy and decision.
+
+    New template files get the locked policy. Configured files are pinned to our current version.
+    The manifest's comment header is kept and everything from "template:" on is rewritten.
+
+    Returns:
+        (the template's commit, the number of template files).
+    """
     with open(manifest_path, encoding="utf-8") as f:
         old = yaml.safe_load(f) or {}
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=template_dir,
@@ -185,9 +223,10 @@ def pin(template_dir, manifest_path=MANIFEST, root=ROOT):
 
 
 # --- Command line ---
+# Runs the check (or the re-pin), prints the notes and problems, and sets the exit code CI relies on.
 
 def main():
-    """Check the template files, or re-pin with --pin; return the exit code."""
+    """Check the template files, or re-pin the manifest with --pin; return the exit code (0 on success, 1 on any problem)."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--pin", metavar="TEMPLATE_DIR", help="rebuild the manifest from a template clone")
     args = parser.parse_args()

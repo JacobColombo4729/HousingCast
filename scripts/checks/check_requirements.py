@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
 """Check the challenge requirements and build their readable view.
 
+Background: HousingCast is an entry in a housing-policy challenge whose organizers set the rules
+in two PDFs, the Official Rules and the Participant Handbook. The team copied every requirement
+from them word for word into YAML files, with our own record of where each one stands, so
+nothing is missed. This script checks that those files are complete and consistent (every
+sentence of the PDFs accounted for, every requirement traced to a sentence, the PDFs unchanged)
+and writes the Markdown pages people read on GitHub. Why it matters: these pages are how the
+team, and judges, see which requirements are met; the test suite runs this check on every run.
+
 Three source files in docs/challenge-requirements/ (decision log D-055 to D-063):
 
     challenge_requirements.yaml  what the Official Rules and the Handbook say, and nothing else,
@@ -106,9 +114,10 @@ SECTIONS = [  # (key, title, pattern an ID must match in full)
 ]
 
 # --- Load the source files ---
+# All checks and views start from the same four parsed files.
 
 def load():
-    """The four source YAML files, parsed: {"requirements", "status", "coverage", "guidance"}."""
+    """Read the four source YAML files, parsed, as {"requirements", "status", "coverage", "guidance"}."""
     data = {}
     for key, path in FILES.items():
         with open(path, encoding="utf-8") as f:
@@ -117,9 +126,11 @@ def load():
 
 
 # --- Build the STATUS.md and COVERAGE.md views ---
+# The two simpler pages: our tracking of each requirement, and how every sentence of the PDFs
+# was accounted for.
 
 def _cell(text):
-    """Text made safe for one Markdown table cell (pipes escaped, line breaks removed)."""
+    """Return text made safe for one Markdown table cell (pipes escaped, line breaks removed)."""
     return str(text).replace("|", "\\|").replace("\n", " ")
 
 
@@ -137,7 +148,7 @@ Our own tracking of where each requirement stands. Nothing here is a challenge r
 
 
 def format_status(st):
-    """The text of STATUS.md, from status.yaml."""
+    """Return the text of STATUS.md: one table line per requirement with its status, check, evidence, date and notes, from status.yaml."""
     lines = [STATUS_INTRO, "", f"Updated: {st['updated']}", "", "| " + " | ".join(STATUS_HEADER) + " |",
              "|" + "---|" * len(STATUS_HEADER)]
     for s in st["status"]:
@@ -162,7 +173,7 @@ Only the first words of each segment are stored: the documents are the organizer
 
 
 def format_coverage(cov):
-    """The text of COVERAGE.md, from coverage.yaml."""
+    """Return the text of COVERAGE.md, from coverage.yaml: the exclusion categories, then one table per PDF with every segment (sentence, list item or heading)."""
     ex = cov["exclusions"]
     lines = [COVERAGE_INTRO, "", f"Version: {cov['version']} · Splitter: {cov['splitter']}", "",
              "## Exclusions", "", f"Rule: {ex['rule']}", "",
@@ -181,7 +192,7 @@ def format_coverage(cov):
 
 
 def section_of(rid):
-    """The (key, title) of the section an ID belongs to, or None."""
+    """Return the (key, title) of the section a requirement ID belongs to, such as ("GATE", "Eligibility gates (pass/fail)") for GATE-3, or None."""
     for key, title, pattern in SECTIONS:
         if re.fullmatch(pattern, rid or ""):
             return key, title
@@ -189,19 +200,27 @@ def section_of(rid):
 
 
 def categories(data):
-    """Exclusion categories, in order (first listed wins)."""
+    """Return the categories a PDF sentence can be excluded under, in order (first listed wins), from coverage.yaml."""
     return (data["coverage"].get("exclusions") or {}).get("categories") or []
 
 
 def codes(data):
-    """The exclusion category codes, in order."""
+    """Return the exclusion category codes, in order."""
     return [c["code"] for c in categories(data)]
 
 
 # --- Check the structure of the source files ---
+# Check 1 in the module docstring: the files agree with each other and follow their own rules.
 
 def check_structure(data):
-    """Every structure problem across the source files, as a list of messages (check 1 above)."""
+    """Find every structure problem across the source files (check 1 above).
+
+    Args:
+        data: The parsed source files from load().
+
+    Returns:
+        One readable message per problem.
+    """
     # challenge_requirements.yaml: unique IDs, required fields, a kind and a basis that agree.
     errors = []
     req = data["requirements"]
@@ -301,9 +320,10 @@ def check_structure(data):
 
 
 # --- Helper checks: git-ignored paths, test names, reviewers, reminders, template guidance ---
+# Smaller checks that check_structure() runs, each for one field or one rule (with its decision).
 
 def _ignored_by_git(rel):
-    """True if git ignores this path, so it would not exist in a clean checkout."""
+    """Return True if git ignores this path, so it would not exist in a clean checkout (False if git is not installed)."""
     git = shutil.which("git")
     if not git:
         return False
@@ -316,6 +336,10 @@ def check_test_links(data, idset):
 
     Every requirement or template item marked `ci` has a test named after its ID
     (GATE-5 -> def test_GATE_5_...), and every such test names an item marked `ci`.
+    The tests are found by searching the text of every tests/test_*.py file.
+
+    Returns:
+        One readable message per mismatch.
     """
     errors = []
     tests_dir = os.path.join(ROOT, "tests")
@@ -337,7 +361,14 @@ def check_test_links(data, idset):
 
 
 def _reviewer_errors(entry, where):
-    """Reviewer (D-090): only on agent checks; must have a definition and a schedule entry (D-091)."""
+    """Check an entry's reviewer field: which AI agent judges it (D-090).
+
+    A reviewer is allowed only on items checked by an agent, and must have a definition in
+    .claude/agents/ and an entry in config/agent_schedule.yaml (D-091).
+
+    Returns:
+        A list with at most one message; empty when there is no problem or no reviewer.
+    """
     r = entry.get("reviewer")
     if not r:
         return []
@@ -351,7 +382,7 @@ def _reviewer_errors(entry, where):
 
 
 def _scheduled_agents():
-    """Agent names in config/agent_schedule.yaml (D-091)."""
+    """Return the agent names in config/agent_schedule.yaml (D-091), or an empty set if the file is missing."""
     path = os.path.join(ROOT, "config", "agent_schedule.yaml")
     if not os.path.exists(path):
         return set()
@@ -364,6 +395,9 @@ def _recheck_errors(entry, where):
 
     recheck_days (D-080): a whole number of days, only on items a person checks.
     remind (D-081): a non-empty sentence printed by every test run.
+
+    Returns:
+        A list with at most one message.
     """
     if "remind" in entry and not (isinstance(entry["remind"], str) and entry["remind"].strip()):
         return [f"{where}: remind must be a non-empty sentence"]
@@ -378,7 +412,19 @@ def _recheck_errors(entry, where):
 
 
 def check_guidance_structure(data, idset):
-    """template_guidance.yaml: IDs, links to requirements, statuses, paths."""
+    """Check template_guidance.yaml, the record of what the organizers' starter template adds beyond the two PDFs.
+
+    Each guidance (TG-n) and discrepancy (TD-n) entry needs a unique ID, a source file that
+    exists and a quote, links to known requirements, a valid status and check, and (for
+    guidance) evidence paths that exist in a clean checkout.
+
+    Args:
+        data: The parsed source files from load().
+        idset: The requirement IDs from challenge_requirements.yaml.
+
+    Returns:
+        One readable message per problem.
+    """
     errors = []
     g = data["guidance"]
     seen = set()
@@ -414,9 +460,17 @@ def check_guidance_structure(data, idset):
 
 
 # --- Check against outside sources: the template's git history and the challenge PDFs ---
+# Check 2 in the module docstring, plus the template quotes: the words we quote must still match
+# what the organizers wrote.
 
 def check_guidance_quotes(data):
-    """Each quote must appear in its template file as first committed. Returns (errors, notes)."""
+    """Check that each template-guidance quote appears, word for word, in its template file as first committed.
+
+    Spacing differences are ignored. Files whose commit git cannot show are skipped and noted.
+
+    Returns:
+        (errors, notes): readable messages; only errors fail the check.
+    """
     g = data["guidance"]
     commit = str(g.get("template_commit", ""))
     errors, notes, cache = [], [], {}
@@ -443,7 +497,14 @@ def check_guidance_quotes(data):
 
 
 def check_documents(data):
-    """The challenge PDFs must match their pinned SHA-256 fingerprints. Returns (errors, notes)."""
+    """Check that the organizers' PDFs still match their pinned SHA-256 fingerprints, so a changed rule is noticed.
+
+    A missing PDF is an error on a person's computer, but only a note in CI (where the CI
+    environment variable is set).
+
+    Returns:
+        (errors, notes): readable messages; only errors fail the check.
+    """
     errors, notes = [], []
     for doc in data["requirements"].get("documents") or []:
         path = os.path.join(ROOT, doc["local_copy"])
@@ -464,14 +525,19 @@ def check_documents(data):
 
 
 # --- Build the CHALLENGE_REQUIREMENTS.md and TEMPLATE_GUIDANCE.md views ---
+# The two main reading pages: every requirement with our status, and the template's extra guidance.
 
 def esc(text):
-    """Text made safe for one Markdown table cell (same as _cell)."""
+    """Return text made safe for one Markdown table cell (same as _cell)."""
     return str(text).replace("|", "\\|").replace("\n", " ")
 
 
 def render(data):
-    """The text of CHALLENGE_REQUIREMENTS.md: every requirement with our status, plus coverage and kind rules."""
+    """Return the text of CHALLENGE_REQUIREMENTS.md: every requirement with our status, plus coverage and kind rules.
+
+    The page has a status count per kind, the coverage of each PDF, the exclusion categories,
+    the rules that decide each requirement's kind, and then one table per section of requirements.
+    """
     # Title and introduction.
     req = data["requirements"]
     reqs = req.get("requirements") or []
@@ -565,7 +631,7 @@ Each quote is verbatim from the template file as first committed to this reposit
 
 
 def format_guidance(g):
-    """The text of TEMPLATE_GUIDANCE.md, from template_guidance.yaml."""
+    """Return the text of TEMPLATE_GUIDANCE.md, from template_guidance.yaml: a status count, one table per template file, then the discrepancies."""
     items = g.get("guidance") or []
     lines = [GUIDANCE_INTRO, "", f"Version {g.get('version')} · updated {g.get('updated')} · template commit `{g.get('template_commit')}`",
              "", "## Status at a glance", "", "| Status | Items |", "|---|---|"]
@@ -598,9 +664,14 @@ def format_guidance(g):
 
 
 # --- Command line ---
+# Runs checks 1 to 3 in order, then writes the views or (in CI) only reports whether they are stale.
 
 def main():
-    """Run every check, then write the Markdown views (or with --check, fail if any is stale)."""
+    """Run every check, then write the Markdown views (or with --check, fail if any is stale).
+
+    Returns:
+        The exit code: 0 when everything passes, 1 otherwise.
+    """
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="do not write; fail if CHALLENGE_REQUIREMENTS.md is stale")
     args = parser.parse_args()
@@ -615,7 +686,7 @@ def main():
     notes += guidance_notes
 
     def views(d):
-        """All four Markdown views for the parsed source files d: {view key: text}."""
+        """Return all four Markdown views for the parsed source files d, as {view key: text}."""
         return {"requirements": render(d), "status": format_status(d["status"]),
                 "coverage": format_coverage(d["coverage"]), "guidance": format_guidance(d["guidance"])}
 

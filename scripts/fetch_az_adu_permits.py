@@ -1,6 +1,17 @@
-"""Download ADU-candidate building permits from Arizona city open data portals.
+"""Download the building permits from Mesa and Tempe, Arizona, that might be for new ADUs.
 
-Called by scripts/get_data.sh; standard library only.
+Background: an accessory dwelling unit (ADU) is a second, smaller home on a lot that already
+has a house, often called a casita or guest house in Arizona. Mesa and Tempe publish every
+building permit they issue on free, public open-data websites, so HousingCast can see how
+many ADUs are actually being built.
+
+What this script does: it asks each city's website, page by page, for every permit whose
+text mentions an ADU, casita or guest house, keeps the columns the cleaning step needs,
+replaces addresses with an anonymous key, and saves one CSV file per city. Why it matters:
+these files are the raw evidence for the ADU counts; src/housing_model/ingest/adu_permits.py
+turns them into counts.
+
+Called by scripts/get_data.sh; uses the Python standard library only. To run it by hand:
 
     python3 -I scripts/fetch_az_adu_permits.py OUT_DIR
 
@@ -30,6 +41,8 @@ import urllib.parse
 import urllib.request
 
 # --- Data sources and the columns we keep ---
+# Where each city's permits live, the text search sent to each, and the columns kept, so a
+# reader can check exactly what is asked for and what is stored.
 
 USER_AGENT = "HousingCast data download (open-source research project)"
 PAGE = 2000  # records per request
@@ -70,9 +83,22 @@ COLUMNS = [
 
 
 # --- Shared helpers ---
+# Small tools both city downloads use: a patient web request, the anonymous property key and
+# a common date format.
 
 def get_json(url, params, tries=4):
-    """GET a JSON response, retrying with a growing wait (2, 4, 6 seconds) before giving up."""
+    """Ask a city's open-data website for one page of records, retrying if the request fails.
+
+    Waits 2, 4 and 6 seconds between attempts and re-raises the last error after `tries` attempts.
+
+    Args:
+        url: The website's query address.
+        params: The query settings, added to the address.
+        tries: How many attempts to make before giving up.
+
+    Returns:
+        The decoded JSON response.
+    """
     full = url + "?" + urllib.parse.urlencode(params)
     for attempt in range(tries):
         try:
@@ -86,7 +112,16 @@ def get_json(url, params, tries=4):
 
 
 def site_key(city, *candidates):
-    """Anonymous, stable key for a property: hash of the first non-empty value."""
+    """Give a property an anonymous, stable key, so its permits can be matched without storing where it is.
+
+    Args:
+        city: The city name, mixed into the hash so equal addresses in two cities differ.
+        *candidates: Identifiers in order of preference (parcel number, address); the first
+            one that is not empty after removing everything but letters and digits is used.
+
+    Returns:
+        The first 16 hex characters of SHA-256("<city>|<identifier>"), or "" if all are empty.
+    """
     for value in candidates:
         norm = re.sub(r"[^A-Z0-9]", "", str(value or "").upper())
         if norm:
@@ -95,7 +130,11 @@ def site_key(city, *candidates):
 
 
 def day(value):
-    """Normalize an ISO timestamp or epoch milliseconds to YYYY-MM-DD."""
+    """Write a permit date the same way for both cities, as YYYY-MM-DD.
+
+    Mesa sends ISO timestamps and Tempe sends milliseconds since 1970 (read as UTC); an empty
+    value becomes "".
+    """
     if value in (None, ""):
         return ""
     if isinstance(value, (int, float)):
@@ -104,9 +143,15 @@ def day(value):
 
 
 # --- Download each city, page by page ---
+# Each city runs different software (Mesa: Socrata, Tempe: ArcGIS), so each has its own
+# function that maps the city's fields onto the shared COLUMNS.
 
 def fetch_mesa():
-    """Every Mesa candidate permit, as rows with COLUMNS (address and parcel replaced by site_key)."""
+    """Download every Mesa permit that might be an ADU, with the parcel and address replaced by site_key.
+
+    Returns:
+        A list of dicts with the shared COLUMNS, requested PAGE records at a time.
+    """
     rows, offset = [], 0
     select = ",".join(MESA_KEEP + ["parcel_number", "property_address"])
     while True:
@@ -135,7 +180,14 @@ def fetch_mesa():
 
 
 def fetch_tempe():
-    """Every Tempe candidate permit, as rows with COLUMNS (address replaced by site_key)."""
+    """Download every Tempe permit that might be an ADU, with the address replaced by site_key.
+
+    Returns:
+        A list of dicts with the shared COLUMNS, requested PAGE records at a time.
+
+    Raises:
+        RuntimeError: If Tempe's website answers with an error.
+    """
     rows, offset = [], 0
     out_fields = ",".join(TEMPE_KEEP + ["OriginalAddress1"])
     while True:
@@ -169,9 +221,10 @@ def fetch_tempe():
 
 
 # --- Write the CSV files ---
+# Saving happens last and all at once, so an interrupted download never leaves a half-written file.
 
 def write(path, rows):
-    """Write rows to a CSV sorted by issue date, replacing the file only once it is complete."""
+    """Save one city's permits as a CSV sorted by issue date, replacing the old file only once the new one is complete."""
     tmp = path + ".part"
     with open(tmp, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=COLUMNS)
@@ -181,7 +234,10 @@ def write(path, rows):
 
 
 def main():
-    """Download both cities into OUT_DIR; exit with an error if a city returns no records."""
+    """Download Mesa's and then Tempe's candidate permits into OUT_DIR, one CSV file per city.
+
+    Exits with a usage message if OUT_DIR is missing, and with an error if a city returns no records.
+    """
     if len(sys.argv) != 2:
         sys.exit("usage: fetch_az_adu_permits.py OUT_DIR")
     out = sys.argv[1]
