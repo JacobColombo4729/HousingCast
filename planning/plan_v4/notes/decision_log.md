@@ -832,6 +832,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `docs/CODE_STYLE.md`, `ruff.toml`, `requirements.txt`, `scripts/test.sh`, `config/agent_schedule.yaml`, `CLAUDE.md`, `.claude/agents/commenter.md`, and docstrings in 11 Python files.
 
+### D-104 · How much to comment: Version A
+- **Date:** 2026-11-15 · **Decided by:** Jacob · **Amends:** D-103
+- **Decision:** Comments are written for a reader who can read code but does not know the project or housing policy, and every file header should be clear to a judge with no coding background. The level of detail is set by "Version A", now the reference excerpt in `docs/CODE_STYLE.md`: a file header with a plain-language first line, a short paragraph of background and what the code does in plain words, and why the file matters; docstrings for classes and functions; a sentence under each section marker saying why that group exists; and a `#` comment above each test describing the real situation it covers. Every sentence must be true of the code. Compared and not chosen: a more detailed guided version (about twice the length), a line-by-line narrated version (about three times), and a variant naming every step and outcome of the method.
+- **Why:** The earlier comments were too terse for an outsider; Version A explains what the code does and why at a length a reader will actually read.
+- **Reversibility:** easy.
+- **Where:** `docs/CODE_STYLE.md`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

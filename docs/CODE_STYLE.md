@@ -3,7 +3,7 @@
 HousingCast follows the published standard for each language, so any reviewer or judge recognises the
 style on sight and tools can check it. The commenter agent (`.claude/agents/commenter.md`) keeps the
 codebase consistent with this file; Ruff checks the Python part on every test run. Decision log D-103
-(replacing the house style of D-094).
+(replacing the house style of D-094); the level of detail is set by the Version A example (D-104).
 
 ## The one rule everywhere: the first line is the essence
 
@@ -11,6 +11,50 @@ The first line of every file header and docstring is one sentence, ending in a p
 file or function is for (DP-2 in `docs/DESIGN_PRINCIPLES.md`). In PEP 257 this is the summary line; in
 JSDoc it is the description's first sentence. A reader who reads only first lines should understand the
 codebase.
+
+## Who we write for, and how much
+
+Our reader can read code but does not know this project or housing policy, and a judge with no coding
+background should still follow every file header. So comments say what the code does in plain words,
+name the real things it works on (building permits, ADUs, packages, agents), and explain why. The
+reference is the excerpt below (Version A, D-104): a file header with a plain first line, a short
+paragraph of background and what the code does, and why the file matters; a docstring for each class
+and function; a sentence under each section marker saying why that group exists; and a `#` comment
+above each test describing the real situation it covers. Every sentence must be true of the code.
+
+```python
+"""Tests that ADU permit records are sorted into the right decision, so the counts can be trusted.
+
+Arizona cities publish every building permit they issue. Only some of those permits are
+accessory dwelling units (ADUs: a second, smaller home on a lot, often called a casita or
+guest house in Arizona). adu_permits.py reads each permit's description and decides whether
+it is a new ADU we should count, or something else (a pool, a repair, a brand-new house...).
+
+These tests feed it permit descriptions copied from real city records and check that each one
+lands in the right place. If a rule changes, these tests show exactly which real cases move.
+
+Run from the repository root:
+    PYTHONPATH=src python3 -m unittest discover -s tests
+"""
+
+
+class ClassifyTests(unittest.TestCase):
+    """Check the decision for one permit at a time, one test per real-world case.
+
+    The nine possible decisions are listed in order in the adu_permits module docstring.
+    Each test names the case it covers and states the decision it expects.
+    """
+
+    # --- Permits that ARE new ADUs, and what type of ADU they are ---
+    # Counted permits are also labelled detached, attached or conversion, because
+    # those types respond differently to policy (a garage conversion needs no new land).
+
+    def test_mesa_guesthouse_category_is_detached(self):
+        # Mesa files guest houses under their own "Guesthouse" category, so the category
+        # alone tells us it is a detached ADU, even though the text never says "detached".
+        self.assertReason(permit("Construction of a 560 S.F. guest house with 60 SF covered porch",
+                                 subcategory="Guesthouse"), "counted", "detached")
+```
 
 ## Python: PEP 257 docstrings in the Google style, PEP 8 comments
 
@@ -67,7 +111,7 @@ def compare(expected, listed):
 - **Docstrings belong only to files, functions and classes**, at their top. Everything inside the code
   is an ordinary comment (`#` or `//`), never a docstring or a `/** */` block.
 - **Section markers** (`# --- Load the state settings ---`, `// --- Draw the map ---`) only in long files,
-  where they help a reader navigate. A file that needs many of them usually wants splitting into
+  where they help a reader navigate, each followed by a sentence saying why that group exists. A file that needs many of them usually wants splitting into
   functions or modules instead.
 - **TODOs** take the form `TODO(D-xxx): ...` or `TODO(#issue): ...`, pointing to a decision or an issue,
   never to a person.
