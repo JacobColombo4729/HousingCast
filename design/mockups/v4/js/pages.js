@@ -7,7 +7,7 @@
    evidence comes from; About explains who built it, what is real, how to reproduce it and how AI is
    used. Why it matters: it is what a first-time reader or judge sees before exploring the numbers. */
 const SITE = window.SITE, AZD = window.AZ_DATA;
-const DECLOG = "../../../planning/plan_v4/notes/decision_log.md";
+const DECLOG = "../../../planning/decision_log.md";
 /**
  * Link to an entry in the project's decision log, which records why each design choice was made.
  * @param {string} id - The entry, such as "D-031".

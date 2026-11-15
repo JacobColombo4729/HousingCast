@@ -853,6 +853,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `docs/guide/`, `docs/standards/`, `docs/references/REFERENCES.md`, `.gitignore`, `scripts/checks/check_reviews.py`, `tests/test_check_reviews.py`, `tests/test_challenge_requirements.py`, `.claude/commands/run-agent.md`, `.claude/agents/commenter.md`, and path references across the repository.
 
+### D-107 · The decision log moves to planning/decision_log.md; a planning README
+- **Date:** 2026-11-15 · **Decided by:** Jacob · **Amends:** D-095 (distiller S1 and S2)
+- **Decision:** This log moves from `planning/plan_v4/notes/decision_log.md` to `planning/decision_log.md`, so it outlives plan v4 as the running record across plan versions. Live references are updated, including the dashboard server's allowlist and page link, `design/build_mockup_data.py`, `config/preregistration.yaml`, the methods reviewer, `CLAUDE.md` and `status.yaml`; recorded history (older entries here, past reviews, the locked audit, dated plan notes) keeps the old path. `planning/README.md` explains the folder: v4 is being replaced and v5 is in progress, the decision log is current, earlier plans are kept unchanged as history, and plan v5 goes in `planning/plan_v5/` with the same layout as v4.
+- **Why:** The project's main working record should not end up inside a superseded plan's folder, and the plan revamp needs a ready, documented place (distiller proposals S1 and S2, approved).
+- **Reversibility:** easy.
+- **Where:** `planning/decision_log.md`, `planning/README.md`, `scripts/serve_dashboard.py`, `design/mockups/v4/js/pages.js`, `design/build_mockup_data.py`, `design/README.md`, `config/preregistration.yaml`, `.claude/agents/methods-reviewer.md`, `CLAUDE.md`, `docs/challenge-requirements/status.yaml`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

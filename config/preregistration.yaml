@@ -3,7 +3,7 @@
 # STATUS: CONFIRMED by Jacob on 2026-11-11 (decision log D-025, D-026).
 # Binding from the commit that adds this file, which precedes any of the tests
 # below being run. From then on, a change is made only by a new, dated entry in
-# planning/plan_v4/notes/decision_log.md that says what changed and why; this
+# planning/decision_log.md that says what changed and why; this
 # file's git history keeps the original.
 #
 # Shared definitions

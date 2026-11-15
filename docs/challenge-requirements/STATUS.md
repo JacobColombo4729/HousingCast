@@ -15,25 +15,25 @@ Updated: 2026-11-13
 |---|---|---|---|---|---|
 | PRIN-1 | partial | agent, human |  | 2026-11-13 | D-052 adopts ranges and sensitivity. No real ranges exist yet; every dashboard figure is illustrative. |
 | PRIN-2 | partial | agent, human | `design/mockups/v4/` | 2026-11-13 | Mockup has plain-language text; needs a usability test with a non-technical reader. |
-| PRIN-3 | partial | agent, human | `planning/plan_v4/notes/decision_log.md` | 2026-11-13 | Assumptions are recorded in the decision log; they must also be described and justified in the tool and the Model & Assumptions Overview. |
+| PRIN-3 | partial | agent, human | `planning/decision_log.md` | 2026-11-13 | Assumptions are recorded in the decision log; they must also be described and justified in the tool and the Model & Assumptions Overview. |
 | PRIN-4 | partial | human |  | 2026-11-13 | Usability test with the intended audience still to do. |
 | PRIN-5 | partial | agent, human |  | 2026-11-13 | The background sets the yardstick: estimate the likely effects of reforms before they are implemented, in a way non-specialists understand, without being too data-intensive to apply broadly (JUDGE-P4). |
 | PRIN-6 | met | human | `CLAUDE.md`, `docs/challenge-requirements/challenge_requirements.yaml` | 2026-11-13 | The authority order in CLAUDE.md and challenge_requirements.yaml follows it. The Handbook's checklist is advisory; the Official Rules decide completeness. |
 | SCOPE-1 | not_met | ci, agent |  | 2026-11-13 | No model yet. CI should test that place and county results sum to the state total. |
-| SCOPE-2 | partial | ci, agent | `planning/plan_v4/notes/decision_log.md` | 2026-11-13 | Baseline defined (D-030, D-036) but not computed by tested code. Two figures exist (about 51,600 and 59,300 a year); pick one and record why. |
+| SCOPE-2 | partial | ci, agent | `planning/decision_log.md` | 2026-11-13 | Baseline defined (D-030, D-036) but not computed by tested code. Two figures exist (about 51,600 and 59,300 a year); pick one and record why. |
 | SCOPE-3 | partial | ci, agent | `config/states/AZ.yaml` | 2026-11-14 | Three scenarios configured with placeholder effects only. Direction under review (middle housing led). Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
 | SCOPE-4 | partial | ci | `config/states/AZ.yaml` | 2026-11-13 | Planned (plan v4); CI should assert horizon = 5 in every scenario output. |
-| SCOPE-5 | partial | agent, human | `planning/plan_v4/notes/decision_log.md` | 2026-11-13 | D-017 chooses total units permitted; the justification must appear in the Model & Assumptions Overview and in the tool. |
+| SCOPE-5 | partial | agent, human | `planning/decision_log.md` | 2026-11-13 | D-017 chooses total units permitted; the justification must appear in the Model & Assumptions Overview and in the tool. |
 | SCOPE-6 | not_met | ci, agent |  | 2026-11-13 | Plan: a fixed four-part card per scenario in the tool and the documents; CI fails if any part is empty. |
-| SCOPE-7 | not_started | human | `planning/plan_v4/notes/decision_log.md` | 2026-11-13 | Optional. P-20 (lot-size reform or no zoning). Counts in addition to the three benchmark scenarios, never instead. |
+| SCOPE-7 | not_started | human | `planning/decision_log.md` | 2026-11-13 | Optional. P-20 (lot-size reform or no zoning). Counts in addition to the three benchmark scenarios, never instead. |
 | SCOPE-8 | partial | human |  | 2026-11-13 | This repository starts 2026-11-06. Confirm any code reused from earlier repositories (for example the causal forest prototype) was written on or after 2026-09-14, the start of the Registration Period. |
 | SCN-1 | partial | ci, agent | `config/states/AZ.yaml`, `config/reform_events.yaml` | 2026-11-13 | One of five; at least three required. Needed if ADUs are compared with middle housing. |
 | SCN-2 | not_met | ci, agent | `config/reform_events.yaml` | 2026-11-13 | Teams may assume setbacks and lot coverage do not constrain 2-6 units. D-054: larger projects are a side note. |
 | SCN-3 | not_started | agent, human |  | 2026-11-13 | Only if chosen. Higher heights and/or FAR near major transit; parking may be assumed reduced or eliminated. |
 | SCN-4 | partial | agent, human | `config/states/AZ.yaml` | 2026-11-14 | Only if chosen. The feasibility check (D-053) can answer it: builders provide the spaces that pay for themselves. Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
 | SCN-5 | partial | ci | `config/states/AZ.yaml` | 2026-11-13 | Only if chosen. 50% cut across planning, environmental review, building and impact fees. Benchmark set in AZ.yaml; CI should assert 50,000 and 0.5. |
-| AVOID-1 | met | agent | `planning/plan_v4/notes/decision_log.md` | 2026-11-13 | D-027, D-028: results by city, county and state. Parcels may be used inside the model, never shown as results. |
-| AVOID-2 | partial | agent, human | `planning/plan_v4/notes/decision_log.md` | 2026-11-13 | D-052: simple supervised models whose effects can be read directly; no unsupervised ML. |
+| AVOID-1 | met | agent | `planning/decision_log.md` | 2026-11-13 | D-027, D-028: results by city, county and state. Parcels may be used inside the model, never shown as results. |
+| AVOID-2 | partial | agent, human | `planning/decision_log.md` | 2026-11-13 | D-052: simple supervised models whose effects can be read directly; no unsupervised ML. |
 | AVOID-3 | met | ci, agent | `scripts/get_data.sh` | 2026-11-13 | Target is zero such dependencies (D-051). CI licence allowlist to enforce. |
 | AVOID-4 | partial | ci, agent |  | 2026-11-13 | Mockup shows ranges, but they come from made-up spreads. CI should check every published result has a low, middle and high value. |
 | AVOID-5 | partial | ci, agent, human | `tests/test_adu_permits.py` | 2026-11-15 | Applies to all AI-assisted code and to the in-tool AI features (P-19). Only the ADU cleaner is tested; no JavaScript tests. Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
@@ -112,7 +112,7 @@ Updated: 2026-11-13
 | JUDGE-R6 | met | ci | `README.md`, `scripts/setup.sh`, `.github/workflows/ci.yml` | 2026-11-13 | One setup command (bash scripts/setup.sh) and CI configuration (.github/workflows/ci.yml); tested in CI (D-074). |
 | JUDGE-R7 | met | ci | `requirements.txt`, `package.json`, `package-lock.json`, `.github/dependabot.yml` | 2026-11-13 | Python packages pinned in requirements.txt (D-069); vendored JavaScript pinned in package.json and package-lock.json (D-078). Dependabot watches pip, npm and GitHub Actions (D-072); npm version-update PRs are off because the files are vendored, security alerts stay on. |
 | JUDGE-U1 | partial | agent, human | `design/mockups/v4/` | 2026-11-13 | Needs a test with a person who has not seen the tool. |
-| JUDGE-U2 | partial | agent, human | `planning/plan_v4/notes/decision_log.md` | 2026-11-13 | D-032 compare view. |
+| JUDGE-U2 | partial | agent, human | `planning/decision_log.md` | 2026-11-13 | D-032 compare view. |
 | JUDGE-U3 | partial | agent, human |  | 2026-11-13 |  |
 | JUDGE-U4 | partial | ci, human |  | 2026-11-13 | In-tool AI is the main stability risk (P-19). |
 | JUDGE-U5 | partial | agent |  | 2026-11-13 | Add a glossary in the tool. |

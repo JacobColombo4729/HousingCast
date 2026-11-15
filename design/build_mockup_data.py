@@ -378,7 +378,7 @@ CHAT_DOCS = [
     "planning/plan_v4/addenda/A1_multistate_data.md", "planning/plan_v4/addenda/A2_testing_and_auditing.md",
     "planning/plan_v4/addenda/A3_data_contributions.md", "planning/plan_v4/addenda/A4_differentiators.md",
     "planning/plan_v4/addenda/A5_dashboard_and_presentation.md", "planning/plan_v4/addenda/A6_adaptable_tool_and_ai.md",
-    "planning/plan_v4/notes/decision_log.md", "config/preregistration.yaml", "config/reform_events.yaml",
+    "planning/decision_log.md", "config/preregistration.yaml", "config/reform_events.yaml",
     "config/states/TEMPLATE.yaml", "config/states/AZ.yaml", "data/README.md",
 ]
 

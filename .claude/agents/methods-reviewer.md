@@ -32,7 +32,7 @@ Start with the deliverables a judge sees, then the code behind them:
   reform events, pre-registered tests)
 - `src/` (the model) and its tests, `tests/test_adu_permits.py` (what the tests show about the method;
   new model tests are added to this list and to the agent's watched paths)
-- For context only (not watched; these do not make you due): `planning/plan_v4/` and `planning/plan_v4/notes/decision_log.md` explain what
+- For context only (not watched; these do not make you due): `planning/plan_v4/` and `planning/decision_log.md` explain what
   the team intends. Judge what is in the deliverables and code, not what the plan promises.
 
 ## How to judge

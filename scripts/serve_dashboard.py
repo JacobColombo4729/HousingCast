@@ -82,7 +82,7 @@ HEADERS = {
 # URL prefix -> directory on disk. Nothing outside these is served.
 ALLOW = {
     "/design/mockups/": os.path.join(ROOT, "design", "mockups"),
-    "/planning/plan_v4/notes/decision_log.md": os.path.join(ROOT, "planning", "plan_v4", "notes", "decision_log.md"),
+    "/planning/decision_log.md": os.path.join(ROOT, "planning", "decision_log.md"),
 }
 # The model downloader, scripts/get_ai_model.py, loaded as a module (scripts/ is not a package).
 _spec = importlib.util.spec_from_file_location("get_ai_model", os.path.join(ROOT, "scripts", "get_ai_model.py"))

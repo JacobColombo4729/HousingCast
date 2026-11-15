@@ -43,7 +43,7 @@ status:
     status: "partial"
     check: ["agent", "human"]
     reviewer: "methods-reviewer"
-    evidence: ["planning/plan_v4/notes/decision_log.md"]
+    evidence: ["planning/decision_log.md"]
     as_of: "2026-11-13"
     notes: "Assumptions are recorded in the decision log; they must also be described and justified in the tool and the Model & Assumptions Overview."
 
@@ -80,7 +80,7 @@ status:
     status: "partial"
     check: ["ci", "agent"]
     reviewer: "methods-reviewer"
-    evidence: ["planning/plan_v4/notes/decision_log.md"]
+    evidence: ["planning/decision_log.md"]
     as_of: "2026-11-13"
     notes: "Baseline defined (D-030, D-036) but not computed by tested code. Two figures exist (about 51,600 and 59,300 a year); pick one and record why."
 
@@ -103,7 +103,7 @@ status:
     status: "partial"
     check: ["agent", "human"]
     reviewer: "methods-reviewer"
-    evidence: ["planning/plan_v4/notes/decision_log.md"]
+    evidence: ["planning/decision_log.md"]
     as_of: "2026-11-13"
     notes: "D-017 chooses total units permitted; the justification must appear in the Model & Assumptions Overview and in the tool."
 
@@ -118,7 +118,7 @@ status:
   - id: "SCOPE-7"
     status: "not_started"
     check: ["human"]
-    evidence: ["planning/plan_v4/notes/decision_log.md"]
+    evidence: ["planning/decision_log.md"]
     as_of: "2026-11-13"
     notes: "Optional. P-20 (lot-size reform or no zoning). Counts in addition to the three benchmark scenarios, never instead."
 
@@ -172,7 +172,7 @@ status:
     status: "met"
     check: ["agent"]
     reviewer: "methods-reviewer"
-    evidence: ["planning/plan_v4/notes/decision_log.md"]
+    evidence: ["planning/decision_log.md"]
     as_of: "2026-11-13"
     notes: "D-027, D-028: results by city, county and state. Parcels may be used inside the model, never shown as results."
 
@@ -180,7 +180,7 @@ status:
     status: "partial"
     check: ["agent", "human"]
     reviewer: "methods-reviewer"
-    evidence: ["planning/plan_v4/notes/decision_log.md"]
+    evidence: ["planning/decision_log.md"]
     as_of: "2026-11-13"
     notes: "D-052: simple supervised models whose effects can be read directly; no unsupervised ML."
 
@@ -744,7 +744,7 @@ status:
   - id: "JUDGE-U2"
     status: "partial"
     check: ["agent", "human"]
-    evidence: ["planning/plan_v4/notes/decision_log.md"]
+    evidence: ["planning/decision_log.md"]
     as_of: "2026-11-13"
     notes: "D-032 compare view."
 

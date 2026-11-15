@@ -86,4 +86,4 @@ v4 is a folder, `mockups/v4/`, with `index.html`, `app.css` and one script per p
 
 ## Decisions
 
-Design decisions are recorded in [`planning/plan_v4/notes/decision_log.md`](../planning/plan_v4/notes/decision_log.md).
+Design decisions are recorded in [`planning/decision_log.md`](../planning/decision_log.md).
