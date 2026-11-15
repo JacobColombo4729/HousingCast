@@ -782,6 +782,14 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `docs/DESIGN_PRINCIPLES.md`, `docs/CODE_STYLE.md`, `.claude/agents/distiller.md`, `.claude/agents/commenter.md`, `docs/reviews/README.md`, `scripts/checks/check_reviews.py`, `tests/test_check_reviews.py`, `CLAUDE.md`.
 
+### D-097 · materials/ splits into docs/references/ and private/
+- **Date:** 2026-11-14 · **Decided by:** Jacob · **Amends:** D-002, D-068
+- **Decision:** `materials/` is retired and its contents split by sensitivity. Reference documents (state statutes, bill texts and fact sheets, research reports) move to `docs/references/`, beside `docs/REFERENCES.md`, which lists them; private team material (meeting notes, recordings, webinar summaries that name people) moves to a root-level `private/`, never under `docs/`. Both are git-ignored, and `materials/` stays ignored so an old copy on a teammate's computer is never committed. `.gitignore` was changed before the move, so the files were never visible to git. The PROC-6 test now checks that nothing under `docs/references/`, `private/`, `materials/` or the challenge PDFs' folder is tracked. Paths in `docs/REFERENCES.md` are updated; older planning documents and decision entries keep the old paths as history. The local AI model files (`ai_models/`, git-ignored) were deleted; `scripts/get_ai_model.py` can fetch them again if the in-tool AI returns (S4).
+- **Why:** One obvious home for each kind of document (DP-7): references next to their list, like the challenge PDFs in `docs/challenge-requirements/source/`. Keeping material that names people out of `docs/`, behind its own folder name, means one wrong ignore rule cannot publish it.
+- **Alternatives considered:** moving everything into `docs/` (private material one ignore rule from publication); naming the folder `sources/` (confusable with data sources and `data/DATA_SOURCES.md`).
+- **Reversibility:** easy.
+- **Where:** `.gitignore`, `docs/REFERENCES.md`, `tests/test_challenge_requirements.py`, `docs/challenge-requirements/status.yaml`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

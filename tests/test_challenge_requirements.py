@@ -553,7 +553,7 @@ class ChallengeRequirementTests(unittest.TestCase):
     def test_PROC_6_no_confidential_or_third_party_material(self):
         def check():
             files = repo_files()
-            bad = [f for f in files if f.startswith("materials/") or f.startswith("docs/challenge-requirements/source/")
+            bad = [f for f in files if f.startswith(("materials/", "private/", "docs/references/", "docs/challenge-requirements/source/"))
                    or f.endswith(".zip") or (f.endswith(".pdf") and not f.startswith("planning/"))]
             if bad:
                 raise Gap("third-party or confidential files would be committed: " + ", ".join(bad))

@@ -63,8 +63,11 @@ data/*
 !data/sample/
 data copy/raw/
 
-# Reference materials: reports, statutes, notes and recordings stay local (D-002, D-068).
-# Where to get each is listed in docs/REFERENCES.md.
+# Reference documents (reports, statutes, papers) stay local; docs/REFERENCES.md lists them (D-068, D-097).
+docs/references/
+# Private team material (meeting notes, recordings, webinar summaries) names people; never published (D-002, D-097).
+private/
+# Former location of both; kept ignored so an old copy on a teammate's computer is never committed.
 materials/
 # The challenge's Official Rules and Handbook (organizers' copyright, D-002)
 docs/challenge-requirements/source/
