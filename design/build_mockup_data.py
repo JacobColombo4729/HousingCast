@@ -140,7 +140,9 @@ def norm(name):
 
 def place_permits():
     """Units permitted by Arizona place and year (Census BPS), keyed by place FIPS.
-    County unincorporated areas are kept as their own entries, keyed 'U' + county code."""
+
+    County unincorporated areas are kept as their own entries, keyed 'U' + county code.
+    """
     out = {}
     for y in YEARS:
         with open(os.path.join(RAW, "census_bps", f"we{y}a.txt"), encoding="latin-1") as f:

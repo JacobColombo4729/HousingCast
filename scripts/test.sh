@@ -11,7 +11,7 @@ PY="${PYTHON:-python3}"
 if [ -z "${PYTHON:-}" ] && [ -x .venv/bin/python ]; then PY=.venv/bin/python; fi
 
 # Fail early if the packages in requirements.txt are missing, rather than skip tests.
-if ! "$PY" -c "import yaml, openpyxl" 2>/dev/null; then
+if ! "$PY" -c "import yaml, openpyxl" 2>/dev/null || ! "$PY" -m ruff --version >/dev/null 2>&1; then
   echo "error: the packages in requirements.txt are not installed for $PY; run: bash scripts/setup.sh"
   exit 1
 fi
@@ -33,6 +33,9 @@ else
 fi
 
 # --- Run the repository checks ---
+echo "== Docstrings (ruff.toml: PEP 257, Google style; docs/CODE_STYLE.md)"
+"$PY" -m ruff check --quiet . && echo "Python docstrings checked: OK"
+
 echo "== Challenge requirements (docs/challenge-requirements/)"
 "$PY" scripts/checks/check_requirements.py --check
 

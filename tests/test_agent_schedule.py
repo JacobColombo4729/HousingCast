@@ -1,5 +1,6 @@
-"""Tests that agent_schedule.py finds which agents are due, ignores comment-only edits and gives every file
-an owner (scripts/checks/agent_schedule.py; D-091, D-093, D-099).
+"""Tests that agent_schedule.py finds due agents, ignores comment-only edits and gives every file an owner.
+
+Covers scripts/checks/agent_schedule.py (D-091, D-093, D-099).
 """
 import datetime
 import os

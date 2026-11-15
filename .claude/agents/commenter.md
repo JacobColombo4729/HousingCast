@@ -32,7 +32,9 @@ all` or when asked), cover every file in scope.
 
 ## How to work
 
-1. Read `docs/CODE_STYLE.md` and `docs/DESIGN_PRINCIPLES.md` (DP-2, essence), then each file in full
+1. Read `docs/CODE_STYLE.md` (PEP 257 with Google-style sections and PEP 8 for Python, JSDoc for
+   JavaScript, the Google Shell Style Guide for shell) and `docs/DESIGN_PRINCIPLES.md` (DP-2, essence),
+   then each file in full
    before changing it. Make the first line of every header and docstring its essence sentence. If you
    cannot write an honest essence line for a file or function, list it under `questions`.
 2. Remove noise first (comments that restate code, stale or commented-out code comments), then fill
@@ -40,7 +42,8 @@ all` or when asked), cover every file in scope.
    cadence and wording.
 3. Keep comments short and in plain language for non-technical readers where possible, using the
    project's terms (baseline, scenario, permits, state).
-4. Run `python3 scripts/checks/check_comment_only.py $BASE` and `bash scripts/test.sh`; both must pass.
+4. Run `python3 -m ruff check .`, `python3 scripts/checks/check_comment_only.py $BASE` and
+   `bash scripts/test.sh`; all must pass.
 
 ## Output
 

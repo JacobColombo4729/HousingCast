@@ -1,5 +1,4 @@
-"""One automated test for every requirement and template-guidance item marked `ci`
-(decision log D-074).
+"""One automated test for every requirement and template-guidance item marked `ci` (D-074).
 
 Each test is named after the ID it checks (GATE-5 -> test_GATE_5_...), and
 scripts/checks/check_requirements.py fails if an item marked `ci` has no test, or a test
@@ -55,7 +54,9 @@ class Gap(Exception):
 
 class YouCheck(Gap):
     """Everything automated passes; a person must confirm the rest (status check includes "human").
-    Once that person marks the item met, the test passes."""
+
+    Once that person marks the item met, the test passes.
+    """
 
 
 class OncePublic(YouCheck):

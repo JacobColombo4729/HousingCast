@@ -825,6 +825,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy (tagged commit).
 - **Where:** `docs/CODE_STYLE.md`; the S4 and fix work to follow in `design/mockups/v4/`, `scripts/`, `src/housing_model/ingest/adu_permits.py`, `package.json`.
 
+### D-103 · Comments follow the published standards; Ruff checks Python docstrings
+- **Date:** 2026-11-15 · **Decided by:** Jacob · **Amends:** D-094, D-095
+- **Decision:** `docs/CODE_STYLE.md` is rewritten around the published standard for each language: PEP 257 docstrings with Google-style `Args:`, `Returns:` and `Raises:` sections (only where the name and signature do not make them obvious) and PEP 8 comments for Python; JSDoc (`@file`, `@param`, `@returns` where they add information) for JavaScript; the Google Shell Style Guide for shell. Our own conventions stay on top: the first line of every header and docstring states its essence (the PEP 257 summary line), comments explain why, cite requirement and decision IDs, docstrings only on files, functions and classes, TODOs point to a decision or issue and never to a person, and section markers are kept only for long files. Ruff (MIT, pinned `ruff==0.17.5` in `requirements.txt` as a development tool) checks Python docstrings against PEP 257 in the Google convention through `ruff.toml`, and `scripts/test.sh` runs it, so a problem fails the tests and CI; test methods are exempt because their names say what they check and `unittest -v` would print docstrings into the log the summary reads. The 19 existing problems were fixed (summary lines that wrapped, closing quotes, one capital letter), comments and docstrings only.
+- **Why:** Best practice is to follow the published standard for each language, which reviewers recognise and tools can check, rather than a house style. A JavaScript linter would need an npm toolchain, so JSDoc and shell style are kept by the commenter and code reviewer instead.
+- **Reversibility:** easy.
+- **Where:** `docs/CODE_STYLE.md`, `ruff.toml`, `requirements.txt`, `scripts/test.sh`, `config/agent_schedule.yaml`, `CLAUDE.md`, `.claude/agents/commenter.md`, and docstrings in 11 Python files.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

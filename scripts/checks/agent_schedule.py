@@ -49,8 +49,11 @@ def reading_list(agent_md):
 # --- Coverage: every file has an agent or a reason it has none (D-093) ---
 
 def coverage_problems(root=ROOT, files=None):
-    """Every file has an owner; watched paths exist; no path both watched and unwatched;
-    each agent's reading list is inside its watched paths (D-093)."""
+    """List the problems with how the agents' watched paths cover the repository (D-093).
+
+    Every file has an owner; watched paths exist; no path is both watched and unwatched;
+    each agent's reading list is inside its watched paths.
+    """
     with open(os.path.join(root, "config", "agent_schedule.yaml"), encoding="utf-8") as f:
         cfg = yaml.safe_load(f) or {}
     agents = cfg.get("agents") or {}

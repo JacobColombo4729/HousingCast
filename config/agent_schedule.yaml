@@ -47,6 +47,7 @@ agents:
       - requirements.txt
       - package.json
       - package-lock.json
+      - ruff.toml
       - docs/DESIGN_PRINCIPLES.md
       - docs/CODE_STYLE.md
       - docs/DISCLOSURES.md
@@ -79,6 +80,7 @@ agents:
       - CLAUDE.md
       - README.md
       - Makefile
+      - ruff.toml
       - planning/
     max_age_days: 7
     milestones: ["2026-12-01", "2026-12-10"]

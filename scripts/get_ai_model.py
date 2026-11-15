@@ -106,8 +106,11 @@ def plan(model_id):
 # --- Download, check and remove models ---
 
 def install(model_id, progress=None, cancel=None):
-    """Download one model into ai_models/. progress(dict) is called as it goes; cancel() returning
-    True stops it. On failure or cancel, the model's partial files are removed."""
+    """Download one model into ai_models/.
+
+    progress(dict) is called as it goes; cancel() returning True stops it. On failure or
+    cancel, the model's partial files are removed.
+    """
     progress = progress or (lambda p: None)
     cancel = cancel or (lambda: False)
     files, model_url, lib_url = plan(model_id)

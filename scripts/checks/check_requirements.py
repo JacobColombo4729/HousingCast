@@ -312,8 +312,11 @@ def _ignored_by_git(rel):
 
 
 def check_test_links(data, idset):
-    """Every requirement or template item marked `ci` has a test named after its ID
-    (GATE-5 -> def test_GATE_5_...), and every such test names an item marked `ci` (D-074)."""
+    """Check that items marked `ci` and the tests named after them match one to one (D-074).
+
+    Every requirement or template item marked `ci` has a test named after its ID
+    (GATE-5 -> def test_GATE_5_...), and every such test names an item marked `ci`.
+    """
     errors = []
     tests_dir = os.path.join(ROOT, "tests")
     text = ""
@@ -334,7 +337,7 @@ def check_test_links(data, idset):
 
 
 def _reviewer_errors(entry, where):
-    """reviewer (D-090): only on agent checks; must have a definition and a schedule entry (D-091)."""
+    """Reviewer (D-090): only on agent checks; must have a definition and a schedule entry (D-091)."""
     r = entry.get("reviewer")
     if not r:
         return []
@@ -357,8 +360,11 @@ def _scheduled_agents():
 
 
 def _recheck_errors(entry, where):
-    """recheck_days (D-080): a whole number of days, only on items a person checks.
-    remind (D-081): a non-empty sentence printed by every test run."""
+    """Check an entry's recheck_days and remind fields.
+
+    recheck_days (D-080): a whole number of days, only on items a person checks.
+    remind (D-081): a non-empty sentence printed by every test run.
+    """
     if "remind" in entry and not (isinstance(entry["remind"], str) and entry["remind"].strip()):
         return [f"{where}: remind must be a non-empty sentence"]
     if "recheck_days" not in entry:

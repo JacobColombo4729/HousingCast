@@ -1,0 +1,15 @@
+# Ruff: checks Python docstrings against PEP 257 in the Google style (docs/CODE_STYLE.md, D-103).
+# scripts/test.sh runs `ruff check .`; any problem fails the tests and CI.
+line-length = 120
+extend-exclude = ["design/mockups/vendor", "docs/references", "private", "materials"]
+
+[lint]
+select = ["D"]
+
+[lint.pydocstyle]
+convention = "google"
+
+[lint.per-file-ignores]
+# Test methods carry no docstrings: unittest -v would print their first line in the log that
+# scripts/checks/summarize_tests.py reads, and each test's name already says what it checks.
+"tests/*" = ["D102", "D103"]
