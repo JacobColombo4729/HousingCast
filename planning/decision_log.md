@@ -867,6 +867,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `PRIORITY_QUEUE.md`, `CLAUDE.md`, `.claude/agents/code-reviewer.md`, `config/agent_schedule.yaml`.
 
+### D-109 · A third-party file about to be committed always fails the tests
+- **Date:** 2026-11-15 · **Decided by:** Jacob · **Amends:** D-097
+- **Decision:** The PROC-6 test now fails outright, whatever PROC-6's status, when a file under `materials/`, `private/`, `docs/references/` (except its list) or the challenge PDFs' folder, a zip file, or a PDF outside `planning/` would be committed; previously, with PROC-6 still partial, such a file showed only as a known gap and the commit went through. The pre-commit hook therefore blocks the commit. Prompted by 17 newly added reference PDFs saved at the top of `docs/`, where git could see them; they were moved, uncommitted, to `docs/references/_to_sort/`.
+- **Why:** Once the repository is public, a committed third-party document cannot be taken back without rewriting history.
+- **Reversibility:** easy.
+- **Where:** `tests/test_challenge_requirements.py`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

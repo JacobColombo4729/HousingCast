@@ -720,7 +720,10 @@ class ChallengeRequirementTests(unittest.TestCase):
                    and f != "docs/references/REFERENCES.md"
                    or f.endswith(".zip") or (f.endswith(".pdf") and not f.startswith("planning/"))]
             if bad:
-                raise Gap("third-party or confidential files would be committed: " + ", ".join(bad))
+                # Always a failure, whatever PROC-6's status: committing these cannot be undone once the
+                # repository is public (D-109). The pre-commit hook then blocks the commit.
+                self.fail("third-party or confidential files would be committed: " + ", ".join(bad)
+                          + "; move PDFs into docs/references/ (git-ignored)")
             raise BeforePublic("review done 2026-11-13; before going public, re-run gitleaks over the full history "
                                "and check what was committed since")
         self.verify("PROC-6", check)
