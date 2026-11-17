@@ -1,0 +1,774 @@
+\documentclass[10.5pt,letterpaper]{article}
+% =====================================================================
+%  HousingCast: Project Plan v5
+%  Compile with: latexmk -lualatex plan_v5.tex
+% =====================================================================
+\usepackage[sc]{mathpazo}
+\usepackage[no-math]{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\IfFontExistsTF{Inter}{\setsansfont{Inter}[Scale=0.92]}{\setsansfont{TeX Gyre Heros}[Scale=0.90]}
+\setmonofont{DejaVu Sans Mono}[Scale=0.80]
+\usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,tabularx,longtable,array,multirow}
+\usepackage{xltabular}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.geometric}
+\usepackage{needspace}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+
+% ---------- Colors: light grayscale with one data blue ----------
+\definecolor{ink}{HTML}{1D1D1F}
+\definecolor{muted}{HTML}{6B6B6B}
+\definecolor{rule}{HTML}{D8D8D4}
+\definecolor{fill}{HTML}{F4F4F2}
+\definecolor{fill2}{HTML}{FAFAF8}
+\definecolor{edge}{HTML}{8A8A8A}
+\definecolor{data}{HTML}{2A78D6}
+\definecolor{datal}{HTML}{DCE8F7}
+\definecolor{core}{HTML}{3F3F3F}
+\definecolor{second}{HTML}{7A7A7A}
+\definecolor{third}{HTML}{B4B4B0}
+\color{ink}
+
+% ---------- Headings ----------
+\titleformat{\section}{\sffamily\Large\bfseries}{Part~\thesection}{0.8em}{}[\vspace{2pt}{\color{rule}\titlerule}]
+\titleformat{\subsection}{\sffamily\large\bfseries}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries}{}{0em}{}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+\titlespacing*{\subsection}{0pt}{14pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{2pt}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+
+% ---------- Header and footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}HousingCast}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}Project plan v5}
+\fancyfoot[C]{\sffamily\footnotesize\color{muted}\thepage}
+
+% ---------- Lists, tables, helpers ----------
+\setlist{itemsep=2pt,topsep=3pt,leftmargin=1.4em}
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{6pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\hd}[1]{\sffamily\bfseries\small #1}
+\newcommand{\tg}[1]{{\sffamily\scriptsize\addfontfeature{LetterSpace=6}\color{muted}\MakeUppercase{#1}}}
+\newcommand{\zebra}{\rowcolors{2}{white}{fill2}}
+% ---------- Tier markers: a small dot plus a quiet label ----------
+\newcommand{\tierdot}[1]{\tikz[baseline=-0.6ex]{#1}}
+\newcommand{\dotC}{\tierdot{\fill[ink] (0,0) circle (2.1pt);}}
+\newcommand{\dotS}{\tierdot{\draw[ink,line width=0.5pt] (0,0) circle (2.1pt); \fill[ink] (0,0) -- (90:2.1pt) arc (90:270:2.1pt) -- cycle;}}
+\newcommand{\dotT}{\tierdot{\draw[ink,line width=0.6pt] (0,0) circle (2.1pt);}}
+\newcommand{\dotF}{\tierdot{\draw[edge,line width=0.6pt,dash pattern=on 0.9pt off 0.9pt] (0,0) circle (2.1pt);}}
+\newcommand{\tierlabel}[2]{\mbox{#1\hspace{0.3em}{\sffamily\scriptsize\addfontfeature{LetterSpace=8}\color{muted}\MakeUppercase{#2}}}}
+\newcommand{\tierC}{\tierlabel{\dotC}{Core}}
+\newcommand{\tierS}{\tierlabel{\dotS}{Second}}
+\newcommand{\tierT}{\tierlabel{\dotT}{Third}}
+\newcommand{\tierF}{\tierlabel{\dotF}{Future}}
+\newcommand{\ok}{\textcolor{ink}{$\bullet$}}
+
+% ---------- Boxes ----------
+\newtcolorbox{keybox}{enhanced,breakable,colback=fill,colframe=fill,borderline west={2.5pt}{0pt}{edge},
+  sharp corners,boxrule=0pt,left=10pt,right=10pt,top=7pt,bottom=7pt}
+\newtcolorbox{levels}[1]{enhanced,colback=fill2,colframe=rule,boxrule=0.5pt,sharp corners,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,
+  title={\sffamily\bfseries\small #1},coltitle=ink,detach title,before upper={\tcbtitle\par\smallskip}}
+\newcommand{\lvl}[2]{\par\noindent\makebox[5.6em][l]{\sffamily\footnotesize\bfseries\color{muted}#1}%
+  \parbox[t]{\dimexpr\linewidth-5.6em\relax}{#2}\par\smallskip}
+\newtcolorbox{tierbox}[2]{enhanced,breakable,colback=white,colframe=rule,boxrule=0.6pt,sharp corners,
+  borderline west={2.5pt}{0pt}{#1},left=10pt,right=10pt,top=6pt,bottom=6pt,
+  title={\sffamily\bfseries #2},coltitle=ink,colbacktitle=fill,fonttitle=\sffamily\bfseries,
+  toptitle=3pt,bottomtitle=3pt}
+\newtcolorbox{weekbox}[3]{enhanced,colback=white,colframe=rule,boxrule=0.6pt,sharp corners,
+  left=8pt,right=8pt,top=2pt,bottom=6pt,before upper={\parskip=2pt},
+  title={\sffamily\bfseries Week #1 \hspace{0.6em}{\mdseries\color{muted}#2}\hfill #3},
+  coltitle=ink,colbacktitle=fill,toptitle=3pt,bottomtitle=3pt}
+\newcommand{\lanes}[4]{%
+\vspace*{-\parskip}{\renewcommand{\arraystretch}{1.1}%
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+{\sffamily\scriptsize\bfseries\color{muted}MODEL AND DATA} & {\sffamily\scriptsize\bfseries\color{muted}TOOL} & {\sffamily\scriptsize\bfseries\color{muted}DOCS AND QUALITY}\\
+{\small #1} & {\small #2} & {\small #3}\\
+\end{tabularx}}\par\smallskip
+{\color{rule}\rule{\linewidth}{0.4pt}}\par\vspace{-2pt}
+{\sffamily\scriptsize\bfseries\color{muted}DONE WHEN}\hspace{0.6em}{\small #4}\par}
+
+% ---------- Code listings ----------
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,showstringspaces=false,
+  breaklines=true,commentstyle=\color{muted},keywordstyle=\bfseries,frame=none,
+  backgroundcolor=\color{fill2},xleftmargin=6pt,xrightmargin=6pt,aboveskip=6pt,belowskip=6pt}
+\DeclareTCBListing{code}{ O{} }{enhanced,listing only,colback=fill2,colframe=rule,boxrule=0.5pt,sharp corners,breakable,
+  left=6pt,right=6pt,top=3pt,bottom=3pt,listing options={basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,showstringspaces=false,#1}}
+
+% =====================================================================
+% ---------- Source and calculation markers ----------
+\newcommand{\src}[1]{\textsuperscript{\sffamily\scriptsize[#1]}}
+\newcommand{\calc}[1]{\textsuperscript{\sffamily\scriptsize\color{data}[#1]}}
+\newcommand{\pending}[1]{\begin{keybox}\sffamily\small\textbf{Pending team decision.} #1\end{keybox}}
+
+% ---------- Parts numbered I, II, III; subsections I.1, I.2 ----------
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+% ---------- Plan v5: links to the working notes (relative to this file) ----------
+\newcommand{\noteref}[2]{\href{notes/#1}{\textbf{#2}}}
+\newcommand{\notepath}[1]{\href{notes/#1}{\nolinkurl{notes/#1}}}
+
+% =====================================================================
+\begin{document}
+
+% ============================ TITLE ==================================
+\begin{titlepage}
+\vspace*{1.5in}
+\noindent{\sffamily\footnotesize\color{muted} HOUSING DATA AND TECHNOLOGY INNOVATION CHALLENGE}\par\vspace{10pt}
+\noindent{\sffamily\fontsize{30}{34}\selectfont\bfseries HousingCast}\par\vspace{8pt}
+\noindent{\sffamily\Large What moves housing production, and why: a cost engine built for any state, with Arizona as the worked example}\par\vspace{14pt}
+\noindent{\sffamily\large Project plan v5}\par\vspace{18pt}
+{\color{rule}\rule{\linewidth}{0.6pt}}\par\vspace{10pt}
+\noindent{\large One transparent cost engine, shown three ways: how many more homes a policy would bring, the past
+reforms behind that estimate, and the typical project behind every number.}\par
+\vspace{24pt}
+\noindent\begin{tabular}{@{}ll@{}}
+\tierC & Must ship. The complete, tested, explainable submission.\\[3pt]
+\tierS & Committed additions, built once the Core runs end to end.\\[3pt]
+\tierT & Stretch goals, built only if the December 1 review is met.\\[3pt]
+\tierF & Documented as future work; not built.\\
+\end{tabular}
+\vfill
+\noindent{\sffamily\small\color{muted} Administered by The Turnout \textperiodcentered{} Sponsored by Arnold Ventures\\ Working plan, November 17, 2026 \textperiodcentered{} Direction decided in the decision log (D-111), to be confirmed at the team meeting}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% ============================ FRONT ==================================
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+HousingCast estimates how many more homes a state would permit over five years under four policies, with a range, and
+shows why. The policies are the challenge's benchmark scenarios: allowing an accessory dwelling unit (ADU) on
+single-family lots; allowing 2 to 6 homes on single-family lots, up to three stories (middle housing); reducing or
+removing parking minimums; and cutting development fees by 50\% from \$50,000 per home. Transit-oriented density is
+not modelled.
+
+The project has two parts.
+\begin{itemize}
+\item \textbf{The research} (Part~I). Arizona is the worked example: its current law sets the baseline, its local
+data sharpen the inputs, and its ADU permits from cities and years the model has not seen check the cost model.
+\textbf{Evidence from other places} (Portland, Minneapolis, California, Seattle) shows how fast owners and builders use a newly
+legal home type. New Mexico, run on national data alone, shows the method works where local data are thin.
+\item \textbf{The tool} (Part~II). One \textbf{cost engine built for any state}, a \textbf{set of checks} whose results
+users can see, and \textbf{three views}: a policy view (extra permits by county and statewide), an evidence view (the
+precedents behind each estimate) and a project view (the typical project behind any number, line by line).
+\end{itemize}
+
+Every scenario runs through one calculation, by county and building type, summed to the state:
+\begin{keybox}
+\sffamily\bfseries Permits under a policy = Baseline permits + Added permits from cheaper building + Added permits from newly allowed homes\\[4pt]
+\mdseries Cheaper building: baseline permits $\times$ supply response $\times$ change in what a typical project earns over its cost\\[2pt]
+Newly allowed homes: eligible single-family homes $\times$ share where a typical project pencils $\times$ uptake rate
+\end{keybox}
+The \textbf{baseline} is current law projected forward. A \textbf{typical project} is a simplified pro forma for one
+building type in one county, anchored to Census construction values and ACS rents and values. The \textbf{supply
+response} and \textbf{uptake rate} come from published studies and from what happened after past reforms. Results are
+ranges from simulation, with the assumptions that move them most and a plain statement of what the model cannot tell a
+policymaker.
+
+\textbf{What changed from plan v4.} Plan v4 learned the effect of ADU reforms from many states with a statistical
+model. Two things changed. First, the team put cost at the centre: a home gets built when the project pencils, so
+policy effects are traced through costs and revenues. Second, a drift check and a data probe (November 15) showed
+what data we can actually get: federal permit files and state law, not parcels or the multi-state ADU counts plan v4
+needed. Plan v4's hypotheses are retired (D-111); permits remain the outcome.
+
+\textbf{Our commitment.} We commit to the Core and Second tiers. Third-tier work happens only if the December 1
+review is met. The worst case is a complete, tested Core submission on time.
+
+\pending{The direction (D-111) was agreed by email on November 17 and is confirmed at the team meeting. A change is
+recorded as a new decision-log entry, then reflected here.}
+
+\section*{Document map}
+\addcontentsline{toc}{section}{Document map}
+This plan holds the decision, the method, data status, tiers, schedule and risks. Each fact lives in one document
+only. Paths are relative to \texttt{planning/plan\_v5/}.
+\begin{xltabular}{\linewidth}{@{}P{1.9in}LP{1.0in}@{}}
+\toprule
+\hd{Document} & \hd{What it covers} & \hd{Supports}\\ \midrule
+\zebra
+This plan & Direction, method, data, tiers, schedule, risks, open decisions & ---\\
+\noteref{2026-11-15_direction_options_v2.md}{Direction options v2} & Drift check of Option D; data availability at a glance; the tool proposal; Option D refined against Plan E & Parts I--III\\
+\noteref{2026-11-15_direction_options.md}{Direction options v1} & The longer first analysis, with requirement quotes and page-cited sources & Part III.2\\
+\noteref{2026-11-15_direction_options_v2_prompt.md}{The v2 prompt} & How the analysis was produced & ---\\
+\noteref{2026-11-15_data_inventory.csv}{Data inventory} & Every candidate dataset with its verification level, written by \texttt{scripts/explore/probe\_data\_availability.py} & Part I.4\\
+\texttt{planning/decision\_log.md} & D-111 (the direction), D-112 (checking references) and every earlier decision & All\\
+\texttt{PRIORITY\_QUEUE.md} & The day-to-day task order & Part III.3\\
+\texttt{config/parameters.yaml} & Every assumed number with its range, label and source & Part I.3\\
+\texttt{config/states/} & State packs: each state's law, reforms and data status & Part II.1\\
+\texttt{notebooks/} & The analysis behind the model's numbers: baseline, cost and price, uptake (D-113) & Part I.3\\ \bottomrule
+\end{xltabular}
+{\small\color{muted} Plan v4 and its addenda (\texttt{planning/plan\_v4/}) are kept unchanged as the record of how we got here.}
+
+\section*{Project tiers at a glance}
+\addcontentsline{toc}{section}{Project tiers at a glance}
+\begin{xltabular}{\linewidth}{@{}P{0.75in}LLP{0.95in}@{}}
+\toprule
+\hd{Tier} & \hd{Research} & \hd{Tool} & \hd{Status}\\ \midrule
+\zebra
+\tierC & Baseline under current law by county and building type; pro forma for each building type; parking and fee scenarios on all new housing; ADU and middle housing scenarios beyond current law; supply response and uptake ranges; New Mexico on national data; simulation ranges; sensitivity; three analysis notebooks & Engine reading state packs and one assumptions file; checks (tests, two-state run, no state names in model code); policy view; project view (read-only); evidence view with named precedents and before-and-after outcomes (California, Seattle) & \textbf{Must ship} by Dec 10\\
+\tierS & ADU check on Arizona cities and years the model has not seen, pre-registered; neighbourhood supply response from the Baum-Snow and Han replication files & Scenario combinations shown side by side & \textbf{Committed}, stable by Dec 5\\
+\tierT & Arizona permitting-speed scenario (if P-20 is decided); local fee schedules as a sensitivity & Editable project view; ``how to add a state'' walk-through in the tool & \textbf{Stretch}, only if ahead\\
+\tierF & Transit-oriented density; parcel-level estimates & Site calculator for developers; ``what can I build here?'' rules library; lender pack; policy similarity score & \textbf{Not built}\\ \bottomrule
+\end{xltabular}
+
+\needspace{6\baselineskip}
+\section*{Challenge facts}
+\addcontentsline{toc}{section}{Challenge facts}
+\begin{xltabular}{\linewidth}{@{}P{1.55in}L@{}}
+\toprule
+\hd{Item} & \hd{Detail}\\ \midrule
+\zebra
+Coding period & October 14 to December 16, 2026\\
+Submission deadline & December 16, 2026, 11:59 p.m. ET\\
+Demo round & January 20, 2027 (notice on or about January 18)\\
+Required scope & A baseline plus at least three of the five benchmark scenarios, aggregated to the state level; a five-year horizon; the outcome defined and justified\\
+Interactive tool & ``A working simulator, dashboard, model, or analytical tool''; must be functional, not a mockup\\
+Methodology & The challenge is methodology-agnostic (Handbook); results as estimates, ranges or sensitivity analyses rather than precise forecasts\\
+Data gaps & Teams applying their method where data are less complete are judged more favorably\\
+Our milestones & December 1 full requirements review; December 7 repository public; December 10 feature freeze; December 12 early submission target\\ \bottomrule
+\end{xltabular}
+
+\needspace{6\baselineskip}\subsection*{Scoring weights}
+\begin{xltabular}{\linewidth}{@{}P{2.1in}P{0.55in}L@{}}
+\toprule
+\hd{Criterion} & \hd{Weight} & \hd{What it means for us}\\ \midrule
+\zebra
+Transparency and Explainability & 30\% & One calculation in plain words; every assumption in one file with its source; a project view that shows the working behind every number; named precedents\\
+Replicability and Scalability & 25\% & Built for any state: state packs, national data by default, no state names in model code (tested); New Mexico run on national data; one-command setup; keyless data downloaded by script\\
+Usability & 20\% & Three views a non-technical user can follow; easy scenario comparison by county\\
+Methodological Soundness & 15\% & Pro forma logic tied to published cost studies; supply response and uptake from evidence; an ADU check on data the model has not seen; ranges and sensitivity\\
+Policy Insight and Interpretation & 10\% & What moves Arizona's production and what doesn't; drivers of differences; what the model cannot say\\ \bottomrule
+\end{xltabular}
+
+% ============================ PART I =================================
+\needspace{6\baselineskip}\section{Research}\label{part:research}
+The research has three sources with different jobs. Arizona supplies the question, the current law and the check.
+Published studies supply the costs and how strongly building responds to them. Places that reformed earlier supply
+how fast newly legal homes get built.
+
+\needspace{6\baselineskip}\subsection*{The model in plain language}
+This section is written for policymakers and is the basis for the Policy Scenario Comparison and the tool's help text.
+
+\textbf{The question.} If a state adopted a given policy, how many more homes would be permitted over the next five
+years than under current law, and how confident can we be?
+
+\textbf{The core idea.} A home gets built when the project pays for itself: when it ``pencils''. Policies change what a
+project costs or what is allowed on a lot.
+\begin{enumerate}
+\item \textbf{Start from what is built today.} Permits by county and building type, projected forward under current law.
+\item \textbf{Price a typical project.} For each building type and county, a simple pro forma adds up land, construction, fees, parking and financing, and compares them with local rents and prices.
+\item \textbf{Apply the policy.} A fee cut or a lower parking minimum lowers costs; allowing ADUs or 2 to 6 homes makes new projects legal.
+\item \textbf{Turn it into permits.} Cheaper building raises permits by a supply response taken from published studies; newly legal homes are built at uptake rates taken from places that already allowed them.
+\item \textbf{Check it.} Arizona ADU permits from cities and years the model has not seen test whether it predicts real building.
+\end{enumerate}
+
+\begin{xltabular}{\linewidth}{@{}P{1.35in}P{1.05in}P{1.05in}L@{}}
+\toprule
+\hd{Policy} & \hd{What it changes} & \hd{Calculation term} & \hd{Plain-language effect}\\ \midrule
+\zebra
+ADUs & Where building is allowed & Newly allowed homes & Single-family lots current law does not cover gain the option of an ADU; take-up rises over several years.\\
+Middle housing (2 to 6 homes) & Where building is allowed & Newly allowed homes & Lots outside current law's areas can hold 2 to 6 homes up to three stories, mainly where land is expensive.\\
+Parking reduction & What building costs & Cheaper building & Builders skip spaces they would not have chosen to build; where they would build them anyway, nothing changes.\\
+Fee cut (50\%, \$50,000 to \$25,000 per home) & What building costs & Cheaper building & Projects just short of paying for themselves become worth building.\\ \bottomrule
+\end{xltabular}
+
+\textbf{Why results are ranges.} The supply response, uptake rates and costs are uncertain, so the model runs many
+times with different plausible values. We report the middle estimate and a range. A wide range is a finding.
+
+\textbf{What the model cannot tell you.}
+\begin{itemize}
+\item Which parcels or neighbourhoods will see new homes. Results are by county and statewide, by design.
+\item Effects beyond five years, when land prices and local rules adjust further.
+\item How many permitted homes are finished. Permits are approvals.
+\item Effects on affordability for specific households, displacement or neighbourhood character.
+\item The exact count of middle housing in Census data, which puts townhouses and many small multiplexes in the one-unit column.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Arizona: the worked example}\label{sec:arizona}
+Arizona defines the question, supplies the current law the baseline must include, adds local data, and provides the
+check.
+
+\subsubsection*{The laws already in place}
+In cities of 75,000 or more, two 2024 laws already cover part of two scenarios, and a 2025 law extended the ADU rules
+to unincorporated county land.
+\begin{itemize}
+\item \textbf{HB 2720 (ADUs), A.R.S.\ \S\,9-461.18:} at least one attached and one detached ADU per single-family lot, up to 75\% of the main home or 1,000 sq ft; no added parking; no owner-occupancy rule; side and rear setbacks capped at 5 ft. Rules were due January 1, 2025.
+\item \textbf{HB 2721 (middle housing), A.R.S.\ \S\,9-462.13:} duplexes to fourplexes and townhouses on single-family lots within one mile of the central business district, and in at least 20\% of new developments over ten acres; at most one parking space per unit; no commercial building code or sprinklers; no owner-occupancy rule. Rules were due January 1, 2026.
+\item \textbf{HB 2928 (ADUs, 2025), A.R.S.\ \S\,11-810.01:} every county's unincorporated land, on the same terms as the large cities.
+\end{itemize}
+
+\textbf{Implications for the model.}
+\begin{itemize}
+\item The baseline includes these laws, so each scenario counts only what it adds beyond them. Counting every single-family lot would credit the scenarios with homes that are already legal.
+\item The middle housing law removes the commercial-code cost premium that keeps 3+ unit buildings from penciling in California (R3 p10--13); the project view shows that difference.
+\item Parking is already capped for ADUs and middle housing, which shapes how the parking scenario is defined.
+\end{itemize}
+
+\subsubsection*{Arizona's local data}
+Mesa and Tempe ADU permit records (held); League of Arizona Cities and Towns city data (held); Phoenix's parking
+minimums (1.5 spaces per apartment unit, R5 p32) and structured parking costs (\$29,000 per above-ground space, R5
+p11); Census construction values by building type (2025 average per unit: one-unit \$310,273, two-unit \$137,492,
+3--4 unit \$188,373, 5+ unit \$170,199). Phoenix, Tucson and Queen Creek permit records are requested.
+
+\begin{levels}{The ADU check \hfill \tierS}
+\lvl{Plain}{Predict how many ADUs Arizona cities should have permitted, then compare with what they did, in cities and years the model has not seen.}
+\lvl{Method}{Mesa and Tempe tune the model but do not test it. The pass mark is written into a new version of \texttt{config/preregistration.yaml} and committed before the check runs; the test uses Phoenix, Tucson or Queen Creek records, or permits issued after the model is fixed.}
+\lvl{Limits}{A check, not proof: homeowners building ADUs do not decide exactly as developers do. Short post-law data.}
+\end{levels}
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Evidence from other places}\label{sec:evidence}
+Detail: \notepath{2026-11-15_direction_options_v2.md}, section 3.
+
+\textbf{Why other places.} Arizona's laws are too recent to show how fast newly legal homes get built. Places that
+legalized them earlier supply uptake ranges, and the evidence view names each one.
+\begin{xltabular}{\linewidth}{@{}P{1.25in}LP{1.5in}@{}}
+\toprule
+\hd{Place} & \hd{What happened} & \hd{Use}\\ \midrule
+\zebra
+Portland (2021) & Over 1,400 ADU and middle housing units permitted, August 2021 to June 2024; middle housing became the most common type in single-dwelling zones (R9 p5) & Uptake for ADUs and 2 to 6 homes (upper end)\\
+Minneapolis (2020) & 65 duplexes and 20 triplexes approved, January 2020 to June 2022 (R2 p5) & Uptake (lower end)\\
+California (2017 onward) & Annual progress report data, project by project: parcel, home type (ADU, single-family attached, 2--4, 5+), units at approval, permit and completion, with dates (downloaded November 17) & Uptake for ADUs and 2 to 4 homes across hundreds of jurisdictions\\
+Seattle (2019) & City permits since 1990: new, demolished and net homes by type, with dates; public domain (downloaded November 17) & Uptake for ADUs, project level\\
+Houston (1998, 2013) & Nearly 80,000 houses on small lots after minimum lot size cuts (R28 p1) & Context for lot-size effects\\ \bottomrule
+\end{xltabular}
+
+\textbf{Why not Census counts.} Census permit files classify by building, and count townhouses and many plexes as
+one-unit buildings. Portland's permits in 2--4 unit buildings \emph{fell} after its 2021 reform (97, 49, 70, 65 and 34
+units a year, 2021--2025) while its own report counts more than 1,400 middle housing and ADU units. So uptake comes
+from city records and reports, and the evidence view explains why official counts miss it.
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Method}\label{sec:method}
+\begin{levels}{Baseline \hfill \tierC}
+\lvl{Plain}{Permits under current law, by county and building type (1, 2, 3--4 and 5+ units), projected five years.}
+\lvl{Method}{Census Building Permits Survey, 2010--2025; a projection with a range from recent years' variation. Current law (state packs and \texttt{config/reform\_events.yaml}) is part of the baseline.}
+\lvl{Limits}{Place files miss unincorporated areas until county files are added; Census structure types misclassify middle housing.}
+\end{levels}
+
+\begin{levels}{Typical project (pro forma) \hfill \tierC}
+\lvl{Plain}{For each building type and county: does a typical project cover its costs at local rents and prices?}
+\lvl{Method}{Written as a function of one project's inputs: land (FHFA land prices by county and tract), construction (Rider Levett Bucknall's cost per square foot by building type, checked against Census reported value per unit), fees (\$50,000 per home; local schedules as a sensitivity), parking (structured or surface), financing (Freddie Mac rates), and rents or prices (ACS; Survey of Construction for new homes). Design follows the Terner Center's missing middle pro formas (R3 p4--5).}
+\lvl{Limits}{County averages hide local variation; RLB covers Phoenix, so other Arizona counties use Census values scaled to it; FHFA land prices are an experimental series.}
+\end{levels}
+
+\begin{levels}{Cheaper building: parking and fees \hfill \tierC}
+\lvl{Plain}{A cost cut raises what a project earns over its cost; building rises by a supply response.}
+\lvl{Method}{The cost change applies to every building type. The supply response is a range from published studies, awaiting a person's check (D-112): Saiz (2010) gives about 1.4 to 1.6 for Arizona's metros and 2.1 for Albuquerque (R31); Baum-Snow and Han (2024) find about 0.3 for housing units at neighbourhood level (R32). The engine carries the whole range. Developer-provided parking without a minimum: builders keep spaces that pay for themselves (the parking scenario's required assumption).}
+\lvl{Limits}{Studies measure the response to price; treating a cost cut as an equal price rise is an assumption, stated.}
+\end{levels}
+
+\begin{levels}{Newly allowed homes: ADUs and 2 to 6 homes \hfill \tierC}
+\lvl{Plain}{Eligible single-family homes, times the share where a typical project pencils, times how fast owners and builders use the new option.}
+\lvl{Method}{Eligible homes from ACS single-family counts, outside current law's coverage; the pencil share from the pro forma; uptake ranges from precedents (Part I.2), converted to a rate per eligible home.}
+\lvl{Limits}{Few precedents, mostly report totals; owners' choices vary more than developers'.}
+\end{levels}
+
+\begin{levels}{The analysis behind the numbers \hfill \tierC}
+\lvl{Plain}{The numbers the engine rests on come from analysis anyone can rerun, in three notebooks: the baseline and its range; what homes cost against what they sell for, by county; and how fast newly allowed homes get built.}
+\lvl{Method}{Statistical, not machine learning (D-113): trends, rank correlations, count regressions and before-and-after comparisons, each with its uncertainty. Results go into \texttt{config/parameters.yaml} with the notebook as their source; code worth keeping becomes a tested function in \texttt{src/}. A machine learning model may be used only as a benchmark for the simple one.}
+\lvl{Limits}{Small data: 15 Arizona counties and a few precedent reforms. First results (November 17, before review): Portland about 2.7 and Minneapolis about 0.8 new homes per 1,000 single-family homes a year after their reforms; Mesa and Tempe about 0.1 to 0.8 ADUs per 1,000 a year; across Arizona counties, price over construction value and permits per 1,000 homes have a rank correlation of about 0.66.}
+\end{levels}
+
+\textbf{Ranges and sensitivity.} Every assumption in \texttt{config/parameters.yaml} carries a low and high value.
+The model draws from these ranges and reports the median and a range; a sensitivity view ranks which assumptions move
+the result most. Scenario combinations run through the same calculation, so interactions come out without adding
+results.
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Data plan}\label{sec:data}
+Detail: \noteref{2026-11-15_data_inventory.csv}{the data inventory}. Levels: 1 found (described on the web), 2
+fetched (downloaded or read in full, and checked), 3 cleared (level 2 plus explicit licence and an automated download).
+The probe was rerun on November 17 once network access was opened; findings are in \notepath{2026-11-17_data_search.md}.
+\begin{xltabular}{\linewidth}{@{}P{1.9in}LP{0.5in}P{0.55in}@{}}
+\toprule
+\hd{Input} & \hd{Source and status} & \hd{Level} & \hd{Tier}\\ \midrule
+\zebra
+Permits by place and type & Census Building Permits Survey, 2010--2025, West, Midwest, Northeast; held & 2 & \tierC\\
+Permits by county, every state & Census county files (15 Arizona, 19 New Mexico counties); to add to \texttt{get\_data.sh} & 3 & \tierC\\
+Rents, values, homes & ACS 5-year 2020--2024; held for Arizona; New Mexico to download & 2 / 1 & \tierC\\
+Single-family prices and sizes & Survey of Construction microdata, 25,247 new homes (\texttt{soc25.xlsx}) & 2 & \tierC\\
+Construction cost & Rider Levett Bucknall, Q2 2025: Phoenix multifamily \$190--285 and single-family \$200--540 per sq ft; ground parking \$55--110 & 2 & \tierC\\
+Land & FHFA land prices by county and tract, Arizona included, 2012 onward & 2 & \tierC\\
+Local fees & Phoenix impact fee schedules, 2025: \$5,806--34,907 per single-family home, \$2,534--17,084 per apartment & 2 & \tierT\\
+Rents by bedroom & HUD Fair Market Rents (the site blocks automated downloads; ACS rents used instead) & 1 & ---\\
+Rates & Freddie Mac mortgage rates, weekly since 1971 & 2 & \tierC\\
+Arizona law & A.R.S.\ \S\S\,9-461.18 and 9-462.13, read in full & 2 & \tierC\\
+Arizona ADU permits & Mesa and Tempe, held; Phoenix, Tucson, Queen Creek requested & 2 / --- & \tierC / \tierS\\
+Precedent outcomes & Portland reports (held); California progress report data and Seattle permits, both project level & 2 / 3 & \tierC\\
+Parcels, zoning & Maricopa Assessor's free downloads and Pima open data (files to identify); National Zoning Atlas (Arizona not covered) & 1 & \tierT\\
+Construction cost data & RSMeans: paid, so not used & 1 & ---\\
+Supply response & Saiz Table VI read; Baum-Snow and Han replication files (CC0) downloaded, outputs to open; both to check (D-112) & 2 & \tierC\\ \bottomrule
+\end{xltabular}
+
+% ============================ PART II ================================
+\needspace{6\baselineskip}\section{Tool}\label{part:tool}
+The tool turns the research into something a legislator can use and a judge can rerun: an engine built for any state,
+checks whose results users can see, and three views.
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{The engine: general by design, Arizona by example}\label{sec:engine}
+\textbf{The rule.} No state-specific logic lives in the model code. Each state's law, reforms and data status live in
+a state pack (\texttt{config/states/AZ.yaml}, \texttt{NM.yaml}); each law, with dates and citation, in
+\texttt{config/reform\_events.yaml}; every assumed number in \texttt{config/parameters.yaml}. A test fails if model
+code outside \texttt{ingest/} names a state.
+
+\textbf{Two layers of data.} National files are the default for every state: Census permits, ACS, HUD rents, the
+Survey of Construction. A state adds local data on top: for Arizona, Mesa and Tempe permits, League city data and its
+statutes.
+
+\textbf{Build order.} The national core is built first and run end to end for New Mexico; then the Arizona layer. A
+test runs both states. Arizona stays the showcase: headline results, write-up, video and the ADU check.
+
+\textbf{Assumptions.} Each value in \texttt{config/parameters.yaml} has a range, a label (Observed, Estimated, Assumed
+or To source) and a source. A value still to be sourced is left empty, and the model will not run a scenario that
+needs it.
+
+\needspace{6\baselineskip}\subsubsection*{Architecture: precompute, then publish}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize,
+  st/.style={draw=edge,fill=fill,rounded corners=2pt,minimum height=1.0cm,text width=2.0cm,align=center},
+  hi/.style={st,fill=datal,draw=data},
+  arr/.style={-{Stealth[length=2mm]},line width=0.6pt},node distance=0.22cm]
+\node[st] (a) {Public data\\{\scriptsize \texttt{get\_data.sh}}};
+\node[st,right=of a] (b) {State packs and assumptions\\{\scriptsize \texttt{config/}}};
+\node[st,right=of b] (c) {Engine and checks\\{\scriptsize \texttt{test.sh}}};
+\node[hi,right=of c] (d) {Results, ranges and working};
+\node[st,right=of d] (e) {Policy, evidence and project views};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e);
+\end{tikzpicture}
+\caption{\small Python does the modelling ahead of time; the views only look results up, so there is one copy of the model, with tests, and the tool runs offline.}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Checks}\label{sec:audit}
+\begin{itemize}
+\item \textbf{Tests of the core logic} with known answers and limiting cases (a fee cut of zero changes nothing; a project that never pencils adds no homes).
+\item \textbf{The two-state test:} the core runs for Arizona and New Mexico from configuration alone.
+\item \textbf{Settings checks:} every state pack loads with the same sections, every law it names is in the events table, every assumption has a source and sits inside its range.
+\item \textbf{The ADU check} (Part~I.1), pre-registered.
+\item \textbf{Shown, not hidden:} failed checks appear in the tool, and the repository's test suite runs on every commit.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Three views}\label{sec:dashboard}
+\begin{xltabular}{\linewidth}{@{}P{0.95in}LP{1.55in}P{0.5in}@{}}
+\toprule
+\hd{View} & \hd{What the user sees and does} & \hd{For} & \hd{Tier}\\ \midrule
+\zebra
+Policy & Picks a state and policies; sees extra permits over five years by county and statewide, with a range, against the baseline; compares scenarios & Judges, policymakers, state agencies, associations & \tierC\\
+Evidence & Sees the named reforms behind each uptake range, why they were chosen and what happened there; why official counts miss middle housing & Judges and policymakers; lenders later & \tierC\\
+Project & Opens the typical project behind any county number: every cost and revenue line, and the state's rules that apply & Judges (transparency); developers later & \tierC\ (read-only)\\ \bottomrule
+\end{xltabular}
+
+% ============================ PART III ===============================
+\needspace{6\baselineskip}\section{Delivery}\label{part:delivery}
+
+\needspace{8\baselineskip}\subsection{Tiers in detail}\label{sec:tiers}
+Each tier is a complete, working product on its own. A later tier only adds to the one before.
+
+\begin{tierbox}{edge}{\dotC\quad Core: the complete submission}
+\textbf{Research.} Baseline under current law by county and building type; pro forma for each type; parking and fee
+scenarios on all new housing; ADU and middle housing scenarios beyond current law; supply response and uptake ranges;
+New Mexico on national data; simulation ranges; sensitivity ranking.
+
+\textbf{Tool.} Engine reading state packs and the assumptions file; checks; policy view; project view (read-only);
+evidence view with named precedents and before-and-after outcomes from California and Seattle; one-command setup.
+
+\textbf{Done when.} December 1 review: the core runs end to end for both states, is tested, and passes the
+two-sentence test. Complete by the December 10 freeze.
+\end{tierbox}
+
+\begin{tierbox}{edge}{\dotS\quad Second: committed additions}
+\textbf{Research.} The ADU check on unseen Arizona cities or years, pre-registered; a neighbourhood supply response
+from the Baum-Snow and Han replication files.
+
+\textbf{Tool.} Scenario combinations shown side by side.
+
+\textbf{Done when.} December 5: each addition is stable and tested. Anything not ready is cut.
+\end{tierbox}
+
+\begin{tierbox}{edge}{\dotT\quad Third: stretch goals}
+An Arizona permitting-speed scenario, if P-20 is decided (A.R.S.\ \S\,9-835 time frames; R25 as an upper bound); local
+fee schedules as a sensitivity; an editable project view; a ``how to add a state'' walk-through in the tool. Started
+only if the December 1 review is met, and never at the expense of the documents.
+\end{tierbox}
+
+\begin{tierbox}{edge}{\dotF\quad Future work: documented, not built}
+Transit-oriented density; parcel-level estimates; a site calculator for developers; a ``what can I build here?'' rules
+library city by city; a precedent and comparables pack for lenders; a policy similarity score that chooses precedents
+by how alike two policies are. Each gets one paragraph in the Model and Assumptions document.
+\end{tierbox}
+
+\needspace{6\baselineskip}\subsubsection*{The two-sentence test}
+Every Core piece must be explainable in two plain sentences, without notes. If we cannot do that by its week, it
+moves down a tier.
+\begin{xltabular}{\linewidth}{@{}P{1.45in}L@{}}
+\toprule
+\hd{Piece} & \hd{In two sentences}\\ \midrule
+\zebra
+Baseline & Permits under current law, by county and building type, projected five years from recent years. Every scenario is reported against it.\\
+Typical project & For each building type and county, we add up what a typical project costs and compare it with what it would earn. A project that earns more than it costs ``pencils''.\\
+Cheaper building & A fee or parking cut lowers costs for every kind of new home. Published studies say how much building rises when projects earn more over their costs.\\
+Newly allowed homes & We count the single-family homes where an ADU or 2 to 6 homes would newly be allowed, and the share where such a project pencils. Places that allowed them earlier tell us how fast owners and builders use the option.\\
+Current law & Arizona's larger cities already allow ADUs and some middle housing. The baseline includes that, so a scenario counts only what it adds.\\
+Ranges & We run the model many times with different plausible values for each uncertain input. We report the middle and a range, and show which inputs matter most.\\
+Built for any state & The model reads each state's law and data from a settings file and holds no state names itself. New Mexico runs on national data alone to show it works with thin data.\\
+Analysis notebooks & The numbers the model rests on come from short analyses anyone can rerun, using simple statistics with their uncertainty. Each result is recorded with the notebook it came from.\\
+The ADU check & We predict ADU permits in Arizona cities and years the model has not seen, then compare with what happened. We wrote down the pass mark before looking.\\ \bottomrule
+\end{xltabular}
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Competitive positioning}\label{sec:positioning}
+Detail: \notepath{2026-11-15_direction_options_v2.md}, section 4.
+
+\textbf{What other teams will likely build.} The Terner Labs Housing Policy Simulator (W3) already offers the benchmark
+scenarios (Missing Middle, Transit Upzoning, Parking Reduction, Fee Reduction, All Combined) under three economic
+scenarios. It runs a parcel-level pro forma, multiplies each parcel's best building by a probability of development
+fitted to past data, and sums to expected units per year citywide. It covers Tucson.
+
+\textbf{Where we are similar, and why that is fine.} A pro forma plus a likelihood of building is a sound method. We
+do not claim to be the only tool that estimates what gets built.
+
+\textbf{Where we differ, in order of value:}
+\begin{enumerate}
+\item Statewide on free national data, in any state, where a parcel model needs parcel and zoning data city by city; New Mexico shows it.
+\item Named precedents behind every estimate, rather than one fitted probability.
+\item The working behind every number, in the project view.
+\item Every assumption in one file, with its range and source.
+\item Open source, with a path to a site calculator on the same code.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\needspace{24\baselineskip}\subsection{Build plan and schedule}\label{sec:schedule}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=2.0cm,y=0.52cm,font=\sffamily\scriptsize]
+  \foreach \w in {1,...,5} {\node[anchor=south,color=muted] at (\w-0.5+2.4,0.6) {W\w};
+     \draw[rule] (\w-1+2.4,0.4) -- (\w-1+2.4,-11.6);}
+  \draw[rule] (5+2.4,0.4) -- (5+2.4,-11.6);
+  \newcommand{\gbar}[5]{\node[anchor=east] at (2.3,-#1) {#2};
+     \fill[#5,rounded corners=1.5pt] (#3-1+2.4+0.05,-#1-0.32) rectangle (#4+2.4-0.05,-#1+0.32);}
+  \gbar{0}{Confirm D-111; data on a Mac}{1}{1}{core}
+  \gbar{1}{Check references}{1}{1}{core}
+  \gbar{2}{Baseline and pro forma}{1}{1}{core}
+  \gbar{3}{Parking and fee scenarios}{2}{2}{core}
+  \gbar{4}{Arizona layer}{2}{3}{core}
+  \gbar{5}{ADU and middle housing}{2}{3}{core}
+  \gbar{6}{Policy and project views}{2}{3}{core}
+  \gbar{7}{Evidence view, ADU check}{3}{3}{second}
+  \gbar{8}{Tests, sensitivity}{1}{4}{core}
+  \gbar{9}{Documents}{3}{4}{edge}
+  \gbar{10}{Slides, video, packaging}{4}{5}{edge}
+  \gbar{11}{Defense practice}{3}{5}{datal}
+  \foreach \x/\lab in {2.0/Review Dec 1,3.4/Public Dec 7,3.95/Freeze Dec 10,4.95/Submit Dec 16} {
+     \draw[ink,line width=0.8pt,dashed] (\x+2.4,0.4) -- (\x+2.4,-11.6);
+     \node[anchor=north,font=\sffamily\scriptsize\bfseries,text width=1.4cm,align=center] at (\x+2.4,-11.7) {\lab};}
+\end{tikzpicture}
+\caption{\small Five weeks from November 17. Dark bars are Core; gray bars are Second-tier work and documents; the light bar is defense practice. Thanksgiving falls in week 2.}
+\end{figure}
+
+\needspace{6\baselineskip}\subsubsection*{Checkpoints}
+\begin{xltabular}{\linewidth}{@{}P{1.45in}LL@{}}
+\toprule
+\hd{Checkpoint} & \hd{Test} & \hd{If not met}\\ \midrule
+\zebra
+\textbf{Team meeting}, November 17 & D-111 confirmed or amended & Decide by email; the core build starts regardless, on held data\\
+\textbf{Core runs}, November 25 & Baseline, pro forma, parking and fee scenarios run end to end for New Mexico & Fewer building types; the evidence view stays minimal\\
+\textbf{Review}, December 1 & Full requirements review; Arizona layer in progress; views started & No Second-tier work\\
+\textbf{Public}, December 7 & Pre-publication sweep passed; repository public & Fix blocking findings first\\
+\textbf{Freeze}, December 10 & Core complete, tested and explainable; documents drafted & Fix only blocking issues\\ \bottomrule
+\end{xltabular}
+\begin{keybox}\textbf{Fallbacks.} If county permit files are not added by November 25, the core runs on the held place
+files and states the unincorporated gap. If the supply-response studies fail a person's check, the range is labelled Assumed and the result reported as
+sensitive to it. California's project-level progress report data supports a before-and-after comparison inside the
+evidence view, which is the runner-up method's strength, without switching methods (D-114). \textbf{Worst case:} we
+submit the complete Core on time.\end{keybox}
+
+\needspace{6\baselineskip}\subsubsection*{Week by week}
+\begin{weekbox}{1}{Nov 17--21}{\tierC\ Decide and start}
+\lanes{Probe run on a Mac; county files, New Mexico ACS and the Survey of Construction added to \texttt{get\_data.sh}; analysis notebooks' findings recorded; baseline by county and type; pro forma for one project}
+{Results schema for the three views}
+{D-111 confirmed; R29--R36 checked by a person (D-112); drift guard agent}
+{The baseline and pro forma run for New Mexico, with tests}
+\end{weekbox}
+
+\begin{weekbox}{2}{Nov 24--30}{\tierC\ Scenarios}
+\lanes{Parking and fee scenarios on all housing; supply-response and surface-parking values sourced; Arizona layer begins. Thanksgiving: lighter load}
+{Policy view wired to draft results}
+{Two-state test; core logic tests}
+{\textbf{Core runs}: both cost scenarios end to end for New Mexico}
+\end{weekbox}
+
+\begin{weekbox}{3}{Dec 1--5}{\tierC\ Arizona and views}
+\lanes{Arizona baseline with current law; ADU and middle housing scenarios; uptake ranges from precedents; ADU check pre-registered, run if data allow}
+{Project view; evidence view; scenario comparison}
+{\textbf{December 1 review} with the agent suite; sensitivity view}
+{All four scenarios run for Arizona with ranges}
+\end{weekbox}
+
+\begin{weekbox}{4}{Dec 7--10}{Documents and freeze}
+\lanes{Final runs; Third-tier items only if ahead}
+{Polish, accessibility, offline check}
+{Repository public December 7; Model and Assumptions ($\le$25 pages); Policy Scenario Comparison ($\le$4 pages); ``how to add a state'' page}
+{\textbf{Freeze} December 10}
+\end{weekbox}
+
+\begin{weekbox}{5}{Dec 11--16}{Ship}
+\lanes{Clean-machine run}
+{Demo recording}
+{Slide deck ($\le$30 slides) and 5-minute video; SBOM; security findings cleared; early submission December 12}
+{Submitted by December 16, with every gate green}
+\end{weekbox}
+
+\needspace{6\baselineskip}\subsubsection*{Deliverables and eligibility gates}
+\begin{xltabular}{\linewidth}{@{}P{1.9in}LP{0.7in}@{}}
+\toprule
+\hd{Item} & \hd{Requirement} & \hd{Due}\\ \midrule
+\zebra
+Interactive tool & Functional, not a mockup; runs locally from one command & Dec 10\\
+Source code & Public GitHub repository, OSI-approved licence & Dec 7\\
+Tests & Automated tests of core logic, documented run command & Dec 10\\
+Security & Secret scanning with zero alerts; CodeQL and Dependabot with no critical or high findings & Dec 10\\
+SBOM & Software bill of materials exported from GitHub & Dec 10\\
+Model and Assumptions & $\le$25 pages, single-spaced & Dec 10\\
+Policy Scenario Comparison & $\le$4 pages & Dec 10\\
+Slide deck & $\le$30 slides, PDF & Dec 14\\
+Demo video & $\le$5 minutes, viewable without an account & Dec 14\\ \bottomrule
+\end{xltabular}
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Limitations, risks and concerns}\label{sec:risks}
+
+\needspace{6\baselineskip}\subsubsection*{Limitations of the model}
+\begin{xltabular}{\linewidth}{@{}P{1.75in}LL@{}}
+\toprule
+\hd{Limitation} & \hd{Why it exists} & \hd{How we handle it}\\ \midrule
+\zebra
+County and state level only & Parcel and zoning data are not available to us & No neighbourhood claims\\
+Permits, not completions & Our sources count approvals & Stated everywhere\\
+Five-year horizon & Required by the challenge & Long-run effects listed as unknown\\
+Census misclassifies middle housing & Townhouses and many plexes count as one-unit buildings & Uptake from city records and reports; explained in the evidence view\\
+Supply response from studies of price & No direct estimate of response to cost & Stated as an assumption; wide range; sensitivity\\
+Few precedents & Middle housing reforms are recent & Ranges from the highest and lowest; named in the evidence view\\
+County averages & One typical project per type and county & Stated; local values a later feature\\
+Homeowners are not developers & ADUs are built by owners & The ADU check is a check, not proof\\ \bottomrule
+\end{xltabular}
+
+\needspace{6\baselineskip}\subsubsection*{Project risks}
+\begin{xltabular}{\linewidth}{@{}P{1.35in}P{0.56in}P{0.56in}P{1.1in}L@{}}
+\toprule
+\hd{Risk} & \hd{Likely} & \hd{Impact} & \hd{Early warning} & \hd{Mitigation}\\ \midrule
+\zebra
+Supply-response studies fail a person's check & Low & High & R31, R32 not checked by Nov 21 & Labelled Assumed with a wide range; results shown as sensitive to it\\
+National files take longer to add & Medium & Medium & Not in \texttt{get\_data.sh} by Nov 25 & Run on held place files; state the gap\\
+Precedents differ from Arizona & Medium & Medium & California and Seattle uptake far from Mesa and Tempe & Show the range across places; explain the differences in the evidence view\\
+Arizona permit records late & High & Low & None by Dec 1 & ADU check uses permits issued after the model is fixed\\
+Thanksgiving and the December 10 freeze & High & High & Core not running by Nov 25 & Cut order: Third tier, evidence view detail, combinations display\\
+Design polish eats model time & Medium & High & Views ahead of the engine & Engine first; views read a fixed results schema\\
+Security alerts at the deadline & Medium & High & Alerts accumulate & Fix weekly; minimal dependencies\\ \bottomrule
+\end{xltabular}
+
+\needspace{6\baselineskip}\subsubsection*{Concerns}
+\begin{itemize}
+\item \textbf{Explainability under pressure.} Judges will ask about the supply response, the uptake ranges and the Census misclassification live (Part~\ref{sec:defend}).
+\item \textbf{AI-written code and references.} Every AI-written module gets tests and a plain explanation; every AI-found reference is checked by a person before it is cited (D-112).
+\item \textbf{Developer demand.} The product after the competition is unvalidated; talk to two or three small developers or nonprofit builders before building it.
+\end{itemize}
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Questions for experts}\label{sec:experts}
+Answers become dated sources in \texttt{config/parameters.yaml}.
+\begin{xltabular}{\linewidth}{@{}P{0.95in}LP{1.1in}@{}}
+\toprule
+\hd{Expert} & \hd{Question} & \hd{Changes}\\ \midrule
+\zebra
+Economist & Is a metro supply response to price a fair stand-in for the response to a cost cut over five years? Which range for Phoenix, Tucson and Albuquerque? & Supply response\\
+Real estate & Does a typical duplex, fourplex or sixplex pencil in Phoenix or Tucson today? What land and construction costs would you use? & Pro forma inputs\\
+Builder & What does a surface parking space cost on a small infill lot, mostly in land? Does \$50,000 per home in fees match your projects? & Parking; fees\\
+Lender & What equity and parking ratios do lenders require for 2 to 6 home projects? & Financing\\
+Planner & How fully have large cities implemented HB~2720 and HB~2721? Where are ADU and middle housing permits counted? & Baseline; ADU check\\
+Civic technology & Can a non-technical user follow the project view and compare scenarios without help? & Views\\ \bottomrule
+\end{xltabular}
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Defending the work}\label{sec:defend}
+The finalist round is 15 minutes of demonstration and 5 minutes of questions. Every number must be explainable in
+plain words, without notes. Nothing enters \texttt{main} until we can explain it, with at least one test we understand.
+\begin{xltabular}{\linewidth}{@{}P{2.4in}L@{}}
+\toprule
+\hd{Likely question} & \hd{Where the answer comes from}\\ \midrule
+\zebra
+How is this different from the Terner simulator? & Statewide on national data, in any state; named precedents; the working behind every number; open source\\
+Why not parcel-level? & Parcel and zoning data are not available statewide for free; the challenge prioritizes state breadth\\
+Why permits, when Census misses townhouses? & Permits are comparable everywhere; uptake for middle housing comes from city records, and the evidence view shows the gap\\
+How do you know how much building responds to cost? & Published studies, stated as an assumption with a range; the sensitivity view shows how much it matters\\
+Did you tune the model to Mesa and Tempe? & Yes, openly; they tune it, and the check uses cities and years it has not seen, with a pass mark written first\\
+Why not machine learning? & Too few counties and past reforms for it to be reliable, and the questions are about cause and effect; simple statistics can be explained and checked (D-113)\\
+Why New Mexico? & To show the method runs on national data alone, where local data are thin\\
+Could I add these reforms together? & Combinations run through the same calculation, so interactions are counted, not added\\
+Why is the range so wide? & Thin precedents and an uncertain supply response; a wide range is a finding\\ \bottomrule
+\end{xltabular}
+
+% ---------------------------------------------------------------------
+\needspace{8\baselineskip}\subsection{Open decisions}\label{sec:decisions}
+\pending{Each item below needs the team's choice; the plan proceeds on the recommendation until it is made.}
+\begin{xltabular}{\linewidth}{@{}P{0.25in}LP{2.2in}@{}}
+\toprule
+\hd{\#} & \hd{Decision} & \hd{Recommendation}\\ \midrule
+\zebra
+1 & Confirm D-111 & Confirm as written\\
+2 & Supply-response range & Carry both R31 (metro) and R32 (neighbourhood) once checked; do not pick one\\
+3 & Surface parking cost & FHFA land value per square foot times 330 sq ft per space; confirm with a builder\\
+4 & The ADU check's pass mark & Written into \texttt{config/preregistration.yaml} before the check runs\\
+5 & An extra state scenario (P-20) & Arizona permitting speed, Third tier, only with mentor guidance\\
+6 & Two additions to the requirements file & Approve: the methodology-agnostic passage, and the rest of Scenario 2's text\\
+7 & Population count for the 75,000 threshold (O-01) & Test both counts; the official list decides\\
+8 & Data terms for Mesa, Tempe and League data & Confirm before going public\\
+9 & Showing failed checks (P-08) & Always shown\\ \bottomrule
+\end{xltabular}
+
+% ============================ REFERENCES =============================
+\needspace{6\baselineskip}
+\section*{References}
+\addcontentsline{toc}{section}{References}
+{\small
+\begin{itemize}[leftmargin=1.2em,itemsep=3pt]
+\item Arceneaux, Tomasso, Glass, Narbi and Snow (2024). \emph{Missing Middle Housing: Keys to Unlock the Missing Middle.} Harvard Graduate School of Design. (R1)
+\item Arizona Revised Statutes \S\,9-461.18 (accessory dwelling units) and \S\,9-462.13 (middle housing), from Laws 2024 HB~2720 and HB~2721; \S\,11-810.01, from Laws 2025 HB~2928.
+\item City of Portland (2025). \emph{Middle Housing in the Single-Dwelling Zones: Progress Report 2018--2024.} (R9)
+\item Garcia, Alameldin, Metcalf and Fulton (2022). \emph{Unlocking the Potential of Missing Middle Housing.} Terner Center for Housing Innovation, UC Berkeley. (R2)
+\item Garcia, Carlton, Patterson, Strawn and Metcalf (2024). \emph{Making Missing Middle Pencil: The Math Behind Small-Scale Housing Development.} Terner Center for Housing Innovation, UC Berkeley. (R3)
+\item Hamilton (2023). \emph{Learning from Houston's Townhouse Reforms.} Mercatus Center. (R28)
+\item Schwartz (2026). \emph{No Such Thing as Free Parking: Construction Costs in 17 U.S. Cities.} UCLA. (R5)
+\item Soltas and Gruber (2026). \emph{How Costly Is Permitting in Housing Development?} Working paper. (R25)
+\item Terner Labs. \emph{Housing Policy Simulator} (dashboard, accessed November 15, 2026). (W3)
+\item The Turnout (2026). \emph{Housing Data and Technology Innovation Challenge}: Official Rules and Participant Handbook.
+\item U.S. Census Bureau. \emph{Building Permits Survey}, annual place and county files, 2010--2025; \emph{American Community Survey 5-year estimates}, 2020--2024.
+\end{itemize}
+References found by AI and not yet checked by a person (R29--R36 in \texttt{docs/references/}) are not cited here (D-112).}
+
+\end{document}

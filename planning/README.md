@@ -8,15 +8,15 @@ the documents written for judges are in `docs/` and `docs/guide/`.
 
 **v5 is current.** The direction was decided on November 17, 2026 (decision log D-111): Plan E, one cost
 engine with policy, evidence and project views, built for any state with Arizona as the worked example.
-Plan v5 is that decision plus the analysis behind it in `plan_v5/notes/`; the team chose to build rather
-than write a long plan document. Plan v4 is kept unchanged as history.
+The whole plan is in one place, [`plan_v5/plan_v5.pdf`](plan_v5/plan_v5.pdf) (source `plan_v5.tex`, laid out
+like plan v4), with the analysis behind it in `plan_v5/notes/`. Plan v4 is kept unchanged as history.
 
 ## What is here
 
 | Path | What it is | Status |
 |---|---|---|
 | [`decision_log.md`](decision_log.md) | Every decision, numbered and dated, with its reason; the running record across all plan versions | Current: add new entries here |
-| [`plan_v5/`](plan_v5/) | The direction analysis (drift check, data probe, tool proposal), the prompt that produced it, and the data inventory, in `notes/`; the decision is D-111 | Current |
+| [`plan_v5/`](plan_v5/) | The plan (`plan_v5.tex` and `plan_v5.pdf`: research, tool, delivery, schedule, risks, open decisions), and in `notes/` the direction analysis, the prompt that produced it and the data inventory; the decision is D-111 | Current |
 | [`plan_v4/`](plan_v4/) | Plan v4 (`plan_v4.pdf`), its two-page research and product summaries, the research hypotheses, six addenda (`addenda/`) and dated working notes (`notes/`) | Replaced by v5 (D-111); kept unchanged as history |
 | [`plan_v3/`](plan_v3/), [`plan_v2/`](plan_v2/), [`plan_v1/`](plan_v1/) | Earlier plans | History; kept unchanged |
 
@@ -25,8 +25,9 @@ thinking developed stays intact. Decisions are made in the decision log, not by 
 
 ## How plan v5 is laid out
 
-`planning/plan_v5/notes/` holds dated working notes: the November 15 direction analysis, its shorter
-version 2 with the prompt that produced it, and the data inventory written by
-`scripts/explore/probe_data_availability.py`. A one-page summary of the plan may be added in
-`plan_v5/`; decisions go into `decision_log.md`, and the binding hypotheses into
+`planning/plan_v5/plan_v5.tex` (compiled to `plan_v5.pdf`) is the single source for the plan, with the same
+parts as plan v4: Research, Tool and Delivery. `planning/plan_v5/notes/` holds dated
+working notes: the November 15 direction analysis, its shorter version 2 with the prompt that produced it,
+and the data inventory written by `scripts/explore/probe_data_availability.py`. A change to the plan is
+made by a new entry in `decision_log.md`, then reflected in `plan_v5.tex` and its PDF rebuilt; the binding hypotheses go into
 `config/preregistration.yaml` before any test of them runs.
