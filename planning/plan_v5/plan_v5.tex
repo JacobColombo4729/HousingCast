@@ -186,6 +186,11 @@ response} and \textbf{uptake rate} come from published studies and from what hap
 ranges from simulation, with the assumptions that move them most and a plain statement of what the model cannot tell a
 policymaker.
 
+\textbf{Policy first, and for whom.} Each scenario opens with the problem, the policy lever and what the model
+shows. Because the engine prices a typical project, it can also say whom each kind of home serves: the rent or
+price a new ADU, duplex or fourplex must charge to pencil, as a share of area median income. The fee scenario
+shows the challenge's \$50,000 benchmark beside each place's real fees, halved (D-115).
+
 \textbf{What changed from plan v4.} Plan v4 learned the effect of ADU reforms from many states with a statistical
 model. Two things changed. First, the team put cost at the centre: a home gets built when the project pencils, so
 policy effects are traced through costs and revenues. Second, a drift check and a data probe (November 15) showed
@@ -225,9 +230,9 @@ This plan & Direction, method, data, tiers, schedule, risks, open decisions & --
 \toprule
 \hd{Tier} & \hd{Research} & \hd{Tool} & \hd{Status}\\ \midrule
 \zebra
-\tierC & Baseline under current law by county and building type; pro forma for each building type; parking and fee scenarios on all new housing; ADU and middle housing scenarios beyond current law; supply response and uptake ranges; New Mexico on national data; simulation ranges; sensitivity; three analysis notebooks & Engine reading state packs and one assumptions file; checks (tests, two-state run, no state names in model code); policy view; project view (read-only); evidence view with named precedents and before-and-after outcomes (California, Seattle) & \textbf{Must ship} by Dec 10\\
-\tierS & ADU check on Arizona cities and years the model has not seen, pre-registered; neighbourhood supply response from the Baum-Snow and Han replication files & Scenario combinations shown side by side & \textbf{Committed}, stable by Dec 5\\
-\tierT & Arizona permitting-speed scenario (if P-20 is decided); local fee schedules as a sensitivity & Editable project view; ``how to add a state'' walk-through in the tool & \textbf{Stretch}, only if ahead\\
+\tierC & Baseline under current law by county and building type; pro forma for each building type; parking and fee scenarios on all new housing; ADU and middle housing scenarios beyond current law; supply response and uptake ranges; New Mexico on national data; simulation ranges; sensitivity; three analysis notebooks & Engine reading state packs and one assumptions file; checks (tests, two-state run, no state names in model code); policy view; project view (read-only); evidence view with named precedents and before-and-after outcomes (California, Seattle); policy-first framing; benchmark and real fees side by side; rents and prices against area median income; results by place type; uptake ramp & \textbf{Must ship} by Dec 10\\
+\tierS & ADU check on Arizona cities and years the model has not seen, pre-registered; neighbourhood supply response from the Baum-Snow and Han replication files; results against Arizona cities' published housing need; a held-out California uptake test & Scenario combinations shown side by side & \textbf{Committed}, stable by Dec 5\\
+\tierT & Arizona permitting-speed scenario (if P-20 is decided); lot size and floor area sensitivities; construction cost levers (building code, pre-approved plans, factory-built homes) & Editable project view; ``how to add a state'' walk-through in the tool; maps over time & \textbf{Stretch}, only if ahead\\
 \tierF & Transit-oriented density; parcel-level estimates & Site calculator for developers; ``what can I build here?'' rules library; lender pack; policy similarity score & \textbf{Not built}\\ \bottomrule
 \end{xltabular}
 
@@ -385,6 +390,18 @@ from city records and reports, and the evidence view explains why official count
 \lvl{Limits}{Few precedents, mostly report totals; owners' choices vary more than developers'.}
 \end{levels}
 
+\begin{levels}{Who it serves: rents and prices against area median income \hfill \tierC}
+\lvl{Plain}{For each kind of home, the rent or price a typical new one must charge to pencil, shown as a share of the county's area median income.}
+\lvl{Method}{The pro forma's break-even rent or price, divided by the affordable rent or price at HUD's income limits (30\% of income for rent). Shown in the project view and beside each scenario's result.}
+\lvl{Limits}{A typical project, not every project; subsidies are not modelled; HUD Income Limits still to add to the data.}
+\end{levels}
+
+\begin{levels}{Uptake builds up over time \hfill \tierC}
+\lvl{Plain}{After a reform, projects already in design were planned under the old rules, so the effect builds up over the first years.}
+\lvl{Method}{The share of full yearly uptake reached in each year after a reform (\texttt{uptake\_ramp\_first\_year\_share}), calibrated on the California and Seattle precedents.}
+\lvl{Limits}{Ramps differ by place and by how a reform is rolled out.}
+\end{levels}
+
 \begin{levels}{The analysis behind the numbers \hfill \tierC}
 \lvl{Plain}{The numbers the engine rests on come from analysis anyone can rerun, in three notebooks: the baseline and its range; what homes cost against what they sell for, by county; and how fast newly allowed homes get built.}
 \lvl{Method}{Statistical, not machine learning (D-113): trends, rank correlations, count regressions and before-and-after comparisons, each with its uncertainty. Results go into \texttt{config/parameters.yaml} with the notebook as their source; code worth keeping becomes a tested function in \texttt{src/}. A machine learning model may be used only as a benchmark for the simple one.}
@@ -411,9 +428,11 @@ Rents, values, homes & ACS 5-year 2020--2024; held for Arizona; New Mexico to do
 Single-family prices and sizes & Survey of Construction microdata, 25,247 new homes (\texttt{soc25.xlsx}) & 2 & \tierC\\
 Construction cost & Rider Levett Bucknall, Q2 2025: Phoenix multifamily \$190--285 and single-family \$200--540 per sq ft; ground parking \$55--110 & 2 & \tierC\\
 Land & FHFA land prices by county and tract, Arizona included, 2012 onward & 2 & \tierC\\
-Local fees & Phoenix impact fee schedules, 2025: \$5,806--34,907 per single-family home, \$2,534--17,084 per apartment & 2 & \tierT\\
+Local fees & Phoenix impact fee schedules, 2025: \$5,806--34,907 per single-family home, \$2,534--17,084 per apartment & 2 & \tierC\\
 Rents by bedroom & HUD Fair Market Rents (the site blocks automated downloads; ACS rents used instead) & 1 & ---\\
 Rates & Freddie Mac mortgage rates, weekly since 1971 & 2 & \tierC\\
+Area median income & HUD Income Limits by county (to add; the site may block automated downloads, as for Fair Market Rents) & --- & \tierC\\
+Housing need & Arizona cities' housing needs assessments under SB 1162 (R21 p5--6) & --- & \tierS\\
 Arizona law & A.R.S.\ \S\S\,9-461.18 and 9-462.13, read in full & 2 & \tierC\\
 Arizona ADU permits & Mesa and Tempe, held; Phoenix, Tucson, Queen Creek requested & 2 / --- & \tierC / \tierS\\
 Precedent outcomes & Portland reports (held); California progress report data and Seattle permits, both project level & 2 / 3 & \tierC\\
@@ -478,9 +497,9 @@ needs it.
 \toprule
 \hd{View} & \hd{What the user sees and does} & \hd{For} & \hd{Tier}\\ \midrule
 \zebra
-Policy & Picks a state and policies; sees extra permits over five years by county and statewide, with a range, against the baseline; compares scenarios & Judges, policymakers, state agencies, associations & \tierC\\
+Policy & Reads the problem and the policy lever first; picks a state and policies; sees extra permits over five years by county, place type and statewide, with a range, against the baseline; sees the fee benchmark beside real fees halved; compares scenarios & Judges, policymakers, state agencies, associations & \tierC\\
 Evidence & Sees the named reforms behind each uptake range, why they were chosen and what happened there; why official counts miss middle housing & Judges and policymakers; lenders later & \tierC\\
-Project & Opens the typical project behind any county number: every cost and revenue line, and the state's rules that apply & Judges (transparency); developers later & \tierC\ (read-only)\\ \bottomrule
+Project & Opens the typical project behind any county number: every cost and revenue line, the state's rules that apply, each saving per home in perspective, and the rent or price needed as a share of area median income & Judges (transparency); developers later & \tierC\ (read-only)\\ \bottomrule
 \end{xltabular}
 
 % ============================ PART III ===============================
@@ -495,7 +514,9 @@ scenarios on all new housing; ADU and middle housing scenarios beyond current la
 New Mexico on national data; simulation ranges; sensitivity ranking.
 
 \textbf{Tool.} Engine reading state packs and the assumptions file; checks; policy view; project view (read-only);
-evidence view with named precedents and before-and-after outcomes from California and Seattle; one-command setup.
+evidence view with named precedents and before-and-after outcomes from California and Seattle; policy-first
+framing; the fee benchmark beside real fees halved; rents and prices against area median income; results by place
+type; the weakest assumption named; one-command setup.
 
 \textbf{Done when.} December 1 review: the core runs end to end for both states, is tested, and passes the
 two-sentence test. Complete by the December 10 freeze.
@@ -503,7 +524,8 @@ two-sentence test. Complete by the December 10 freeze.
 
 \begin{tierbox}{edge}{\dotS\quad Second: committed additions}
 \textbf{Research.} The ADU check on unseen Arizona cities or years, pre-registered; a neighbourhood supply response
-from the Baum-Snow and Han replication files.
+from the Baum-Snow and Han replication files; results against Arizona cities' published housing need; a held-out
+test of uptake on California jurisdictions the model has not seen.
 
 \textbf{Tool.} Scenario combinations shown side by side.
 
@@ -511,8 +533,9 @@ from the Baum-Snow and Han replication files.
 \end{tierbox}
 
 \begin{tierbox}{edge}{\dotT\quad Third: stretch goals}
-An Arizona permitting-speed scenario, if P-20 is decided (A.R.S.\ \S\,9-835 time frames; R25 as an upper bound); local
-fee schedules as a sensitivity; an editable project view; a ``how to add a state'' walk-through in the tool. Started
+An Arizona permitting-speed scenario, if P-20 is decided (A.R.S.\ \S\,9-835 time frames; R25 as an upper bound); lot
+size and floor area sensitivities in the pro forma; construction cost levers for building code (R3, R6), pre-approved
+plans (R1 p11) and factory-built homes (R26); maps over time; an editable project view; a ``how to add a state'' walk-through in the tool. Started
 only if the December 1 review is met, and never at the expense of the documents.
 \end{tierbox}
 
@@ -536,6 +559,7 @@ Newly allowed homes & We count the single-family homes where an ADU or 2 to 6 ho
 Current law & Arizona's larger cities already allow ADUs and some middle housing. The baseline includes that, so a scenario counts only what it adds.\\
 Ranges & We run the model many times with different plausible values for each uncertain input. We report the middle and a range, and show which inputs matter most.\\
 Built for any state & The model reads each state's law and data from a settings file and holds no state names itself. New Mexico runs on national data alone to show it works with thin data.\\
+Who it serves & For each kind of home we work out the rent or price a new one must charge to cover its costs. We show that as a share of local median income, so it is clear whom it would house.\\
 Analysis notebooks & The numbers the model rests on come from short analyses anyone can rerun, using simple statistics with their uncertainty. Each result is recorded with the notebook it came from.\\
 The ADU check & We predict ADU permits in Arizona cities and years the model has not seen, then compare with what happened. We wrote down the pass mark before looking.\\ \bottomrule
 \end{xltabular}
@@ -672,7 +696,7 @@ County and state level only & Parcel and zoning data are not available to us & N
 Permits, not completions & Our sources count approvals & Stated everywhere\\
 Five-year horizon & Required by the challenge & Long-run effects listed as unknown\\
 Census misclassifies middle housing & Townhouses and many plexes count as one-unit buildings & Uptake from city records and reports; explained in the evidence view\\
-Supply response from studies of price & No direct estimate of response to cost & Stated as an assumption; wide range; sensitivity\\
+Supply response from studies of price (the weakest assumption) & No direct estimate of response to cost & Named in the tool as the weakest link; wide range from two studies; sensitivity shows how much results depend on it\\
 Few precedents & Middle housing reforms are recent & Ranges from the highest and lowest; named in the evidence view\\
 County averages & One typical project per type and county & Stated; local values a later feature\\
 Homeowners are not developers & ADUs are built by owners & The ADU check is a check, not proof\\ \bottomrule
@@ -727,6 +751,8 @@ Why not parcel-level? & Parcel and zoning data are not available statewide for f
 Why permits, when Census misses townhouses? & Permits are comparable everywhere; uptake for middle housing comes from city records, and the evidence view shows the gap\\
 How do you know how much building responds to cost? & Published studies, stated as an assumption with a range; the sensitivity view shows how much it matters\\
 Did you tune the model to Mesa and Tempe? & Yes, openly; they tune it, and the check uses cities and years it has not seen, with a pass mark written first\\
+Whom do these homes serve? & The project view: the rent or price each kind of home needs to pencil, as a share of area median income\\
+Does a \$1,000 saving matter? & Savings shown per home and as a share of its cost and rent; ``it does not move the needle'' is a valid finding\\
 Why not machine learning? & Too few counties and past reforms for it to be reliable, and the questions are about cause and effect; simple statistics can be explained and checked (D-113)\\
 Why New Mexico? & To show the method runs on national data alone, where local data are thin\\
 Could I add these reforms together? & Combinations run through the same calculation, so interactions are counted, not added\\

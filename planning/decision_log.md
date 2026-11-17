@@ -912,6 +912,14 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `planning/plan_v5/plan_v5.tex` and `.pdf`, `planning/plan_v5/notes/`, `scripts/explore/probe_data_availability.py`, `.gitignore`, `config/parameters.yaml`, `PRIORITY_QUEUE.md`.
 
+### D-115 · Policy-first framing, affordability against area median income, and real fees beside the benchmark
+- **Date:** 2026-11-17 · **Decided by:** Jacob · **Amends:** D-111, D-114
+- **Decision:** Prompted by feedback shared from another team's review session (ideas only: no designs, wording or numbers are taken, SCOPE-8). In the Core: (1) each scenario opens with the problem, the policy lever and what the model shows (policy-first framing); (2) the fee scenario shows the challenge benchmark ($50,000 a home, halved) side by side with each place's real fees halved (Phoenix's 2025 schedules first), and the write-up names which the headline uses; (3) the project view shows the rent or price a typical ADU, duplex or fourplex must charge to pencil as a share of area median income (HUD Income Limits, to add), so results say whom each home type serves; (4) parking and fee savings are shown per home and as a share of its cost and required rent; (5) uptake of newly allowed homes ramps up over the five years, calibrated on the California and Seattle precedents; (6) results are also shown by place type (core city, suburb, small town); (7) the tool names its weakest assumption (expected to be the supply response) and shows how much the results depend on it. In the Second tier: results against the housing need Arizona cities publish under SB 1162 (R21), and a held-out test of uptake on California jurisdictions the model has not seen. In the Third tier: lot size and floor area sensitivities in the pro forma; construction cost and permitting time levers (building code, pre-approved plans, factory-built homes: R3, R6, R1 p11, R26, R25); maps over time.
+- **Why:** The feedback matches what Policy Insight and Usability reward, and most of it plays to a cost engine: only a pro forma can say what rent a home type needs, and for whom.
+- **Alternatives considered:** adopting the other team's multi-state statistical design (rejected for the reasons in D-111).
+- **Reversibility:** easy.
+- **Where:** `planning/plan_v5/plan_v5.tex` and `.pdf`, `config/parameters.yaml`, `PRIORITY_QUEUE.md`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

@@ -81,3 +81,12 @@ parameters:
     label: To source
     source: "Precedents: Portland (R9 p5, over 1,400 ADU and middle housing units, Aug 2021 to Jun 2024); Minneapolis (R2 p5, 65 duplexes and 20 triplexes, Jan 2020 to Jun 2022)"
     why: "Brackets how fast owners and builders use a newly legal home type; to be converted to a rate per eligible home before use."
+
+  uptake_ramp_first_year_share:
+    value: null
+    low: null
+    high: null
+    unit: share of the full yearly uptake reached in the first year after a reform
+    label: To source
+    source: "To calibrate on the California progress report and Seattle permit precedents (D-115)"
+    why: "Projects already in design were planned under the old rules, so the effect builds up over the first years."
