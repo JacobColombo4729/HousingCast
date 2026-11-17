@@ -48,5 +48,23 @@ class ReadTests(unittest.TestCase):
         self.assertEqual({r["year"] for r in rows}, {2024})
 
 
+class CountyFileTests(unittest.TestCase):
+    """Check the county files, which describe each county in fewer columns than the place files."""
+
+    # Bernalillo County, New Mexico, 2025 (copied from the Census file): 668 one-unit homes, 4 in a
+    # 3-4 unit building, 888 in 5+ unit buildings; the Balance of State line is kept as county 000.
+    def test_county_line(self):
+        line = ("2025,35,001,4,8,Bernalillo County             ,668,668,210099498,0,0,0,1,4,250000,27,888,"
+                "103572946,668,668,210099498,0,0,0,1,4,250000,27,888,103572946")
+        rest = "2025,35,000,4,8,New Mexico Balance of State   ,2752,2752,428238901" + ",0" * 9 + ",2752,2752,428238901" + ",0" * 9
+        with tempfile.TemporaryDirectory() as folder:
+            write_files(folder, {"co2025a.txt": [line, rest]})
+            rows = census_permits.read_county_files(folder, {"35"})
+        bernalillo = {r["type"]: r["units"] for r in rows if r["county_fips"] == "001"}
+        self.assertEqual(bernalillo, {"1": 668, "2": 0, "3-4": 4, "5+": 888})
+        self.assertEqual({r["county_fips"] for r in rows}, {"001", "000"})
+        self.assertEqual(rows[0]["place"], "Bernalillo County")
+
+
 if __name__ == "__main__":
     unittest.main()

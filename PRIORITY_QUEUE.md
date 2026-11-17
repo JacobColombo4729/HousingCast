@@ -20,7 +20,9 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 3. **Finish the three analysis notebooks** (`notebooks/`, D-113): write each one's findings, and record the
    baseline range, the cost-and-price check and the uptake range in `config/parameters.yaml`, citing the
    notebook. Statistical methods with uncertainty, not machine learning. *Claude, Jacob.*
-4. **National core, run end to end for New Mexico.** *Claude.* Baseline permits by county and structure
+4. **National core, run end to end for New Mexico.** *Claude.* Done so far: the county permit reader, the
+   baseline (`baseline.py`) and the one-project pro forma (`proforma.py`), with tests, running for both states.
+   Next: Baseline permits by county and structure
    type, projected five years with a range; the pro forma as a function of one project's inputs; the
    parking and fee scenarios applied to all new housing. Needs task 2's county files. The model reads
    `config/states/` and `config/parameters.yaml` only; `tests/test_settings.py` keeps state names out of

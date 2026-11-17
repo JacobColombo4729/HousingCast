@@ -28,6 +28,42 @@ parameters:
     source: "Challenge requirement SCOPE-4 (a five-year horizon)"
     why: "Every team uses the same horizon, so results are comparable."
 
+  baseline_recent_years:
+    value: 5
+    low: 3
+    high: 5
+    unit: years averaged for the baseline's central estimate
+    label: Assumed
+    source: "Team choice (D-111): recent enough to reflect current law, long enough to smooth one unusual year"
+    why: "The baseline holds the recent average flat; a shorter window is a sensitivity case."
+
+  baseline_range_years:
+    value: 10
+    low: 10
+    high: 10
+    unit: past years on which the baseline method is scored to set its 10th to 90th percentile range
+    label: Assumed
+    source: "Team choice (D-111): every year from 2016 to 2025 that has five earlier years to average"
+    why: "The range is how far each past year landed from the average of the five years before it."
+
+  soft_cost_share:
+    value: 0.30
+    low: 0.20
+    high: 0.35
+    unit: share of a project's total cost that is soft costs (design, permits, financing, overhead)
+    label: Estimated
+    source: "R1 p22: hard construction costs are about 70% of the total budget in its two case studies"
+    why: "Grosses up land, construction, parking and fees to a full project cost; the range is a team assumption."
+
+  required_margin:
+    value: 0.15
+    low: 0.10
+    high: 0.20
+    unit: profit on total cost a builder needs before starting a project
+    label: Assumed
+    source: "Team assumption, to be checked against the minimum returns in R3 p10-12 and with a local builder"
+    why: "A project pencils when value exceeds cost by at least this margin; the range is wide on purpose."
+
   fee_per_unit:
     value: 50000
     low: 50000
