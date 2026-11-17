@@ -5,8 +5,11 @@
 # Building Permits Survey (BPS: how many new homes each city and county permits each
 # year), the American Community Survey (ACS: population, income, rents and housing
 # by place), Census Gazetteer coordinates, the League of Arizona Cities and Towns'
-# city data, and building permits for accessory dwelling units (ADUs: small second
-# homes on a lot) from Mesa and Tempe. The data are not committed to git (the
+# city data, building permits for accessory dwelling units (ADUs: small second
+# homes on a lot) from Mesa and Tempe, and the inputs the cost engine needs (D-114):
+# new-home prices and sizes (Survey of Construction), land prices (FHFA), mortgage
+# rates (Freddie Mac), and outcomes after past reforms (California's housing
+# reports, Seattle's permits). The data are not committed to git (the
 # challenge forbids bulk data in the repository), so this script fetches them all,
 # keeps only the states we use, and logs where each file came from. Why it matters:
 # anyone can rebuild our data from the original sources with one command.
@@ -19,12 +22,14 @@
 #   FORCE              1 = re-download existing files    (default: 0)
 #   BPS_START/BPS_END  Building Permits Survey years     (default: 2010/2025)
 #   BPS_REGIONS        BPS regional place files          (default: "West Midwest Northeast")
+#                      (county files cover every state and are always downloaded)
 #   ACS_YEAR           ACS 5-year end year               (default: 2024)
 #   ACS_TABLES         ACS detailed tables               (default: see below)
-#   ACS_PLACE_STATES   states whose places are kept      (default: "AZ CA MN OR")
-#   ACS_COUNTY_STATES  states whose counties are kept    (default: "AZ")
+#   ACS_PLACE_STATES   states whose places are kept      (default: "AZ CA MN OR NM")
+#   ACS_COUNTY_STATES  states whose counties are kept    (default: "AZ NM")
+#   SOC_YEAR           Survey of Construction microdata year (default: 2025)
 #   GAZ_YEAR           Census Gazetteer year for place coordinates (default: 2024)
-#   GAZ_STATES         state FIPS codes for Gazetteer place files (default: "04")
+#   GAZ_STATES         state FIPS codes for Gazetteer place files (default: "04 35")
 #   LEAGUE_URL         League of Arizona Cities and Towns city and town data
 #                      (default: the League's "Arizona City & Town Data" XLSX)
 #   ACS_COUNTY_SUBDIVISION_STATES
@@ -53,14 +58,16 @@ BPS_START="${BPS_START:-2010}"
 BPS_END="${BPS_END:-2025}"
 BPS_REGIONS="${BPS_REGIONS:-West Midwest Northeast}"
 ACS_YEAR="${ACS_YEAR:-2024}"
-ACS_TABLES="${ACS_TABLES:-b01003 b19013 b25003 b25024 b25064 b25077}"
-ACS_PLACE_STATES="${ACS_PLACE_STATES:-AZ CA MN OR}"
-ACS_COUNTY_STATES="${ACS_COUNTY_STATES:-AZ}"
+# b19113 is median family income, the measure HUD's area median income starts from (D-115).
+ACS_TABLES="${ACS_TABLES:-b01003 b19013 b19113 b25003 b25024 b25064 b25077}"
+ACS_PLACE_STATES="${ACS_PLACE_STATES:-AZ CA MN OR NM}"
+ACS_COUNTY_STATES="${ACS_COUNTY_STATES:-AZ NM}"
+SOC_YEAR="${SOC_YEAR:-2025}"
 # No colon in ${...-...}: setting it to an empty value turns county subdivisions off.
 ACS_COUNTY_SUBDIVISION_STATES="${ACS_COUNTY_SUBDIVISION_STATES-CT ME NH VT}"
 
 GAZ_YEAR="${GAZ_YEAR:-2024}"
-GAZ_STATES="${GAZ_STATES:-04}"
+GAZ_STATES="${GAZ_STATES:-04 35}"
 LEAGUE_URL="${LEAGUE_URL:-https://azleague.org/DocumentCenter/View/1599/CITY_AND_TOWN_DATA}"
 
 BPS_BASE="https://www2.census.gov/econ/bps/Place"
@@ -219,14 +226,10 @@ if n == 0:
 done
 
 # Joined table: one row per geography, estimate (_E) and margin of error (_M)
-# columns from every table. Derived from the files above, so not logged.
-# Print a list of states in lower case with underscores, for the joined file's name.
-# Arguments:
-#   $1: the states, separated by spaces (for example "AZ CA").
-lower() { echo "$1" | tr '[:upper:]' '[:lower:]' | tr ' ' '_'; }
-joined="$DATA_DIR/census_acs/acs5_${ACS_YEAR}_places_$(lower "$ACS_PLACE_STATES")_counties_$(lower "$ACS_COUNTY_STATES")"
-[ -n "$ACS_COUNTY_SUBDIVISION_STATES" ] && joined="${joined}_cousubs_$(lower "$ACS_COUNTY_SUBDIVISION_STATES")"
-joined="${joined}.csv"
+# columns from every table. Derived from the files above, so not logged. Its name stays
+# the same whichever states are kept (they are recorded in filters.txt), so the code
+# that reads it never needs a state list in a file name.
+joined="$DATA_DIR/census_acs/acs5_${ACS_YEAR}_selected.csv"
 if [ "$changed" = "1" ] || need "$joined"; then
   echo "  $(relpath "$joined")"
   # shellcheck disable=SC2086
@@ -297,14 +300,97 @@ if need "$AZP/mesa_adu_candidates.csv" || need "$AZP/tempe_adu_candidates.csv"; 
   log "$AZP/tempe_adu_candidates.csv" "https://services.arcgis.com/lQySeXwbBg53XWDi/arcgis/rest/services/building_permits/FeatureServer/0"
 fi
 
-# --- 5. California HCD Annual Progress Reports (manual) ---
-# California's housing department (HCD) publishes each city's yearly housing report, but
-# only through its website, so this step prints instructions instead of downloading.
-HCD="$DATA_DIR/ca_hcd_apr"
-if [ ! -d "$HCD" ] || [ -z "$(ls -A "$HCD" 2>/dev/null)" ]; then
-  echo "== California HCD Annual Progress Reports: manual step"
-  echo "   Download each table's CSV (A, A2, C-L, 2018-2025) and data dictionaries"
-  echo "   from https://www.hcd.ca.gov/apr into $(relpath "$HCD")/"
+# --- 5. Census Building Permits Survey: annual county files, every state ---
+# The same counts as the place files, by county, for the whole country, including
+# unincorporated land the place files miss. The baseline for any state (D-111).
+echo "== Census Building Permits Survey, counties, ${BPS_START}-${BPS_END}"
+mkdir -p "$DATA_DIR/census_bps_county"
+for year in $(seq "$BPS_START" "$BPS_END"); do
+  dest="$DATA_DIR/census_bps_county/co${year}a.txt"
+  url="https://www2.census.gov/econ/bps/County/co${year}a.txt"
+  if need "$dest"; then
+    echo "  $(relpath "$dest")"
+    fetch "$url" "$dest"
+    log "$dest" "$url"
+  fi
+done
+
+# --- 6. Cost engine inputs: new homes, land prices, mortgage rates ---
+# The Survey of Construction's sampled new single-family homes (sale price, size, region),
+# FHFA's land prices by county and tract, and Freddie Mac's weekly mortgage rates. Each
+# is one file; Freddie Mac asks for attribution and forbids altering its file.
+echo "== Survey of Construction ${SOC_YEAR}; FHFA land prices; Freddie Mac mortgage rates"
+SOC_YY="${SOC_YEAR: -2}"
+for pair in \
+  "census_soc/soc${SOC_YY}.xlsx https://www.census.gov/construction/chars/xls/soc${SOC_YY}.xlsx" \
+  "census_soc/socmicro_variables.xls https://www.census.gov/construction/chars/xls/socmicro_variables.xls" \
+  "fhfa_land/land-prices_2024_20_june.xlsx https://www.fhfa.gov/document/land-prices_2024_20_june.xlsx" \
+  "freddie_pmms/historicalweeklydata.xlsx https://www.freddiemac.com/pmms/docs/historicalweeklydata.xlsx"; do
+  dest="$DATA_DIR/${pair%% *}"
+  url="${pair#* }"
+  if need "$dest"; then
+    echo "  $(relpath "$dest")"
+    mkdir -p "$(dirname "$dest")"
+    fetch "$url" "$dest"
+    log "$dest" "$url"
+  fi
+done
+
+# --- 7. Outcomes after past reforms: California housing reports, Seattle permits ---
+# California's Table A2 lists every housing project each city reports, by home type
+# (single-family, ADU, 2 to 4, 5+), with units at approval, permit and completion. The
+# file is about 300 MB, so it is streamed and only the columns the model uses are kept;
+# street addresses, project names, coordinates and notes are dropped, and the parcel
+# number becomes a one-way key (site_key) that can still link a project across years.
+# Seattle's permits list homes added and removed per permit since 1990 (public domain);
+# addresses are dropped the same way.
+echo "== Outcomes after reforms: California HCD Table A2; Seattle permits"
+mkdir -p "$DATA_DIR/ca_hcd_apr" "$DATA_DIR/seattle_permits"
+apr="$DATA_DIR/ca_hcd_apr/table_a2_selected.csv"
+apr_url="https://data.ca.gov/dataset/81b0841f-2802-403e-b48e-2ef4b751f77c/resource/fe505d9b-8c36-42ba-ba30-08bc4f34e022/download/tablea2.csv"
+sea="$DATA_DIR/seattle_permits/permits_selected.csv"
+sea_url="https://data-seattlecitygis.opendata.arcgis.com/api/download/v1/items/b15bb712fa0a4f4c9862a78e6d7da513/csv?layers=0"
+# Stream a CSV from standard input, keep the named columns and turn an identifying column
+# into a one-way key. Arguments: the output file, the identifying columns (comma-separated,
+# joined to make the key), then the columns to keep.
+select_csv() {
+  python3 -I -c '
+import csv, hashlib, io, sys
+dest, key_cols, keep = sys.argv[1], sys.argv[2].split(","), sys.argv[3:]
+rows = csv.DictReader(io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8-sig", errors="replace"))
+if rows.fieldnames is None or not set(keep) <= set(rows.fieldnames):
+    sys.exit("error: expected columns missing; the source may have changed (or is still being generated)")
+with open(dest, "w", newline="", encoding="utf-8") as out:
+    w = csv.writer(out)
+    w.writerow(["site_key"] + keep)
+    n = 0
+    for r in rows:
+        ident = "|".join(r.get(c, "") for c in key_cols)
+        # No identifier (for example a blank parcel number): no key, so unrelated rows never match.
+        key = hashlib.sha256(ident.encode()).hexdigest()[:16] if r.get(key_cols[-1], "").strip() else ""
+        w.writerow([key] + [r[c] for c in keep])
+        n += 1
+print(f"    kept {n} rows")
+' "$@"
+}
+if need "$apr"; then
+  echo "  $(relpath "$apr")"
+  curl -fsSL --retry 3 --retry-delay 2 "$apr_url" | select_csv "$apr.part" JURIS_NAME,APN \
+    JURIS_NAME CNTY_NAME YEAR UNIT_CAT TENURE ENT_APPROVE_DT1 NO_ENTITLEMENTS \
+    BP_VLOW_INCOME_DR BP_VLOW_INCOME_NDR BP_LOW_INCOME_DR BP_LOW_INCOME_NDR BP_MOD_INCOME_DR BP_MOD_INCOME_NDR \
+    BP_ABOVE_MOD_INCOME BP_ISSUE_DT1 NO_BUILDING_PERMITS CO_ISSUE_DT1 NO_OTHER_FORMS_OF_READINESS INFILL_UNITS \
+    DEM_DES_UNITS
+  mv "$apr.part" "$apr"
+  log "$apr" "$apr_url"
+fi
+if need "$sea"; then
+  echo "  $(relpath "$sea")"
+  # Seattle's site builds the export on request; if it is not ready, run this script again later.
+  curl -fsSL --retry 3 --retry-delay 2 "$sea_url" | select_csv "$sea.part" "Project Address" \
+    "Permit Number" "Permit Stage" "Type of Permit" "New Units Permitted" "Demolished Units Permitted" \
+    "Net Units Permitted" "Type of Dwelling Unit per Code" "Issued Date" "Year Issued" "Final Date" "Year Finaled"
+  mv "$sea.part" "$sea"
+  log "$sea" "$sea_url"
 fi
 
 echo "Done. Download log: $(relpath "$LOG")"

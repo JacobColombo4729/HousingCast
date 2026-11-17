@@ -162,7 +162,7 @@ def acs_rows():
 
     The file name is fixed to the one get_data.sh writes when no county subdivisions are kept.
     """
-    path = os.path.join(RAW, "census_acs", "acs5_2024_places_az_ca_mn_or_counties_az.csv")
+    path = os.path.join(RAW, "census_acs", "acs5_2024_selected.csv")
     with open(path, newline="", encoding="utf-8") as f:
         return [r for r in csv.DictReader(f) if r["STUSAB"] == "AZ"]
 

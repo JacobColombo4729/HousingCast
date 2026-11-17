@@ -34,9 +34,9 @@ reforms:
 
 status:
   boundaries:   {status: complete, sources: [us-atlas 3.0.1 counties]}
-  permits:      {status: complete, sources: [Census BPS place files 2010-2025]}
-  homes_values: {status: missing, notes: "Add NM to ACS_PLACE_STATES and ACS_COUNTY_STATES in scripts/get_data.sh"}
-  places:       {status: missing, notes: "Add 35 to GAZ_STATES"}
+  permits:      {status: complete, sources: [Census BPS place files 2010-2025, Census BPS county files 2010-2025]}
+  homes_values: {status: complete, sources: ["ACS 5-year 2020-2024, places and counties"]}
+  places:       {status: partial, sources: [Census Gazetteer 2024], notes: "State population estimates not yet added"}
   current_law:  {status: missing, notes: "Research New Mexico's statewide ADU, middle housing and parking law"}
   reforms:      {status: partial, sources: [challenge scenarios], notes: "Benchmark settings only; no local thresholds"}
   local_inputs: {status: missing, notes: "None expected: the challenge benchmark is the point of the demonstration"}

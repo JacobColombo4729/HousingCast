@@ -101,7 +101,7 @@ DATASETS = [
     {"name": "American Community Survey 5-year (rents, values, units in structure)", "publisher": "U.S. Census Bureau",
      "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/",
      "need": "rents, home values and single-family housing counts by city and county", "fetch": "held",
-     "held": "census_acs/acs5_2024_places_az_ca_mn_or_counties_az.csv", "parser": "acs",
+     "held": "census_acs/acs5_2024_selected.csv", "parser": "acs",
      "geography": "places (AZ, CA, MN, OR) and Arizona counties", "finest": "city",
      "vintage": "2020-2024 5-year", "access": "free-keyless-automatable",
      "licence": "Public domain (U.S. federal government work)", "licence_explicit": True},

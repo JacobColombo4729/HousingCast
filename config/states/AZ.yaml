@@ -31,7 +31,7 @@ reforms:
 
 status:
   boundaries:   {status: complete, sources: [us-atlas 3.0.1 counties]}
-  permits:      {status: complete, sources: [Census BPS place files 2010-2025]}
+  permits:      {status: complete, sources: [Census BPS place files 2010-2025, Census BPS county files 2010-2025]}
   homes_values: {status: complete, sources: ["ACS 5-year 2020-2024, places and counties"]}
   places:       {status: complete, sources: [Census Gazetteer 2024, League of Arizona Cities and Towns]}
   current_law:  {status: complete, sources: [config/reform_events.yaml], notes: "Queen Creek and Phoenix dates still to verify; HB 2721 session-law details still to verify"}

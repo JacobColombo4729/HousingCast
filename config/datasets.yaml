@@ -22,6 +22,14 @@ datasets:
     license: Public domain (U.S. federal government work)
     category: public
 
+  - name: Building Permits Survey, counties, annual (every state)
+    publisher: U.S. Census Bureau
+    url: https://www2.census.gov/econ/bps/County/
+    files: data/raw/census_bps_county/
+    vintage: 2010-2025 annual files
+    license: Public domain (U.S. federal government work)
+    category: public
+
   - name: American Community Survey 5-year estimates (selected tables)
     publisher: U.S. Census Bureau
     url: https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/
@@ -30,7 +38,7 @@ datasets:
     license: Public domain (U.S. federal government work)
     category: public
 
-  - name: Gazetteer place file (city locations), Arizona
+  - name: Gazetteer place files (city locations), Arizona and New Mexico
     publisher: U.S. Census Bureau
     url: https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/
     files: data/raw/census_gazetteer/
@@ -61,3 +69,43 @@ datasets:
     vintage: All permits available at the access date
     license: To confirm (City of Tempe open data terms)
     category: third-party
+
+  - name: Survey of Construction public-use microdata (new single-family homes)
+    publisher: U.S. Census Bureau
+    url: https://www.census.gov/construction/chars/microdata.html
+    files: data/raw/census_soc/
+    vintage: 2025 annual file, with the variables guide
+    license: Public domain (U.S. federal government work)
+    category: public
+
+  - name: Residential land prices for counties, ZIP codes and census tracts
+    publisher: Federal Housing Finance Agency (Davis, Larson, Oliner and Shui)
+    url: https://fhfa.gov/research/papers/wp1901
+    files: data/raw/fhfa_land/
+    vintage: June 2024 file (appraisal data from 2012)
+    license: No licence stated (U.S. federal agency publication; described as experimental)
+    category: public
+
+  - name: Primary Mortgage Market Survey (weekly mortgage rates)
+    publisher: Freddie Mac
+    url: https://www.freddiemac.com/pmms
+    files: data/raw/freddie_pmms/
+    vintage: Weekly since 1971, as of the access date
+    license: Use with attribution; the file may not be altered (Freddie Mac's page); full terms to confirm
+    category: third-party
+
+  - name: Housing Element Annual Progress Report, Table A2 (housing projects by jurisdiction)
+    publisher: California Department of Housing and Community Development (via data.ca.gov)
+    url: https://data.ca.gov/dataset/housing-element-annual-progress-report-apr-data-by-jurisdiction-and-year
+    files: data/raw/ca_hcd_apr/
+    vintage: All reporting years at the access date; addresses, names and coordinates dropped at download
+    license: No licence specified; the dataset page says no restrictions on public use
+    category: state-provided
+
+  - name: Seattle permits that create or demolish homes, since 1990
+    publisher: City of Seattle (via data.gov)
+    url: https://catalog.data.gov/dataset/residential-building-permits-issued-and-final-since-1990
+    files: data/raw/seattle_permits/
+    vintage: 1990 to the latest quarter at the access date; addresses dropped at download
+    license: Open Data Commons Public Domain Dedication and License (PDDL)
+    category: public
