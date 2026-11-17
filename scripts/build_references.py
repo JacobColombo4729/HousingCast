@@ -27,6 +27,7 @@ OUT = os.path.join(FOLDER, "REFERENCES.md")
 
 KINDS = ("document", "website", "tool")
 STATUSES = ("saved", "to-get")
+FINDERS = ("team", "ai")
 PLACES = {"national": "National", "arizona": "Arizona", "california": "California", "oregon": "Oregon",
           "other-states": "Other states and cities"}
 SCENARIOS = {"adu": "Accessory dwelling units (ADUs)", "missing-middle": "Missing middle housing",
@@ -81,6 +82,8 @@ def problems(labels, refs):
         found += [f"{rid}: unknown scenario {s!r}" for s in r.get("scenarios") or [] if s not in SCENARIOS]
         if r.get("kind") == "document" and r.get("status") == "saved" and not r.get("file"):
             found.append(f"{rid}: a saved document needs its file")
+        if r.get("found_by", "team") not in FINDERS:
+            found.append(f"{rid}: found_by {r.get('found_by')!r} is not one of {list(FINDERS)}")
     return found
 
 
@@ -101,6 +104,11 @@ def copy_cell(r):
     if r.get("file"):
         return f"`{r['file']}`"
     return "online" if r.get("kind") != "document" else ("to get" if r.get("status") == "to-get" else "")
+
+
+def unchecked(r):
+    """Return True for a reference an AI found that no person has yet opened and checked (D-112)."""
+    return r.get("found_by") == "ai" and not r.get("checked_by")
 
 
 def table(refs, columns):
@@ -152,6 +160,13 @@ def render(labels, refs):
     out += ["## Websites and tools\n",
             "Read online; save key pages as PDFs into the place folders. For a tool, record inputs, outputs and the "
             "date in `notes/`.\n", table(web, ["ID", "Title", "Source", "Note"]), ""]
+
+    waiting = [r for r in refs if unchecked(r)]
+    if waiting:
+        out += ["## Not yet checked: do not cite\n",
+                "Found by AI. A person opens each one, confirms it says what we use it for, and records their "
+                "name and the date in `checked_by` before it is cited (D-112).\n",
+                table(waiting, ["ID", "Title", "Source", "Note"]), ""]
 
     wanted = [r for r in refs if r["status"] == "to-get" and not r["id"].startswith("M")]
     out += ["## Still to get\n", table(wanted, ["ID", "Title", "Source", "Place", "Note"]), ""]

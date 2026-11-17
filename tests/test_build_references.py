@@ -45,6 +45,10 @@ class ListCheckTests(unittest.TestCase):
     def test_unknown_place(self):
         self.assertTrue(any("place" in p for p in br.problems(LABELS, [ref(place="mars")])))
 
+    # Who found a reference must be the team or AI, so the checking rule can tell them apart.
+    def test_unknown_finder(self):
+        self.assertTrue(any("found_by" in p for p in br.problems(LABELS, [ref(found_by="robot")])))
+
 
 class PageTests(unittest.TestCase):
     """Check what the generated page contains."""
@@ -56,6 +60,13 @@ class PageTests(unittest.TestCase):
         for heading in ("### Parking", "### Floor Area Ratio (FAR) and Density", "### National",
                         "### Parking requirements"):
             self.assertIn(heading, text)
+
+    # A reference an AI found is listed as not to be cited until a person has checked it, and leaves
+    # that list once someone records that they checked it (D-112).
+    def test_ai_found_reference_waits_for_a_person(self):
+        self.assertIn("## Not yet checked: do not cite", br.render(LABELS, [ref(found_by="ai")]))
+        checked = br.render(LABELS, [ref(found_by="ai", checked_by="A. Person, 2026-11-17")])
+        self.assertNotIn("## Not yet checked", checked)
 
     # A reference without a link says so, so missing links are easy to find.
     def test_missing_link_is_flagged(self):

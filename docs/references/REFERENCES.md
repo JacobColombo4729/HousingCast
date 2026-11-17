@@ -27,8 +27,8 @@ A reference can sit in several.
 | ID | Title | Source | Place | Local copy |
 |---|---|---|---|---|
 | R1 | [Missing Middle Housing: Keys to Unlock the Missing Middle](https://www.gsd.harvard.edu/project/missing-middle-housing-keys-to-unlock-the-missing-middle/) | Harvard Graduate School of Design, 2024 | National | `national/harvard-gsd-keys-to-unlock-missing-middle-2024.pdf` |
-| R2 | Unlocking the Potential of Missing Middle Housing | Terner Center for Housing Innovation, 2022 | National | `national/terner-unlocking-missing-middle-2022.pdf` |
-| R3 | Making Missing Middle Pencil: The Math Behind Small-Scale Housing Development | Terner Center and Mapcraft, 2024 | National | `national/terner-making-missing-middle-pencil-2024.pdf` |
+| R2 | [Unlocking the Potential of Missing Middle Housing](https://ternercenter.berkeley.edu/wp-content/uploads/2022/12/Missing-Middle-Brief-December-2022.pdf) | Terner Center for Housing Innovation, 2022 | National | `national/terner-unlocking-missing-middle-2022.pdf` |
+| R3 | [Making Missing Middle Pencil: The Math Behind Small-Scale Housing Development](https://ternercenter.berkeley.edu/wp-content/uploads/2024/06/Missing-Middle-Development-Math-Final-June-2024.pdf) | Terner Center and Mapcraft, 2024 | National | `national/terner-making-missing-middle-pencil-2024.pdf` |
 | R5 | [No Such Thing as Free Parking: Construction Costs in 17 U.S. Cities](https://escholarship.org/uc/item/9f88x32n) | UCLA, 2026 | National | `national/ucla-no-such-thing-as-free-parking-2026.pdf` |
 | S6 | Minneapolis land use reforms | The Pew Charitable Trusts, 2024 | Other states and cities | `other-states/S6-pew-minneapolis-reforms.pdf` |
 
@@ -37,18 +37,18 @@ A reference can sit in several.
 | ID | Title | Source | Place | Local copy |
 |---|---|---|---|---|
 | R1 | [Missing Middle Housing: Keys to Unlock the Missing Middle](https://www.gsd.harvard.edu/project/missing-middle-housing-keys-to-unlock-the-missing-middle/) | Harvard Graduate School of Design, 2024 | National | `national/harvard-gsd-keys-to-unlock-missing-middle-2024.pdf` |
-| R7 | Portland Residential Infill Project (presentation) | City of Portland Bureau of Planning and Sustainability | Oregon | `oregon/portland-bps-residential-infill-project.pdf` |
+| R7 | [Portland Residential Infill Project (presentation)](https://app.leg.wa.gov/committeeschedules/Home/Document/236694) | City of Portland Bureau of Planning and Sustainability | Oregon | `oregon/portland-bps-residential-infill-project.pdf` |
 | S3 | SB 9 Turns One | Terner Center for Housing Innovation, 2023 | California | `california/S3-terner-sb9-turns-one.pdf` |
 | R23 | [SB 9 duplex and lot-split feasibility](https://ternercenter.berkeley.edu/research-and-policy/duplexes-lot-split-sb-9/) | Terner Center and Mapcraft, 2021 | California | `california/terner-sb9-duplex-lot-split-brief-2021.pdf` |
-| R28 | Learning from Houston's Townhouse Reforms | Mercatus Center (Emily Hamilton), 2023 | Other states and cities | `other-states/mercatus-houston-townhouse-reforms-2023.pdf` |
+| R28 | [Learning from Houston's Townhouse Reforms](https://www.aei.org/wp-content/uploads/2024/11/Hamilton_Learning-from-Houstons-Townhouse-Reforms.pdf) | Mercatus Center (Emily Hamilton), 2023 | Other states and cities | `other-states/mercatus-houston-townhouse-reforms-2023.pdf` |
 
 ### Lot Coverage and Setback Rules
 
 | ID | Title | Source | Place | Local copy |
 |---|---|---|---|---|
 | R1 | [Missing Middle Housing: Keys to Unlock the Missing Middle](https://www.gsd.harvard.edu/project/missing-middle-housing-keys-to-unlock-the-missing-middle/) | Harvard Graduate School of Design, 2024 | National | `national/harvard-gsd-keys-to-unlock-missing-middle-2024.pdf` |
-| R2 | Unlocking the Potential of Missing Middle Housing | Terner Center for Housing Innovation, 2022 | National | `national/terner-unlocking-missing-middle-2022.pdf` |
-| R28 | Learning from Houston's Townhouse Reforms | Mercatus Center (Emily Hamilton), 2023 | Other states and cities | `other-states/mercatus-houston-townhouse-reforms-2023.pdf` |
+| R2 | [Unlocking the Potential of Missing Middle Housing](https://ternercenter.berkeley.edu/wp-content/uploads/2022/12/Missing-Middle-Brief-December-2022.pdf) | Terner Center for Housing Innovation, 2022 | National | `national/terner-unlocking-missing-middle-2022.pdf` |
+| R28 | [Learning from Houston's Townhouse Reforms](https://www.aei.org/wp-content/uploads/2024/11/Hamilton_Learning-from-Houstons-Townhouse-Reforms.pdf) | Mercatus Center (Emily Hamilton), 2023 | Other states and cities | `other-states/mercatus-houston-townhouse-reforms-2023.pdf` |
 | W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://www.ternerlabs.org/data-solutions-lab) | Terner Labs | National | online |
 
 ### Floor Area Ratio (FAR) and Density
@@ -56,9 +56,9 @@ A reference can sit in several.
 | ID | Title | Source | Place | Local copy |
 |---|---|---|---|---|
 | R1 | [Missing Middle Housing: Keys to Unlock the Missing Middle](https://www.gsd.harvard.edu/project/missing-middle-housing-keys-to-unlock-the-missing-middle/) | Harvard Graduate School of Design, 2024 | National | `national/harvard-gsd-keys-to-unlock-missing-middle-2024.pdf` |
-| R2 | Unlocking the Potential of Missing Middle Housing | Terner Center for Housing Innovation, 2022 | National | `national/terner-unlocking-missing-middle-2022.pdf` |
-| R3 | Making Missing Middle Pencil: The Math Behind Small-Scale Housing Development | Terner Center and Mapcraft, 2024 | National | `national/terner-making-missing-middle-pencil-2024.pdf` |
-| R7 | Portland Residential Infill Project (presentation) | City of Portland Bureau of Planning and Sustainability | Oregon | `oregon/portland-bps-residential-infill-project.pdf` |
+| R2 | [Unlocking the Potential of Missing Middle Housing](https://ternercenter.berkeley.edu/wp-content/uploads/2022/12/Missing-Middle-Brief-December-2022.pdf) | Terner Center for Housing Innovation, 2022 | National | `national/terner-unlocking-missing-middle-2022.pdf` |
+| R3 | [Making Missing Middle Pencil: The Math Behind Small-Scale Housing Development](https://ternercenter.berkeley.edu/wp-content/uploads/2024/06/Missing-Middle-Development-Math-Final-June-2024.pdf) | Terner Center and Mapcraft, 2024 | National | `national/terner-making-missing-middle-pencil-2024.pdf` |
+| R7 | [Portland Residential Infill Project (presentation)](https://app.leg.wa.gov/committeeschedules/Home/Document/236694) | City of Portland Bureau of Planning and Sustainability | Oregon | `oregon/portland-bps-residential-infill-project.pdf` |
 | R8 | [Portland sees significant production in middle housing resulting from recently adopted zoning changes](https://www.portland.gov/bps/planning/rip2/news/2025/2/4/portland-sees-significant-production-middle-housing-resulting) | City of Portland, 2025 | Oregon | `oregon/portland-middle-housing-production-news.pdf` |
 | R9 | Middle Housing Progress Report 2018-2024 | City of Portland, 2025 | Oregon | `oregon/portland-middle-housing-progress-report-2018-2024.pdf` |
 | R10 | Residential Infill Project: Year-One Report | City of Portland, 2023 | Oregon | `oregon/portland-rip-year-one-report-2023.pdf` |
@@ -71,18 +71,18 @@ A reference can sit in several.
 |---|---|---|---|---|
 | R1 | [Missing Middle Housing: Keys to Unlock the Missing Middle](https://www.gsd.harvard.edu/project/missing-middle-housing-keys-to-unlock-the-missing-middle/) | Harvard Graduate School of Design, 2024 | National | `national/harvard-gsd-keys-to-unlock-missing-middle-2024.pdf` |
 | R6 | [Small Single-Stairway Apartment Buildings Have Strong Safety Record](https://www.pew.org/en/research-and-analysis/reports/2025/02/small-single-stairway-apartment-buildings-have-strong-safety-record) | The Pew Charitable Trusts, 2025 | National | `national/pew-single-stairway-buildings-2025.pdf` |
-| R26 | Potential Pathways to Scale Innovative Construction Methods in California | Terner Center for Housing Innovation, 2026 | California | `california/terner-pathways-innovative-construction-2026.pdf` |
+| R26 | [Potential Pathways to Scale Innovative Construction Methods in California](https://ternercenter.berkeley.edu/wp-content/uploads/2026/03/PathwaystoScaleInnovativeConstruction2026.pdf) | Terner Center for Housing Innovation, 2026 | California | `california/terner-pathways-innovative-construction-2026.pdf` |
 
 ### Development Review Process
 
 | ID | Title | Source | Place | Local copy |
 |---|---|---|---|---|
 | R1 | [Missing Middle Housing: Keys to Unlock the Missing Middle](https://www.gsd.harvard.edu/project/missing-middle-housing-keys-to-unlock-the-missing-middle/) | Harvard Graduate School of Design, 2024 | National | `national/harvard-gsd-keys-to-unlock-missing-middle-2024.pdf` |
-| R2 | Unlocking the Potential of Missing Middle Housing | Terner Center for Housing Innovation, 2022 | National | `national/terner-unlocking-missing-middle-2022.pdf` |
+| R2 | [Unlocking the Potential of Missing Middle Housing](https://ternercenter.berkeley.edu/wp-content/uploads/2022/12/Missing-Middle-Brief-December-2022.pdf) | Terner Center for Housing Innovation, 2022 | National | `national/terner-unlocking-missing-middle-2022.pdf` |
 | R21 | [Laws 2024, chapter 172 (SB 1162): deadlines for deciding residential zoning applications](https://legiscan.com/AZ/text/SB1162/id/2988740/Arizona-2024-SB1162-Chaptered.html) | Arizona Legislature, 2024 | Arizona | `arizona/arizona-sb1162-2024-chaptered.pdf` |
 | R22 | [Arizona Building Permit Timelines and Delays](https://www.permavia.ai/permit-guide/arizona-state) | Permavia, 2026 | Arizona | `arizona/permavia-arizona-permit-timelines-2026.pdf` |
 | R24 | California Residential Land Use Survey | Terner Center for Housing Innovation | California | `california/terner-ca-residential-land-use-survey.pdf` |
-| R25 | How Costly Is Permitting in Housing Development? | Soltas and Gruber, 2026 | California | `california/soltas-gruber-permitting-costs-2026.pdf` |
+| R25 | [How Costly Is Permitting in Housing Development?](https://evansoltas.com/papers/Permitting_SoltasGruber2026.pdf) | Soltas and Gruber, 2026 | California | `california/soltas-gruber-permitting-costs-2026.pdf` |
 | W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://www.ternerlabs.org/data-solutions-lab) | Terner Labs | National | online |
 
 ### Financing: Diversifying the Developer Pool
@@ -90,10 +90,10 @@ A reference can sit in several.
 | ID | Title | Source | Place | Local copy |
 |---|---|---|---|---|
 | R1 | [Missing Middle Housing: Keys to Unlock the Missing Middle](https://www.gsd.harvard.edu/project/missing-middle-housing-keys-to-unlock-the-missing-middle/) | Harvard Graduate School of Design, 2024 | National | `national/harvard-gsd-keys-to-unlock-missing-middle-2024.pdf` |
-| R2 | Unlocking the Potential of Missing Middle Housing | Terner Center for Housing Innovation, 2022 | National | `national/terner-unlocking-missing-middle-2022.pdf` |
-| R4 | Financing Guide for Builders, Developers and Lenders for Missing Middle Housing | National Association of Home Builders, 2026 | National | `national/nahb-financing-guide-missing-middle-2026.pdf` |
+| R2 | [Unlocking the Potential of Missing Middle Housing](https://ternercenter.berkeley.edu/wp-content/uploads/2022/12/Missing-Middle-Brief-December-2022.pdf) | Terner Center for Housing Innovation, 2022 | National | `national/terner-unlocking-missing-middle-2022.pdf` |
+| R4 | [Financing Guide for Builders, Developers and Lenders for Missing Middle Housing](https://www.nahb.org/-/media/NAHB/advocacy/docs/industry-issues/land-use-101/state-local-affordability/financing-guide-missing-middle.pdf) | National Association of Home Builders, 2026 | National | `national/nahb-financing-guide-missing-middle-2026.pdf` |
 | R11 | [New Tools Help Build New Housing for Middle-Income Residents](https://urbanland.uli.org/issues-trends/new-tools-help-build-new-housing-for-middle-income-residents) | Urban Land Magazine (Urban Land Institute), 2024 | Oregon | `oregon/urban-land-new-tools-middle-income-2024.pdf` |
-| R12 | Local Innovation and Fast Track (LIFT) Homeownership Program Manual 2026-2027 | Oregon Housing and Community Services, 2026 | Oregon | `oregon/oregon-ohcs-lift-manual-2026-27.pdf` |
+| R12 | [Local Innovation and Fast Track (LIFT) Homeownership Program Manual 2026-2027](https://www.oregon.gov/ohcs/homeownership/Documents/HO%20Development/2026-2027-LIFT-Manual-UA.pdf) | Oregon Housing and Community Services, 2026 | Oregon | `oregon/oregon-ohcs-lift-manual-2026-27.pdf` |
 | W2 | [ShortStack Housing](https://www.shortstackhousing.com/) | ShortStack Housing | Oregon | online |
 
 ### Public-Private Partnership
@@ -102,22 +102,22 @@ A reference can sit in several.
 |---|---|---|---|---|
 | R1 | [Missing Middle Housing: Keys to Unlock the Missing Middle](https://www.gsd.harvard.edu/project/missing-middle-housing-keys-to-unlock-the-missing-middle/) | Harvard Graduate School of Design, 2024 | National | `national/harvard-gsd-keys-to-unlock-missing-middle-2024.pdf` |
 | R11 | [New Tools Help Build New Housing for Middle-Income Residents](https://urbanland.uli.org/issues-trends/new-tools-help-build-new-housing-for-middle-income-residents) | Urban Land Magazine (Urban Land Institute), 2024 | Oregon | `oregon/urban-land-new-tools-middle-income-2024.pdf` |
-| R12 | Local Innovation and Fast Track (LIFT) Homeownership Program Manual 2026-2027 | Oregon Housing and Community Services, 2026 | Oregon | `oregon/oregon-ohcs-lift-manual-2026-27.pdf` |
-| R13 | Portland Housing Bond 2024 Progress Report | City of Portland, 2024 | Oregon | `oregon/portland-housing-bond-progress-2024.pdf` |
+| R12 | [Local Innovation and Fast Track (LIFT) Homeownership Program Manual 2026-2027](https://www.oregon.gov/ohcs/homeownership/Documents/HO%20Development/2026-2027-LIFT-Manual-UA.pdf) | Oregon Housing and Community Services, 2026 | Oregon | `oregon/oregon-ohcs-lift-manual-2026-27.pdf` |
+| R13 | [Portland Housing Bond 2024 Progress Report](https://www.portland.gov/phb/boc/documents/2024-housing-bond-annual-progress-report/download) | City of Portland, 2024 | Oregon | `oregon/portland-housing-bond-progress-2024.pdf` |
 
 ### Making the Missing Middle Pencil
 
 | ID | Title | Source | Place | Local copy |
 |---|---|---|---|---|
 | R1 | [Missing Middle Housing: Keys to Unlock the Missing Middle](https://www.gsd.harvard.edu/project/missing-middle-housing-keys-to-unlock-the-missing-middle/) | Harvard Graduate School of Design, 2024 | National | `national/harvard-gsd-keys-to-unlock-missing-middle-2024.pdf` |
-| R3 | Making Missing Middle Pencil: The Math Behind Small-Scale Housing Development | Terner Center and Mapcraft, 2024 | National | `national/terner-making-missing-middle-pencil-2024.pdf` |
-| R4 | Financing Guide for Builders, Developers and Lenders for Missing Middle Housing | National Association of Home Builders, 2026 | National | `national/nahb-financing-guide-missing-middle-2026.pdf` |
+| R3 | [Making Missing Middle Pencil: The Math Behind Small-Scale Housing Development](https://ternercenter.berkeley.edu/wp-content/uploads/2024/06/Missing-Middle-Development-Math-Final-June-2024.pdf) | Terner Center and Mapcraft, 2024 | National | `national/terner-making-missing-middle-pencil-2024.pdf` |
+| R4 | [Financing Guide for Builders, Developers and Lenders for Missing Middle Housing](https://www.nahb.org/-/media/NAHB/advocacy/docs/industry-issues/land-use-101/state-local-affordability/financing-guide-missing-middle.pdf) | National Association of Home Builders, 2026 | National | `national/nahb-financing-guide-missing-middle-2026.pdf` |
 | R5 | [No Such Thing as Free Parking: Construction Costs in 17 U.S. Cities](https://escholarship.org/uc/item/9f88x32n) | UCLA, 2026 | National | `national/ucla-no-such-thing-as-free-parking-2026.pdf` |
 | R11 | [New Tools Help Build New Housing for Middle-Income Residents](https://urbanland.uli.org/issues-trends/new-tools-help-build-new-housing-for-middle-income-residents) | Urban Land Magazine (Urban Land Institute), 2024 | Oregon | `oregon/urban-land-new-tools-middle-income-2024.pdf` |
 | S4 | It All Adds Up: The Cost of Housing Development Fees in Seven California Cities | Terner Center for Housing Innovation, 2018 | California | `california/S4-terner-development-fees.pdf` |
 | R23 | [SB 9 duplex and lot-split feasibility](https://ternercenter.berkeley.edu/research-and-policy/duplexes-lot-split-sb-9/) | Terner Center and Mapcraft, 2021 | California | `california/terner-sb9-duplex-lot-split-brief-2021.pdf` |
-| R25 | How Costly Is Permitting in Housing Development? | Soltas and Gruber, 2026 | California | `california/soltas-gruber-permitting-costs-2026.pdf` |
-| R26 | Potential Pathways to Scale Innovative Construction Methods in California | Terner Center for Housing Innovation, 2026 | California | `california/terner-pathways-innovative-construction-2026.pdf` |
+| R25 | [How Costly Is Permitting in Housing Development?](https://evansoltas.com/papers/Permitting_SoltasGruber2026.pdf) | Soltas and Gruber, 2026 | California | `california/soltas-gruber-permitting-costs-2026.pdf` |
+| R26 | [Potential Pathways to Scale Innovative Construction Methods in California](https://ternercenter.berkeley.edu/wp-content/uploads/2026/03/PathwaystoScaleInnovativeConstruction2026.pdf) | Terner Center for Housing Innovation, 2026 | California | `california/terner-pathways-innovative-construction-2026.pdf` |
 | R27 | [SB 937: Deferral of Residential Development Impact Fees](https://www.jdsupra.com/legalnews/sb-937-deferral-of-residential-1905852/) | Allen Matkins (JD Supra), 2025 | California | `california/allen-matkins-sb937-fee-deferral-2025.pdf` |
 | W1 | [Cascadia Partners: projects](https://www.cascadia-partners.com/projects) | Cascadia Partners | Oregon | online |
 | W2 | [ShortStack Housing](https://www.shortstackhousing.com/) | ShortStack Housing | Oregon | online |
@@ -145,9 +145,9 @@ A reference can sit in several.
 | ID | Title | Source | Local copy | Link | Note |
 |---|---|---|---|---|---|
 | R1 | [Missing Middle Housing: Keys to Unlock the Missing Middle](https://www.gsd.harvard.edu/project/missing-middle-housing-keys-to-unlock-the-missing-middle/) | Harvard Graduate School of Design, 2024 | `national/harvard-gsd-keys-to-unlock-missing-middle-2024.pdf` |  | The framework behind our nine categories of obstacles and opportunities. |
-| R2 | Unlocking the Potential of Missing Middle Housing | Terner Center for Housing Innovation, 2022 | `national/terner-unlocking-missing-middle-2022.pdf` | link to add | State and local policy levers for missing middle, with Oregon and California examples. |
-| R3 | Making Missing Middle Pencil: The Math Behind Small-Scale Housing Development | Terner Center and Mapcraft, 2024 | `national/terner-making-missing-middle-pencil-2024.pdf` | link to add | Financial feasibility of small-scale housing: what makes a project pencil. |
-| R4 | Financing Guide for Builders, Developers and Lenders for Missing Middle Housing | National Association of Home Builders, 2026 | `national/nahb-financing-guide-missing-middle-2026.pdf` | link to add | Where financing gaps for missing middle exist, and practical fixes. |
+| R2 | [Unlocking the Potential of Missing Middle Housing](https://ternercenter.berkeley.edu/wp-content/uploads/2022/12/Missing-Middle-Brief-December-2022.pdf) | Terner Center for Housing Innovation, 2022 | `national/terner-unlocking-missing-middle-2022.pdf` |  | State and local policy levers for missing middle, with Oregon and California examples. |
+| R3 | [Making Missing Middle Pencil: The Math Behind Small-Scale Housing Development](https://ternercenter.berkeley.edu/wp-content/uploads/2024/06/Missing-Middle-Development-Math-Final-June-2024.pdf) | Terner Center and Mapcraft, 2024 | `national/terner-making-missing-middle-pencil-2024.pdf` |  | Financial feasibility of small-scale housing: what makes a project pencil. |
+| R4 | [Financing Guide for Builders, Developers and Lenders for Missing Middle Housing](https://www.nahb.org/-/media/NAHB/advocacy/docs/industry-issues/land-use-101/state-local-affordability/financing-guide-missing-middle.pdf) | National Association of Home Builders, 2026 | `national/nahb-financing-guide-missing-middle-2026.pdf` |  | Where financing gaps for missing middle exist, and practical fixes. |
 | R5 | [No Such Thing as Free Parking: Construction Costs in 17 U.S. Cities](https://escholarship.org/uc/item/9f88x32n) | UCLA, 2026 | `national/ucla-no-such-thing-as-free-parking-2026.pdf` |  | What parking adds to construction costs, across 17 cities. |
 | R6 | [Small Single-Stairway Apartment Buildings Have Strong Safety Record](https://www.pew.org/en/research-and-analysis/reports/2025/02/small-single-stairway-apartment-buildings-have-strong-safety-record) | The Pew Charitable Trusts, 2025 | `national/pew-single-stairway-buildings-2025.pdf` |  | Building-code reform (single-stair buildings) that makes small apartment buildings feasible. |
 
@@ -163,7 +163,7 @@ A reference can sit in several.
 | R19 | ADU applicability definitions |  | `arizona/ADU_Applicability_Definitions.pdf` | link to add | Source to confirm. |
 | R20 | A.R.S. section 9-500.39: rental limits | Arizona Legislature | `arizona/ARS_9-500.39_Rental_Limits.pdf` | link to add |  |
 | R21 | [Laws 2024, chapter 172 (SB 1162): deadlines for deciding residential zoning applications](https://legiscan.com/AZ/text/SB1162/id/2988740/Arizona-2024-SB1162-Chaptered.html) | Arizona Legislature, 2024 | `arizona/arizona-sb1162-2024-chaptered.pdf` |  | Requires cities to decide residential zoning applications by a deadline. |
-| R22 | [Arizona Building Permit Timelines and Delays](https://www.permavia.ai/permit-guide/arizona-state) | Permavia, 2026 | `arizona/permavia-arizona-permit-timelines-2026.pdf` |  | Arizona's permit review deadlines and fee refunds when cities miss them. |
+| R22 | [Arizona Building Permit Timelines and Delays](https://www.permavia.ai/permit-guide/arizona-state) | Permavia, 2026 | `arizona/permavia-arizona-permit-timelines-2026.pdf` |  | Secondary source (a commercial permitting site): cite the statutes instead (R29, R30; Arizona permit time frames in A.R.S. 9-835). |
 
 ### California
 
@@ -176,28 +176,28 @@ A reference can sit in several.
 | S5 | San Diego ADU Bonus Program | Terner Center for Housing Innovation, 2023 | `california/S5-terner-san-diego-adu-bonus.pdf` | link to add |  |
 | R23 | [SB 9 duplex and lot-split feasibility](https://ternercenter.berkeley.edu/research-and-policy/duplexes-lot-split-sb-9/) | Terner Center and Mapcraft, 2021 | `california/terner-sb9-duplex-lot-split-brief-2021.pdf` |  | The companion spreadsheet is not saved. |
 | R24 | California Residential Land Use Survey | Terner Center for Housing Innovation | `california/terner-ca-residential-land-use-survey.pdf` | link to add |  |
-| R25 | How Costly Is Permitting in Housing Development? | Soltas and Gruber, 2026 | `california/soltas-gruber-permitting-costs-2026.pdf` | link to add | Los Angeles: developers pay 50 percent more for pre-approved land. |
-| R26 | Potential Pathways to Scale Innovative Construction Methods in California | Terner Center for Housing Innovation, 2026 | `california/terner-pathways-innovative-construction-2026.pdf` | link to add | Factory-built and other innovative construction: costs, codes and financing. |
+| R25 | [How Costly Is Permitting in Housing Development?](https://evansoltas.com/papers/Permitting_SoltasGruber2026.pdf) | Soltas and Gruber, 2026 | `california/soltas-gruber-permitting-costs-2026.pdf` |  | Los Angeles: developers pay 50 percent more for pre-approved land. |
+| R26 | [Potential Pathways to Scale Innovative Construction Methods in California](https://ternercenter.berkeley.edu/wp-content/uploads/2026/03/PathwaystoScaleInnovativeConstruction2026.pdf) | Terner Center for Housing Innovation, 2026 | `california/terner-pathways-innovative-construction-2026.pdf` |  | Factory-built and other innovative construction: costs, codes and financing. |
 | R27 | [SB 937: Deferral of Residential Development Impact Fees](https://www.jdsupra.com/legalnews/sb-937-deferral-of-residential-1905852/) | Allen Matkins (JD Supra), 2025 | `california/allen-matkins-sb937-fee-deferral-2025.pdf` |  | California defers impact fees until a home is finished. |
 
 ### Oregon
 
 | ID | Title | Source | Local copy | Link | Note |
 |---|---|---|---|---|---|
-| R7 | Portland Residential Infill Project (presentation) | City of Portland Bureau of Planning and Sustainability | `oregon/portland-bps-residential-infill-project.pdf` | link to add | Four units on most lots, six with affordability; a sliding FAR scale. |
+| R7 | [Portland Residential Infill Project (presentation)](https://app.leg.wa.gov/committeeschedules/Home/Document/236694) | City of Portland Bureau of Planning and Sustainability | `oregon/portland-bps-residential-infill-project.pdf` |  | Four units on most lots, six with affordability; a sliding FAR scale. Undated slides, hosted by the Washington Legislature; meeting date to find. |
 | R8 | [Portland sees significant production in middle housing resulting from recently adopted zoning changes](https://www.portland.gov/bps/planning/rip2/news/2025/2/4/portland-sees-significant-production-middle-housing-resulting) | City of Portland, 2025 | `oregon/portland-middle-housing-production-news.pdf` |  | Evidence of results after Portland's middle housing zoning changes. |
-| R9 | Middle Housing Progress Report 2018-2024 | City of Portland, 2025 | `oregon/portland-middle-housing-progress-report-2018-2024.pdf` | link to add | Portland's middle housing permits and outcomes over six years. |
+| R9 | Middle Housing Progress Report 2018-2024 | City of Portland, 2025 | `oregon/portland-middle-housing-progress-report-2018-2024.pdf` | link to add | Portland's middle housing permits and outcomes over six years; prepared by Cascadia Partners. Find the report's own link from R8's page. |
 | R10 | Residential Infill Project: Year-One Report | City of Portland, 2023 | `oregon/portland-rip-year-one-report-2023.pdf` | link to add | First-year results of Portland's Residential Infill Project. |
 | R11 | [New Tools Help Build New Housing for Middle-Income Residents](https://urbanland.uli.org/issues-trends/new-tools-help-build-new-housing-for-middle-income-residents) | Urban Land Magazine (Urban Land Institute), 2024 | `oregon/urban-land-new-tools-middle-income-2024.pdf` |  | How middle-income projects such as ShortStack in Portland get financed without tax credits. |
-| R12 | Local Innovation and Fast Track (LIFT) Homeownership Program Manual 2026-2027 | Oregon Housing and Community Services, 2026 | `oregon/oregon-ohcs-lift-manual-2026-27.pdf` | link to add | Oregon's state funding for affordable homeownership development. |
-| R13 | Portland Housing Bond 2024 Progress Report | City of Portland, 2024 | `oregon/portland-housing-bond-progress-2024.pdf` | link to add | What Portland's 2016 housing bond has built. |
+| R12 | [Local Innovation and Fast Track (LIFT) Homeownership Program Manual 2026-2027](https://www.oregon.gov/ohcs/homeownership/Documents/HO%20Development/2026-2027-LIFT-Manual-UA.pdf) | Oregon Housing and Community Services, 2026 | `oregon/oregon-ohcs-lift-manual-2026-27.pdf` |  | Oregon's state funding for affordable homeownership development. |
+| R13 | [Portland Housing Bond 2024 Progress Report](https://www.portland.gov/phb/boc/documents/2024-housing-bond-annual-progress-report/download) | City of Portland, 2024 | `oregon/portland-housing-bond-progress-2024.pdf` |  | What Portland's 2016 housing bond has built. |
 
 ### Other states and cities
 
 | ID | Title | Source | Local copy | Link | Note |
 |---|---|---|---|---|---|
 | S6 | Minneapolis land use reforms | The Pew Charitable Trusts, 2024 | `other-states/S6-pew-minneapolis-reforms.pdf` | link to add |  |
-| R28 | Learning from Houston's Townhouse Reforms | Mercatus Center (Emily Hamilton), 2023 | `other-states/mercatus-houston-townhouse-reforms-2023.pdf` | link to add | Houston cut minimum lot sizes; townhouses followed. |
+| R28 | [Learning from Houston's Townhouse Reforms](https://www.aei.org/wp-content/uploads/2024/11/Hamilton_Learning-from-Houstons-Townhouse-Reforms.pdf) | Mercatus Center (Emily Hamilton), 2023 | `other-states/mercatus-houston-townhouse-reforms-2023.pdf` |  | Houston cut minimum lot sizes; townhouses followed. The saved copy is the April 2023 Mercatus brief; the link is a copy hosted by AEI (uploaded November 2024): check the two match. |
 
 ## By benchmark scenario
 
@@ -221,11 +221,11 @@ A reference can sit in several.
 | ID | Title | Place | Local copy |
 |---|---|---|---|
 | R1 | [Missing Middle Housing: Keys to Unlock the Missing Middle](https://www.gsd.harvard.edu/project/missing-middle-housing-keys-to-unlock-the-missing-middle/) | National | `national/harvard-gsd-keys-to-unlock-missing-middle-2024.pdf` |
-| R2 | Unlocking the Potential of Missing Middle Housing | National | `national/terner-unlocking-missing-middle-2022.pdf` |
-| R3 | Making Missing Middle Pencil: The Math Behind Small-Scale Housing Development | National | `national/terner-making-missing-middle-pencil-2024.pdf` |
-| R4 | Financing Guide for Builders, Developers and Lenders for Missing Middle Housing | National | `national/nahb-financing-guide-missing-middle-2026.pdf` |
+| R2 | [Unlocking the Potential of Missing Middle Housing](https://ternercenter.berkeley.edu/wp-content/uploads/2022/12/Missing-Middle-Brief-December-2022.pdf) | National | `national/terner-unlocking-missing-middle-2022.pdf` |
+| R3 | [Making Missing Middle Pencil: The Math Behind Small-Scale Housing Development](https://ternercenter.berkeley.edu/wp-content/uploads/2024/06/Missing-Middle-Development-Math-Final-June-2024.pdf) | National | `national/terner-making-missing-middle-pencil-2024.pdf` |
+| R4 | [Financing Guide for Builders, Developers and Lenders for Missing Middle Housing](https://www.nahb.org/-/media/NAHB/advocacy/docs/industry-issues/land-use-101/state-local-affordability/financing-guide-missing-middle.pdf) | National | `national/nahb-financing-guide-missing-middle-2026.pdf` |
 | R6 | [Small Single-Stairway Apartment Buildings Have Strong Safety Record](https://www.pew.org/en/research-and-analysis/reports/2025/02/small-single-stairway-apartment-buildings-have-strong-safety-record) | National | `national/pew-single-stairway-buildings-2025.pdf` |
-| R7 | Portland Residential Infill Project (presentation) | Oregon | `oregon/portland-bps-residential-infill-project.pdf` |
+| R7 | [Portland Residential Infill Project (presentation)](https://app.leg.wa.gov/committeeschedules/Home/Document/236694) | Oregon | `oregon/portland-bps-residential-infill-project.pdf` |
 | R8 | [Portland sees significant production in middle housing resulting from recently adopted zoning changes](https://www.portland.gov/bps/planning/rip2/news/2025/2/4/portland-sees-significant-production-middle-housing-resulting) | Oregon | `oregon/portland-middle-housing-production-news.pdf` |
 | R9 | Middle Housing Progress Report 2018-2024 | Oregon | `oregon/portland-middle-housing-progress-report-2018-2024.pdf` |
 | R10 | Residential Infill Project: Year-One Report | Oregon | `oregon/portland-rip-year-one-report-2023.pdf` |
@@ -233,9 +233,9 @@ A reference can sit in several.
 | R21 | [Laws 2024, chapter 172 (SB 1162): deadlines for deciding residential zoning applications](https://legiscan.com/AZ/text/SB1162/id/2988740/Arizona-2024-SB1162-Chaptered.html) | Arizona | `arizona/arizona-sb1162-2024-chaptered.pdf` |
 | S3 | SB 9 Turns One | California | `california/S3-terner-sb9-turns-one.pdf` |
 | R23 | [SB 9 duplex and lot-split feasibility](https://ternercenter.berkeley.edu/research-and-policy/duplexes-lot-split-sb-9/) | California | `california/terner-sb9-duplex-lot-split-brief-2021.pdf` |
-| R26 | Potential Pathways to Scale Innovative Construction Methods in California | California | `california/terner-pathways-innovative-construction-2026.pdf` |
+| R26 | [Potential Pathways to Scale Innovative Construction Methods in California](https://ternercenter.berkeley.edu/wp-content/uploads/2026/03/PathwaystoScaleInnovativeConstruction2026.pdf) | California | `california/terner-pathways-innovative-construction-2026.pdf` |
 | S6 | Minneapolis land use reforms | Other states and cities | `other-states/S6-pew-minneapolis-reforms.pdf` |
-| R28 | Learning from Houston's Townhouse Reforms | Other states and cities | `other-states/mercatus-houston-townhouse-reforms-2023.pdf` |
+| R28 | [Learning from Houston's Townhouse Reforms](https://www.aei.org/wp-content/uploads/2024/11/Hamilton_Learning-from-Houstons-Townhouse-Reforms.pdf) | Other states and cities | `other-states/mercatus-houston-townhouse-reforms-2023.pdf` |
 | W1 | [Cascadia Partners: projects](https://www.cascadia-partners.com/projects) | Oregon | online |
 | W2 | [ShortStack Housing](https://www.shortstackhousing.com/) | Oregon | online |
 | W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://www.ternerlabs.org/data-solutions-lab) | National | online |
@@ -250,16 +250,16 @@ A reference can sit in several.
 
 | ID | Title | Place | Local copy |
 |---|---|---|---|
-| R3 | Making Missing Middle Pencil: The Math Behind Small-Scale Housing Development | National | `national/terner-making-missing-middle-pencil-2024.pdf` |
+| R3 | [Making Missing Middle Pencil: The Math Behind Small-Scale Housing Development](https://ternercenter.berkeley.edu/wp-content/uploads/2024/06/Missing-Middle-Development-Math-Final-June-2024.pdf) | National | `national/terner-making-missing-middle-pencil-2024.pdf` |
 | R5 | [No Such Thing as Free Parking: Construction Costs in 17 U.S. Cities](https://escholarship.org/uc/item/9f88x32n) | National | `national/ucla-no-such-thing-as-free-parking-2026.pdf` |
 
 ### Development fees
 
 | ID | Title | Place | Local copy |
 |---|---|---|---|
-| R3 | Making Missing Middle Pencil: The Math Behind Small-Scale Housing Development | National | `national/terner-making-missing-middle-pencil-2024.pdf` |
+| R3 | [Making Missing Middle Pencil: The Math Behind Small-Scale Housing Development](https://ternercenter.berkeley.edu/wp-content/uploads/2024/06/Missing-Middle-Development-Math-Final-June-2024.pdf) | National | `national/terner-making-missing-middle-pencil-2024.pdf` |
 | S4 | It All Adds Up: The Cost of Housing Development Fees in Seven California Cities | California | `california/S4-terner-development-fees.pdf` |
-| R25 | How Costly Is Permitting in Housing Development? | California | `california/soltas-gruber-permitting-costs-2026.pdf` |
+| R25 | [How Costly Is Permitting in Housing Development?](https://evansoltas.com/papers/Permitting_SoltasGruber2026.pdf) | California | `california/soltas-gruber-permitting-costs-2026.pdf` |
 | R27 | [SB 937: Deferral of Residential Development Impact Fees](https://www.jdsupra.com/legalnews/sb-937-deferral-of-residential-1905852/) | California | `california/allen-matkins-sb937-fee-deferral-2025.pdf` |
 | W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://www.ternerlabs.org/data-solutions-lab) | National | online |
 
@@ -273,13 +273,36 @@ Read online; save key pages as PDFs into the place folders. For a tool, record i
 | W2 | [ShortStack Housing](https://www.shortstackhousing.com/) | ShortStack Housing | A replicable missing middle housing product in the Portland metro; its Projects and Partners pages are worth saving. Background in R11. |
 | W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://www.ternerlabs.org/data-solutions-lab) | Terner Labs | Simulates how height, unit-count, setback, fee and timeline changes affect what housing is financially feasible, by neighborhood, city or county. Covers Tucson, Phoenix and Flagstaff in Arizona, and cities in California, Colorado, North Carolina and Virginia. Interactive: when we use it, record the inputs, outputs and date in notes/. |
 
+## Not yet checked: do not cite
+
+Found by AI. A person opens each one, confirms it says what we use it for, and records their name and the date in `checked_by` before it is cited (D-112).
+
+| ID | Title | Source | Note |
+|---|---|---|---|
+| R29 | [A.R.S. section 9-461.18: accessory dwelling units](https://www.azleg.gov/ars/9/00461-18.htm) | Arizona Legislature | Current Arizona ADU law (from HB 2720): cities over 75,000, one attached and one detached ADU, no added parking. Save the page as a PDF. |
+| R30 | [A.R.S. section 9-462.13: middle housing](https://www.azleg.gov/ars/9/00462-13.htm) | Arizona Legislature | Current Arizona middle housing law (HB 2721): cities of 75,000 or more, near downtown and in large new developments; at most one parking space per unit; no commercial code. Save the page as a PDF. |
+| R31 | The Geographic Determinants of Housing Supply | Saiz (Quarterly Journal of Economics), 2010 | Supply response by metro area; suggested in the team's 17 November email. Needed to turn cost changes into permits. |
+| R32 | The Microgeography of Housing Supply | Baum-Snow and Han, 2024 | Supply response at neighbourhood level; suggested in the team's 17 November email. Confirm the title and journal. |
+| R33 | [Do Minimum-Lot-Size Regulations Limit Housing Supply in Texas?](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3381173) | Gray and Furth (Mercatus Center), 2019 | Title inferred from the SSRN number: confirm it matches the paper. |
+| R34 | [Upzoning Chicago: Impacts of a Zoning Reform on Property Values and Housing Construction](https://yonahfreemark.com/wp-content/uploads/2019/01/Freemark-Upzoning-Chicago.pdf) | Freemark (Urban Affairs Review), 2020 | Counterpoint: land values rose but building did not, in the short run. The link is the author's pre-publication copy. |
+| R35 | The Impact of Upzoning on Housing Construction in Auckland | Greenaway-McGrevy and Phillips (Journal of Urban Economics), 2023 | Strong causal evidence that upzoning increased building; confirm the details before citing. |
+| R36 | Upzoning and Single-Family Housing Prices | Kuhlmann (Journal of the American Planning Association), 2021 | Minneapolis 2040 plan; pairs with S6. Confirm the details before citing. |
+
 ## Still to get
 
 | ID | Title | Source | Place | Note |
 |---|---|---|---|---|
+| R29 | [A.R.S. section 9-461.18: accessory dwelling units](https://www.azleg.gov/ars/9/00461-18.htm) | Arizona Legislature | Arizona | Current Arizona ADU law (from HB 2720): cities over 75,000, one attached and one detached ADU, no added parking. Save the page as a PDF. |
+| R30 | [A.R.S. section 9-462.13: middle housing](https://www.azleg.gov/ars/9/00462-13.htm) | Arizona Legislature | Arizona | Current Arizona middle housing law (HB 2721): cities of 75,000 or more, near downtown and in large new developments; at most one parking space per unit; no commercial code. Save the page as a PDF. |
+| R31 | The Geographic Determinants of Housing Supply | Saiz (Quarterly Journal of Economics), 2010 | National | Supply response by metro area; suggested in the team's 17 November email. Needed to turn cost changes into permits. |
+| R32 | The Microgeography of Housing Supply | Baum-Snow and Han, 2024 | National | Supply response at neighbourhood level; suggested in the team's 17 November email. Confirm the title and journal. |
+| R33 | [Do Minimum-Lot-Size Regulations Limit Housing Supply in Texas?](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3381173) | Gray and Furth (Mercatus Center), 2019 | Other states and cities | Title inferred from the SSRN number: confirm it matches the paper. |
+| R34 | [Upzoning Chicago: Impacts of a Zoning Reform on Property Values and Housing Construction](https://yonahfreemark.com/wp-content/uploads/2019/01/Freemark-Upzoning-Chicago.pdf) | Freemark (Urban Affairs Review), 2020 | Other states and cities | Counterpoint: land values rose but building did not, in the short run. The link is the author's pre-publication copy. |
+| R35 | The Impact of Upzoning on Housing Construction in Auckland | Greenaway-McGrevy and Phillips (Journal of Urban Economics), 2023 | Other states and cities | Strong causal evidence that upzoning increased building; confirm the details before citing. |
+| R36 | Upzoning and Single-Family Housing Prices | Kuhlmann (Journal of the American Planning Association), 2021 | Other states and cities | Minneapolis 2040 plan; pairs with S6. Confirm the details before citing. |
 | G1 | [Terner/Mapcraft SB 9 feasibility spreadsheet](https://ternercenter.berkeley.edu/research-and-policy/duplexes-lot-split-sb-9/) | Terner Center and Mapcraft, 2021 | California | Parcel feasibility method closest to our equation. |
 | G2 | Brief on ADUs and HB 2720 | Morrison Institute (Arizona State University), 2026 | Arizona | Early Arizona outcomes; search morrisoninstitute.asu.edu. |
-| G3 | HB 2721 (middle housing) bill text and fact sheet | Arizona Legislature | Arizona | Middle housing scenario baseline; azleg.gov. |
+| G3 | HB 2721 (middle housing) bill text and fact sheet | Arizona Legislature | Arizona | Statute text is now R30; the session law and fact sheet are still to get. |
 | G4 | Oregon HB 2001 (2019) and SB 1051 (2017) bill text; DLCD implementation and compliance list by city | Oregon Legislature; Department of Land Conservation and Development | Oregon | Threshold-based coverage for the multi-state design; oregonlegislature.gov and oregon.gov/lcd. |
 | G5 | Utah HB 82 (2021) internal ADU law | Utah Legislature, 2021 | Other states and cities | Intermountain ADU reform; le.utah.gov. |
 | G6 | Washington HB 1337 and HB 1110 (2023) | Washington Legislature, 2023 | Other states and cities | Forward-test state (compliance mid-2025); app.leg.wa.gov. |
