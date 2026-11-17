@@ -9,65 +9,88 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Now
 
-1. **Write plan v5 (the new project direction).** *Jacob.* Blocks the model and most of the model-dependent
-   work below. Goes in `planning/plan_v5/` (see `planning/README.md`); decisions into the decision log.
-2. **Distiller S3: remove leftovers, and the standalone fixes.** *Claude.* Dead "discrepancies" code and an
-   unused function, a stale header; the duplicated `AN\s+` regex in `adu_permits.py`; `serve_dashboard.py`
-   (allowlist folder-separator guard, negative Content-Length, non-object JSON body); the `--check` help
-   text in `check_requirements.py`; the `filters.txt` default in `get_data.sh`; the ACS file name that
-   `build_mockup_data.py` expects but `get_data.sh` does not write; Oregon's compliance dates shown as
-   Python text in the dashboard data.
-3. **Distiller S4: the in-browser AI becomes a placeholder.** *Claude.* Tag the commit first; remove the
-   AI code, the model download routes and the vendored web-llm library (D-102).
-4. **Distiller S6, S7, S8.** *Claude.* Retire the v1-v3 mockups (tagged); a repository map in the README,
-   linking `docs/guide/`; drop the generated STATUS.md (three requirement views instead of four).
-5. **Drift guard agent.** *Claude.* Checks each change against the requirements, `CLAUDE.md`, the design
-   principles and the pull request template; takes TG-45 and TG-46. Most useful the sooner it exists.
+1. **Confirm D-111 at today's team meeting.** *Team.* If the meeting changes the direction or its wording,
+   record a new entry that amends D-111.
+2. **Run the data probe on a Mac with open internet** (`python3 scripts/explore/probe_data_availability.py
+   --where "Mac"`), then add the national files the model needs to `scripts/get_data.sh` and
+   `config/datasets.yaml`, tested there: Census county permit files for every state, ACS for New Mexico,
+   the Survey of Construction, HUD Fair Market Rents. Open California's progress report Table A2 and record
+   its columns. *Jacob runs; Claude writes the download code.* Claude's shells cannot reach these sites.
+3. **Check the AI-found references** (R29 to R36, listed as "not yet checked" in
+   `docs/references/REFERENCES.md`): open each, confirm it says what we use it for, record `checked_by`
+   (D-112). R31 and R32 come first: the engine needs a sourced supply-response range. *Team.*
 
-## Before December 1 (full requirements review)
+## Build (Plan E, D-111), in this order
 
-6. **Reviewer agents:** policymaker reader (PRIN-1, 2, 5; DEL-6; JUDGE-T5, U1, U2, U3, U5), data reviewer
-   (DATA-2, 3; JUDGE-T2, T3), legal and disclosure reviewer (LEGAL-2, 4, 6; DEL-4), then the mock judging
-   panel (all JUDGE items, with the official weights). *Claude.*
-7. **Data scout agent.** *Claude, with Jacob's input:* the "other classifications" it should search
-   beyond other states, and the new data sources to add.
-8. **Rules watcher agent:** compares the live Official Rules and Handbook pages with our pinned copies
-   weekly, so LEGAL-11's check is automatic. *Claude.*
-9. **Run the full agent suite** (`/run-agent all`) and review every requirement's status. *Jacob, Claude.*
+4. **National core, run end to end for New Mexico.** *Claude.* Baseline permits by county and structure
+   type, projected five years with a range; the pro forma as a function of one project's inputs; the
+   parking and fee scenarios applied to all new housing. Needs task 2's county files. The model reads
+   `config/states/` and `config/parameters.yaml` only; `tests/test_settings.py` keeps state names out of
+   model code.
+5. **The Arizona layer.** *Claude.* Current law in the baseline (HB 2720, HB 2721, HB 2928 in
+   `config/reform_events.yaml`), local data (Mesa and Tempe permits, League city data), and the ADU and
+   2-6 home middle housing scenarios beyond current law.
+6. **Fill the assumptions still marked "To source"** in `config/parameters.yaml`: the supply-response
+   range (task 3), surface-parking cost per space, and new-type uptake rates from the Portland and
+   Minneapolis precedents. *Claude, Jacob.*
+7. **The three views in the dashboard:** policy (results by county, with ranges), evidence (named
+   precedents and why), project (the typical project behind each number, read-only). *Claude.*
+8. **Pre-register, then run the ADU check:** write the pass mark into a new version of
+   `config/preregistration.yaml` (D-111 retires plan v4's hypotheses), commit it, then test the model on
+   Arizona cities or years it has not seen (Phoenix, Tucson, Queen Creek, or permits issued after the
+   model is fixed). *Jacob, Claude.*
+9. **Tests of the core logic** with known answers and limiting cases (GATE-2, AVOID-5, JUDGE-M5), and a
+   "which assumptions matter most" sensitivity view. *Claude.*
+10. **Write-up:** one page on adding a new state; then the template documents (MODEL_AND_ASSUMPTIONS,
+    POLICY_SCENARIO_COMPARISON, DATA_PROVENANCE's cleaning and limitations sections, the rest of
+    DISCLOSURES, the README description), the slide deck (DEL-2) and the demo video (DEL-3). *Jacob, Claude.*
 
-## The model (with plan v5)
+## Supporting work (alongside the build)
 
-10. **Build the model with transparency designed in:** one assumptions file (`config/parameters.yaml`,
-    every value with a range, source and reason) that the model reads and the assumptions table is
-    generated from; Observed / Estimated / Assumed labels on every number; a "which assumptions matter
-    most" sensitivity view; "what this model cannot tell you" stated up front; reproducibility receipts.
-11. **Modularity proved by tests:** a plug-in test that runs the model on a small made-up second state from
-    configuration alone, and a test that no state-specific values live in model code (JUDGE-R2, R3).
-12. **Tests of the core logic** with known answers and limiting cases (GATE-2, AVOID-5, JUDGE-M5).
-13. **Distiller S9:** data years and states set in one place.
-14. **Figure checker agent:** every number in the documents and dashboard traced to a source.
-15. **Fill the template documents:** MODEL_AND_ASSUMPTIONS, POLICY_SCENARIO_COMPARISON, DATA_PROVENANCE's
-    cleaning and limitations sections, the rest of DISCLOSURES, the README description; then the slide deck
-    (DEL-2) and demo video (DEL-3).
+11. **Drift guard agent.** *Claude.* Checks each change against the requirements, `CLAUDE.md`, the design
+    principles and the pull request template; takes TG-45 and TG-46.
+12. **Distiller S3: remove leftovers, and the standalone fixes.** *Claude.* Dead "discrepancies" code and an
+    unused function, a stale header; the duplicated `AN\s+` regex in `adu_permits.py`; `serve_dashboard.py`
+    (allowlist folder-separator guard, negative Content-Length, non-object JSON body); the `--check` help
+    text in `check_requirements.py`; the `filters.txt` default in `get_data.sh`; the ACS file name that
+    `build_mockup_data.py` expects but `get_data.sh` does not write; Oregon's compliance dates shown as
+    Python text in the dashboard data.
+13. **Distiller S4: the in-browser AI becomes a placeholder.** *Claude.* Tag the commit first; remove the
+    AI code, the model download routes and the vendored web-llm library (D-102).
+14. **Distiller S6, S7, S8, S9.** *Claude.* Retire the v1-v3 mockups (tagged); a repository map in the
+    README, linking `docs/guide/`; drop the generated STATUS.md; data years and states set in one place.
+15. **Reviewer agents:** policymaker reader (PRIN-1, 2, 5; DEL-6; JUDGE-T5, U1, U2, U3, U5), data reviewer
+    (DATA-2, 3; JUDGE-T2, T3), legal and disclosure reviewer (LEGAL-2, 4, 6; DEL-4), then the mock judging
+    panel (all JUDGE items, with the official weights), and the figure checker (every number traced to a
+    source). *Claude.*
+16. **Data scout agent:** finds outcome data after past reforms (city permit records, state reports) and
+    the national files other states need. *Claude.*
+17. **Rules watcher agent:** compares the live Official Rules and Handbook pages with our pinned copies
+    weekly, so LEGAL-11's check is automatic. *Claude.*
+18. **Full requirements review (December 1):** run `/run-agent all` and review every requirement's status.
+    *Jacob, Claude.*
 
 ## Before December 7 (going public)
 
-16. **Pre-publication sweeper agent, then the final PROC-6 pass:** re-run gitleaks over the full history
+19. **Pre-publication sweeper agent, then the final PROC-6 pass:** re-run gitleaks over the full history
     and check everything committed since November 13. *Claude, Jacob.*
-17. **Make the repository public; turn on secret scanning and push protection; confirm CodeQL runs
+20. **Make the repository public; turn on secret scanning and push protection; confirm CodeQL runs
     clean** (GATE-3, GATE-4, GATE-6). *Jacob.*
 
 ## Before December 10 (freeze)
 
-18. **Fresh-clone replicator agent:** follows only the README on a clean machine. *Claude.*
-19. **Submission packager agent, then the freeze checks:** export the SBOM and run `check_sbom.py`
+21. **Fresh-clone replicator agent:** follows only the README on a clean machine. *Claude.*
+22. **Submission packager agent, then the freeze checks:** export the SBOM and run `check_sbom.py`
     (DEL-7); compare the disclosures with it (DISC-4); page and slide counts. *Claude, Jacob.*
 
 ## Small, any time
 
-20. **Confirm the data terms** of the Mesa and Tempe permit data and the League of Arizona Cities
+23. **Confirm the data terms** of the Mesa and Tempe permit data and the League of Arizona Cities
     spreadsheet (`config/datasets.yaml`). *Jacob.*
-21. **Fill the missing links** in `docs/references/references.yaml` (entries marked "link to add"), and write
+24. **Fill the missing links** in `docs/references/references.yaml` (entries marked "link to add"), and write
     notes for the key references in `docs/references/notes/`. *Claude.*
-22. **Decide P-20** (an extra state scenario) in the decision log. *Jacob.*
-23. **Remove the old HousingCast2 folder** from the Claude session's connected folders. *Jacob.*
+25. **Decide P-20** (an extra state scenario) in the decision log. *Jacob.*
+26. **Remove the old HousingCast2 folder** from the Claude session's connected folders. *Jacob.*
+27. **Approve two additions to the requirements file** (`challenge_requirements.yaml`): the Handbook's
+    "methodology-agnostic" passage, and the rest of Scenario 2's text (the townhouse example and the
+    setback and lot coverage assumption). Found missing in the November 15 drift check. *Jacob.*

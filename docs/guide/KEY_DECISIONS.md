@@ -2,8 +2,7 @@
 
 The choices that most shape HousingCast and how far its results can be trusted, each with the reason
 behind it. Written for judges and other readers; the team keeps a fuller working record of every
-decision for its own use. The model itself is being redesigned, so decisions about the model's method
-will be added here once it is settled.
+decision for its own use.
 
 ## Data
 
@@ -67,7 +66,29 @@ requirements, with every review published in `docs/reviews/`. Reviewers only rep
 decides every change. Full details are in `docs/DISCLOSURES.md`. *Why:* AI makes a small team faster, and
 publishing the reviews lets anyone see how its work was checked.
 
-## The model (to come)
+## The model
 
-The model's method is being redesigned. Its key decisions (what it predicts, how the baseline is set,
-how reforms change it, and how uncertainty is measured) will be added here when they are settled.
+**One cost engine, shown three ways.** For each building type and county, a simplified pro forma asks
+whether a typical project covers its costs at local rents and prices; each policy changes named costs or
+makes a home type legal. A policy view gives the extra permits over five years, by county and statewide,
+with a range; an evidence view names the past reforms behind each estimate and why they were chosen; a
+project view opens the typical project behind any number, line by line. *Why:* a judge or policymaker
+can follow every estimate back to its inputs, and see what it rests on.
+
+**Built for any state; Arizona is the worked example.** The state is an input. Each state's law and local
+data live in a settings file, every assumed number in one assumptions file, and a test checks the model
+code names no state. New Mexico runs on national data alone, to show the method works where local data
+is thin. *Why:* a method that travels is more useful to other states than one built around a single state.
+
+**The outcome is building permits.** Permits are counted the same way in every state and are the first
+sign of new building. *Why:* comparable everywhere; the Census counts townhouses and many small
+multiplexes as one-unit buildings, so for middle housing we also use city records and reports.
+
+**The baseline is current law.** Arizona already requires some ADUs and middle housing in its larger
+cities, so each scenario is measured against the law as it stands. *Why:* otherwise a scenario would be
+credited with homes that are already legal.
+
+**A check, not a proof.** Arizona ADU permits from cities and years the model has not seen test whether
+the cost model predicts real building; the cities whose data we used to tune it are not used to test it.
+*Why:* a model can only be tested on data it has not been fitted to, and homeowners building ADUs do not
+decide exactly as developers do.
