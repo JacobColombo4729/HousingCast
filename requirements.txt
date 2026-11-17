@@ -12,6 +12,9 @@ PyYAML==6.0.3
 # (design/build_mockup_data.py). MIT.
 openpyxl==3.1.5
 
+# Tables for the analysis notebooks in notebooks/ (D-113). BSD-3-Clause.
+pandas==2.3.3
+
 # Checks Python docstrings against PEP 257 in the Google style (ruff.toml,
 # docs/standards/CODE_STYLE.md, D-103); a development tool, run by scripts/test.sh. MIT.
 ruff==0.17.5

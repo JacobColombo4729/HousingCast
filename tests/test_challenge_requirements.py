@@ -221,7 +221,10 @@ def installed_licences():
             meta = importlib.metadata.metadata(name)
         except importlib.metadata.PackageNotFoundError:
             raise Gap(f"{name} is not installed, so its licence cannot be checked; run scripts/setup.sh")
-        text = " ".join(filter(None, [meta.get("License-Expression"), meta.get("License")]
+        # Some packages (pandas) put their whole licence file in License, including bundled licences
+        # that discuss the GPL; only its first line names the package's own licence.
+        declared = (meta.get("License") or "").strip().splitlines()[:1]
+        text = " ".join(filter(None, [meta.get("License-Expression")] + declared
                                + [c for c in meta.get_all("Classifier") or [] if c.startswith("License")]))
         result.append((name, text))
     return result

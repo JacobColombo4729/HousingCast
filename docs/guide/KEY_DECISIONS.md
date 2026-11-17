@@ -88,6 +88,12 @@ multiplexes as one-unit buildings, so for middle housing we also use city record
 cities, so each scenario is measured against the law as it stands. *Why:* otherwise a scenario would be
 credited with homes that are already legal.
 
+**Statistics, not machine learning, with the analysis in view.** The numbers the model rests on (the
+baseline's range, how permits relate to costs and prices, how fast newly allowed homes get built) come
+from analysis in notebooks anyone can rerun, using simple methods with their uncertainty. *Why:* there
+are too few counties and past reforms for machine learning to be reliable, and a simple method can be
+explained and checked.
+
 **A check, not a proof.** Arizona ADU permits from cities and years the model has not seen test whether
 the cost model predicts real building; the cities whose data we used to tune it are not used to test it.
 *Why:* a model can only be tested on data it has not been fitted to, and homeowners building ADUs do not
