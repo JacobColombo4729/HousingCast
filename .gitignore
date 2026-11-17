@@ -37,6 +37,8 @@ data/*
 !data/sample/
 !data/README.md
 *.csv
+# Exception: the data inventory is our own record of which sources exist, not data (D-111).
+!planning/plan_v5/notes/*_data_inventory.csv
 *.parquet
 *.xlsx
 *.sqlite
@@ -86,6 +88,7 @@ ai_models/
 
 # Python
 __pycache__/
+.ipynb_checkpoints/
 *.py[cod]
 .venv/
 venv/

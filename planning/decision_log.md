@@ -896,6 +896,22 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `docs/references/references.yaml`, `docs/references/REFERENCES.md`, `scripts/build_references.py`, `tests/test_build_references.py`.
 
+### D-113 · Analysis in notebooks, statistical rather than machine learning; the model stays in tested code
+- **Date:** 2026-11-17 · **Decided by:** Jacob · **Amends:** D-111
+- **Decision:** The analysis behind the engine's numbers is done in a small set of notebooks in `notebooks/`: the baseline and its range (01), what homes cost against what they sell for by county (02), and uptake after past reforms (03). Each result goes into `config/parameters.yaml` with the notebook as its source; anything worth keeping becomes a tested function in `src/`, which the notebook calls. The methods are statistical (trends, rank correlations, count regressions, before-and-after comparisons, each with its uncertainty), not machine learning, because the data are small (15 Arizona counties, a few precedent reforms), the questions are causal, and the challenge accepts machine learning only with meaningful interpretability (AVOID-2); a machine learning model may be used only as a benchmark for the simple one. `tests/test_notebooks.py` checks that notebooks define no functions or classes, are saved without outputs, and run top to bottom (skipped without the data). Adds `src/housing_model/ingest/census_permits.py` (reads the Census permit files by place, year and building type) and pandas to `requirements.txt`. The licence checks (LIC-4, TG-43) now read only the first line of a package's License field, with its classifiers, because pandas puts its whole licence file there, including the bundled Python licence's discussion of the GPL, which the check misread as a GPL licence.
+- **Why:** The engine is only as sound as its numbers; notebooks make the analysis behind them visible to judges, while tested code keeps the model replicable.
+- **Alternatives considered:** building the model in notebooks (hard to test, review and run for any state); machine learning models for the engine (too little data, and harder to explain).
+- **Reversibility:** easy.
+- **Where:** `notebooks/`, `tests/test_notebooks.py`, `src/housing_model/ingest/census_permits.py`, `tests/test_census_permits.py`, `requirements.txt`, `tests/test_challenge_requirements.py`, `.gitignore`, `config/agent_schedule.yaml`, `planning/plan_v5/plan_v5.tex`, `docs/guide/KEY_DECISIONS.md`, `PRIORITY_QUEUE.md`.
+
+### D-114 · What the data allows: the evidence view moves into the Core; real Arizona cost inputs
+- **Date:** 2026-11-17 · **Decided by:** Jacob · **Amends:** D-111
+- **Decision:** Once web search and network access were turned on for Claude's sessions, the data probe downloaded and opened the key sources (`planning/plan_v5/notes/2026-11-17_data_search.md`; the inventory CSV, now committed through a narrow `.gitignore` exception). Three changes follow. (1) The evidence view moves into the Core, with before-and-after outcomes from California's project-level progress report data and Seattle's public-domain permit data, alongside the Portland and Minneapolis reports. (2) The pro forma uses real inputs: Rider Levett Bucknall's construction cost per square foot by building type (Phoenix), FHFA land prices by county and tract, Freddie Mac rates and ACS rents and values; Phoenix's 2025 impact fees (well under the challenge's $50,000) become a local sensitivity. (3) The supply response is carried as a range from both candidate studies, Saiz (2010, metro) and Baum-Snow and Han (2024, neighbourhood), once a person has checked them (D-112). The runner-up method, a before-and-after comparison, is used inside the evidence view rather than replacing the engine. The probe now uses Python's own downloader, downloads spreadsheets and PDFs whole, and points at real files for California, Dataverse and RLB.
+- **Why:** The data that was the evidence view's weakness turns out to exist at project level, and Arizona cost inputs are available free.
+- **Alternatives considered:** switching to the reform-event econometric model (kept as a component of the evidence view instead).
+- **Reversibility:** easy.
+- **Where:** `planning/plan_v5/plan_v5.tex` and `.pdf`, `planning/plan_v5/notes/`, `scripts/explore/probe_data_availability.py`, `.gitignore`, `config/parameters.yaml`, `PRIORITY_QUEUE.md`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

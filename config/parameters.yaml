@@ -61,8 +61,8 @@ parameters:
     high: null
     unit: dollars per space, mostly the value of the land the space uses
     label: To source
-    source: ""
-    why: "Small buildings use surface spaces, so the structured figure overstates their cost; needs land values and space size (330 sq ft including aisles, R5 p13)."
+    source: "To compute: FHFA land prices by county (data inventory) times 330 sq ft per space including aisles (R5 p13)"
+    why: "Small buildings use surface spaces, so the structured figure overstates their cost; the cost is mostly the land the space takes."
 
   supply_response_to_cost:
     value: null
@@ -70,7 +70,7 @@ parameters:
     high: null
     unit: percent change in permits per percent change in what a builder can earn over cost
     label: To source
-    source: "Candidates R31 (Saiz 2010) and R32 (Baum-Snow and Han 2024), not yet checked"
+    source: "Candidates, awaiting a person's check (D-112): R31 Saiz (2010) Table VI p.1283, Phoenix 1.61, Tucson 1.42, Albuquerque 2.11; R32 Baum-Snow and Han (2024), about 0.3 for housing units at neighbourhood level"
     why: "Turns a cost change (parking, fees) into a change in permits; the studies measure response to price, so treating a cost cut as an equal price rise is an assumption to state."
 
   new_type_uptake:

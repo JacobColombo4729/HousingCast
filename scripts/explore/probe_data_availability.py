@@ -38,8 +38,11 @@ OUT = os.path.join(ROOT, "planning", "plan_v5", "notes", "2026-11-15_data_invent
 # places, a neighbour with similar building types), used to show the method can run on less data.
 STATE_FIPS = {"AZ": "04", "NM": "35"}
 
-# A large file is sampled, not downloaded whole: enough to open it and see its fields.
+# A large file is sampled, not downloaded whole: enough to open it and see its fields. Spreadsheets
+# and PDFs cannot be opened from a partial file, so they are downloaded whole, up to a larger cap.
 SAMPLE_BYTES = 5_000_000
+WHOLE_FILE_BYTES = 150_000_000
+WHOLE_FILE_PARSERS = ("xlsx", "pdf")
 TIMEOUT = 20
 
 COLUMNS = [
@@ -222,9 +225,9 @@ DATASETS = [
      "access": "to confirm", "licence": "to confirm",
      "web_note": "Reference R2 p5: 65 duplexes and 20 triplexes approved Jan 2020-Jun 2022 (city figures)."},
     {"name": "California Housing Element Annual Progress Report data", "publisher": "California HCD",
-     "url": "https://data.ca.gov/dataset/housing-element-annual-progress-report-apr-data-by-jurisdiction-and-year",
+     "url": "https://data.ca.gov/dataset/81b0841f-2802-403e-b48e-2ef4b751f77c/resource/fe505d9b-8c36-42ba-ba30-08bc4f34e022/download/tablea2.csv",
      "need": "observed ADU and small multi-unit permits by jurisdiction after reform",
-     "fetch": "page", "geography": "California jurisdictions", "finest": "address or parcel (per the page)",
+     "fetch": "file", "parser": "apr", "geography": "California jurisdictions", "finest": "address or parcel (per the page)",
      "vintage": "2018-2022 stated coverage; updated Oct 2026", "access": "free-keyless (CSV per table)",
      "licence": "Licence not specified; page says no restrictions on public use",
      "web_note": "2026-11-15: dataset page read; 12 CSV tables (A to L) with data dictionaries; granularity "
@@ -269,7 +272,65 @@ DATASETS = [
     {"name": "Estimates of housing supply response to cost (elasticity)", "publisher": "Research literature",
      "url": "", "need": "turning a cost change into a change in permits", "fetch": "none", "geography": "varies",
      "finest": "metro (typical)", "vintage": "varies", "access": "to search", "licence": "Cite as references",
-     "web_note": "Not searched: web search is not enabled for this session. None of our references gives one."},
+     "web_note": "2026-11-17: found Saiz (2010) Table VI (Phoenix 1.61, Tucson 1.42, Albuquerque 2.11) and "
+                 "Baum-Snow and Han (2024), about 0.3 for units; see notes/2026-11-17_data_search.md."},
+    # Added after the November 17 web search (notes/2026-11-17_data_search.md).
+    {"name": "Saiz (2010) supply elasticities by metro area, Table VI", "publisher": "Quarterly Journal of Economics",
+     "url": "https://www.almendron.com/tribuna/wp-content/uploads/2017/07/the-quarterly-journal-of-economics-2010-saiz-1253-96.pdf",
+     "need": "supply response range by metro (R31)", "fetch": "none", "geography": "95 metro areas",
+     "finest": "metro", "vintage": "2010 (1970-2000 data)", "access": "published table",
+     "licence": "Journal article; values cited, not redistributed", "read_in_full": True,
+     "web_note": "2026-11-17: Table VI p.1283 read: Phoenix-Mesa 1.61, Tucson 1.42, Albuquerque 2.11; "
+                 "weighted average 1.75. Read from a third-party copy: a person checks the journal (D-112)."},
+    {"name": "Baum-Snow and Han (2024) replication package", "publisher": "Harvard Dataverse",
+     "url": "https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:10.7910/DVN/LFGAAW",
+     "need": "neighbourhood supply elasticities (R32)",
+     "fetch": "file", "parser": "dataverse", "geography": "census tracts (to confirm)", "finest": "tract (to confirm)",
+     "vintage": "2023", "access": "free-keyless-automatable (about 20 GB in total)", "licence": "CC0 1.0 (public domain)",
+     "licence_explicit": True,
+     "web_note": "2026-11-17: 48 files, CC0; the readme says all outputs for the paper's tables and figures are "
+                 "included (inside analyze_replication.zipx, 180 MB); tract estimates to confirm."},
+    {"name": "FHFA residential land prices (counties, ZIP codes, tracts)",
+     "publisher": "Federal Housing Finance Agency",
+     "url": "https://www.fhfa.gov/document/land-prices_2024_20_june.xlsx",
+     "need": "land cost in the pro forma; surface parking cost", "fetch": "file", "parser": "xlsx",
+     "geography": "counties, ZIP codes, tracts", "finest": "tract", "vintage": "June 2024 file",
+     "access": "free-keyless-automatable", "licence": "No licence stated; experimental series",
+     "web_note": "2026-11-17: research page read; XLSX files dated Oct 2020 and Jun 2024."},
+    {"name": "Rider Levett Bucknall construction cost report, North America", "publisher": "Rider Levett Bucknall",
+     "url": "https://www.rlb.com/wp-content/uploads/sites/4/2025/07/Q2-2025-QCR.pdf",
+     "need": "construction cost per square foot by building type, Phoenix", "fetch": "file", "parser": "pdf",
+     "geography": "17 U.S. cities", "finest": "city", "vintage": "quarterly",
+     "access": "free PDF (no registration seen)", "licence": "to confirm",
+     "web_note": "2026-11-17: page read; PDF linked; city tables not yet read."},
+    {"name": "City of Phoenix impact fee schedules (effective 2025-06-23)", "publisher": "City of Phoenix",
+     "url": "https://web-prod.phoenix.gov/content/dam/phoenix/pddsite/documents/impact-fees/2025-if-update/fee-schedules-by-land-use.pdf",
+     "need": "local fees per home (sensitivity beside $50,000)", "fetch": "none", "geography": "Phoenix service areas",
+     "finest": "service area", "vintage": "2025", "access": "manual (PDF)", "licence": "Public record",
+     "read_in_full": True,
+     "web_note": "2026-11-17: read: single-family $5,806 to $34,907; multifamily $2,534 to $17,084 per home."},
+    {"name": "Maricopa County Assessor data downloads", "publisher": "Maricopa County Assessor",
+     "url": "https://mcassessor.maricopa.gov/faq/data_sales/", "need": "eligible single-family lots, lot sizes",
+     "fetch": "page", "geography": "Maricopa County", "finest": "parcel", "vintage": "current",
+     "access": "free (commercial users file a public-records form)", "licence": "No licence stated; data 'as is'",
+     "web_note": "2026-11-17: FAQ read: all downloads free; fields not listed."},
+    {"name": "Seattle permits creating or demolishing homes, since 1990", "publisher": "City of Seattle",
+     "url": "https://data-seattlecitygis.opendata.arcgis.com/api/download/v1/items/b15bb712fa0a4f4c9862a78e6d7da513/csv?layers=0",
+     "need": "project-level outcomes after Seattle's 2019 ADU reform", "fetch": "file", "parser": "csv",
+     "geography": "Seattle", "finest": "permit", "vintage": "1990 to the latest quarter",
+     "access": "free-keyless-automatable", "licence": "Open Data Commons PDDL (public domain)",
+     "licence_explicit": True,
+     "web_note": "2026-11-17: data.gov listing read: units added or removed by housing type, per permit."},
+    {"name": "Metropolitan Council residential permits (Twin Cities)", "publisher": "Metropolitan Council",
+     "url": "https://gisdata.mn.gov/id/dataset/us-mn-state-metc-econ-residential-building-permts",
+     "need": "Minneapolis outcomes after the 2040 plan", "fetch": "page", "geography": "Twin Cities communities",
+     "finest": "community (to confirm)", "vintage": "to confirm", "access": "to confirm", "licence": "to confirm",
+     "web_note": "2026-11-17: found in search; not read."},
+    {"name": "New Mexico ADU law (HB 17, 2026)", "publisher": "New Mexico Legislature",
+     "url": "https://www.nmlegis.gov/sessions/26%20Regular/bills/house/HB0017.HTML",
+     "need": "New Mexico's current law for the baseline", "fetch": "none", "geography": "New Mexico",
+     "finest": "state law", "vintage": "2026", "access": "free", "licence": "Public law",
+     "web_note": "2026-11-17: HB 17 failed (postponed indefinitely); HB 554 (2025) outcome not checked."},
 ]
 
 
@@ -280,30 +341,30 @@ DATASETS = [
 def fetch(entry, offline):
     """Download a source, or a sample of it, into the scratch folder.
 
+    Uses Python's own urllib, so the probe needs no extra packages.
+
     Returns:
         A pair (content bytes or None, blocker text or "").
     """
     if offline:
         return None, "not tried (offline run)"
+    import urllib.error
+    import urllib.request
+    request = urllib.request.Request(entry["url"], headers={"User-Agent": "HousingCast data probe (research)"})
     try:
-        import requests
-    except ImportError:
-        return None, "requests not installed"
-    headers = {"User-Agent": "HousingCast data probe (research; contact via repository)"}
-    try:
-        with requests.get(entry["url"], headers=headers, timeout=TIMEOUT, stream=True) as response:
-            if response.status_code != 200:
-                return None, f"HTTP {response.status_code}"
-            content = b""
-            for chunk in response.iter_content(65536):
-                content += chunk
-                if len(content) >= SAMPLE_BYTES:
-                    break
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            limit = WHOLE_FILE_BYTES if entry.get("parser") in WHOLE_FILE_PARSERS else SAMPLE_BYTES
+            content = response.read(limit)
+    except urllib.error.HTTPError as error:
+        return None, f"HTTP {error.code}"
     except Exception as error:  # Any network failure is recorded as the blocker, not raised.
         reason = str(error)
-        if ("403" in reason and "proxy" in reason.lower()) or "Tunnel connection failed" in reason:
+        if "403" in reason or "Tunnel connection failed" in reason:
             reason = "refused by this machine's network allowlist (proxy 403)"
         return None, reason[:160]
+    if content.startswith(b'{"message"') and b"Pending" in content:
+        # ArcGIS Hub builds some exports on request; the file is ready a few minutes later.
+        return None, "export being generated by the site; run the probe again in a few minutes"
     folder = os.path.join(SCRATCH, slug(entry["name"]))
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, os.path.basename(entry["url"].split("?")[0]) or "page.html"), "wb") as out:
@@ -355,6 +416,18 @@ def inspect(entry, content):
         records = json.loads(text)
         return {"format": "JSON", "fields": ", ".join(records[0].keys()) if records else "", "az": len(records),
                 "nm": "n/a"}
+    if parser == "apr":
+        rows = list(csv.DictReader(io.StringIO(text)))
+        return {"format": "CSV (sampled)", "fields": ", ".join(list(rows[0].keys())[:25]) if rows else "",
+                "az": "n/a", "nm": "n/a"}
+    if parser == "pdf":
+        if not content.startswith(b"%PDF"):
+            raise ValueError("not a PDF")
+        return {"format": "PDF", "fields": "PDF report (sampled); tables to read by hand", "az": "n/a", "nm": "n/a"}
+    if parser == "dataverse":
+        files = json.loads(text)["data"]["latestVersion"]["files"]
+        names = ", ".join(f["dataFile"]["filename"] for f in files[:6])
+        return {"format": "JSON (file list)", "fields": f"{len(files)} files, e.g. {names}", "az": "n/a", "nm": "n/a"}
     if parser == "html":
         return {"format": "HTML", "fields": f"{len(text):,} characters of statute text", "az": "n/a", "nm": "n/a"}
     return {"format": "text", "fields": text.splitlines()[0][:80] if text else "", "az": "n/a", "nm": "n/a"}
