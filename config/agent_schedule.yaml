@@ -21,6 +21,7 @@ agents:
       - config/states/
       - config/reform_events.yaml
       - config/preregistration.yaml
+      - config/parameters.yaml
       - docs/MODEL_AND_ASSUMPTIONS.md
       - docs/POLICY_SCENARIO_COMPARISON.md
       - tests/test_adu_permits.py
@@ -63,6 +64,7 @@ agents:
       - config/states/
       - config/reform_events.yaml
       - config/preregistration.yaml
+      - config/parameters.yaml
       - config/agent_schedule.yaml
       - design/
       - docs/challenge-requirements/

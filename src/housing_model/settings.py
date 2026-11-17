@@ -1,0 +1,104 @@
+"""Reads the model's settings: each state's pack and the shared assumptions, checked before use.
+
+HousingCast is built for any state (decision log D-111). Everything that differs between states, such
+as the state's housing law, which reforms to simulate and what local data exists, lives in a state pack
+in config/states/ (Arizona is AZ.yaml, New Mexico NM.yaml). Every number the model assumes, such as the
+$50,000 fee per home or the cost of a parking space, lives once in config/parameters.yaml. The model
+code itself holds no state names and no assumed numbers, so adding a state means adding a file, not
+changing code.
+
+This module loads those files and checks them, so a mistake in a setting stops the run with a clear
+message instead of producing a wrong number.
+"""
+
+import os
+
+import yaml
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+STATES = os.path.join(ROOT, "config", "states")
+EVENTS = os.path.join(ROOT, "config", "reform_events.yaml")
+PARAMETERS = os.path.join(ROOT, "config", "parameters.yaml")
+
+# Every state pack has these sections (config/states/TEMPLATE.yaml describes each one).
+PACK_SECTIONS = ("state", "roles", "forecast", "geography", "current_law", "future_law", "reforms", "status")
+# How sure we are of each assumed number, from measured to not yet known.
+LABELS = ("Observed", "Estimated", "Assumed", "To source")
+
+
+class SettingsError(ValueError):
+    """A state pack or the assumptions file is incomplete or inconsistent."""
+
+
+def available_states():
+    """List the abbreviations of every state that has a pack (the template is not a state)."""
+    return sorted(name[:-5] for name in os.listdir(STATES) if name.endswith(".yaml") and name != "TEMPLATE.yaml")
+
+
+def load_state(abbr):
+    """Load one state's pack and check it.
+
+    Args:
+        abbr: The state's two-letter abbreviation, such as "AZ".
+
+    Returns:
+        The pack as a dictionary.
+
+    Raises:
+        SettingsError: If a section is missing, the file names a different state, or the pack refers
+            to a law that is not in config/reform_events.yaml.
+    """
+    with open(os.path.join(STATES, f"{abbr}.yaml"), encoding="utf-8") as source:
+        pack = yaml.safe_load(source) or {}
+    missing = [section for section in PACK_SECTIONS if section not in pack]
+    if missing:
+        raise SettingsError(f"{abbr}.yaml is missing: {', '.join(missing)}")
+    if pack["state"].get("abbr") != abbr:
+        raise SettingsError(f"{abbr}.yaml describes {pack['state'].get('abbr')!r}, not {abbr}")
+    # Every law the pack says is in force must be described, with its citation, in the events table.
+    known = {event["id"] for event in load_events()}
+    unknown = [law for law in pack["current_law"] + pack["future_law"] if law not in known]
+    if unknown:
+        raise SettingsError(f"{abbr}.yaml refers to laws not in reform_events.yaml: {', '.join(unknown)}")
+    return pack
+
+
+def load_events():
+    """Return the list of reform events (laws, with dates and citations) from config/reform_events.yaml."""
+    with open(EVENTS, encoding="utf-8") as source:
+        return (yaml.safe_load(source) or {}).get("events") or []
+
+
+def load_parameters(path=PARAMETERS):
+    """Load the shared assumptions and check each one is complete.
+
+    Every assumption needs a unit, a label saying how sure we are, and a source or reason. A value
+    still to be sourced must be labelled "To source" and left empty, so nothing unsourced is used by
+    accident; a known value must sit inside its own range.
+
+    Returns:
+        A dictionary from each assumption's name to its entry.
+
+    Raises:
+        SettingsError: Listing every problem found, not just the first.
+    """
+    with open(path, encoding="utf-8") as source:
+        parameters = (yaml.safe_load(source) or {}).get("parameters") or {}
+    problems = []
+    for name, entry in parameters.items():
+        for field in ("value", "low", "high", "unit", "label", "source", "why"):
+            if field not in entry:
+                problems.append(f"{name}: no {field}")
+        label, value = entry.get("label"), entry.get("value")
+        if label not in LABELS:
+            problems.append(f"{name}: label {label!r} is not one of {list(LABELS)}")
+        if (value is None) != (label == "To source"):
+            problems.append(f"{name}: only an assumption labelled 'To source' may have no value")
+        if value is not None and not entry.get("source"):
+            problems.append(f"{name}: a value needs a source")
+        if value is not None and None not in (entry.get("low"), entry.get("high")):
+            if not entry["low"] <= value <= entry["high"]:
+                problems.append(f"{name}: value {value} is outside its range {entry['low']} to {entry['high']}")
+    if problems:
+        raise SettingsError("; ".join(problems))
+    return parameters

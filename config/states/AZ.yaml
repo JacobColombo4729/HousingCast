@@ -16,7 +16,7 @@ geography:
   levels: [county, place]
   boundaries: census_cartographic
 
-current_law: [AZ-2024-HB2720, AZ-2025-HB2928, AZ-QC-2015-ADU, AZ-TUC-2022-ADU, AZ-PHX-2023-ADU]
+current_law: [AZ-2024-HB2720, AZ-2024-HB2721, AZ-2025-HB2928, AZ-QC-2015-ADU, AZ-TUC-2022-ADU, AZ-PHX-2023-ADU]
 future_law: [AZ-2025-HB2928]            # county compliance 2026-01-01
 
 reforms:
@@ -26,13 +26,15 @@ reforms:
     settings: {binding_share: 0.3, cost_saved_per_home: 25000}
   - type: fee_cut
     settings: {benchmark_fee: 50000, benchmark_cut: 0.5}
+  - type: middle_housing                # the challenge's 2-6 homes scenario, beyond current law (D-111)
+    settings: {units_min: 2, units_max: 6, max_stories: 3, current_coverage: AZ-2024-HB2721}
 
 status:
   boundaries:   {status: complete, sources: [us-atlas 3.0.1 counties]}
   permits:      {status: complete, sources: [Census BPS place files 2010-2025]}
   homes_values: {status: complete, sources: ["ACS 5-year 2020-2024, places and counties"]}
   places:       {status: complete, sources: [Census Gazetteer 2024, League of Arizona Cities and Towns]}
-  current_law:  {status: complete, sources: [config/reform_events.yaml], notes: "Queen Creek and Phoenix dates still to verify"}
+  current_law:  {status: complete, sources: [config/reform_events.yaml], notes: "Queen Creek and Phoenix dates still to verify; HB 2721 session-law details still to verify"}
   reforms:      {status: complete, sources: [challenge scenarios, D-016]}
   local_inputs: {status: partial, sources: [challenge benchmark], notes: "City fee schedules not yet collected"}
   adu_counts:   {status: partial, sources: [Mesa and Tempe open data], notes: "Records requests to Phoenix, Tucson and Queen Creek pending"}

@@ -22,7 +22,7 @@
 # or ordinance text before the event is used in a model run (plan v4 rule).
 
 version: 0.1
-updated: 2026-11-11
+updated: 2026-11-17
 
 events:
 
@@ -54,6 +54,20 @@ events:
     sources:
       - https://www.azleg.gov/legtext/57leg/1R/laws/0217.htm
       - https://www.azleg.gov/ars/11/00810-01.htm
+
+  - id: AZ-2024-HB2721
+    place: {state: AZ}
+    policy: middle_housing
+    kind: legalized
+    rules_changed: [duplex_to_fourplex_and_townhouses_near_downtown, middle_housing_in_new_developments_over_10_acres, parking_max_1_per_unit, no_commercial_code_or_sprinklers, no_owner_occupancy]
+    coverage: Municipalities of 75,000 or more; single-family lots within one mile of the central business district, and at least 20% of any new development over ten contiguous acres
+    dates: {enacted: null, effective: 2024-09-14, compliance: 2026-01-01}
+    citation: HB 2721 (2024); A.R.S. § 9-462.13
+    role: target
+    status: partly_verified
+    to_verify: Session-law chapter and enacted date; the effective date is inferred from the statute's reference to development agreements in force on 2024-09-14
+    sources:
+      - https://www.azleg.gov/ars/9/00462-13.htm
 
   - id: AZ-QC-2015-ADU
     place: {state: AZ, city: Queen Creek}

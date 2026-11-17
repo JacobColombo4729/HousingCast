@@ -1,0 +1,83 @@
+# HousingCast model assumptions: every number the model assumes, in one place (D-111).
+#
+# The model reads its assumptions from this file and nowhere else, and the assumptions table in
+# docs/MODEL_AND_ASSUMPTIONS.md will be generated from it. Values here are national defaults that
+# apply in every state; a state's own values (its law, local fees, local parking costs) go in its
+# state pack in config/states/. A value still to be sourced is left empty (null) rather than guessed,
+# and the model refuses to run a scenario that needs it.
+#
+# Fields
+#   value      the central value, or null while it is still to be sourced
+#   low, high  the range the model's uncertainty runs over (null while to be sourced)
+#   unit       what the number measures
+#   label      Observed (measured in data) | Estimated (from a study) | Assumed (a choice we make) | To source
+#   source     where it comes from: a requirement ID, a reference ID and page, or a dataset
+#   why        one line on why this value, or what is still needed
+
+version: 1
+updated: 2026-11-17
+
+parameters:
+
+  horizon_years:
+    value: 5
+    low: 5
+    high: 5
+    unit: years
+    label: Assumed
+    source: "Challenge requirement SCOPE-4 (a five-year horizon)"
+    why: "Every team uses the same horizon, so results are comparable."
+
+  fee_per_unit:
+    value: 50000
+    low: 50000
+    high: 50000
+    unit: dollars per home
+    label: Assumed
+    source: "Challenge requirement SCN-5 (development fees total $50,000 per unit)"
+    why: "Fixed by the challenge for comparability; local fee schedules can be a sensitivity case in a state pack."
+
+  fee_cut_share:
+    value: 0.5
+    low: 0.5
+    high: 0.5
+    unit: share of fees removed
+    label: Assumed
+    source: "Challenge benchmark scenario 5 (a 50% cut across all major fee categories)"
+    why: "The fee scenario as the challenge defines it."
+
+  structured_parking_cost_per_space:
+    value: 52000
+    low: 29000
+    high: 99000
+    unit: dollars per space, above-ground structure, excluding land and soft costs
+    label: Estimated
+    source: "R5 p11, p13 (17-city average $52,000; Phoenix and Washington, D.C. $29,000; Portland $99,000)"
+    why: "Applies to larger buildings that meet parking minimums with a structure; a state pack can set its own city's figure."
+
+  surface_parking_cost_per_space:
+    value: null
+    low: null
+    high: null
+    unit: dollars per space, mostly the value of the land the space uses
+    label: To source
+    source: ""
+    why: "Small buildings use surface spaces, so the structured figure overstates their cost; needs land values and space size (330 sq ft including aisles, R5 p13)."
+
+  supply_response_to_cost:
+    value: null
+    low: null
+    high: null
+    unit: percent change in permits per percent change in what a builder can earn over cost
+    label: To source
+    source: "Candidates R31 (Saiz 2010) and R32 (Baum-Snow and Han 2024), not yet checked"
+    why: "Turns a cost change (parking, fees) into a change in permits; the studies measure response to price, so treating a cost cut as an equal price rise is an assumption to state."
+
+  new_type_uptake:
+    value: null
+    low: null
+    high: null
+    unit: new homes of a newly allowed type per 1,000 eligible single-family homes per year
+    label: To source
+    source: "Precedents: Portland (R9 p5, over 1,400 ADU and middle housing units, Aug 2021 to Jun 2024); Minneapolis (R2 p5, 65 duplexes and 20 triplexes, Jan 2020 to Jun 2022)"
+    why: "Brackets how fast owners and builders use a newly legal home type; to be converted to a rate per eligible home before use."
