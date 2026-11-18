@@ -322,3 +322,5 @@ a.tile{text-decoration:none;color:var(--ink)} a.tile:hover{box-shadow:0 0 0 2px 
 .drawer-body ul{padding-left:18px} .drawer-body li{margin-bottom:6px}
 .lawcard{margin-top:14px;border-left:5px solid var(--pc)}
 .lawgrid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 28px;margin-top:12px}
+.estdrop{margin-top:14px;border-top:1px dashed var(--rule);padding-top:10px}
+.estdrop summary{cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}

@@ -65,10 +65,11 @@ const POLICY = (function(){
     <section>
       <div class="kicker">Propose a state law</div>
       <h2>Four reforms, each compared with current law</h2>
-      <p class="dek" style="margin-bottom:12px">Pick one or more to compare. Each starts at the challenge's benchmark scenario: set what the law does just below, and adjust our assumptions beside the chart.</p>
+      <p class="dek" style="margin-bottom:12px">Pick one or more to compare. Each starts at the challenge's benchmark scenario: set what the law does just below (with our estimates in a drop-down), and adjust the assumptions beside the chart.</p>
       <div class="policies" id="policies"></div>
       <div class="card lawcard" id="lawcard"><div class="row between" style="gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">Set the proposed law</h3><p class="sub" style="margin:2px 0 0">What the state would enact. Starts at the challenge's scenario (<span id="scnid"></span>).</p></div><div class="tabs" id="lawtabs"></div></div>
-        <div class="sliders lawgrid" id="lawsliders"></div><div id="lawnote"></div><button class="btn ghost small" id="resetlaw" style="margin-top:12px">Reset to the challenge scenario</button></div>
+        <div class="sliders lawgrid" id="lawsliders"></div><div id="lawnote"></div><button class="btn ghost small" id="resetlaw" style="margin-top:12px">Reset to the challenge scenario</button>
+        <details class="estdrop" id="estdrop"><summary>Our estimates</summary><p class="sub" style="margin:6px 0 10px">Uncertain numbers from the evidence (D-119), with their tested ranges.</p><div class="sliders lawgrid" id="estsliders"></div><button class="btn ghost small" id="resetest" style="margin-top:12px">Reset to our estimates</button></details></div>
       <div class="note-add"><b>Why they aren't added together:</b> the reforms compete for the same lots, builders and lenders, and a fee cut also makes some ADUs pay off. Adding the estimates would count some homes twice. With two or more selected, the chart shows a rough <b>package bracket</b> instead.</div>
     </section>
     <section>
@@ -84,7 +85,7 @@ const POLICY = (function(){
           <div class="legend" id="chartlegend"></div>
         </div>
         <div class="grid" style="align-content:start">
-          <div class="card"><h3>Adjust the assumptions</h3><p class="sub">Continuous sliders, within ranges the evidence supports (D-119). The shaded range runs from every assumption at its low end to its high end.</p><div class="tabs" id="tabs"></div><div class="sliders" id="estsliders"></div><button class="btn ghost" id="resetest" style="margin-top:14px">Reset to our estimate</button></div>
+          <div class="card"><h3>Adjust the assumptions</h3><p class="sub">Continuous sliders, within ranges the evidence supports</p><div class="tabs" id="tabs"></div><div class="sliders" id="adjsliders"></div><button class="btn ghost" id="resetadj" style="margin-top:14px">Reset to our estimate</button></div>
           <div class="limits"><b>What this can't tell you:</b> which lots get built on; effects beyond five years; the effect of a package of reforms (the bracket is rough, not an estimate); how many permitted homes are finished. Scenario results are illustrative until the engine computes them.</div>
         </div>
       </div>
@@ -188,10 +189,10 @@ const POLICY = (function(){
   const chapterOf = y => y<O ? {name:"Last Census year",color:"--ch-base",ink:"--warn"} : {name:"Forecast",color:"--ch-scen",ink:"--accent"};
   /** One line describing reform k's current settings. */
   function scenarioCaption(k){ const p=M.params[k];
-    return k==="adu" ? `ADUs · cities over ${p.threshold<=0?"0 (every city and town)":fmt0(p.threshold)} · uptake ${p.uptake.toFixed(1)} · ${Math.round(p.ramp*100)}% in year one`
+    return k==="adu" ? `ADUs · cities over ${p.threshold<=0?"0 (every city and town)":fmt0(p.threshold)} · uptake ${p.uptake.toFixed(1)} · ${p.years.toFixed(1)} yrs to full effect`
       : k==="mmh" ? `Middle housing · ${Math.round(p.eligible*100)}% of single-family lots · up to ${p.perlot} homes, ${p.stories} stories · uptake ${p.uptake.toFixed(1)}`
-      : k==="parking" ? `Parking · ${Math.round(p.removed*100)}% of ${p.required} spaces removed · builders keep ${Math.round(p.kept*100)}% · supply response ${p.e.toFixed(2)}`
-      : `Fee cut ${Math.round(p.cut*100)}% of $${fmt0(p.fee)} · supply response ${p.e.toFixed(2)}`; }
+      : k==="parking" ? `Parking · ${Math.round(p.removed*100)}% removed · binds on ${Math.round(p.bind*100)}% of projects · $${fmt0(p.cost)} saved per home · elasticity ${p.eps.toFixed(2)}`
+      : `Fee cut ${Math.round(p.cut*100)}% of $${fmt0(p.fee)} · ${Math.round(p.phi*100)}% absorbed by land prices · elasticity ${p.eps.toFixed(2)}`; }
   function drawThisYear(){
     const D=st(), y=Math.round(year), ch=chapterOf(year), el=document.getElementById("thisyear");
     const evs = EVENTS.filter(e=>Math.floor(e.yf)===y);
@@ -343,10 +344,10 @@ const POLICY = (function(){
 
   // --- Dials: the proposed law, and our estimates ---
   const BADGE={obs:["Observed","b-obs"],est:["Estimated","b-est"],ass:["Assumed","b-ass"]};
-  function showVal(s,v){ if(s.unit==="pct") return Math.round(v*100)+"%"; if(s.unit==="usd") return "$"+fmt0(v); if(s.unit==="pop") return v<=0?"every city and town":fmt0(v); if(s.unit==="n") return String(v); if(s.unit==="x1") return v.toFixed(1); return v.toFixed(2); }
+  function showVal(s,v){ if(s.unit==="pct") return Math.round(v*100)+"%"; if(s.unit==="usd") return "$"+fmt0(v); if(s.unit==="pop") return v<=0?"every city":fmt0(v); if(s.unit==="yrs") return v.toFixed(1)+" yrs"; if(s.unit==="n") return String(v); if(s.unit==="x1") return v.toFixed(1); return v.toFixed(2); }
   /** One slider's HTML: its label, badge, value, the range and any warning. */
-  const slider = (s,v,law) => `<div class="sl${s.inert?" inert":""}"><label for="s-${s.k}"><span>${s.label}${law?"":`<span class="badge ${BADGE[s.badge][1]}">${BADGE[s.badge][0]}</span>`}</span><span class="val" id="v-${s.k}">${showVal(s,v)}</span></label>
-      <input type="range" id="s-${s.k}" min="${s.min}" max="${s.max}" step="${s.step}" value="${v}"><div class="note"><span>${s.note[0]}</span><span>${s.note[1]}</span></div>${s.inert?`<div class="warnnote">Not wired yet: which sizes pay for themselves on each county's land comes from the pro forma (build step 3).</div>`:""}${s.warn?`<div class="warnnote">${s.warn}</div>`:""}</div>`;
+  const slider = (s,v,g) => `<div class="sl${s.inert?" inert":""}"><label for="s-${g}-${s.k}"><span>${s.label}${g==="law"?"":`<span class="badge ${BADGE[s.badge][1]}">${BADGE[s.badge][0]}</span>`}</span><span class="val" data-v="${s.k}" data-g="${g}">${showVal(s,v)}</span></label>
+      <input type="range" id="s-${g}-${s.k}" data-k="${s.k}" data-g="${g}" min="${s.min}" max="${s.max}" step="${s.step}" value="${v}"><div class="note"><span>${s.note[0]}</span><span>${s.note[1]}</span></div>${s.inert?`<div class="warnnote">Not wired yet: which sizes pay for themselves on each county's land comes from the pro forma (build step 3).</div>`:""}${s.warn?`<div class="warnnote">${s.warn}</div>`:""}</div>`;
   function lawNote(){
     if(active==="adu"){ const L=M.law();
       return L.adu_cities_over!=null ? `<p class="foot">Current law already allows ADUs in ${esc(st().name)}'s cities over ${fmt0(L.adu_cities_over)}${L.adu_unincorporated?" and on unincorporated land":""}, so the proposed law adds only the remaining cities and towns.</p>` : `<p class="foot">${esc(st().name)} has no statewide ADU law, so every single-family lot is new.</p>`; }
@@ -360,11 +361,15 @@ const POLICY = (function(){
     document.getElementById("lawcard").style.setProperty("--pc",`var(${P[active].color})`);
     document.getElementById("scnid").textContent = P[active].scn;
     document.getElementById("lawnote").innerHTML = lawNote();
-    for(const g of ["law","est"]){
+    for(const g of M.GROUPS){
       const box=document.getElementById(g+"sliders"); box.style.setProperty("--pc",`var(${P[active].color})`);
-      box.innerHTML = P[active][g].map(s=>slider(s, M.params[active][s.k], g==="law")).join("");
-      P[active][g].forEach(s=>{ const inp=document.getElementById("s-"+s.k);
-        inp.addEventListener("input",()=>{ M.params[active][s.k]=+inp.value; document.getElementById("v-"+s.k).textContent=showVal(s,+inp.value); schedule(); }); });
+      box.innerHTML = P[active][g].map(s=>slider(s, M.params[active][s.k], g)).join("") || (g==="est" ? `<p class="sub">This reform's estimates are all in "Adjust the assumptions" beside the chart.</p>` : "");
+      P[active][g].forEach(s=>{ const inp=document.getElementById(`s-${g}-${s.k}`);
+        inp.addEventListener("input",()=>{ const v=+inp.value; M.params[active][s.k]=v;
+          // A setting shown in two places (such as the fee cut) moves in both.
+          document.querySelectorAll(`#tab-policy input[data-k="${s.k}"]`).forEach(o=>{ if(o!==inp) o.value=v; });
+          document.querySelectorAll(`#tab-policy [data-v="${s.k}"]`).forEach(el=>{ const def=P[active][el.dataset.g].find(x=>x.k===s.k); el.textContent=showVal(def||s,v); });
+          schedule(); }); });
     }
   }
   let pending=false;
@@ -426,6 +431,7 @@ const POLICY = (function(){
     document.getElementById("bracket").onchange=e=>{ showBracket=e.target.checked; refresh(true); };
     document.getElementById("resetlaw").onclick=()=>{ M.resetPolicy(active,"law"); buildSliders(); M.recompute(active); refresh(true); };
     document.getElementById("resetest").onclick=()=>{ M.resetPolicy(active,"est"); buildSliders(); M.recompute(active); refresh(true); };
+    document.getElementById("resetadj").onclick=()=>{ M.resetPolicy(active,"adj"); buildSliders(); M.recompute(active); refresh(true); };
     built=true;
   }
   /** Load state f into every part of the page. */
