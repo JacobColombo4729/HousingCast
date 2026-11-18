@@ -59,7 +59,7 @@ BPS_END="${BPS_END:-2025}"
 BPS_REGIONS="${BPS_REGIONS:-West Midwest}"
 ACS_YEAR="${ACS_YEAR:-2024}"
 # b19113 is median family income, the measure HUD's area median income starts from (D-115).
-ACS_TABLES="${ACS_TABLES:-b01003 b19013 b19113 b25003 b25024 b25031 b25064 b25077}"
+ACS_TABLES="${ACS_TABLES:-b01003 b19013 b19113 b25003 b25024 b25031 b25064 b25077 b25107}"
 ACS_PLACE_STATES="${ACS_PLACE_STATES:-AZ CA MN OR NM}"
 ACS_COUNTY_STATES="${ACS_COUNTY_STATES:-AZ NM}"
 SOC_YEARS="${SOC_YEARS:-2023 2024 2025}"
@@ -150,8 +150,10 @@ done
 
 # --- 2. American Community Survey 5-year summary files ---
 # The national files are large (the geography file alone is ~90 MB), so each is
-# streamed through a filter and only the selected geographies are kept.
-echo "== ACS 5-year ${ACS_YEAR}: places in ${ACS_PLACE_STATES}; counties in ${ACS_COUNTY_STATES}"
+# streamed through a filter and only the selected geographies are kept: places and
+# counties in the chosen states, and every state and the nation as a whole (a few dozen
+# rows), so a state's figures can be compared with its region's (notebook 5).
+echo "== ACS 5-year ${ACS_YEAR}: places in ${ACS_PLACE_STATES}; counties in ${ACS_COUNTY_STATES}; every state; the nation"
 ACS_DIR="$DATA_DIR/census_acs/$ACS_YEAR"
 mkdir -p "$ACS_DIR"
 changed=0
@@ -159,7 +161,7 @@ changed=0
 # Re-filter everything if the geography filters differ from the last run.
 # A download with no filters.txt counts as having used places in AZ CA MN OR,
 # counties in AZ (older runs also kept towns in CT, ME, NH and VT).
-filters="places=${ACS_PLACE_STATES}|counties=${ACS_COUNTY_STATES}"
+filters="places=${ACS_PLACE_STATES}|counties=${ACS_COUNTY_STATES}|states=all|nation"
 stale=0
 if [ -s "$ACS_DIR/geos.txt" ] && [ "$(cat "$ACS_DIR/filters.txt" 2>/dev/null || echo "places=AZ CA MN OR|counties=AZ|county_subdivisions=")" != "$filters" ]; then
   echo "  geography filters changed; filtering ACS files again"
@@ -185,7 +187,7 @@ with open(src, encoding="utf-8") as f, open(dest, "w", encoding="utf-8", newline
         if r[ix["COMPONENT"]] != "00":
             continue
         lvl, st = r[ix["SUMLEVEL"]], r[ix["STUSAB"]]
-        if (lvl == "160" and st in places) or (lvl == "050" and st in counties):
+        if (lvl == "160" and st in places) or (lvl == "050" and st in counties) or lvl in ("040", "010"):
             out.write("|".join([r[ix["GEO_ID"]], st, lvl, r[ix["NAME"]]]) + "\n")
             n += 1
 if n == 0:
