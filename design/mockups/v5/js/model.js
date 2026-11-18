@@ -12,8 +12,9 @@
    in a drop-down under the policy dials.
    Each reform has two kinds of setting (D-121): policy dials (what the law does, defaulting to the
    challenge's scenario) and assumption dials (our estimates, from config/parameters.yaml, D-119).
-   The range is the result with every assumption at the end of its range that lowers it, and at the
-   end that raises it. Why it matters: every number on the Policy tab comes from here. */
+   The range is v4's: the model re-run with 600 fixed-seed random draws of the uncertain inputs
+   around the current settings (a Monte Carlo simulation), shown as the 80% range (10th to 90th
+   percentile) with the median as the line. Why it matters: every number on the Policy tab comes from here. */
 const MODEL = (function(){
   const SITE = window.SITE, PAR = SITE.params, H = 5, ORIGIN = 2026;
   const S = { origin: ORIGIN };
@@ -109,30 +110,40 @@ const MODEL = (function(){
     const small = th>0 ? d3.sum(inC.filter(p=>!alreadyCovered(p) && (p.population||0)<=th), p=>p.sf_homes||0) : 0;
     return Math.max(0, C.sf_homes - already - small);
   }
-  /** The build-up: the share of the full yearly uptake in each of the five years: r in year one (D-119), rising in a straight line to full in year `years` (v4's "years to full effect"). */
-  const ramp = (r, years) => d3.range(1,6).map(t => years<=1 ? 1 : t===1 ? r : Math.min(1, r + (1-r)*(t-1)/(years-1)));
+  // --- Random draws for the range (v4's: fixed seed, so every visit shows the same numbers) ---
+  function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+  const rand = rng(20261216), K = 600;
+  const gauss = () => { let u=0,v=0; while(!u) u=rand(); while(!v) v=rand(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+  // K draws of multipliers: statewide uptake, per county (by index, so any state works), build-up speed, supply response, land-price share.
+  const DRAWS = d3.range(K).map(()=>({ state:Math.exp(0.40*gauss()), county:d3.range(80).map(()=>Math.exp(0.22*gauss())),
+    ramp:Math.exp(0.35*gauss()), eps:Math.exp(0.35*gauss()), phi:(rand()-0.5)*0.12 }));
+  /** The build-up, a smooth curve: share r of the full yearly rate in year one (D-119), rising to 95% by year `years` (v4's "years to full effect"). */
+  const ramp = (r, years) => d3.range(1,H+1).map(t => { if(years<=1) return 1; const kk=Math.log((1-r)/0.05)/(years-1); return 1-(1-r)*Math.exp(-kk*(t-1)); });
   /** The share of a new home's price a parking change saves, on average across projects: removed x where it binds x cost saved. */
   const parkingShare = P => P.removed*P.bind*P.cost*P.theta/st.new_home_price;   // v4's settings
-  /** Homes reform k adds in county c in each forecast year, with settings P. */
-  function countyPath(k, c, P){
-    if(k==="adu"){ const e=exposureADU(c,P.threshold); return ramp(P.ramp,P.years).map(f=>e*P.uptake/1000*P.theta*P.net*f); }
-    if(k==="mmh"){ const e=st.counties[c].sf_homes*P.eligible; return ramp(P.ramp,P.years).map(f=>e*P.uptake/1000*P.theta*P.net*f); }
-    const share = k==="parking" ? parkingShare(P) : P.fee*P.cut*(1-P.phi)/st.new_home_price;
-    return fut().map(y=>baselineYear(c,y)*P.eps*share);
+  /** Homes reform k adds in county c (index ci) in each forecast year, with settings P, in draw d (null: no draw, the settings as set).
+      ADUs and middle housing build up on the D-119 curve; parking and fees on v4's (1 - e^(-t/1.5)). */
+  function countyPath(k, c, ci, P, d){
+    const g = d ? d.county[ci%80] : 1;
+    if(k==="adu"||k==="mmh"){ const e = k==="adu" ? exposureADU(c,P.threshold) : st.counties[c].sf_homes*P.eligible, s = d ? d.state : 1;
+      return ramp(P.ramp, P.years*(d?d.ramp:1)).map(f=>e*P.uptake/1000*P.theta*P.net*f*s*g); }
+    const eps = P.eps*(d?d.eps:1), phi = Math.min(.95,Math.max(0,P.phi+(d?d.phi:0)));
+    const share = k==="parking" ? parkingShare(P) : P.fee*P.cut*(1-phi)/st.new_home_price, tau = 1.5*(d?d.ramp:1);
+    return fut().map((y,i)=>baselineYear(c,y)*eps*share*(1-Math.exp(-(i+1)/tau))*g);
   }
-  /** Reform k's settings with every assumption pushed to the end that lowers (side -1) or raises (side +1) the result. */
-  function atEnd(k, side){ const P={...params[k]}; [...POLICIES[k].est, ...POLICIES[k].adj].filter(s=>s.badge!=="obs").forEach(s=>P[s.k] = (s.dir*side>0) ? s.max : s.min); return P; }
 
   // --- Results ---
-  // p10/p50/p90 hold the low end, middle and high end (the names are kept from the v4 chart code).
+  // As in v4: run every draw, then reduce to percentiles by year, for the five-year total and per county.
   const SUM = {};
-  /** Recompute reform k for every county: the middle path, the low and high ends, and statewide totals by year. */
+  /** Recompute reform k: per draw and county the added homes a year, then the median and 80% range. */
   function recompute(k){
-    const P=params[k], lo=atEnd(k,-1), hi=atEnd(k,+1), county={}, years=d3.range(H).map(()=>({p10:0,p50:0,p90:0}));
-    COUNTY_IDS.forEach(c=>{ const m=countyPath(k,c,P), l=countyPath(k,c,lo), h=countyPath(k,c,hi);
-      county[c]={per:m, mid:d3.sum(m), lo:d3.sum(l), hi:d3.sum(h)};
-      m.forEach((v,t)=>{ years[t].p50+=v; years[t].p10+=l[t]; years[t].p90+=h[t]; }); });
-    SUM[k]={years, county, total:{p10:d3.sum(years,d=>d.p10), p50:d3.sum(years,d=>d.p50), p90:d3.sum(years,d=>d.p90)}};
+    const P=params[k], q=(a,p)=>d3.quantileSorted(a,p);
+    const sims = DRAWS.map(d=>COUNTY_IDS.map((c,ci)=>countyPath(k,c,ci,P,d)));
+    const byYear = d3.range(H).map(t=>sims.map(s=>d3.sum(s,a=>a[t])).sort(d3.ascending));
+    const tot = sims.map(s=>d3.sum(s,a=>d3.sum(a))).sort(d3.ascending);
+    const county = Object.fromEntries(COUNTY_IDS.map((c,ci)=>{ const per=d3.range(H).map(t=>d3.median(sims,s=>s[ci][t])), five=sims.map(s=>d3.sum(s[ci])).sort(d3.ascending);
+      return [c,{per, mid:q(five,.5), lo:q(five,.1), hi:q(five,.9)}]; }));
+    SUM[k]={years:byYear.map(a=>({p10:q(a,.1),p25:q(a,.25),p50:q(a,.5),p75:q(a,.75),p90:q(a,.9)})), county, total:{p10:q(tot,.1),p50:q(tot,.5),p90:q(tot,.9)}};
   }
   const recomputeAll = () => PKEYS.forEach(recompute);
 

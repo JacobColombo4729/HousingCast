@@ -51,7 +51,7 @@ const EXPLAIN = (function(){
       "Newly eligible single-family lots, times how many owners add an ADU each year, times how far the effect has built up.",
       ["<b>Eligible lots:</b> single-family homes (Census survey) in the cities and towns the proposed law newly covers. Lots current law already covers are left out.",
        "<b>Uptake:</b> 2.6 new homes a year per 1,000 single-family homes once the effect has built up (California ADUs), range 0.8 (Minneapolis) to 2.7 (Portland). Notebook 6, D-119.",
-       "<b>Build-up:</b> 25% of the full rate in the first year (range 15% California to 35% Seattle), rising to full by the years-to-full-effect setting (3).",
+       "<b>Build-up:</b> 25% of the full rate in the first year (range 15% California to 35% Seattle), rising along a smooth curve to 95% by the years-to-full-effect setting (3). The shaded range is the 80% range from 600 random draws around these settings.",
        "<b>Implementation and net new homes:</b> how fully cities and homeowner associations let it work (100% as in the evidence places), and the share of ADUs that are new homes rather than converted space (85%)."],
       "Uptake comes from other places, not this state; Arizona's own ADU permits rose in 2025 but are still below these rates (notebook 3)."],
     mmh: ["Middle housing: 2 to 6 homes per lot",

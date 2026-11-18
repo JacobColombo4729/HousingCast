@@ -11,7 +11,7 @@
 RENDER.home = function(){
   const M=MODEL, D=M.st, O=M.S.origin, base=M.stateBaseLevel(), [lo,hi]=M.stateBaseRange();
   const tiles = M.PKEYS.map(k=>{ const p=M.POLICIES[k], t=M.SUM[k].total;
-    return `<a class="card tile" href="#policy/${D.fips}" style="border-top:4px solid var(${p.color})"><div class="kicker">${p.long}</div><div class="bignum" style="color:var(${p.color})">+${fmt0(r50(t.p50))}</div><p class="sub" style="margin:2px 0 0">homes added ${O}-${O+4} · range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}</p><p class="sub" style="margin:4px 0 0">${p.desc} (${p.scn})</p></a>`; }).join("");
+    return `<a class="card tile" href="#policy/${D.fips}" style="border-top:4px solid var(${p.color})"><div class="kicker">${p.long}</div><div class="bignum" style="color:var(${p.color})">+${fmt0(r50(t.p50))}</div><p class="sub" style="margin:2px 0 0">homes added ${O}-${O+4} · likely ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}</p><p class="sub" style="margin:4px 0 0">${p.desc} (${p.scn})</p></a>`; }).join("");
   const principles = [
     ["One cost engine, three views","A policy view for what a law would add, an evidence view for the reforms behind each estimate, and a project view for the typical project behind any county number.","D-111"],
     ["General by design, Arizona by example","The state is an input: laws and local data live in state packs, assumptions in one file, and the model code names no state. New Mexico shows the thin-data case.","D-122"],

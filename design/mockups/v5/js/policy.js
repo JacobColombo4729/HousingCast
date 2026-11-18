@@ -266,7 +266,7 @@ const POLICY = (function(){
   }
   function drawCards(){
     document.getElementById("policies").innerHTML = PKEYS.map(k=>{ const p=P[k], t=M.SUM[k].total, on=selected.includes(k);
-      return `<button class="policy" style="--pc:var(${p.color})" aria-pressed="${on}" data-p="${k}"><span class="tick">${on?"✓":""}</span><div class="pn">${p.long}</div><div class="pd">${p.desc} <span class="scn">${p.scn}</span></div><div class="pv">+${fmt0(r50(t.p50))}</div><div class="pr">homes added ${O}-${END} · range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}</div></button>`; }).join("");
+      return `<button class="policy" style="--pc:var(${p.color})" aria-pressed="${on}" data-p="${k}"><span class="tick">${on?"✓":""}</span><div class="pn">${p.long}</div><div class="pd">${p.desc} <span class="scn">${p.scn}</span></div><div class="pv">+${fmt0(r50(t.p50))}</div><div class="pr">homes added ${O}-${END} · likely ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}</div></button>`; }).join("");
     document.querySelectorAll(".policy").forEach(b=>b.onclick=()=>{
       const k=b.dataset.p;
       if(selected.includes(k)){ if(selected.length>1){ selected=selected.filter(x=>x!==k); if(active===k) active=selected[0]; } }
@@ -303,20 +303,20 @@ const POLICY = (function(){
     CH.zero.attr("x1",x(O-1)).attr("x2",x(END+0.3)).attr("y1",y(0)).attr("y2",y(0));
     const last = st().state_permits[M.yi(O-1)];
     const pts = k => [[O-1,{p10:total?last:0,p50:total?last:0,p90:total?last:0}],...M.fut().map((yy,i)=>[yy,{p10:M.SUM[k].years[i].p10+add(i),p50:M.SUM[k].years[i].p50+add(i),p90:M.SUM[k].years[i].p90+add(i)}])];
-    const area=(lo,hi)=>d3.area().x(d=>x(d[0])).y0(d=>y(d[1][lo])).y1(d=>y(d[1][hi]));
+    const area=(lo,hi)=>d3.area().curve(d3.curveMonotoneX).x(d=>x(d[0])).y0(d=>y(d[1][lo])).y1(d=>y(d[1][hi]));
     CH.base.selectAll("*").remove();
     if(total){ CH.base.append("path").attr("fill","var(--data)").attr("opacity",.10).attr("d",d3.area().x(d=>x(d)).y0(y(blo)).y1(y(bhi))(M.fut()));
       CH.base.append("path").attr("class","base").attr("d",d3.line()([[x(O-1),y(last)],...M.fut().map(yy=>[x(yy),y(M.stateBaseline(yy))])])); }
     T(CH.bands.selectAll("path").data(selected,k=>k).join("path").attr("fill",k=>`var(${P[k].color})`).attr("opacity",k=>k===active?0.22:0.13)).attr("d",k=>area("p10","p90")(pts(k)));
-    T(CH.meds.selectAll("path").data(selected,k=>k).join("path").attr("fill","none").attr("stroke",k=>`var(${P[k].color})`).attr("stroke-width",k=>k===active?2.8:2)).attr("d",k=>d3.line().x(d=>x(d[0])).y(d=>y(d[1].p50))(pts(k)));
+    T(CH.meds.selectAll("path").data(selected,k=>k).join("path").attr("fill","none").attr("stroke",k=>`var(${P[k].color})`).attr("stroke-width",k=>k===active?2.8:2)).attr("d",k=>d3.line().curve(d3.curveMonotoneX).x(d=>x(d[0])).y(d=>y(d[1].p50))(pts(k)));
     const b=[[O-1,{lo:0,hi:0}],...M.fut().map((yy,i)=>[yy,bracketYears()[i]])];
     CH.bracket.attr("fill","url(#hatch)").attr("stroke","var(--ink-2)").attr("stroke-dasharray","3 3").attr("stroke-width",1).attr("display",brk?null:"none");
-    if(brk) T(CH.bracket).attr("d",d3.area().x(d=>x(d[0])).y0(d=>y(d[1].lo)).y1(d=>y(d[1].hi))(b));
+    if(brk) T(CH.bracket).attr("d",d3.area().curve(d3.curveMonotoneX).x(d=>x(d[0])).y0(d=>y(d[1].lo)).y1(d=>y(d[1].hi))(b));
     moveChartMark();
     if(keyChanged) buildOverlay();
     document.getElementById("chartkicker").textContent = `${total?"Total homes":"Homes added"}, ${st().name}, ${O}-${END}`;
     document.getElementById("chartlegend").innerHTML = (total?`<span><i style="border-top:2px dashed var(--ink-2);height:0;border-radius:0"></i>Current law, with its range</span>`:"")+selected.map(k=>`<span><i style="background:var(${P[k].color})"></i>${P[k].name}${total?" added":""}</span>`).join("")+
-      `<span><i style="background:var(--rule)"></i>Shaded: range across our estimates</span>`+(brk?`<span><i style="border:1px dashed var(--ink-2)"></i>Package bracket</span>`:"");
+      `<span><i style="background:var(--rule)"></i>Shaded: 80% range</span>`+(brk?`<span><i style="border:1px dashed var(--ink-2)"></i>Package bracket</span>`:"");
   }
   const moveChartMark = () => CH.mark.attr("display",year>=O-1.4?null:"none").attr("x1",x(year)).attr("x2",x(year));
   function buildOverlay(){
@@ -331,7 +331,7 @@ const POLICY = (function(){
   }
   function drawHeadline(){
     const base=M.stateBaseLevel(), [lo,hi]=M.stateBaseRange();
-    document.getElementById("headline").innerHTML = selected.map(k=>{ const t=M.SUM[k].total; return `<div class="hl-row"><div class="hl-num" style="color:var(${P[k].color})">+${fmt0(r50(t.p50))}</div><div class="hl-txt"><b>${P[k].long}</b> · range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))} <button class="explain" data-k="${k}">Explain</button></div></div>`; }).join("");
+    document.getElementById("headline").innerHTML = selected.map(k=>{ const t=M.SUM[k].total; return `<div class="hl-row"><div class="hl-num" style="color:var(${P[k].color})">+${fmt0(r50(t.p50))}</div><div class="hl-txt"><b>${P[k].long}</b> · likely ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))} <button class="explain" data-k="${k}">Explain</button></div></div>`; }).join("");
     document.querySelectorAll("#headline .explain").forEach(b=>b.onclick=()=>EXPLAIN.open(b.dataset.k));
     const a=M.SUM[active].total.p50/5;
     document.getElementById("context").innerHTML = `Under current law ${esc(st().name)} permits about <b>${fmt0(r50(base))}</b> homes a year in ${O}-${END} (range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}, ${REAL}). ${P[active].long} adds about <b>${fmt0(r50(a))}</b> a year (<b>+${(a/base*100).toFixed(1)}%</b>) ${ILL}.`;
