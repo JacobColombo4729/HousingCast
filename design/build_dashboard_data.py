@@ -42,7 +42,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 
 import yaml  # noqa: E402
 
-from housing_model import baseline, proforma, settings  # noqa: E402
+from housing_model import baseline, projects, settings  # noqa: E402
 from housing_model.ingest import adu_permits, fhfa_land, soc  # noqa: E402
 from housing_model.ingest.census_permits import TYPES, read_county_files, read_place_files  # noqa: E402
 
@@ -228,12 +228,9 @@ def build_state(pack, acs, geo_counties, land, premium_inputs):
                            "homes": round(num(r["B25024_E001"]) or 0), "median_value": num(r["B25077_E001"]),
                            "population": num(r["B01003_E001"])}
     series = defaultdict(lambda: defaultdict(int))
-    declared = defaultdict(lambda: [0, 0])
     for r in rows:
         series[r["county_fips"]][r["year"]] += r["units"]
-        if r["type"] == "1" and SCENARIO_YEARS[0] <= r["year"] < SCENARIO_YEARS[1]:
-            declared[r["county_fips"]][0] += r["value"]
-            declared[r["county_fips"]][1] += r["units"]
+    declared = projects.declared_cost_per_home(rows, *SCENARIO_YEARS)
     paths = defaultdict(lambda: [0.0] * 5)
     for row in result["counties"]:
         paths[row["county_fips"]] = [a + b for a, b in zip(paths[row["county_fips"]], row["path"])]
@@ -244,8 +241,8 @@ def build_state(pack, acs, geo_counties, land, premium_inputs):
         info["land_per_sqft"] = round(f["land_value_per_square_foot"], 3) if f else None
         info["lot_sqft"] = f["lot_square_feet"] if f else None
         info["home_sqft"] = f["interior_square_feet"] if f else None
-        value, units = declared.get(c, (0, 0))
-        info["declared_per_home"] = round(value / units) if units else None
+        info["declared_by_type"] = {t: round(v) for t, v in declared.get(c, {}).items()}
+        info["declared_per_home"] = info["declared_by_type"].get("1")
         if info["median_value"] and info["homes"]:
             premium_inputs.append((info["median_value"], info["homes"]))
     balance = [series["000"].get(y, 0) for y in YEARS]
@@ -288,29 +285,18 @@ def build_state(pack, acs, geo_counties, land, premium_inputs):
     }
 
 
-def typical_homes(state, params, premium, price):
-    """Run a typical new single-family home in each county through the pro forma (notebook 5, D-119).
-
-    Construction cost is the declared value per one-unit home (2021-2025) over FHFA's typical floor
-    area; land is the typical lot at the county's land price; value is the ACS median times the
-    regional new-home premium. Counties missing any input are left out.
+def typical_homes(state, params, premium):
+    """The typical new single-family home in each county, priced by the model (src/housing_model/projects.py).
 
     Returns:
-        {county code: inputs and every cost and revenue line}.
+        {county code: inputs and every cost and revenue line}, rounded for the page.
     """
+    counties = {c: {**info, "declared_per_home": info["declared_by_type"]} for c, info in state["counties"].items()}
     out = {}
-    for c, info in state["counties"].items():
-        if not (info["declared_per_home"] and info["home_sqft"] and info["land_per_sqft"] and info["median_value"]):
-            continue
-        project = {"homes": 1, "home_square_feet": info["home_sqft"],
-                   "construction_cost_per_square_foot": info["declared_per_home"] / info["home_sqft"],
-                   "land_cost": info["lot_sqft"] * info["land_per_sqft"], "fees_per_home": params["fee_per_unit"]["value"],
-                   "parking_spaces_per_home": 0, "parking_cost_per_space": 0,
-                   "soft_cost_share": params["soft_cost_share_single_family"]["value"],
-                   "value_per_home": info["median_value"] * premium, "required_margin": params["required_margin"]["value"]}
-        lines = proforma.pencil(project)
-        out[c] = {"inputs": {k: round(v, 2) if isinstance(v, float) else v for k, v in project.items()},
-                  "lines": {k: (round(v, 3) if isinstance(v, float) else v) for k, v in lines.items()}}
+    for c, kinds in projects.typical_projects(counties, params, premium).items():
+        p = kinds["single_family"]
+        out[c] = {"inputs": {k: round(v, 2) if isinstance(v, float) else v for k, v in p["inputs"].items()},
+                  "lines": {k: (round(v, 3) if isinstance(v, float) else v) for k, v in p["lines"].items()}}
     return out
 
 
@@ -381,11 +367,10 @@ def main():
     premium_inputs, states = [], {}
     for fips, pack in sorted(packs.items()):
         states[fips] = build_state(pack, acs, geo_counties, land, premium_inputs)
-    typical_value = sum(v * h for v, h in premium_inputs) / sum(h for _, h in premium_inputs)
-    premium = price / typical_value
+    premium = projects.new_home_premium(price, premium_inputs)
     for fips, state in states.items():
         state["new_home_price"] = price
-        state["typical_homes"] = typical_homes(state, params, premium, price)
+        state["typical_homes"] = typical_homes(state, params, premium)
         write_js(f"state_{state['abbr'].lower()}.js", f"window.STATE_DATA = window.STATE_DATA || {{}}; window.STATE_DATA[\"{fips}\"]", state)
         b = state["baseline"]
         print(f"{state['abbr']}: {len(state['counties'])} counties, {len(state['places'])} places, "

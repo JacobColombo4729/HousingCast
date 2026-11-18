@@ -1,0 +1,94 @@
+"""Tests that typical projects are built from the right data and priced correctly.
+
+projects.py turns county data into the typical new project the cost engine prices. These tests check
+the averaging of declared construction values, the new-home premium, a typical house worked out by
+hand, that a county missing an input is skipped rather than guessed, and the share of homes in
+counties where the typical project pencils.
+"""
+
+import unittest
+
+from housing_model import projects
+
+PARAMS = {"fee_per_unit": {"value": 50_000}, "soft_cost_share_single_family": {"value": 0.10},
+          "required_margin": {"value": 0.15}}
+
+# A county: one-unit homes declared at $300,000 for 2,000 sq ft ($150 a sq ft), a 7,000 sq ft lot at
+# $10 a sq ft ($70,000 of land), and a median home worth $400,000.
+COUNTY = {"declared_per_home": {"1": 300_000, "2": 150_000}, "home_sqft": 2_000, "lot_sqft": 7_000,
+          "land_per_sqft": 10, "median_value": 400_000}
+
+
+class DeclaredCostTests(unittest.TestCase):
+    """Construction value per home, averaged over the chosen years by county and building type."""
+
+    def test_averages_value_over_units_within_the_years(self):
+        rows = [
+            {"county_fips": "013", "year": 2021, "type": "1", "units": 10, "value": 3_000_000},
+            {"county_fips": "013", "year": 2025, "type": "1", "units": 30, "value": 9_600_000},
+            {"county_fips": "013", "year": 2020, "type": "1", "units": 99, "value": 1},   # before the window
+            {"county_fips": "013", "year": 2026, "type": "1", "units": 99, "value": 1},   # after it
+            {"county_fips": "013", "year": 2022, "type": "2", "units": 4, "value": 600_000},
+            {"county_fips": "001", "year": 2022, "type": "1", "units": 0, "value": 0},   # nothing permitted
+        ]
+        result = projects.declared_cost_per_home(rows, 2021, 2026)
+        self.assertAlmostEqual(result["013"]["1"], 12_600_000 / 40)
+        self.assertAlmostEqual(result["013"]["2"], 150_000)
+        self.assertNotIn("001", result)
+
+
+class PremiumTests(unittest.TestCase):
+    """The new-home price over the home-weighted median value."""
+
+    # Weighted median value: (200,000 x 1 + 400,000 x 3) / 4 = 350,000; 525,000 / 350,000 = 1.5.
+    def test_weights_by_homes(self):
+        self.assertAlmostEqual(projects.new_home_premium(525_000, [(200_000, 1), (400_000, 3)]), 1.5)
+
+    def test_refuses_no_homes(self):
+        with self.assertRaises(ValueError):
+            projects.new_home_premium(500_000, [(300_000, 0)])
+
+
+class TypicalProjectTests(unittest.TestCase):
+    """A typical house, worked out by hand, and the missing-input cases."""
+
+    # Land 70,000 + construction 300,000 + fees 50,000 = 420,000; soft costs make that 90% of the
+    # total, so 466,667. Worth 400,000 x 1.5 = 600,000: a margin of about 28.6%, which pencils at 15%.
+    def test_house_worked_by_hand(self):
+        result = projects.typical_projects({"013": COUNTY}, PARAMS, 1.5)["013"]["single_family"]
+        self.assertAlmostEqual(result["inputs"]["construction_cost_per_square_foot"], 150)
+        self.assertAlmostEqual(result["inputs"]["land_cost"], 70_000)
+        self.assertAlmostEqual(result["lines"]["total_cost"], 420_000 / 0.9)
+        self.assertAlmostEqual(result["lines"]["margin"], 600_000 / (420_000 / 0.9) - 1)
+        self.assertTrue(result["lines"]["pencils"])
+
+    # The same county with a $250,000 median: worth 375,000, below its cost, so it does not pencil.
+    def test_cheap_county_does_not_pencil(self):
+        result = projects.typical_projects({"013": {**COUNTY, "median_value": 250_000}}, PARAMS, 1.5)
+        self.assertFalse(result["013"]["single_family"]["lines"]["pencils"])
+
+    # A county without land prices or without one-unit permits is left out, not filled in.
+    def test_missing_input_skips_the_county(self):
+        no_land = {**COUNTY, "land_per_sqft": None}
+        no_permits = {**COUNTY, "declared_per_home": {"2": 150_000}}
+        self.assertEqual(projects.typical_projects({"a": no_land, "b": no_permits}, PARAMS, 1.5), {})
+
+    def test_unknown_kind_is_refused(self):
+        with self.assertRaises(ValueError):
+            projects.typical_project("castle", COUNTY, PARAMS, 1.5)
+
+
+class PencilShareTests(unittest.TestCase):
+    """The share of homes in counties where the typical project pencils."""
+
+    def test_weighted_share(self):
+        priced = projects.typical_projects({"a": COUNTY, "b": {**COUNTY, "median_value": 250_000}}, PARAMS, 1.5)
+        self.assertAlmostEqual(projects.pencil_share(priced, "single_family", {"a": 300, "b": 100}), 0.75)
+
+    def test_no_weight_gives_none(self):
+        priced = projects.typical_projects({"a": COUNTY}, PARAMS, 1.5)
+        self.assertIsNone(projects.pencil_share(priced, "single_family", {"z": 5}))
+
+
+if __name__ == "__main__":
+    unittest.main()
