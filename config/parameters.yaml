@@ -15,7 +15,7 @@
 #   why        one line on why this value, or what is still needed
 
 version: 1
-updated: 2026-11-17
+updated: 2026-11-18
 
 # How the baseline is projected (D-116). The versions below are fixed in advance, then each is tested on
 # history and the one with the smallest typical miss is used; nothing is tuned to the answer.
@@ -45,14 +45,25 @@ parameters:
     source: "Challenge requirement SCOPE-4 (a five-year horizon)"
     why: "Every team uses the same horizon, so results are comparable."
 
+  # Soft costs differ by kind of project (D-119): production single-family builders spread design and
+  # overhead over many homes; infill multi-home projects carry them alone.
   soft_cost_share:
     value: 0.30
     low: 0.20
     high: 0.35
-    unit: share of a project's total cost that is soft costs (design, permits, financing, overhead)
+    unit: share of a multi-home or infill project's total cost that is soft costs (design, permits, financing, overhead)
     label: Estimated
-    source: "R1 p22: hard construction costs are about 70% of the total budget in its two case studies"
-    why: "Grosses up land, construction, parking and fees to a full project cost; the range is a team assumption. Analysis: notebooks/05_building_costs.ipynb."
+    source: "R1 p22: hard construction costs are about 70% of the total budget in its two infill case studies"
+    why: "Grosses up land, construction, parking and fees to a full project cost for ADUs, 2 to 6-home and larger buildings; the range is a team assumption. Analysis: notebooks/05_building_costs.ipynb."
+
+  soft_cost_share_single_family:
+    value: 0.10
+    low: 0.05
+    high: 0.15
+    unit: share of a production single-family home's total cost that is soft costs
+    label: Estimated
+    source: "notebooks/05_building_costs.ipynb: new Mountain-division homes sold in 2024-2025 (Survey of Construction), built at Maricopa's declared cost, leave 12% to 20% of the price for soft costs and margin together"
+    why: "At 0.30 no county's typical new home pencils, though Arizona builders permit tens of thousands a year; 0.10 with a 15% margin needs about 22% of the price, at the top of what new homes leave (D-119)."
 
   required_margin:
     value: 0.15
@@ -90,14 +101,25 @@ parameters:
     source: "R5 p11, p13 (17-city average $52,000; Phoenix and Washington, D.C. $29,000; Portland $99,000)"
     why: "Applies to larger buildings that meet parking minimums with a structure; a state pack can set its own city's figure."
 
-  surface_parking_cost_per_space:
+  # A surface space costs the land it takes plus paving (D-119). The land is priced per county from FHFA's
+  # land values (data/raw/fhfa_land/), not here: in Arizona about $370 to $2,300 a space.
+  surface_parking_square_feet_per_space:
+    value: 330
+    low: 300
+    high: 350
+    unit: square feet of land per surface space, including its share of the aisles
+    label: Estimated
+    source: "R5 p13 (330 sq ft per space including aisles); the range is a team assumption"
+    why: "Times each county's land value per square foot gives the land under a space. Analysis: notebooks/05_building_costs.ipynb."
+
+  surface_parking_paving_cost_per_space:
     value: null
     low: null
     high: null
-    unit: dollars per space, mostly the value of the land the space uses
+    unit: dollars per surface space for grading, paving, striping and drainage, excluding land
     label: To source
-    source: "To compute: FHFA land prices by county (data inventory) times 330 sq ft per space including aisles (R5 p13)"
-    why: "Small buildings use surface spaces, so the structured figure overstates their cost; the cost is mostly the land the space takes. Analysis: notebooks/05_building_costs.ipynb."
+    source: "To find: a published surface-lot construction cost (RLB or R5's sources)"
+    why: "Added to the land under a space for small buildings, whose parking is on the surface (D-119)."
 
   supply_response_to_cost:
     value: null
@@ -106,22 +128,22 @@ parameters:
     unit: percent change in permits per percent change in what a builder can earn over cost
     label: To source
     source: "Candidates, awaiting a person's check (D-112): R31 Saiz (2010) Table VI p.1283, Phoenix 1.61, Tucson 1.42, Albuquerque 2.11; R32 Baum-Snow and Han (2024), about 0.3 for housing units at neighbourhood level"
-    why: "Turns a cost change (parking, fees) into a change in permits; the studies measure response to price, so treating a cost cut as an equal price rise is an assumption to state. Analysis: notebooks/06_supply_response_and_uptake.ipynb."
+    why: "Turns a cost change (parking, fees) into a change in permits; the studies measure response to price, so treating a cost cut as an equal price rise is an assumption to state. Decided range (D-119): 0.3 low to 1.6 high, set once a person checks R31 and R32 (D-112); results are shown at both ends. Analysis: notebooks/06_supply_response_and_uptake.ipynb."
 
   new_type_uptake:
-    value: null
-    low: null
-    high: null
+    value: 2.6
+    low: 0.8
+    high: 2.7
     unit: new homes of a newly allowed type per 1,000 eligible single-family homes per year
-    label: To source
-    source: "Precedents: Portland (R9 p5, over 1,400 ADU and middle housing units, Aug 2021 to Jun 2024); Minneapolis (R2 p5, 65 duplexes and 20 triplexes, Jan 2020 to Jun 2022)"
-    why: "Brackets how fast owners and builders use a newly legal home type; to be converted to a rate per eligible home before use. Analysis: notebooks/06_supply_response_and_uptake.ipynb."
+    label: Estimated
+    source: "notebooks/06_supply_response_and_uptake.ipynb: Minneapolis 0.8 (R2 p5, duplexes and triplexes, 2020-2022); California ADUs 2.6 (HCD APR Table A2, rise 2021-2025 over 2018-2019, per single-family home in its cities); Portland 2.7 (R9 p5, ADUs and middle housing, 2021-2024)"
+    why: "How fast owners and builders use a newly legal home type, once the effect has built up; gross homes, so net additions are somewhat lower (D-119)."
 
   uptake_ramp_first_year_share:
-    value: null
-    low: null
-    high: null
+    value: 0.25
+    low: 0.15
+    high: 0.35
     unit: share of the full yearly uptake reached in the first year after a reform
-    label: To source
-    source: "To calibrate on the California progress report and Seattle permit precedents (D-115)"
+    label: Estimated
+    source: "notebooks/06_supply_response_and_uptake.ipynb: California ADUs 0.15 (AB 68, 2020) and Seattle ADUs 0.35 (2019 reform); both first years were also the first pandemic year (D-115, D-119)"
     why: "Projects already in design were planned under the old rules, so the effect builds up over the first years. Analysis: notebooks/06_supply_response_and_uptake.ipynb."

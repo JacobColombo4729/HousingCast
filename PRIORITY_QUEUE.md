@@ -22,7 +22,8 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
    notebook. Statistical methods with uncertainty, not machine learning. *Claude, Jacob.*
 4. **National core, run end to end for New Mexico.** *Claude.* Done so far: the county permit reader, the
    baseline (`baseline.py`, flat or trend chosen per state by a backtest, D-116) and the one-project pro forma (`proforma.py`), with tests, running for both states.
-   Next: typical projects per building type and county from the data (RLB costs, FHFA land, ACS values),
+   Next: typical projects per building type and county from the data (declared construction costs, FHFA
+   land, new-home values and soft costs by kind of project, D-119),
    then the parking and fee scenarios applied to all new housing. The model reads `config/states/` and
    `config/parameters.yaml` only; `tests/test_settings.py` keeps state names out of model code.
 5. **The Arizona layer.** *Claude.* Current law in the baseline (HB 2720, HB 2721, HB 2928 in
