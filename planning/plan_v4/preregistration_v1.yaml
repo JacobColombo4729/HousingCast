@@ -1,0 +1,106 @@
+# HousingCast pre-registration
+#
+# STATUS: CONFIRMED by Jacob on 2026-11-11 (decision log D-025, D-026).
+# Binding from the commit that adds this file, which precedes any of the tests
+# below being run. From then on, a change is made only by a new, dated entry in
+# planning/decision_log.md that says what changed and why; this
+# file's git history keeps the original.
+#
+# Shared definitions
+#   response   For one jurisdiction and one reform event: the change in total
+#              units permitted per 1,000 existing single-family homes, averaged
+#              over the post-reform years, relative to the stacked event
+#              study's counterfactual (D-017: total building permits).
+#   MAE        Mean absolute error of predicted versus measured response,
+#              across the jurisdictions being scored.
+#   interval   The model's 80% range (10th to 90th percentile of the Monte
+#              Carlo runs).
+#   Every test reports its numbers whether it passes or fails (plan v4: failed
+#   checks are shown in the dashboard).
+
+version: 1.0
+drafted: 2026-11-11
+confirmed: 2026-11-11       # the git commit adding this file is the binding timestamp
+seed: 20261216             # one seed for every Monte Carlo run and resample
+
+hypotheses:
+
+  H1:
+    claim: Pre-reform conditions predict the post-reform change in permitting across jurisdictions.
+    test: Held-out jurisdictions, cross-fitting grouped by jurisdiction (5 folds).
+    metric: MAE of the chosen effect model versus (a) a no-covariate benchmark (each held-out place gets the training average) and (b) a regularized linear model.
+    pass: Chosen model MAE <= 0.95 x no-covariate MAE.
+    model_choice: If the causal forest is not at least 2% better than the linear model, report the linear model instead (plan v4 Step 2, "simplest model that is not worse").
+    rationale: A 5% improvement is a modest bar that still shows conditions carry real information; the 2% rule keeps the explainable model unless the complex one clearly earns its place.
+    tier: Core
+
+  H2:
+    claim: Relationships estimated in some states predict outcomes in a state the model has not seen.
+    test: Leave one state out across the ADU training states (D-018).
+    metric: For each held-out state, MAE of the model versus a naive benchmark (the average response of the other states, applied to every place).
+    pass: Pooled MAE <= 0.90 x naive MAE, AND the model beats the naive benchmark in at least two thirds of held-out states.
+    rationale: Carrying evidence across states is the central claim, so the bar is higher than H1's; the two-thirds rule stops one large state from carrying the result.
+    tier: Core
+
+  H3:
+    claim: The model predicts early ADU permitting in Arizona cities covered by HB 2720.
+    test: Covered cities WITHOUT an earlier local ADU ordinance (so Queen Creek, Tucson and Phoenix are excluded; D-026), compared with uncovered cities, 2025 onward. Predictions are committed before Arizona post-law data are examined.
+    metric: Aggregate change in total permits in the tested covered cities relative to uncovered cities.
+    pass: The measured aggregate change falls inside the model's interval AND has the predicted sign.
+    if_untestable: Reported as "Not yet testable" with the reason (for example, city records not received).
+    rationale: With one or two post-law years, a range test is the honest standard; a point-accuracy target would be noise.
+    tier: Second
+
+  H4:
+    claim: Permitting responds most where building is financially feasible.
+    test: Compare measured responses across terciles of a feasibility index (median rent relative to median home value and construction cost, measured before each reform).
+    pass: Top-tercile response > bottom-tercile response, with a 90% bootstrap interval of the difference above zero.
+    rationale: Tests the economic mechanism the plan relies on, using a simple, explainable comparison.
+    tier: Core
+
+  H5:
+    claim: A model trained without California predicts California's ADU response after its 2020 laws (D-004).
+    test: Predict each California city's 2020-2023 response from the model trained on the other states; score against HCD Annual Progress Report ADU counts converted to the same per-1,000-homes measure.
+    pass: Statewide aggregate actual falls inside the model's interval, AND city-level Spearman rank correlation >= 0.30.
+    rationale: The aggregate test checks the overall level; the rank test checks that the model knows which cities respond more. 0.30 is a moderate correlation that a useful but imperfect model should reach.
+    tier: Second
+
+  H6:
+    claim: Target-adaptive weighting predicts held-out states better than equal weighting (D-008).
+    test: Nested leave one state out; for each held-out state, weights are set by the fixed rule from that state's conditions only.
+    pass: Pooled MAE <= 0.95 x the equal-weight MAE, AND not worse than equal weighting in more than half of held-out states.
+    if_fail: Keep equal weights (D-019) and report the result.
+    tier: Second
+
+  H7:
+    claim: The model predicts no effect where no reform happened.
+    test: Placebo reforms in the control states, Nevada and Idaho, with placebo reform dates matching the timing of the training events; run through the same pipeline as a real reform.
+    metric: Predicted aggregate effect in each control state.
+    pass: The model's 80% range for the predicted aggregate effect includes zero in BOTH Nevada and Idaho.
+    rationale: Guards against the model mistaking Sunbelt construction booms for reform effects, the likeliest way this kind of model fools itself in a state like Arizona.
+    tier: Core
+
+data_gates:                  # A3 section 4
+
+  gate4_prediction:
+    rule: Leave-one-state-out MAE with the new data must not rise above the current release's.
+    tolerance: 0.0           # no rise allowed; both runs use the same seed, so the comparison is not noise-driven
+    rationale: Data that does not help predict unseen states does not get in.
+
+  gate4_stability:
+    rule: Each condition selected as "core" by Step 2 keeps a selection frequency of at least 70% across 100 resamples.
+    rationale: Matches plan v4's rule that a condition is core only if it matters consistently.
+
+  review_threshold:          # gate 4 influence; a person must review and log a decision
+    arizona_median_change: 0.10   # the Arizona headline's middle estimate moves by more than 10%
+    arizona_bound_change: 0.15    # either end of the Arizona range moves by more than 15%
+
+influence:                   # A3 section 5.7
+  per_submission: 0.05       # one submission moves the Arizona median by more than 5% -> review
+  per_submitter_cumulative: 0.10  # all of one submitter's accepted data together move it by more than 10% -> review
+  rationale: Catches one large push or the same push split into small pieces, while routine data (a new permit year) passes without review.
+
+forward_predictions:         # recorded before outcomes exist; filled in at CP3 (task D13)
+  washington: null
+  colorado: null
+  arizona_hb2720: null       # H3 predictions, committed before Arizona post-law data are examined

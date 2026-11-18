@@ -21,7 +21,8 @@
 #   DATA_DIR           where files go                    (default: data/raw)
 #   FORCE              1 = re-download existing files    (default: 0)
 #   BPS_START/BPS_END  Building Permits Survey years     (default: 2010/2025)
-#   BPS_REGIONS        BPS regional place files          (default: "West Midwest Northeast")
+#   BPS_REGIONS        BPS regional place files          (default: "West Midwest": Arizona, New
+#                      Mexico and the reform precedents in CA, OR, WA and MN)
 #                      (county files cover every state and are always downloaded)
 #   BPS_COUNTY_START   first year of county files        (default: 2000; the baseline is tested
 #                      on a full boom, bust and recovery, D-116)
@@ -34,10 +35,6 @@
 #   GAZ_STATES         state FIPS codes for Gazetteer place files (default: "04 35")
 #   LEAGUE_URL         League of Arizona Cities and Towns city and town data
 #                      (default: the League's "Arizona City & Town Data" XLSX)
-#   ACS_COUNTY_SUBDIVISION_STATES
-#                      states whose county subdivisions (towns, summary level 060)
-#                      are kept; use for states where towns issue permits
-#                                                        (default: "CT ME NH VT")
 #
 # The ACS filters in use are recorded in census_acs/<year>/filters.txt. If they
 # change, the ACS files are filtered again so they never go stale.
@@ -58,7 +55,7 @@ case "$DATA_DIR" in /*) ;; *) DATA_DIR="$ROOT/$DATA_DIR" ;; esac
 FORCE="${FORCE:-0}"
 BPS_START="${BPS_START:-2010}"
 BPS_END="${BPS_END:-2025}"
-BPS_REGIONS="${BPS_REGIONS:-West Midwest Northeast}"
+BPS_REGIONS="${BPS_REGIONS:-West Midwest}"
 ACS_YEAR="${ACS_YEAR:-2024}"
 # b19113 is median family income, the measure HUD's area median income starts from (D-115).
 ACS_TABLES="${ACS_TABLES:-b01003 b19013 b19113 b25003 b25024 b25064 b25077}"
@@ -66,8 +63,6 @@ ACS_PLACE_STATES="${ACS_PLACE_STATES:-AZ CA MN OR NM}"
 ACS_COUNTY_STATES="${ACS_COUNTY_STATES:-AZ NM}"
 SOC_YEAR="${SOC_YEAR:-2025}"
 BPS_COUNTY_START="${BPS_COUNTY_START:-2000}"
-# No colon in ${...-...}: setting it to an empty value turns county subdivisions off.
-ACS_COUNTY_SUBDIVISION_STATES="${ACS_COUNTY_SUBDIVISION_STATES-CT ME NH VT}"
 
 GAZ_YEAR="${GAZ_YEAR:-2024}"
 GAZ_STATES="${GAZ_STATES:-04 35}"
@@ -155,31 +150,31 @@ done
 # --- 2. American Community Survey 5-year summary files ---
 # The national files are large (the geography file alone is ~90 MB), so each is
 # streamed through a filter and only the selected geographies are kept.
-echo "== ACS 5-year ${ACS_YEAR}: places in ${ACS_PLACE_STATES}; counties in ${ACS_COUNTY_STATES}; county subdivisions in ${ACS_COUNTY_SUBDIVISION_STATES:-none}"
+echo "== ACS 5-year ${ACS_YEAR}: places in ${ACS_PLACE_STATES}; counties in ${ACS_COUNTY_STATES}"
 ACS_DIR="$DATA_DIR/census_acs/$ACS_YEAR"
 mkdir -p "$ACS_DIR"
 changed=0
 
 # Re-filter everything if the geography filters differ from the last run.
 # A download with no filters.txt counts as having used places in AZ CA MN OR,
-# counties in AZ and no county subdivisions.
-filters="places=${ACS_PLACE_STATES}|counties=${ACS_COUNTY_STATES}|county_subdivisions=${ACS_COUNTY_SUBDIVISION_STATES}"
+# counties in AZ (older runs also kept towns in CT, ME, NH and VT).
+filters="places=${ACS_PLACE_STATES}|counties=${ACS_COUNTY_STATES}"
 stale=0
 if [ -s "$ACS_DIR/geos.txt" ] && [ "$(cat "$ACS_DIR/filters.txt" 2>/dev/null || echo "places=AZ CA MN OR|counties=AZ|county_subdivisions=")" != "$filters" ]; then
   echo "  geography filters changed; filtering ACS files again"
   stale=1
 fi
 
-# The geography list, filtered to the chosen places, counties and county subdivisions.
+# The geography list, filtered to the chosen places and counties.
 geos="$ACS_DIR/geos.txt"
 geos_url="$ACS_BASE/documentation/Geos${ACS_YEAR}5YR.txt"
 if [ "$stale" = "1" ] || need "$geos"; then
   echo "  $(relpath "$geos")"
   fetch "$geos_url" "$TMP/geos_full.txt"
-  python3 -I - "$TMP/geos_full.txt" "$geos.part" "$ACS_PLACE_STATES" "$ACS_COUNTY_STATES" "$ACS_COUNTY_SUBDIVISION_STATES" <<'PY'
+  python3 -I - "$TMP/geos_full.txt" "$geos.part" "$ACS_PLACE_STATES" "$ACS_COUNTY_STATES" <<'PY'
 import sys
 src, dest = sys.argv[1], sys.argv[2]
-places, counties, cousubs = (set(a.split()) for a in sys.argv[3:6])
+places, counties = (set(a.split()) for a in sys.argv[3:5])
 with open(src, encoding="utf-8") as f, open(dest, "w", encoding="utf-8", newline="\n") as out:
     ix = {k: i for i, k in enumerate(f.readline().rstrip("\n").split("|"))}
     out.write("GEO_ID|STUSAB|SUMLEVEL|NAME\n")
@@ -189,7 +184,7 @@ with open(src, encoding="utf-8") as f, open(dest, "w", encoding="utf-8", newline
         if r[ix["COMPONENT"]] != "00":
             continue
         lvl, st = r[ix["SUMLEVEL"]], r[ix["STUSAB"]]
-        if (lvl == "160" and st in places) or (lvl == "050" and st in counties) or (lvl == "060" and st in cousubs):
+        if (lvl == "160" and st in places) or (lvl == "050" and st in counties):
             out.write("|".join([r[ix["GEO_ID"]], st, lvl, r[ix["NAME"]]]) + "\n")
             n += 1
 if n == 0:

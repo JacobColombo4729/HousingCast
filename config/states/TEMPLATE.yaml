@@ -22,15 +22,8 @@ state:
   abbr: ""                 # e.g. AZ
   fips: ""                 # two digits, e.g. "04"
 
-roles:                     # per policy (A1 §2.3; D-018): target | training | control | test | forward_test | none
-  adu: none
-  parking: none
-  fees: none
-
 forecast:
   last_census_year: null   # latest full year of Census permits held
-  start_years: []          # start years offered; past ones are back-tests (D-036)
-  baseline_years: 5
 
 geography:
   levels: [county, place]  # New England: [town]
@@ -59,7 +52,7 @@ categories:
     why: "Sets the baseline and is what the model is scored on. At least ten years, by place and year."
     where: "Census Building Permits Survey place files (scripts/get_data.sh, BPS_REGIONS). Add the South region for southern states."
     columns: [place_fips, place_name, county_fips, year, units]
-    builtin: "West, Midwest and Northeast states (South not yet downloaded)"
+    builtin: "West and Midwest states (set BPS_REGIONS to add the South or Northeast)"
 
   - key: homes_values
     label: "Homes, values and rents"

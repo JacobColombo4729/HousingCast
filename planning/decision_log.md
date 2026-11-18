@@ -928,6 +928,14 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `src/housing_model/baseline.py`, `src/housing_model/settings.py`, `config/parameters.yaml` (methods), `scripts/get_data.sh` (county files from 2000), `tests/test_baseline.py`, `notebooks/01_permits_baseline.ipynb`, `planning/plan_v5/plan_v5.tex`, `docs/guide/KEY_DECISIONS.md`.
 
+### D-117 · Clean out plan v4's data, settings and mockups
+- **Date:** 2026-11-18 · **Decided by:** Jacob
+- **Decision:** Remove what only plan v4's study across states, or the superseded dashboards, used. (1) `get_data.sh` downloads Census place files for the West and Midwest only (Arizona, New Mexico and the precedents in California, Oregon, Washington and Minnesota); the Northeast default and the ACS town (county subdivision) filter for CT, ME, NH and VT are removed. (2) `config/reform_events.yaml` keeps Arizona's six laws and the eight precedent reforms in California, Seattle, Portland, Oregon and Minneapolis; the eleven training, test and forward-test events in other states, the control states and the `role` field are removed. (3) State packs drop `roles`, `start_years` and `baseline_years`, replaced by D-116's tested baseline; Nevada's stub pack, the earlier thin-data example, is removed, since New Mexico now fills that role. (4) Dashboard mockups v1 to v3 are removed; v4 stays until Plan E's three views replace it, because `scripts/run.sh` serves it. (5) The pre-registration's version 1 (H1 to H7) moves unchanged to `planning/plan_v4/preregistration_v1.yaml`, and `config/preregistration.yaml` becomes a version 2 draft holding the ADU check, to be confirmed before that check runs (D-025 is kept: no pass mark is changed after a test runs). (6) Stale local files deleted (not in git): Northeast permit files, two superseded ACS joins and the November 9 ADU counts in `data/derived/`.
+- **Why:** they described a different model (D-111), and keeping them invites confusion for a reviewer and for agents reading the repository. Git history keeps everything removed.
+- **Alternatives considered:** keep them in an archive folder (rejected except for the pre-registration, which is a commitment record); keep Nevada as a third example (rejected: no data or law work behind it).
+- **Reversibility:** easy (git history).
+- **Where:** `scripts/get_data.sh`, `data/README.md`, `config/reform_events.yaml`, `config/states/`, `src/housing_model/settings.py`, `config/preregistration.yaml`, `planning/plan_v4/preregistration_v1.yaml`, `design/`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

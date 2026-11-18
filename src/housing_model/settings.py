@@ -21,7 +21,7 @@ EVENTS = os.path.join(ROOT, "config", "reform_events.yaml")
 PARAMETERS = os.path.join(ROOT, "config", "parameters.yaml")
 
 # Every state pack has these sections (config/states/TEMPLATE.yaml describes each one).
-PACK_SECTIONS = ("state", "roles", "forecast", "geography", "current_law", "future_law", "reforms", "status")
+PACK_SECTIONS = ("state", "forecast", "geography", "current_law", "future_law", "reforms", "status")
 # How sure we are of each assumed number, from measured to not yet known.
 LABELS = ("Observed", "Estimated", "Assumed", "To source")
 

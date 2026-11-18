@@ -1,4 +1,4 @@
-"""Build the real-data files the dashboard mockups load (dashboard_v2.html, dashboard_v3.html and v4).
+"""Build the real-data files the v4 dashboard mockup loads.
 
 Background: the HousingCast dashboard mockups (design/mockups/) show Arizona's housing on a map:
 how many new homes each county and city permitted each year, how many homes and people they
@@ -42,8 +42,6 @@ Also writes design/mockups/v4/data/ for the multi-tab v4 mockup (A6):
                                         reform events, download log digest with checksum
                                         verification, Mesa and Tempe ADU counts,
                                         Arizona coverage by threshold, commits
-    nv_pack.js       window.NV_PACK     Nevada stub pack: county boundaries and
-                                        Census BPS permits by county and year
     chat_docs.js     window.CHAT_DOCS   the committed project documents the Chat
                                         tab sends to Claude as context (D-045);
                                         teammates' names are replaced
@@ -302,10 +300,10 @@ def preregistration():
     import yaml
     with open(os.path.join(ROOT, "config", "preregistration.yaml"), encoding="utf-8") as f:
         doc = yaml.safe_load(f)
-    return {"version": str(doc["version"]), "confirmed": str(doc["confirmed"]), "seed": doc["seed"],
+    return {"version": str(doc["version"]), "confirmed": str(doc.get("confirmed")), "seed": doc.get("seed"),
             "hypotheses": [{"id": k, **{f: v.get(f) for f in ("claim", "test", "metric", "pass", "rationale", "tier")}}
-                           for k, v in doc["hypotheses"].items()],
-            "data_gates": {k: v for k, v in doc["data_gates"].items()}, "influence": doc["influence"],
+                           for k, v in (doc.get("hypotheses") or {}).items()],
+            "data_gates": dict(doc.get("data_gates") or {}), "influence": doc.get("influence"),
             "forward_predictions": doc.get("forward_predictions") or {}}
 
 
@@ -408,11 +406,10 @@ def git(*args):
         return None
 
 
-def write_v4(geo_counties, cities):
-    """Write site.js, nv_pack.js and chat_docs.js for the v4 mockup, and print a short summary.
+def write_v4(cities):
+    """Write site.js and chat_docs.js for the v4 mockup, and print a short summary.
 
     Args:
-        geo_counties: The national county outlines, for Nevada's stub pack.
         cities: Arizona's cities as built in main(), for the population-threshold counts.
     """
     os.makedirs(OUT4, exist_ok=True)
@@ -434,20 +431,11 @@ def write_v4(geo_counties, cities):
     }
     site["contract"], site["packs"] = state_packs()
     write_js("site.js", "SITE", site, OUT4)
-    # Nevada (state FIPS 32) stub pack.
-    nv_topo = az_counties_topology(geo_counties, "32")
-    nv_permits = permits_by_county("32")
-    names = {g["id"]: g["properties"]["name"] for g in nv_topo["objects"]["counties"]["geometries"]}
-    nv = {fips: {"name": names.get(fips, fips), "permits": [nv_permits.get(fips, {}).get(y, 0) for y in YEARS]}
-          for fips in names}
-    write_js("nv_pack.js", "NV_PACK", {"years": YEARS, "topology": nv_topo, "counties": nv,
-                                       "state_permits": [sum(c["permits"][i] for c in nv.values()) for i in range(len(YEARS))]}, OUT4)
     docs = chat_docs()
     write_js("chat_docs.js", "CHAT_DOCS", {"built": site["built"], "commit": site["commit"], "docs": docs}, OUT4)
     print(f"v4: chat docs {len(docs)}, {sum(len(d['text']) for d in docs):,} characters")
     print(f"v4: packs {list(site['packs'])}, contract {len(site['contract'])}, events {len(site['events'])}, digest {[(g['folder'], g['files'], g['match'], g['mismatch'], g['missing']) for g in site['digest']]}")
     print("v4: ADU counts", [(r['city'], r['year'], r['adu']) for r in site['adu_counts'] if r['year'] >= 2020])
-    print("v4: NV counties", len(nv), "state permits 2025", site and nv and sum(c['permits'][-1] for c in nv.values()))
 
 
 # --- Build everything ---
@@ -542,7 +530,7 @@ def main():
     print("AZ county arcs kept:", len(az_topo["arcs"]))
     print(f"places: {len(places)} ({sum(p['uninc'] for p in places)} unincorporated); missing coordinates: {no_coords}")
     print("events:", [(e['id'], e['date'], 'verify' if e['verify'] else 'ok') for e in events])
-    write_v4(geo_counties, cities)
+    write_v4(cities)
     print("place permits sum == state:", [sum(p['permits'][i] for p in places) for i in (0, 15)], state_permits[0], state_permits[15])
 
 

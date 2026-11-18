@@ -124,6 +124,6 @@ Updated: 2026-11-13
 | JUDGE-P1 | not_met | agent, human |  | 2026-11-13 |  |
 | JUDGE-P2 | not_met | agent, human |  | 2026-11-13 |  |
 | JUDGE-P3 | partial | agent, human |  | 2026-11-14 |  Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
-| JUDGE-P4 | partial | agent, human | `config/states/NV.yaml` | 2026-11-13 | Plan: demonstrate a state with less complete data (registry, maturity labels, state packs). |
+| JUDGE-P4 | partial | agent, human | `config/states/NM.yaml` | 2026-11-18 | New Mexico is the thin-data state (D-111): the same model on national data alone; the baseline already runs for it (D-116). |
 | JUDGE-W1 | not_applicable | human |  | 2026-11-13 | Reference: how the five criteria are weighted. Transparency carries the most weight and breaks ties (JUDGE-TIE). |
 | JUDGE-TIE | not_applicable | human |  | 2026-11-13 | One more reason Transparency comes first. |

@@ -837,9 +837,9 @@ status:
     status: "partial"
     check: ["agent", "human"]
     reviewer: "methods-reviewer"
-    evidence: ["config/states/NV.yaml"]
-    as_of: "2026-11-13"
-    notes: "Plan: demonstrate a state with less complete data (registry, maturity labels, state packs)."
+    evidence: ["config/states/NM.yaml"]
+    as_of: "2026-11-18"
+    notes: "New Mexico is the thin-data state (D-111): the same model on national data alone; the baseline already runs for it (D-116)."
 
   - id: "JUDGE-W1"
     status: "not_applicable"

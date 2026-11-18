@@ -39,8 +39,8 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
    median income (add HUD Income Limits to the probe and `get_data.sh`); savings per home in perspective;
    the uptake ramp; results by place type; the weakest assumption named. Then, if time: results against
    Arizona cities' published housing need (SB 1162), and a held-out California uptake test. *Claude, Jacob.*
-9. **Pre-register, then run the ADU check:** write the pass mark into a new version of
-   `config/preregistration.yaml` (D-111 retires plan v4's hypotheses), commit it, then test the model on
+9. **Pre-register, then run the ADU check:** fill in the version 2 draft of
+   `config/preregistration.yaml` (D-117; version 1 is archived in `planning/plan_v4/`), confirm and commit it, then test the model on
    Arizona cities or years it has not seen (Phoenix, Tucson, Queen Creek, or permits issued after the
    model is fixed). *Jacob, Claude.*
 10. **Tests of the core logic** with known answers and limiting cases (GATE-2, AVOID-5, JUDGE-M5), and a

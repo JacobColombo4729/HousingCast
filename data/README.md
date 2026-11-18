@@ -17,12 +17,19 @@ Requires bash, curl, python3 (standard library only) and `shasum` or `sha256sum`
 
 | Folder | Dataset | How |
 |---|---|---|
-| `data/raw/census_bps/` | Census Building Permits Survey, annual place files, 2010-2025, for the West (`we`), Midwest (`mw`) and Northeast (`ne`) regions: every state in those regions (34 states). In New England, permits are issued by towns, identified by the `FIPS MCD` code | Automatic |
-| `data/raw/census_acs/` | ACS 5-year (2020-2024) summary files: population (B01003), median household income (B19013), tenure (B25003), units in structure (B25024), median rent (B25064), median home value (B25077). Kept: places in AZ, CA, MN and OR; counties in AZ; towns (county subdivisions) in CT, ME, NH and VT. Filtered tables in `2024/`, joined into one CSV per filter set with estimate (`_E`) and margin of error (`_M`) columns | Automatic |
-| `data/raw/census_gazetteer/` | Census [Gazetteer](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html) place files (2024): each place's GEOID, name, land area and internal point (latitude and longitude). Arizona only by default. Used to place cities on maps | Automatic |
-| `data/raw/league_city_town/` | League of Arizona Cities and Towns, [Arizona City & Town Data](https://www.azleague.org/199/Arizona-City-Town-Data): one row per Arizona city and town with the 2024 Census population estimate, county, legislative district, incorporation date, services (including wastewater) and finances | Automatic |
-| `data/raw/az_city_permits/` | Building permits that mention ADUs, casitas or guest houses, from the open data portals of **Mesa** (2003 onward) and **Tempe** (2019 onward). Addresses, parcels, coordinates, applicant and contractor details are dropped at download; each property is replaced by an anonymous `site_key`. Cleaned into ADU counts by city and year by `src/housing_model/ingest/adu_permits.py` (see below) | Automatic |
-| `data/raw/ca_hcd_apr/` | California HCD Housing Element Annual Progress Report tables (A, A2, C-L), 2018-2025, with data dictionaries. Used only for the California test (H5) | Manual: download each table's CSV from https://www.hcd.ca.gov/apr (California Open Data) |
+| `data/raw/census_bps/` | Census Building Permits Survey, annual place files, 2010-2025, for the West (`we`) and Midwest (`mw`) regions: Arizona and New Mexico, and the reform precedents in California, Oregon, Washington and Minnesota | Automatic |
+| `data/raw/census_bps_county/` | Census Building Permits Survey, annual county files for every state, 2000-2025. They include unincorporated land, so the baseline uses them (D-116) | Automatic |
+| `data/raw/census_acs/` | ACS 5-year (2020-2024) summary files: population (B01003), median household income (B19013), median family income (B19113), tenure (B25003), units in structure (B25024), median rent (B25064), median home value (B25077). Kept: places in AZ, CA, MN, OR and NM; counties in AZ and NM. Joined into `acs5_2024_selected.csv` with estimate (`_E`) and margin of error (`_M`) columns | Automatic |
+| `data/raw/census_gazetteer/` | Census [Gazetteer](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html) place files (2024) for Arizona and New Mexico: each place's GEOID, name, land area and internal point. Used to place cities on maps | Automatic |
+| `data/raw/league_city_town/` | League of Arizona Cities and Towns, [Arizona City & Town Data](https://www.azleague.org/199/Arizona-City-Town-Data): one row per Arizona city and town with population, county and services | Automatic |
+| `data/raw/az_city_permits/` | Building permits that mention ADUs, casitas or guest houses, from the open data portals of **Mesa** (2003 onward) and **Tempe** (2019 onward). Addresses, parcels, coordinates, applicant and contractor details are dropped at download; each property is replaced by an anonymous `site_key`. Mesa and Tempe tune the model; they cannot test it (D-111) | Automatic |
+| `data/raw/census_soc/` | Survey of Construction public-use microdata: new single-family homes' prices, sizes and construction costs | Automatic |
+| `data/raw/fhfa_land/` | FHFA residential land prices by county, ZIP code and tract | Automatic |
+| `data/raw/freddie_pmms/` | Freddie Mac Primary Mortgage Market Survey (weekly mortgage rates) | Automatic |
+| `data/raw/ca_hcd_apr/` | California Annual Progress Reports, Table A2 (homes permitted by jurisdiction, year and kind, 2018 onward), selected columns | Automatic |
+| `data/raw/seattle_permits/` | Seattle permits that create or demolish homes, since 1990, selected columns | Automatic |
+
+Sources, licences and checksums for each are in `config/datasets.yaml` and `docs/DATA_PROVENANCE.md`.
 
 ### Settings
 
@@ -31,15 +38,16 @@ Environment variables change what is downloaded:
 | Setting | Default | Meaning |
 |---|---|---|
 | `DATA_DIR` | `data/raw` | Where files go |
-| `BPS_START`, `BPS_END` | `2010`, `2025` | Permit years |
-| `BPS_REGIONS` | `West Midwest Northeast` | Census regions for permit files |
+| `BPS_START`, `BPS_END` | `2010`, `2025` | Permit years (place files) |
+| `BPS_REGIONS` | `West Midwest` | Census regions for place files; add `South` or `Northeast` for other states |
+| `BPS_COUNTY_START` | `2000` | First year of county files |
 | `ACS_YEAR` | `2024` | ACS 5-year end year (table-based releases only; see notes) |
-| `ACS_TABLES` | the six tables above | ACS detailed tables |
-| `ACS_PLACE_STATES` | `AZ CA MN OR` | States whose places are kept |
-| `ACS_COUNTY_STATES` | `AZ` | States whose counties are kept |
-| `ACS_COUNTY_SUBDIVISION_STATES` | `CT ME NH VT` | States whose towns are kept |
+| `ACS_TABLES` | the seven tables above | ACS detailed tables |
+| `ACS_PLACE_STATES` | `AZ CA MN OR NM` | States whose places are kept |
+| `ACS_COUNTY_STATES` | `AZ NM` | States whose counties are kept |
+| `SOC_YEAR` | `2025` | Survey of Construction microdata year |
 | `GAZ_YEAR` | `2024` | Gazetteer year |
-| `GAZ_STATES` | `04` | State FIPS codes for Gazetteer place files |
+| `GAZ_STATES` | `04 35` | State FIPS codes for Gazetteer place files |
 | `LEAGUE_URL` | the League's XLSX link | Source of the city and town data |
 
 The ACS filters in use are recorded in `census_acs/<year>/filters.txt`. If they change, the ACS files are filtered again, so they never go stale.
@@ -52,8 +60,8 @@ Each automatic download is appended to `data/raw/download_log.tsv` with its UTC 
 
 - **BPS place files** have three header lines (two header rows and a blank row). `Number of Months Rep` is `0` when Census imputed the whole year; keep it as an imputation flag. Columns ending `rep` are reported-only counts.
 - **BPS counts by building type do not identify ADUs or most middle housing.** Use total units across states; ADU counts come from city and state sources.
-- **Joining BPS to ACS:** places join on `1600000US` + state FIPS + place FIPS. Arizona county unincorporated areas join to ACS counties (`0500000US04xxx`). **New England towns join on state plus the MCD code**, not the full county-subdivision ID: Connecticut replaced its counties with planning regions, so older permit files carry old county codes.
-- **ACS vintages:** the 2020-2024 files describe conditions after most training reforms. The 2015-2019 vintage exists only as a Census "prototype" with a CSV geography file, and 2012-2016 only in the older sequence-based format; neither is supported by the script yet. The Census Data API is not used because it now requires a key.
+- **Joining BPS to ACS:** places join on `1600000US` + state FIPS + place FIPS; counties on `0500000US` + state and county FIPS.
+- **ACS vintages:** The 2015-2019 vintage exists only as a Census "prototype" with a CSV geography file, and 2012-2016 only in the older sequence-based format; neither is supported by the script yet. The Census Data API is not used because it now requires a key.
 - **League city and town data:** the League updates the file without notice, so a later download may differ; the log records which version was used. No license is stated, so it stays out of git and only derived values (population, legislative district, wastewater service) are used until reuse terms are confirmed.
 
 ### Clean ADU counts for Arizona cities

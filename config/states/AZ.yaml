@@ -5,12 +5,9 @@ state:
   abbr: AZ
   fips: "04"
 
-roles: {adu: target, parking: target, fees: target}
 
 forecast:
   last_census_year: 2025
-  start_years: [2024, 2025, 2026]     # 2024 and 2025 are back-tests
-  baseline_years: 5
 
 geography:
   levels: [county, place]

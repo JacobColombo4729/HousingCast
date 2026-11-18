@@ -1,6 +1,9 @@
-# HousingCast reform-event table (task D6)
+# HousingCast reform-event table
 #
-# One entry per reform event used by the model. Each entry records:
+# One entry per law the model uses (D-111, D-117): Arizona's current law, which state packs list
+# in current_law and future_law, and the reforms behind the evidence view's precedents
+# (California, Seattle, Portland and Minneapolis; notebooks 3 and 4). Plan v4's training, test and
+# control states were removed on 2026-11-18 (D-117); git history keeps them. Each entry records:
 #   id              stable identifier
 #   place           state, and city where the event is local
 #   policy          adu | middle_housing | parking
@@ -13,7 +16,6 @@
 #   dates           enacted, effective, and compliance (when local rules had to
 #                   comply), as known
 #   citation        statute, session law or ordinance
-#   role            training | test | forward_test | target | sensitivity (D-018)
 #   status          verified | partly_verified | verify
 #   to_verify       what is still unconfirmed
 #   sources         where the citation and dates come from
@@ -22,11 +24,11 @@
 # or ordinance text before the event is used in a model run (plan v4 rule).
 
 version: 0.1
-updated: 2026-11-17
+updated: 2026-11-18
 
 events:
 
-  # ------------------------------------------------------------- Arizona (target)
+  # ------------------------------------------------- Arizona (current and future law)
   - id: AZ-2024-HB2720
     place: {state: AZ}
     policy: adu
@@ -35,7 +37,6 @@ events:
     coverage: Cities and towns over 75,000 residents
     dates: {enacted: 2024-05-21, effective: 2024-09-14, compliance: 2025-01-01}
     citation: Laws 2024, ch. 196 (HB 2720); A.R.S. § 9-461.18
-    role: target
     status: verified
     sources:
       - https://www.azleg.gov/legtext/56leg/2R/laws/0196.pdf
@@ -48,7 +49,6 @@ events:
     coverage: Unincorporated land in every county
     dates: {enacted: 2025-05-23, effective: null, compliance: 2026-01-01}
     citation: Laws 2025, ch. 217 (HB 2928); A.R.S. § 11-810.01
-    role: target
     status: partly_verified
     to_verify: The 2025 general effective date (likely late September 2025)
     sources:
@@ -63,7 +63,6 @@ events:
     coverage: Municipalities of 75,000 or more; single-family lots within one mile of the central business district, and at least 20% of any new development over ten contiguous acres
     dates: {enacted: null, effective: 2024-09-14, compliance: 2026-01-01}
     citation: HB 2721 (2024); A.R.S. § 9-462.13
-    role: target
     status: partly_verified
     to_verify: Session-law chapter and enacted date; the effective date is inferred from the statute's reference to development agreements in force on 2024-09-14
     sources:
@@ -77,7 +76,6 @@ events:
     coverage: Town of Queen Creek
     dates: {enacted: null, effective: null, compliance: null}
     citation: null
-    role: training                      # D-026: pre-2024 years train
     status: verify
     to_verify: Whether ADUs became by-right in 2015 or earlier, and the ordinance (requested in the Nov 11 records request, item 3)
     sources:
@@ -91,7 +89,6 @@ events:
     coverage: City of Tucson
     dates: {enacted: 2021-12-07, effective: 2022-01-07, compliance: null}
     citation: City of Tucson Ordinance No. 12131 (Unified Development Code amendment)
-    role: training
     status: verified
     notes: First adopted 2021-10-19; readopted after a reconsideration hearing on 2021-12-07; casitas permitted from 2022-01-07.
     sources:
@@ -105,102 +102,13 @@ events:
     coverage: City of Phoenix, owners of detached single-family homes
     dates: {enacted: 2023-09-06, effective: null, compliance: null}
     citation: null
-    role: training
     status: partly_verified
     to_verify: Ordinance number and exact effective date (reported as early November 2023); rules before the amendment (records request item 3)
     sources:
       - https://www.kjzz.org/2023-09-07/content-1856841-phoenix-approves-backyard-guest-houses-bans-them-short-term-rentals
 
-  # ------------------------------------------------------- ADU training states
-  - id: OR-2018-SB1051
-    place: {state: OR}
-    policy: adu
-    kind: mixed
-    rules_changed: [adu_allowed_with_each_detached_single_family_home]
-    coverage: Cities over 2,500 residents, and counties
-    dates: {enacted: 2017-08-15, effective: 2018-07-01, compliance: 2018-07-01}
-    citation: Or. Laws 2017, ch. 745 (SB 1051), § 6; ORS 197.312(5) (later renumbered; see ORS 197A.425)
-    role: training
-    status: verified
-    notes: The ADU subsection applies to permit applications submitted on or after 2018-07-01.
-    sources:
-      - https://apps.oregonlegislature.gov/liz/2017R1/Downloads/MeasureDocument/SB1051
-      - https://oregonlaws.org/ors/ors_197.312
 
-  - id: UT-2021-HB82
-    place: {state: UT}
-    policy: adu
-    kind: mixed
-    rules_changed: [internal_adus_permitted_use, parking_limits]
-    coverage: Municipalities statewide, in zones allowing primary single-family dwellings
-    dates: {enacted: 2021, effective: 2021-10-01, compliance: 2021-10-01}
-    citation: Laws of Utah 2021, ch. 102 (HB 82); Utah Code § 10-9a-530
-    role: training
-    status: verified
-    notes: Internal ADUs only (within the primary dwelling's footprint); amended in 2023.
-    sources:
-      - https://le.utah.gov/~2021/bills/hbillenr/HB0082.htm
-      - https://le.utah.gov/xcode/Title10/Chapter9a/C10-9a-S530_2021050520211001.pdf
-
-  - id: NH-2017-SB146
-    place: {state: NH}
-    policy: adu
-    kind: mixed
-    rules_changed: [attached_adus_required_where_single_family_allowed, owner_occupancy_may_be_required]
-    coverage: Every municipality with a zoning ordinance
-    dates: {enacted: 2016-03-16, effective: 2017-06-01, compliance: 2017-06-01}
-    citation: Laws 2016, ch. 6 (SB 146); RSA 674:71-73
-    role: training
-    status: verified
-    notes: Detached ADUs optional for municipalities. Pre-reform conditions use ACS 2015-2019 as a labeled approximation (D-023).
-    sources:
-      - https://legiscan.com/NH/text/SB146/2016
-      - https://nhmunicipal.org/node/658
-
-  - id: CT-2023-PA21-29
-    place: {state: CT}
-    policy: adu
-    kind: mixed
-    rules_changed: [accessory_apartments_as_of_right]
-    coverage: Municipalities that did not opt out before 2023-01-01
-    dates: {enacted: 2021, effective: 2023-01-01, compliance: 2023-01-01}
-    citation: Public Act 21-29; Conn. Gen. Stat. § 8-2o
-    role: training                      # only if three or more post-reform years exist (D-018)
-    status: partly_verified
-    to_verify: Enactment date; the list of municipalities that opted out (they are not treated)
-    sources:
-      - https://prdext3.cga.ct.gov/2021/ACT/PA/PDF/2021PA-00029-R00HB-06107-PA.PDF
-      - https://prdext3.cga.ct.gov/2024/rpt/pdf/2024-R-0190.pdf
-
-  - id: ME-2024-LD2003
-    place: {state: ME}
-    policy: adu
-    kind: mixed
-    rules_changed: [adu_allowed_with_single_family_dwelling]
-    coverage: Municipalities statewide
-    dates: {enacted: 2022-04-27, effective: 2022-08-08, compliance: 2024-01-01}
-    citation: P.L. 2021, ch. 672 (LD 2003); 30-A M.R.S. § 4364-B; compliance extended by P.L. 2023, ch. 192 (LD 1706)
-    role: training                      # only if three or more post-reform years exist (D-018)
-    status: verified
-    notes: Original ADU compliance date 2023-07-01, extended to 2024-01-01. Amended again in 2025.
-    sources:
-      - https://lldc.mainelegislature.org/Open/Laws/2021/2021_PL_c672.pdf
-      - https://www.maine.gov/decd/sites/maine.gov.decd/files/inline-files/DECD_LD%202003 October update.pdf
-
-  - id: VT-2023-ACT47
-    place: {state: VT}
-    policy: adu
-    kind: loosened                      # ADUs were already a permitted use before 2023 (to verify)
-    rules_changed: [adu_rules_no_stricter_than_single_unit_dwellings]
-    coverage: Municipalities statewide
-    dates: {enacted: 2023, effective: null, compliance: null}
-    citation: Act 47 of 2023 (S.100, "HOME Act"); 24 V.S.A. § 4412(1)(E)
-    role: training                      # only if three or more post-reform years exist (D-018)
-    status: verify
-    to_verify: Effective date of the ADU provisions; the earlier Vermont ADU requirement and its date
-    sources:
-      - https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT047/ACT047 As Enacted.pdf
-
+  # ---------------------------------------------- Reform precedents (evidence view)
   - id: WA-SEA-2019-ADU
     place: {state: WA, city: Seattle}
     policy: adu
@@ -209,30 +117,12 @@ events:
     coverage: City of Seattle, neighborhood residential zones
     dates: {enacted: 2019-07, effective: 2019-08-08, compliance: null}
     citation: City of Seattle Ordinance 125854
-    role: training
     status: verified
     notes: Seattle publishes ADU annual reports (2023, 2024) with counts, relevant to task D18.
     sources:
       - https://web5.seattle.gov/sdci/permits/common-projects/accessory-dwelling-units
       - https://seattle.gov/documents/Departments/OPCD/OngoingInitiatives/EncouragingBackyardCottages/OPCD-ADUAnnualReport2024.pdf
 
-  - id: WA-SPK-2022-ADU
-    place: {state: WA, city: Spokane}
-    policy: adu
-    kind: loosened
-    rules_changed: [owner_occupancy_removed_except_short_term_rentals]
-    coverage: City of Spokane
-    dates: {enacted: 2022-06-27, effective: 2022-08-07, compliance: null}
-    citation: null
-    role: training
-    status: partly_verified
-    to_verify: Ordinance number; other rule changes in the Phase 1 package
-    notes: Reported ADU permits disagree between sources (2021 - 21 or 40; 2022 - 39 or 51); use city data.
-    sources:
-      - https://spokesman.com/stories/2022/jul/06/aiming-to-increase-housing-options-spokane-city-co
-      - https://my.spokanecity.org/projects/shaping-spokane-housing/hap-phase-one
-
-  # ---------------------------------------------------------- middle housing
   - id: OR-2021-HB2001
     place: {state: OR}
     policy: middle_housing
@@ -241,7 +131,6 @@ events:
     coverage: Duplexes in cities of 10,000-25,000; full middle housing in cities over 25,000 and Portland-metro cities
     dates: {enacted: 2019, effective: null, compliance: {medium_cities: 2021-06-30, large_cities: 2022-06-30}}
     citation: Or. Laws 2019 (HB 2001); ORS 197.758
-    role: training
     status: partly_verified
     to_verify: Session-law chapter and compliance dates against the statute
     sources:
@@ -255,12 +144,11 @@ events:
     coverage: R2.5, R5 and R7 zones (RIP 1); R10 and R20 added in RIP 2
     dates: {enacted: 2020, effective: 2021-08-01, compliance: null}
     citation: City of Portland Residential Infill Project, parts 1 and 2 (RIP 2 effective 2022-07-01)
-    role: training
     status: verified
     sources:
       - City of Portland, Middle Housing Progress Report 2018-2024 (January 2025); see docs/references/REFERENCES.md
 
-  # ------------------------------------------------------------------ parking
+
   - id: MN-MPLS-2015-PARKING
     place: {state: MN, city: Minneapolis}
     policy: parking
@@ -269,7 +157,6 @@ events:
     coverage: City of Minneapolis, near transit
     dates: {enacted: 2015, effective: null, compliance: null}
     citation: null
-    role: training
     status: verify
     to_verify: Ordinance, effective date and exact scope
     sources:
@@ -283,68 +170,11 @@ events:
     coverage: City of Minneapolis
     dates: {enacted: 2021-05-14, effective: 2021-05-22, compliance: null}
     citation: Minneapolis off-street parking, loading and mobility amendment (2021)
-    role: training
     status: verified
     sources:
       - https://www2.minneapolismn.gov/business-services/planning-zoning/amendments/adopted-proposed/recently-adopted/off-street-parking-loading-mobility-amendment
 
-  # ------------------------------------------------------------ forward tests
-  - id: WA-2025-HB1337
-    place: {state: WA}
-    policy: adu
-    kind: loosened                      # many Washington cities already allowed ADUs
-    rules_changed: [two_adus_per_lot, owner_occupancy_limits, parking_limits]
-    coverage: Cities and counties planning under the Growth Management Act
-    dates: {enacted: 2023, effective: null, compliance: six months after each jurisdiction's next periodic plan update (2025-06-30 for central Puget Sound)}
-    citation: HB 1337 (2023); RCW 36.70A.680-.681
-    role: forward_test
-    status: partly_verified
-    to_verify: Session-law chapter; each jurisdiction's compliance date
-    sources:
-      - https://lawfilesext.leg.wa.gov/biennium/2023-24/Htm/Bill%20Reports/House/1337.E%20HBR%20FBR%2023.htm
 
-  - id: WA-2025-HB1110
-    place: {state: WA}
-    policy: middle_housing
-    kind: legalized
-    rules_changed: [middle_housing_by_city_size_tier]
-    coverage: Cities by population tier, under the Growth Management Act
-    dates: {enacted: 2023, effective: null, compliance: six months after each jurisdiction's next periodic plan update}
-    citation: HB 1110 (2023); RCW 36.70A.635
-    role: forward_test
-    status: verify
-    to_verify: Session-law chapter, tiers and compliance dates
-
-  - id: CO-2025-HB24-1152
-    place: {state: CO}
-    policy: adu
-    kind: mixed
-    rules_changed: [adu_accessory_use_with_single_unit_detached]
-    coverage: Subject jurisdictions (within certain metropolitan planning organizations)
-    dates: {enacted: 2024, effective: null, compliance: 2025-06-30}
-    citation: HB24-1152; C.R.S. § 29-35-401 to -405 (ADU rule at § 29-35-403)
-    role: forward_test
-    status: partly_verified
-    notes: The state reported 9% of subject jurisdictions fully compliant at the deadline; compliance status matters for coverage.
-    sources:
-      - https://dlg.colorado.gov/accessory-dwelling-units
-      - https://leg.colorado.gov/bills/hb24-1152
-
-  - id: CO-2025-HB24-1304
-    place: {state: CO}
-    policy: parking
-    kind: loosened
-    rules_changed: [no_parking_minimums_near_transit]
-    coverage: Residential buildings near transit within metropolitan planning organizations
-    dates: {enacted: 2024, effective: null, compliance: 2025-06-30}
-    citation: HB24-1304; C.R.S. § 29-35-303
-    role: forward_test
-    status: partly_verified
-    to_verify: One state release gives 2025-07-01 instead of 2025-06-30
-    sources:
-      - https://dlg.colorado.gov/compliance-framework-and-guidelines
-
-  # -------------------------------------------------- California (test, D-004)
   - id: CA-2017-SB1069
     place: {state: CA}
     policy: adu
@@ -353,7 +183,6 @@ events:
     coverage: Statewide
     dates: {enacted: 2016, effective: 2017-01-01, compliance: 2017-01-01}
     citation: SB 1069 and AB 2299 (2016); Gov. Code § 65852.2 (later recodified)
-    role: test
     status: partly_verified
     to_verify: Statute text; recodification section numbers
 
@@ -365,7 +194,6 @@ events:
     coverage: Statewide
     dates: {enacted: 2019, effective: 2020-01-01, compliance: 2020-01-01}
     citation: AB 68, AB 881 and SB 13 (2019); Gov. Code § 65852.2 (later recodified)
-    role: test                          # H5: predicted, never trained on
     status: partly_verified
     to_verify: Statute text; recodification section numbers
 
@@ -377,12 +205,5 @@ events:
     coverage: Statewide, near major transit stops
     dates: {enacted: 2022, effective: 2023-01-01, compliance: 2023-01-01}
     citation: AB 2097 (2022); Gov. Code § 65863.2
-    role: sensitivity                   # shown beside Minneapolis and Oregon, never alone
     status: partly_verified
     to_verify: Statute text
-
-# States used as controls (D-018): no comparable statewide reform during
-# 2010-2025. Confirm before use.
-controls:
-  - {state: NV, status: verify, to_verify: No statewide ADU, middle housing or parking-minimum law in the window}
-  - {state: ID, status: verify, to_verify: No statewide ADU, middle housing or parking-minimum law in the window}
