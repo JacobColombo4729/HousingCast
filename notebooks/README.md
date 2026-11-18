@@ -10,6 +10,8 @@ itself lives in `src/housing_model/`, with tests; the notebooks only call it.
 | [`02_cost_and_price.ipynb`](02_cost_and_price.ipynb) | Where do homes sell for well above their construction cost, and do those counties permit more? | The pro forma; the supply response check |
 | [`03_uptake_precedents.ipynb`](03_uptake_precedents.ipynb) | After a place allows ADUs or 2 to 6 homes, how many are permitted per 1,000 single-family homes each year? | `new_type_uptake`; the evidence view |
 | [`04_reform_outcomes.ipynb`](04_reform_outcomes.ipynb) | After California's ADU laws and Seattle's 2019 reform, how many ADUs and small multi-home buildings were permitted, and how fast? | The evidence view; a check on `new_type_uptake` |
+| [`05_building_costs.ipynb`](05_building_costs.ipynb) | What does a typical new home cost in each county, what is the land under a parking space worth, and how much do the soft cost share and required margin change whether homes pencil? Do the assumptions leave room for the homes builders actually sell? | The pro forma; `soft_cost_share`, `required_margin`, surface parking |
+| [`06_supply_response_and_uptake.ipynb`](06_supply_response_and_uptake.ipynb) | How much more building follows a cost cut, and how fast are newly allowed homes taken up? | `supply_response_to_cost`, `new_type_uptake`, `uptake_ramp_first_year_share` |
 
 **Every methodological choice is justified here.** When the model uses a method or setting, such as the
 baseline's window or cap, the notebook shows the data behind the choice, so a reader can check it.

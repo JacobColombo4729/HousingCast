@@ -52,7 +52,7 @@ parameters:
     unit: share of a project's total cost that is soft costs (design, permits, financing, overhead)
     label: Estimated
     source: "R1 p22: hard construction costs are about 70% of the total budget in its two case studies"
-    why: "Grosses up land, construction, parking and fees to a full project cost; the range is a team assumption."
+    why: "Grosses up land, construction, parking and fees to a full project cost; the range is a team assumption. Analysis: notebooks/05_building_costs.ipynb."
 
   required_margin:
     value: 0.15
@@ -61,7 +61,7 @@ parameters:
     unit: profit on total cost a builder needs before starting a project
     label: Assumed
     source: "Team assumption, to be checked against the minimum returns in R3 p10-12 and with a local builder"
-    why: "A project pencils when value exceeds cost by at least this margin; the range is wide on purpose."
+    why: "A project pencils when value exceeds cost by at least this margin; the range is wide on purpose. Analysis: notebooks/05_building_costs.ipynb."
 
   fee_per_unit:
     value: 50000
@@ -97,7 +97,7 @@ parameters:
     unit: dollars per space, mostly the value of the land the space uses
     label: To source
     source: "To compute: FHFA land prices by county (data inventory) times 330 sq ft per space including aisles (R5 p13)"
-    why: "Small buildings use surface spaces, so the structured figure overstates their cost; the cost is mostly the land the space takes."
+    why: "Small buildings use surface spaces, so the structured figure overstates their cost; the cost is mostly the land the space takes. Analysis: notebooks/05_building_costs.ipynb."
 
   supply_response_to_cost:
     value: null
@@ -106,7 +106,7 @@ parameters:
     unit: percent change in permits per percent change in what a builder can earn over cost
     label: To source
     source: "Candidates, awaiting a person's check (D-112): R31 Saiz (2010) Table VI p.1283, Phoenix 1.61, Tucson 1.42, Albuquerque 2.11; R32 Baum-Snow and Han (2024), about 0.3 for housing units at neighbourhood level"
-    why: "Turns a cost change (parking, fees) into a change in permits; the studies measure response to price, so treating a cost cut as an equal price rise is an assumption to state."
+    why: "Turns a cost change (parking, fees) into a change in permits; the studies measure response to price, so treating a cost cut as an equal price rise is an assumption to state. Analysis: notebooks/06_supply_response_and_uptake.ipynb."
 
   new_type_uptake:
     value: null
@@ -115,7 +115,7 @@ parameters:
     unit: new homes of a newly allowed type per 1,000 eligible single-family homes per year
     label: To source
     source: "Precedents: Portland (R9 p5, over 1,400 ADU and middle housing units, Aug 2021 to Jun 2024); Minneapolis (R2 p5, 65 duplexes and 20 triplexes, Jan 2020 to Jun 2022)"
-    why: "Brackets how fast owners and builders use a newly legal home type; to be converted to a rate per eligible home before use."
+    why: "Brackets how fast owners and builders use a newly legal home type; to be converted to a rate per eligible home before use. Analysis: notebooks/06_supply_response_and_uptake.ipynb."
 
   uptake_ramp_first_year_share:
     value: null
@@ -124,4 +124,4 @@ parameters:
     unit: share of the full yearly uptake reached in the first year after a reform
     label: To source
     source: "To calibrate on the California progress report and Seattle permit precedents (D-115)"
-    why: "Projects already in design were planned under the old rules, so the effect builds up over the first years."
+    why: "Projects already in design were planned under the old rules, so the effect builds up over the first years. Analysis: notebooks/06_supply_response_and_uptake.ipynb."
