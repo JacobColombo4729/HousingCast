@@ -55,8 +55,8 @@ number changes, change this list in the same commit, with the decision-log entry
 
 | Number | Placeholder used in conversation | Status |
 |---|---|---|
-| Cap rate for small rental buildings | About 5% (a Phoenix multifamily market report's 4.9%, Q2 2025; AI-found, not in references) | To source |
-| Operating costs as a share of rent | About 35% (no source) | To source |
+| Cap rate for small rental buildings | Assumption dial (D-125); default and range to source. Only figure so far: a Phoenix multifamily market report's 4.9% (Q2 2025; large buildings; AI-found, not in references) | To source |
+| Operating costs as a share of rent | Assumption dial (D-125); default and range to source. About 35% was used in conversation with no source | To source |
 
 ## In the dashboard mockups only (illustrative; not the model)
 

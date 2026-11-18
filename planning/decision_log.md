@@ -998,6 +998,16 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-125 · Cap rate and operating costs are assumption dials
+- **Date:** 2026-11-18 · **Decided by:** Jacob · **Settles:** part of O-14
+- **Decision:** The cap rate and the operating cost share, which turn the rents of ADUs and homes in 2 to 6 home buildings into a value (notebook 8), are assumption dials in the tool (D-121's "our estimates"), not fixed settings. Each has a default and a range that must be sourced under D-124 before the tool opens on them; until then the tool labels them placeholders and marks the ADU and middle housing results as depending on them. Their ranges feed the "what drives the answer" ranking.
+- **Why:** both are judgement-heavy and local; a user who knows their market (a lender, a builder) can set them, and a judge can see how much the result depends on them.
+- **Alternatives considered:** fixed values from a single market report (one figure, for large buildings, unchecked); valuing small rentals by sale price (rejected earlier: most ADUs cannot be sold separately).
+- **Reversibility:** easy.
+- **Where:** `planning/claims_ledger.md`, `planning/decision_log.md` (O-14).
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
@@ -1026,7 +1036,7 @@ Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
 | O-11 | ADU size | 600 sq ft (scenario minimum) everywhere; Mesa's detached median (873 sq ft) as Arizona's local layer; or read sizes from Mesa's permit descriptions first | Notebook 7 | Yes (ADU scenario) |
 | O-12 | Bedrooms an ADU and a 2-6 home unit rent like | ADU: 1-bedroom or studio; 2-6 homes: 2- or 3-bedroom | Notebook 8 | Yes (ADU and middle housing) |
 | O-13 | Missing or unreliable county rents | The state's renter-weighted ratio × the county's median rent, or the median rent unadjusted | Notebook 8 | Yes (New Mexico) |
-| O-14 | Cap rate and operating costs for rent-based values | Both To source (`planning/expert_questions.md` 1-2) | Claims ledger | Yes (ADU and middle housing) |
+| O-14 | Cap rate and operating costs for rent-based values | Assumption dials (D-125); defaults and ranges To source: published surveys, `planning/expert_questions.md` 1-2, or measured from Maricopa's sales of 2-4 unit buildings | Claims ledger | Yes (ADU and middle housing) |
 
 ## Already settled by entries above
 
