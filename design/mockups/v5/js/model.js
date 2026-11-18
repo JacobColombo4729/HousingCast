@@ -8,6 +8,8 @@
    planned engine (PRIORITY_QUEUE item 4) and is illustrative until the engine writes its results:
      ADUs and middle housing: newly eligible single-family lots x uptake per 1,000 a year x the ramp;
      parking and fees: baseline x supply response x saving per home / a new home's price.
+   The assumption sliders keep mockup v4's set (implementation, net new homes, where parking minimums
+   bind, cost saved, land-price absorption) alongside D-119's uptake, ramp and supply response.
    Each reform has two kinds of setting (D-121): policy dials (what the law does, defaulting to the
    challenge's scenario) and assumption dials (our estimates, from config/parameters.yaml, D-119).
    The range is the result with every assumption at the end of its range that lowers it, and at the
@@ -30,26 +32,31 @@ const MODEL = (function(){
       desc:"Allow an ADU on every single-family lot, with no added parking.",
       law:[{k:"threshold", label:"Cities and towns covered: population over", min:0, max:75000, step:500, def:0, unit:"pop", note:["0 (every city and town)","75,000"]}],
       est:[{k:"uptake", label:"Uptake, homes per 1,000 single-family homes a year", min:U.low, max:U.high, step:0.1, def:U.value, unit:"x1", badge:"est", dir:1, note:["0.8 Minneapolis","2.7 Portland"]},
-           {k:"ramp", label:"Share of the full rate reached in year one", min:R.low, max:R.high, step:0.05, def:R.value, unit:"pct", badge:"est", dir:1, note:["15% California","35% Seattle"]}]},
+           {k:"ramp", label:"Share of the full rate reached in year one", min:R.low, max:R.high, step:0.05, def:R.value, unit:"pct", badge:"est", dir:1, note:["15% California","35% Seattle"]},
+           {k:"theta", label:"How fully cities and HOAs let it work", min:0.2, max:1, step:0.01, def:1, unit:"pct", badge:"ass", dir:1, note:["20%","100% (like the evidence places)"]},
+           {k:"net", label:"Share of ADUs that are new homes", min:0.5, max:1, step:0.01, def:0.85, unit:"pct", badge:"est", dir:1, note:["50%","100%"]}]},
     mmh:{name:"Middle housing", long:"Middle housing: 2 to 6 homes per lot", color:"--c-mmh", scn:"SCN-2",
       desc:"Allow 2 to 6 homes on single-family lots, up to three stories.",
       law:[{k:"eligible", label:"Single-family lots newly allowed 2 to 6 homes", min:0, max:1, step:0.01, def:1, unit:"pct", note:["0%","100% (the scenario)"]},
            {k:"perlot", label:"Most homes allowed per lot", min:2, max:6, step:1, def:6, unit:"n", note:["2","6"], inert:true},
            {k:"stories", label:"Most stories allowed", min:1, max:3, step:1, def:3, unit:"n", note:["1","3"], inert:true}],
       est:[{k:"uptake", label:"Uptake, homes per 1,000 single-family homes a year", min:U.low, max:U.high, step:0.1, def:0.8, unit:"x1", badge:"est", dir:1, note:["0.8 Minneapolis","2.7 Portland"], warn:"Set to Minneapolis (0.8), the only middle-housing-only precedent; the shared central value (2.6) includes ADUs. A question for the team."},
-           {k:"ramp", label:"Share of the full rate reached in year one", min:R.low, max:R.high, step:0.05, def:R.value, unit:"pct", badge:"est", dir:1, note:["15%","35%"]}]},
+           {k:"ramp", label:"Share of the full rate reached in year one", min:R.low, max:R.high, step:0.05, def:R.value, unit:"pct", badge:"est", dir:1, note:["15%","35%"]},
+           {k:"theta", label:"How fully cities let it work", min:0.2, max:1, step:0.01, def:1, unit:"pct", badge:"ass", dir:1, note:["20%","100% (like the evidence places)"]},
+           {k:"net", label:"Share that are new homes (net of houses torn down)", min:0.5, max:1, step:0.01, def:0.85, unit:"pct", badge:"est", dir:1, note:["50%","100%"]}]},
     parking:{name:"Parking", long:"Parking minimums", color:"--c-parking", scn:"SCN-4",
       desc:"Reduce or remove minimum parking requirements for new homes.",
       law:[{k:"removed", label:"Share of required parking removed", min:0, max:1, step:0.05, def:1, unit:"pct", note:["0%","100% (removed)"]}],
-      est:[{k:"required", label:"Spaces required per home today", min:1, max:2, step:0.25, def:1.5, unit:"x2", badge:"ass", dir:1, note:["1","2"], warn:"Not yet sourced: typical local minimums, to read from state and city codes."},
-           {k:"kept", label:"Spaces builders would still provide", min:0.25, max:0.75, step:0.05, def:0.5, unit:"pct", badge:"ass", dir:-1, note:["25%","75%"], warn:"Not yet sourced; the challenge asks for this assumption to be stated (SCN-4)."},
-           {k:"structured", label:"Structured space", min:SP.low, max:SP.high, step:1000, def:SP.value, unit:"usd", badge:"est", dir:1, note:["$29,000 Phoenix","$99,000 Portland"]},
-           {k:"e", label:"Supply response", min:SUPPLY.min, max:SUPPLY.max, step:0.05, def:SUPPLY.def, unit:"x2", badge:"est", dir:1, note:["0.3","1.6"], warn:"Range from R31 and R32, pending a person's check; 0.95 is the middle, not a chosen value."}]},
+      est:[{k:"bind", label:"Projects where the minimum binds", min:0, max:0.6, step:0.01, def:0.3, unit:"pct", badge:"ass", dir:1, note:["0%","60%"], warn:"Projects that would build fewer spaces than required. Not yet sourced; the challenge asks for this assumption to be stated (SCN-4)."},
+           {k:"cost", label:"Parking cost saved per home", min:5000, max:60000, step:100, def:25000, unit:"usd", badge:"est", dir:1, note:["$5,000","$60,000"], warn:"About 1.5 spaces a home: a structured space costs $29,000 to $99,000 (R5); the land under a surface space $370 to $2,300 in Arizona (FHFA), plus paving still to source."},
+           {k:"e", label:"Supply response", min:SUPPLY.min, max:SUPPLY.max, step:0.05, def:SUPPLY.def, unit:"x2", badge:"est", dir:1, note:["0.3","1.6"], warn:"Range from R31 and R32, pending a person's check; 0.95 is the middle, not a chosen value."},
+           {k:"theta", label:"How fully cities implement it", min:0.2, max:1, step:0.01, def:1, unit:"pct", badge:"ass", dir:1, note:["20%","100%"]}]},
     fees:{name:"Fees", long:"Development fees", color:"--c-fees", scn:"SCN-5",
       desc:"Cut development fees by half from $50,000 a home.",
       law:[{k:"fee", label:"Fees per home today", min:5000, max:60000, step:1000, def:par("fee_per_unit").value, unit:"usd", note:["$5,000","$60,000 (benchmark $50,000)"]},
            {k:"cut", label:"Share of fees cut", min:0, max:1, step:0.05, def:par("fee_cut_share").value, unit:"pct", note:["0%","100% (benchmark 50%)"]}],
-      est:[{k:"e", label:"Supply response", min:SUPPLY.min, max:SUPPLY.max, step:0.05, def:SUPPLY.def, unit:"x2", badge:"est", dir:1, note:["0.3","1.6"], warn:"Range from R31 and R32, pending a person's check; 0.95 is the middle, not a chosen value."}]},
+      est:[{k:"phi", label:"Share absorbed by higher land prices", min:0, max:0.8, step:0.01, def:0.4, unit:"pct", badge:"ass", dir:-1, note:["0%","80%"], warn:"Part of a fee cut ends up in what landowners can charge, not in builders' margins."},
+           {k:"e", label:"Supply response", min:SUPPLY.min, max:SUPPLY.max, step:0.05, def:SUPPLY.def, unit:"x2", badge:"est", dir:1, note:["0.3","1.6"], warn:"Range from R31 and R32, pending a person's check; 0.95 is the middle, not a chosen value."}]},
   };
   const PKEYS = Object.keys(POLICIES);
   const params = {};
@@ -92,19 +99,13 @@ const MODEL = (function(){
   }
   /** The ramp: the share of the full yearly uptake in each of the five years (year one at r, year two halfway, then full). */
   const ramp = r => [r, (1+r)/2, 1, 1, 1];
-  /** The share of a new home's price that a parking change saves in county c: structured spaces for buildings of five or more homes, surface land for the rest. */
-  function parkingShare(c, P){
-    const C=st.counties[c], b=st.baseline.types, struct = b["5+"].central/d3.sum(TYPES,t=>b[t].central);
-    const landSqft = C.land_per_sqft ?? d3.mean(Object.values(st.counties), x=>x.land_per_sqft);
-    const surface = landSqft * PAR.surface_parking_square_feet_per_space.value;   // paving still to source (D-119)
-    const perSpace = struct*P.structured + (1-struct)*surface;
-    return P.required*P.removed*(1-P.kept)*perSpace/st.new_home_price;
-  }
+  /** The share of a new home's price a parking change saves, on average across projects: removed x where it binds x cost saved. */
+  const parkingShare = P => P.removed*P.bind*P.cost*P.theta/st.new_home_price;
   /** Homes reform k adds in county c in each forecast year, with settings P. */
   function countyPath(k, c, P){
-    if(k==="adu"){ const e=exposureADU(c,P.threshold); return ramp(P.ramp).map(f=>e*P.uptake/1000*f); }
-    if(k==="mmh"){ const e=st.counties[c].sf_homes*P.eligible; return ramp(P.ramp).map(f=>e*P.uptake/1000*f); }
-    const share = k==="parking" ? parkingShare(c,P) : P.fee*P.cut/st.new_home_price;
+    if(k==="adu"){ const e=exposureADU(c,P.threshold); return ramp(P.ramp).map(f=>e*P.uptake/1000*P.theta*P.net*f); }
+    if(k==="mmh"){ const e=st.counties[c].sf_homes*P.eligible; return ramp(P.ramp).map(f=>e*P.uptake/1000*P.theta*P.net*f); }
+    const share = k==="parking" ? parkingShare(P) : P.fee*P.cut*(1-P.phi)/st.new_home_price;
     return fut().map(y=>baselineYear(c,y)*P.e*share);
   }
   /** Reform k's settings with every assumption pushed to the end that lowers (side -1) or raises (side +1) the result. */
