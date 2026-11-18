@@ -65,8 +65,10 @@ const POLICY = (function(){
     <section>
       <div class="kicker">Propose a state law</div>
       <h2>Four reforms, each compared with current law</h2>
-      <p class="dek" style="margin-bottom:12px">Pick one or more to compare. Each starts at the challenge's benchmark scenario; change what the law does and our estimates below the chart.</p>
+      <p class="dek" style="margin-bottom:12px">Pick one or more to compare. Each starts at the challenge's benchmark scenario: set what the law does just below, and adjust our assumptions beside the chart.</p>
       <div class="policies" id="policies"></div>
+      <div class="card lawcard" id="lawcard"><div class="row between" style="gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">Set the proposed law</h3><p class="sub" style="margin:2px 0 0">What the state would enact. Starts at the challenge's scenario (<span id="scnid"></span>).</p></div><div class="tabs" id="lawtabs"></div></div>
+        <div class="sliders lawgrid" id="lawsliders"></div><div id="lawnote"></div><button class="btn ghost small" id="resetlaw" style="margin-top:12px">Reset to the challenge scenario</button></div>
       <div class="note-add"><b>Why they aren't added together:</b> the reforms compete for the same lots, builders and lenders, and a fee cut also makes some ADUs pay off. Adding the estimates would count some homes twice. With two or more selected, the chart shows a rough <b>package bracket</b> instead.</div>
     </section>
     <section>
@@ -82,10 +84,7 @@ const POLICY = (function(){
           <div class="legend" id="chartlegend"></div>
         </div>
         <div class="grid" style="align-content:start">
-          <div class="card"><div class="tabs" id="tabs"></div>
-            <div class="slgroup"><h3>The proposed law</h3><p class="sub">What the state would enact. Starts at the challenge's scenario (<span id="scnid"></span>).</p><div class="sliders" id="lawsliders"></div><button class="btn ghost small" id="resetlaw" style="margin-top:12px">Reset to the challenge scenario</button></div>
-            <div class="slgroup"><h3>Our estimates</h3><p class="sub">Uncertain numbers, within the ranges the evidence supports (D-119). The range on the chart runs from every estimate at its low end to its high end.</p><div class="sliders" id="estsliders"></div><button class="btn ghost small" id="resetest" style="margin-top:12px">Reset to our estimates</button></div>
-          </div>
+          <div class="card"><h3>Adjust the assumptions</h3><p class="sub">Continuous sliders, within ranges the evidence supports (D-119). The shaded range runs from every assumption at its low end to its high end.</p><div class="tabs" id="tabs"></div><div class="sliders" id="estsliders"></div><button class="btn ghost" id="resetest" style="margin-top:14px">Reset to our estimate</button></div>
           <div class="limits"><b>What this can't tell you:</b> which lots get built on; effects beyond five years; the effect of a package of reforms (the bracket is rough, not an estimate); how many permitted homes are finished. Scenario results are illustrative until the engine computes them.</div>
         </div>
       </div>
@@ -355,12 +354,15 @@ const POLICY = (function(){
     return "";
   }
   function buildSliders(){
-    document.getElementById("tabs").innerHTML = selected.map(k=>`<button style="--pc:var(${P[k].color})" aria-pressed="${k===active}" data-t="${k}">${P[k].name}</button>`).join("");
-    document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{ active=b.dataset.t; buildSliders(); refresh(true); });
+    const tabs = selected.map(k=>`<button style="--pc:var(${P[k].color})" aria-pressed="${k===active}" data-t="${k}">${P[k].name}</button>`).join("");
+    ["tabs","lawtabs"].forEach(id=>{ document.getElementById(id).innerHTML = tabs; });
+    document.querySelectorAll("#tabs button, #lawtabs button").forEach(b=>b.onclick=()=>{ active=b.dataset.t; buildSliders(); refresh(true); });
+    document.getElementById("lawcard").style.setProperty("--pc",`var(${P[active].color})`);
     document.getElementById("scnid").textContent = P[active].scn;
+    document.getElementById("lawnote").innerHTML = lawNote();
     for(const g of ["law","est"]){
       const box=document.getElementById(g+"sliders"); box.style.setProperty("--pc",`var(${P[active].color})`);
-      box.innerHTML = P[active][g].map(s=>slider(s, M.params[active][s.k], g==="law")).join("") + (g==="law" ? lawNote() : "");
+      box.innerHTML = P[active][g].map(s=>slider(s, M.params[active][s.k], g==="law")).join("");
       P[active][g].forEach(s=>{ const inp=document.getElementById("s-"+s.k);
         inp.addEventListener("input",()=>{ M.params[active][s.k]=+inp.value; document.getElementById("v-"+s.k).textContent=showVal(s,+inp.value); schedule(); }); });
     }

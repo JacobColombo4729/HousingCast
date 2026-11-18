@@ -320,3 +320,5 @@ a.tile{text-decoration:none;color:var(--ink)} a.tile:hover{box-shadow:0 0 0 2px 
 .warnnote{font-size:12px;color:var(--ill-ink);background:var(--ill);border-radius:6px;padding:4px 8px;margin-top:4px}
 .policy .scn{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
 .drawer-body ul{padding-left:18px} .drawer-body li{margin-bottom:6px}
+.lawcard{margin-top:14px;border-left:5px solid var(--pc)}
+.lawgrid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 28px;margin-top:12px}
