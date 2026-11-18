@@ -1,0 +1,379 @@
+reviewer: methods-reviewer
+date: 2026-11-18
+commit: 40d1115
+summary: >-
+  Since 2026-11-14 real, tested model code has arrived (a backtested baseline with ranges, a pro forma,
+  typical projects, config/parameters.yaml with sources and ranges, a claims ledger) but the two
+  deliverables a judge reads, docs/MODEL_AND_ASSUMPTIONS.md and docs/POLICY_SCENARIO_COMPARISON.md,
+  are still the unfilled template, and no scenario is modeled. An independent re-run of today's
+  notebooks 7 and 8 reproduces every quoted number, but several conclusions do not follow from them:
+  the national small-house cost ratio is inflated by regional mix (within-division it is about 1.02
+  to 1.17, not 1.06 to 1.26), the claims about Census capping run partly the wrong way, the bedroom
+  regex misses every plural ("2 bedrooms"), and the new-home premium of 1.55 is an artifact of
+  pooling Arizona with New Mexico (Arizona alone gives 1.42). The most important fix is to correct
+  those three method errors before any value enters config/parameters.yaml, then fill the Model &
+  Assumptions Overview from parameters.yaml and the claims ledger.
+items:
+
+  - id: PRIN-3
+    verdict: partly
+    evidence:
+      - config/parameters.yaml:37
+      - planning/claims_ledger.md:22
+      - docs/MODEL_AND_ASSUMPTIONS.md:13
+    reasoning: >-
+      Assumptions are allowed "provided those assumptions are clearly described and justified".
+      config/parameters.yaml now names each assumption with value, range, label, source and a reason,
+      and the claims ledger tracks status, which is a real advance. But the deliverable's "Core
+      Assumptions and Their Rationale" section is still the template prompt, and some justifications
+      are not honest yet: soft_cost_share_single_family (0.10) is chosen so that homes pencil
+      (parameters.yaml:66) yet is labelled Estimated / Data (checked).
+    fixes:
+      - Generate the assumptions table in docs/MODEL_AND_ASSUMPTIONS.md from config/parameters.yaml, as the file's header promises.
+      - Relabel calibrated or chosen values (single-family soft costs, trend cap, first-year ramp share) as Assumed, with the data that bounds them stated as evidence.
+
+  - id: SCOPE-1
+    verdict: partly
+    evidence:
+      - src/housing_model/baseline.py:301
+      - tests/test_baseline.py:80
+    reasoning: >-
+      Tools "should aggregate them to the state level". The baseline is computed per county (with a
+      Balance of State row) and per state, but the state row is projected separately from the state's
+      own totals, so county rows do not sum to it: re-run today for Arizona under the chosen trend
+      method, 3-4 unit homes are 269 a year statewide against 200 summed over counties, 1-unit 29,290
+      against 29,879. No scenario impacts exist to aggregate.
+    fixes:
+      - Either make the state central value the sum of county projections, or show the difference and say why; add a test that county rows plus Balance of State equal the state row for every type.
+      - When scenarios exist, test that place and county impacts sum to the state impact.
+
+  - id: SCOPE-2
+    verdict: partly
+    evidence:
+      - src/housing_model/baseline.py:1
+      - config/parameters.yaml:22
+      - tests/test_baseline.py:116
+      - docs/MODEL_AND_ASSUMPTIONS.md:25
+    reasoning: >-
+      "All tools must estimate a baseline scenario". A baseline is now computed by tested code
+      (flat or trend, chosen per state by a pre-fixed backtest, with ranges from past misses), which
+      satisfies the computing part, but it is not described in the deliverables and the D-036 ramp-up
+      of laws already in force is not in it.
+    fixes:
+      - Describe the baseline method, the chosen version per state and the headline figure with its range in docs/MODEL_AND_ASSUMPTIONS.md.
+      - State how laws already passed but still ramping (HB 2720, HB 2928) are treated in the baseline.
+
+  - id: SCOPE-3
+    verdict: partly
+    evidence:
+      - config/states/AZ.yaml:19
+      - src/housing_model/projects.py:23
+    reasoning: >-
+      "A Submission must model a baseline scenario plus at least three of the five benchmark policy
+      scenarios ... aggregated to the state level." Four reforms are configured for Arizona (ADU,
+      parking, fee cut, middle housing), and the cost engine prices only single-family homes so far
+      (KINDS = single_family); no scenario is modeled.
+    fixes:
+      - Settle which three (or four) scenarios are modeled and record it in a dated decision.
+      - Extend projects.KINDS to ADUs and 2 to 6 home buildings and run each scenario against the baseline at state level.
+
+  - id: SCOPE-5
+    verdict: partly
+    evidence:
+      - config/preregistration.yaml:10
+      - docs/MODEL_AND_ASSUMPTIONS.md:9
+    reasoning: >-
+      Teams "must clearly define and justify that choice". Units permitted is defined and justified in
+      planning files only; the deliverables do not state it.
+    fixes:
+      - Add an Outcome paragraph to docs/MODEL_AND_ASSUMPTIONS.md (units permitted, Census BPS, why permits, the gap to completions, ADU undercount).
+
+  - id: SCOPE-6
+    verdict: cannot_assess
+    evidence:
+      - docs/POLICY_SCENARIO_COMPARISON.md:14
+    reasoning: >-
+      Teams should show for each scenario how outputs change, what drives differences, sensitivity, and
+      "What the model cannot tell policymakers about the scenario." No scenario output exists; the
+      document is still the template.
+    fixes:
+      - Write the "cannot tell" part for each chosen scenario now; add the four-part card and a CI check when results exist.
+
+  - id: SCN-1
+    verdict: partly
+    evidence:
+      - config/states/AZ.yaml:21
+      - notebooks/07_small_building_costs.ipynb:241
+      - notebooks/07_small_building_costs.ipynb:300
+      - planning/claims_ledger.md:50
+    reasoning: >-
+      "Assume detached and semi-detached ADUs of at least 600 square feet are allowed, and no
+      additional parking is required." The words say ADUs up to at least 600 sq ft must be allowed;
+      notebook 7 and the ledger read 600 as "the smallest the challenge's scenario allows" and label an
+      ADU size of 600 as Benchmark, which the text does not say. Arizona's evidence (Mesa) is also
+      not clean: duplicated permits and 8 zero-area records sit in the detached figures (without them
+      227 permits, median 900, not 236 and 873), and a tennis-court permit is counted as an ADU. The
+      scenario is still configured as an HB 2720 extension and not yet modeled.
+    fixes:
+      - State in the deliverables that 600 sq ft is the size the scenario guarantees is allowed, and label the modeled ADU size as Assumed with its evidence.
+      - Drop duplicate and zero-area Mesa records and use the livable area stated in descriptions before settling Arizona's ADU size.
+
+  - id: SCN-2
+    verdict: partly
+    evidence:
+      - config/states/AZ.yaml:27
+      - notebooks/07_small_building_costs.ipynb:8
+      - planning/decision_log.md:993
+    reasoning: >-
+      "Model the effect of allowing 2-6 dwelling units on parcels currently restricted to
+      single-family use, with building heights up to three stories." The scenario is now configured
+      with 2-6 units and 3 stories, and notebook 7 supplies a per-home cost ratio, but no effect is
+      modeled, 5-6 home buildings are priced from the 3-4 unit ratio without evidence, and the 500-home
+      threshold of D-124 has no stated basis (Arizona's 3-4 unit ratio passes it while swinging from
+      0.61 to 1.19 between years).
+    fixes:
+      - Model the scenario on parcels restricted to single-family use and state how three-story height is reflected.
+      - Justify the 500-home threshold from the year-to-year spread of state ratios, or replace it with a shrinkage toward the national ratio.
+
+  - id: SCN-3
+    verdict: cannot_assess
+    evidence: []
+    reasoning: >-
+      "Teams should define major transit stops and justify their transit proximity threshold." The
+      transit scenario is not chosen or built.
+    fixes: []
+
+  - id: SCN-4
+    verdict: partly
+    evidence:
+      - config/states/AZ.yaml:23
+      - planning/claims_ledger.md:41
+      - planning/expert_questions.md:43
+    reasoning: >-
+      "Specify assumptions about developer-provided parking in the absence of mandates." The ledger now
+      honestly marks binding_share 0.3 and cost_saved_per_home 25,000 as unsupported and asks experts
+      about them, but they remain in config and the assumption is not stated in the deliverables.
+    fixes:
+      - State the developer-provided parking assumption in words in docs/MODEL_AND_ASSUMPTIONS.md and source or remove the two Arizona settings.
+
+  - id: AVOID-1
+    verdict: meets
+    evidence:
+      - config/states/AZ.yaml:13
+      - src/housing_model/baseline.py:1
+    reasoning: >-
+      "State- or region-level breadth and policy relevance will be prioritized over parcel-level
+      granularity." Results are county, place and state level for whole states; no parcel results.
+    fixes: []
+
+  - id: AVOID-2
+    verdict: partly
+    evidence:
+      - config/preregistration.yaml:6
+      - src/housing_model/baseline.py:1
+    reasoning: >-
+      "Machine learning approaches are welcome, but only if they include meaningful interpretability
+      and explainability components." The model built so far is transparent arithmetic (backtested
+      flat or trend baseline, pro forma), but the binding pre-registration still names a causal forest
+      with no explainability components defined.
+    fixes:
+      - Record whether the causal forest remains; if so, name its explainability outputs.
+
+  - id: AVOID-4
+    verdict: partly
+    evidence:
+      - src/housing_model/baseline.py:253
+      - config/parameters.yaml:50
+    reasoning: >-
+      "We prefer tools that present results as estimates, ranges, or sensitivity analyses rather than
+      single-point forecasts that claim precision." The baseline now has data-derived ranges (10th and
+      90th percentiles of past misses) and parameters have low and high values, but a series with fewer
+      than three past ratios silently gets a zero-width range (1.0, 1.0), and scenario results do not
+      exist yet.
+    fixes:
+      - Replace the zero-width fallback with the state's or nation's pooled range and flag it.
+      - Add the CI check that every published result has low, middle and high values.
+
+  - id: JUDGE-T1
+    verdict: partly
+    evidence:
+      - src/housing_model/proforma.py:1
+      - src/housing_model/projects.py:1
+      - docs/MODEL_AND_ASSUMPTIONS.md:25
+    reasoning: >-
+      "Assumptions, model architecture, and logic are clearly defined and interpretable." The code is
+      readable and well documented (pro forma line by line, typical project inputs listed), but the
+      Methodological Approach section a judge reads is still the template prompt.
+    fixes:
+      - Write the Methodological Approach section: baseline, typical project, pencil test, how a policy changes inputs, how permits respond.
+
+  - id: JUDGE-T4
+    verdict: cannot_assess
+    evidence:
+      - docs/MODEL_AND_ASSUMPTIONS.md:31
+    reasoning: >-
+      "Sensitivity considerations: how changes in inputs affect outputs." Parameter ranges exist but no
+      model output has been run across them; the Sensitivity Notes section is the template.
+    fixes:
+      - Once scenarios run, report one-at-a-time sensitivity over every parameter's low-high range.
+
+  - id: JUDGE-M1
+    verdict: partly
+    evidence:
+      - src/housing_model/proforma.py:20
+      - design/build_dashboard_data.py:247
+      - config/parameters.yaml:66
+    reasoning: >-
+      "Alignment with economic and land-use logic." The pencil test (value against land, construction,
+      fees, soft costs and margin) is sound logic. Two parts are not: the new-home premium divides a
+      Mountain-division new-home price by the average existing value of every configured state, so
+      adding New Mexico raised Arizona's home values by about 9% (premium 1.42 for Arizona alone, 1.55
+      pooled); and single-family soft costs were set to 0.10 because 0.30 made nothing pencil, while
+      the cited evidence (12 to 20% of price for soft costs and margin together) is below the 22% that
+      0.10 plus the 15% margin require, so houses pencil mainly because values are overstated.
+    fixes:
+      - Compute the premium per state (or per division against that division's own counties), with survey weights, and test that adding a state does not change another state's inputs.
+      - Recheck single-family soft costs and margin against the evidence once values are corrected, rather than tuning them to make homes pencil.
+
+  - id: JUDGE-M2
+    verdict: partly
+    evidence:
+      - config/parameters.yaml:37
+      - notebooks/07_small_building_costs.ipynb:286
+      - notebooks/07_small_building_costs.ipynb:296
+      - notebooks/08_rents_by_home_size.ipynb:169
+      - design/build_dashboard_data.py:365
+    reasoning: >-
+      "Validity of parameter choices." Most parameters now have values, ranges and sources, and nothing
+      from notebooks 7 and 8 has entered config yet, which is right. But the candidate values have
+      method errors: (1) the national small-house ratio pools divisions while 32% of small houses
+      (weighted) are in the Pacific against 8% of all houses; holding division fixed the ratio is
+      1.02 (every house) to 1.17 (without capped) at 1,000 sq ft, not 1.06 to 1.26, and the only
+      well-sampled division (Pacific, 142 small houses) gives 0.93, which the notebook dismisses as
+      noise; (2) most capping among small houses is on price (63 of 191), not area (62), and dropping
+      only area-capped houses moves the ratio just 1.06 to 1.09, while the bottom price cap raises
+      cheap houses' prices and the top cap lowers large houses' prices, both pushing the "every house"
+      ratio up, so the finding that it is "likely low" is not supported and the "without capped"
+      column (which drops houses by their price) is biased upward; (3) the bedroom regex cannot match
+      plurals, so 15 two-bedroom and 6 three-bedroom ADUs become 5 and 1, and 2 of 5 "studios" are an
+      art studio and an ADU with a bedroom; the corrected count is 25 one-bedroom of 46 numbered,
+      not "mostly 1-bedroom"; (4) the $559,000 new-home price is an unweighted median (weighted:
+      $536,000).
+    fixes:
+      - Estimate the small-house ratio within divisions (division fixed effects or reweighting) and treat capped values as censored or use a median-based ratio, then restate the range.
+      - Fix the bedroom regex (BEDROOMS?, BEDS?, BD, number words) and recount; treat studio mentions by hand.
+      - Use survey weights for the SOC median sale price.
+
+  - id: JUDGE-M3
+    verdict: partly
+    evidence:
+      - config/parameters.yaml:50
+      - config/parameters.yaml:133
+      - config/parameters.yaml:142
+      - planning/claims_ledger.md:49
+    reasoning: >-
+      "Reasonableness of sensitivity ranges." Ranges now exist and several are sourced (structured
+      parking 29,000-99,000 from R5; uptake 0.8-2.7 from three precedents). Others are not reasonable
+      as stated: uptake's central 2.6 sits at the top of its range; the first-year ramp 0.15-0.35 rests
+      on two pandemic-year points; soft costs 0.20-0.35 and margin 0.10-0.20 are team choices; and the
+      proposed small-house range 1.06-1.26 is shifted up by regional mix and by dropping houses on their
+      price (about 1.02-1.17 within divisions).
+    fixes:
+      - Give each range a stated rule (observed spread, published interval) and recompute the small-house range after the fixes under JUDGE-M2.
+
+  - id: JUDGE-M4
+    verdict: partly
+    evidence:
+      - config/states/AZ.yaml:16
+      - config/states/AZ.yaml:17
+      - config/states/AZ.yaml:25
+      - config/parameters.yaml:77
+      - planning/claims_ledger.md:48
+      - notebooks/07_small_building_costs.ipynb:308
+    reasoning: >-
+      "Internal consistency." Inconsistencies remain or are new: HB 2928 is still in both current_law
+      and future_law; the $50,000 fee is set twice (parameters.yaml fee_per_unit and AZ.yaml
+      benchmark_fee); state baseline rows do not equal the sum of county rows (SCOPE-1); one state's
+      inputs change when another state is added (premium); and the ledger lists Arizona's 3-4 unit ratio
+      0.75 as decided while notebook 7 lists it "for decision". Notebook 7's merge also double-counts two
+      Mesa permits.
+    fixes:
+      - List HB 2928 once, keep one fee setting, and make the ledger match the notebook's open decisions.
+      - Add CI checks: county rows sum to state rows; a state's results do not change when another state pack is added.
+
+  - id: JUDGE-P1
+    verdict: cannot_assess
+    evidence:
+      - docs/POLICY_SCENARIO_COMPARISON.md:26
+    reasoning: >-
+      "Drivers behind differences across scenarios." No scenario results exist.
+    fixes:
+      - After results exist, decompose each scenario's effect into exposure, feasibility and uptake terms.
+
+  - id: JUDGE-P2
+    verdict: cannot_assess
+    evidence:
+      - planning/expert_questions.md:13
+    reasoning: >-
+      "Which assumptions matter most, with evidence they are reasonable." No sensitivity results rank the
+      assumptions. The expert questions are a good start but omit the parameter that most drives the ADU
+      and middle housing results (new_type_uptake, 2.6 per 1,000 homes), the new-home value premium,
+      and whether homeowners' ADU decisions follow a pencil test at all.
+    fixes:
+      - Add expert questions on uptake, new-home values and homeowner ADU motives; rank assumptions once sensitivity runs.
+
+  - id: JUDGE-P3
+    verdict: partly
+    evidence:
+      - notebooks/08_rents_by_home_size.ipynb:16
+      - docs/MODEL_AND_ASSUMPTIONS.md:27
+      - docs/POLICY_SCENARIO_COMPARISON.md:35
+    reasoning: >-
+      "What the model cannot say, and where it can be appropriately applied." The notebooks state limits
+      well (rents of all rentals, declared values run low, contractor-built houses stand in for ADUs), but
+      the Limitations, Intended Users and "What the Tool Cannot Say" sections are still template prompts.
+    fixes:
+      - Write those sections, carrying over the limits stated in notebooks 5 to 8 and the claims ledger.
+
+  - id: JUDGE-P4
+    verdict: partly
+    evidence:
+      - config/states/NM.yaml:2
+      - tests/test_baseline.py:131
+      - notebooks/08_rents_by_home_size.ipynb:194
+    reasoning: >-
+      Participants "demonstrating the ability to apply their methodology to states with less complete
+      data will be judged more favorably". New Mexico now runs the baseline from national data alone and
+      notebooks 7 and 8 show where its data are thin (13 states use the national 3-4 unit ratio; many New
+      Mexico county rents missing or unreliable), but no scenario has been applied to it yet.
+    fixes:
+      - Run every chosen scenario for New Mexico and show how ranges widen where state data fall back to national values.
+
+  - id: TG-35
+    verdict: partly
+    evidence:
+      - src/housing_model/baseline.py:1
+      - docs/MODEL_AND_ASSUMPTIONS.md:1
+    reasoning: >-
+      The template says: "Favor clarity and honest, policy-relevant insight over forecasting complexity."
+      What is built is simple and readable; honesty is undercut where values are tuned to an outcome
+      (soft costs) and where notebook findings overstate what the data show (regional noise, capping
+      direction, bedroom counts). The deliverable that should explain it is unwritten.
+    fixes:
+      - Correct the notebook findings listed under JUDGE-M2 and explain the method in plain language in docs/MODEL_AND_ASSUMPTIONS.md.
+
+  - id: TG-36
+    verdict: partly
+    evidence:
+      - config/parameters.yaml:9
+      - src/housing_model/ingest/adu_permits.py:67
+      - src/housing_model/baseline.py:253
+    reasoning: >-
+      The template asks to "Keep assumptions explicit, named, and separated from mechanics" with "clear
+      parameter definitions." parameters.yaml now defines fields and most assumptions well, but some
+      numbers that shape results still sit in code and are absent from the claims ledger:
+      DEDUP_WINDOW_DAYS = 540, the 10th/90th percentile range and its fewer-than-3 fallback, the
+      B25024 single-family definition, the 2021-2025 cost window, and the Portland and Minneapolis
+      precedent figures in design/build_dashboard_data.py.
+    fixes:
+      - Move these into parameters.yaml (or list them in the ledger with their evidence), so the ledger rule "every number the model uses" holds.
