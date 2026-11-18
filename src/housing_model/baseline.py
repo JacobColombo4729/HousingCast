@@ -93,7 +93,32 @@ def miss(actual, predicted):
     return abs(math.log((actual + 1) / (predicted + 1)))
 
 
-def backtest(series, candidates, horizon, cap, first_origin):
+def past_forecasts(yearly, candidate, horizon, cap, first_origin):
+    """List one series' past forecasts under one method: what it predicted and what happened.
+
+    Args:
+        yearly: {year: homes permitted}.
+        candidate: The {"method", "years"} version.
+        horizon: Years forecast from each starting year.
+        cap: The trend's yearly cap.
+        first_origin: The first year to stand in; later ones follow until the horizon runs out of data.
+
+    Returns:
+        A list of (starting year, forecast total, actual total) for the horizon after each start.
+    """
+    years = sorted(yearly)
+    out = []
+    for i, origin in enumerate(years):
+        if origin < first_origin or i + 1 < candidate["years"] or i + horizon >= len(years):
+            continue
+        history = [yearly[y] for y in years[: i + 1]]
+        predicted = sum(forecast(history, candidate["method"], candidate["years"], horizon, cap))
+        actual = sum(yearly[y] for y in years[i + 1: i + 1 + horizon])
+        out.append((origin, predicted, actual))
+    return out
+
+
+def backtest(series, candidates, horizon, cap, first_origin, weighted=True):
     """Score each candidate method on history, standing in each past year and forecasting five ahead.
 
     Args:
@@ -102,25 +127,20 @@ def backtest(series, candidates, horizon, cap, first_origin):
         horizon: Years forecast from each starting year.
         cap: The trend's yearly cap.
         first_origin: The first year to stand in; later ones follow until the horizon runs out of data.
+        weighted: Weight each forecast's miss by its size (actual plus forecast), so the score reflects
+            where most homes are built; False counts every county and type equally.
 
     Returns:
-        A list of rows, one per candidate, with its weighted typical miss, how many forecasts were
-        scored, and per-key ratios of actual to forecast five-year totals (used for ranges).
+        A list of rows, one per candidate, with its typical miss, how many forecasts were scored, and
+        per-key ratios of actual to forecast five-year totals (used for ranges).
     """
     results = []
     for candidate in candidates:
         total_miss, total_weight, scored = 0.0, 0.0, 0
         ratios = defaultdict(list)
         for key, yearly in series.items():
-            years = sorted(yearly)
-            for i, origin in enumerate(years):
-                if origin < first_origin or i + 1 < candidate["years"] or i + horizon >= len(years):
-                    continue
-                history = [yearly[y] for y in years[: i + 1]]
-                predicted = sum(forecast(history, candidate["method"], candidate["years"], horizon, cap))
-                actual = sum(yearly[y] for y in years[i + 1: i + 1 + horizon])
-                # Bigger counties weigh more, so the score reflects where most homes are built.
-                weight = actual + predicted
+            for _, predicted, actual in past_forecasts(yearly, candidate, horizon, cap, first_origin):
+                weight = actual + predicted if weighted else 1.0
                 total_miss += miss(actual, predicted) * weight
                 total_weight += weight
                 scored += 1
@@ -129,6 +149,77 @@ def backtest(series, candidates, horizon, cap, first_origin):
         results.append({**candidate, "typical_miss": total_miss / total_weight if total_weight else 0.0,
                         "forecasts_scored": scored, "ratios": dict(ratios)})
     return results
+
+
+def building_type(key):
+    """Return the building type of a series key: (county, type) for counties, or the type itself."""
+    return key[1] if isinstance(key, tuple) else key
+
+
+def pooled_ratios(ratios):
+    """Pool past actual-over-forecast ratios across counties, by building type.
+
+    One county has at most about a dozen past forecasts, too few to set a 10th to 90th percentile
+    range that holds out of sample (notebooks/01_permits_baseline.ipynb); pooling every county's
+    forecasts for the same building type gives hundreds.
+
+    Args:
+        ratios: {key: [ratios]} from backtest().
+
+    Returns:
+        {building type: [ratios]}.
+    """
+    pooled = defaultdict(list)
+    for key, values in ratios.items():
+        pooled[building_type(key)] += values
+    return dict(pooled)
+
+
+def coverage(series, choice, horizon, cap, first_origin, first_checked, pool=True, ranges_from=None):
+    """Check the range out of sample: how often the actual total fell inside the range known at the time.
+
+    For each series and each starting year from first_checked, the range is built only from forecasts
+    whose outcome was already known in that year, as project() builds it, and the actual five-year
+    total is compared with it. A 10th to 90th percentile range should hold the actual about 80% of the
+    time.
+
+    Args:
+        series: {key: {year: homes}} to check.
+        choice: The {"method", "years"} version.
+        horizon: Years ahead.
+        cap: The trend's yearly cap.
+        first_origin: The first starting year whose outcome may feed a range.
+        first_checked: The first starting year to check.
+        pool: Build each range from every series of the same building type (True), or from the
+            series' own past only (False).
+        ranges_from: The series whose past forecasts set the ranges; the checked series when None
+            (for example, county series can set the ranges for state totals).
+
+    Returns:
+        A dict with "checked" (forecasts with at least three earlier outcomes), "inside", "below",
+        "above" and "share_inside".
+    """
+    source = series if ranges_from is None else ranges_from
+    history = {key: past_forecasts(yearly, choice, horizon, cap, first_origin) for key, yearly in source.items()}
+    counts = {"checked": 0, "inside": 0, "below": 0, "above": 0}
+    for key, yearly in series.items():
+        if pool:
+            pool_keys = [k for k in history if building_type(k) == building_type(key)]
+        else:
+            pool_keys = [key] if key in history else []
+        for origin, predicted, actual in past_forecasts(yearly, choice, horizon, cap, first_origin):
+            if origin < first_checked or predicted <= 0:
+                continue
+            known = [a / p for k in pool_keys for o, p, a in history[k] if o + horizon <= origin and p > 0]
+            if len(known) < 3:
+                continue
+            low = predicted * min(percentile(known, 0.1), 1.0)
+            high = predicted * max(percentile(known, 0.9), 1.0)
+            counts["checked"] += 1
+            side = "below" if actual < low else "above" if actual > high else "inside"
+            counts[side] += 1
+    counts["share_inside"] = counts["inside"] / counts["checked"] if counts["checked"] else 0.0
+    return counts
 
 
 def project(yearly, choice, ratios, horizon, cap):
@@ -186,19 +277,23 @@ def for_state(abbr, folder, parameters=None, setup=None):
     best = min(tested, key=lambda r: r["typical_miss"])
     choice = {"method": best["method"], "years": best["years"]}
 
+    # Ranges come from every county's past forecasts for the same building type, pooled: one county's
+    # dozen forecasts gave ranges that held the actual only about half the time out of sample, pooled
+    # ones about 70 to 90% (notebooks/01_permits_baseline.ipynb, D-118).
+    ranges = pooled_ratios(best["ratios"])
     counties = []
     for key, yearly in sorted(counties_series.items()):
         counties.append({"county_fips": key[0], "type": key[1],
-                         **project(yearly, choice, best["ratios"].get(key, []), horizon, cap)})
+                         **project(yearly, choice, ranges.get(key[1], []), horizon, cap)})
 
-    # The state's range is read from its own yearly totals: adding up counties' percentiles would not
-    # give the state's percentile, because counties' good and bad years do not all coincide.
+    # The state's central value is forecast from its own yearly totals, which are steadier than any
+    # county; its range uses the same pooled county ratios, which held the statewide actual 81 to 96%
+    # of the time out of sample, so it errs on the wide side.
     statewide = defaultdict(lambda: defaultdict(int))
     for r in rows:
         statewide[r["type"]][r["year"]] += r["units"]
     state_series = {kind: dict(statewide[kind]) for kind in TYPES}
-    state_ratios = backtest(state_series, [choice], horizon, cap, first_origin)[0]["ratios"]
-    state = [{"type": kind, **project(state_series[kind], choice, state_ratios.get(kind, []), horizon, cap)}
+    state = [{"type": kind, **project(state_series[kind], choice, ranges.get(kind, []), horizon, cap)}
              for kind in TYPES]
     scores = [{k: r[k] for k in ("method", "years", "typical_miss", "forecasts_scored")} for r in tested]
     return {"backtest": scores, "choice": choice, "counties": counties, "state": state}

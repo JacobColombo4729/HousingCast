@@ -65,6 +65,39 @@ class BacktestTests(unittest.TestCase):
         self.assertEqual(baseline.miss(99, 99), 0.0)
         self.assertAlmostEqual(baseline.miss(109, 99), math.log(1.1))
 
+    # Unweighted scoring counts each forecast once: two series, one forecast each; the second forecasts
+    # 50 homes over five years and 100 are built.
+    def test_unweighted_score_is_a_plain_average(self):
+        exact = {2000 + t: 10 for t in range(7)}            # flat 10s: the flat average is exact
+        doubled = {**{2000 + t: 10 for t in range(2)}, **{2002 + t: 20 for t in range(5)}}
+        scores = baseline.backtest({"a": exact, "b": doubled}, [{"method": "flat", "years": 2}], 5, 0.5, 2001,
+                                   weighted=False)
+        self.assertEqual(scores[0]["forecasts_scored"], 2)
+        self.assertAlmostEqual(scores[0]["typical_miss"], math.log(101 / 51) / 2)
+
+
+class CoverageTests(unittest.TestCase):
+    """Check the out-of-sample test of the range."""
+
+    # Counties' ratios are pooled by building type; a state's own keys are already types.
+    def test_pooled_ratios(self):
+        ratios = {("001", "1"): [1.0, 2.0], ("003", "1"): [3.0], ("001", "5+"): [0.5], "2": [1.5]}
+        self.assertEqual(baseline.pooled_ratios(ratios), {"1": [1.0, 2.0, 3.0], "5+": [0.5], "2": [1.5]})
+
+    # A steady series forecast by the flat average: every ratio is 1, so every actual sits inside its range.
+    def test_perfect_forecasts_are_all_inside(self):
+        steady = {2000 + t: 100 for t in range(25)}
+        result = baseline.coverage({"a": steady}, {"method": "flat", "years": 3}, 5, 0.5, 2003, 2012)
+        self.assertGreater(result["checked"], 0)
+        self.assertEqual(result["share_inside"], 1.0)
+
+    # A sudden boom after a level history lands above every range built from the quiet years.
+    def test_a_boom_lands_above(self):
+        boom = {**{2000 + t: 100 for t in range(15)}, **{2015 + t: 400 for t in range(10)}}
+        result = baseline.coverage({"a": boom}, {"method": "flat", "years": 3}, 5, 0.5, 2003, 2010)
+        self.assertGreater(result["above"], 0)
+        self.assertEqual(result["checked"], result["inside"] + result["below"] + result["above"])
+
 
 class StateTests(unittest.TestCase):
     """Check the baseline for whole states, read through their state packs."""

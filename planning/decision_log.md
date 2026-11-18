@@ -936,6 +936,14 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy (git history).
 - **Where:** `scripts/get_data.sh`, `data/README.md`, `config/reform_events.yaml`, `config/states/`, `src/housing_model/settings.py`, `config/preregistration.yaml`, `planning/plan_v4/preregistration_v1.yaml`, `design/`.
 
+### D-118 · The baseline's range: pooled by building type, after an out-of-sample check
+- **Date:** 2026-11-18 · **Decided by:** Jacob
+- **Decision:** Each county's and the state's 10th to 90th percentile range now comes from the past forecasts of every county in the state for the same building type, pooled, instead of the county's own past forecasts (D-116). The state's central value is still forecast from its own totals. Three checks of D-116's choices are added to `notebooks/01_permits_baseline.ipynb`.
+- **Why:** (1) **The ranges did not hold.** Built only from what was known at the time, a county's own ranges held the actual five-year total 52-55% of the time in Arizona and 37-38% in New Mexico, against 80% intended: a dozen past forecasts are too few. Pooled by building type: 78-87% in Arizona and 70-73% in New Mexico; statewide totals with the pooled ranges: 94-96% and 81-86% (wide, on the safe side). New Mexico's are still somewhat narrow, which we report. (2) **Weighting:** unweighted, Arizona's county scores favour the 3-year flat average (1.08 against 1.14), because hundreds of tiny series dominate; but scored on the statewide totals the model reports, the 5-year trend wins clearly (0.26 against 0.44), as the weighted county score says. New Mexico's choice is the same all three ways. (3) **State from its own totals:** forecasting the state directly missed less than adding up county forecasts in Arizona (0.48 against 0.55) and the same in New Mexico (0.62).
+- **Alternatives considered:** widen each county's own range to the 5th to 95th percentile (does not fix too few forecasts); state ranges from the state's own forecasts (held only 25-69% of the time).
+- **Reversibility:** easy.
+- **Where:** `src/housing_model/baseline.py` (`past_forecasts`, `pooled_ratios`, `coverage`, `backtest(weighted=)`), `tests/test_baseline.py`, `notebooks/01_permits_baseline.ipynb`, `planning/plan_v5/plan_v5.tex`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)
