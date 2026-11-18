@@ -18,7 +18,11 @@ Open `mockups/v5/index.html` directly in a browser, or start it with `bash scrip
 
 **Code:** `js/core.js` (helpers, tab router, explanations), `js/model.js` (the scenario preview), `js/policy.js` (the Policy tab, adapted from v4's Explore), `js/views.js` (Evidence and Project), `js/pages.js` (Home, Research, About), `js/main.js` (start-up).
 
-**Earlier mockups.** v1 to v3 were removed on 2026-11-18 (D-117) and v4 the same day, when v5 took over its design (D-123); git history keeps them. v4's in-browser AI assistant, Data tab and Audit tab were not carried over; `planning/future_work.md` keeps the AI assistant and submitted-data ideas.
+## Mockup v4 (reference copy)
+
+`mockups/v4/` is kept as it was on 2026-11-18, before v5 took over its design (D-123): Home, Research, Explore, Data, Audit, Chat and About, on the plan v4 model, with its data in `mockups/data/`. It is a frozen reference: not maintained, not rebuilt, and not what `scripts/run.sh` serves. Open `mockups/v4/index.html` directly in a browser. Everything works except the AI assistant (the Ask AI sidebar and the Chat tab's answers), whose library, model downloader and server routes were removed (D-123); `planning/future_work.md` keeps the idea. The script that built v4's data, `design/build_mockup_data.py`, is in git history (last at commit `b803e9d`).
+
+**Earlier mockups.** v1 to v3 were removed on 2026-11-18 (D-117); git history keeps them.
 
 ## Decisions
 
