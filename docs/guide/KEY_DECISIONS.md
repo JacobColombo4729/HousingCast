@@ -84,6 +84,11 @@ is thin. *Why:* a method that travels is more useful to other states than one bu
 sign of new building. *Why:* comparable everywhere; the Census counts townhouses and many small
 multiplexes as one-unit buildings, so for middle housing we also use city records and reports.
 
+**Proposals are statewide, for any state.** The tool estimates the effect of a proposed state law, such as
+a Florida-wide middle housing law, not a city ordinance. Each scenario card has policy dials (what the law
+does) and assumption dials (our estimates, with ranges). *Why:* the challenge judges impact at the state
+level, and Census county files give a tested baseline for every state.
+
 **The baseline is tested, not assumed.** Two ways of projecting current law, a flat recent average and a
 capped recent trend, each in a few versions fixed in advance, are tested on history: from each year since
 2009, each forecasts five years ahead, and the one that missed least leads in that state. In Arizona that

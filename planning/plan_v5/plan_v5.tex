@@ -368,7 +368,7 @@ from city records and reports, and the evidence view explains why official count
 \needspace{8\baselineskip}\subsection{Method}\label{sec:method}
 \begin{levels}{Baseline \hfill \tierC}
 \lvl{Plain}{Permits under current law, by county and building type (1, 2, 3--4 and 5+ units), projected five years with a range. Two methods are tested on history and the better one leads in each state.}
-\lvl{Method}{Census county files, 2000--2025. Four versions fixed in advance: a flat average of the last 3 or 5 years, or a steady growth rate fitted to the last 5 or 10 years, capped at 15\% a year. Standing in each year from 2009 to 2020, each forecasts five years ahead; the one with the smallest typical miss leads (D-116). The range comes from every county's past misses for the same building type, pooled; checked out of sample, it held the actual 70--87\% of the time for counties and 81--96\% for the state (D-118). First results: Arizona, the 5-year trend (typical miss 0.35); New Mexico, the 3-year average (0.59). Current law is part of the baseline.}
+\lvl{Method}{Census county files, 2000--2025. Four versions fixed in advance: a flat average of the last 3 or 5 years, or a steady growth rate fitted to the last 5 or 10 years, capped at 15\% a year. Standing in each year from 2009 to 2020, each forecasts five years ahead; the one with the smallest typical miss leads (D-116). The range comes from every county's past misses for the same building type, pooled; checked out of sample, it held the actual 70--87\% of the time for counties (D-118). The state's range comes from every state's past statewide forecasts and held 64--75\% of the time (D-120). First baseline, 2026--2030: Arizona about 46,100 homes a year (33,300--113,700); New Mexico about 7,900 (6,800--13,400). First results: Arizona, the 5-year trend (typical miss 0.35); New Mexico, the 3-year average (0.59). Current law is part of the baseline.}
 \lvl{Limits}{County-level misses are large (about 40\% for Arizona's best method); state totals are steadier. A trend continues recent conditions, including Arizona's 2022--2025 decline.}
 \end{levels}
 
@@ -501,6 +501,19 @@ Policy & Reads the problem and the policy lever first; picks a state and policie
 Evidence & Sees the named reforms behind each uptake range, why they were chosen and what happened there; why official counts miss middle housing & Judges and policymakers; lenders later & \tierC\\
 Project & Opens the typical project behind any county number: every cost and revenue line, the state's rules that apply, each saving per home in perspective, and the rent or price needed as a share of area median income & Judges (transparency); developers later & \tierC\ (read-only)\\ \bottomrule
 \end{xltabular}
+
+\needspace{8\baselineskip}\subsubsection*{Scenario cards: policy dials and assumption dials}
+Each scenario is a card in the policy view, and every proposal is \textbf{statewide}: a law a state could pass, for any state, so its baseline comes from the Census county files that cover every state (D-121). City ordinances are out of scope, though a statewide law can name which cities it covers, as Arizona's do. Each card keeps two kinds of slider apart: \textbf{policy dials} describe what the proposed law does and are set from its text; \textbf{assumption dials} are our uncertain estimates, set to their central values with their tested ranges (D-119). A user can enter a real proposal and see how much the answer depends on our assumptions.
+\begin{xltabular}{\linewidth}{@{}P{1.05in}LL@{}}
+\toprule
+\hd{Card} & \hd{Policy dials (from the proposed law)} & \hd{Assumption dials (our estimates)}\\ \midrule
+\zebra
+ADUs & Which lots qualify (cities above a population, minimum lot size, zones); ADUs per lot; owner-occupancy and parking rules & Uptake per 1,000 single-family homes (0.8--2.7); first-year ramp (15--35\%)\\
+Middle housing & Homes allowed per lot (2--6); stories (up to 3); minimum lot size; which zones & Uptake (0.8--2.7); infill soft costs (20--35\%); which building types pencil on each county's land (pro forma)\\
+Parking & Spaces required per home, before and after; surface or structured & Structured space (\$29,000--\$99,000); surface space (300--350 sq ft of land plus paving); supply response (0.3--1.6)\\
+Fees & Fee per home now (the \$50,000 benchmark or the state's figure); share cut (50\%) & Supply response (0.3--1.6); required margin (10--20\%)\\ \bottomrule
+\end{xltabular}
+Parking and fees share one chain: saving per home, its share of a new home's price, the supply response, extra permits. ADUs and middle housing share another: eligible lots, uptake, the ramp. Every card starts from the same baseline and shows a range.
 
 % ============================ PART III ===============================
 \needspace{6\baselineskip}\section{Delivery}\label{part:delivery}

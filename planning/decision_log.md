@@ -952,6 +952,23 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `config/parameters.yaml`, `notebooks/05_building_costs.ipynb`, `notebooks/06_supply_response_and_uptake.ipynb`, `PRIORITY_QUEUE.md`.
 
+### D-120 · The state's range: every state's statewide forecasts
+- **Date:** 2026-11-18 · **Decided by:** Jacob
+- **Decision:** The statewide baseline's 10th to 90th percentile range now comes from the past statewide forecasts of every state (Census county files cover them all), made with this state's chosen method and pooled by building type. Counties keep the pooled county ranges of D-118.
+- **Why:** filling in notebook 1's findings showed D-118's statewide ranges were absurd: county ratios applied to a state total put Arizona's five-year top at hundreds of thousands of homes a year, because tiny county series have ratios of 10 or 20. They held the actual 81-96% of the time only by being so wide. Every state's statewide forecasts (612 per building type) held Arizona's and New Mexico's statewide actuals 64-75% of the time out of sample, slightly short of 80%, and give sensible ranges: Arizona 33,300 to 113,700 homes a year around 46,100; New Mexico 6,800 to 13,400 around 7,900. Weighting county ratios by size fixed the state but broke the counties (about 50%), and dropping small series did not fix both.
+- **Alternatives considered:** county ratios weighted by forecast size; dropping forecasts under 25 to 100 homes; the state's own dozen forecasts (25-69%).
+- **Reversibility:** easy.
+- **Where:** `src/housing_model/baseline.py` (`statewide_series`, `for_state`), `src/housing_model/ingest/census_permits.py` (every state when no codes are given), `tests/test_baseline.py`, `notebooks/01_permits_baseline.ipynb`, `planning/plan_v5/plan_v5.tex`.
+
+### D-121 · New proposals are statewide; scenario cards with policy and assumption dials
+- **Date:** 2026-11-18 · **Decided by:** Jacob
+- **Decision:** The tool evaluates proposed **state** laws, for any state: ADUs on single-family lots, 2 to 6 homes on single-family lots up to three stories, reducing or removing parking minimums, and cutting development fees (the challenge's 50% from $50,000). City ordinances (for example a middle housing ordinance in Orlando) are out of scope; a Florida-wide proposal is in. Each scenario is a card with **policy dials** (what the proposed law does: which lots or cities, homes per lot, stories, parking spaces, fee level and cut), set from its text, and **assumption dials** (uptake, ramp, soft costs, parking costs, supply response, required margin) at their D-119 central values with their ranges.
+- **Why:** the challenge evaluates impact at the state level (SCOPE-1), and the Census county files give a tested baseline for every state (D-116, D-120), so any state can be run on national data, as New Mexico shows. Keeping policy and assumption dials apart lets a user enter a real proposal and see how much the answer rests on our estimates (Transparency, 30%).
+- **What a new state still needs:** its state pack (current state laws), ACS counts for its counties (single-family homes and values, a setting in `get_data.sh`), and Census place files for its region only where a law covers cities above a population. Uptake rates come from other states' precedents, which the card says.
+- **Alternatives considered:** city-level proposals (outside the challenge's state scope, and city baselines are noisier).
+- **Reversibility:** easy.
+- **Where:** `planning/plan_v5/plan_v5.tex` (Three views), `docs/guide/KEY_DECISIONS.md`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)
