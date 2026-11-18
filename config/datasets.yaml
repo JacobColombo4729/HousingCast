@@ -117,3 +117,11 @@ datasets:
     vintage: us-atlas 3.0.1 (Census 2017 cartographic boundaries, 1:10,000,000)
     license: ISC (us-atlas); the underlying Census boundaries are public domain
     category: third-party
+
+  - name: Maricopa County Assessor Residential Master (Arizona layer)
+    publisher: Maricopa County Assessor's Office (open data portal, MaricopaAssessorGIS)
+    url: https://data-maricopa.opendata.arcgis.com/
+    files: data/raw/maricopa_assessor/
+    vintage: Current tax year at the access date; each parcel's last recorded sale; parcels built 2000 or later kept; owners' names and addresses dropped at download, parcel numbers replaced by a one-way key
+    license: No licence stated; provided "as is" under the Assessor's disclaimer (users to verify before relying on it)
+    category: state-provided

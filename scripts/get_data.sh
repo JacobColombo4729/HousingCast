@@ -414,4 +414,44 @@ for f in states-10m.json counties-10m.json; do
   fi
 done
 
+# --- 9. Arizona layer: Maricopa County Assessor's Residential Master ---
+# For every residential parcel in Maricopa County: year built, living area, use code and the
+# last recorded sale's price and date (Assessor's open data portal, CSV collection published by
+# MaricopaAssessorGIS; provided "as is"). Used to check new-home values against actual sales
+# (notebook 5). The file also lists owners' names and addresses: they are never written to
+# disk. Only parcels built in 2000 or later are kept, and the parcel number becomes a one-way
+# key, as for California and Seattle above.
+echo "== Maricopa County Assessor: Residential Master (Arizona layer)"
+mkdir -p "$DATA_DIR/maricopa_assessor"
+mcao="$DATA_DIR/maricopa_assessor/residential_selected.csv"
+mcao_url="https://www.arcgis.com/sharing/rest/content/items/e22983d41d91490d90965544b718a120/data"
+if need "$mcao"; then
+  echo "  $(relpath "$mcao")"
+  fetch "$mcao_url" "$TMP/mcao.zip"
+  python3 -I - "$TMP/mcao.zip" "$mcao.part" <<'PY'
+import csv, hashlib, io, sys, zipfile
+src, dest = sys.argv[1], sys.argv[2]
+keep = ["ConstructionYear", "TotalLivingSqFt", "PUC", "Class", "ProportionComplete", "StoryCount", "SalePrice", "SaleDate"]
+with zipfile.ZipFile(src) as z:
+    name = next(n for n in z.namelist() if n.endswith("Residential_Master.txt"))
+    rows = csv.DictReader(io.TextIOWrapper(z.open(name), encoding="latin-1"), delimiter="|")
+    if rows.fieldnames is None or not set(keep + ["ParcelNumber"]) <= set(rows.fieldnames):
+        sys.exit("error: expected columns missing; the Assessor's file may have changed")
+    n = 0
+    with open(dest, "w", newline="", encoding="utf-8") as out:
+        w = csv.writer(out)
+        w.writerow(["site_key"] + keep)
+        for r in rows:
+            year = (r.get("ConstructionYear") or "")[:4]
+            if not year.isdigit() or int(year) < 2000:
+                continue
+            key = hashlib.sha256(r["ParcelNumber"].encode()).hexdigest()[:16] if r["ParcelNumber"].strip() else ""
+            w.writerow([key] + [r[c] for c in keep])
+            n += 1
+print(f"    kept {n} parcels built 2000 or later")
+PY
+  mv "$mcao.part" "$mcao"
+  log "$mcao" "$mcao_url"
+fi
+
 echo "Done. Download log: $(relpath "$LOG")"
