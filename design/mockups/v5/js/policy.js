@@ -6,7 +6,7 @@
    of four reforms (ADUs, middle housing, parking minimums, fee cut), sets what the proposed law does
    and our uncertain estimates, and compares the homes each adds with current law. Why it matters:
    it turns the model's numbers into something a legislator can question.
-   Adapted from mockup v4's Explore tab. Numbers come from MODEL (model.js); the baseline is the
+   Adapted from mockup v4's Explore tab; years are chosen with buttons above the map (2025, the last Census year, to 2030). Numbers come from MODEL (model.js); the baseline is the
    tested model's output, the scenario results are illustrative until the engine writes them. */
 const POLICY = (function(){
   const M = MODEL, H = M.H, P = M.POLICIES, PKEYS = M.PKEYS, LAST_HIST = 2025, O = M.S.origin, END = O+H-1;
@@ -39,24 +39,15 @@ const POLICY = (function(){
     <label class="xb-l">State <select id="ex-state">${stateOpts}</select></label>
     <span class="xb-l">Forecast ${O}-${END}</span>
     <span id="xb-reforms" class="row" style="gap:6px"><span class="xb-l">Reforms</span><span id="xb-chips" class="row" style="gap:4px"></span></span>
-    <span id="xb-time" class="row" style="gap:4px;margin-left:auto"><button class="btn ghost small" id="xb-prev" aria-label="Previous year">◀</button><b id="xb-year" class="xb-year">2021</b><button class="btn ghost small" id="xb-next" aria-label="Next year">▶</button><button class="btn small playbtn" id="xb-play">▶ Play</button></span>
   </div>
   <div id="ex-other" class="hidden"></div>
   <div id="ex-state-page">
     <section style="padding-top:4px">
-      <div class="kicker" id="tlkicker"></div>
-      <div class="card">
-        <svg id="timeline" viewBox="0 0 1120 205" role="img" aria-label="Timeline 2010 to 2030 with permits and reform events"></svg>
-        <div class="tl-ctl" style="margin:8px 0 0">
-          <button class="btn playbtn" id="play">▶ Play</button>
-          <label><input type="checkbox" id="from2010"> Start from 2010</label>
-          <button class="btn ghost" id="jump">Jump to 2025 · last Census year</button>
-          <button class="btn ghost" id="histbtn" aria-expanded="false">How well does this baseline forecast?</button>
-        </div>
-        <p class="foot" id="ex-originnote"></p>
-        <div id="history" class="hidden"></div>
-      </div>
-      <h2 id="maptitle" style="margin-top:22px"></h2>
+      <h2 id="maptitle"></h2>
+      <div class="row" style="gap:10px;margin:0 0 12px;flex-wrap:wrap"><span class="xb-l">Year</span><span class="seg" role="group" aria-label="Year shown" id="yearbtns"></span>
+        <button class="btn ghost small" id="histbtn" aria-expanded="false" style="margin-left:auto">How well does this baseline forecast?</button></div>
+      <p class="foot" id="ex-originnote" style="margin-top:0"></p>
+      <div class="card hidden" id="history" style="margin-bottom:20px"></div>
       <div class="grid cols">
         <div class="card" style="position:relative">
           <div class="row between">
@@ -115,7 +106,7 @@ const POLICY = (function(){
   /** Blend a yearly value between whole years, so playback moves smoothly. */
   const blend = (f,y) => { const y0=Math.floor(y), y1=Math.min(END,y0+1), w=y-y0; return f(y0)*(1-w)+f(y1)*w; };
   const stateProjected = y => M.stateBaseline(y) + M.SUM[active].years[y-O].p50;
-  function addedSoFar(y){ let s=0; for(let t=0;t<H;t++){ const yy=O+t; s+=M.SUM[active].years[t].p50*Math.max(0,Math.min(1,y-(yy-0.5))); } return s; }
+  function addedSoFar(y){ let s=0; for(let t=0;t<H;t++) if(O+t<=y) s+=M.SUM[active].years[t].p50; return s; }
 
   // --- State map ---
   let azmap, cpaths, circles, plabels, pulseG, RSCALE, CSCALE, EVENTS, centroid;
@@ -164,7 +155,7 @@ const POLICY = (function(){
 
   /** Set the circle and county colour scales from the largest value in the years shown. */
   function scales(){
-    const yrs = metric==="added" ? M.fut() : d3.range(2010, END+1);
+    const yrs = metric==="added" ? M.fut() : YEAR_CHOICES;
     const pmax = d3.max(M.PLACES, p=>d3.max(yrs, y=>placeYear(p,y))) || 1;
     RSCALE = d3.scaleSqrt([0,pmax],[0, metric==="added"?18:24]);
     const cmax = d3.max(M.COUNTY_IDS, c=>d3.max(yrs, y=>countyYear(c,y))) || 1;
@@ -181,7 +172,7 @@ const POLICY = (function(){
     pulseG.selectAll("circle").data(live,e=>e.id).join("circle").attr("class","pulse").attr("cx",e=>e.place.xy[0]).attr("cy",e=>e.place.xy[1])
       .attr("r",e=>14+20*Math.abs(year-e.yf)).attr("opacity",e=>1-Math.abs(year-e.yf)/0.7);
     const y=Math.round(year), kind = y<O ? "Census" : `projected with ${P[active].name.toLowerCase().replace("adus","ADUs")}`;
-    document.getElementById("maptitle").textContent = `${st().name}: ` + (metric==="added" ? `homes added by the reform, ${y}` : `homes permitted, ${y}`) + ` · ${kind}`;
+    document.getElementById("maptitle").textContent = `${st().name}: ` + (metric==="added" ? (y<O ? `homes added by the reform start in ${O}` : `homes added by the reform, ${y} · ${kind}`) : `homes permitted, ${y} · ${kind}`);
   }
   function drawMapLegend(){
     const cm=CSCALE.domain()[1], pm=RSCALE.domain()[1];
@@ -195,9 +186,7 @@ const POLICY = (function(){
 
   // --- This-year panel ---
   /** The years the chosen baseline method looked at (D-116). */
-  const window0 = () => O - st().baseline.method.years;
-  const chapters = () => [{from:2010,to:window0()-0.5,name:"History",color:"--ch-hist",ink:"--muted"},{from:window0()-0.5,to:O-0.5,name:"Recent years",color:"--ch-base",ink:"--warn"},{from:O-0.5,to:END+0.5,name:"Forecast",color:"--ch-scen",ink:"--accent"}];
-  const chapterOf = y => chapters().find(c=>y>=c.from && y<c.to) || chapters()[2];
+  const chapterOf = y => y<O ? {name:"Last Census year",color:"--ch-base",ink:"--warn"} : {name:"Forecast",color:"--ch-scen",ink:"--accent"};
   /** One line describing reform k's current settings. */
   function scenarioCaption(k){ const p=M.params[k];
     return k==="adu" ? `ADUs · cities over ${p.threshold<=0?"0 (every city and town)":fmt0(p.threshold)} · uptake ${p.uptake.toFixed(1)} · ${Math.round(p.ramp*100)}% in year one`
@@ -212,71 +201,30 @@ const POLICY = (function(){
       <span class="chap" style="background:var(${ch.color});color:var(${ch.ink})">${ch.name}</span>
       <dl>${inF ? `<dt>${esc(D.name)} homes, forecast</dt><dd>${fmt0(r50(stateProjected(y)))}</dd><dt>Current law alone</dt><dd>${fmt0(r50(M.stateBaseline(y)))}</dd><dt>Added by the reform</dt><dd>+${fmt0(r50(M.SUM[active].years[y-O].p50))}</dd>` : ""}
       ${actual!=null ? `<dt>${esc(D.name)} permits, Census</dt><dd>${fmt0(actual)}</dd>` : ""}</dl>
-      <div class="kicker">Added so far</div><div class="counter">+${fmt0(r50(addedSoFar(year)))}</div>
-      ${ch.name==="Recent years"?`<p class="foot">The baseline method looks at these ${D.baseline.method.years} years (${window0()}-${O-1}): ${D.baseline.method.method==="trend"?"their steady rate of growth or decline, continued":"their average, held steady"} (D-116).</p>`:""}
+      ${inF?`<div class="kicker">Added ${O}-${y}</div><div class="counter">+${fmt0(r50(addedSoFar(year)))}</div>`:`<p class="foot">Pick a forecast year to see what the reform adds.</p>`}
       ${evs.length?`<ul class="evlist">${evs.map(e=>`<li><b>${e.city||D.name}</b>: ${esc(e.id)}${e.verify?" <i>(to verify)</i>":""}</li>`).join("")}</ul>`:""}
       <div class="scen-cap">Playing: ${scenarioCaption(active)}</div>`;
   }
 
-  // --- Timeline ---
-  const TW=1120, TM={l:120,r:20}, tx=d3.scaleLinear([2010,2030.5],[TM.l,TW-TM.r]);
-  const TL={};
-  function buildTimeline(){
-    const tl=d3.select("#timeline"); tl.selectAll("*").remove();
-    TL.ch=tl.append("g");
-    TL.lab=tl.append("text").attr("x",8).attr("y",58).attr("font-size",11);
-    tl.append("text").attr("x",8).attr("y",133).attr("font-size",11).text("State law");
-    tl.append("text").attr("x",8).attr("y",184).attr("font-size",11).text("Local reforms");
-    tl.append("g").attr("transform","translate(0,105)").attr("class","axis").call(d3.axisBottom(tx).tickValues(d3.range(2010,2031,2)).tickFormat(d3.format("d")).tickSize(3));
-    TL.band=tl.append("path").attr("fill","var(--data)").attr("opacity",.12);
-    TL.hist=tl.append("path").attr("class","hist");
-    TL.base=tl.append("path").attr("class","base"); TL.proj=tl.append("path").attr("fill","none").attr("stroke-width",2.2);
-    TL.state=tl.append("g").attr("class","tl-track"); TL.local=tl.append("g").attr("class","tl-track");
-    TL.key=tl.append("text").attr("x",tx(2010)+6).attr("y",157).attr("font-size",10);
-    TL.line=tl.append("line").attr("class","playline").attr("y1",20).attr("y2",201).attr("pointer-events","none");
-    TL.handle=tl.append("circle").attr("class","handle").attr("r",7).attr("cy",20);
-    const drag=d3.drag().on("start drag",e=>{ stopPlay(); setYear(tx.invert(Math.max(TM.l,Math.min(TW-TM.r,e.x)))); });
-    tl.append("rect").attr("x",TM.l).attr("width",TW-TM.l-TM.r).attr("y",0).attr("height",205).attr("fill","transparent").style("cursor","pointer").call(drag);
-    TL.handle.call(drag); TL.handle.raise();
+  // --- Year buttons: the last Census year, then the five forecast years ---
+  const YEAR_CHOICES = d3.range(LAST_HIST, END+1);
+  function drawYearButtons(){
+    const el=document.getElementById("yearbtns");
+    el.innerHTML = YEAR_CHOICES.map(y=>`<button aria-pressed="${y===year}" data-y="${y}" title="${y<O?"Last Census year (actual permits)":"Forecast"}">${y}${y<O?" · Census":""}</button>`).join("");
+    el.querySelectorAll("button").forEach(b=>b.onclick=()=>setYear(+b.dataset.y));
   }
-  function drawTimeline(){
-    const D=st(), [lo,hi]=M.stateBaseRange();
-    TL.ty=d3.scaleLinear([0,Math.max(d3.max(D.state_permits), hi, d3.max(M.fut(),stateProjected))*1.08],[100,24]);
-    TL.lab.text(`${D.name} permits`);
-    const chs = chapters();
-    const g=TL.ch.selectAll("g").data(chs).join(en=>{ const g=en.append("g"); g.append("rect"); g.append("text").attr("class","chapter-label"); return g; });
-    g.select("rect").attr("x",d=>tx(Math.max(2010,d.from))).attr("width",d=>Math.max(0,tx(d.to)-tx(Math.max(2010,d.from)))).attr("y",0).attr("height",205).attr("fill",d=>`var(${d.color})`);
-    g.select("text").attr("x",d=>tx(Math.max(2010,d.from))+6).attr("y",14).style("fill",d=>`var(${d.ink})`).text(d=>d.name);
-    TL.hist.attr("d",d3.line()(M.YEARS.map(y=>[tx(y),TL.ty(D.state_permits[M.yi(y)])])));
-    TL.band.attr("d",d3.area().x(d=>tx(d)).y0(TL.ty(lo)).y1(TL.ty(hi))(M.fut()));
-    const start=[tx(O-1),TL.ty(D.state_permits[M.yi(O-1)])];
-    TL.base.attr("d",d3.line()([start,...M.fut().map(y=>[tx(y),TL.ty(M.stateBaseline(y))])]));
-    TL.proj.attr("stroke",`var(${P[active].color})`).attr("d",d3.line()([start,...M.fut().map(y=>[tx(y),TL.ty(stateProjected(y))])]));
-    const evYear = d => { const t=new Date(d+"T00:00:00"); return t.getFullYear()+(t.getMonth()+t.getDate()/31)/12; };
-    const stateEv = D.events.filter(e=>e.scope==="state").flatMap(e=>[{yf:evYear(e.date),label:`${e.id} in effect`}].concat(e.compliance?[{yf:evYear(e.compliance),label:`${e.id} compliance`}]:[]))
-      .sort((a,b)=>a.yf-b.yf).map((d,i)=>({...d,n:i+1}));
-    const sg=TL.state.selectAll("g.ev").data(stateEv).join(en=>{ const g=en.append("g").attr("class","ev"); g.append("circle"); g.append("text"); return g; });
-    sg.select("circle").attr("cx",d=>tx(d.yf)).attr("cy",d=>d.n%2?122:136).attr("r",6.5).attr("fill","var(--ink-2)");
-    sg.select("text").attr("x",d=>tx(d.yf)).attr("y",d=>(d.n%2?122:136)+3.5).attr("text-anchor","middle").attr("font-size",9).attr("font-weight",700).style("fill","var(--surface)").text(d=>d.n);
-    TL.key.text(stateEv.length ? stateEv.map(d=>`${d.n} ${d.label}`).join("  ·  ") : `No statewide ADU or middle housing law in ${D.name} yet.`);
-    const local = EVENTS.filter(e=>e.scope==="local"), inSel = e => !selCounty || (e.place && e.place.county===selCounty);
-    const lg=TL.local.selectAll("g").data(local,e=>e.id).join(en=>{ const g=en.append("g"); g.append("path"); g.append("text"); return g; });
-    lg.attr("opacity",e=>inSel(e)?1:0.3);
-    lg.select("path").attr("d",e=>`M${tx(e.yf)},174 l5,6 l-5,6 l-5,-6z`).attr("fill",e=>e.verify?"var(--surface)":"var(--accent)").attr("stroke","var(--accent)").attr("stroke-width",1.5);
-    lg.select("text").attr("x",e=>tx(e.yf)+7).attr("y",183).text(e=>`${e.city} ${String(e.date).slice(0,4)}${e.verify?" (verify)":""}`);
-    document.getElementById("tlkicker").textContent = `${D.name} · permits over time, and the baseline under current law`;
-    const m=D.baseline.method;
-    document.getElementById("ex-originnote").innerHTML = `Census permits 2010-2025 (line); ${O}-${END} under current law (dashed), with its range (shaded, D-120). Method chosen by testing on history: ${m.method==="trend"?`the trend of the last ${m.years} years`:`the average of the last ${m.years} years`} (D-116). The coloured line adds the followed reform ${ILL}. Drag the playhead or click the timeline.`;
-    movePlayhead();
+  function drawNote(){
+    const m=st().baseline.method;
+    document.getElementById("ex-originnote").innerHTML = `${LAST_HIST}: Census permits. ${O}-${END}: current law (the tested baseline, ${REAL}) plus the followed reform (${ILL}). Baseline method chosen by testing on history: ${m.method==="trend"?`the trend of the last ${m.years} years`:`the average of the last ${m.years} years`} (D-116).`;
   }
-  const movePlayhead = () => { TL.line.attr("x1",tx(year)).attr("x2",tx(year)); TL.handle.attr("cx",tx(year)); };
 
+  // --- Timeline (removed: year buttons above the map instead) ---
   // --- History check (D-116, D-118, D-120) ---
   /** Draw the history check: each past five-year forecast against what was permitted, and the methods' scores. */
   function drawHistory(){
     const D=st(), B=D.baseline, el=document.getElementById("history");
     const best = B.backtest.reduce((a,b)=>b.typical_miss<a.typical_miss?b:a);
-    el.innerHTML = `<div class="grid cols" style="margin-top:14px"><div><h3>Each forecast against what happened ${REAL}</h3><p class="sub">Standing in each year from 2009 to 2020, the chosen method forecast the next five years' total from the years before.</p><svg id="histchart" viewBox="0 0 520 240"></svg><div class="legend"><span><i style="background:var(--ink)"></i>Actual five-year total</span><span><i style="background:var(--data)"></i>Forecast</span></div></div>
+    el.innerHTML = `<div class="grid cols"><div><h3>Each forecast against what happened ${REAL}</h3><p class="sub">Standing in each year from 2009 to 2020, the chosen method forecast the next five years' total from the years before.</p><svg id="histchart" viewBox="0 0 520 240"></svg><div class="legend"><span><i style="background:var(--ink)"></i>Actual five-year total</span><span><i style="background:var(--data)"></i>Forecast</span></div></div>
       <div><h3>Which method forecast best</h3><p class="sub">Typical miss on ${fmt0(B.backtest[0].forecasts_scored)} county forecasts (lower is better); the best leads (D-116).</p>
       <div class="tablewrap"><table><thead><tr><th>Method</th><th class="n">Typical miss</th></tr></thead><tbody>${B.backtest.map(r=>`<tr${r===best?' style="font-weight:700"':""}><td>${r.method==="trend"?"Trend":"Average"}, last ${r.years} years${r===best?" ✓":""}</td><td class="n">${r.typical_miss.toFixed(2)}</td></tr>`).join("")}</tbody></table></div>
       <p class="foot">It misses turning points: ${D.abbr==="AZ"?"too low after the 2010-2012 recovery and too high from 2020":"too low through the 2016-2020 rise"}. See notebook 01 and the Evidence tab.</p></div></div>`;
@@ -289,7 +237,7 @@ const POLICY = (function(){
   }
 
   // --- County detail ---
-  function toggleCounty(id){ if(!st().counties[id]) return; selCounty = selCounty===id ? null : id; cpaths.filter(d=>cid(d)===selCounty).raise(); circles.raise(); plabels.raise(); drawMap(); drawCountyInfo(); drawTimeline(); }
+  function toggleCounty(id){ if(!st().counties[id]) return; selCounty = selCounty===id ? null : id; cpaths.filter(d=>cid(d)===selCounty).raise(); circles.raise(); plabels.raise(); drawMap(); drawCountyInfo(); }
   function drawCountyInfo(){
     const D=st(), el=document.getElementById("countyinfo"), S=M.SUM[active], yrs=`${O}-${END}`;
     if(!selCounty){
@@ -421,15 +369,10 @@ const POLICY = (function(){
   function schedule(){ if(pending) return; pending=true; requestAnimationFrame(()=>{ pending=false; M.recompute(active); refresh(false); }); }
 
   // --- Refresh, year and playback ---
-  function refresh(animate){ drawChips(); scales(); drawMapLegend(); drawMap(); drawThisYear(); drawTimeline(); drawCountyInfo(); drawCards(); updateChart(animate); drawHeadline(); }
-  let lastShown=null;
-  function setYear(v){ year=Math.max(2010,Math.min(END,v)); drawMap(); movePlayhead(); moveChartMark(); hideTip();
-    const yb=document.getElementById("xb-year"); if(yb) yb.textContent=Math.round(year);
-    const r=Math.round(year); if(r!==lastShown){ lastShown=r; drawThisYear(); } else { const c=document.querySelector(".ty .counter"); if(c) c.textContent="+"+fmt0(r50(addedSoFar(year))); } }
-  let raf=null;
-  const speed = y => y<window0()-0.5 ? 3.0 : y<O-0.5 ? 1.2 : 0.75;
-  function stopPlay(){ if(raf){ cancelAnimationFrame(raf); raf=null; } document.querySelectorAll(".playbtn").forEach(b=>b.textContent="▶ Play"); }
-  function playStart(){ return document.getElementById("from2010").checked ? 2010 : window0(); }
+  function refresh(animate){ drawChips(); scales(); drawMapLegend(); drawMap(); drawThisYear(); drawYearButtons(); drawNote(); drawCountyInfo(); drawCards(); updateChart(animate); drawHeadline(); }
+  /** Show year v on the map and the this-year panel, and mark it on the chart. */
+  function setYear(v){ year=Math.max(LAST_HIST,Math.min(END,v)); drawMap(); moveChartMark(); hideTip(); drawThisYear(); drawYearButtons(); }
+  function stopPlay(){}
 
   // --- Other states: baseline available, no state pack yet ---
   function renderOther(f){
@@ -473,20 +416,8 @@ const POLICY = (function(){
 
   // --- Wiring ---
   function build(){
-    shell(); buildUSMap(); buildChart(); buildTimeline();
+    shell(); buildUSMap(); buildChart();
     document.getElementById("ex-state").onchange=e=>{ collapsed=true; location.hash = "policy/"+e.target.value; };
-    const togglePlay=()=>{
-      if(raf){ stopPlay(); return; }
-      if(year>=END || year<2010.01 || year<playStart()) setYear(playStart());
-      document.querySelectorAll(".playbtn").forEach(b=>b.textContent="❚❚ Pause"); let last=null;
-      const step=ts=>{ if(last!==null) setYear(year+(ts-last)/1000*speed(year)); last=ts; if(year>=END){ stopPlay(); return; } raf=requestAnimationFrame(step); };
-      raf=requestAnimationFrame(step);
-    };
-    document.querySelectorAll(".playbtn").forEach(b=>b.onclick=togglePlay);
-    document.getElementById("xb-prev").onclick=()=>{ stopPlay(); setYear(Math.ceil(year-0.001)-1); };
-    document.getElementById("xb-next").onclick=()=>{ stopPlay(); setYear(Math.floor(year+0.001)+1); };
-    document.getElementById("from2010").onchange=()=>{ stopPlay(); setYear(playStart()); };
-    document.getElementById("jump").onclick=()=>{ stopPlay(); setYear(2025); };
     document.getElementById("histbtn").onclick=e=>{ const h=document.getElementById("history"), open=h.classList.toggle("hidden")===false; e.target.setAttribute("aria-expanded",open); if(open) drawHistory(); };
     document.querySelectorAll("#tab-policy [data-metric]").forEach(b=>b.onclick=()=>{ metric=b.dataset.metric; document.querySelectorAll("#tab-policy [data-metric]").forEach(x=>x.setAttribute("aria-pressed",x===b)); scales(); drawMapLegend(); drawMap(); });
     document.querySelectorAll("#tab-policy [data-chart]").forEach(b=>b.onclick=()=>{ chartMode=b.dataset.chart; document.querySelectorAll("#tab-policy [data-chart]").forEach(x=>x.setAttribute("aria-pressed",x===b)); refresh(true); });
@@ -497,7 +428,7 @@ const POLICY = (function(){
   }
   /** Load state f into every part of the page. */
   function loadState(f){
-    fips=f; M.setState(f); selCounty=null; buildMap(); buildSliders(); refresh(false); setYear(window0());
+    fips=f; M.setState(f); selCounty=null; year=O; buildMap(); buildSliders(); refresh(false); setYear(O);
     if(!document.getElementById("history").classList.contains("hidden")) drawHistory();
   }
   function show(f){
@@ -505,7 +436,7 @@ const POLICY = (function(){
     const ready = READY.has(f);
     document.getElementById("ex-state").value = f;
     document.getElementById("ex-state-page").classList.toggle("hidden", !ready);
-    ["xb-reforms","xb-time"].forEach(id=>document.getElementById(id).classList.toggle("hidden", !ready));
+    ["xb-reforms"].forEach(id=>document.getElementById(id).classList.toggle("hidden", !ready));
     document.getElementById("ex-other").classList.toggle("hidden", ready);
     if(!ready){ stopPlay(); renderOther(f); return; }
     if(f!==fips || !cpaths) loadState(f);
