@@ -17,14 +17,17 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Build (Plan E, D-111), in this order
 
-3. **Finish the three analysis notebooks** (`notebooks/`, D-113): write each one's findings, and record the
-   baseline range, the cost-and-price check and the uptake range in `config/parameters.yaml`, citing the
-   notebook. Statistical methods with uncertainty, not machine learning. *Claude, Jacob.*
+3. **Analysis notebooks** (`notebooks/`, D-113). Done: six notebooks with findings (baseline, cost and
+   price, uptake, reform outcomes, building costs, supply response and uptake), values recorded in
+   `config/parameters.yaml` (D-116 to D-120). Remaining: rerun and refresh the findings when data or
+   methods change. *Claude, Jacob.*
 4. **National core, run end to end for New Mexico.** *Claude.* Done so far: the county permit reader, the
    baseline (`baseline.py`, flat or trend chosen per state by a backtest, D-116) and the one-project pro forma (`proforma.py`), with tests, running for both states.
    Next: typical projects per building type and county from the data (declared construction costs, FHFA
    land, new-home values and soft costs by kind of project, D-119),
-   then the parking and fee scenarios applied to all new housing. The model reads `config/states/` and
+   then the parking and fee scenarios applied to all new housing. Also a **50-state baseline table**
+   (each state's chosen method, typical miss and out-of-sample range check) for the write-up and the
+   tool's checks: the evidence that the method runs anywhere (D-122). The model reads `config/states/` and
    `config/parameters.yaml` only; `tests/test_settings.py` keeps state names out of model code.
 5. **The Arizona layer.** *Claude.* Current law in the baseline (HB 2720, HB 2721, HB 2928 in
    `config/reform_events.yaml`), local data (Mesa and Tempe permits, League city data), and the ADU and

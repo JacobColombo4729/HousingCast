@@ -969,6 +969,15 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `planning/plan_v5/plan_v5.tex` (Three views), `docs/guide/KEY_DECISIONS.md`.
 
+### D-122 · New Mexico is the one thin-data state; a 50-state baseline table shows breadth
+- **Date:** 2026-11-18 · **Decided by:** Jacob
+- **Decision:** New Mexico stays the only state run end to end on national data alone. Breadth is shown by a table of the baseline for all 50 states and DC: each state's chosen method, typical miss and out-of-sample range check, in the write-up and the tool's checks. No second full thin-data state is added; one from another region (Kentucky was the best candidate found) is optional only after the core ships.
+- **Why New Mexico:** (1) thin local data: no city permit records, ADU counts or local cost data we could use; (2) no statewide ADU or middle housing law (HB 17 failed in 2026), so a clean current-law baseline; (3) a slower-growing market than Arizona, which caught a choice that suited only Arizona (the backtest picked a different method there, D-116) and narrow ranges (D-120); (4) it shares Arizona's Census division, so the regional inputs (Survey of Construction new-home prices; Saiz's Albuquerque estimate) apply. It replaced Nevada, plan v4's placebo state (D-117).
+- **Why one is enough:** JUDGE-P4 rewards "the ability to apply their methodology to states with less complete data". New Mexico shows the full chain on national data; the 50-state table answers the plural and the objection that New Mexico is Arizona's neighbour, at almost no cost. A second full state costs about a day better spent on the core before the December 10 freeze.
+- **Alternatives considered:** Kentucky as a second full state (different region, no statewide reform found, baseline range held 96% of the time); Mississippi (thinnest, but its ranges held only 50%); replacing New Mexico with Florida (more local data, so a weaker thin-data case).
+- **Reversibility:** easy.
+- **Where:** `PRIORITY_QUEUE.md` item 4.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)
