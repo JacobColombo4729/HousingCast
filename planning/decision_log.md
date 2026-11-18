@@ -988,6 +988,16 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-124 · Numbers come from notebooks and a claims ledger; experts check the weakest; one decision at a time
+- **Date:** 2026-11-18 · **Decided by:** Jacob · **Settles:** none
+- **Decision:** (1) A number the model needs is explored in an analysis notebook before it is set, and goes into `config/parameters.yaml` only after the notebook's findings support it. (2) `planning/claims_ledger.md` lists every number the model uses or plans to use, with its evidence and status (benchmark, data, published, assumed, to source, withdrawn); a number enters the model only from the ledger, and changes to it are made in the same commit as the change to the number. (3) `planning/expert_questions.md` lists the numbers most in doubt as questions for a builder, lender, planner or economist, and the checks a team member can do. (4) Decisions are taken one at a time: each states what is sourced and what is assumed, and no new option is opened until the current one is settled. (5) The small-building ratio for 2 to 6 homes is each state's own Census permit ratio where it permitted at least 500 such homes in 2021 to 2025, otherwise the national ratio, labelled in the tool and the 50-state table; the ICC Building Valuation Data is not used.
+- **Why:** in one session, numbers proposed in conversation (a small-house ratio of 1.05, then "about 1.15"; selling costs of 6%) had no defensible basis, and recommendations changed several times. Judges must be able to trace every number, and Jacob, not the assistant, decides what the model assumes.
+- **Alternatives considered:** setting numbers directly from published summaries or quick queries (fast, but untraceable); a single national small-building ratio (simpler, but ignores each state's own data where it has it); falling back to the state's other building type's ratio (keeps state data, but adds a rule).
+- **Reversibility:** easy.
+- **Where:** `planning/claims_ledger.md`, `planning/expert_questions.md`, `planning/README.md`, `notebooks/07_small_building_costs.ipynb`, `notebooks/08_rents_by_home_size.ipynb`.
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
@@ -1011,6 +1021,12 @@ Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
 | O-01 | Population count for Arizona coverage [9] | Which count defines "above 75,000": state (OEO) estimates, Census 2024 estimates (now in the League file) or ACS; test both | Plan v4 | No |
 | ~~O-07~~ | ~~Arizona statute PDFs~~ | **Settled by D-068:** all of `materials/` is git-ignored | Next steps | No |
 | O-08 | Fee threshold in records requests | Amount above which cities must send an estimate (drafts use $50) | Records request drafts | No |
+| O-09 | Small-house ratio for ADUs: central value | 1.06 (every house), about 1.16 (midpoint) or 1.26 (without capped values); range 1.06 to 1.26 either way | Notebook 7 | Yes (ADU scenario) |
+| O-10 | Arizona's 3-4 unit small-building ratio | 0.75 as measured, or noted as the figure most affected by one year (2022) | Notebook 7 | No |
+| O-11 | ADU size | 600 sq ft (scenario minimum) everywhere; Mesa's detached median (873 sq ft) as Arizona's local layer; or read sizes from Mesa's permit descriptions first | Notebook 7 | Yes (ADU scenario) |
+| O-12 | Bedrooms an ADU and a 2-6 home unit rent like | ADU: 1-bedroom or studio; 2-6 homes: 2- or 3-bedroom | Notebook 8 | Yes (ADU and middle housing) |
+| O-13 | Missing or unreliable county rents | The state's renter-weighted ratio × the county's median rent, or the median rent unadjusted | Notebook 8 | Yes (New Mexico) |
+| O-14 | Cap rate and operating costs for rent-based values | Both To source (`planning/expert_questions.md` 1-2) | Claims ledger | Yes (ADU and middle housing) |
 
 ## Already settled by entries above
 

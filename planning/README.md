@@ -16,6 +16,8 @@ like plan v4), with the analysis behind it in `plan_v5/notes/`. Plan v4 is kept 
 | Path | What it is | Status |
 |---|---|---|
 | [`decision_log.md`](decision_log.md) | Every decision, numbered and dated, with its reason; the running record across all plan versions | Current: add new entries here |
+| [`claims_ledger.md`](claims_ledger.md) | Every number the model uses or plans to use, its evidence and status; a number enters the model only from here (D-124) | Current: update with any change to a number |
+| [`expert_questions.md`](expert_questions.md) | The numbers most in doubt, as questions for a builder, lender, planner or economist, and checks a team member can do (D-124) | Current |
 | [`plan_v5/`](plan_v5/) | The plan (`plan_v5.tex` and `plan_v5.pdf`: research, tool, delivery, schedule, risks, open decisions), and in `notes/` the direction analysis, the prompt that produced it and the data inventory; the decision is D-111 | Current |
 | [`plan_v4/`](plan_v4/) | Plan v4 (`plan_v4.pdf`), its two-page research and product summaries, the research hypotheses, six addenda (`addenda/`) and dated working notes (`notes/`) | Replaced by v5 (D-111); kept unchanged as history |
 | [`plan_v3/`](plan_v3/), [`plan_v2/`](plan_v2/), [`plan_v1/`](plan_v1/) | Earlier plans | History; kept unchanged |

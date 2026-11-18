@@ -1,0 +1,84 @@
+# Claims ledger
+
+Every number HousingCast's model uses or plans to use, where it comes from, and how far it can be trusted.
+**Rule: a number enters the model only from this list, and only with a status other than "To source" or
+"Withdrawn".** A number used in the tool, the write-up or a presentation must appear here first. When a
+number changes, change this list in the same commit, with the decision-log entry that decided it.
+
+**Status, from strongest to weakest:**
+
+- **Benchmark:** fixed by the challenge (the Handbook's scenario text); not ours to defend.
+- **Data (checked):** computed in an analysis notebook from data `scripts/get_data.sh` downloads; anyone can rerun it.
+- **Published (team source):** from a source the team found and saved in `docs/references/`. The page cited has not been separately confirmed by a person for every figure; confirming it is listed in `planning/expert_questions.md`'s checks.
+- **Published (not yet checked):** from a source found by an AI and not yet read by a person (D-112). Not citable until checked.
+- **Assumed:** a judgement call by the team, with a range; shown as an assumption in the tool and the write-up.
+- **To source:** needed, with no defensible value yet. The model does not run what depends on it.
+- **Withdrawn:** proposed in conversation and dropped; kept here so it is not reused by mistake.
+
+*Started 2026-11-18. Each row names where the number lives and its evidence.*
+
+## In the model now (`config/parameters.yaml` and `config/states/`)
+
+| Number | Value (range) | Where | Evidence | Status |
+|---|---|---|---|---|
+| Forecast horizon | 5 years | `parameters.yaml` horizon_years | SCOPE-4 | Benchmark |
+| Development fees | $50,000 per home | `parameters.yaml` fee_per_unit | SCN-5 | Benchmark |
+| Fee cut | 50% | `parameters.yaml` fee_cut_share | SCN-5 | Benchmark |
+| Baseline method | Flat or trend, chosen per state by backtest; trend capped at 15% a year | `parameters.yaml` methods | Notebook 1; D-116 | Data (checked) |
+| Baseline ranges | County ranges pooled by building type; state ranges from every state's statewide forecasts | `src/housing_model/baseline.py` | Notebook 1; D-118, D-120 | Data (checked) |
+| Construction cost of a house | Declared value per one-unit home, 2021-2025, over FHFA's typical floor area | `src/housing_model/projects.py` | Notebook 5; assumes declared values are hard costs (they likely run low) | Data (checked), with a stated limit |
+| Land | FHFA typical lot × county land value per sq ft | `projects.py` | Notebook 5; FHFA calls the series experimental | Data (checked), with a stated limit |
+| New-home value | ACS median value × new-home premium 1.55 (Mountain new homes sold 2024-2025, median $559,000, over the home-weighted ACS median) | `projects.py`, `design/build_dashboard_data.py` | Notebook 5; D-119; likely overvalues Maricopa (about $700,000 against recent sales of $550,000 to $600,000) | Data (checked), with a stated limit |
+| Soft costs, houses | 10% (5-15%) | `parameters.yaml` soft_cost_share_single_family | Notebook 5: new homes leave 12-20% of price for soft costs and margin together | Data (checked) |
+| Soft costs, infill and multi-home | 30% (20-35%) | `parameters.yaml` soft_cost_share | R1 p22, two case studies | Published (team source) |
+| Builder's required margin | 15% (10-20%) | `parameters.yaml` required_margin | Team assumption; to check against R3 p10-12 and a builder | Assumed |
+| Structured parking cost | $52,000 per space ($29,000-99,000) | `parameters.yaml` | R5 p11, p13 | Published (team source) |
+| Land under a surface space | 330 sq ft (300-350) | `parameters.yaml` | R5 p13; range is ours | Published (team source); range assumed |
+| Surface parking paving | none yet | `parameters.yaml` | none | To source |
+| Supply response to cost | 0.3 to 1.6 | `parameters.yaml` (value empty) | R31 Saiz (2010), R32 Baum-Snow and Han (2024); notebook 6 | Published (not yet checked) |
+| Uptake of newly allowed homes | 2.6 a year per 1,000 single-family homes (0.8-2.7) | `parameters.yaml` | Notebook 6: California APR data; R2 p5, R9 p5 | Data (checked); published (team source) |
+| First-year share of full uptake | 25% (15-35%) | `parameters.yaml` | Notebook 6: California APR, Seattle permits | Data (checked) |
+| Share of projects where parking minimums bind | 30% | `config/states/AZ.yaml` parking_reduction binding_share | None: carried over from mockup v4 | **To source** (unsupported, in config) |
+| Parking cost saved per home | $25,000 | `config/states/AZ.yaml` parking_reduction cost_saved_per_home | None: carried over from mockup v4 | **To source** (unsupported, in config) |
+
+## Decided method, value from notebooks 7 and 8
+
+| Number | Value (range) | Evidence | Status |
+|---|---|---|---|
+| Small-building ratio (cost per home, 2-6 homes over a house) | State's own if it permitted 500+ such homes in 2021-2025, otherwise national: US 0.56 (2-unit), 0.54 (3-4 unit); Arizona 0.45, 0.75; New Mexico 0.64, national 0.54 | Notebook 7, section 4 | Data (checked); rule decided |
+| Small-house ratio (ADU cost per sq ft over a house's) | 1.06 to 1.26; central value **for decision** | Notebook 7, sections 1-3 | Data (checked); central value open |
+| ADU size | 600 sq ft (scenario minimum) or Mesa's detached median 873 sq ft for Arizona: **for decision** | SCN-1; notebook 7, section 5 | Benchmark / Data (checked); choice open |
+| Rent by home size | ACS median rent by bedrooms; ADU and 2-6 home bedroom counts **for decision** | Notebook 8 | Data (checked); choices open |
+| Rule for missing or unreliable county rents | **For decision** (notebook 8 lists the options) | Notebook 8, section 3 | Open |
+
+## Needed for rent-based values, not yet sourced
+
+| Number | Placeholder used in conversation | Status |
+|---|---|---|
+| Cap rate for small rental buildings | About 5% (a Phoenix multifamily market report's 4.9%, Q2 2025; AI-found, not in references) | To source |
+| Operating costs as a share of rent | About 35% (no source) | To source |
+
+## In the dashboard mockups only (illustrative; not the model)
+
+The v5 mockup computes scenario results in the page (`design/mockups/v5/js/model.js`) as a preview. Its
+sliders carry numbers from mockup v4 that have no source; none may move into the model without a row
+above. Labelled "Illustrative" on the page.
+
+| Number | Value | Status |
+|---|---|---|
+| How fully cities and HOAs let it work | 100% (20-100%) | Assumed (mockup only) |
+| Share of ADUs that are new homes | 85% (50-100%) | Assumed (mockup only) |
+| Years to full effect | 3 (1-5) | Assumed (mockup only) |
+| Supply elasticity slider | 1.5 (0.5-3); differs from D-119's 0.3-1.6 | Assumed (mockup only) |
+| Share of a fee cut absorbed by land prices | 40% (0-80%) | Assumed (mockup only) |
+| Monte Carlo spreads (statewide 0.40, county 0.22, ramp 0.35) | | Assumed (mockup only) |
+
+## Withdrawn
+
+| Number | Why |
+|---|---|
+| Small-house ratio 1.05 | A quick query on one year's file; replaced by notebook 7 |
+| Small-house ratio "about 1.15" | An average of two methods presented as a finding; notebook 7 gives 1.06 to 1.26 |
+| Selling costs 6% of a sale price | No source; the 15% margin is taken to cover selling costs |
+| ICC cost per sq ft ratio 0.90 | A fee guide, not an estimating guide (ICC's words), posted to members only; dropped by the team |
+| ADU raises a home's value 7-9% (Brueckner and Thomaz 2023) | Set aside with resale valuation (future work); not checked by a person |
