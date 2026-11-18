@@ -257,7 +257,7 @@ guidance:
     check: [human]
     evidence: [NOTICE]
     as_of: 2026-11-13
-    notes: "Vendored d3, topojson-client and web-llm; us-atlas boundaries."
+    notes: "Vendored d3 and topojson-client; us-atlas boundaries (web-llm removed, D-123)."
 
   # ------------------------------------------- model and assumptions overview
   - id: TG-23

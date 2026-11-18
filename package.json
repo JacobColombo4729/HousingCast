@@ -5,7 +5,6 @@
   "license": "Apache-2.0",
   "description": "Manifest for the JavaScript copied into design/mockups/vendor/. Not installed: the files are vendored for offline use; this file and package-lock.json let the SBOM and Dependabot see them (D-078). Versions must match the vendored file names.",
   "dependencies": {
-    "@mlc-ai/web-llm": "0.2.86",
     "d3": "7.9.0",
     "topojson-client": "3.1.0",
     "us-atlas": "3.0.1"

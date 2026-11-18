@@ -49,9 +49,10 @@ PASSING_BUT_NOT_MET = []  # filled as tests run; printed at the end by tearDownM
 PERMISSIVE = ("MIT", "BSD", "Apache", "ISC", "PSF", "Python Software Foundation", "Zlib", "Unlicense")
 # Tracked files larger than this are flagged as possible embedded data (DATA-1).
 LARGE_FILE_BYTES = 2_000_000
-LARGE_FILE_ALLOWED = {"design/mockups/vendor/web-llm-0.2.86.js"}  # vendored library (D-048)
+LARGE_FILE_ALLOWED = set()  # the vendored web-llm library was removed (D-123)
 # AI-related code that must have tests (AVOID-5): file names, matched without their extension.
-AI_CODE = ["get_ai_model.py", "serve_dashboard.py", "llm.js", "chat.js", "ai.js"]
+# The dashboard's code, all AI-assisted (AVOID-5); the in-browser AI assistant was removed (D-123).
+AI_CODE = ["serve_dashboard.py", "build_dashboard_data.py", "model.js", "policy.js"]
 
 
 # --- Outcomes a check can raise, besides passing ---
@@ -393,7 +394,7 @@ class ChallengeRequirementTests(unittest.TestCase):
             if not exists("requirements.txt"):
                 raise Gap("requirements.txt is missing")
             if not exists("package.json"):
-                raise Gap("vendored JavaScript (d3, topojson-client, web-llm) is not in a manifest, so the SBOM cannot see it")
+                raise Gap("vendored JavaScript (d3, topojson-client) is not in a manifest, so the SBOM cannot see it")
             problems = vendored_mismatches()
             if problems:
                 raise Gap("package.json and the vendored files disagree: " + "; ".join(problems))

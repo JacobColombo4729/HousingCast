@@ -1,44 +1,24 @@
 # Design
 
-Design work for the HousingCast dashboard (decision log D-009, D-010, D-024, D-028). Mockups are throwaway prototypes for deciding how the dashboard looks and behaves; the real dashboard is built in `site/` from a component library, never copied from a mockup.
+Design work for the HousingCast dashboard. Mockups are prototypes for deciding how the dashboard looks and behaves; the current one, v5, is becoming the real policy, evidence and project views (D-111, PRIORITY_QUEUE item 4).
 
-## Mockups
+## Mockup v5
 
-| File | What it is | Status |
-|---|---|---|
-| [`mockups/v4/index.html`](mockups/v4/index.html) | Multi-tab site: Home, Research, Explore (v3 plus state packs and a forecast start year), Data (add data, state-pack wizard, data log), Audit (runnable checks), Chat (local AI only), About, and the "Explain this" AI window (A6, D-035 to D-048) | Draft for review |
+`mockups/v5/` is a single page with six tabs: **Home**, **Research**, **Policy**, **Evidence**, **Project** and **About**. It keeps mockup v4's look and its Explore layout (a state picker, a timeline to play, a county and city map, reform cards, a chart and sliders), adapted to Plan E (D-111, D-121):
 
-Open `mockups/v4/index.html` directly in a browser, or serve it with `bash scripts/run.sh`; it needs no internet connection.
+- **Policy:** pick a state (Arizona or New Mexico; other states show what a state pack needs), then one or more of four statewide reforms: ADUs (SCN-1), middle housing, 2 to 6 homes per lot (SCN-2), parking minimums (SCN-4) and a fee cut (SCN-5). Each reform has **policy dials** (what the proposed law does, starting at the challenge's scenario) and **our estimates** (the uncertain numbers, from `config/parameters.yaml`, with their ranges). The chart shows added homes or total homes; with several reforms, a package bracket rather than a sum (D-032). "How well does this baseline forecast?" shows the history check (D-116). "Explain" opens a plain-language note on where a number comes from.
+- **Evidence:** the precedents behind the uptake ranges (Portland, Minneapolis, California, Seattle, Mesa and Tempe), the first-year ramp, why Census counts miss middle housing, and the supply-response studies.
+- **Project:** the typical new single-family home in each county, line by line, from the pro forma, and what each policy saves on it. Read-only.
 
-### v4: what changed
+**Real:** boundaries, Census permits, homes and values, reform dates, the baseline with its range and history check, the typical homes, the assumptions and the evidence, all built from `data/raw/`, `config/` and the tested model in `src/`. **Illustrative:** every scenario result and range, computed in the page (`v5/js/model.js`) as a preview of the engine.
 
-v4 is a folder, `mockups/v4/`, with `index.html`, `app.css` and one script per part in `js/`. It reuses `mockups/data/` and `mockups/vendor/`, and adds `v4/data/` (built by the same script). Open `v4/index.html` directly; each tab has its own link (`#explore`, `#research/arizona`, `#decisions/D-036` and so on).
+Open `mockups/v5/index.html` directly in a browser, or start it with `bash scripts/run.sh` (or `make run`), which serves it on this computer only with a security policy that lets the page connect nowhere but the server (`scripts/serve_dashboard.py`). Neither needs an internet connection. Each tab has its own address (`#policy/35`, `#project/04/013`, `#research/baseline`).
 
-**Real (added):** the Research and Data tabs and the state packs are generated from the repository: `config/states/`, `config/preregistration.yaml`, `config/reform_events.yaml` and `data/raw/download_log.tsv`. The preset checks in the Audit tab really run in the browser, as do the format and quality checks on data you add (Data → Add data, and the state wizard). Every downloaded file is re-hashed when the data are built, and the Status panel shows the result. Mesa and Tempe ADU counts come from the ingest rules in `src/` (D-014). Nevada's county permits come from Census BPS.
+**Rebuilding the data:** `python3 design/build_dashboard_data.py GEO_DIR`, where GEO_DIR holds us-atlas 3.0.1 `states-10m.json` and `counties-10m.json` (https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/). It reads `data/raw/` (from `scripts/get_data.sh`), `config/` and `src/`, and writes `mockups/v5/data/`: one file per state with a state pack, a site file and the state outlines. Third-party libraries are in `mockups/vendor/` with their licenses (all ISC).
 
-**Illustrative (added):** the remaining HB 2720 ramp-up in the baseline; hypothesis results (behind a "show example results" switch); sealed predictions; model health; the example data-log entries and releases. Your added checks, data-log entries and pack drafts are kept in this browser only.
+**Code:** `js/core.js` (helpers, tab router, explanations), `js/model.js` (the scenario preview), `js/policy.js` (the Policy tab, adapted from v4's Explore), `js/views.js` (Evidence and Project), `js/pages.js` (Home, Research, About), `js/main.js` (start-up).
 
-**Explore:**
-- **National map at the top:** every state colored by its role; click one (or use the state list) to explore it. It collapses to a one-line strip once a state is chosen.
-- **Sticky control bar** (D-044): state, forecast start year (* marks back-tests), reform chips, the year with ◀ ▶ steps, and play. The timeline sits above the map; hover a city or county for its numbers.
-- **State picker:** Arizona has a full pack; New Mexico is the thin-data pack (D-111). Other states show what is missing.
-- **Forecast start year:** 2024 and 2025 are back-tests against actual permits; 2026 is the default; 2027 is shown disabled until 2026 data arrive.
-- **Explain buttons** sit beside each headline and each county.
-
-**AI (D-045, D-048): on this computer only.** Start the dashboard with `make run` (or `bash scripts/run.sh`, which runs `python3 scripts/serve_dashboard.py`; the double-click launchers were removed, D-083). It needs Python 3.10 or newer and nothing else. It opens `http://127.0.0.1:8765/design/mockups/v4/index.html` in your browser. The server binds to this computer only, connects out only to download a model you choose in AI setup (D-049), and sends a security policy that lets the page connect only to itself and Ollama on this computer. Opened straight from disk, everything works except AI.
-- "✦ Ask AI" opens a sidebar on any tab (shared with the Chat tab). Models: in this browser (AI setup → Download, once; files go to git-ignored `ai_models/`; or `python3 scripts/get_ai_model.py <model>`) or Ollama (AI setup → Download pulls a suggested model; cloud models hidden). No third-party APIs, no web access.
-- In the chat, `/check …` drafts a check for your approval; `/data` opens an intake card for a file on this computer (the model never sees it).
-- The AI sees only the committed public documents (`v4/data/chat_docs.js`) and the dashboard's public and illustrative figures. Submissions, drafts, checks and chats are kept in memory only.
-- Tested through the local server: outside connections are blocked; the real Ollama connection works; `/check`, `/data` and chat tested with a simulated Ollama model. No model was downloaded, so the in-browser model hasn't been run end to end.
-
-**Not built yet:** the Python model reading `config/states/`; gates 3 and 4 for submitted data (they need a model release).
-
-
-**Rebuilding the v4 data:** `python3 -I design/build_mockup_data.py GEO_DIR`, where GEO_DIR holds us-atlas 3.0.1 `states-10m.json` and `counties-10m.json`. It reads `data/raw/` (from `scripts/get_data.sh`) and `config/reform_events.yaml`, and needs `openpyxl` and `pyyaml`. Output goes to `mockups/data/` and `mockups/v4/data/`. Third-party libraries are in `mockups/vendor/` with their licenses (all ISC).
-
-**Earlier mockups.** Dashboards v1 to v3 (single pages) were removed on 2026-11-18 (D-117); git history keeps them. Plan E's policy, evidence and project views will replace v4 (D-111); until then v4 is what `bash scripts/run.sh` serves.
-
-- Fonts are system fonts so the file works offline.
+**Earlier mockups.** v1 to v3 were removed on 2026-11-18 (D-117) and v4 the same day, when v5 took over its design (D-123); git history keeps them. v4's in-browser AI assistant, Data tab and Audit tab were not carried over; `planning/future_work.md` keeps the AI assistant and submitted-data ideas.
 
 ## Decisions
 

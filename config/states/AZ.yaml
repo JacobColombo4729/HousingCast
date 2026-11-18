@@ -18,7 +18,7 @@ future_law: [AZ-2025-HB2928]            # county compliance 2026-01-01
 
 reforms:
   - type: adu_extension
-    settings: {current_threshold: 75000, default_threshold: 0}
+    settings: {current_threshold: 75000, current_unincorporated: true, default_threshold: 0}   # HB 2720 (cities over 75,000); HB 2928 (unincorporated land, from 2026)
   - type: parking_reduction
     settings: {binding_share: 0.3, cost_saved_per_home: 25000}
   - type: fee_cut

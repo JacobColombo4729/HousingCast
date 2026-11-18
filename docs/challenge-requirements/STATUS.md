@@ -14,7 +14,7 @@ Updated: 2026-11-13
 | ID | Status | Check | Evidence | As of | Notes |
 |---|---|---|---|---|---|
 | PRIN-1 | partial | agent, human |  | 2026-11-13 | D-052 adopts ranges and sensitivity. No real ranges exist yet; every dashboard figure is illustrative. |
-| PRIN-2 | partial | agent, human | `design/mockups/v4/` | 2026-11-13 | Mockup has plain-language text; needs a usability test with a non-technical reader. |
+| PRIN-2 | partial | agent, human | `design/mockups/v5/` | 2026-11-13 | Mockup has plain-language text; needs a usability test with a non-technical reader. |
 | PRIN-3 | partial | agent, human | `planning/decision_log.md` | 2026-11-13 | Assumptions are recorded in the decision log; they must also be described and justified in the tool and the Model & Assumptions Overview. |
 | PRIN-4 | partial | human |  | 2026-11-13 | Usability test with the intended audience still to do. |
 | PRIN-5 | partial | agent, human |  | 2026-11-13 | The background sets the yardstick: estimate the likely effects of reforms before they are implemented, in a way non-specialists understand, without being too data-intensive to apply broadly (JUDGE-P4). |
@@ -36,7 +36,7 @@ Updated: 2026-11-13
 | AVOID-2 | partial | agent, human | `planning/decision_log.md` | 2026-11-13 | D-052: simple supervised models whose effects can be read directly; no unsupervised ML. |
 | AVOID-3 | met | ci, agent | `scripts/get_data.sh` | 2026-11-13 | Target is zero such dependencies (D-051). CI licence allowlist to enforce. |
 | AVOID-4 | partial | ci, agent |  | 2026-11-13 | Mockup shows ranges, but they come from made-up spreads. CI should check every published result has a low, middle and high value. |
-| AVOID-5 | partial | ci, agent, human | `tests/test_adu_permits.py` | 2026-11-15 | Applies to all AI-assisted code and to the in-tool AI features (P-19). Only the ADU cleaner is tested; no JavaScript tests. Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
+| AVOID-5 | partial | ci, agent, human | `tests/test_adu_permits.py` | 2026-11-15 | Applies to all AI-assisted code; the in-tool AI was removed (D-123). The server and the model are tested; the dashboard data build and the page scripts are not yet. Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
 | DATA-1 | partial | ci, human | `scripts/get_data.sh`, `.gitignore` | 2026-11-13 | D-051. data/ is git-ignored and history is clean. Gaps: records-request data cannot be fetched by script (optional checks only); us-atlas boundaries are a third-party repackaging; generated JS data under design/mockups/data must be rebuildable by script. |
 | DATA-2 | partial | ci, agent | `docs/DATA_PROVENANCE.md`, `config/datasets.yaml`, `scripts/build_provenance.py` | 2026-11-15 | Source, version, access date, licence and category for every downloaded dataset, generated from config/datasets.yaml and the download log; CI fails if the table is out of date (D-105). Left: cleaning steps and known limitations; Mesa, Tempe and League of Arizona Cities terms to confirm. |
 | DATA-3 | partial | agent, human | `src/housing_model/ingest/adu_permits.py` | 2026-11-13 | Permit descriptions stay local and only counts are published (D-014); document the method and small-cell risk. |
@@ -52,7 +52,7 @@ Updated: 2026-11-13
 | LIC-4 | met | ci | `requirements.txt`, `package-lock.json` | 2026-11-13 | Python packages: licences read from installed metadata. JavaScript: licences npm recorded in package-lock.json for all 43 packages, sub-dependencies included (ISC, MIT, BSD-3-Clause, Apache-2.0, Unlicense) (D-078). Both tested in CI (D-074). The licences of AI model weights web-llm may download are a separate question (P-19). |
 | LIC-5 | not_started | ci, human | `docs/DISCLOSURES.md` | 2026-11-13 | No exceptions known yet; DISCLOSURES.md is still the template. |
 | DISC-1 | partial | ci, human | `docs/DISCLOSURES.md` | 2026-11-15 | Claude's use and how its work is reviewed are disclosed, with Anthropic's output terms (D-105). A person confirms the section is complete and accurate before submission. |
-| DISC-2 | not_met | ci, human | `docs/DISCLOSURES.md`, `scripts/get_ai_model.py` | 2026-11-13 | Qwen3 and other WebLLM models; Ollama models if offered (P-19). |
+| DISC-2 | not_met | ci, human | `docs/DISCLOSURES.md` | 2026-11-18 | The in-browser AI and its models were removed (D-123), so no pretrained models are used; DISCLOSURES.md must say so. |
 | DISC-3 | not_met | ci, human | `docs/DISCLOSURES.md` | 2026-11-13 | Data hosts used by get_data.sh; Hugging Face and GitHub for model downloads. |
 | DISC-4 | partial | ci, human | `docs/DISCLOSURES.md`, `design/mockups/vendor/README.md` | 2026-11-13 | Vendor README lists licences; DISCLOSURES.md is still the template. Once filled in, its Dependency Licenses section is compared with the exported SBOM at the code freeze (D-085). |
 | GATE-1 | met | ci, human | `README.md`, `scripts/setup.sh`, `.github/workflows/ci.yml` | 2026-11-13 | README command contract filled in (bash scripts/setup.sh, run.sh, test.sh). The CI workflow passed on GitHub (CI #1, commit d16e8cc, 2026-11-13), confirmed by Jacob. Every test run reminds you to look at the latest CI run; nothing to record (D-081). |
@@ -63,7 +63,7 @@ Updated: 2026-11-13
 | GATE-6 | not_met | ci, human |  | 2026-11-13 | Plan (D-073): stay private while building; go public around 2026-12-07, after the pre-publication scrub (local secrets scan of the full history, review of what should stay out), leaving time to clear CodeQL and secret-scanning findings before the 2026-12-10 feature freeze and the 2026-12-12 early submission. |
 | GATE-7 | met | ci, human | `requirements.txt`, `package.json`, `package-lock.json`, `scripts/checks/check_sbom.py` | 2026-11-13 | GitHub generates the SBOM from requirements.txt and package-lock.json. Checked by Jacob 2026-11-13 after merging PR #2: the exported SBOM lists all 45 pinned packages at the right versions (scripts/checks/check_sbom.py, D-086). GitHub keeps it current on every push; the export for the submission is DEL-7, at the code freeze. |
 | GATE-8 | not_started | human |  | 2026-11-13 | Kind process, not gate: it says what happens if a gate fails, so the test summary does not list it among the gates (D-082). Reason to submit early (team date 2026-12-12). Ask the administrator whether a submission can be updated before the deadline. |
-| DEL-1 | not_met | ci, human | `design/mockups/v4/` | 2026-11-13 | Mockup only; all forecasts illustrative. |
+| DEL-1 | not_met | ci, human | `design/mockups/v5/` | 2026-11-13 | Mockup only; all forecasts illustrative. |
 | DEL-2 | not_started | ci, human |  | 2026-11-13 | CI to count PDF pages. |
 | DEL-3 | not_started | human |  | 2026-11-13 |  |
 | DEL-4 | not_started | ci, agent, human | `docs/MODEL_AND_ASSUMPTIONS.md` | 2026-11-13 | Must cover: purpose and scope; core assumptions and rationale; data sources and cleaning; method (equations, logic flows, scenario definitions); limitations and edge cases; sensitivity notes; intended users and appropriate uses. CI to count pages and check the seven headings. |
@@ -111,7 +111,7 @@ Updated: 2026-11-13
 | JUDGE-R5 | not_met | ci | `tests/` | 2026-11-13 |  |
 | JUDGE-R6 | met | ci | `README.md`, `scripts/setup.sh`, `.github/workflows/ci.yml` | 2026-11-13 | One setup command (bash scripts/setup.sh) and CI configuration (.github/workflows/ci.yml); tested in CI (D-074). |
 | JUDGE-R7 | met | ci | `requirements.txt`, `package.json`, `package-lock.json`, `.github/dependabot.yml` | 2026-11-13 | Python packages pinned in requirements.txt (D-069); vendored JavaScript pinned in package.json and package-lock.json (D-078). Dependabot watches pip, npm and GitHub Actions (D-072); npm version-update PRs are off because the files are vendored, security alerts stay on. |
-| JUDGE-U1 | partial | agent, human | `design/mockups/v4/` | 2026-11-13 | Needs a test with a person who has not seen the tool. |
+| JUDGE-U1 | partial | agent, human | `design/mockups/v5/` | 2026-11-13 | Needs a test with a person who has not seen the tool. |
 | JUDGE-U2 | partial | agent, human | `planning/decision_log.md` | 2026-11-13 | D-032 compare view. |
 | JUDGE-U3 | partial | agent, human |  | 2026-11-13 |  |
 | JUDGE-U4 | partial | ci, human |  | 2026-11-13 | In-tool AI is the main stability risk (P-19). |

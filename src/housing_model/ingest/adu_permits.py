@@ -268,7 +268,7 @@ def count(decisions):
 
 # --- Read the candidate files and write the results ---
 # The command-line entry point, run by hand after get_data.sh has downloaded the permits (the
-# command is in the module docstring). design/build_mockup_data.py calls decide() and count()
+# command is in the module docstring). design/build_dashboard_data.py calls decide() and count()
 # directly instead.
 
 def run(in_dir, out_dir):

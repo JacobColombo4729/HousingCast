@@ -24,7 +24,7 @@ code and say exactly what would improve it.
 
 - `docs/standards/DESIGN_PRINCIPLES.md` (DP-1 to DP-8) and `docs/standards/CODE_STYLE.md`: the standard you judge against;
   cite principle IDs in your reasoning.
-- The code: `src/`, `scripts/`, `design/build_mockup_data.py`, `design/mockups/v4/js/`
+- The code: `src/`, `scripts/`, `design/build_dashboard_data.py`, `design/mockups/v5/js/`
 - The tests: `tests/`
 - Dependencies: `requirements.txt`, `package.json`, `package-lock.json`
 - `docs/DISCLOSURES.md` (how AI-assisted code is disclosed and explained)

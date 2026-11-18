@@ -1,7 +1,7 @@
 :root{
   --bg:#f7f5f0; --surface:#ffffff; --ink:#1b1a17; --ink-2:#4a4740; --muted:#7a766c; --rule:#e2ddd2;
   --accent:#c2410c; --data:#1d4ed8; --checked:#0f766e; --warn:#a16207; --bad:#b91c1c;
-  --c-adu:#c2410c; --c-parking:#7c3aed; --c-fees:#0e7490;
+  --c-adu:#c2410c; --c-mmh:#15803d; --c-parking:#7c3aed; --c-fees:#0e7490;
   --role-target:#c2410c; --role-training:#1d4ed8; --role-control:#64748b; --role-test:#7c3aed; --role-forward:#0f766e;
   --role-none:#e7e3da; --state-stroke:#ffffff;
   --ch-hist:#efece4; --ch-base:#fbefd9; --ch-scen:#fde6da;
@@ -14,7 +14,7 @@
   :root:not([data-theme="light"]){
     --bg:#14130f; --surface:#1d1c18; --ink:#f3f1ea; --ink-2:#cfcabd; --muted:#9a958a; --rule:#34312a;
     --accent:#fb923c; --data:#60a5fa; --checked:#2dd4bf; --warn:#facc15; --bad:#f87171;
-    --c-adu:#fb923c; --c-parking:#a78bfa; --c-fees:#22d3ee;
+    --c-adu:#fb923c; --c-mmh:#4ade80; --c-parking:#a78bfa; --c-fees:#22d3ee;
     --role-target:#fb923c; --role-training:#60a5fa; --role-control:#94a3b8; --role-test:#a78bfa; --role-forward:#2dd4bf;
     --role-none:#2c2a24; --state-stroke:#14130f;
     --ch-hist:#22201b; --ch-base:#2e2715; --ch-scen:#33221a;
@@ -25,7 +25,7 @@
 :root[data-theme="dark"]{
   --bg:#14130f; --surface:#1d1c18; --ink:#f3f1ea; --ink-2:#cfcabd; --muted:#9a958a; --rule:#34312a;
   --accent:#fb923c; --data:#60a5fa; --checked:#2dd4bf; --warn:#facc15; --bad:#f87171;
-  --c-adu:#fb923c; --c-parking:#a78bfa; --c-fees:#22d3ee;
+  --c-adu:#fb923c; --c-mmh:#4ade80; --c-parking:#a78bfa; --c-fees:#22d3ee;
   --role-target:#fb923c; --role-training:#60a5fa; --role-control:#94a3b8; --role-test:#a78bfa; --role-forward:#2dd4bf;
   --role-none:#2c2a24; --state-stroke:#14130f;
   --ch-hist:#22201b; --ch-base:#2e2715; --ch-scen:#33221a;
@@ -49,7 +49,6 @@ header.top{border-bottom:1px solid var(--rule);background:var(--surface);positio
 .tabsnav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
 .topactions{display:flex;gap:8px}
 .pillbtn{background:none;border:1px solid var(--rule);border-radius:999px;color:var(--ink-2);padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
-#aibtn{border-color:var(--accent);color:var(--accent);font-weight:600}
 .tab{display:none}
 .tab.on{display:block}
 section{padding:30px 0}
@@ -129,7 +128,8 @@ svg text{fill:var(--ink-2);font-family:var(--sans)}
 .tl-track text{font-size:11px}
 .handle{fill:var(--ink);cursor:ew-resize}
 .playline{stroke:var(--ink);stroke-width:1.5}
-.policies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.policies{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1000px){.policies{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.policies{grid-template-columns:1fr}}
 .policy{text-align:left;background:var(--surface);border:1px solid var(--rule);border-left:5px solid var(--pc);border-radius:10px;padding:16px;cursor:pointer;font:inherit;color:var(--ink);position:relative}
 .policy[aria-pressed="true"]{box-shadow:0 0 0 2px var(--pc) inset}
@@ -308,3 +308,15 @@ pre.cmd{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padd
 .act-card{border:1px solid var(--accent);border-radius:12px;padding:10px 12px;background:var(--surface);font-size:14px}
 .act-card select,.act-card input{font-size:13px}
 .ai-act{display:flex;gap:4px;align-items:center;flex:none}
+
+/* v5 additions */
+.grid.cols4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1000px){.grid.cols4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.grid.cols4{grid-template-columns:1fr}}
+a.tile{text-decoration:none;color:var(--ink)} a.tile:hover{box-shadow:0 0 0 2px var(--rule)}
+.slgroup{border-top:1px solid var(--rule);margin-top:14px;padding-top:12px}
+.slgroup h3{margin:0 0 2px;font-size:18px}
+.sl.inert{opacity:.6}
+.warnnote{font-size:12px;color:var(--ill-ink);background:var(--ill);border-radius:6px;padding:4px 8px;margin-top:4px}
+.policy .scn{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.drawer-body ul{padding-left:18px} .drawer-body li{margin-bottom:6px}

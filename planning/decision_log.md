@@ -978,6 +978,14 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `PRIORITY_QUEUE.md` item 4.
 
+### D-123 · Mockup v5 from v4's design; the in-browser AI assistant removed
+- **Date:** 2026-11-18 · **Decided by:** Jacob · **Settles:** P-19
+- **Decision:** Mockup v4's design (fonts, colours, layout, and its Explore tab's state picker, timeline, map, reform cards, chart and sliders) becomes mockup v5, adapted to Plan E. Its tabs are Home, Research, Policy, Evidence, Project and About; v4's Data, Audit and Chat tabs are dropped. The Policy tab has four statewide reforms, each with policy dials and assumption dials (D-121), the tested baseline with its range and history check, and Arizona and New Mexico from one data build (`design/build_dashboard_data.py`, which runs the model in `src/`). The in-browser AI assistant is removed entirely: the Ask AI sidebar and Chat tab, `scripts/get_ai_model.py`, the model routes in `scripts/serve_dashboard.py`, and the vendored web-llm library (6.8 MB) and its manifest entry. The server keeps only the local, read-only, locked-down static serving, now with tests. The idea, and what to keep if it returns, is recorded in `planning/future_work.md`. v4 and `design/build_mockup_data.py` are removed (git history keeps them).
+- **Why:** the v4 design worked and the team liked it; only what sits under it had to change. The AI assistant was not in Plan E's must-ship list, was untested (AVOID-5), carried a large library and a downloader with network access that reviewers flagged (docs/reviews/2026-11-14), and its document snapshot went stale; the time goes to the engine and the three views instead.
+- **Alternatives considered:** keep the AI as an optional module off by default (P-19's recommendation; still untested code to maintain); keep v4 and build the views separately (two dashboards to keep in step).
+- **Reversibility:** moderate (git history keeps every removed file).
+- **Where:** `design/mockups/v5/`, `design/build_dashboard_data.py`, `design/README.md`, `scripts/serve_dashboard.py`, `tests/test_serve_dashboard.py`, `planning/future_work.md`, `package.json`, `package-lock.json`, `config/states/AZ.yaml` (current ADU coverage), `docs/challenge-requirements/status.yaml`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)
@@ -991,7 +999,7 @@ Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
 | P-09 | Publication format [16] | LaTeX, sharing the plan's typesetting | Plan v4 | No |
 | P-10 | GitHub Pages [18] | Optional extra, disclosed; local run required | Plan v4 | No |
 | P-14 | Inventory small Arizona cities' current ADU rules | Yes; start with the League's replies | D16 note | No |
-| P-19 | Scope of the in-tool AI (D-045 to D-050) | Make it an optional module, off by default, with tests for the local server's lock-down; or move it to post-competition. It is not required and adds disclosure, testing, security and stability work (AVOID-5, DISC-2, JUDGE-U4) | 2026-11-13 requirements review | No |
+| ~~P-19~~ | ~~Scope of the in-tool AI (D-045 to D-050)~~ | **Settled by D-123:** removed; kept in `planning/future_work.md` | Plan v4 | No |
 | P-20 | An additional state-specific scenario | Minimum lot size reform (gentler) or no zoning, only with mentor guidance and a live debate in the target state (SCOPE-7); in addition to the three benchmark scenarios, never instead | 2026-11-13 requirements review | No |
 | ~~P-21~~ | ~~Rule: never edit or delete the original starter template's files~~ | **Settled by D-071** (adopted with adjustments) | 2026-11-13 template review | No |
 | ~~P-22 to P-25~~ | ~~Soft costs by type; surface parking; uptake and ramp; supply response range~~ | **Settled by D-119** | Notebooks 5 and 6 | No |

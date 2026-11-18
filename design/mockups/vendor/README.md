@@ -6,7 +6,6 @@ Copied unchanged from npm (via cdn.jsdelivr.net) so the mockups work offline. Th
 |---|---|---|
 | `d3-7.9.0.min.js` | d3 7.9.0 | ISC (`LICENSE-d3`) |
 | `topojson-client-3.1.0.min.js` | topojson-client 3.1.0 | ISC (`LICENSE-topojson-client`) |
-| `web-llm-0.2.86.js` | @mlc-ai/web-llm 0.2.86 (`lib/index.js`, unchanged; SHA-256 `ae2642e73a4a9896c21efb3a067c4666446f8b49cbe2012f4b576f5d83d5f206`). Runs AI models in the browser; loaded only from this computer, never from a CDN (D-048) | Apache-2.0 (`LICENSE-web-llm`) |
-| `../data/us_states.js`, `../data/az_counties.js` | Boundaries from us-atlas 3.0.1 (Census cartographic boundary files), converted by `design/build_mockup_data.py` | ISC (`LICENSE-us-atlas`) |
+| `../v5/data/us_states.js`, county outlines in `../v5/data/state_*.js` | Boundaries from us-atlas 3.0.1 (Census cartographic boundary files), converted by `design/build_dashboard_data.py` | ISC (`LICENSE-us-atlas`) |
 
 All are permissive and compatible with the project's Apache-2.0 license. List them in `docs/DISCLOSURES.md` when the real dashboard uses them.

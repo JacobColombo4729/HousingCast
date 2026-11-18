@@ -65,7 +65,7 @@ Version 1.0 · updated 2026-11-14 · template commit `91f0e73`
 | TG-19 | Confirm that the tool's terms permit submitting and openly licensing the generated output. | DISC-1 | Not started | human | Check the terms for Claude and any other AI tool used. |
 | TG-20 | Flag any noncommercial, field-of-use, or acceptable-use restrictions. | DISC-2 | Not started | human | For the in-browser models, if the AI module is kept (P-19). |
 | TG-21 | Note whether there is a free tier, whether access could lapse, and any terms limiting commercial, government, or downstream use. | DISC-3, AVOID-3 | Not started | human | For each data host and model download host. |
-| TG-22 | Ensure attribution requirements (e.g., an entry in NOTICE) are met. | DISC-4, LEGAL-3 | Not started | human | Vendored d3, topojson-client and web-llm; us-atlas boundaries. |
+| TG-22 | Ensure attribution requirements (e.g., an entry in NOTICE) are met. | DISC-4, LEGAL-3 | Not started | human | Vendored d3 and topojson-client; us-atlas boundaries (web-llm removed, D-123). |
 
 ## `docs/MODEL_AND_ASSUMPTIONS.md`
 

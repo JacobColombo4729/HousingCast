@@ -6,11 +6,11 @@
 # tests/test_dependencies.py fails if code or a notebook imports a package not listed here.
 
 # Reads the YAML files in config/ and docs/challenge-requirements/
-# (scripts/checks/check_requirements.py, design/build_mockup_data.py). MIT.
+# (scripts/checks/check_requirements.py, design/build_dashboard_data.py). MIT.
 PyYAML==6.0.3
 
-# Reads the League of Arizona Cities and Towns spreadsheet
-# (design/build_mockup_data.py). MIT.
+# Reads the FHFA land price and Survey of Construction spreadsheets
+# (src/housing_model/ingest/, design/build_dashboard_data.py). MIT.
 openpyxl==3.1.5
 
 # Tables for the analysis notebooks in notebooks/ (D-113). BSD-3-Clause.

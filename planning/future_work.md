@@ -1,0 +1,42 @@
+# Future work
+
+Ideas we have set aside on purpose, with what we learned, so they can be picked up after the
+competition. Each links to the decision that set it aside.
+
+## A local AI assistant in the dashboard (removed by D-123)
+
+**What it was.** Mockup v4 had an "Ask AI" sidebar and a Chat tab. A small open-licensed language
+model ran entirely on the reader's computer, either in the browser (the WebLLM library, using the
+graphics chip through WebGPU) or through Ollama. It answered questions from a snapshot of the
+project's public documents and the dashboard's figures, could draft an audit check with `/check`,
+and opened an intake card for a reader's own file with `/data` (the model never saw the file). A
+local server set a Content-Security-Policy so the page could connect only to itself and Ollama.
+Decisions D-045 to D-050.
+
+**Why it was removed.** It was not in Plan E's must-ship list (D-111) and none of it was tested
+(AVOID-5). It carried a 6.8 MB vendored library, a model downloader with network access, and
+download endpoints in the server, which reviewers flagged (docs/reviews/2026-11-14). Its document
+snapshot went stale within days. The time is better spent on the cost engine and the three views
+(D-123, settling P-19).
+
+**What to keep if it returns.**
+- Run it on the reader's computer only, never through a hosted API, so nothing a reader types or
+  uploads leaves their machine; keep the Content-Security-Policy that enforces this.
+- It explains; it never produces an estimate. Every number comes from the tested model.
+- Give it the committed, current documents (decision log, plan, notebook findings, assumptions
+  file), rebuilt with each release, not a hand-made snapshot.
+- Ship it with tests from the start: the server's allowlist and headers, the downloader's
+  checksums and host list, and the chat's handling of the model's replies.
+- Disclose any pretrained model and its licence (DISC-2).
+
+**Useful starting points.** The removed code is in git history before D-123:
+`design/mockups/v4/js/ai.js`, `llm.js`, `chat.js`, `scripts/get_ai_model.py` and the model routes of
+`scripts/serve_dashboard.py`.
+
+## Other ideas
+
+- **A second full thin-data state from another region** (Kentucky was the best candidate), after
+  the core ships (D-122).
+- **Submitted data through gates** (v4's Data tab): readers adding local permits or fees, checked
+  for format and quality before entering a versioned release (D-039).
+- **Project view with a developer's own numbers** (read-only during the competition, D-111).

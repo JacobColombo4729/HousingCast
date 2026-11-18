@@ -104,7 +104,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | AVOID-2 | Machine learning approaches are welcome, but only if they include meaningful interpretability and explainability components. | handbook p.2 (What to Avoid) | required | Partly met | agent, human | D-052: simple supervised models whose effects can be read directly; no unsupervised ML. |
 | AVOID-3 | Tools that rely on paid licenses, proprietary APIs, or closed-source dependencies are eligible only if there is a clear path to continued access to the data, and the data can be made available to end users for free. | handbook p.2 (What to Avoid); rules §7b.iii | required | Met | ci, agent | Target is zero such dependencies (D-051). CI licence allowlist to enforce. |
 | AVOID-4 | We prefer tools that present results as estimates, ranges, or sensitivity analyses rather than single-point forecasts that claim precision. | handbook p.2 (What to Avoid) | guidance | Partly met | ci, agent | Mockup shows ranges, but they come from made-up spreads. CI should check every published result has a low, middle and high value. |
-| AVOID-5 | Code that the Team cannot explain, that lacks tests of its core logic, or that ships with unaddressed security findings will not score well. | handbook p.2 (What to Avoid) | required | Partly met | ci, agent, human | Applies to all AI-assisted code and to the in-tool AI features (P-19). Only the ADU cleaner is tested; no JavaScript tests. Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
+| AVOID-5 | Code that the Team cannot explain, that lacks tests of its core logic, or that ships with unaddressed security findings will not score well. | handbook p.2 (What to Avoid) | required | Partly met | ci, agent, human | Applies to all AI-assisted code; the in-tool AI was removed (D-123). The server and the model are tested; the dashboard data build and the page scripts are not yet. Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
 
 ## Data
 
@@ -140,7 +140,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | ID | Quote | Source | Kind | Status (ours) | Check (ours) | Notes (ours) |
 |---|---|---|---|---|---|---|
 | DISC-1 | AI-assisted code-generation tools; | rules §7c | required | Partly met | ci, human | Claude's use and how its work is reviewed are disclosed, with Anthropic's output terms (D-105). A person confirms the section is complete and accurate before submission. |
-| DISC-2 | Pretrained models, weights, or embeddings; | rules §7c | required | Not met | ci, human | Qwen3 and other WebLLM models; Ollama models if offered (P-19). |
+| DISC-2 | Pretrained models, weights, or embeddings; | rules §7c | required | Not met | ci, human | The in-browser AI and its models were removed (D-123), so no pretrained models are used; DISCLOSURES.md must say so. |
 | DISC-3 | External APIs or hosted services; and | rules §7c | required | Not met | ci, human | Data hosts used by get_data.sh; Hugging Face and GitHub for model downloads. |
 | DISC-4 | Any third-party code, dependencies, and/or datasets, along with the license or terms governing each. | rules §7c | required | Partly met | ci, human | Vendor README lists licences; DISCLOSURES.md is still the template. Once filled in, its Dependency Licenses section is compared with the exported SBOM at the code freeze (D-085). |
 

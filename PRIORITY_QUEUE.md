@@ -62,8 +62,8 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
     (allowlist folder-separator guard, negative Content-Length, non-object JSON body); the `--check` help
     text in `check_requirements.py`; the `filters.txt` default in `get_data.sh`; Oregon's compliance dates shown as
     Python text in the dashboard data.
-14. **Distiller S4: the in-browser AI becomes a placeholder.** *Claude.* Tag the commit first; remove the
-    AI code, the model download routes and the vendored web-llm library (D-102).
+14. ~~**Distiller S4: the in-browser AI.**~~ Done: removed entirely, with the idea kept in
+    `planning/future_work.md` (D-123).
 15. **Distiller S6, S7, S8, S9.** *Claude.* Retire the v1-v3 mockups (tagged); a repository map in the
     README, linking `docs/guide/`; drop the generated STATUS.md; data years and states set in one place.
 16. **Reviewer agents:** policymaker reader (PRIN-1, 2, 5; DEL-6; JUDGE-T5, U1, U2, U3, U5), data reviewer

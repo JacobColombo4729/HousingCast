@@ -34,8 +34,8 @@ agents:
       - src/
       - scripts/
       - tests/
-      - design/build_mockup_data.py
-      - design/mockups/v4/js/
+      - design/build_dashboard_data.py
+      - design/mockups/v5/js/
     max_age_days: 7
     milestones: ["2026-12-10"]
 
@@ -44,8 +44,8 @@ agents:
       - src/
       - scripts/
       - tests/
-      - design/build_mockup_data.py
-      - design/mockups/v4/js/
+      - design/build_dashboard_data.py
+      - design/mockups/v5/js/
       - requirements.txt
       - package.json
       - package-lock.json
