@@ -40,3 +40,11 @@ snapshot went stale within days. The time is better spent on the cost engine and
 - **Submitted data through gates** (v4's Data tab): readers adding local permits or fees, checked
   for format and quality before entering a versioned release (D-039).
 - **Project view with a developer's own numbers** (read-only during the competition, D-111).
+- **A measured cap rate for small rentals in Maricopa** (Arizona layer, D-125). The Assessor's
+  Apartment Master has actual rents by bedroom for 3,254 rental properties but no sale prices; the
+  Residential Master has sale prices, but which use codes are 2 to 4 unit buildings is not defined in
+  the files. Needs the Arizona Department of Revenue's property use code definitions and a match of
+  sales to rents. Set aside on 2026-11-18 for time.
+- **Valuing ADUs by what they add at resale** (Brueckner and Thomaz 2023 estimate 7-9% in Los
+  Angeles; not checked by a person) and **2 to 6 home buildings sold as townhomes or condos**, as
+  sensitivities beside the rent-based values.
