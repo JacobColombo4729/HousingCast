@@ -13,6 +13,7 @@ itself lives in `src/housing_model/`, with tests; the notebooks only call it.
 | [`05_building_costs.ipynb`](05_building_costs.ipynb) | What does a typical new home cost in each county, what is the land under a parking space worth, and how much do the soft cost share and required margin change whether homes pencil? Do the assumptions leave room for the homes builders actually sell? | The pro forma; `soft_cost_share`, `required_margin`, surface parking |
 | [`06_supply_response_and_uptake.ipynb`](06_supply_response_and_uptake.ipynb) | How much more building follows a cost cut, and how fast are newly allowed homes taken up? | `supply_response_to_cost`, `new_type_uptake`, `uptake_ramp_first_year_share` |
 | [`07_small_building_costs.ipynb`](07_small_building_costs.ipynb) | How should a county's cost of building a house be scaled for a small house (an ADU) and for a home in a 2 to 6 home building, using data every state has? How big are Arizona's ADUs? | The ADU and 2 to 6 home projects' construction cost (settings to add) |
+| [`08_rents_by_home_size.ipynb`](08_rents_by_home_size.ipynb) | How much do rents differ by number of bedrooms, county by county, and is that reliable enough to value ADUs and homes in small buildings by size? What size are Arizona's ADUs in bedrooms? | The rent each kind of project is valued at (settings to add) |
 
 **Every methodological choice is justified here.** When the model uses a method or setting, such as the
 baseline's window or cap, the notebook shows the data behind the choice, so a reader can check it.
