@@ -35,6 +35,7 @@
 #   GAZ_STATES         state FIPS codes for Gazetteer place files (default: "04 35")
 #   LEAGUE_URL         League of Arizona Cities and Towns city and town data
 #                      (default: the League's "Arizona City & Town Data" XLSX)
+#   US_ATLAS_VERSION   us-atlas map boundaries version     (default: 3.0.1)
 #
 # The ACS filters in use are recorded in census_acs/<year>/filters.txt. If they
 # change, the ACS files are filtered again so they never go stale.
@@ -390,5 +391,22 @@ if need "$sea"; then
   mv "$sea.part" "$sea"
   log "$sea" "$sea_url"
 fi
+
+# --- 8. Map boundaries: us-atlas (Census cartographic boundary files as TopoJSON) ---
+# State and county outlines for the dashboard maps. us-atlas repackages the Census Bureau's
+# 1:10,000,000 cartographic boundary files (public domain) as TopoJSON (ISC licence); the version
+# is pinned so the maps never change under us. design/build_dashboard_data.py reads them.
+US_ATLAS_VERSION="${US_ATLAS_VERSION:-3.0.1}"
+echo "== Map boundaries: us-atlas ${US_ATLAS_VERSION}"
+mkdir -p "$DATA_DIR/us_atlas"
+for f in states-10m.json counties-10m.json; do
+  dest="$DATA_DIR/us_atlas/$f"
+  url="https://cdn.jsdelivr.net/npm/us-atlas@${US_ATLAS_VERSION}/$f"
+  if need "$dest"; then
+    echo "  $(relpath "$dest")"
+    fetch "$url" "$dest"
+    log "$dest" "$url"
+  fi
+done
 
 echo "Done. Download log: $(relpath "$LOG")"

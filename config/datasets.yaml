@@ -109,3 +109,11 @@ datasets:
     vintage: 1990 to the latest quarter at the access date; addresses dropped at download
     license: Open Data Commons Public Domain Dedication and License (PDDL)
     category: public
+
+  - name: us-atlas map boundaries (states and counties, TopoJSON)
+    publisher: Mike Bostock (us-atlas, via jsDelivr), from U.S. Census Bureau cartographic boundary files
+    url: https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/
+    files: data/raw/us_atlas/
+    vintage: us-atlas 3.0.1 (Census 2017 cartographic boundaries, 1:10,000,000)
+    license: ISC (us-atlas); the underlying Census boundaries are public domain
+    category: third-party
