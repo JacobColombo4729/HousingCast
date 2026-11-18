@@ -23,6 +23,8 @@
 #   BPS_START/BPS_END  Building Permits Survey years     (default: 2010/2025)
 #   BPS_REGIONS        BPS regional place files          (default: "West Midwest Northeast")
 #                      (county files cover every state and are always downloaded)
+#   BPS_COUNTY_START   first year of county files        (default: 2000; the baseline is tested
+#                      on a full boom, bust and recovery, D-116)
 #   ACS_YEAR           ACS 5-year end year               (default: 2024)
 #   ACS_TABLES         ACS detailed tables               (default: see below)
 #   ACS_PLACE_STATES   states whose places are kept      (default: "AZ CA MN OR NM")
@@ -63,6 +65,7 @@ ACS_TABLES="${ACS_TABLES:-b01003 b19013 b19113 b25003 b25024 b25064 b25077}"
 ACS_PLACE_STATES="${ACS_PLACE_STATES:-AZ CA MN OR NM}"
 ACS_COUNTY_STATES="${ACS_COUNTY_STATES:-AZ NM}"
 SOC_YEAR="${SOC_YEAR:-2025}"
+BPS_COUNTY_START="${BPS_COUNTY_START:-2000}"
 # No colon in ${...-...}: setting it to an empty value turns county subdivisions off.
 ACS_COUNTY_SUBDIVISION_STATES="${ACS_COUNTY_SUBDIVISION_STATES-CT ME NH VT}"
 
@@ -303,9 +306,9 @@ fi
 # --- 5. Census Building Permits Survey: annual county files, every state ---
 # The same counts as the place files, by county, for the whole country, including
 # unincorporated land the place files miss. The baseline for any state (D-111).
-echo "== Census Building Permits Survey, counties, ${BPS_START}-${BPS_END}"
+echo "== Census Building Permits Survey, counties, ${BPS_COUNTY_START}-${BPS_END}"
 mkdir -p "$DATA_DIR/census_bps_county"
-for year in $(seq "$BPS_START" "$BPS_END"); do
+for year in $(seq "$BPS_COUNTY_START" "$BPS_END"); do
   dest="$DATA_DIR/census_bps_county/co${year}a.txt"
   url="https://www2.census.gov/econ/bps/County/co${year}a.txt"
   if need "$dest"; then

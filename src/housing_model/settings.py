@@ -69,6 +69,24 @@ def load_events():
         return (yaml.safe_load(source) or {}).get("events") or []
 
 
+def load_methods(path=PARAMETERS):
+    """Load the method settings from config/parameters.yaml: which versions of each method are tried.
+
+    Returns:
+        The "methods" section, such as {"baseline": {"candidates": [...], "trend_cap": 0.15, ...}}.
+
+    Raises:
+        SettingsError: If the baseline section or its candidates are missing.
+    """
+    with open(path, encoding="utf-8") as source:
+        methods = (yaml.safe_load(source) or {}).get("methods") or {}
+    baseline = methods.get("baseline") or {}
+    for field in ("candidates", "trend_cap", "first_origin"):
+        if field not in baseline:
+            raise SettingsError(f"parameters.yaml methods.baseline has no {field}")
+    return methods
+
+
 def load_parameters(path=PARAMETERS):
     """Load the shared assumptions and check each one is complete.
 

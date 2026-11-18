@@ -17,6 +17,23 @@
 version: 1
 updated: 2026-11-17
 
+# How the baseline is projected (D-116). The versions below are fixed in advance, then each is tested on
+# history and the one with the smallest typical miss is used; nothing is tuned to the answer.
+methods:
+  baseline:
+    candidates:
+      - {method: flat, years: 3}     # the last three years' average, held steady
+      - {method: flat, years: 5}     # the last five years' average, held steady
+      - {method: trend, years: 5}    # the growth rate of the last five years, continued
+      - {method: trend, years: 10}   # the growth rate of the last ten years, continued
+    # The trend may continue at most this much growth or decline a year (15%), so one boom or bust
+    # cannot run away; Arizona's one-unit homes moved between -20% and +24% a year in
+    # 2016-2025 (notebooks/01_permits_baseline.ipynb).
+    trend_cap: 0.15
+    # Forecasts are scored from every year from 2009 to 2020 (each needs five later years to check):
+    # the first year that every version has enough history for, given county files from 2000.
+    first_origin: 2009
+
 parameters:
 
   horizon_years:
@@ -27,24 +44,6 @@ parameters:
     label: Assumed
     source: "Challenge requirement SCOPE-4 (a five-year horizon)"
     why: "Every team uses the same horizon, so results are comparable."
-
-  baseline_recent_years:
-    value: 5
-    low: 3
-    high: 5
-    unit: years averaged for the baseline's central estimate
-    label: Assumed
-    source: "Team choice (D-111): recent enough to reflect current law, long enough to smooth one unusual year"
-    why: "The baseline holds the recent average flat; a shorter window is a sensitivity case."
-
-  baseline_range_years:
-    value: 10
-    low: 10
-    high: 10
-    unit: past years on which the baseline method is scored to set its 10th to 90th percentile range
-    label: Assumed
-    source: "Team choice (D-111): every year from 2016 to 2025 that has five earlier years to average"
-    why: "The range is how far each past year landed from the average of the five years before it."
 
   soft_cost_share:
     value: 0.30

@@ -367,9 +367,9 @@ from city records and reports, and the evidence view explains why official count
 % ---------------------------------------------------------------------
 \needspace{8\baselineskip}\subsection{Method}\label{sec:method}
 \begin{levels}{Baseline \hfill \tierC}
-\lvl{Plain}{Permits under current law, by county and building type (1, 2, 3--4 and 5+ units), projected five years.}
-\lvl{Method}{Census Building Permits Survey, 2010--2025; a projection with a range from recent years' variation. Current law (state packs and \texttt{config/reform\_events.yaml}) is part of the baseline.}
-\lvl{Limits}{Place files miss unincorporated areas until county files are added; Census structure types misclassify middle housing.}
+\lvl{Plain}{Permits under current law, by county and building type (1, 2, 3--4 and 5+ units), projected five years with a range. Two methods are tested on history and the better one leads in each state.}
+\lvl{Method}{Census county files, 2000--2025. Four versions fixed in advance: a flat average of the last 3 or 5 years, or a steady growth rate fitted to the last 5 or 10 years, capped at 15\% a year. Standing in each year from 2009 to 2020, each forecasts five years ahead; the one with the smallest typical miss leads, and its own past misses set the range (D-116). First results: Arizona, the 5-year trend (typical miss 0.35); New Mexico, the 3-year average (0.59). Current law is part of the baseline.}
+\lvl{Limits}{County-level misses are large (about 40\% for Arizona's best method); state totals are steadier. A trend continues recent conditions, including Arizona's 2022--2025 decline.}
 \end{levels}
 
 \begin{levels}{Typical project (pro forma) \hfill \tierC}
@@ -552,7 +552,7 @@ moves down a tier.
 \toprule
 \hd{Piece} & \hd{In two sentences}\\ \midrule
 \zebra
-Baseline & Permits under current law, by county and building type, projected five years from recent years. Every scenario is reported against it.\\
+Baseline & Permits under current law, by county and building type, projected five years. We tested a flat average and a recent trend on twelve years of history, and use whichever forecast better in each state.\\
 Typical project & For each building type and county, we add up what a typical project costs and compare it with what it would earn. A project that earns more than it costs ``pencils''.\\
 Cheaper building & A fee or parking cut lowers costs for every kind of new home. Published studies say how much building rises when projects earn more over their costs.\\
 Newly allowed homes & We count the single-family homes where an ADU or 2 to 6 homes would newly be allowed, and the share where such a project pencils. Places that allowed them earlier tell us how fast owners and builders use the option.\\

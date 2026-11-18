@@ -84,6 +84,12 @@ is thin. *Why:* a method that travels is more useful to other states than one bu
 sign of new building. *Why:* comparable everywhere; the Census counts townhouses and many small
 multiplexes as one-unit buildings, so for middle housing we also use city records and reports.
 
+**The baseline is tested, not assumed.** Two ways of projecting current law, a flat recent average and a
+capped recent trend, each in a few versions fixed in advance, are tested on history: from each year since
+2009, each forecasts five years ahead, and the one that missed least leads in that state. In Arizona that
+is the five-year trend; in New Mexico, the three-year average. *Why:* "the current trend" depends on which
+years you look at, so we let the record decide.
+
 **The baseline is current law.** Arizona already requires some ADUs and middle housing in its larger
 cities, so each scenario is measured against the law as it stands. *Why:* otherwise a scenario would be
 credited with homes that are already legal.
