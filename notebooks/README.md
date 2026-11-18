@@ -34,9 +34,8 @@ may be used only as a benchmark for the simple one (D-113).
 From the repository root, after `scripts/get_data.sh` has downloaded the data:
 
 ```
-pip install -r requirements.txt
-pip install notebook          # to open them in a browser; not needed by the tests
-jupyter notebook notebooks/
+pip install -r requirements.txt   # includes ipykernel and notebook
+jupyter notebook notebooks/       # or open them in VS Code, which uses ipykernel
 ```
 
 Before committing, clear all outputs (Jupyter: Edit, then Clear Outputs of All Cells).

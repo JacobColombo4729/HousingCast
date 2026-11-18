@@ -3,6 +3,7 @@
 #
 # Every package must have a permissive licence (LIC-1, LIC-3, LIC-4); the licence
 # is noted beside each one. Versions are pinned so runs are reproducible.
+# tests/test_dependencies.py fails if code or a notebook imports a package not listed here.
 
 # Reads the YAML files in config/ and docs/challenge-requirements/
 # (scripts/checks/check_requirements.py, design/build_mockup_data.py). MIT.
@@ -14,6 +15,15 @@ openpyxl==3.1.5
 
 # Tables for the analysis notebooks in notebooks/ (D-113). BSD-3-Clause.
 pandas==2.3.3
+
+# Numbers for the notebooks (line fits, logarithms); pandas also needs it, but the notebooks
+# import it directly, so it is pinned here. BSD-3-Clause.
+numpy==2.2.6
+
+# Runs the notebooks: ipykernel is the Python kernel any notebook editor (Jupyter, VS Code) uses,
+# and notebook opens them in a browser (notebooks/README.md). Not used by the model. BSD-3-Clause.
+ipykernel==7.3.0
+notebook==7.6.5
 
 # Checks Python docstrings against PEP 257 in the Google style (ruff.toml,
 # docs/standards/CODE_STYLE.md, D-103); a development tool, run by scripts/test.sh. MIT.
