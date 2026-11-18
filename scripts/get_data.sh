@@ -30,7 +30,7 @@
 #   ACS_TABLES         ACS detailed tables               (default: see below)
 #   ACS_PLACE_STATES   states whose places are kept      (default: "AZ CA MN OR NM")
 #   ACS_COUNTY_STATES  states whose counties are kept    (default: "AZ NM")
-#   SOC_YEAR           Survey of Construction microdata year (default: 2025)
+#   SOC_YEARS          Survey of Construction microdata years (default: "2023 2024 2025")
 #   GAZ_YEAR           Census Gazetteer year for place coordinates (default: 2024)
 #   GAZ_STATES         state FIPS codes for Gazetteer place files (default: "04 35")
 #   LEAGUE_URL         League of Arizona Cities and Towns city and town data
@@ -62,7 +62,7 @@ ACS_YEAR="${ACS_YEAR:-2024}"
 ACS_TABLES="${ACS_TABLES:-b01003 b19013 b19113 b25003 b25024 b25064 b25077}"
 ACS_PLACE_STATES="${ACS_PLACE_STATES:-AZ CA MN OR NM}"
 ACS_COUNTY_STATES="${ACS_COUNTY_STATES:-AZ NM}"
-SOC_YEAR="${SOC_YEAR:-2025}"
+SOC_YEARS="${SOC_YEARS:-2023 2024 2025}"
 BPS_COUNTY_START="${BPS_COUNTY_START:-2000}"
 
 GAZ_YEAR="${GAZ_YEAR:-2024}"
@@ -317,16 +317,19 @@ done
 # --- 6. Cost engine inputs: new homes, land prices, mortgage rates ---
 # The Survey of Construction's sampled new single-family homes (sale price, size, region),
 # FHFA's land prices by county and tract, and Freddie Mac's weekly mortgage rates. Each
-# is one file; Freddie Mac asks for attribution and forbids altering its file.
-echo "== Survey of Construction ${SOC_YEAR}; FHFA land prices; Freddie Mac mortgage rates"
-SOC_YY="${SOC_YEAR: -2}"
-for pair in \
-  "census_soc/soc${SOC_YY}.xlsx https://www.census.gov/construction/chars/xls/soc${SOC_YY}.xlsx" \
-  "census_soc/socmicro_variables.xls https://www.census.gov/construction/chars/xls/socmicro_variables.xls" \
-  "fhfa_land/land-prices_2024_20_june.xlsx https://www.fhfa.gov/document/land-prices_2024_20_june.xlsx" \
-  "freddie_pmms/historicalweeklydata.xlsx https://www.freddiemac.com/pmms/docs/historicalweeklydata.xlsx"; do
-  dest="$DATA_DIR/${pair%% *}"
-  url="${pair#* }"
+# is one file, except the survey: one per year, since more years mean more small houses
+# to measure (notebook 7). Freddie Mac asks for attribution and forbids altering its file.
+echo "== Survey of Construction ${SOC_YEARS}; FHFA land prices; Freddie Mac mortgage rates"
+soc_pairs=""
+for year in $SOC_YEARS; do
+  soc_pairs="$soc_pairs census_soc/soc${year: -2}.xlsx|https://www.census.gov/construction/chars/xls/soc${year: -2}.xlsx"
+done
+for pair in $soc_pairs \
+  "census_soc/socmicro_variables.xls|https://www.census.gov/construction/chars/xls/socmicro_variables.xls" \
+  "fhfa_land/land-prices_2024_20_june.xlsx|https://www.fhfa.gov/document/land-prices_2024_20_june.xlsx" \
+  "freddie_pmms/historicalweeklydata.xlsx|https://www.freddiemac.com/pmms/docs/historicalweeklydata.xlsx"; do
+  dest="$DATA_DIR/${pair%%|*}"
+  url="${pair#*|}"
   if need "$dest"; then
     echo "  $(relpath "$dest")"
     mkdir -p "$(dirname "$dest")"

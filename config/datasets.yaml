@@ -74,7 +74,7 @@ datasets:
     publisher: U.S. Census Bureau
     url: https://www.census.gov/construction/chars/microdata.html
     files: data/raw/census_soc/
-    vintage: 2025 annual file, with the variables guide
+    vintage: 2023, 2024 and 2025 annual files, with the variables guide
     license: Public domain (U.S. federal government work)
     category: public
 

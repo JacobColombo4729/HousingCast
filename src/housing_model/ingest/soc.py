@@ -5,7 +5,9 @@ public-use file has one row per home: the Census division it was built in, when 
 price, the value of its finished lot, its floor area and a weight for how many homes it stands for.
 scripts/get_data.sh downloads it into data/raw/census_soc/. The cost engine uses it as a check on the
 pro forma: what new homes actually sell for, and what share of the price is the lot, which shows how
-much is left for soft costs and the builder's margin. The file is national, by division, so nothing
+much is left for soft costs and the builder's margin. Houses a contractor builds on the owner's land
+carry a contract price without land, which shows how construction cost per square foot changes with
+size (notebook 7). The file is national, by division, so nothing
 here is specific to a state.
 """
 
@@ -47,3 +49,43 @@ def read_sold_homes(path, division=None, sale_years=None):
                       "weight": values[column["WEIGHT"]]})
     book.close()
     return homes
+
+
+def read_contractor_built(path, start_year=None):
+    """Read houses built by a general contractor on the owner's land, with their contract price and floor area.
+
+    The contract price is what the owner agreed to pay the general contractor, so it excludes land.
+    Census caps extreme values for privacy (within each division, the top 3% and bottom 1% of prices;
+    the top and bottom 1% of floor areas) and flags each changed value; capped is True when either the
+    price or the floor area was changed.
+
+    Each yearly file holds every house still in the survey that year, so a house appears in several
+    files. Pass start_year as the file's own year to take each house once, from the year it started.
+
+    Args:
+        path: The microdata spreadsheet (.xlsx), whose first row names the columns.
+        start_year: Keep only houses started in this year; None keeps all.
+
+    Returns:
+        A list of dicts with division, start_year, contract_price, square_feet, weight and capped.
+        Houses with no contract price or floor area are left out.
+    """
+    book = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    lines = book.worksheets[0].iter_rows(values_only=True)
+    column = {name: i for i, name in enumerate(next(lines))}
+    houses = []
+    for values in lines:
+        if str(values[column["CAT"]]) != "2":
+            continue
+        price, area = values[column["CONPR"]] or 0, values[column["SQFS"]] or 0
+        started = str(values[column["STRT"]] or "0")
+        if not price or not area or started == "0":
+            continue
+        if start_year is not None and int(started[:4]) != start_year:
+            continue
+        houses.append({"division": str(values[column["DIV"]]), "start_year": int(started[:4]),
+                       "contract_price": float(price), "square_feet": float(area),
+                       "weight": float(values[column["WEIGHT"]]),
+                       "capped": str(values[column["CONPR_F"]]) == "1" or str(values[column["SQFS_F"]]) == "1"})
+    book.close()
+    return houses

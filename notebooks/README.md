@@ -12,6 +12,7 @@ itself lives in `src/housing_model/`, with tests; the notebooks only call it.
 | [`04_reform_outcomes.ipynb`](04_reform_outcomes.ipynb) | After California's ADU laws and Seattle's 2019 reform, how many ADUs and small multi-home buildings were permitted, and how fast? | The evidence view; a check on `new_type_uptake` |
 | [`05_building_costs.ipynb`](05_building_costs.ipynb) | What does a typical new home cost in each county, what is the land under a parking space worth, and how much do the soft cost share and required margin change whether homes pencil? Do the assumptions leave room for the homes builders actually sell? | The pro forma; `soft_cost_share`, `required_margin`, surface parking |
 | [`06_supply_response_and_uptake.ipynb`](06_supply_response_and_uptake.ipynb) | How much more building follows a cost cut, and how fast are newly allowed homes taken up? | `supply_response_to_cost`, `new_type_uptake`, `uptake_ramp_first_year_share` |
+| [`07_small_building_costs.ipynb`](07_small_building_costs.ipynb) | How should a county's cost of building a house be scaled for a small house (an ADU) and for a home in a 2 to 6 home building, using data every state has? How big are Arizona's ADUs? | The ADU and 2 to 6 home projects' construction cost (settings to add) |
 
 **Every methodological choice is justified here.** When the model uses a method or setting, such as the
 baseline's window or cap, the notebook shows the data behind the choice, so a reader can check it.
