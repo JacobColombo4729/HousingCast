@@ -76,6 +76,16 @@ class BacktestTests(unittest.TestCase):
         self.assertAlmostEqual(scores[0]["typical_miss"], math.log(101 / 51) / 2)
 
 
+class StatewideTests(unittest.TestCase):
+    """Check that county rows add up to each state's yearly totals by building type."""
+
+    def test_statewide_series(self):
+        rows = [{"state_fips": "04", "type": "1", "year": 2020, "units": 5},
+                {"state_fips": "04", "type": "1", "year": 2020, "units": 7},
+                {"state_fips": "35", "type": "1", "year": 2020, "units": 3}]
+        self.assertEqual(baseline.statewide_series(rows), {("04", "1"): {2020: 12}, ("35", "1"): {2020: 3}})
+
+
 class CoverageTests(unittest.TestCase):
     """Check the out-of-sample test of the range."""
 

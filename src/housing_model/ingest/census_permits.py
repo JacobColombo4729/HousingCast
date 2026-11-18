@@ -48,7 +48,7 @@ def read_county_files(folder, state_fips, years=None):
 
     Args:
         folder: The folder holding the downloaded files, such as data/raw/census_bps_county.
-        state_fips: Two-digit state codes to keep.
+        state_fips: Two-digit state codes to keep; every state when None.
         years: Years to keep; all years when None.
 
     Returns:
@@ -69,7 +69,7 @@ def _read(folder, kind, state_fips, years):
         with open(os.path.join(folder, name), encoding="latin-1", newline="") as source:
             # The first two lines are column headings.
             for fields in list(csv.reader(source))[2:]:
-                if len(fields) < layout["first_type_column"] + 12 or fields[1].strip() not in state_fips:
+                if len(fields) < layout["first_type_column"] + 12 or (state_fips is not None and fields[1].strip() not in state_fips):
                     continue
                 rows.extend(_type_rows(int(match.group(1)), fields, layout))
     return rows

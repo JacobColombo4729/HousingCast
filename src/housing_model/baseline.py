@@ -93,6 +93,18 @@ def miss(actual, predicted):
     return abs(math.log((actual + 1) / (predicted + 1)))
 
 
+def statewide_series(rows):
+    """Add up county permit rows into each state's homes per year, by building type.
+
+    Returns:
+        A dict from (state_fips, type) to {year: homes}.
+    """
+    totals = defaultdict(lambda: defaultdict(int))
+    for r in rows:
+        totals[(r["state_fips"], r["type"])][r["year"]] += r["units"]
+    return {key: dict(yearly) for key, yearly in totals.items()}
+
+
 def past_forecasts(yearly, candidate, horizon, cap, first_origin):
     """List one series' past forecasts under one method: what it predicted and what happened.
 
@@ -261,7 +273,7 @@ def for_state(abbr, folder, parameters=None, setup=None):
     Returns:
         A dict with "backtest" (every candidate's score), "choice" (the method used), "counties"
         (one row per county and building type) and "state" (one row per building type, projected
-        from the state's own yearly totals).
+        from the state's own yearly totals, with a range from every state's past statewide forecasts).
     """
     parameters = parameters or settings.load_parameters()
     setup = setup or settings.load_methods()["baseline"]
@@ -287,13 +299,15 @@ def for_state(abbr, folder, parameters=None, setup=None):
                          **project(yearly, choice, ranges.get(key[1], []), horizon, cap)})
 
     # The state's central value is forecast from its own yearly totals, which are steadier than any
-    # county; its range uses the same pooled county ratios, which held the statewide actual 81 to 96%
-    # of the time out of sample, so it errs on the wide side.
-    statewide = defaultdict(lambda: defaultdict(int))
-    for r in rows:
-        statewide[r["type"]][r["year"]] += r["units"]
-    state_series = {kind: dict(statewide[kind]) for kind in TYPES}
-    state = [{"type": kind, **project(state_series[kind], choice, ranges.get(kind, []), horizon, cap)}
-             for kind in TYPES]
+    # county. Its range comes from every state's past statewide forecasts for the same building type,
+    # made with this state's method: county ratios applied to a state total gave ranges hundreds of
+    # times the forecast, and one state's own dozen forecasts are too few. Out of sample, every
+    # state's pooled ranges held Arizona's and New Mexico's statewide actuals 64-75% of the time
+    # (notebooks/01_permits_baseline.ipynb, D-120).
+    every_state = statewide_series(read_county_files(folder, None))
+    national = pooled_ratios(backtest(every_state, [choice], horizon, cap, first_origin)[0]["ratios"])
+    state_series = {kind: every_state.get((fips, kind), {}) for kind in TYPES}
+    state = [{"type": kind, **project(state_series[kind], choice, national.get(kind, []), horizon, cap)}
+             for kind in TYPES if state_series[kind]]
     scores = [{k: r[k] for k in ("method", "years", "typical_miss", "forecasts_scored")} for r in tested]
     return {"backtest": scores, "choice": choice, "counties": counties, "state": state}
