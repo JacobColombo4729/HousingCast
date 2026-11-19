@@ -2,7 +2,7 @@
 /** @file Compute what each statewide reform adds over the baseline, by county and year, with a range.
 
    The Policy tab lets a reader propose a state law (allow ADUs, allow 2 to 6 homes per lot, reduce
-   parking minimums, cut development fees) and see the extra homes permitted over five years
+   parking minimums, cut development fees) and see the added permits over five years
    compared with current law. The baseline is the tested model's output (src/housing_model/baseline.py,
    D-116), built into data/state_<ab>.js. The scenario arithmetic below previews the
    planned engine (PRIORITY_QUEUE item 4) and is illustrative until the engine writes its results:
@@ -137,7 +137,7 @@ const MODEL = (function(){
   // --- Results ---
   // As in v4: run every draw, then reduce to percentiles by year, for the five-year total and per county.
   const SUM = {};
-  /** Recompute reform k: per draw and county the added homes a year, then the median and 80% range. */
+  /** Recompute reform k: per draw and county the added permits a year, then the median and 80% range. */
   function recompute(k){
     const P=params[k], q=(a,p)=>d3.quantileSorted(a,p);
     const sims = DRAWS.map(d=>COUNTY_IDS.map((c,ci)=>countyPath(k,c,ci,P,d)));

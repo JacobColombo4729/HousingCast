@@ -18,7 +18,7 @@ const POLICY = (function(){
   const nameOf = f => (US_LIST.find(s=>s.fips===f)||{name:f}).name;
   let year=O, selCounty=null;
   const st = () => M.st;
-  /** The model's results for county c of the state shown (extra homes by reform), or null. */
+  /** The model's results for county c of the state shown (added permits by reform), or null. */
   const modelCounty = c => { const S = window.SCENARIOS && window.SCENARIOS.states[st().fips]; return S ? S.counties[st().fips+c] || null : null; };
   const REFORMS = [["fee_homes","Fee cut","--c-fees"],["mid_homes","2-6 homes","--c-mmh"],["adu_homes","ADUs","--c-adu"]];
 
@@ -180,14 +180,14 @@ const POLICY = (function(){
 
   // --- Counties: every county, or one county's detail ---
   function toggleCounty(id){ if(!st().counties[id]) return; selCounty = selCounty===id ? null : id; cpaths.filter(d=>cid(d)===selCounty).raise(); circles.raise(); plabels.raise(); drawMap(); drawCountyInfo(); }
-  /** The model's extra homes for a county, by reform, as table cells. */
+  /** The model's added permits for a county, by reform, as table cells. */
   const reformCells = c => { const m=modelCounty(c); return REFORMS.map(([k])=>`<td class="n">${m&&m[k]!=null?"+"+fmt0(r50(m[k])):"–"}</td>`).join(""); };
   function drawCountyInfo(){
     const D=st(), el=document.getElementById("countyinfo"), yrs=`${O}-${END}`, has=!!(window.SCENARIOS && window.SCENARIOS.states[D.fips]);
     const head = `<th class="n">Current law, a year</th>`+(has?REFORMS.map(([,n,col])=>`<th class="n" style="color:var(${col})">${n}, 5 yrs</th>`).join(""):"");
     if(!selCounty){
       const rows = M.COUNTY_IDS.slice().sort((a,b)=>M.baseLevel(b)-M.baseLevel(a));
-      el.innerHTML = `<h3>All counties</h3><p class="sub">Homes permitted a year under current law, ${yrs} ${REAL}${has?`, and the extra homes permitted over five years under each of the challenge's reforms (central estimate; the model's results, compared one at a time and not to be added)`:""}. Click a county on the map for detail.</p>
+      el.innerHTML = `<h3>All counties</h3><p class="sub">Homes permitted a year under current law, ${yrs} ${REAL}${has?`, and the added permits over five years under each of the challenge's reforms (central estimate; the model's results, compared one at a time and not to be added)`:""}. Click a county on the map for detail.</p>
         <div class="tablewrap"><table><thead><tr><th>County</th>${head}</tr></thead><tbody>${rows.map(c=>`<tr><td>${D.counties[c].name}</td><td class="n">${fmt0(r50(M.baseLevel(c)))}</td>${has?reformCells(c):""}</tr>`).join("")}</tbody></table></div>`+
         (D.balance_of_state.some(v=>v>0) ? `<p class="foot">Some counties do not report to the Census; their permits are in its "balance of state" estimate, included in the statewide figures but not in this table.</p>` : "");
       return;
@@ -196,7 +196,7 @@ const POLICY = (function(){
     const places = M.PLACES.filter(p=>p.county===selCounty).sort((a,b)=>M.placeBaseLevel(b)-M.placeBaseLevel(a)).slice(0,8);
     el.innerHTML = `<div class="kicker">County detail</div><h3 style="font-size:24px">${C0.name} County</h3>
       <p class="sub">${fmt0(C0.sf_homes)} single-family homes · median home value ${C0.median_value?"$"+fmt0(C0.median_value):"–"} · current law about ${fmt0(r50(M.baseLevel(selCounty)))} homes permitted a year</p>
-      ${m ? `<div class="grid cols3" style="margin:10px 0">${REFORMS.map(([k,n,col])=>`<div class="card" style="border-top:4px solid var(${col});padding:10px 14px"><div class="kicker">${n}</div><div style="font-family:var(--serif);font-size:26px;font-weight:700;color:var(${col})">+${fmt0(r50(m[k]))}</div><p class="sub" style="margin:0">extra homes permitted, ${yrs}</p></div>`).join("")}</div>
+      ${m ? `<div class="grid cols3" style="margin:10px 0">${REFORMS.map(([k,n,col])=>`<div class="card" style="border-top:4px solid var(${col});padding:10px 14px"><div class="kicker">${n}</div><div style="font-family:var(--serif);font-size:26px;font-weight:700;color:var(${col})">+${fmt0(r50(m[k]))}</div><p class="sub" style="margin:0">added permits, ${yrs}</p></div>`).join("")}</div>
         <p><a class="btn ghost small" href="#project/${D.fips}/${selCounty}">Typical project, line by line</a></p>` : ""}
       <div class="tablewrap"><table><thead><tr><th>Place</th><th class="n">Permits ${LAST_HIST}</th><th class="n">Current law, a year</th></tr></thead><tbody>${places.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${fmt0(p.permits[M.yi(LAST_HIST)])}</td><td class="n">${fmt0(r50(M.placeBaseLevel(p)))}</td></tr>`).join("")}</tbody></table></div>
       <button class="btn ghost" id="allc" style="margin-top:10px">All counties</button>`;

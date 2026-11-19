@@ -12,7 +12,7 @@ RENDER.home = function(){
   const M=MODEL, D=M.st, O=M.S.origin, base=M.stateBaseLevel(), [lo,hi]=M.stateBaseRange();
   // The model's own results (window.SCENARIOS, from notebook 12) for the state shown, one tile per reform.
   const R = window.SCENARIOS && window.SCENARIOS.states[D.fips], COLORS = {fee:"--c-fees", mid:"--c-mmh", adu:"--c-adu"};
-  const tiles = R ? R.scenarios.map(s=>`<a class="card tile" href="#research/results" style="border-top:4px solid var(${COLORS[s.key]})"><div class="kicker">${esc(s.label)}</div><div class="bignum" style="color:var(${COLORS[s.key]})">+${fmt0(r50(s.central))}</div><p class="sub" style="margin:2px 0 0">extra homes ${O}-${O+4} · range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</p><p class="sub" style="margin:4px 0 0">${s.key==="fee" ? "about $"+fmt0(Math.round(s.cost_per_extra_home/1000)*1000)+" of fees forgone per extra home" : "little direct cost to the public"}</p></a>`).join("") : "";
+  const tiles = R ? R.scenarios.map(s=>`<a class="card tile" href="#research/results" style="border-top:4px solid var(${COLORS[s.key]})"><div class="kicker">${esc(s.label)}</div><div class="bignum" style="color:var(${COLORS[s.key]})">+${fmt0(r50(s.central))}</div><p class="sub" style="margin:2px 0 0">added permits ${O}-${O+4} · range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</p><p class="sub" style="margin:4px 0 0">${s.key==="fee" ? "about $"+fmt0(Math.round(s.cost_per_extra_home/1000)*1000)+" of fees forgone per added permit" : "little direct cost to the public"}</p></a>`).join("") : "";
   const principles = [
     ["One cost engine, three views","A policy view for any state's baseline and where a reform's homes would be permitted, an evidence view for the reforms behind each estimate, and a project view for the typical project behind any county number.","D-111"],
     ["General by design, Arizona by example","The state is an input: laws and local data live in state packs, assumptions in one file, and the model code names no state. New Mexico shows the thin-data case.","D-122"],
@@ -40,9 +40,9 @@ RENDER.home = function(){
     <div class="grid cols3 steps">
       <div class="step"><h3>Baseline</h3><p>Census permits for every county since 2000. Two simple methods are tested on history, and the better one projects five years of current law, with a range checked out of sample.</p></div>
       <div class="step"><h3>Costs</h3><p>A typical project for each county: construction, land, parking, fees and soft costs against what new homes sell for. A policy's saving per home moves the margin.</p></div>
-      <div class="step"><h3>Response</h3><p>A saving becomes extra homes through published supply responses; a newly legal home type through uptake rates seen after real reforms, built up over the first years.</p></div>
+      <div class="step"><h3>Response</h3><p>A saving becomes added permits through published supply responses; a newly legal home type through uptake rates seen after real reforms, built up over the first years.</p></div>
     </div>
-    <div class="card" style="margin-top:18px;text-align:center;font-family:var(--serif);font-size:19px">added homes = <span style="color:var(--data)">current-law homes</span> × <span style="color:var(--accent)">response</span> × <span style="color:var(--checked)">saving ÷ price</span> &nbsp;·&nbsp; or &nbsp;<span style="color:var(--data)">newly eligible lots</span> × <span style="color:var(--accent)">uptake</span> × <span style="color:var(--checked)">ramp</span></div>
+    <div class="card" style="margin-top:18px;text-align:center;font-family:var(--serif);font-size:19px">added permits = <span style="color:var(--data)">current-law permits</span> × <span style="color:var(--accent)">response</span> × <span style="color:var(--checked)">saving ÷ price</span> &nbsp;·&nbsp; or &nbsp;<span style="color:var(--data)">newly eligible lots</span> × <span style="color:var(--accent)">uptake</span> × <span style="color:var(--checked)">ramp</span></div>
   </section>
   <section>
     <h2>Design decisions</h2>
@@ -94,7 +94,7 @@ RENDER.research_sub = function(sub){
       ["09 · Rental values","Operating costs of small rentals (about $3,240 a home a year in 2-4 home buildings); the survey cannot set a cap rate."],
       ["10 · Property tax rates","Effective rates: Maricopa 0.44%, Pima 0.71%, Bernalillo 0.90%; a floor for new rentals."],
       ["11 · Does it pay for itself?","Each kind of project judged by who builds it; lenders' values for 2-6 home buildings; the jump from duplexes to triplexes."],
-      ["12 · The scenarios","The three reforms for Arizona and New Mexico: extra homes, public cost, taxes added back and what moves them."]].map(([t,d])=>`<div class="card"><h3>${t}</h3><p class="sub" style="margin:0">${d}</p></div>`).join("")}</div></section>`;
+      ["12 · The scenarios","The three reforms for Arizona and New Mexico: added permits, public cost, taxes added back and what moves them."]].map(([t,d])=>`<div class="card"><h3>${t}</h3><p class="sub" style="margin:0">${d}</p></div>`).join("")}</div></section>`;
 };
 
 // --- About tab ---
