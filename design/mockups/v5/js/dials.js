@@ -11,7 +11,7 @@
    differs. Why it matters: the dials cannot drift from the model, which is what went wrong with the
    earlier in-page simulator. No drawing here; policy.js draws the cards, dials and chart. */
 const DIALS = (function(){
-  const KEYS = ["fee", "mid", "adu"];
+  const KEYS = ["adu", "mid", "fee"];   // the order the Simulator shows them
   /** The places a state's homes are counted: its counties, plus permits not tied to a county. */
   const places = ST => Object.entries(ST.counties).concat(ST.unattributed ? [["unattributed", ST.unattributed]] : []);
 

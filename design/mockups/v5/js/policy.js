@@ -29,7 +29,7 @@ const POLICY = (function(){
     mid: {name:"2-6 homes", color:"--c-mmh", desc:"Allows 2 to 6 homes on lots now limited to one house, up to three stories."},
     adu: {name:"ADUs", color:"--c-adu", desc:"Allows an ADU on every lot with a house; no extra parking required."}};
   const longName = k => (stateResults().scenarios.find(x=>x.key===k)||{label:INFO[k].name}).label;
-  let settings = {}, defaultsNow = {}, RES = {}, selected = ["fee","mid","adu"], active = "fee", chartMode = "added", showBracket = true;
+  let settings = {}, defaultsNow = {}, RES = {}, selected = ["adu","mid","fee"], active = "adu", chartMode = "added", showBracket = true;
   const pct = v => Math.round(v*100)+"%";
   /** What the law does: the dials inside each reform card ("Adjust the reform"). */
   const REFORM_DIALS = {
@@ -159,8 +159,8 @@ const POLICY = (function(){
   }
   function drawHeadline(){
     const base=M.stateBaseLevel(), [lo,hi]=M.stateBaseRange(), money=v=>(v<0?"−$":"$")+fmt0(Math.abs(v));
-    document.getElementById("headline").innerHTML = selected.map(k=>{ const t=RES[k].total, m=RES[k].money;
-      return `<div class="hl-row"><div class="hl-num" style="color:var(${INFO[k].color})">+${fmt0(r50(t.p50))}</div><div class="hl-txt"><b>${esc(longName(k))}</b> · range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}${m?`<br><span style="font-size:13px">Saves builders ${money(m.saving)} a home; net public cost ${money(Math.round(m.public_cost/1e6))} million over five years (${m.cost_per_extra_home!=null?money(Math.round(m.cost_per_extra_home/1000)*1000):"–"} per extra home); property taxes added back at least $${(m.taxes_a_year/1e6).toFixed(1)} million a year once built</span>`:""}</div></div>`; }).join("");
+    document.getElementById("headline").innerHTML = selected.map(k=>{ const t=RES[k].total;
+      return `<div class="hl-row"><div class="hl-num" style="color:var(${INFO[k].color})">+${fmt0(r50(t.p50))}</div><div class="hl-txt"><b>${esc(longName(k))}</b> · range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}</div></div>`; }).join("");
     const a=RES[active].total.p50/H;
     document.getElementById("context").innerHTML = `Under current law ${esc(st().name)} permits about <b>${fmt0(r50(base))}</b> homes a year in ${O}-${END} (range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}, ${REAL}). ${esc(longName(active))} adds about <b>${fmt0(r50(a))}</b> a year (<b>+${(a/base*100).toFixed(1)}%</b>).`;
     const brk=selected.length>1 && showBracket && chartMode!=="total", bb=document.getElementById("bracketbox");
