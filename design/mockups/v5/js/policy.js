@@ -242,8 +242,7 @@ const POLICY = (function(){
     <section style="padding-top:4px">
       <h2 id="maptitle"></h2>
       <div class="row" style="gap:10px;margin:0 0 12px;flex-wrap:wrap"><span class="xb-l">Year</span><span class="seg" role="group" aria-label="Year shown" id="yearbtns"></span>
-        <a href="#research/how" style="font:inherit;font-size:13px;background:none;border:0;padding:0;color:#1a5fb4;text-decoration:underline;cursor:pointer;margin-left:auto">How we calculated these numbers →</a>
-        <button id="histbtn" aria-expanded="false" aria-controls="history" style="font:inherit;font-size:13px;background:none;border:0;padding:0;color:#1a5fb4;text-decoration:underline;cursor:pointer;margin-left:18px">How well does this baseline forecast?</button></div>
+        <span class="seg" role="group" aria-label="How the numbers are made" style="margin-left:auto"><button id="howbtn">How we calculated these numbers →</button><button id="histbtn" aria-expanded="false" aria-controls="history">How well does this baseline forecast?</button></span></div>
       <p class="foot" id="ex-originnote" style="margin-top:0"></p>
       <div class="card hidden" id="history" style="margin-bottom:20px"></div>
       <div class="grid cols">
@@ -630,6 +629,7 @@ const POLICY = (function(){
     document.getElementById("bracket").onchange=e=>{ showBracket=e.target.checked; updateNumbers(true); };
     document.getElementById("resetadj").onclick=()=>{ EST_DIALS(active).forEach(d=>settings[active][d.k]=defaultsNow[active][d.k]); compute(active); syncDials(active); updateNumbers(true); };
     document.getElementById("ex-state").onchange=e=>{ collapsed=true; location.hash = "policy/"+e.target.value; };
+    document.getElementById("howbtn").onclick=()=>{ location.hash="research/how"; };   // wired here: the server's security policy allows no inline handlers
     document.getElementById("histbtn").onclick=e=>{ const h=document.getElementById("history"), open=h.classList.toggle("hidden")===false; e.currentTarget.setAttribute("aria-expanded",open); if(open) drawHistory(); };
     built=true;
   }
