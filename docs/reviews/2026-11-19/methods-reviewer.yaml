@@ -1,37 +1,41 @@
 reviewer: methods-reviewer
 date: 2026-11-19
-commit: 58be122
+commit: 386e50c
 summary: >-
-  No deliverable, config or model code changed since 2026-11-18 (git diff 40d1115..58be122 touches only
-  notebooks, planning files, references and data scripts), so the verdicts stand; this run re-executed all
-  nine notebooks. Every number in the Findings of notebooks 1 to 9 reproduces from the code except one
-  characterisation (notebook 5 finding 7). Yesterday's three method errors in notebooks 7 and 8 are fixed
-  (within-division small-house ratio, bedroom regex, deduplicated Mesa permits), but new method errors sit in
-  today's work: notebook 5's reliability rule passes county new-home values resting on almost no sampled homes
-  (Taos 177 +/- 179 homes, rated high reliability), its finding 8 claims D-119's soft costs fit only by using an
-  unsourced fee and a regional price instead of Maricopa's own sales (with Maricopa's $510,000 the room is 12.8%
-  to 21.5% against 21.7% needed), Mesa's ADU areas include garages and patios, and notebook 9's after-tax cap rate
-  is not compared like for like. The most important fix is a sample-size rule for county ACS medians, then
-  redoing notebook 5's soft-cost check against Maricopa's own sales, before anything enters config.
+  Second review today (the first, at 58be122, is in git history). No deliverable, config or model code changed
+  (git diff 58be122..386e50c touches notebooks, planning, references and data scripts only), so the verdicts that
+  rest on docs/ and src/ stand; this run re-executed notebooks 5, 7, 8, 9, 10 and 11 (1 and 6 changed in text only).
+  Every number in their Findings reproduces except two: notebook 11 finding 4 gives $950 a year for a duplex home
+  where its own table gives $1,106, and notebook 5 finding 7 says 11% to 39% where Los Alamos is 3%. Most of the
+  morning's issues are fixed: the county reliability rule now tests the count of new homes, the soft-cost check uses
+  Maricopa's own sales and all fee cases, Phoenix fees are sourced (R40), Mesa ADU sizes exclude garages, the cap
+  rates compare like for like, utilities are taken out of rent, small-building ratios use the median year (D-131), and
+  the decision log matches the notebooks. The new notebook 11 is clear and honest in its parts, but its headlines
+  lean optimistic: "duplexes pay for themselves clearly" and "a small ADU pays for itself under every case" leave out
+  the project's own 30% infill soft-cost share (config/parameters.yaml), which leaves a duplex about $4,000 a home at
+  today's value; line 1's room pairs 2021-2025 costs with 2023-2025 prices, while 2025 costs and prices alone leave
+  17%, not 22.6%; and the owner-occupied tax rate that makes property taxes "at least" makes the rental rooms "at
+  most". The most important fix is to restate notebook 11's findings with soft costs shown and the timing stated,
+  before D-128's lines enter config; the deliverables (Model and Assumptions, Policy Scenario Comparison) are still
+  the template and remain the largest gap overall.
 items:
 
   - id: PRIN-3
     verdict: partly
     evidence:
-      - config/parameters.yaml:59
-      - planning/claims_ledger.md:31
-      - planning/claims_ledger.md:32
       - docs/MODEL_AND_ASSUMPTIONS.md:13
+      - planning/claims_ledger.md:38
+      - planning/claims_ledger.md:45
+      - planning/decision_log.md:1041
     reasoning: >-
-      Assumptions are allowed "provided those assumptions are clearly described and justified". The claims
-      ledger is more honest than yesterday (single-family soft costs now "Assumed (checked against data)"), but
-      the deliverable's assumptions section is still the template, parameters.yaml still labels the 0.10 soft cost
-      share as estimated, the ledger's "15-27%" room for soft costs rests on Phoenix impact fees the ledger itself
-      marks To source, and the new-home premium (1.55 in the ledger, 1.54 in notebook 5 and D-119) stays
-      "Data (checked)" although notebook 5 shows it 37% above Maricopa's actual sales.
+      Assumptions are allowed "provided those assumptions are clearly described and justified". The claims ledger and
+      decision log now describe and justify much more (D-127 to D-131, the reliability rule, the tax rate as a
+      conservative estimate), and the old premium is honestly marked as failing the data check. But the deliverable's
+      assumptions table (docs/MODEL_AND_ASSUMPTIONS.md:13) is still the template prompt, so a judge sees none of it,
+      and parameters.yaml still labels the 0.10 house soft-cost share Estimated while the ledger calls it Assumed.
     fixes:
       - "Generate the assumptions table in docs/MODEL_AND_ASSUMPTIONS.md from config/parameters.yaml and the claims ledger."
-      - "Relabel soft_cost_share_single_family as Assumed in parameters.yaml; mark the premium row as superseded or 'known biased'; drop the 27% upper bound until the Phoenix fee is sourced."
+      - "Relabel soft_cost_share_single_family as Assumed (sensitivity only, D-128) in config/parameters.yaml."
 
   - id: SCOPE-1
     verdict: partly
@@ -39,41 +43,41 @@ items:
       - src/housing_model/baseline.py:96
       - notebooks/01_permits_baseline.ipynb:354
     reasoning: >-
-      Tools "should aggregate them to the state level". Unchanged since yesterday: state rows are projected from
-      state totals and county rows do not sum to them (Arizona 3-4 unit 269 a year statewide against 200 summed
-      over counties). Notebook 1's statewide range (33,300 to 113,700) is the sum of each building type's 10th and
-      90th percentiles, which is not the 10th or 90th percentile of the total. No scenario impacts exist to aggregate.
+      Tools "should aggregate them to the state level". Unchanged in code: state rows are projected from state
+      totals and county rows do not sum to them. Notebook 1 now says the statewide range (a sum of per-type
+      percentiles) is approximate and probably generous, which is honest, but it is not yet computed properly. No
+      scenario impacts exist to aggregate.
     fixes:
-      - "Make the state central value the sum of county projections, or show and explain the difference; test that county rows plus Balance of State equal the state row."
-      - "Compute the statewide total's range from the distribution of total misses, not by adding per-type percentiles."
+      - "Make the state central value the sum of county projections (or show and explain the difference); test that county rows plus Balance of State equal the state row."
+      - "Compute the statewide range from the distribution of total misses."
 
   - id: SCOPE-2
     verdict: partly
     evidence:
       - src/housing_model/baseline.py:55
       - notebooks/01_permits_baseline.ipynb:354
-      - docs/MODEL_AND_ASSUMPTIONS.md:25
+      - docs/MODEL_AND_ASSUMPTIONS.md:23
     reasoning: >-
-      "All tools must estimate a baseline scenario". The tested flat-or-trend baseline exists and notebook 1's
-      figures all reproduce (Arizona 46,100 a year, New Mexico 7,900), but the baseline is not described in the
-      deliverables and the ramp-up of laws already in force (HB 2720, HB 2928) is not in it.
+      "all tools must estimate a baseline scenario". The tested baseline exists (Arizona about 46,100 homes a year,
+      New Mexico 7,900), but it is not described in the deliverables and the ramp-up of laws already in force
+      (HB 2720, HB 2928) is not in it. Unchanged since this morning.
     fixes:
-      - "Describe the baseline, the chosen version per state and the headline figure with its range in docs/MODEL_AND_ASSUMPTIONS.md."
-      - "State how laws passed but still ramping are treated in the baseline."
+      - "Describe the baseline, the version used per state and the headline figure with its range in docs/MODEL_AND_ASSUMPTIONS.md."
+      - "State how laws passed but still ramping up are treated in the baseline."
 
   - id: SCOPE-3
     verdict: partly
     evidence:
       - config/states/AZ.yaml:19
       - src/housing_model/projects.py:23
+      - notebooks/11_pays_for_itself.ipynb:205
     reasoning: >-
       "A Submission must model a baseline scenario plus at least three of the five benchmark policy scenarios ...
-      aggregated to the state level." Unchanged: four reforms configured for Arizona, the cost engine prices only
-      single-family homes, no scenario modeled. Notebooks 7 to 9 prepare the ADU and middle housing inputs but none
-      is in the model.
+      aggregated to the state level." Notebook 11 now prices ADUs and 2-6 home buildings for one county, but no
+      scenario is modeled against the baseline: projects.KINDS still prices only houses, and nothing runs at state level.
     fixes:
-      - "Record the three (or four) modeled scenarios in a dated decision."
-      - "Extend projects.KINDS to ADUs and 2 to 6 home buildings and run each scenario against the baseline at state level."
+      - "Record the modeled scenarios in a dated decision."
+      - "Move notebook 11's ADU and 2-6 home pricing into src/ (after review, D-124) and run each scenario against the baseline for Arizona and New Mexico."
 
   - id: SCOPE-5
     verdict: partly
@@ -82,11 +86,10 @@ items:
       - docs/guide/CORE_QUESTION.md:28
       - docs/MODEL_AND_ASSUMPTIONS.md:9
     reasoning: >-
-      Teams "must clearly define and justify that choice". Units permitted is now also stated in
-      docs/guide/CORE_QUESTION.md ("additional permits over five years against current law"), a guide document,
-      but the deliverable still does not define or justify the outcome.
+      Teams "must clearly define and justify that choice". Units permitted is defined in the pre-registration and in
+      the guide, but the deliverable still does not define or justify the outcome.
     fixes:
-      - "Add an Outcome paragraph to docs/MODEL_AND_ASSUMPTIONS.md (units permitted, Census BPS, why permits, the gap to completions, ADU undercount)."
+      - "Add an Outcome paragraph to docs/MODEL_AND_ASSUMPTIONS.md (units permitted, Census BPS, why permits, the gap to completions, the ADU undercount)."
 
   - id: SCOPE-6
     verdict: cannot_assess
@@ -96,62 +99,57 @@ items:
       Teams should show for each scenario how outputs change, what drives differences, sensitivity, and "What the
       model cannot tell policymakers about the scenario." No scenario output exists; the document is the template.
     fixes:
-      - "Write the 'cannot tell' part for each chosen scenario now; add the four-part card when results exist."
+      - "Write the 'cannot tell' part for each chosen scenario now (notebook 11's limits are a start); add the four-part card when results exist."
 
   - id: SCN-1
     verdict: partly
     evidence:
       - notebooks/07_small_building_costs.ipynb:16
-      - notebooks/07_small_building_costs.ipynb:271
-      - notebooks/07_small_building_costs.ipynb:323
-      - planning/claims_ledger.md:51
-      - planning/decision_log.md:1046
+      - notebooks/11_pays_for_itself.ipynb:130
+      - notebooks/11_pays_for_itself.ipynb:402
+      - planning/decision_log.md:1096
     reasoning: >-
       "Assume detached and semi-detached ADUs of at least 600 square feet are allowed, and no additional parking is
-      required." Notebook 7's finding 5 and the ledger now read this correctly, but notebook 7's introduction
-      (line 16) and section 5 (line 271) still say 600 sq ft is "the smallest the challenge's scenario allows", and
-      O-11 in the decision log still offers "600 sq ft (scenario minimum)" and 873 sq ft. Mesa's records are now
-      deduplicated (227 permits, median 900), but recorded areas include garages and patios: 127 of 235 detached
-      permits mention a garage, patio, porch or carport (median 1,200 sq ft) against 600 for the rest, and in the 33
-      descriptions that state livable area the recorded median is 1,040 against 900 livable. The scenario is not modeled.
+      required." Fixed since this morning: notebook 7 and O-11 now read 600 sq ft as what rules must allow, and Mesa's
+      sizes exclude garages and patios (600 to 875 sq ft; 104 and 40 permits, reproduced). Notebook 11 prices an ADU
+      with no land and no parking, consistent with the scenario. Still open: the scenario is not modeled, O-11 (size)
+      and O-09 (cost ratio) are undecided, and notebook 11's ADU range pairs the small size with the low ratio and the
+      large with the high, using the central treatments (1.03, 1.18) rather than the sampling range (0.95 to 1.32).
     fixes:
-      - "Correct notebook 7 lines 16 and 271 and decision-log O-11 to the reading in finding 5."
-      - "Use the livable area stated in Mesa descriptions, and exclude or adjust records that include garages and patios, before offering a size for O-11."
+      - "Decide O-09 and O-11, then model the scenario on parcels with existing single-family homes."
+      - "Use notebook 7's sampling range (0.95 to 1.32) for the ADU cost range in notebook 11 (line 130)."
 
   - id: SCN-2
     verdict: partly
     evidence:
       - config/states/AZ.yaml:27
-      - notebooks/07_small_building_costs.ipynb:327
-      - planning/decision_log.md:991
+      - notebooks/11_pays_for_itself.ipynb:245
+      - planning/decision_log.md:1061
     reasoning: >-
       "Model the effect of allowing 2-6 dwelling units on parcels currently restricted to single-family use, with
-      building heights up to three stories." Configured but not modeled. The 500-home threshold is now labelled a
-      judgement (an honest partial answer to yesterday), but Arizona's 3-4 unit ratio still passes it while swinging
-      from 0.61 to 1.19 between years, and 5-6 home buildings are still priced from 3-4 unit buildings without evidence.
+      building heights up to three stories." D-131 answers the stability point (Arizona 3-4 unit 0.63, median year;
+      reproduced), and notebook 11 prices 2 to 6 homes on a single-family lot with 5 and 6 homes honestly bracketed.
+      Not modeled yet, and three-story height does not enter anywhere.
     fixes:
-      - "Model the scenario on parcels restricted to single-family use and state how three-story height enters."
-      - "Add a stability test (for example, the year-to-year spread) alongside the 500-home count, or shrink state ratios toward the national one."
+      - "Model the scenario on parcels restricted to single-family use and state how the three-story limit enters (or why it does not bind for 2-6 homes)."
 
   - id: SCN-3
     verdict: cannot_assess
     evidence: []
     reasoning: >-
-      "Teams should define major transit stops and justify their transit proximity threshold." The transit
-      scenario is not chosen or built.
+      "Teams should define major transit stops and justify their transit proximity threshold." The transit scenario
+      is not chosen or built.
     fixes: []
 
   - id: SCN-4
     verdict: partly
     evidence:
       - config/states/AZ.yaml:23
-      - planning/claims_ledger.md:42
-      - notebooks/05_building_costs.ipynb:589
+      - planning/claims_ledger.md:56
     reasoning: >-
-      "Specify assumptions about developer-provided parking in the absence of mandates." Unchanged: binding_share
-      0.3 and cost_saved_per_home 25,000 remain in config marked unsupported; notebook 5 values surface-space land
-      ($1,800 Arizona, $1,100 New Mexico, both reproduce) but paving is still unsourced and the assumption is not
-      stated in the deliverables.
+      "Specify assumptions about developer-provided parking in the absence of mandates." Unchanged: binding_share 0.3
+      and cost_saved_per_home 25,000 remain in config, marked unsupported in the ledger; paving is unsourced (now an
+      expert question) and the assumption is not stated in the deliverables.
     fixes:
       - "State the developer-provided parking assumption in docs/MODEL_AND_ASSUMPTIONS.md and source or remove the two Arizona settings."
 
@@ -162,7 +160,7 @@ items:
       - src/housing_model/baseline.py:96
     reasoning: >-
       "State- or region-level breadth and policy relevance will be prioritized over parcel-level granularity."
-      Results are county, place and state level; the Maricopa parcel file is used only as a check, not for results.
+      Results are county, place and state level; the Maricopa Assessor file is used only as a check and for medians.
     fixes: []
 
   - id: AVOID-2
@@ -172,9 +170,8 @@ items:
       - notebooks/README.md:22
     reasoning: >-
       "Machine learning approaches are welcome, but only if they include meaningful interpretability and
-      explainability components." What is built is transparent arithmetic and notebooks/README.md says machine
-      learning is a benchmark only (D-113), but the binding pre-registration still names a causal forest with no
-      explainability outputs defined.
+      explainability components." What is built is transparent arithmetic, but the binding pre-registration still
+      names a causal forest with no explainability outputs defined. Unchanged.
     fixes:
       - "Record whether the causal forest remains; if so, name its explainability outputs."
 
@@ -182,123 +179,136 @@ items:
     verdict: partly
     evidence:
       - src/housing_model/baseline.py:253
-      - notebooks/05_building_costs.ipynb:606
-      - notebooks/07_small_building_costs.ipynb:317
+      - notebooks/07_small_building_costs.ipynb:405
+      - notebooks/11_pays_for_itself.ipynb:130
+      - notebooks/11_pays_for_itself.ipynb:398
     reasoning: >-
       "We prefer tools that present results as estimates, ranges, or sensitivity analyses rather than single-point
-      forecasts that claim precision." Ranges exist for the baseline and parameters, but today's proposed ranges
-      understate uncertainty: the new-home value range "-7% to 0" is one county's gap, and the small-house range
-      1.03 to 1.18 spans two capping treatments with no sampling uncertainty (the national bootstrap's low end is
-      0.99; the only well-sampled division, Pacific, is 0.93). The zero-width fallback range is still in code.
+      forecasts that claim precision." Better: notebook 7 adds a sampling range, notebook 11 shows every line as a
+      range across rents, costs and operating costs. Still narrow in places: the ADU cost uses the central ratios
+      (1.03 to 1.18) not the sampling range; line 1's room is one point (22.6%) though it moves to about 17% with
+      2025 costs and prices; the zero-width baseline fallback is still in code.
     fixes:
-      - "Build ranges from both sampling error and method choice; for the new-home value, check at least one more county (Pima) before setting a range."
+      - "Carry notebook 7's 0.95 to 1.32 into the ADU range, and show line 1's room for each year pair as well as pooled."
       - "Replace the zero-width baseline fallback with a pooled range."
 
   - id: JUDGE-T1
     verdict: partly
     evidence:
-      - src/housing_model/proforma.py:1
-      - docs/MODEL_AND_ASSUMPTIONS.md:25
-      - docs/guide/CORE_QUESTION.md:1
+      - docs/MODEL_AND_ASSUMPTIONS.md:23
+      - docs/guide/CORE_QUESTION.md:28
+      - planning/decision_log.md:1031
     reasoning: >-
-      "Assumptions, model architecture, and logic are clearly defined and interpretable." Code and notebooks are
-      readable, and CORE_QUESTION.md states the two outputs (homes and public cost for the legislator, margin per home
-      for the developer), but the Methodological Approach section is still the template and the two pathways are not
-      linked: permits respond to cost through a price elasticity (notebook 6), not through the pro forma margin.
+      "Assumptions, model architecture, and logic are clearly defined and interpretable." D-128 makes the developer
+      side clearer (dollars per home first, then a pays-for-itself test by who builds), and notebook 11 lays out each
+      line readably. But the Methodological Approach section is still the template, and the link between the two
+      pathways is still missing: permits respond to cost through a price elasticity (notebook 6), not through the
+      room or margin.
     fixes:
-      - "Write the Methodological Approach section, including how a policy's cost change moves both the developer margin and the permit count."
+      - "Write the Methodological Approach section, including how a policy's cost change moves both the room per home and the permit count."
 
   - id: JUDGE-T4
-    verdict: cannot_assess
+    verdict: partly
     evidence:
+      - notebooks/11_pays_for_itself.ipynb:398
+      - notebooks/05_building_costs.ipynb:597
       - docs/MODEL_AND_ASSUMPTIONS.md:31
     reasoning: >-
-      "Sensitivity considerations: how changes in inputs affect outputs." No model output has been run across
-      parameter ranges; notebook 5's soft-cost and margin tables are the only sensitivity shown, on the old valuation.
+      "Sensitivity considerations: how changes in inputs affect outputs." Notebook 11 now shows how the room per
+      home moves with rent, operating cost, cap rate, ADU size and cost ratio, and notebook 5 with price and fees.
+      That is sensitivity of an intermediate output; no model output (homes permitted, public cost) has been run
+      across parameter ranges, and the deliverable's sensitivity section is the template.
     fixes:
-      - "Once scenarios run, report one-at-a-time sensitivity over every parameter's range."
+      - "Once scenarios run, report one-at-a-time sensitivity of homes permitted and public cost over every parameter's range."
+      - "In notebook 11, add soft costs (config 0.20 to 0.35) as a sensitivity on every line."
 
   - id: JUDGE-M1
     verdict: partly
     evidence:
-      - notebooks/05_building_costs.ipynb:597
-      - notebooks/06_supply_response_and_uptake.ipynb:47
+      - notebooks/11_pays_for_itself.ipynb:73
+      - notebooks/11_pays_for_itself.ipynb:230
+      - notebooks/11_pays_for_itself.ipynb:398
+      - notebooks/11_pays_for_itself.ipynb:402
+      - notebooks/11_pays_for_itself.ipynb:408
+      - config/parameters.yaml:50
       - notebooks/06_supply_response_and_uptake.ipynb:174
-      - docs/guide/CORE_QUESTION.md:30
     reasoning: >-
-      "Alignment with economic and land-use logic." Notebook 5's anchored value (division sale price, ACS for
-      county differences) is sound logic and lands 6.8% above Maricopa's sales. Three parts are not sound yet:
-      (1) finding 8 says D-119's soft costs "fit under Phoenix's lower fees", but uses the Mountain price, not
-      Maricopa's own $510,000 median (with it, 12.8% to 21.5% is left against 21.7% needed), relies on an unsourced
-      fee, and drops the high-end fee from the corrected table; (2) notebook 6 applies metro stock elasticities
-      (Saiz, Baum-Snow and Han) to annual permits, a stock-versus-flow step not stated or justified; (3) the
-      planned property-tax rate is "ACS median taxes paid / median value", a ratio of owner-occupied medians that
-      does not describe the rentals (ADUs, 2-6 homes) the reforms add.
+      "Alignment with economic and land-use logic." Fixed: notebook 5's soft-cost check uses Maricopa's own sales
+      and every fee case; D-128's idea of judging by who builds is sound economics, and valuing 2-6 home buildings from
+      lenders' values (D-130) avoids the two weakest inputs. New problems in notebook 11: (1) its headlines leave out
+      soft costs although config/parameters.yaml:50 sets infill soft costs at 30% (20-35%, R1); at 30% a duplex home
+      at today's lenders' value has about $4,000 left for fees and return (minus $15,000 at 35%, $35,000 at 20%), and a
+      600 sq ft ADU borrowing at today's rent has minus $8,700 to $20,300, so "duplexes pay for themselves clearly"
+      and "under every case tested" overstate; (2) line 1 sets 2023-2025 prices against 2021-2025 declared costs
+      ($311,400); Maricopa's declared cost rose from $285,700 (2021) to $346,200 (2025), and 2025 costs against 2025
+      sales ($520,000) leave about $88,800 (17.1%), 9.8% to 15.6% after Phoenix fees, not 15% to 21%; (3) the
+      owner-occupied tax rate, chosen because it understates rentals' taxes (D-129), is also deducted as the rental's
+      cost in lines 2 and 3, so those rooms are an upper bound on that count, unstated. Carried: notebook 6 now
+      states the stock-to-flow step as an assumption but does not justify it.
     fixes:
-      - "Redo the soft-cost check with Maricopa's own sales price and a Maricopa lot share, show all fee cases, and recheck D-119 against it."
-      - "State and justify how a price elasticity of the housing stock becomes a percentage change in annual permits."
-      - "Explore the property-tax rate in a notebook (D-124) separately for owner-occupied and rental homes."
+      - "Restate notebook 11 findings 2 and 3 with soft costs at config's 0.30 (0.20 to 0.35) shown beside the room, and soften the headlines accordingly."
+      - "State the year pairing for line 1 and show the room with 2025 costs and 2025 sales next to the pooled figure."
+      - "Say in notebook 11 that the owner-occupied tax rate makes rental rooms an upper bound, or use a rental rate (Arizona class 4 without the homeowner rebate) in the rent tests."
 
   - id: JUDGE-M2
     verdict: partly
     evidence:
       - notebooks/05_building_costs.ipynb:312
-      - notebooks/05_building_costs.ipynb:589
-      - notebooks/07_small_building_costs.ipynb:323
-      - notebooks/09_rental_values.ipynb:203
-      - notebooks/08_rents_by_home_size.ipynb:198
+      - notebooks/11_pays_for_itself.ipynb:267
+      - notebooks/11_pays_for_itself.ipynb:338
+      - notebooks/10_property_tax_rates.ipynb:124
+      - notebooks/10_property_tax_rates.ipynb:133
     reasoning: >-
-      "Validity of parameter choices." Yesterday's errors in notebooks 7 and 8 are fixed (within-division ratio,
-      plural bedrooms, deduplicated permits). New ones: (1) notebook 5's reliability rule uses only the median's
-      coefficient of variation, which ACS reports as small even where almost no homes were sampled; Taos (177 +/- 179
-      new owner homes, CV 0.03), Rio Arriba (130 +/- 132) and Navajo (354 +/- 117, value 2.32 times its all-homes
-      median) pass as high reliability; (2) ADU sizes include garages and patios (SCN-1); (3) notebook 9 compares a
-      before-tax cap rate that excludes negative values (4.2%, 5.9%) with an after-tax one that includes them (1.7%,
-      3.2%); like for like it is 2.6% to 1.7% and 4.9% to 3.2% (all values) or 4.2% to 3.4% and 5.9% to 4.2%
-      (non-negative); (4) ACS gross rent includes tenant-paid utilities, so netting it against owner operating costs
-      overstates net rent unless utilities are added to costs; (5) notebook 8 calls Arizona's county rents usable
-      although Pinal's 1-bedroom is 0.54 of its median and studios rent above 1-bedrooms.
+      "Validity of parameter choices." Fixed since this morning: notebook 5's rule now requires the count of new
+      homes to be reliable (Taos, Rio Arriba and Navajo now use the fallback; Arizona 5 of 15 counties, New Mexico 2
+      of 33, reproduced); notebook 8 uses the same 12% rule; notebook 9 compares cap rates like for like (2.6% to
+      1.7%, 4.4% to 3.2%); utilities are taken out of rent. New: (1) D-130's 100-loan rule applies to a county's
+      total, but values are taken by building size, so a county passes with cells of 8 (Mohave, 3 homes) or 13
+      (Dona Ana, 3 homes) loans; (2) about half of Maricopa's investor loans are refinances (appraised values, not
+      sales), pooled with purchases and across 2022-2025 without saying so; (3) notebook 10's McKinley rate (2.0%) is
+      flagged as an artefact but D-129 sets no fallback for flagged or unreliable counties.
     fixes:
-      - "Add a sample-size condition to the reliability rule (for example the B25127 count's own CV) and send thin counties to the fallback; apply the same to notebook 8's rents."
-      - "Compare before- and after-tax cap rates on the same properties with the same filter."
-      - "Use contract rent, or add tenant-paid utilities to operating costs, before valuing by rent."
+      - "Apply D-130's minimum per building size (fall back to the state's figure for that size), and report the purchase-only median beside the pooled one."
+      - "Record the property-tax fallback for flagged or unreliable counties (the statewide rate) in D-129 or the ledger."
 
   - id: JUDGE-M3
     verdict: partly
     evidence:
       - config/parameters.yaml:133
-      - notebooks/06_supply_response_and_uptake.ipynb:140
-      - notebooks/04_reform_outcomes.ipynb:88
+      - notebooks/06_supply_response_and_uptake.ipynb:176
+      - notebooks/11_pays_for_itself.ipynb:130
       - notebooks/09_rental_values.ipynb:207
     reasoning: >-
-      "Reasonableness of sensitivity ranges." Notebook 9's operating-cost ranges come from resampling and are
-      reasonable as stated. Others are not: uptake's central 2.6 still sits at the top of 0.8-2.7 and mixes
-      California's rise above a pre-reform level with Portland's and Minneapolis's gross totals; the ramp divides by
-      a "levelled off" 2023-2025 level that, for California, was still rising (35,720 to 41,977, as notebook 4 says);
-      the cap-rate range 5.0% to 7.0% is from apartment complexes in one AI-found report not yet read by a person.
+      "Reasonableness of sensitivity ranges." Notebooks 6 and the ledger now say plainly that the uptake precedents
+      are on different bases and that 2.6 sits at the top of 0.8 to 2.7, and that California had not levelled off,
+      but the range and central value are unchanged. The ADU cost range drops notebook 7's sampling range. The ADU
+      cash test's cap-rate range (5% to 7%) still rests on reports read by an AI tool (R39, R41, R42).
     fixes:
-      - "Put uptake precedents on one basis (rise over a pre-reform level, or gross) and set the central value inside the range."
-      - "Say that California has not levelled off and treat its first-year share as an upper bound on the share, or use a later plateau."
+      - "Put uptake precedents on one basis and set the central value inside the range."
+      - "Have a person read R39, R41 and R42 before the cap-rate dial is used."
 
   - id: JUDGE-M4
     verdict: partly
     evidence:
+      - notebooks/11_pays_for_itself.ipynb:425
+      - notebooks/07_small_building_costs.ipynb:405
+      - planning/decision_log.md:1063
+      - notebooks/11_pays_for_itself.ipynb:135
+      - notebooks/05_building_costs.ipynb:597
+      - planning/claims_ledger.md:45
       - config/states/AZ.yaml:16
-      - planning/decision_log.md:1044
-      - planning/claims_ledger.md:49
-      - notebooks/05_building_costs.ipynb:449
-      - notebooks/09_rental_values.ipynb:207
     reasoning: >-
-      "Internal consistency." Fixed: notebook 7's merge no longer double-counts. Still open or new: HB 2928 in both
-      current_law and future_law; the $50,000 fee set twice; county rows not summing to state rows; the decision log's
-      O-09 (1.06 / 1.16 / 1.26) and O-11 (873 sq ft) contradict the ledger and notebook 7 (1.03 to 1.18; 900); the
-      ledger lists Arizona's 0.75 under a decided rule while O-10 is open; the premium is 1.55 in the ledger and 1.54
-      elsewhere; notebook 5 says option C was "chosen by Jacob" (no decision-log entry) and also lists it "for
-      decision"; notebook 9 cites a "notebook 10" that does not exist; expert_questions.md still marks operating costs
-      To source.
+      "Internal consistency." Fixed: O-09, O-10 (D-131) and O-11 match the notebooks; option C is now D-127; notebook
+      10 exists; the ledger records the premium's two values and its failed check. New or still open: notebook 11
+      finding 4 gives $950 a year for a duplex home where its table gives $1,106 ($252,500 x 0.44%; $950 is the
+      pooled $216,000); the national 3-4 unit ratio is 0.54 in D-131 and notebook 7 finding 4 but 0.53 in notebook 11
+      and the ledger (the median-year figure is 0.53); notebook 5 finding 7 says 11% to 39% where Los Alamos is 3%;
+      the ledger's house soft-cost row still quotes notebook 5's old 15-27%; src/ still uses the premium the ledger
+      says fails; HB 2928 in both current and future law, the $50,000 fee set twice, and county rows not summing to
+      state rows are unchanged.
     fixes:
-      - "Update O-09, O-10 and O-11 in the decision log; either record option C as a decision or remove 'chosen by Jacob'."
-      - "List HB 2928 once, keep one fee setting, and add the county-sum and add-a-state CI checks."
+      - "Correct notebook 11 finding 4 to about $1,100, D-131 and notebook 7 finding 4 to 0.53, notebook 5 finding 7 to 3% to 39%, and the ledger's 15-27%."
+      - "List HB 2928 once, keep one fee setting, and add the county-sum CI check."
 
   - id: JUDGE-P1
     verdict: cannot_assess
@@ -310,70 +320,71 @@ items:
       - "After results exist, decompose each scenario's effect into exposure, feasibility and uptake terms."
 
   - id: JUDGE-P2
-    verdict: cannot_assess
+    verdict: partly
     evidence:
-      - planning/expert_questions.md:21
+      - planning/expert_questions.md:87
+      - notebooks/11_pays_for_itself.ipynb:427
     reasoning: >-
-      "Which assumptions matter most, with evidence they are reasonable." No sensitivity results rank the
-      assumptions, and expert_questions.md is unchanged: still no question on uptake, the new-home value, or whether
-      homeowners' ADU decisions follow a pencil test.
+      "Which assumptions matter most, with evidence they are reasonable." Fixed since this morning: expert questions
+      now cover uptake, the value of new small homes and how homeowners decide on ADUs, ranked, and notebook 11
+      finding 5 names the assumptions that decide its answers. The ranking is by judgement, not by sensitivity of
+      model results, and nothing of it is in the deliverables.
     fixes:
-      - "Add expert questions on uptake, the anchored new-home value and homeowner ADU motives; rank assumptions once sensitivity runs."
+      - "Rank assumptions by their effect on homes permitted once scenarios run, and put the ranking with its evidence in docs/MODEL_AND_ASSUMPTIONS.md."
 
   - id: JUDGE-P3
     verdict: partly
     evidence:
       - docs/guide/CORE_QUESTION.md:30
-      - notebooks/08_rents_by_home_size.ipynb:198
+      - notebooks/11_pays_for_itself.ipynb:1
       - docs/MODEL_AND_ASSUMPTIONS.md:27
     reasoning: >-
-      "What the model cannot say, and where it can be appropriately applied." CORE_QUESTION.md now states limits
-      well (property taxes are gross revenue, not net fiscal impact) and the notebooks list theirs, but the
+      "What the model cannot say, and where it can be appropriately applied." CORE_QUESTION.md and notebooks 10 and
+      11 state limits well (gross not net taxes; family ADUs not described by a rent test; one county), but the
       Limitations and "What the Tool Cannot Say" sections of the deliverables are still template prompts.
     fixes:
-      - "Write those sections from CORE_QUESTION.md's 'cannot claim' list and the notebooks' limits."
+      - "Write those sections from CORE_QUESTION.md's limits and the notebooks' limits."
 
   - id: JUDGE-P4
     verdict: partly
     evidence:
       - config/states/NM.yaml:2
-      - notebooks/05_building_costs.ipynb:589
-      - notebooks/08_rents_by_home_size.ipynb:198
+      - notebooks/05_building_costs.ipynb:312
+      - notebooks/11_pays_for_itself.ipynb:338
     reasoning: >-
       Participants "demonstrating the ability to apply their methodology to states with less complete data will be
-      judged more favorably". New Mexico runs the baseline from national data, and notebooks 5 and 8 show where its
-      data are thin (7 of 33 counties use their own new-home value, 58% of homes; many county rents missing), but the
-      thin-data rules themselves let through figures with almost no sample, and no scenario is applied yet.
+      judged more favorably". The thin-data rules are now sound for new-home values (New Mexico 2 of 33 counties
+      use their own, the rest fall back), and HMDA gives New Mexico a lenders' value (1,056 loans). But notebook 11
+      runs only Maricopa, the HMDA size cells are not tested for size, and no scenario is applied to New Mexico.
     fixes:
-      - "Run every chosen scenario for New Mexico, and widen ranges where values fall back to state or national figures."
+      - "Run notebook 11's three lines for Bernalillo and for New Mexico statewide, and every chosen scenario for New Mexico."
 
   - id: TG-35
     verdict: partly
     evidence:
-      - notebooks/05_building_costs.ipynb:597
-      - notebooks/09_rental_values.ipynb:203
+      - notebooks/11_pays_for_itself.ipynb:402
+      - notebooks/11_pays_for_itself.ipynb:408
       - docs/MODEL_AND_ASSUMPTIONS.md:1
     reasoning: >-
-      The template says: "Favor clarity and honest, policy-relevant insight over forecasting complexity." The
-      notebooks are clearer and more candid than yesterday (capping, regional mix, unsourced fees flagged), but some
-      conclusions still lean toward the answer wanted: notebook 5 finding 8 says the soft-cost setting "fits", and
-      notebook 9 overstates how far taxes lower the survey cap rate. The deliverable that should explain the method is unwritten.
+      The template says: "Favor clarity and honest, policy-relevant insight over forecasting complexity." Notebooks
+      5 and 9 now draw the conclusions their tables support (D-119 "does not fit the evidence"). Notebook 11 is clear
+      and simple, but two headlines still lean toward the hoped-for answer by leaving soft costs out (JUDGE-M1). The
+      deliverable that should explain the method is unwritten.
     fixes:
-      - "Correct notebook 5 finding 8 and notebook 9 finding 3 as under JUDGE-M1 and JUDGE-M2."
+      - "Restate notebook 11 findings 2 and 3 as under JUDGE-M1."
 
   - id: TG-36
     verdict: partly
     evidence:
       - config/parameters.yaml:9
-      - notebooks/05_building_costs.ipynb:312
-      - notebooks/05_building_costs.ipynb:503
-      - planning/claims_ledger.md:31
+      - planning/claims_ledger.md:38
+      - notebooks/11_pays_for_itself.ipynb:267
     reasoning: >-
       The template asks to "Keep assumptions explicit, named, and separated from mechanics" with "clear parameter
-      definitions." Yesterday's code constants (DEDUP_WINDOW_DAYS, percentile range and its fallback) are still
-      unlisted, and today's planned numbers are missing from the ledger, against D-124's "every number the model uses
-      or plans to use": the anchored value's inputs ($525,000 Mountain price, 0.918 scale, Maricopa $510,000 check,
-      -7% to 0 range), the 2,200 sq ft new-home size, the CV 12% rule (R38, AI-found, not read), the 50% mobile-home
-      rule, the $100,000 sale filter, notebook 8's 30% margin rule, and D-126's property-tax rate.
+      definitions." Fixed: the ledger now lists the anchored value's inputs, the reliability rule, the mobile-home
+      rule, the sale filter, the 2,200 sq ft size, the utilities share and the tax rate. Still missing: the code
+      constants named this morning (DEDUP_WINDOW_DAYS, the percentile range and its fallback), and notebook 11's
+      own choices (D-130's 100-loan rule, the a + b / homes fit for 5 and 6 homes, the pairing of ADU size with cost
+      ratio, the year pairing of costs and prices).
     fixes:
       - "Add these to the claims ledger with evidence and status, or to parameters.yaml when adopted."
