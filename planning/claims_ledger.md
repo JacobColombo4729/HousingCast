@@ -49,7 +49,6 @@ number changes, change this list in the same commit, with the decision-log entry
 | Structured parking cost | $52,000 per space ($29,000-99,000) | `parameters.yaml` | R5 p11, p13 | Published (team source) |
 | Land under a surface space | 330 sq ft (300-350) | `parameters.yaml` | R5 p13; range is ours | Published (team source); range assumed |
 | Surface parking paving | none yet | `parameters.yaml` | none | To source |
-| Supply response to cost | 0.3 to 1.6 | `parameters.yaml` (value empty) | R31 Saiz (2010), R32 Baum-Snow and Han (2024); notebook 6 | Published (not yet checked) |
 | ADU uptake | 1.7 a year per 1,000 newly eligible single-family homes (0.44-2.6) | `parameters.yaml` adu_uptake (replaces new_type_uptake, D-133) | Arizona's first year under HB 2720 (Mesa, Tempe, notebook 3) scaled by the first-year share; California (notebook 6) as the high end | Estimated |
 | 2-6 home uptake | 0.8 a year per 1,000 newly eligible single-family homes (0.2-2.7) | `parameters.yaml` middle_housing_uptake (D-133) | Minneapolis (R2 p5); Portland (R9 p5) as the high end; low = central × first-year share | Estimated |
 | Supply response to cost | 1.0 (0.3-1.6) | `parameters.yaml` supply_response_to_cost (D-132) | R31, R32 (range); R43 (central, short-run response of new construction); R44 (stock cross-check); none yet checked by a person | Estimated (to check, D-112) |

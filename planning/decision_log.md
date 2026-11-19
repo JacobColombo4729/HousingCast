@@ -1098,7 +1098,7 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 ### D-136 · The state is the sum of its counties
 - **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** the reviewer's SCOPE-1 point
 - **Decision:** A state's central baseline and every scenario result are the sum of its counties' (with any unattributed remainder shown); the state's range still comes from the statewide backtest (D-120). A test checks the sum.
-- **Why:** scenario results are built county by county; the state row must add up.
+- **Why:** scenario results are built county by county; the state row must add up. On history, adding up counties missed slightly more than forecasting the state directly in Arizona (typical miss 0.55 against 0.48; the same in New Mexico, 0.62), so the state's range still comes from the statewide backtest.
 - **Reversibility:** easy.
 
 ---
@@ -1142,9 +1142,9 @@ Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
 | O-01 | Population count for Arizona coverage [9] | Which count defines "above 75,000": state (OEO) estimates, Census 2024 estimates (now in the League file) or ACS; test both | Plan v4 | No |
 | ~~O-07~~ | ~~Arizona statute PDFs~~ | **Settled by D-068:** all of `materials/` is git-ignored | Next steps | No |
 | O-08 | Fee threshold in records requests | Amount above which cities must send an estimate (drafts use $50) | Records request drafts | No |
-| O-09 | Small-house ratio for ADUs: central value | Within Census divisions: 1.03 (every house) to 1.18 (without capped values); range with sampling about 0.95 to 1.32 | Notebook 7 | Yes (ADU scenario) |
+| ~~O-09~~ | ~~Small-house ratio for ADUs~~ | **Settled by D-137:** 1.10 central (0.95 to 1.32), `adu_cost_ratio` | Notebook 7 | No |
 | ~~O-10~~ | ~~Arizona's 3-4 unit small-building ratio~~ | **Settled by D-131** | Notebook 7 | No |
-| O-11 | ADU size | A modelling choice (SCN-1 sets what rules must allow, not the size). Arizona: Mesa's detached ADUs about 600 (recorded, no garage or patio) to 875 sq ft (living area stated); a national default to source | Notebook 7 | Yes (ADU scenario) |
+| ~~O-11~~ | ~~ADU size~~ | **Settled by D-137:** 600 sq ft (600 to 875), `adu_size_square_feet` | Notebook 7 | No |
 | O-12 | Bedrooms an ADU and a 2-6 home unit rent like | ADU: 1-bedroom or studio; 2-6 homes: 2- or 3-bedroom | Notebook 8 | Yes (ADU and middle housing) |
 | O-13 | Missing or unreliable county rents | The state's renter-weighted ratio × the county's median rent, or the median rent unadjusted | Notebook 8 | Yes (New Mexico) |
 | O-14 | Cap rate and operating costs for rent-based values | Assumption dials (D-125); defaults and ranges To source: published surveys, `planning/expert_questions.md` 1-2, or measured from Maricopa's sales of 2-4 unit buildings | Claims ledger | Yes (ADU and middle housing) |

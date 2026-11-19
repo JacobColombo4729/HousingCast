@@ -140,3 +140,22 @@ class AdoptedMethodTests(unittest.TestCase):
         self.assertAlmostEqual(result["room"], result["loan_carried"] - 100_000)
         self.assertTrue(138_000 < result["loan_carried"] < 140_000)
 
+    def test_small_building_rooms(self):
+        # A duplex home: $50,000 of a $100,000 lot, $300,000 x 0.5 to build = $200,000 hard; 30% soft
+        # costs add $85,714; valued at $300,000: room $14,286.
+        rooms = projects.small_building_rooms({2: 300_000}, 100_000, 300_000, {2: 0.5}, 0.30)
+        self.assertAlmostEqual(rooms[2], 300_000 - 200_000 - 200_000 * 0.3 / 0.7)
+
+    def test_small_building_ratios_median_year_and_fallback(self):
+        rows = []
+        for year, (one, two) in {2021: (300, 120), 2022: (300, 150), 2023: (300, 600)}.items():
+            rows += [{"state_fips": "04", "year": year, "type": "1", "units": 1, "value": one},
+                     {"state_fips": "04", "year": year, "type": "2", "units": 200, "value": two * 200},
+                     {"state_fips": "04", "year": year, "type": "3-4", "units": 1, "value": 150},
+                     {"state_fips": "35", "year": year, "type": "1", "units": 1, "value": 100},
+                     {"state_fips": "35", "year": year, "type": "3-4", "units": 1, "value": 50}]
+        ratios = projects.small_building_ratios(rows, "04")
+        self.assertAlmostEqual(ratios["2"], 0.5)          # median of 0.4, 0.5 and 2.0
+        self.assertEqual(ratios["from"]["2"], "state")    # 600 duplex homes
+        self.assertEqual(ratios["from"]["3-4"], "national")
+

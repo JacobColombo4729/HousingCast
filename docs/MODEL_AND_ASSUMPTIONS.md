@@ -19,7 +19,7 @@ This is a required deliverable. It is the single most important document for the
 
 # Core Assumptions and Their Rationale
 
-Every number is named in `config/parameters.yaml` or a state pack (`config/states/`), with its source; `planning/claims_ledger.md` lists every number the model uses or plans to use, with its status. The main ones:
+Every assumed number is named in `config/parameters.yaml` or a state pack (`config/states/`), with its source, range and label; measured inputs (rents, values, costs, permits) are computed from the data in the notebooks; `planning/claims_ledger.md` lists every number the model uses or plans to use, with its status. The main ones:
 
 | Assumption | Value / choice | Rationale | Source |
 | ---------- | -------------- | --------- | ------ |
@@ -49,9 +49,9 @@ For each county, then summed to the state:
 
 1. **Baseline.** Homes permitted a year under current law, projected from each county's history (flat or trend), with a range from how far past forecasts missed.
 2. **Typical projects.** For a new house, an ADU and a home in a 2-6 home building: land, construction, fees and soft costs against what the home is worth (or, for an ADU, the loan its rent can carry). The difference is the **room** the project leaves, in dollars per home.
-3. **Newly allowed homes (ADUs, 2-6 homes).** Single-family homes the reform newly reaches (in Arizona, outside the cities already covered by HB 2720, HB 2928 and HB 2721) × the uptake rate × the ramp, over five years. The rate is the central one where the typical project leaves room, the low one where it does not.
+3. **Newly allowed homes (ADUs, 2-6 homes).** Single-family homes the reform newly reaches (in Arizona, outside what HB 2720, HB 2928 and HB 2721 already cover) × the uptake rate, over five years. Where the typical project leaves room, the central rate builds up along the ramp; where it does not, the low rate, an early-year level, is held flat. A county without its own construction value uses its state's, so every county is judged.
 4. **Cost cuts (fees).** The baseline's permits × the supply response × the saving as a share of a new home's price. The published elasticities describe the housing stock over decades; applying them to yearly permits for five years is a short-run translation, supported by new construction's short-run response in R43 and bracketing R44's stock response.
-5. **The cash value.** Homes added; the public's cost (forgone fees for the fee cut, little for the zoning reforms); property taxes the new homes add back each year, at least; the developer's change in dollars per home.
+5. **The cash value.** Homes added; the public's cost (for the fee cut, fees forgone on the homes the baseline expects, net of what the extra homes still pay; little for the zoning reforms); property taxes the new homes add back each year, at least; the developer's change in dollars per home.
 
 Code: `src/housing_model/` (`baseline.py`, `projects.py`, `proforma.py`, `scenarios.py`), tested in `tests/`. Every step is shown with its numbers in `notebooks/` (12 shows the scenarios).
 
@@ -62,14 +62,14 @@ Code: `src/housing_model/` (`baseline.py`, `projects.py`, `proforma.py`, `scenar
 - **Rural counties use state figures** where they have few loans or unreliable survey figures, scaled to their home values (D-137); their results are flagged as less certain.
 - **5 and 6 home buildings are bracketed, not measured.**
 - **New Mexico:** a third of its baseline permits are not attributed to any county by Census; they stay in state totals but get no zoning scenario homes.
-- **Arizona's cities over 75,000 are treated as already covered for 2-6 homes**, which understates that scenario.
+- **HB 2721's coverage is estimated, not mapped:** each large city's share within a mile of downtown is taken as at most a one-mile circle's share of its land.
 - **Property taxes are gross revenue at owner-occupied rates**, a floor, and ignore the services new homes need.
 - **Gross homes:** some extra homes would have been built in another form anyway.
 
 # Sensitivity Notes
 
-- **Zoning reforms:** the uptake rate matters most: low to high everywhere moves Arizona's ADUs from 583 to 3,445 and 2-6 homes from 625 to 8,442 over five years. Next come the value of new small homes (today's buildings against the new-unit rent premium) and soft costs, which decide whether a county gets the central or low rate; the ramp matters least (notebook 12, section 7).
-- **Fee cut:** the supply response sets the result in proportion: 0.3 to 1.6 gives 3,805 to 20,295 extra homes in Arizona.
+- **Zoning reforms:** the uptake rate matters most: low to high everywhere moves Arizona's ADUs from 833 to 3,642 and 2-6 homes from 2,184 to 21,822 over five years. Next come the value of new small homes, soft costs and, for ADUs, their cost and size, which decide whether a county gets the central or low rate; the ramp matters least (notebook 12, section 7).
+- **Fee cut:** the supply response sets the result in proportion: 0.3 to 1.6 gives 3,805 to 20,295 extra homes in Arizona. The ranges of the fee cut and 2-6 homes overlap, so their ranking depends on these two inputs.
 - **The new-house benchmark:** pairing 2025 sales with 2025 costs leaves 17% of the price before fees (D-134); costs have risen faster than prices since 2021.
 - Notebook 11 shows each project's room at 20%, 30% and 35% soft costs and with and without the new-unit premium; notebook 12 shows every scenario at low, central and high settings.
 

@@ -25,7 +25,7 @@ from collections import defaultdict
 
 from housing_model import proforma
 
-KINDS = ("single_family",)   # building types priced so far; ADUs and 2 to 6 homes follow
+KINDS = ("single_family",)   # the pro forma's typical house; ADUs and 2 to 6 homes are priced by adu_loan_room and small_building_rooms
 
 
 def declared_cost_per_home(rows, first_year, end_year):
@@ -259,4 +259,64 @@ def adu_loan_room(monthly_rent, vacancy, operating, tax_rate, construction, mort
     monthly = mortgage_rate / 12
     loan = net / 12 * (1 - (1 + monthly) ** -(years * 12)) / monthly
     return {"net_rent": net, "loan_carried": loan, "room": loan - construction}
+
+
+def small_building_rooms(values_by_size, lot_value, construction_per_house, ratio_by_size, soft_share, value_factor=1.0):
+    """Room per home in a 2-6 home building, by size, after land, construction and soft costs (D-128, D-130).
+
+    Args:
+        values_by_size: {homes: value per home} (lender_values_by_size, extend_by_trend).
+        lot_value: The typical lot, shared among the homes.
+        construction_per_house: Declared construction value of a new house.
+        ratio_by_size: {homes: cost per home over a house's} (small_building_ratios).
+        soft_share: Soft costs as a share of total cost.
+        value_factor: Multiplies the value, for a new building (1 + share of the new-unit premium).
+
+    Returns:
+        {homes: room per home in dollars}.
+    """
+    rooms = {}
+    for homes, value in values_by_size.items():
+        hard = lot_value / homes + construction_per_house * ratio_by_size[homes]
+        rooms[homes] = value * value_factor - hard - soft_costs(hard, soft_share)
+    return rooms
+
+
+def small_building_ratios(rows, state_fips, min_homes=500):
+    """Cost per home in 2-unit and 3-4 unit buildings over a one-unit home's, for a state (D-131).
+
+    Each year's ratio is declared value per home over that of one-unit homes; the median year is used.
+    A state that permitted fewer than min_homes of a type over the years uses the national figure.
+
+    Args:
+        rows: County permit rows for every state (read_county_files(folder, None)).
+        state_fips: The state's two-digit code.
+        min_homes: Homes of a type a state needs to use its own ratio.
+
+    Returns:
+        {"2": ratio, "3-4": ratio, "from": {"2": "state" or "national", "3-4": ...}}.
+    """
+    def by_year(selected):
+        sums = defaultdict(lambda: defaultdict(lambda: [0.0, 0]))
+        for r in selected:
+            pair = sums[r["year"]][r["type"]]
+            pair[0] += r["value"]
+            pair[1] += r["units"]
+        return sums
+
+    def median(values):
+        values = sorted(values)
+        n = len(values)
+        return values[n // 2] if n % 2 else (values[n // 2 - 1] + values[n // 2]) / 2
+
+    out, source = {}, {}
+    national, state = by_year(rows), by_year([r for r in rows if r["state_fips"] == state_fips])
+    for kind in ("2", "3-4"):
+        homes = sum(state[y][kind][1] for y in state)
+        use = state if homes >= min_homes else national
+        ratios = [(use[y][kind][0] / use[y][kind][1]) / (use[y]["1"][0] / use[y]["1"][1])
+                  for y in use if use[y][kind][1] and use[y]["1"][1]]
+        out[kind], source[kind] = median(ratios), "state" if use is state else "national"
+    out["from"] = source
+    return out
 

@@ -15,7 +15,7 @@ You must model a baseline (housing production under current rules, with no polic
 
 - **Baseline:** current law, 2026-2030. Arizona about 230,000 homes permitted over five years (about 46,000 a year); New Mexico about 39,700 (7,900 a year).
 - **Accessory Dwelling Units (SCN-1):** detached and semi-detached ADUs of at least 600 sq ft allowed with no added parking, where current law does not already allow them (in Arizona, cities and towns of 75,000 or fewer).
-- **Missing Middle / Gentle Density (SCN-2):** 2 to 6 homes, up to three stories, on lots now limited to one (in Arizona, outside cities over 75,000).
+- **Missing Middle / Gentle Density (SCN-2):** 2 to 6 homes, up to three stories, on lots now limited to one (in Arizona, everywhere except the lots within a mile of downtown in cities over 75,000, which HB 2721 already covers).
 - **Development Fee Reduction (SCN-5):** $50,000 of fees a home cut by half.
 - Not modelled: Parking Requirement Reduction (its two inputs have no source yet) and Transit-Oriented Density. Method: D-132; numbers: `notebooks/12_scenarios.ipynb`.
 
@@ -25,22 +25,24 @@ Extra homes permitted over five years against the baseline, central (low to high
 
 | Scenario | Modeled effect vs. baseline | Confidence | Notes |
 | -------- | --------------------------- | ---------- | ----- |
-| Development Fee Reduction | Arizona +12,685 (3,805 to 20,295), about +5.5%; New Mexico +2,646 (794 to 4,234) | Medium | Most homes, but forgoes about $480,000 (Arizona) and $400,000 (New Mexico) of fees per extra home, because every home gets the cut |
-| Missing Middle (2-6 homes) | Arizona +1,828 (590 to 8,924); New Mexico +585 (431 to 6,529) | Low | Duplexes do the work: they pay for themselves in 6 of Arizona's 14 counties with data (Maricopa by about $33,000 a home); 3-6 home buildings and New Mexico's fall short; costs the public little |
-| Accessory Dwelling Units | Arizona +875 (550 to 3,642); New Mexico +1,274 (949 to 6,287) | Low | The typical ADU pays for itself only in Maricopa (about $14,000 a home), where state law already allows ADUs in the large cities; costs the public little |
+| Development Fee Reduction | Arizona +12,685 (3,805 to 20,295), about +5.5%; New Mexico +2,646 (794 to 4,234) | Medium | Most homes at central settings, but forgoes about $429,000 (Arizona) and $350,000 (New Mexico) of fees per extra home, net, because every home the baseline expects gets the cut |
+| Missing Middle (2-6 homes) | Arizona +5,240 (2,184 to 21,822); New Mexico +654 (654 to 6,529) | Low | Reaches 2.18 million Arizona single-family homes; duplexes do the work (they pay for themselves in 6 of Arizona's 15 counties, Maricopa by about $31,000 a home); 3-6 home buildings and New Mexico's fall short; costs the public little |
+| Accessory Dwelling Units | Arizona +1,082 (833 to 3,642); New Mexico +1,461 (1,438 to 6,287) | Low | The typical ADU pays for itself only in Maricopa (about $14,000 a home), where state law already allows ADUs in the large cities; costs the public little |
+
+**The ranking of the first two is not robust in Arizona.** Their ranges overlap: the fee cut's low end (3,805) is below the 2-6 scenario's central result (5,240), and the 2-6 scenario's high end (21,822) is above the fee cut's. Per dollar of public cost, the zoning reforms rank first.
 
 # What Drives the Differences
 
-- **The fee cut reaches every project.** A $25,000 saving is about 4.6% of a new Maricopa house's price, applied to all 230,000 homes Arizona would permit anyway, so even a moderate response adds thousands of homes. The same reach is why it is expensive: the public forgoes fees on homes that would have been built without the cut.
-- **The zoning reforms reach only newly eligible lots, and only where projects pay for themselves.** Arizona's biggest cities already allow ADUs (HB 2720) and some middle housing (HB 2721), so the scenarios add the rest. Where the typical project leaves no room after land, construction and soft costs, uptake stays at its low, early level.
+- **The fee cut reaches every project.** A $25,000 saving is about 4.6% of a new Maricopa house's price, applied to all 230,000 homes Arizona would permit anyway, so even a moderate response adds thousands of homes. The same reach is why it is expensive: the public forgoes fees on homes that would have been built without the cut. The saving is divided by a house's price, though about 31% of Arizona's permits are apartments, whose lower price per home would make the cut matter more to them.
+- **The zoning reforms reach newly eligible lots, at a rate set by whether projects pay for themselves.** Arizona's biggest cities already allow ADUs (HB 2720), so the ADU scenario reaches only 379,000 homes; HB 2721 covers middle housing only near downtowns, so the 2-6 scenario reaches 2.18 million. Where the typical project leaves no room after land, construction and soft costs, uptake stays at its low, early level.
 - **Duplexes do better than ADUs and larger small buildings.** Land is cheap in Phoenix (a typical lot about $74,000), so sharing it among more homes saves little. A duplex home costs about 0.44 of a new house to build and lenders value it at about $252,500 in Maricopa (today's buildings); a home in a 3-4 unit building costs 0.63 of a house but is valued lower ($188,800 for a fourplex), so 3-6 home buildings fall $83,000 to $112,000 a home short after soft costs. Arizona's permits agree: about 1,500 duplex homes a year against 200 to 300 in 3-4 home buildings. New small homes are valued at the midpoint between today's buildings and the new-unit rent premium (D-137).
-- **New Mexico** has lower values relative to building costs, so fewer projects pay; its ADU result is larger than Arizona's only because no state law covers any of its homes yet.
+- **New Mexico** has lower values relative to building costs, so no county's typical ADU or small building pays; its ADU result is larger than Arizona's because no state law covers any of its homes yet, so all 654,000 are eligible, at the low rate.
 
 # Which Assumptions Matter Most
 
-- **Uptake rates for ADUs and 2-6 homes.** Low to high everywhere moves Arizona's 2-6 homes from 625 to 8,442 and its ADUs from 583 to 3,445 (notebook 12, section 7). These rest on a few precedents. The ranking of the two zoning reforms against each other could flip with them.
-- **Soft costs (30%) for homeowners and small builders**, and **the value of new small homes** (today's buildings against the new-unit premium): together they decide which counties' projects pay for themselves and so get the central rate (Arizona's 2-6 homes 1,604 to 2,194 across the value cases).
-- **The supply response** sets the fee cut's result in proportion (0.3 to 1.6). Even at its low end the fee cut brings more homes than the zoning reforms' central results in Arizona, so the top of the ranking is robust; its cost per extra home is not.
+- **Uptake rates for ADUs and 2-6 homes.** Low to high everywhere moves Arizona's 2-6 homes from 2,184 to 21,822 and its ADUs from 833 to 3,642 (notebook 12, section 7). With the supply response, they decide the ranking of the fee cut against 2-6 homes. These rest on a few precedents. The ranking of the two zoning reforms against each other could flip with them.
+- **Soft costs (30%) for homeowners and small builders**, **the value of new small homes** (today's buildings against the new-unit premium) and, for ADUs, **the ADU's cost and size**: together they decide which counties' projects pay for themselves and so get the central rate (Arizona's 2-6 homes 4,999 to 5,818 across the value cases).
+- **The supply response** sets the fee cut's result in proportion (0.3 to 1.6). At its low end the fee cut brings fewer homes than the 2-6 scenario's central result, so the top of the ranking is not robust.
 
 # What the Tool Cannot Say
 

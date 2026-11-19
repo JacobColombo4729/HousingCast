@@ -25,7 +25,7 @@ class NewlyAllowedTests(unittest.TestCase):
     def test_rate_follows_whether_it_pays(self):
         self.assertEqual(scenarios.uptake_rate(True, SETTING), 1.7)
         self.assertEqual(scenarios.uptake_rate(False, SETTING), 0.44)
-        self.assertEqual(scenarios.uptake_rate(None, SETTING), 1.7)
+        self.assertEqual(scenarios.uptake_rate(None, SETTING), 0.44)
 
 
 class CostCutTests(unittest.TestCase):
@@ -50,4 +50,17 @@ class TotalsTests(unittest.TestCase):
         self.assertEqual(scenarios.weighted_median([1, 2, 10], [1, 1, 5]), 10)
         self.assertEqual(scenarios.weighted_median([1, float("nan"), 3], [1, 1, 1]), 1)
         self.assertIsNone(scenarios.weighted_median([], []))
+
+
+class ScenarioHomesTests(unittest.TestCase):
+    # Pays: central along the ramp. Does not pay: the low (early) rate held flat, not ramped again.
+    def test_pays_and_not(self):
+        shares = [0.25, 0.5, 0.75, 1, 1]
+        self.assertAlmostEqual(scenarios.scenario_homes(10_000, True, SETTING, shares), 10 * 1.7 * 3.5)
+        self.assertAlmostEqual(scenarios.scenario_homes(10_000, False, SETTING, shares), 10 * 0.44 * 5)
+        self.assertAlmostEqual(scenarios.scenario_homes(10_000, None, SETTING, shares), 10 * 0.44 * 5)
+
+    def test_net_public_cost(self):
+        # $25,000 off 1,000 baseline homes, 50 extra homes that pay the other $25,000.
+        self.assertEqual(scenarios.net_public_cost_of_fee_cut(1_000, 50, 25_000), 23_750_000)
 

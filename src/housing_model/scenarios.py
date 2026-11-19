@@ -37,14 +37,14 @@ def uptake_rate(pays_for_itself, setting):
     """The uptake rate a county gets: central where the typical project pays for itself, else low (D-132).
 
     Args:
-        pays_for_itself: True, False, or None when it could not be judged (central is used and the
-            caller flags the county).
+        pays_for_itself: True, False, or None when it could not be judged (low is used, the cautious
+            choice, and the caller flags the county).
         setting: The parameter entry ({"value", "low", "high"}).
 
     Returns:
         New homes a year per 1,000 newly eligible single-family homes.
     """
-    return setting["low"] if pays_for_itself is False else setting["value"]
+    return setting["value"] if pays_for_itself is True else setting["low"]
 
 
 def newly_allowed_homes(eligible_homes, rate_per_1000, shares):
@@ -122,4 +122,41 @@ def weighted_median(values, weights):
         if running >= total / 2:
             return v
     return None
+
+
+def scenario_homes(eligible_homes, pays_for_itself, setting, shares):
+    """Extra homes where a reform newly allows a home type, by whether the typical project pays (D-132).
+
+    Where it pays, the central rate builds up along the ramp. Where it does not (or cannot be judged),
+    the low rate is already an early-year level, so it is held flat, not ramped again.
+
+    Args:
+        eligible_homes: Single-family homes the reform newly reaches.
+        pays_for_itself: True, False or None.
+        setting: The uptake parameter ({"value", "low", "high"}).
+        shares: The ramp (ramp()).
+
+    Returns:
+        Homes over the horizon.
+    """
+    if pays_for_itself is True:
+        return newly_allowed_homes(eligible_homes, setting["value"], shares)
+    return newly_allowed_homes(eligible_homes, setting["low"], [1.0] * len(shares))
+
+
+def net_public_cost_of_fee_cut(baseline_homes, extra_homes, saving):
+    """Fees the public forgoes over the horizon, net (D-132).
+
+    The cut forgoes the saving on every home the baseline expects; the extra homes would not exist
+    without the cut and still pay the rest of the fee, which offsets part of it.
+
+    Args:
+        baseline_homes: Homes the baseline expects over the horizon.
+        extra_homes: Homes the cut adds.
+        saving: Dollars cut per home (equal to what each home still pays, for a half cut).
+
+    Returns:
+        Dollars.
+    """
+    return saving * baseline_homes - saving * extra_homes
 

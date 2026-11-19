@@ -74,6 +74,78 @@ parameters:
     source: "Team assumption, to be checked against the minimum returns in R3 p10-12 and with a local builder"
     why: "A project pencils when value exceeds cost by at least this margin; the range is wide on purpose. Analysis: notebooks/05_building_costs.ipynb."
 
+  adu_size_square_feet:
+    value: 600
+    low: 600
+    high: 875
+    unit: square feet of a typical new detached ADU
+    label: Estimated
+    source: "notebooks/07_small_building_costs.ipynb: Mesa's ADU permits, recorded area without a garage or patio (600) and living area where stated (875); 600 is also the size the scenario requires cities to allow (SCN-1)"
+    why: "Sets an ADU's construction cost (D-137)."
+
+  adu_cost_ratio:
+    value: 1.10
+    low: 0.95
+    high: 1.32
+    unit: cost per square foot of a small new house over a typical new house's
+    label: Estimated
+    source: "notebooks/07_small_building_costs.ipynb: Survey of Construction, within Census divisions; central ratios 1.03 to 1.18, sampling range 0.95 to 1.32"
+    why: "Small homes cost more per square foot; the ADU's cost is the county's declared cost per square foot of a new house times this."
+
+  new_home_square_feet:
+    value: 2200
+    low: 2200
+    high: 2200
+    unit: square feet of a typical new house sold in the Census division
+    label: Observed
+    source: "notebooks/05_building_costs.ipynb: Survey of Construction, Mountain division, homes sold 2023-2025 (weighted median)"
+    why: "Turns a new house's declared construction value into a cost per square foot."
+
+  operating_cost_single_home:
+    value: 4700
+    low: 3200
+    high: 5400
+    unit: dollars a year per home, excluding property taxes, for a single rental home (used for ADUs)
+    label: Estimated
+    source: "notebooks/09_rental_values.ipynb: Rental Housing Finance Survey 2024, national weighted median; approximate 90% range from resampling"
+    why: "The homeowner's ADU test nets it from rent (D-128); property taxes are a separate county line."
+
+  new_home_value_share_of_premium:
+    value: 0.5
+    low: 0.0
+    high: 1.0
+    unit: share of the county's new-unit rent premium applied to new small homes' rents and values
+    label: Assumed
+    source: "D-137: ACS B25111 (rent of units built since 2020 over all units), floored at 1"
+    why: "A new small home is likely worth more than an old one but less than a new apartment complex's; the midpoint is central, the ends are the low and high cases."
+
+  lender_min_loans:
+    value: 100
+    low: 100
+    high: 100
+    unit: loans of a building size a county needs to use its own lenders' value
+    label: Assumed
+    source: "D-130, D-137: team rule; below it, the state's value scaled to the county's home values"
+    why: "A median of fewer loans is noisy."
+
+  reliability_max_cv:
+    value: 0.12
+    low: 0.12
+    high: 0.12
+    unit: coefficient of variation (margin of error / 1.645 / estimate) at or below which an ACS figure is used
+    label: Assumed
+    source: "R38 (Esri's 'high reliability'; a software company's convention, not a Census rule)"
+    why: "Above it, a county uses a state-level fallback (notebooks 5, 8, 10, 12)."
+
+  tax_rate_flag_multiple:
+    value: 2
+    low: 2
+    high: 2
+    unit: a county's effective tax rate above this multiple of its state's is treated as an artefact
+    label: Assumed
+    source: "D-135; notebook 10 (McKinley County, 2.0% against New Mexico's 0.70%)"
+    why: "Such counties use the state's rate."
+
   parking_binding_share:
     value: 0.3
     low: 0.1
