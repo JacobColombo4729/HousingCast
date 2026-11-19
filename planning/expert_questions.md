@@ -22,23 +22,26 @@ profiles read on 2026-11-19; confirm them before reaching out.
   Development, W. P. Carey School of Business, Arizona State University; about 42 years developing in Arizona
   ([profile](https://search.asu.edu/profile/1207501)). Ask: **2** (cost of a home in a new 2-6 home building;
   the jump from 2 to 3 homes; Arizona's 2022 figure), **3** (ADU cost), **5** (value of new small buildings),
-  **6** (declared values), **8** (small builders' return), **9** (real fees), **11** (parking space cost),
-  **13** (cap rate check), **14** (ADU operating costs).
+  **6** (declared values), **8** (small builders' return), **10** (real fees), **12** (parking space cost),
+  **14** (cap rate check), **15** (ADU operating costs).
 - **Paavo Monkkonen**, Professor of Urban Planning and Public Policy, UCLA Luskin; measures land use
   regulation, approval times and upzoning effects, including Auckland's
   ([profile](https://luskin.ucla.edu/profile/paavo-monkkonen/)). Ask: **1** (uptake), **4** (cost cut against
-  price rise), **12** (implementation and where permits are counted).
+  price rise), **13** (implementation and where permits are counted).
 - **Leah Brooks**, Professor of Public Policy and Public Administration, George Washington University; urban
   economics, local public finance, infrastructure costs, land assembly
-  ([profile](https://tspppa.gwu.edu/leah-brooks)). Ask: **4** (cost cut against price rise), **1** (uptake),
-  **15** (property taxes added back).
+  ([profile](https://tspppa.gwu.edu/leah-brooks)). Ask: **1** (uptake), **4** (cost cut against price rise),
+  **9** (land, including assembling lots), **16** (property taxes added back).
 - **Amy Tomasso**, believed to be director of policy innovation at Ivory Innovations, formerly a planner at
   Vermont's Department of Housing and Community Development who wrote on Vermont's HOME Act (missing middle
   housing, parking) ([LinkedIn](https://www.linkedin.com/in/amytomasso/); public bios, not the LinkedIn page,
-  which could not be read). Ask: **12** (implementation), **10** (where parking minimums bind), **1** (uptake),
-  **7** (how homeowners decide on an ADU).
-- **Greg Miller** ([LinkedIn](https://www.linkedin.com/in/gmmiller00/)): role to confirm (the page could not be
-  read, and the name is common); questions to assign once known.
+  which could not be read). Ask: **1** (uptake), **7** (how homeowners decide on an ADU),
+  **11** (where parking minimums bind), **13** (implementation).
+- **Greg Miller**, founder and executive director of the Center for Land Economics (land value, land value
+  taxation and property assessment); formerly a program analyst in HUD's Office of Policy Development and
+  Research ([New America profile](https://www.newamerica.org/our-people/greg-miller);
+  [LinkedIn](https://www.linkedin.com/in/gmmiller00/)). Ask: **5** (value of new small buildings), **9** (land under
+  small infill buildings, and what a reform does to it), **16** (property taxes added back).
 
 ## Ranked questions
 
@@ -89,31 +92,38 @@ profiles read on 2026-11-19; confirm them before reaching out.
    of the cost goes to design, permits, financing and overhead? *Ledger: D-128's 2-6 home line; soft costs;
    required margin.*
 
-9. **Real fees.** *(planner)* What do Mesa or Phoenix actually charge in total fees for a new ADU and a new
+9. **Land under small infill buildings, and what a reform does to it.** *(land economist, assessor)* The model
+   prices land from FHFA's county land values (a typical lot, about $73,900 in Maricopa) and the Survey of
+   Construction's lot share of a new home's price (16%), shared among the homes on the lot. Do these describe
+   the lots 2-6 home buildings go on? When a reform allows 2-6 homes on a single-family lot, how much and how
+   quickly does the lot's value rise, and does that rise take up the room the reform creates? *Ledger: land
+   value; lot share of a new home's price.*
+
+10. **Real fees.** *(planner)* What do Mesa or Phoenix actually charge in total fees for a new ADU and a new
    duplex? Phoenix's single-family impact fees are $7,467 to $37,866 (R40, to be checked). *Ledger: Phoenix
    impact fees; the $50,000 benchmark is fixed.*
 
-10. **Where parking minimums bind.** *(builder, planner)* In Phoenix and Tucson, on what share of small
+11. **Where parking minimums bind.** *(builder, planner)* In Phoenix and Tucson, on what share of small
     multi-home projects does the parking minimum require more spaces than the builder would provide anyway?
     *Ledger: share of projects where minimums bind, 30%, unsupported, in `config/states/AZ.yaml`.*
 
-11. **What a parking space costs.** *(builder)* What does a surface space cost on a small infill lot, for
+12. **What a parking space costs.** *(builder)* What does a surface space cost on a small infill lot, for
     grading, paving, striping and drainage, apart from the land? *Ledger: surface parking paving, To source;
     parking cost saved per home, $25,000, unsupported, in `config/states/AZ.yaml`.*
 
-12. **How fully cities have implemented** HB 2720 (ADUs) and HB 2721 (middle housing), and where ADU and
+13. **How fully cities have implemented** HB 2720 (ADUs) and HB 2721 (middle housing), and where ADU and
     middle housing permits are counted. *(planner)*
 
-13. **The cap rate, as a check.** *(lender, broker)* Lenders' values imply about 6.0% for Maricopa's 2-4 home
+14. **The cap rate, as a check.** *(lender, broker)* Lenders' values imply about 6.0% for Maricopa's 2-4 home
     buildings (HMDA), close to Arbor's 6.0% for small apartment buildings (R41) and Phoenix's apartment market
     (R39). Is that what buyers and lenders use for a duplex or fourplex in Phoenix today? *Lower now: no longer
     an input for 2-6 homes (D-130).* *Ledger: cap rate implied by lenders' values.*
 
-14. **Operating costs of an ADU.** *(lender, small landlord)* The ADU test uses $4,700 a year (range $3,200 to
+15. **Operating costs of an ADU.** *(lender, small landlord)* The ADU test uses $4,700 a year (range $3,200 to
     $5,400) for single rental homes, nationally, excluding property taxes (notebook 9). Is that right for an
     ADU its owner rents out in the backyard? *Ledger: operating costs.*
 
-15. **Property taxes added back.** *(public finance economist)* The legislator's result counts new homes'
+16. **Property taxes added back.** *(public finance economist)* The legislator's result counts new homes'
     property taxes as gross revenue at the county's effective rate from owner-occupied homes, as a conservative
     estimate (D-129). Is that a fair floor for new rentals in Arizona and New Mexico, and how much do levy limits
     change what is actually collected? *Ledger: county effective property tax rate.*
