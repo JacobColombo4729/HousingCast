@@ -228,3 +228,30 @@ parameters:
     label: Estimated
     source: "notebooks/06_supply_response_and_uptake.ipynb: California ADUs 0.15 (AB 68, 2020) and Seattle ADUs 0.35 (2019 reform); both first years were also the first pandemic year (D-115, D-119)"
     why: "Projects already in design were planned under the old rules, so the effect builds up over the first years: from this share in year one, in equal steps to the full rate in year four (D-133; notebook 4: uptake builds over three or more years). Analysis: notebooks/06_supply_response_and_uptake.ipynb."
+
+  uptake_years_to_full_effect:
+    value: 4
+    low: 3
+    high: 5
+    unit: years after a reform until uptake reaches its full yearly rate
+    label: Estimated
+    source: "D-133; notebooks/04_reform_outcomes.ipynb: uptake builds over three or more years after past reforms"
+    why: "Sets how fast uptake builds from the first year's share to the full rate, in equal steps; the Simulator's \"Years to full effect\"."
+
+  adu_share_new_homes:
+    value: 1.0
+    low: 0.5
+    high: 1.0
+    unit: share of ADU permits that add a home (the rest replace or legalize existing space)
+    label: Assumed
+    source: "None yet: the model counts every ADU permit as a home (1.0); mockup v4 used 0.85 without a source. To ask experts (planning/expert_questions.md)."
+    why: "Some ADU permits convert or legalize space that was already lived in; the Simulator's \"Share of ADUs that are new homes\"."
+
+  fee_cut_land_absorption:
+    value: 0.0
+    low: 0.0
+    high: 0.8
+    unit: share of a fee cut absorbed by higher land prices instead of reaching builders
+    label: Assumed
+    source: "None yet: the model gives builders the whole saving (0.0); mockup v4 used 0.4 without a source. To ask experts (planning/expert_questions.md)."
+    why: "Where land is scarce, sellers can capture part of a cost cut; only the rest changes what builders earn. The public still forgoes the whole cut. The Simulator's \"Share absorbed by higher land prices\"."

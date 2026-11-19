@@ -126,7 +126,8 @@ def main():
     params = ns["params"]
     names = ["adu_uptake", "middle_housing_uptake", "uptake_ramp_first_year_share", "supply_response_to_cost", "soft_cost_share",
              "soft_cost_share_single_family", "adu_size_square_feet", "adu_cost_ratio", "new_home_square_feet",
-             "operating_cost_single_home", "new_home_value_share_of_premium", "lender_min_loans", "horizon_years"]
+             "operating_cost_single_home", "new_home_value_share_of_premium", "lender_min_loans", "horizon_years",
+             "uptake_years_to_full_effect", "adu_share_new_homes", "fee_cut_land_absorption"]
     out["assumptions"] = {n: {k: clean(params[n].get(k)) if k in ("value", "low", "high") else params[n].get(k)
                               for k in ("value", "low", "high", "unit", "label", "source")} for n in names}
     out["inputs"] = {"mortgage_rate": clean(ns["MORTGAGE"]), "division_sale": clean(ns["division_sale"]),

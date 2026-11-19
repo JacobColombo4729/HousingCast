@@ -49,6 +49,10 @@ def build(raw=None):
     HORIZON = int(params['horizon_years']['value'])
     fee_setting = {abbr: next((r['settings'] for r in pack['reforms'] if r['type'] == 'fee_cut')) for (abbr, pack) in packs.items()}
     SAVING = {abbr: s['benchmark_fee'] * s['benchmark_cut'] for (abbr, s) in fee_setting.items()}
+    ABSORBED = params['fee_cut_land_absorption']['value']
+    BUILDER_SAVING = {abbr: s * (1 - ABSORBED) for (abbr, s) in SAVING.items()}
+    FULL_BY = int(params['uptake_years_to_full_effect']['value'])
+    ADU_NEW = params['adu_share_new_homes']['value']
     SOFT = params['soft_cost_share']['value']
     P = lambda name, key='value': params[name][key]
     (ADU_SQ_FT, SMALL_HOUSE_RATIO, NEW_HOME_SQ_FT) = (P('adu_size_square_feet'), P('adu_cost_ratio'), P('new_home_square_feet'))
@@ -227,15 +231,17 @@ def build(raw=None):
             exposure.loc[key, 'tax rate'] = state_rate[abbr]
             print(f"{abbr}: {base.loc[key, 'horizon']:,.0f} baseline homes not attributed to a county")
     (adu, mid, ramp_p, response) = (params['adu_uptake'], params['middle_housing_uptake'], params['uptake_ramp_first_year_share'], params['supply_response_to_cost'])
-    shares = {case: scenarios.ramp(ramp_p[key], HORIZON) for (case, key) in (('low', 'low'), ('central', 'value'), ('high', 'high'))}
+    shares = {case: scenarios.ramp(ramp_p[key], HORIZON, FULL_BY) for (case, key) in (('low', 'low'), ('central', 'value'), ('high', 'high'))}
     res = exposure[['state', 'county']].copy()
     for (label, eligible, setting, pays) in (('ADUs', 'eligible, ADUs', adu, 'ADU pays'), ('2-6 homes', 'eligible, 2-6 homes', mid, '2-6 pays')):
         res[f'{label}, central'] = [scenarios.scenario_homes(e, None if pd.isna(p) else bool(p), setting, shares['central']) for (e, p) in zip(exposure[eligible], exposure[pays])]
         res[f'{label}, low'] = scenarios.scenario_homes(exposure[eligible], False, setting, shares['low'])
         res[f'{label}, high'] = scenarios.newly_allowed_homes(exposure[eligible], setting['high'], shares['high'])
+    for case in ('central', 'low', 'high'):
+        res[f'ADUs, {case}'] *= ADU_NEW
     base_h = base['horizon'].reindex(res.index).fillna(0)
     for (case, key) in (('low', 'low'), ('central', 'value'), ('high', 'high')):
-        res[f'Fee cut, {case}'] = [scenarios.cost_cut_homes(b, SAVING[s], v, response[key]) for (b, s, v) in zip(base_h, res['state'], exposure['new-home value'])]
+        res[f'Fee cut, {case}'] = [scenarios.cost_cut_homes(b, BUILDER_SAVING[s], v, response[key]) for (b, s, v) in zip(base_h, res['state'], exposure['new-home value'])]
     res['baseline, 5 years'] = base_h
     cols = [c for c in res.columns if c not in ('state', 'county')]
     state = res.groupby('state')[cols].sum()
@@ -245,7 +251,7 @@ def build(raw=None):
     for abbr in STATES:
         (c, e) = (res[res['state'] == abbr], exposure[exposure['state'] == abbr])
         taxes = lambda homes, value: (homes * value * e['tax rate']).sum()
-        roi += [{'state': abbr, 'scenario': 'ADUs (SCN-1)', 'extra homes, 5 years': c['ADUs, central'].sum(), 'range': f"{c['ADUs, low'].sum():,.0f} to {c['ADUs, high'].sum():,.0f}", 'public cost, 5 years': 0, 'property taxes a year, at least': taxes(c['ADUs, central'], e['ADU cost'].fillna(e['ADU cost'].median())), 'developer, $ per home': weighted_median(e['ADU room after soft costs'], e['eligible, ADUs'])}, {'state': abbr, 'scenario': '2-6 homes (SCN-2)', 'extra homes, 5 years': c['2-6 homes, central'].sum(), 'range': f"{c['2-6 homes, low'].sum():,.0f} to {c['2-6 homes, high'].sum():,.0f}", 'public cost, 5 years': 0, 'property taxes a year, at least': taxes(c['2-6 homes, central'], e['2-6 value per home (duplex)'].fillna(e['2-6 value per home (duplex)'].median())), 'developer, $ per home': weighted_median(e['2-6 best room after soft costs'], e['eligible, 2-6 homes'])}, {'state': abbr, 'scenario': 'Fee cut (SCN-5)', 'extra homes, 5 years': c['Fee cut, central'].sum(), 'range': f"{c['Fee cut, low'].sum():,.0f} to {c['Fee cut, high'].sum():,.0f}", 'public cost, 5 years': scenarios.net_public_cost_of_fee_cut(c['baseline, 5 years'].sum(), c['Fee cut, central'].sum(), SAVING[abbr], fee_setting[abbr]['benchmark_fee'] - SAVING[abbr]), 'property taxes a year, at least': taxes(c['Fee cut, central'], e['new-home value']), 'developer, $ per home': SAVING[abbr]}]
+        roi += [{'state': abbr, 'scenario': 'ADUs (SCN-1)', 'extra homes, 5 years': c['ADUs, central'].sum(), 'range': f"{c['ADUs, low'].sum():,.0f} to {c['ADUs, high'].sum():,.0f}", 'public cost, 5 years': 0, 'property taxes a year, at least': taxes(c['ADUs, central'], e['ADU cost'].fillna(e['ADU cost'].median())), 'developer, $ per home': weighted_median(e['ADU room after soft costs'], e['eligible, ADUs'])}, {'state': abbr, 'scenario': '2-6 homes (SCN-2)', 'extra homes, 5 years': c['2-6 homes, central'].sum(), 'range': f"{c['2-6 homes, low'].sum():,.0f} to {c['2-6 homes, high'].sum():,.0f}", 'public cost, 5 years': 0, 'property taxes a year, at least': taxes(c['2-6 homes, central'], e['2-6 value per home (duplex)'].fillna(e['2-6 value per home (duplex)'].median())), 'developer, $ per home': weighted_median(e['2-6 best room after soft costs'], e['eligible, 2-6 homes'])}, {'state': abbr, 'scenario': 'Fee cut (SCN-5)', 'extra homes, 5 years': c['Fee cut, central'].sum(), 'range': f"{c['Fee cut, low'].sum():,.0f} to {c['Fee cut, high'].sum():,.0f}", 'public cost, 5 years': scenarios.net_public_cost_of_fee_cut(c['baseline, 5 years'].sum(), c['Fee cut, central'].sum(), SAVING[abbr], fee_setting[abbr]['benchmark_fee'] - SAVING[abbr]), 'property taxes a year, at least': taxes(c['Fee cut, central'], e['new-home value']), 'developer, $ per home': BUILDER_SAVING[abbr]}]
     roi = pd.DataFrame(roi)
     roi['public cost per extra home'] = roi['public cost, 5 years'] / roi['extra homes, 5 years']
     # --- 7. Which inputs move the results most (one at a time) ---
@@ -255,11 +261,11 @@ def build(raw=None):
         b = base['horizon'].reindex(e.index).fillna(0)
         def_central = {'ADU': ('eligible, ADUs', adu, 'ADU room'), '2-6': ('eligible, 2-6 homes', mid, '2-6 room')}
         for (label, (eligible, setting, room)) in def_central.items():
-            homes = lambda rate_key=None, value='midpoint', soft=SOFT, ramp_key='value', column=None: sum((scenarios.newly_allowed_homes(el, setting['high'], scenarios.ramp(ramp_p['high'], HORIZON)) if rate_key == 'high' else scenarios.scenario_homes(el, False, setting, scenarios.ramp(ramp_p[ramp_key], HORIZON)) if rate_key == 'low' else scenarios.scenario_homes(el, None if pd.isna(r) else bool(r >= 0), setting, scenarios.ramp(ramp_p[ramp_key], HORIZON)) for (el, r) in zip(e[eligible], e.get(column or f'{room}|{value}|{soft}', pd.Series(np.nan, index=e.index)))))
+            homes = lambda rate_key=None, value='midpoint', soft=SOFT, ramp_key='value', column=None: (ADU_NEW if label == 'ADU' else 1) * sum((scenarios.newly_allowed_homes(el, setting['high'], scenarios.ramp(ramp_p['high'], HORIZON, FULL_BY)) if rate_key == 'high' else scenarios.scenario_homes(el, False, setting, scenarios.ramp(ramp_p[ramp_key], HORIZON, FULL_BY)) if rate_key == 'low' else scenarios.scenario_homes(el, None if pd.isna(r) else bool(r >= 0), setting, scenarios.ramp(ramp_p[ramp_key], HORIZON, FULL_BY)) for (el, r) in zip(e[eligible], e.get(column or f'{room}|{value}|{soft}', pd.Series(np.nan, index=e.index)))))
             central = homes()
             for (name, low, high) in (('uptake rate (low / high everywhere)', homes(rate_key='low'), homes(rate_key='high')), (f'soft costs ({SOFT_CASES[2]:.0%} / {SOFT_CASES[0]:.0%})', homes(soft=SOFT_CASES[2]), homes(soft=SOFT_CASES[0])), ("value of new homes (today's / with the premium)", homes(value='today'), homes(value='premium')), (f"ramp's first-year share ({ramp_p['low']} / {ramp_p['high']})", homes(ramp_key='low'), homes(ramp_key='high'))) + ((('ADU cost ratio (1.32 / 0.95)', homes(column='ADU room|cost high'), homes(column='ADU room|cost low')), ('ADU size (875 / 600 sq ft)', homes(column='ADU room|size high'), central)) if label == 'ADU' else ()):
                 rows.append({'state': abbr, 'scenario': label, 'input': name, 'low': low, 'central': central, 'high': high})
-        fee = lambda key: sum((scenarios.cost_cut_homes(x, SAVING[abbr], v, response[key]) for (x, v) in zip(b, e['new-home value'])))
+        fee = lambda key: sum((scenarios.cost_cut_homes(x, BUILDER_SAVING[abbr], v, response[key]) for (x, v) in zip(b, e['new-home value'])))
         rows.append({'state': abbr, 'scenario': 'fee cut', 'input': 'supply response (0.3 / 1.6)', 'low': fee('low'), 'central': fee('value'), 'high': fee('high')})
     sensitivity = pd.DataFrame(rows)
     sensitivity['spread'] = sensitivity['high'] - sensitivity['low']

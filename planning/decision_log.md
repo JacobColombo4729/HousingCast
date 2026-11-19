@@ -1123,6 +1123,7 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Why:** the earlier in-page simulator had its own, older formulas, so its numbers at the challenge's settings did not match the model's. A legislator still needs to try versions of a law.
 - **Reversibility:** easy.
 - **Where:** `design/mockups/v5/js/dials.js`, `js/policy.js`, `tests/test_dials.py`, `src/housing_model/scenarios.py`.
+- **Update (2026-11-19):** "Adjust the assumptions" brings back mockup v4's sliders where the model has the same setting: **Supply elasticity** (the supply response, 0.3-1.6), **Years to full effect** (`uptake_years_to_full_effect`, 4; 3-5), **Share of ADUs that are new homes** (`adu_share_new_homes`, 1.0; 0.5-1, Assumed) and **Share absorbed by higher land prices** (`fee_cut_land_absorption`, 0; 0-0.8, Assumed: the public forgoes the whole cut, builders get the rest), alongside the uptake rate, the first year's share and soft costs. The three new settings are in `config/parameters.yaml` and notebook 12, at values that leave every result unchanged; their v4 values (0.85, 40%) wait for a source (expert questions 17-18). Left out: "How fully cities and HOAs let it work" (the uptake rate, measured from past reforms, already includes it, and more) and parking (not one of the three reforms).
 
 ---
 

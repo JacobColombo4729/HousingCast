@@ -210,6 +210,14 @@ property assessment); formerly a program analyst in HUD's Office of Policy Devel
     estimate (D-129). Is that a fair floor for new rentals in Arizona and New Mexico, and how much do levy limits
     change what is actually collected? *Ledger: county effective property tax rate.*
 
+17. **ADU permits that add a home.** *(planner, ADU builder)* What share of ADU permits in Mesa, Tempe or
+    Phoenix add a home, rather than converting or legalizing space someone already lived in? The model counts
+    every ADU permit (`adu_share_new_homes`, 1.0, Assumed); mockup v4 used 0.85 without a source.
+
+18. **How much of a fee cut goes into land prices.** *(land economist)* If Arizona cut development fees by
+    $25,000 a home, how much would land sellers capture? The model gives builders the whole saving
+    (`fee_cut_land_absorption`, 0, Assumed); mockup v4 used 40% without a source.
+
 ## Checks a team member can do without an expert
 
 - Read R31 (Saiz 2010, Table VI p.1283) and R32 (Baum-Snow and Han 2024) and confirm the supply response

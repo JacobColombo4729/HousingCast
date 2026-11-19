@@ -31,11 +31,11 @@ const DIALS = (function(){
 
   /** The settings each reform starts at: the challenge's scenario and our central estimates. */
   function defaults(ST, A){
-    const est = {first: A.uptake_ramp_first_year_share.value, soft: A.soft_cost_share.value};
+    const est = {first: A.uptake_ramp_first_year_share.value, fullby: A.uptake_years_to_full_effect.value, soft: A.soft_cost_share.value};
     return {
-      fee: {fee: ST.fee.benchmark, cut: ST.fee.cut, response: A.supply_response_to_cost.value},
+      fee: {fee: ST.fee.benchmark, cut: ST.fee.cut, response: A.supply_response_to_cost.value, absorbed: A.fee_cut_land_absorption.value},
       mid: {reach: 1, perlot: 6, rate: A.middle_housing_uptake.value, low_rate: A.middle_housing_uptake.low, ...est},
-      adu: {reach: 1, size: A.adu_size_square_feet.value, rate: A.adu_uptake.value, low_rate: A.adu_uptake.low, ...est}};
+      adu: {reach: 1, size: A.adu_size_square_feet.value, rate: A.adu_uptake.value, low_rate: A.adu_uptake.low, share_new: A.adu_share_new_homes.value, ...est}};
   }
 
   /** Whether a county's typical project pays for itself at these settings (true, false, or null if it cannot be judged). */
@@ -60,22 +60,24 @@ const DIALS = (function(){
     const counties = {}, paysBy = {};
     let money = null;
     if (key === "fee") {
-      const saving = s.fee * s.cut, R = A.supply_response_to_cost;
+      // The public forgoes the whole cut; builders get what land prices do not absorb.
+      const saving = s.fee * s.cut, builder = saving * (1 - s.absorbed), R = A.supply_response_to_cost;
       let baseline = 0, central = 0, taxes = 0;
       for (const [f, c] of places(ST)) {
-        const per = (c.path || []).map(b => c.new_home_value > 0 ? b * saving / c.new_home_value : 0);
+        const per = (c.path || []).map(b => c.new_home_value > 0 ? b * builder / c.new_home_value : 0);
         per.forEach((v, t) => { years[t].p10 += v * R.low; years[t].p50 += v * s.response; years[t].p90 += v * R.high; });
         const extra = per.reduce((a, b) => a + b, 0) * s.response;
         if (f !== "unattributed") counties[f] = extra;
         baseline += c.baseline; central += extra; taxes += extra * c.new_home_value * c.tax_rate;
       }
       const cost = saving * baseline - (s.fee - saving) * central;
-      money = {saving, public_cost: cost, cost_per_extra_home: central > 0 ? cost / central : null, taxes_a_year: taxes};
+      money = {saving, builder_saving: builder, public_cost: cost, cost_per_extra_home: central > 0 ? cost / central : null, taxes_a_year: taxes};
     } else {
       const U = key === "adu" ? A.adu_uptake : A.middle_housing_uptake, R = A.uptake_ramp_first_year_share;
-      const central = ramp(s.first, H), high = ramp(R.high, H);
+      const central = ramp(s.first, H, s.fullby), high = ramp(R.high, H, s.fullby);
       for (const [f, c] of Object.entries(ST.counties)) {
-        const eligible = (key === "adu" ? c.eligible_adu : c.eligible_mid) * s.reach / 1000, p = pays(key, c, s, A);
+        // ADUs count only those that add a home (share_new); 2-6 home buildings all do.
+        const eligible = (key === "adu" ? c.eligible_adu * s.share_new : c.eligible_mid) * s.reach / 1000, p = pays(key, c, s, A);
         paysBy[f] = p;
         let total = 0;
         for (let t = 0; t < H; t++) {

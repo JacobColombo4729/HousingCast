@@ -81,7 +81,7 @@ class DialTests(unittest.TestCase):
                 with self.subTest(state=fips, value=key):
                     # The data are rounded to 3 decimals, so allow a millionth.
                     self.assertAlmostEqual(money[key], model[key], delta=abs(model[key]) * 1e-6 + 0.01)
-            self.assertEqual(money["saving"], model["developer_per_home"])
+            self.assertEqual(money["builder_saving"], model["developer_per_home"])
 
 
 if __name__ == "__main__":

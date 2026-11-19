@@ -40,12 +40,16 @@ const POLICY = (function(){
     adu: [{k:"size", label:"ADU size", min:400, max:1200, step:25, show:v=>fmt0(v)+" sq ft", note:["400","1,200"]},
           {k:"reach", label:"Share of single-family lots the law reaches", min:0, max:1, step:0.05, show:pct, note:["0%","100% of those not already allowed"]}]};
   /** Our estimates: the dials in "Adjust the assumptions", each within its tested range. */
-  const EST_DIALS = k => { const A=A_(), R=A.uptake_ramp_first_year_share, SC=A.soft_cost_share;
-    if(k==="fee"){ const r=A.supply_response_to_cost; return [{k:"response", label:"Supply response to a cost cut", min:r.low, max:r.high, step:0.05, show:v=>v.toFixed(2), note:[`${r.low}, low`,`${r.high}, high`]}]; }
-    const U = k==="adu" ? A.adu_uptake : A.middle_housing_uptake;
-    return [{k:"rate", label:"Uptake where the typical project pays, a year per 1,000 lots", min:U.low, max:U.high, step:0.05, show:v=>v.toFixed(2), note:[`${U.low}, low`,`${U.high}, high`]},
-            {k:"first", label:"First year's share of the full uptake", min:R.low, max:R.high, step:0.01, show:pct, note:[pct(R.low),pct(R.high)]},
-            {k:"soft", label:"Soft costs, share of total cost", min:SC.low, max:SC.high, step:0.01, show:pct, note:[pct(SC.low),pct(SC.high)]}]; };
+  const EST_DIALS = k => { const A=A_(), R=A.uptake_ramp_first_year_share, SC=A.soft_cost_share, Y=A.uptake_years_to_full_effect;
+    if(k==="fee"){ const r=A.supply_response_to_cost, L=A.fee_cut_land_absorption;
+      return [{k:"response", label:"Supply elasticity", badge:"est", min:r.low, max:r.high, step:0.05, show:v=>v.toFixed(2), note:[`${r.low}, low`,`${r.high}, high`]},
+              {k:"absorbed", label:"Share absorbed by higher land prices", badge:"ass", min:L.low, max:L.high, step:0.05, show:pct, note:[pct(L.low),pct(L.high)]}]; }
+    const U = k==="adu" ? A.adu_uptake : A.middle_housing_uptake, N=A.adu_share_new_homes;
+    return [{k:"rate", label:"Uptake, a year per 1,000 lots where the typical project pays", badge:"est", min:U.low, max:U.high, step:0.05, show:v=>v.toFixed(2), note:[`${U.low}, low`,`${U.high}, high`]}]
+      .concat(k==="adu" ? [{k:"share_new", label:"Share of ADUs that are new homes", badge:"ass", min:N.low, max:N.high, step:0.05, show:pct, note:[pct(N.low),pct(N.high)]}] : [])
+      .concat([{k:"fullby", label:"Years to full effect", badge:"est", min:Y.low, max:Y.high, step:1, show:v=>v+" years", note:[`${Y.low} years`,`${Y.high} years`]},
+               {k:"first", label:"First year's share of the full uptake", badge:"est", min:R.low, max:R.high, step:0.01, show:pct, note:[pct(R.low),pct(R.high)]},
+               {k:"soft", label:"Soft costs, share of total cost", badge:"est", min:SC.low, max:SC.high, step:0.01, show:pct, note:[pct(SC.low),pct(SC.high)]}]); };
   const allDials = k => REFORM_DIALS[k].concat(EST_DIALS(k));
   /** Recompute reform k for the state shown. */
   const compute = k => { RES[k] = DIALS.compute(stateResults(), k, settings[k], A_()); };
@@ -54,7 +58,7 @@ const POLICY = (function(){
   /** Extra homes for county c under reform k as the dials set it. */
   const countyValue = (c,k) => { const key={fee_homes:"fee",mid_homes:"mid",adu_homes:"adu"}[k]; return RES[key] ? RES[key].counties[st().fips+c] : null; };
   /** One dial's HTML: label, badge, value, slider and its ends. */
-  const dial = (k, d, est) => `<div class="sl"><label for="dl-${k}-${d.k}"><span>${d.label}${est?'<span class="badge b-est">Estimated</span>':""}</span><span class="val" data-v="${k}-${d.k}">${d.show(settings[k][d.k])}</span></label>
+  const dial = (k, d, est) => `<div class="sl"><label for="dl-${k}-${d.k}"><span>${d.label}${est?({obs:'<span class="badge b-obs">Observed</span>',est:'<span class="badge b-est">Estimated</span>',ass:'<span class="badge b-ass">Assumed</span>'})[d.badge||"est"]:""}</span><span class="val" data-v="${k}-${d.k}">${d.show(settings[k][d.k])}</span></label>
     <input type="range" id="dl-${k}-${d.k}" data-r="${k}" data-k="${d.k}" min="${d.min}" max="${d.max}" step="${d.step}" value="${settings[k][d.k]}"><div class="note"><span>${d.note[0]}</span><span>${d.note[1]}</span></div></div>`;
   /** Wire every slider inside el to its reform's settings. */
   function wireDials(el){
