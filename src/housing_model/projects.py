@@ -243,6 +243,27 @@ def prices_by_type(house_price, values_by_size, lot_value, construction_per_hous
     return prices
 
 
+def income_value(monthly_rent, vacancy, operating, tax_rate, cap_rate):
+    """What an investor pays for a rental home: its net income a year divided by the cap rate (notebook 16).
+
+    Property taxes are charged on the value itself, so they join the cap rate in the divisor:
+    value = (rent x 12 x (1 - vacancy) - operating costs) / (cap rate + tax rate).
+
+    Args:
+        monthly_rent: Rent a month, without utilities.
+        vacancy: The share of the year it is empty.
+        operating: Operating costs a year, excluding property taxes.
+        tax_rate: The county's effective property tax rate.
+        cap_rate: Net income over price that investors accept, such as 0.055.
+
+    Returns:
+        The value in dollars (0 when costs exceed income).
+    """
+    if cap_rate + tax_rate <= 0:
+        raise ValueError("cap rate plus tax rate must be positive")
+    return max(monthly_rent * 12 * (1 - vacancy) - operating, 0.0) / (cap_rate + tax_rate)
+
+
 def blended_price(baseline_by_type, prices):
     """One price for a county's mix of building types, so the fee cut's homes add up exactly (D-145).
 

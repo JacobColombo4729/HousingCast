@@ -119,6 +119,11 @@ class AdoptedMethodTests(unittest.TestCase):
         self.assertAlmostEqual(projects.prices_by_type(400_000, {2: 300_000}, 40_000, 200_000, {2: 0.5, 3: 0.6, 4: 0.6},
                                                        140_000, 0.30, value_factor=1.1)["2"], 330_000)
 
+    def test_income_value(self):
+        # $2,000 a month, 5% vacant, $4,800 of costs: $18,000 net; at a 5% cap rate and 1% tax rate, $300,000.
+        self.assertAlmostEqual(projects.income_value(2_000, 0.05, 4_800, 0.01, 0.05), 300_000)
+        self.assertEqual(projects.income_value(300, 0.05, 4_800, 0.01, 0.05), 0.0)
+
     def test_blended_price_adds_up(self):
         # 60 houses at $400,000 and 40 apartments at $200,000: the extra homes from a $20,000 saving at
         # response 1 are 60 x 0.05 + 40 x 0.10 = 7; the blended price gives 100 x 20,000 / price = 7.
