@@ -497,9 +497,10 @@ const POLICY = (function(){
     const head = `<div>${what}${year===FIVE?"":", "+year}${mapUnit!=="total"&&!isF(year)?` <i>(starts in ${O})</i>`:""}</div>`;
     if(mapUnit==="percent" || mapUnit==="net"){
       const e=STEPS(), u = mapUnit==="percent" ? "%" : "", labels=[`under ${e[0]}${u}`, ...e.slice(0,-1).map((v,i)=>`${v}-${e[i+1]}${u}`), `${e[e.length-1]}${u} or more`];
-      el.innerHTML = head + `<div style="display:flex;margin:8px 0 3px;gap:2px">${STEP_COLOURS.map(c=>`<span style="flex:1;height:10px;background:${c}"></span>`).join("")}</div>
-        <div style="display:flex;gap:2px;color:var(--ink-2);font-size:11px">${labels.map(l=>`<span style="flex:1;text-align:center">${l}</span>`).join("")}</div>
-        <div style="color:var(--ink-2);font-size:11px;margin-top:3px">The same steps for every reform and state, so a small change looks small.</div>${mapUnit==="percent"?smallNote():""}`;
+      // One block of fixed width, so the key's row layout (drawMapLegend) keeps the steps visible.
+      el.innerHTML = head + `<div style="flex:0 0 320px"><div style="display:flex;margin:0 0 3px;gap:2px">${STEP_COLOURS.map(c=>`<span style="flex:1;height:10px;background:${c}"></span>`).join("")}</div>
+        <div style="display:flex;gap:2px;color:var(--ink-2);font-size:11px;white-space:nowrap">${labels.map(l=>`<span style="flex:1;text-align:center">${l}</span>`).join("")}</div>
+        <div style="color:var(--ink-2);font-size:11px;margin-top:3px">The same steps for every reform and state, so a small change looks small.</div></div>${mapUnit==="percent"?smallNote():""}`;
       return; }
     const cm=CSCALE.domain()[1], lab = v => v.toFixed(1);
     el.innerHTML = head + `
