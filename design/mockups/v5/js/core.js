@@ -3,7 +3,7 @@
 
    HousingCast estimates how many more homes a statewide housing reform would bring over five years,
    for any state, with a range. The dashboard is one page with tabs (Home, Research,
-   Simulator, Evidence, Pro Forma, About); each tab's code lives in its own file and registers a render
+   Simulator, Pro Forma, Evidence, About); each tab's code lives in its own file and registers a render
    function here. This file is loaded first. Why it matters: every other tab relies on it. */
 // --- Formatting and text helpers ---
 
@@ -33,7 +33,7 @@ const decLink = id => `<a href="${DECLOG}" target="_blank" title="Decision log e
 
 // --- Router: show the tab named in the URL (#tab/sub) ---
 // Each tab is drawn the first time it is opened, so the page starts quickly.
-const TABS = ["home","research","policy","evidence","project","about"];
+const TABS = ["home","research","policy","project","evidence","about"];
 const RENDERED = {}, RENDER = {};
 let currentTab = null;
 /** Show the tab in location.hash, render it the first time, and pass any sub-path to its _sub handler. */
