@@ -64,7 +64,8 @@ RENDER.research_sub = function(sub){
   subnav(document.getElementById("rs-nav"), RESEARCH_SECTIONS, cur, k=>location.hash="research/"+k);
   const el = document.getElementById("rs-body"), A=window.STATE_DATA["04"], N=window.STATE_DATA["35"], P=SITE.params, Q=(window.SCENARIOS||{}).assumptions||{};
   if(cur==="results"){ drawResults(el);
-    if(sub==="how") requestAnimationFrame(()=>{ const h=document.getElementById("rx-how"); if(h) h.scrollIntoView({block:"start"}); });
+    const target = {how:"rx-how", outliers:"rx-conf"}[sub];   // linked from the Simulator's source line
+    if(target) requestAnimationFrame(()=>{ const h=document.getElementById(target); if(h) h.scrollIntoView({block:"start"}); });
     return; }
   if(cur==="overview") el.innerHTML = `<section>
     <div class="card" style="font-family:var(--serif);font-size:21px;line-height:1.35">If a state adopted a given housing law, how many more homes would be permitted over the next five years than under current law, where, and how confident can we be?</div>
@@ -83,13 +84,13 @@ RENDER.research_sub = function(sub){
       <p>Arizona's own history favours a fading trend (typical miss 0.34, against 0.48 for the national method). Every result for Arizona, under each:</p>
       <div class="tablewrap"><table><thead><tr><th></th><th class="n">National method (used)</th><th class="n">Arizona's best fit</th><th class="n">Difference</th></tr></thead><tbody>
       <tr><td>Baseline, homes over five years</td><td class="n">282,600</td><td class="n">236,500</td><td class="n">−16%</td></tr>
-      <tr><td>Fee cut: extra homes (range)</td><td class="n">14,790 (4,440 to 23,660)</td><td class="n">12,610 (3,780 to 20,170)</td><td class="n">−15%</td></tr>
-      <tr><td>Fee cut: public cost</td><td class="n">$6.7 billion</td><td class="n">$5.6 billion</td><td class="n">−16%</td></tr>
-      <tr><td>Fee cut: cost per extra home</td><td class="n">$453,000</td><td class="n">$444,000</td><td class="n">−2%</td></tr>
+      <tr><td>Fee cut: extra homes (range)</td><td class="n">19,410 (5,820 to 31,060)</td><td class="n">16,350 (4,910 to 26,160)</td><td class="n">−16%</td></tr>
+      <tr><td>Fee cut: public cost</td><td class="n">$6.6 billion</td><td class="n">$5.5 billion</td><td class="n">−16%</td></tr>
+      <tr><td>Fee cut: cost per extra home</td><td class="n">$339,000</td><td class="n">$337,000</td><td class="n">−1%</td></tr>
       <tr><td>ADUs: extra homes</td><td class="n">1,080</td><td class="n">1,080</td><td class="n">none</td></tr>
       <tr><td>Middle housing: extra homes</td><td class="n">5,240</td><td class="n">5,240</td><td class="n">none</td></tr>
       </tbody></table></div>
-      <p><b>No, not for the analysis.</b> Only the fee cut uses the baseline (its extra homes scale with it); ADUs and middle housing come from lots and uptake. The fee cut's change is 11% of the width of the range the model already reports for it, which comes from the supply response, a far larger uncertainty than the baseline method. The cost per extra home barely moves, and the three reforms rank the same. Notebook 14, section 6; D-143.</p></div></section>`;
+      <p><b>No, not for the analysis.</b> Only the fee cut uses the baseline (its extra homes scale with it); ADUs and middle housing come from lots and uptake. The fee cut's change is 12% of the width of the range the model already reports for it, which comes from the supply response, a far larger uncertainty than the baseline method. The cost per extra home barely moves, and the three reforms rank the same. Notebook 14, section 6; D-143.</p></div></section>`;
   if(cur==="costs") el.innerHTML = `<section><div class="grid cols2">
     <div><h3>The typical project</h3><p>Construction is the value builders declare per new one-unit home (2021-2025); land is a typical lot at the county's FHFA land price; soft costs are ${Math.round(P.soft_cost_share_single_family.value*100)}% of cost for production single-family homes and ${Math.round(P.soft_cost_share.value*100)}% for infill; a builder needs a ${Math.round(P.required_margin.value*100)}% margin; homes are valued at new-home prices.</p>
       <p>The first assumptions said no county's typical new home paid for itself, though Arizona builds tens of thousands a year. New homes sold in the Mountain states (median $${fmt0(SITE.new_home_price)}) leave 12-20% of the price for soft costs and margin, against 39% those assumptions needed, so single-family soft costs were cut and homes valued as new. The typical home now pencils in 6 of 14 Arizona counties, including Maricopa and Pinal. Notebook 05; <a href="#project">Pro Forma tab</a>.</p></div>

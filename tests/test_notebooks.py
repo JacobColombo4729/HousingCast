@@ -17,7 +17,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDER = os.path.join(ROOT, "notebooks")
 NEEDED = ["data/raw/census_bps", "data/raw/census_acs", "data/raw/az_city_permits"]
-NOTEBOOK_NEEDS = {"13_profit_and_permits.ipynb": ["design/mockups/v5/data/rough"]}
+NOTEBOOK_NEEDS = {"13_profit_and_permits.ipynb": ["design/mockups/v5/data/rough"],
+                  "15_outliers.ipynb": ["design/mockups/v5/data/rough"]}
 
 
 def notebooks():

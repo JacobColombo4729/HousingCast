@@ -49,7 +49,8 @@ function drawResults(el){
     </div>
   </section>
   <section id="rx-how"></section>
-  <section id="rx-limits"></section>`;
+  <section id="rx-limits"></section>
+  <section id="rx-conf"></section>`;
 
   /** Draw one scenario card: central homes, a range bar, and the cash value lines. */
   function card(s, max, stateName){
@@ -177,6 +178,31 @@ function drawResults(el){
     el.innerHTML = `<h2>How we calculated these numbers</h2>${HOW.html()}`;
   }
 
+  /** Every confounder found in the numbers, where it shows, and how the model handles it. Counties it affects
+      say so in the Simulator's hover box. */
+  function drawConfounders(){
+    const r = (what, where, how, ref) => `<tr><td><b>${what}</b></td><td>${where}</td><td>${how}</td><td class="sub" style="margin:0">${ref}</td></tr>`;
+    const el = document.getElementById("rx-conf");
+    el.style.scrollMarginTop = "90px";
+    el.innerHTML = `<h2>How we handled outliers</h2>
+      <p class="dek" style="max-width:none">Things in the data that could make a county's number look higher or lower than it is, found by checking unusually high and low counties across all 51 states (notebook 15). Where one applies to a county, the Simulator's hover box says so.</p>
+      <div class="tablewrap"><table style="table-layout:fixed;width:100%"><colgroup><col style="width:17%"><col style="width:27%"><col style="width:41%"><col style="width:15%"></colgroup>
+      <thead><tr><th>What we found</th><th>Where it shows</th><th>How we handle it</th><th>Record</th></tr></thead><tbody>
+      ${r("The 2021-2022 permit spike", "A trend through recent years carries the pandemic-era peak and the decline after it.", "One baseline method for every state, the 3-year average, chosen because it forecast best across every county in the country. Using a state's own best fit instead changes only the fee cut, and not significantly.", "Notebook 14 · D-143")}
+      ${r("Small counties", "A county permitting a few dozen homes swings by large percentages.", "In percent views, counties under 100 homes permitted in 2025 are hatched, kept out of the colour scale and shown by their counts.", "Simulator map")}
+      ${r("Rural home values run low", "The estimated value of a new house (owners' own estimates, scaled) is below its cost to build in 65% of U.S. counties (81% of the smaller half); manufactured homes and homes on tribal land likely pull it down.", "The fee cut never measures its saving against less than the cost to build. \"Does it pencil?\" and \"Why not here?\" keep the estimate, so they may look too pessimistic there; the hover box flags those counties. Open: a better rural value.", "D-144")}
+      ${r("Apartments in the fee cut", "The cut saves the same dollars on every home, but a home in a big building is worth less than a house, so the saving is a larger share of it.", "Each building type gets its own price: a house its value; a home in a 2-4 unit building its lenders' value; a home in a building of 5 or more its cost to build plus a builder's 15% margin (still a floor: the land under it is not measured), blended by the county's mix.", "D-145")}
+      ${r("Counties without land prices", "FHFA's land estimates skip some counties, which then had no cost and no price floor.", "The state's median lot is used; the hover box says so.", "D-145")}
+      ${r("Declared costs far below a house's", "Some places declare far less than a house costs on their permits (Montgomery County, MS: $39,400 a house).", "Below half the state's figure, the state's construction value is used (390 counties, with those that declare none); the hover box says so.", "D-145")}
+      ${r("Thin lenders' records", "Counties with fewer than 100 loans on small buildings.", "The state's values scaled to the county's home values, marked less certain.", "D-130")}
+      ${r("State law not yet added", "States other than Arizona and New Mexico.", "Labelled \"national data\": the baseline and fee cut are as reliable as Arizona's; ADU and 2-6 home results are an upper bound (without its laws, Arizona's ADU result would be about 9 times higher).", "D-140")}
+      ${r("Rules the model does not test", "Parking minimums, city fees on ADUs and small buildings, height and setback limits, transit-oriented density, design review and permitting time.", "Listed in \"Why not here?\"; where they bind, a county shown as \"the economics\" may be held back by them instead. Parking is next.", "O-18")}
+      ${r("A long-run response over five years", "Published supply responses describe the housing stock over decades.", "Applied to five years of permits with a wide range (low to high), which drives the fee cut's range.", "D-119")}
+      ${r("Uptake borrowed from other places", "ADU and middle-housing rates come from Arizona cities, California, Seattle, Minneapolis and Portland.", "The same rates in every state, central where the typical project pays and low where not; an open question for experts.", "D-133")}
+      ${r("Census counts miss ADUs and middle housing", "Building-type counts in permit files undercount both.", "Their outcomes come from city records and reports, not Census building types.", "D-111")}
+      </tbody></table></div>`;
+  }
+
   /** What the numbers assume and what they cannot say. */
   function drawLimits(){
     const A = S.assumptions, rng = a => `${a.value} (${a.low} to ${a.high})`;
@@ -219,7 +245,7 @@ function drawResults(el){
     sel.innerHTML = withSizes.map(([f, c]) => `<option value="${f}">${esc(c.name)}${c.values_from && c.values_from !== "county" ? " (state values, less certain)" : ""}</option>`).join("");
     sel.onchange = () => { drawPencil(sel.value); drawJump(sel.value); };
     if(withSizes.length){ drawPencil(withSizes[0][0]); drawJump(withSizes[0][0]); }
-    drawMap(); drawSensitivity(); drawHow(); drawLimits();
+    drawMap(); drawSensitivity(); drawHow(); drawLimits(); drawConfounders();
   }
   draw();
 }

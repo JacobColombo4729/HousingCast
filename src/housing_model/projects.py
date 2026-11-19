@@ -202,6 +202,67 @@ def price_at_least_cost(value, land, construction, soft_share):
     return max(value, cost)
 
 
+def prices_by_type(house_price, values_by_size, lot_value, construction_per_house, ratio_by_size, apartment_construction,
+                   small_soft_share, value_factor=1.0, apartment_margin=0.0):
+    """A new home's price in each Census building type, for the fee cut's response (D-145).
+
+    The fee cut saves the same dollars on every home, so its share of the price, and the response, is
+    larger for a home in a smaller or cheaper building. Each type's price is its value, never below its cost
+    to build (D-144): a house its own price; a home in a 2-unit or 3-4 unit building the lenders' value per
+    home (raised by value_factor, as for the 2-6 scenario) or, without one, its cost; a home in a building of
+    5 or more its cost to build, declared construction per home plus soft costs, raised by the margin a builder
+    needs (no value source for apartments, and the land under one is not measured, so this price is still a
+    floor).
+
+    Args:
+        house_price: A new house's price (price_at_least_cost()).
+        values_by_size: {homes: lenders' value per home} for 2 to 4 homes; may be empty.
+        lot_value: The typical single-family lot, shared among the homes on it.
+        construction_per_house: Declared construction value of a new house.
+        ratio_by_size: {homes: cost per home over a house's} for 2 to 4 homes.
+        apartment_construction: Declared construction value per home in buildings of 5 or more.
+        small_soft_share: Soft costs as a share of total cost for small buildings and apartments.
+        value_factor: Multiplies the lenders' values (1 + share of the new-unit premium).
+        apartment_margin: The margin a builder needs over cost (config/parameters.yaml required_margin).
+
+    Returns:
+        {"1": price, "2": price, "3-4": price, "5+": price}; a type without the data it needs is left out.
+    """
+    def small(homes):
+        hard = lot_value / homes + construction_per_house * ratio_by_size[homes]
+        cost = hard + soft_costs(hard, small_soft_share)
+        value = values_by_size.get(homes)
+        return cost if value is None or value != value else max(value * value_factor, cost)
+
+    prices = {"1": house_price}
+    if lot_value == lot_value and construction_per_house == construction_per_house:
+        prices["2"] = small(2)
+        prices["3-4"] = (small(3) + small(4)) / 2
+    if apartment_construction == apartment_construction and apartment_construction:
+        prices["5+"] = (apartment_construction + soft_costs(apartment_construction, small_soft_share)) * (1 + apartment_margin)
+    return prices
+
+
+def blended_price(baseline_by_type, prices):
+    """One price for a county's mix of building types, so the fee cut's homes add up exactly (D-145).
+
+    Extra homes in each type are baseline × response × saving ÷ that type's price; their sum equals the
+    county's whole baseline × response × saving ÷ this price (the baseline-weighted harmonic mean). Its
+    property taxes also come out right: extra homes × this price = response × saving × baseline, as the sum
+    over types gives. A type without a price uses the house's.
+
+    Args:
+        baseline_by_type: {type: homes the baseline expects}.
+        prices: {type: price} from prices_by_type(); must include "1".
+
+    Returns:
+        The blended price, or the house's price when the baseline is empty.
+    """
+    total = sum(baseline_by_type.values())
+    weighted = sum(homes / prices.get(kind, prices["1"]) for kind, homes in baseline_by_type.items() if homes)
+    return total / weighted if weighted else prices["1"]
+
+
 def lender_values_by_size(loans, county, state, sizes=(2, 3, 4), min_loans=100, state_scale=1.0):
     """Value per home of investor-owned small buildings, by building size, from lenders' values (D-130).
 
@@ -303,7 +364,7 @@ def small_building_rooms(values_by_size, lot_value, construction_per_house, rati
     return rooms
 
 
-def small_building_ratios(rows, state_fips, min_homes=500):
+def small_building_ratios(rows, state_fips, min_homes=500, kinds=("2", "3-4")):
     """Cost per home in 2-unit and 3-4 unit buildings over a one-unit home's, for a state (D-131).
 
     Each year's ratio is declared value per home over that of one-unit homes; the median year is used.
@@ -313,9 +374,10 @@ def small_building_ratios(rows, state_fips, min_homes=500):
         rows: County permit rows for every state (read_county_files(folder, None)).
         state_fips: The state's two-digit code.
         min_homes: Homes of a type a state needs to use its own ratio.
+        kinds: The building types to compute; "5+" gives apartments' ratio for the fee cut's prices (D-145).
 
     Returns:
-        {"2": ratio, "3-4": ratio, "from": {"2": "state" or "national", "3-4": ...}}.
+        {"2": ratio, "3-4": ratio, "from": {"2": "state" or "national", "3-4": ...}}, one entry per kind.
     """
     def by_year(selected):
         sums = defaultdict(lambda: defaultdict(lambda: [0.0, 0]))
@@ -332,7 +394,7 @@ def small_building_ratios(rows, state_fips, min_homes=500):
 
     out, source = {}, {}
     national, state = by_year(rows), by_year([r for r in rows if r["state_fips"] == state_fips])
-    for kind in ("2", "3-4"):
+    for kind in kinds:
         homes = sum(state[y][kind][1] for y in state)
         use = state if homes >= min_homes else national
         ratios = [(use[y][kind][0] / use[y][kind][1]) / (use[y]["1"][0] / use[y]["1"][1])

@@ -105,6 +105,27 @@ class AdoptedMethodTests(unittest.TestCase):
         # 30% of the total on $70 of hard costs is $30.
         self.assertAlmostEqual(projects.soft_costs(70, 0.30), 30)
 
+    def test_prices_by_type(self):
+        # Lot $40,000, house construction $200,000, duplex ratio 0.5, 3-4 ratio 0.6, 30% soft costs.
+        # Duplex cost per home: (20,000 + 100,000) / 0.7 = 171,429; a lenders' value of 150,000 is raised to it.
+        prices = projects.prices_by_type(400_000, {2: 150_000}, 40_000, 200_000, {2: 0.5, 3: 0.6, 4: 0.6}, 140_000, 0.30)
+        self.assertAlmostEqual(prices["2"], 120_000 / 0.7)
+        self.assertAlmostEqual(prices["3-4"], ((40_000 / 3 + 120_000) / 0.7 + (10_000 + 120_000) / 0.7) / 2)
+        self.assertAlmostEqual(prices["5+"], 200_000)                      # 140,000 / 0.7
+        with_margin = projects.prices_by_type(400_000, {}, 40_000, 200_000, {2: 0.5, 3: 0.6, 4: 0.6}, 140_000, 0.30, apartment_margin=0.15)
+        self.assertAlmostEqual(with_margin["5+"], 230_000)                 # 200,000 x 1.15
+        self.assertEqual(prices["1"], 400_000)
+        # A lenders' value above the cost is kept, raised by the value factor.
+        self.assertAlmostEqual(projects.prices_by_type(400_000, {2: 300_000}, 40_000, 200_000, {2: 0.5, 3: 0.6, 4: 0.6},
+                                                       140_000, 0.30, value_factor=1.1)["2"], 330_000)
+
+    def test_blended_price_adds_up(self):
+        # 60 houses at $400,000 and 40 apartments at $200,000: the extra homes from a $20,000 saving at
+        # response 1 are 60 x 0.05 + 40 x 0.10 = 7; the blended price gives 100 x 20,000 / price = 7.
+        price = projects.blended_price({"1": 60, "5+": 40}, {"1": 400_000, "5+": 200_000})
+        self.assertAlmostEqual(100 * 20_000 / price, 7)
+        self.assertEqual(projects.blended_price({}, {"1": 400_000}), 400_000)
+
     def test_price_at_least_cost(self):
         # Land $40,000 + construction $50,000 at a 10% soft-cost share cost $100,000: a $76,800 value is
         # raised to the cost; a $300,000 value is kept.
@@ -164,4 +185,5 @@ class AdoptedMethodTests(unittest.TestCase):
         self.assertAlmostEqual(ratios["2"], 0.5)          # median of 0.4, 0.5 and 2.0
         self.assertEqual(ratios["from"]["2"], "state")    # 600 duplex homes
         self.assertEqual(ratios["from"]["3-4"], "national")
+        self.assertEqual(set(projects.small_building_ratios(rows, "04", kinds=("2",))), {"2", "from"})
 
