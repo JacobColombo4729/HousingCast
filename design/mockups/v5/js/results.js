@@ -170,34 +170,11 @@ function drawResults(el){
       <p>Fees and the builder's or owner's return come out of this room (the challenge's benchmark fee is $50,000 a home, $25,000 after its fee cut). * 5 and 6 homes are estimated from the trend, not measured.</p>`;
   }
 
-  /** The formulas and sources behind every number, for any state: no state's figures, so it reads the same everywhere. */
+  /** The formulas and sources behind every number: the same section the Simulator shows (js/how.js). */
   function drawHow(){
-    const row = (what, formula, source) => `<tr><td><b>${what}</b></td><td>${formula}</td><td class="sub" style="margin:0">${source}</td></tr>`;
-    // The same column widths in every table, so the three read as one.
-    const head = `<colgroup><col style="width:16%"><col style="width:52%"><col style="width:32%"></colgroup><thead><tr><th>Number</th><th>Formula</th><th>Source</th></tr></thead>`;
-    document.getElementById("rx-how").style.scrollMarginTop = "90px";
-    document.getElementById("rx-how").innerHTML = `<h2>How we calculated these numbers</h2>
-      <p class="dek">The same formulas run for every county in every state. The values behind them (each assumption's central value and range) are in the Simulator's "Adjust the assumptions"; the Pro Forma tab shows them filled in for one county.</p>
-      <h3>One typical home, in each county</h3>
-      <div class="tablewrap"><table style="table-layout:fixed;width:100%">${head}<tbody>
-      ${row("Land", "Lot size × land value per square foot ÷ homes on the lot<br>An ADU: none (the owner already has the lot)", "FHFA land price estimates")}
-      ${row("Construction", "A house: the cost builders declare on permits<br>A home in a 2-6 home building: a house's cost × the small-building ratio<br>An ADU: a new house's cost per square foot × the small-home cost ratio × ADU size", "Census Building Permits Survey; Survey of Construction; city ADU permits")}
-      ${row("Soft costs", "(Land + construction) × share ÷ (1 − share)<br>Share: design, permits, financing and overhead", "Infill development case studies")}
-      ${row("Value", "A house: the region's median new-home price × the county's values ÷ the region's<br>A home in a 2-6 home building: what lenders valued it at, per home, adjusted toward new units' rents<br>An ADU: the loan its rent can carry = (rent × occupancy − operating costs − property taxes) as a 30-year mortgage", "Survey of Construction; American Community Survey; Home Mortgage Disclosure Act; Rental Housing Finance Survey; Freddie Mac")}
-      ${row("Room", "Value − land − construction − soft costs<br>The project pays for itself where room ≥ 0", "The rows above")}
-      </tbody></table></div>
-      <h3>Homes permitted over five years</h3>
-      <div class="tablewrap"><table style="table-layout:fixed;width:100%">${head}<tbody>
-      ${row("Baseline (current law)", "Each county's average homes permitted a year over its last three years, held steady for five years<br>The same in every state: of five methods tested, it forecast best across every county in the country", "Census Building Permits Survey, 2000-2025")}
-      ${row("ADUs, 2-6 homes", "Single-family lots the reform newly reaches × uptake rate × ramp<br>Uptake: the central rate where room ≥ 0, the low rate where not<br>Lots newly reached: single-family homes − those current state law already covers", "American Community Survey; reform precedents (Arizona cities, California, Seattle, Minneapolis, Portland)")}
-      ${row("Fee cut", "Baseline homes × supply response × builder's saving ÷ new-home value<br>Builder's saving: fee cut × (1 − share absorbed by land prices)", "Published studies of housing supply")}
-      </tbody></table></div>
-      <h3>Cash value</h3>
-      <div class="tablewrap"><table style="table-layout:fixed;width:100%">${head}<tbody>
-      ${row("Public cost of the fee cut", "Fee cut × baseline homes − fee still paid × extra homes", "The rows above")}
-      ${row("Property taxes a year", "Extra homes × value × the county's effective tax rate<br>Effective rate: median taxes ÷ median home value", "American Community Survey")}
-      ${row("Developer's dollars a home", "ADUs, 2-6 homes: room, before fees<br>Fee cut: the builder's saving", "The rows above")}
-      </tbody></table></div>`;
+    const el = document.getElementById("rx-how");
+    el.style.scrollMarginTop = "90px";
+    el.innerHTML = `<h2>How we calculated these numbers</h2>${HOW.html()}`;
   }
 
   /** What the numbers assume and what they cannot say. */

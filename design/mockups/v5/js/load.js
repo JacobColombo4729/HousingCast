@@ -6,6 +6,6 @@
    files. The libraries in ../vendor never change, so they keep their plain names. A separate file
    (not a script inside index.html) because the local server's security policy allows no inline scripts. */
 (function(){
-  var v = Date.now(), files = ["../vendor/d3-7.9.0.min.js", "../vendor/topojson-client-3.1.0.min.js", "data/us_states.js", "data/site.js", "data/state_az.js", "data/state_nm.js", "data/scenarios.js", "js/core.js", "js/model.js", "js/dials.js", "js/policy.js", "js/pages.js", "js/views.js", "js/results.js", "js/project.js", "js/main.js"];
+  var v = Date.now(), files = ["../vendor/d3-7.9.0.min.js", "../vendor/topojson-client-3.1.0.min.js", "data/us_states.js", "data/site.js", "data/state_az.js", "data/state_nm.js", "data/scenarios.js", "js/core.js", "js/model.js", "js/dials.js", "js/how.js", "js/policy.js", "js/pages.js", "js/views.js", "js/results.js", "js/project.js", "js/main.js"];
   files.forEach(function(src){ document.write('<script src="' + src + (src.indexOf("../vendor/") === 0 ? "" : "?v=" + v) + '"><\/script>'); });
 })();
