@@ -39,7 +39,7 @@ const POLICY = (function(){
   const nameOf = f => (US_LIST.find(s=>s.fips===f)||{name:f}).name;
   // year FIVE (0) shows the five forecast years together; the default, since one year differs little from the next.
   const FIVE = 0;
-  let year=FIVE, selCounty=null, mapScn="status", mapUnit="total";
+  let year=FIVE, selCounty=null, mapScn="adu", mapUnit="pencil";   // opens on where the first reform pencils
   const yLab = y => y===FIVE ? `${O}-${END}` : String(y);
   const isF = y => y===FIVE || y>=O;
   const st = () => M.st;
@@ -466,6 +466,7 @@ const POLICY = (function(){
   /** Wire the map's policy scenario and unit controls (Net and Percent need a reform). */
   function wireMapControls(){
     const sel=document.getElementById("map-scn"), units=document.querySelectorAll("#map-unit button");
+    sel.value = mapScn;
     const sync = () => { units.forEach(b=>{ const off = mapScn==="status" && (b.dataset.u==="net" || b.dataset.u==="percent" || ECON.has(b.dataset.u)); b.disabled=off; b.setAttribute("aria-pressed", b.dataset.u===mapUnit); }); };
     sel.onchange = () => { const was=mapScn; mapScn=sel.value; if(mapScn==="status" && mapUnit!=="change") mapUnit="total";
       else if(mapScn!=="status" && was==="status" && (mapUnit==="total" || mapUnit==="change")) mapUnit="pencil"; sync(); scales(); drawMap(); };
