@@ -1140,6 +1140,7 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Decision:** Keep D-132's switch (central uptake where the typical project pays, low where it does not). Notebook 13 tested, across 2,436 counties, whether a county's room for a 2-6 home building predicts its permits in 2-4 home buildings (2021-2025): about +0.6% per $10,000 of room with county size and pace of building accounted for, and about -0.3% comparing counties within a state; in the 69 counties with their own lenders' values, about +1% (standard error 1%). The link that exists is between states, which zoning and codes explain as plausibly as profit, and most counties' room uses state-scaled values.
 - **Why:** a smooth link would rest on a relationship the data cannot show.
 - **Next, if revisited:** county-measured values for more counties; an ADU test on California's Annual Progress Reports (one statewide law, so zoning is the same everywhere); parcel data for ready states (Maricopa's assessor file).
+- **Update (2026-11-19, after D-143 to D-145 and the rebuilt states):** rerun on 3,093 counties: room alone +3.3% per $10,000; with size and pace +0.6% (standard error 0.3%); within states 0.0% (0.33%); the 69 county-measured counties +3.3% raw, +0.8% (1%) with controls. The conclusion stands.
 - **Reversibility:** easy.
 - **Where:** `notebooks/13_profit_and_permits.ipynb`.
 
