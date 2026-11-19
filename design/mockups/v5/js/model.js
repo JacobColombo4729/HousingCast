@@ -1,13 +1,13 @@
 "use strict";
 /** @file Compute what each statewide reform adds over the baseline, by county and year, with a range.
 
-   The Policy tab lets a reader propose a state law (allow ADUs, allow 2 to 6 homes per lot, reduce
+   The Policy tab lets a reader propose a state law (allow ADUs, allow 2 to 6 units per lot, reduce
    parking minimums, cut development fees) and see the added permits over five years
    compared with current law. The baseline is the tested model's output (src/housing_model/baseline.py,
    D-116), built into data/state_<ab>.js. The scenario arithmetic below previews the
    planned engine (PRIORITY_QUEUE item 4) and is illustrative until the engine writes its results:
      ADUs and middle housing: newly eligible single-family lots x uptake per 1,000 a year x the ramp;
-     parking and fees: baseline x supply response x saving per home / a new home's price.
+     parking and fees: baseline x supply response x saving per unit / a new unit's price.
    The right-hand assumption sliders are mockup v4's, exactly; D-119's uptake and first-year share sit
    in a drop-down under the policy dials.
    Each reform has two kinds of setting: policy dials (what the law does, defaulting to the
@@ -31,22 +31,22 @@ const MODEL = (function(){
   // (mockup v4's "Adjust the assumptions" sliders, exactly, in the right-hand column; middle housing,
   // which v4 did not have, gets the same kind). A key in two groups is one setting shown twice.
   // badge "obs" marks a setting fixed by the law or the benchmark, left out of the range's ends.
-  // dir: +1 if a higher value adds homes, -1 if it removes them; used to find each range's ends.
+  // dir: +1 if a higher value adds units, -1 if it removes them; used to find each range's ends.
   const U = par("new_type_uptake"), R = par("uptake_ramp_first_year_share");
   const V4 = {
     threshold:{k:"threshold",label:"Rules apply to cities over",min:0,max:75000,step:1,def:0,unit:"pop",badge:"obs",note:["Every city","75,000 (current law)"]},
     theta:{k:"theta",label:"How fully cities and HOAs let it work",min:0.2,max:1,step:0.001,def:1,unit:"pct",badge:"ass",dir:1,note:["20%","100% (like the evidence places)"]},
-    net:{k:"net",label:"Share of ADUs that are new homes",min:0.5,max:1,step:0.001,def:0.85,unit:"pct",badge:"est",dir:1,note:["50%","100%"]},
+    net:{k:"net",label:"Share of ADUs that are new units",min:0.5,max:1,step:0.001,def:0.85,unit:"pct",badge:"est",dir:1,note:["50%","100%"]},
     years:{k:"years",label:"Years to full effect",min:1,max:5,step:0.01,def:3,unit:"yrs",badge:"est",dir:-1,note:["1 year","5 years"]},
     bind:{k:"bind",label:"Projects where the minimum binds",min:0,max:0.6,step:0.001,def:0.3,unit:"pct",badge:"ass",dir:1,note:["0%","60%"]},
     cost:{k:"cost",label:"Parking cost saved per home",min:5000,max:60000,step:100,def:25000,unit:"usd",badge:"est",dir:1,note:["$5,000","$60,000"]},
     eps:{k:"eps",label:"Supply elasticity",min:0.5,max:3,step:0.01,def:1.5,unit:"x",badge:"est",dir:1,note:["0.5","3.0"]},
     ptheta:{k:"theta",label:"How fully cities implement it",min:0.2,max:1,step:0.001,def:1,unit:"pct",badge:"ass",dir:1,note:["20%","100%"]},
     cut:{k:"cut",label:"Fee cut",min:0,max:1,step:0.001,def:0.5,unit:"pct",badge:"obs",note:["0%","100% (benchmark 50%)"]},
-    fee:{k:"fee",label:"Fees per home today",min:20000,max:80000,step:100,def:50000,unit:"usd",badge:"obs",note:["$20,000","$80,000 (benchmark $50,000)"]},
+    fee:{k:"fee",label:"Fees per unit today",min:20000,max:80000,step:100,def:50000,unit:"usd",badge:"obs",note:["$20,000","$80,000 (benchmark $50,000)"]},
     phi:{k:"phi",label:"Share absorbed by higher land prices",min:0,max:0.8,step:0.001,def:0.4,unit:"pct",badge:"ass",dir:-1,note:["0%","80%"]},
   };
-  const uptake = def => ({k:"uptake", label:"Uptake, homes per 1,000 single-family homes a year", min:U.low, max:U.high, step:0.1, def, unit:"x1", badge:"est", dir:1, note:["0.8 Minneapolis","2.7 Portland"]});
+  const uptake = def => ({k:"uptake", label:"Uptake, units per 1,000 single-family units a year", min:U.low, max:U.high, step:0.1, def, unit:"x1", badge:"est", dir:1, note:["0.8 Minneapolis","2.7 Portland"]});
   const firstYear = {k:"ramp", label:"Share of the full rate reached in year one", min:R.low, max:R.high, step:0.05, def:R.value, unit:"pct", badge:"est", dir:1, note:["15% California","35% Seattle"]};
   const POLICIES = {
     adu:{name:"ADUs", long:"Accessory dwelling units", color:"--c-adu", scn:"challenge scenario 1",
@@ -54,20 +54,20 @@ const MODEL = (function(){
       law:[{...V4.threshold, label:"Cities and towns covered: population over", step:500, note:["0 (every city and town)","75,000"]}],
       est:[uptake(U.value), firstYear],
       adj:[V4.threshold, V4.theta, V4.net, V4.years]},
-    mmh:{name:"Middle housing", long:"Middle housing: 2 to 6 homes per lot", color:"--c-mmh", scn:"challenge scenario 2",
-      desc:"Allow 2 to 6 homes on single-family lots, up to three stories.",
-      law:[{k:"eligible", label:"Single-family lots newly allowed 2 to 6 homes", min:0, max:1, step:0.01, def:1, unit:"pct", badge:"obs", note:["0%","100% (the scenario)"]},
-           {k:"perlot", label:"Most homes allowed per lot", min:2, max:6, step:1, def:6, unit:"n", badge:"obs", note:["2","6"], inert:true},
+    mmh:{name:"Middle housing", long:"Middle housing: 2 to 6 units per lot", color:"--c-mmh", scn:"challenge scenario 2",
+      desc:"Allow 2 to 6 units on single-family lots, up to three stories.",
+      law:[{k:"eligible", label:"Single-family lots newly allowed 2 to 6 units", min:0, max:1, step:0.01, def:1, unit:"pct", badge:"obs", note:["0%","100% (the scenario)"]},
+           {k:"perlot", label:"Most units allowed per lot", min:2, max:6, step:1, def:6, unit:"n", badge:"obs", note:["2","6"], inert:true},
            {k:"stories", label:"Most stories allowed", min:1, max:3, step:1, def:3, unit:"n", badge:"obs", note:["1","3"], inert:true}],
       est:[{...uptake(0.8), warn:"Set to Minneapolis (0.8), the only middle-housing-only precedent; the shared central value (2.6) includes ADUs. A question for the team."}, firstYear],
-      adj:[{...V4.theta, label:"How fully cities let it work"}, {...V4.net, label:"Share that are new homes (net of houses torn down)"}, V4.years]},
+      adj:[{...V4.theta, label:"How fully cities let it work"}, {...V4.net, label:"Share that are new units (net of houses torn down)"}, V4.years]},
     parking:{name:"Parking", long:"Parking minimums", color:"--c-parking", scn:"challenge scenario 4",
-      desc:"Reduce or remove minimum parking requirements for new homes.",
+      desc:"Reduce or remove minimum parking requirements for new units.",
       law:[{k:"removed", label:"Share of required parking removed", min:0, max:1, step:0.05, def:1, unit:"pct", badge:"obs", note:["0%","100% (removed)"]}],
       est:[],
       adj:[V4.bind, V4.cost, V4.eps, V4.ptheta]},
     fees:{name:"Fees", long:"Development fees", color:"--c-fees", scn:"challenge scenario 5",
-      desc:"Cut development fees by half from $50,000 a home.",
+      desc:"Cut development fees by half from $50,000 a unit.",
       law:[{...V4.fee, min:5000, step:1000, note:["$5,000","$80,000 (benchmark $50,000)"]}, {...V4.cut, label:"Share of fees cut", step:0.05}],
       est:[],
       adj:[V4.cut, V4.fee, V4.phi, V4.eps]},
@@ -82,9 +82,9 @@ const MODEL = (function(){
   const yi = y => YEARS.indexOf(y);
   const fut = () => d3.range(ORIGIN, ORIGIN+H);
   const TYPES = ["1","2","3-4","5+"];
-  /** County c's baseline homes in forecast year y. */
+  /** County c's baseline units in forecast year y. */
   const baselineYear = (c,y) => ((st.counties[c]||{}).baseline||[])[y-ORIGIN] || 0;
-  /** County c's average baseline homes a year over the five years. */
+  /** County c's average baseline units a year over the five years. */
   const baseLevel = c => d3.mean((st.counties[c]||{}).baseline||[0]);
   /** The state's baseline in forecast year y (forecast from its own totals, D-120). */
   const stateBaseline = y => d3.sum(TYPES, t=>st.baseline.types[t].path[y-ORIGIN]);
@@ -104,7 +104,7 @@ const MODEL = (function(){
   const alreadyCovered = p => !p.uninc && law().adu_cities_over!=null && (p.population||0) > law().adu_cities_over;
   /** True if the proposed ADU law newly covers place p: a city or town above the dial's threshold that current law leaves out. */
   const covered = (p, th) => !p.uninc && !alreadyCovered(p) && (p.population||0) > th;
-  /** Single-family homes in county c that the ADU law newly opens: the county minus lots current law covers, minus towns at or below the threshold. */
+  /** Single-family units in county c that the ADU law newly opens: the county minus lots current law covers, minus towns at or below the threshold. */
   function exposureADU(c, th){
     const C=st.counties[c], inC=PLACES.filter(p=>p.county===c && !p.uninc), sfPlaces=d3.sum(inC,p=>p.sf_homes||0);
     let already = d3.sum(inC.filter(alreadyCovered), p=>p.sf_homes||0);
@@ -121,9 +121,9 @@ const MODEL = (function(){
     ramp:Math.exp(0.35*gauss()), eps:Math.exp(0.35*gauss()), phi:(rand()-0.5)*0.12 }));
   /** The build-up, a smooth curve: share r of the full yearly rate in year one (D-119), rising to 95% by year `years` (v4's "years to full effect"). */
   const ramp = (r, years) => d3.range(1,H+1).map(t => { if(years<=1) return 1; const kk=Math.log((1-r)/0.05)/(years-1); return 1-(1-r)*Math.exp(-kk*(t-1)); });
-  /** The share of a new home's price a parking change saves, on average across projects: removed x where it binds x cost saved. */
+  /** The share of a new unit's price a parking change saves, on average across projects: removed x where it binds x cost saved. */
   const parkingShare = P => P.removed*P.bind*P.cost*P.theta/st.new_home_price;   // v4's settings
-  /** Homes reform k adds in county c (index ci) in each forecast year, with settings P, in draw d (null: no draw, the settings as set).
+  /** Units reform k adds in county c (index ci) in each forecast year, with settings P, in draw d (null: no draw, the settings as set).
       ADUs and middle housing build up on the D-119 curve; parking and fees on v4's (1 - e^(-t/1.5)). */
   function countyPath(k, c, ci, P, d){
     const g = d ? d.county[ci%80] : 1;

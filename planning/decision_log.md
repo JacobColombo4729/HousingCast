@@ -1117,12 +1117,12 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** the dashboard (to build), `notebooks/12_scenarios.ipynb` (section 7).
 
-### D-139 · Results are counted in "units permitted"
+### D-139 · "Units" replaces "homes"
 - **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** how the dashboard, notebooks and documents name what the model counts
-- **Decision:** The model's count is **units permitted**: a reform adds **added units permitted**, and current law gives **units permitted a year**. A count is never called "homes" ("extra homes", "added homes", "more homes"). Defined once where it first appears: *housing units approved for construction by a building permit (the Census counts each unit, so a fourplex is 4); most are finished a year or more after the permit; some are never built.* "Home" still names one dwelling (cost and value per home), the homes that exist today (single-family homes), and the reforms ("2-6 homes"). "Allowed", not "permitted", is used for what zoning allows. Property taxes state that they count every unit permitted as built.
-- **Why:** the outcome is units permitted (D-017), and the research meant how much housing, counted at the permit. "Homes" as a count reads as homes built. "Added permits" (mockup v4) and "permitted units" were considered: the first does not say housing, and the second can read as units zoning allows.
-- **Reversibility:** easy.
-- **Where:** the dashboard (`design/mockups/v5/js/`), notebooks 1, 3, 4, 6 and 12, `docs/MODEL_AND_ASSUMPTIONS.md`, `docs/POLICY_SCENARIO_COMPARISON.md`.
+- **Decision:** "Units" replaces "homes" across the dashboard, the notebooks' text and labels, `docs/MODEL_AND_ASSUMPTIONS.md`, `docs/POLICY_SCENARIO_COMPARISON.md` and the unit labels in `config/parameters.yaml`: a reform adds **added units**, current law gives **units a year**, money is **per unit**, and the reform is **2 to 6 units per lot**. "Permitted" is dropped from the labels. One definition line stays on Home, the Research results and the model document: *housing units approved for construction by a building permit (the Census counts each unit, so a fourplex is 4); most are finished a year or more after the permit; some are never built.* Left as they are: "house" (a single-family house), "homeowner", "mobile homes", the Home tab, the Home Mortgage Disclosure Act, quotations, and names in the code (such as `fee_homes`).
+- **Why:** the outcome is units permitted (D-017); "homes" as a count reads as homes built. "Units" is the challenge's word ("2–6 dwelling units", "$50,000 per unit") and the Census's. "Added permits" (mockup v4), "units permitted" and "permitted units" were tried first.
+- **Reversibility:** easy. Every number is unchanged (checked: the 1,806 numbers in the dashboard's scenario data are identical before and after).
+- **Where:** the dashboard (`design/mockups/v5/js/`, `design/export_scenarios.py`), notebooks 1-12 and their README, the two documents, `config/parameters.yaml`.
 
 ---
 
