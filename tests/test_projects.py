@@ -10,7 +10,7 @@ import unittest
 
 from housing_model import projects
 
-PARAMS = {"fee_per_unit": {"value": 50_000}, "soft_cost_share_single_family": {"value": 0.10},
+PARAMS = {"soft_cost_share_single_family": {"value": 0.10},
           "required_margin": {"value": 0.15}}
 
 # A county: one-unit homes declared at $300,000 for 2,000 sq ft ($150 a sq ft), a 7,000 sq ft lot at
@@ -55,7 +55,7 @@ class TypicalProjectTests(unittest.TestCase):
     # Land 70,000 + construction 300,000 + fees 50,000 = 420,000; soft costs make that 90% of the
     # total, so 466,667. Worth 400,000 x 1.5 = 600,000: a margin of about 28.6%, which pencils at 15%.
     def test_house_worked_by_hand(self):
-        result = projects.typical_projects({"013": COUNTY}, PARAMS, 1.5)["013"]["single_family"]
+        result = projects.typical_projects({"013": COUNTY}, PARAMS, 1.5, fee=50_000)["013"]["single_family"]
         self.assertAlmostEqual(result["inputs"]["construction_cost_per_square_foot"], 150)
         self.assertAlmostEqual(result["inputs"]["land_cost"], 70_000)
         self.assertAlmostEqual(result["lines"]["total_cost"], 420_000 / 0.9)
@@ -64,31 +64,76 @@ class TypicalProjectTests(unittest.TestCase):
 
     # The same county with a $250,000 median: worth 375,000, below its cost, so it does not pencil.
     def test_cheap_county_does_not_pencil(self):
-        result = projects.typical_projects({"013": {**COUNTY, "median_value": 250_000}}, PARAMS, 1.5)
+        result = projects.typical_projects({"013": {**COUNTY, "median_value": 250_000}}, PARAMS, 1.5, fee=50_000)
         self.assertFalse(result["013"]["single_family"]["lines"]["pencils"])
 
     # A county without land prices or without one-unit permits is left out, not filled in.
     def test_missing_input_skips_the_county(self):
         no_land = {**COUNTY, "land_per_sqft": None}
         no_permits = {**COUNTY, "declared_per_home": {"2": 150_000}}
-        self.assertEqual(projects.typical_projects({"a": no_land, "b": no_permits}, PARAMS, 1.5), {})
+        self.assertEqual(projects.typical_projects({"a": no_land, "b": no_permits}, PARAMS, 1.5, fee=50_000), {})
 
     def test_unknown_kind_is_refused(self):
         with self.assertRaises(ValueError):
-            projects.typical_project("castle", COUNTY, PARAMS, 1.5)
+            projects.typical_project("castle", COUNTY, PARAMS, 1.5, fee=50_000)
 
 
 class PencilShareTests(unittest.TestCase):
     """The share of homes in counties where the typical project pencils."""
 
     def test_weighted_share(self):
-        priced = projects.typical_projects({"a": COUNTY, "b": {**COUNTY, "median_value": 250_000}}, PARAMS, 1.5)
+        priced = projects.typical_projects({"a": COUNTY, "b": {**COUNTY, "median_value": 250_000}}, PARAMS, 1.5, fee=50_000)
         self.assertAlmostEqual(projects.pencil_share(priced, "single_family", {"a": 300, "b": 100}), 0.75)
 
     def test_no_weight_gives_none(self):
-        priced = projects.typical_projects({"a": COUNTY}, PARAMS, 1.5)
+        priced = projects.typical_projects({"a": COUNTY}, PARAMS, 1.5, fee=50_000)
         self.assertIsNone(projects.pencil_share(priced, "single_family", {"z": 5}))
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AdoptedMethodTests(unittest.TestCase):
+    """D-127, D-128 and D-130 worked by hand."""
+
+    def test_anchored_value(self):
+        # A division selling at $500,000, a county whose new homes are 10% above the division's.
+        self.assertAlmostEqual(projects.anchored_value(500_000, 440_000, 400_000), 550_000)
+
+    def test_soft_costs_are_a_share_of_the_total(self):
+        # 30% of the total on $70 of hard costs is $30.
+        self.assertAlmostEqual(projects.soft_costs(70, 0.30), 30)
+
+    def test_new_home_value_replaces_the_premium(self):
+        county = {**COUNTY, "new_home_value": 600_000}
+        project = projects.typical_project("single_family", county, PARAMS, fee=50_000)
+        self.assertEqual(project["value_per_home"], 600_000)
+
+    def test_fee_is_required(self):
+        with self.assertRaises(ValueError):
+            projects.typical_project("single_family", COUNTY, PARAMS, 1.5)
+
+    def test_lender_values_fall_back_to_the_state(self):
+        loans = ([{"county_code": "04013", "state_code": "AZ", "homes": 2, "occupancy_type": "3", "property_value": 500_000}] * 100
+                 + [{"county_code": "04015", "state_code": "AZ", "homes": 2, "occupancy_type": "3", "property_value": 300_000}] * 5
+                 + [{"county_code": "04013", "state_code": "AZ", "homes": 2, "occupancy_type": "1", "property_value": 9}])
+        self.assertEqual(projects.lender_values_by_size(loans, "04013", "AZ", sizes=(2,))[2],
+                         {"value": 250_000, "loans": 100, "from": "county"})
+        self.assertEqual(projects.lender_values_by_size(loans, "04015", "AZ", sizes=(2,))[2]["from"], "state")
+
+    def test_trend_brackets_five_and_six(self):
+        # value = 120,000 + 240,000 / homes exactly: 2 -> 240,000, 3 -> 200,000, 4 -> 180,000.
+        bracket = projects.extend_by_trend({2: 240_000, 3: 200_000, 4: 180_000})
+        self.assertAlmostEqual(bracket[5][0], 168_000)
+        self.assertAlmostEqual(bracket[6][0], 160_000)
+        self.assertEqual(bracket[6][1], 180_000)
+
+    def test_adu_loan_room(self):
+        # $1,000 a month, no vacancy, $2,000 costs, no tax: $10,000 a year; at 6% for 30 years a loan
+        # of about $139,000; less $100,000 to build.
+        result = projects.adu_loan_room(1_000, 0, 2_000, 0, 100_000, 0.06)
+        self.assertAlmostEqual(result["net_rent"], 10_000)
+        self.assertAlmostEqual(result["room"], result["loan_carried"] - 100_000)
+        self.assertTrue(138_000 < result["loan_carried"] < 140_000)
+

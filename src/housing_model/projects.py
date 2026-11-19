@@ -9,9 +9,14 @@ Where each input comes from (notebook 5, D-119):
   construction  the value builders declare per home on Census permits (county files), over FHFA's
                 typical floor area, so a cost per square foot;
   land          FHFA's typical lot times the county's land value per square foot;
-  value         the ACS median home value times the new-home premium (new homes sell for more than
-                the typical existing home; the premium comes from the Survey of Construction);
-  fees, soft costs and the margin a builder needs come from config/parameters.yaml.
+  value         a new house: anchored to actual sales (D-127, anchored_value); a home in a 2-6 home
+                building: the value lenders relied on (HMDA, D-130, lender_values_by_size);
+  fees          the challenge's benchmark from the state pack's fee_cut settings (one setting);
+  soft costs and the margin a builder needs come from config/parameters.yaml.
+
+Whether a project pays for itself is judged by who builds it (D-128): the room it leaves for fees, soft
+costs and return, in dollars per home. The old new-home premium (new_home_premium) is kept only for the
+design mockups; the cost engine does not use it.
 
 Every input comes from the caller as plain numbers; nothing here names a state.
 """
@@ -45,7 +50,10 @@ def declared_cost_per_home(rows, first_year, end_year):
 
 
 def new_home_premium(new_home_price, counties):
-    """How much more a new home sells for than the typical existing home.
+    """How much more a new home sells for than the typical existing home (design mockups only).
+
+    Superseded in the cost engine by anchored_value (D-127): pooling states overvalued Maricopa's new
+    homes by 37% (notebook 5).
 
     Args:
         new_home_price: The median sale price of new single-family homes in the region.
@@ -63,15 +71,17 @@ def new_home_premium(new_home_price, counties):
     return new_home_price / (sum(v * h for v, h in counties) / homes)
 
 
-def typical_project(kind, county, params, premium):
+def typical_project(kind, county, params, premium=None, fee=None):
     """The inputs of a typical new project of one kind in one county, or None if an input is missing.
 
     Args:
         kind: A building type in KINDS.
         county: The county's data: declared_per_home ({building type: dollars}), home_sqft and
-            lot_sqft (FHFA), land_per_sqft (FHFA) and median_value (ACS).
+            lot_sqft (FHFA), land_per_sqft (FHFA), and new_home_value (anchored_value) or, for the
+            design mockups only, median_value (ACS) to be multiplied by premium.
         params: config/parameters.yaml, as settings.load_parameters returns it.
-        premium: The new-home premium (new_home_premium).
+        premium: The old new-home premium, used only when the county has no new_home_value.
+        fee: Fees per home, the state pack's fee_cut benchmark_fee.
 
     Returns:
         A dict of proforma.FIELDS, or None when the county lacks a needed input.
@@ -81,29 +91,33 @@ def typical_project(kind, county, params, premium):
     """
     if kind not in KINDS:
         raise ValueError(f"unknown building type: {kind}")
+    if fee is None:
+        raise ValueError("fee is required: the state pack's fee_cut benchmark_fee")
     declared = (county.get("declared_per_home") or {}).get("1")
-    needed = (declared, county.get("home_sqft"), county.get("lot_sqft"), county.get("land_per_sqft"), county.get("median_value"))
+    value = county.get("new_home_value") or (county.get("median_value") or 0) * (premium or 0)
+    needed = (declared, county.get("home_sqft"), county.get("lot_sqft"), county.get("land_per_sqft"), value)
     if not all(needed):
         return None
     return {
         "homes": 1, "home_square_feet": county["home_sqft"],
         "construction_cost_per_square_foot": declared / county["home_sqft"],
         "land_cost": county["lot_sqft"] * county["land_per_sqft"],
-        "fees_per_home": params["fee_per_unit"]["value"],
+        "fees_per_home": fee,
         "parking_spaces_per_home": 0, "parking_cost_per_space": 0,   # a house's own driveway or garage is in its construction value
         "soft_cost_share": params["soft_cost_share_single_family"]["value"],
-        "value_per_home": county["median_value"] * premium,
+        "value_per_home": value,
         "required_margin": params["required_margin"]["value"],
     }
 
 
-def typical_projects(counties, params, premium):
+def typical_projects(counties, params, premium=None, fee=None):
     """Price every county's typical project of every kind.
 
     Args:
         counties: {county code: county data, as typical_project takes it}.
         params: config/parameters.yaml.
-        premium: The new-home premium.
+        premium: The old new-home premium (design mockups only).
+        fee: Fees per home (the state pack's fee_cut benchmark_fee).
 
     Returns:
         {county code: {kind: {"inputs": the project, "lines": proforma.pencil's result}}}; a county
@@ -112,7 +126,7 @@ def typical_projects(counties, params, premium):
     out = {}
     for c, county in counties.items():
         for kind in KINDS:
-            project = typical_project(kind, county, params, premium)
+            project = typical_project(kind, county, params, premium, fee)
             if project:
                 out.setdefault(c, {})[kind] = {"inputs": project, "lines": proforma.pencil(project)}
     return out
@@ -132,3 +146,115 @@ def pencil_share(projects, kind, weights):
     priced = {c: p[kind]["lines"]["pencils"] for c, p in projects.items() if kind in p and weights.get(c)}
     total = sum(weights[c] for c in priced)
     return sum(weights[c] for c, ok in priced.items() if ok) / total if total else None
+
+
+def anchored_value(division_sale, county_new_value, division_new_average):
+    """A new house's value in a county, anchored to actual sales (D-127).
+
+    Args:
+        division_sale: The Survey of Construction's weighted median sale price of new single-family
+            homes in the state's Census division.
+        county_new_value: The county's ACS median value of owner-occupied homes built since 2020 (or its
+            fallback: the median of all homes times the state's new-to-all ratio, notebook 5).
+        division_new_average: The division's average of that ACS value, weighted by new owner homes.
+
+    Returns:
+        The division's sale price scaled by how the county's new homes compare with the division's.
+    """
+    if not division_new_average:
+        raise ValueError("the division's average ACS new-home value is needed")
+    return division_sale * county_new_value / division_new_average
+
+
+def soft_costs(hard_costs, share):
+    """Soft costs (design, permits, financing, overhead) when they are a share of total cost.
+
+    Args:
+        hard_costs: Land, construction and fees.
+        share: Soft costs as a share of the total (config/parameters.yaml soft_cost_share).
+
+    Returns:
+        The soft costs in dollars.
+    """
+    if not 0 <= share < 1:
+        raise ValueError("share must be at least 0 and below 1")
+    return hard_costs * share / (1 - share)
+
+
+def lender_values_by_size(loans, county, state, sizes=(2, 3, 4), min_loans=100):
+    """Value per home of investor-owned small buildings, by building size, from lenders' values (D-130).
+
+    Args:
+        loans: HMDA records as dicts with county_code (5 digits), state_code, homes (2, 3 or 4),
+            occupancy_type ("3" is an investor) and property_value.
+        county: The county's 5-digit code.
+        state: The state's abbreviation (the fallback).
+        sizes: Building sizes to value.
+        min_loans: Loans of a size a county needs to use its own; otherwise the state's.
+
+    Returns:
+        {size: {"value": median value per home, "loans": count, "from": "county" or "state"}}; a size
+        with no loans anywhere in the state is left out.
+    """
+    def median(values):
+        values = sorted(values)
+        n = len(values)
+        return values[n // 2] if n % 2 else (values[n // 2 - 1] + values[n // 2]) / 2
+
+    out = {}
+    for size in sizes:
+        own = [l["property_value"] / size for l in loans if l["county_code"] == county and l["homes"] == size
+               and l["occupancy_type"] == "3" and l["property_value"]]
+        used, source = (own, "county") if len(own) >= min_loans else (
+            [l["property_value"] / size for l in loans if l["state_code"] == state and l["homes"] == size
+             and l["occupancy_type"] == "3" and l["property_value"]], "state")
+        if used:
+            out[size] = {"value": median(used), "loans": len(used), "from": source}
+    return out
+
+
+def extend_by_trend(values_by_size, sizes=(5, 6)):
+    """Bracket the value per home of 5 and 6 home buildings from the trend across 2, 3 and 4 (D-130).
+
+    HMDA reports 5-24 home buildings without their number of homes, so 5 and 6 cannot be measured.
+    The low end continues value = a + b / homes fitted to the measured sizes; the high end is the
+    largest measured size's value. Nothing guarantees the trend continues (expert question 2).
+
+    Args:
+        values_by_size: {homes: value per home} for at least two sizes.
+        sizes: The sizes to bracket.
+
+    Returns:
+        {size: (low, high)}.
+    """
+    xs = [1 / h for h in values_by_size]
+    ys = list(values_by_size.values())
+    if len(xs) < 2:
+        raise ValueError("at least two measured sizes are needed")
+    mean_x, mean_y = sum(xs) / len(xs), sum(ys) / len(ys)
+    b = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys)) / sum((x - mean_x) ** 2 for x in xs)
+    a = mean_y - b * mean_x
+    high = values_by_size[max(values_by_size)]
+    return {h: (min(a + b / h, high), high) for h in sizes}
+
+
+def adu_loan_room(monthly_rent, vacancy, operating, tax_rate, construction, mortgage_rate, years=30):
+    """The homeowner's test for an ADU (D-128): the loan its rent can carry, less what it costs to build.
+
+    Args:
+        monthly_rent: Contract rent a month (utilities out).
+        vacancy: The share of the year it is empty.
+        operating: Operating costs a year, excluding property taxes.
+        tax_rate: The county's effective property tax rate, charged on the construction cost.
+        construction: What the ADU costs to build.
+        mortgage_rate: The yearly loan rate.
+        years: The loan's term.
+
+    Returns:
+        {"net_rent": a year, "loan_carried": dollars, "room": loan carried less construction}.
+    """
+    net = monthly_rent * 12 * (1 - vacancy) - operating - tax_rate * construction
+    monthly = mortgage_rate / 12
+    loan = net / 12 * (1 - (1 + monthly) ** -(years * 12)) / monthly
+    return {"net_rent": net, "loan_carried": loan, "room": loan - construction}
+

@@ -1,0 +1,105 @@
+"""Turns a reform into extra homes permitted over five years, and into the legislator's and developer's returns.
+
+D-132 sets the method; every number comes from config/parameters.yaml or the caller. Two kinds of
+scenario:
+
+  newly allowed homes  (ADUs, SCN-1; 2-6 homes on single-family lots, SCN-2): single-family homes the
+                       reform newly reaches x the yearly uptake rate per 1,000 x the ramp, summed over the
+                       horizon. A county where the typical project pays for itself (D-128) gets the
+                       central rate, one where it falls short the low rate (D-133).
+  a cost cut           (fees, SCN-5): the baseline's permits x the supply response x the saving as a share
+                       of a new home's price. Published supply elasticities describe the housing stock over
+                       decades; applying them to yearly permits for five years is a short-run translation,
+                       stated as an assumption (D-132, R43, R44).
+
+Nothing here names a state; results are by county and add up to the state (D-136).
+"""
+
+
+def ramp(first_year_share, horizon, full_by_year=4):
+    """The share of the full yearly uptake reached in each year after a reform (D-133).
+
+    Args:
+        first_year_share: The share reached in year one (uptake_ramp_first_year_share).
+        horizon: Years modelled.
+        full_by_year: The year the full rate is reached; equal steps between.
+
+    Returns:
+        A list of shares, one per year.
+    """
+    if not 0 < first_year_share <= 1:
+        raise ValueError("first_year_share must be above 0 and at most 1")
+    steps = max(full_by_year - 1, 1)
+    return [min(1.0, first_year_share + (1 - first_year_share) * (year - 1) / steps) for year in range(1, horizon + 1)]
+
+
+def uptake_rate(pays_for_itself, setting):
+    """The uptake rate a county gets: central where the typical project pays for itself, else low (D-132).
+
+    Args:
+        pays_for_itself: True, False, or None when it could not be judged (central is used and the
+            caller flags the county).
+        setting: The parameter entry ({"value", "low", "high"}).
+
+    Returns:
+        New homes a year per 1,000 newly eligible single-family homes.
+    """
+    return setting["low"] if pays_for_itself is False else setting["value"]
+
+
+def newly_allowed_homes(eligible_homes, rate_per_1000, shares):
+    """Extra homes built over the horizon where a reform newly allows a home type.
+
+    Args:
+        eligible_homes: Single-family homes the reform newly reaches.
+        rate_per_1000: Homes a year per 1,000 eligible homes, once uptake has built up.
+        shares: The ramp (ramp()).
+
+    Returns:
+        Homes over the horizon.
+    """
+    return eligible_homes * rate_per_1000 / 1000 * sum(shares)
+
+
+def cost_cut_homes(baseline_homes, saving, price, response):
+    """Extra homes permitted over the horizon when a cost falls (D-132).
+
+    Args:
+        baseline_homes: Homes the baseline expects over the horizon.
+        saving: Dollars saved per home.
+        price: A new home's price.
+        response: Percent change in permits per percent change in what a builder earns over cost.
+
+    Returns:
+        Extra homes over the horizon.
+    """
+    if price <= 0:
+        raise ValueError("price must be positive")
+    return baseline_homes * response * saving / price
+
+
+def property_taxes(homes, value_per_home, rate):
+    """Property taxes a year the extra homes add back, once built (gross, at least: D-129).
+
+    Args:
+        homes: Extra homes.
+        value_per_home: Each home's value.
+        rate: The county's effective rate (its state's where flagged or unreliable, D-135).
+
+    Returns:
+        Dollars a year.
+    """
+    return homes * value_per_home * rate
+
+
+def state_total(county_rows, key):
+    """A state's figure as the sum of its counties' (D-136).
+
+    Args:
+        county_rows: One dict per county.
+        key: The figure to add.
+
+    Returns:
+        The sum, skipping counties without the figure.
+    """
+    return sum(row[key] for row in county_rows if row.get(key) is not None)

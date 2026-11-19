@@ -22,8 +22,8 @@ number changes, change this list in the same commit, with the decision-log entry
 | Number | Value (range) | Where | Evidence | Status |
 |---|---|---|---|---|
 | Forecast horizon | 5 years | `parameters.yaml` horizon_years | SCOPE-4 | Benchmark |
-| Development fees | $50,000 per home | `parameters.yaml` fee_per_unit | SCN-5 | Benchmark |
-| Fee cut | 50% | `parameters.yaml` fee_cut_share | SCN-5 | Benchmark |
+| Development fees | $50,000 per home | `config/states/*.yaml` fee_cut benchmark_fee (one setting; removed from `parameters.yaml`) | SCN-5 | Benchmark |
+| Fee cut | 50% | `config/states/*.yaml` fee_cut benchmark_cut | SCN-5 | Benchmark |
 | Baseline method | Flat or trend, chosen per state by backtest; trend capped at 15% a year | `parameters.yaml` methods | Notebook 1; D-116 | Data (checked) |
 | Baseline ranges | County ranges pooled by building type; state ranges from every state's statewide forecasts | `src/housing_model/baseline.py` | Notebook 1; D-118, D-120 | Data (checked) |
 | Construction cost of a house | Declared value per one-unit home, 2021-2025, over FHFA's typical floor area | `src/housing_model/projects.py` | Notebook 5; assumes declared values are hard costs (they likely run low) | Data (checked), with a stated limit |

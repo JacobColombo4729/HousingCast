@@ -282,6 +282,7 @@ def build_state(pack, acs, geo_counties, land, premium_inputs):
         "baseline": {"method": result["choice"], "types": state_baseline, "backtest": result["backtest"], "checks": checks},
         "events": events(abbr),
         "current_law": {"adu_cities_over": adu.get("current_threshold"), "adu_unincorporated": bool(adu.get("current_unincorporated"))},
+        "fee_benchmark": next(r["settings"]["benchmark_fee"] for r in pack["reforms"] if r["type"] == "fee_cut"),
     }
 
 
@@ -293,7 +294,8 @@ def typical_homes(state, params, premium):
     """
     counties = {c: {**info, "declared_per_home": info["declared_by_type"]} for c, info in state["counties"].items()}
     out = {}
-    for c, kinds in projects.typical_projects(counties, params, premium).items():
+    fee = state["fee_benchmark"]
+    for c, kinds in projects.typical_projects(counties, params, premium, fee).items():
         p = kinds["single_family"]
         out[c] = {"inputs": {k: round(v, 2) if isinstance(v, float) else v for k, v in p["inputs"].items()},
                   "lines": {k: (round(v, 3) if isinstance(v, float) else v) for k, v in p["lines"].items()}}

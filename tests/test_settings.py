@@ -47,7 +47,7 @@ class ParameterTests(unittest.TestCase):
 
     # The committed assumptions file passes every check.
     def test_committed_parameters_are_complete(self):
-        self.assertIn("fee_per_unit", settings.load_parameters())
+        self.assertIn("soft_cost_share", settings.load_parameters())
 
     # A value outside its range, and a value with no source, are both reported.
     def test_mistakes_are_reported(self):

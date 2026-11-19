@@ -92,24 +92,6 @@ parameters:
     source: "None yet for surface spaces; the high end is R5 p11 ($29,000 per above-ground structured space in Phoenix); the land under a surface space is $1,100 to $1,800 (notebook 5); paving is unsourced (expert question 12)"
     why: "A team placeholder, moved from config/states/AZ.yaml so it is named, labelled and ranged with the other assumptions."
 
-  fee_per_unit:
-    value: 50000
-    low: 50000
-    high: 50000
-    unit: dollars per home
-    label: Assumed
-    source: "Challenge requirement SCN-5 (development fees total $50,000 per unit)"
-    why: "Fixed by the challenge for comparability; local fee schedules can be a sensitivity case in a state pack."
-
-  fee_cut_share:
-    value: 0.5
-    low: 0.5
-    high: 0.5
-    unit: share of fees removed
-    label: Assumed
-    source: "Challenge benchmark scenario 5 (a 50% cut across all major fee categories)"
-    why: "The fee scenario as the challenge defines it."
-
   structured_parking_cost_per_space:
     value: 52000
     low: 29000
@@ -140,22 +122,31 @@ parameters:
     why: "Added to the land under a space for small buildings, whose parking is on the surface (D-119)."
 
   supply_response_to_cost:
-    value: null
-    low: null
-    high: null
+    value: 1.0
+    low: 0.3
+    high: 1.6
     unit: percent change in permits per percent change in what a builder can earn over cost
-    label: To source
-    source: "Candidates, awaiting a person's check (D-112): R31 Saiz (2010) Table VI p.1283, Phoenix 1.61, Tucson 1.42, Albuquerque 2.11; R32 Baum-Snow and Han (2024), about 0.3 for housing units at neighbourhood level"
-    why: "Turns a cost change (parking, fees) into a change in permits; the studies measure response to price, so treating a cost cut as an equal price rise is an assumption to state. Decided range (D-119): 0.3 low to 1.6 high, set once a person checks R31 and R32 (D-112); results are shown at both ends. Analysis: notebooks/06_supply_response_and_uptake.ipynb."
-
-  new_type_uptake:
-    value: 2.6
-    low: 0.8
-    high: 2.7
-    unit: new homes of a newly allowed type per 1,000 eligible single-family homes per year
     label: Estimated
-    source: "notebooks/06_supply_response_and_uptake.ipynb: Minneapolis 0.8 (R2 p5, duplexes and triplexes, 2020-2022); California ADUs 2.6 (HCD APR Table A2, rise 2021-2025 over 2018-2019, per single-family home in its cities); Portland 2.7 (R9 p5, ADUs and middle housing, 2021-2024)"
-    why: "How fast owners and builders use a newly legal home type, once the effect has built up; gross homes, so net additions are somewhat lower (D-119)."
+    source: "Candidates, awaiting a person's check (D-112): R31 Saiz (2010) Table VI p.1283, Phoenix 1.61, Tucson 1.42, Albuquerque 2.11; R32 Baum-Snow and Han (2024), about 0.3 for housing units at neighbourhood level"
+    why: "Turns a cost change (fees) into a change in yearly permits, applied for the five years (D-132). Range 0.3 to 1.6 (D-119); central 1.0, the short-run response of new construction to price in R43 (Topel and Rosen). The published elasticities describe the housing stock over decades; applying them to yearly permits for five years is a short-run translation, and the range brackets what R44's stock response (a 10% price rise adds 0.8% to the stock) implies. R31, R32, R43 and R44 still await a person's check (D-112). Analysis: notebooks/06_supply_response_and_uptake.ipynb, notebooks/12_scenarios.ipynb."
+
+  adu_uptake:
+    value: 1.7
+    low: 0.44
+    high: 2.6
+    unit: new ADUs a year per 1,000 newly eligible single-family homes, once uptake has built up
+    label: Estimated
+    source: "D-133. Central: Arizona's own first year under HB 2720 (2025): Mesa's and Tempe's ADU rate rose over their 2019-2024 levels by about 0.44 a year per 1,000 single-family homes (notebook 3), divided by the first-year share (0.25) to give the built-up rate. Low: that first-year rise, unscaled. High: California's rise (2.6, HCD APR, notebook 6)."
+    why: "How fast homeowners use a newly legal ADU. Where an ADU does not pay for itself (notebook 11), a county gets the low rate (D-132)."
+
+  middle_housing_uptake:
+    value: 0.8
+    low: 0.2
+    high: 2.7
+    unit: new homes in 2-6 home buildings a year per 1,000 newly eligible single-family homes, once uptake has built up
+    label: Estimated
+    source: "D-133. Central: Minneapolis, homes in duplexes and triplexes after its 2020 reform (R2 p5, notebook 6). High: Portland, ADUs and middle housing together (R9 p5). Low: the central rate times the first-year share (0.25), the early level, kept where projects do not pay for themselves (D-132)."
+    why: "How fast small builders use newly legal 2-6 home buildings. Where they do not pay for themselves (notebook 11), a county gets the low rate."
 
   uptake_ramp_first_year_share:
     value: 0.25
@@ -164,4 +155,4 @@ parameters:
     unit: share of the full yearly uptake reached in the first year after a reform
     label: Estimated
     source: "notebooks/06_supply_response_and_uptake.ipynb: California ADUs 0.15 (AB 68, 2020) and Seattle ADUs 0.35 (2019 reform); both first years were also the first pandemic year (D-115, D-119)"
-    why: "Projects already in design were planned under the old rules, so the effect builds up over the first years. Analysis: notebooks/06_supply_response_and_uptake.ipynb."
+    why: "Projects already in design were planned under the old rules, so the effect builds up over the first years: from this share in year one, in equal steps to the full rate in year four (D-133; notebook 4: uptake builds over three or more years). Analysis: notebooks/06_supply_response_and_uptake.ipynb."

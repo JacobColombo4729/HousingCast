@@ -1068,6 +1068,41 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-132 · How the scenarios are modelled: three benchmark scenarios, cost linked to permits, ROI outputs
+- **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** the reviewer's SCOPE-3 and JUDGE-T1 points on method (results to follow)
+- **Decision:** The outcome is extra homes permitted over five years against the baseline, by county, summed to the state (D-136). Three of the five benchmark scenarios are modelled: ADUs (SCN-1), 2-6 homes on single-family lots (SCN-2) and the fee cut (SCN-5); parking (SCN-4) is added only if an expert gives its two unsourced inputs. (1) *ADUs and 2-6 homes:* single-family homes the reform newly reaches × the uptake rate for that type (D-133) × the ramp × five years. Cost reaches permits here: a county where the typical project pays for itself (notebook 11's lines, D-128) gets the central rate, one where it falls short gets the low rate. (2) *Fee cut:* the baseline's permits over five years × the supply response (0.3 to 1.6, central 1.0) × the saving (half of $50,000) ÷ a new home's price. The published elasticities describe the stock over decades; applying them to yearly permits for five years is a short-run translation, supported by R43 (new construction's short-run response about 1.0) and bracketing what R44's stock response implies. (3) *ROI outputs (D-126):* homes added; the public's cost (forgone fee revenue for the fee cut, about nothing for the zoning reforms); property taxes added back, at least (D-129); the developer's change in dollars per home.
+- **Why:** meets "a baseline plus at least three of the five benchmark scenarios"; links the pro forma to the permit count (reviewer JUDGE-T1); every input is named in `config/parameters.yaml`.
+- **Alternatives considered:** a stock-elasticity calculation (far larger, decades long); four scenarios with parking on placeholder numbers.
+- **Reversibility:** easy.
+- **Where:** `src/housing_model/scenarios.py`, `notebooks/12_scenarios.ipynb`, `config/parameters.yaml`.
+
+### D-133 · Uptake split by type, and the ramp's shape
+- **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** the reviewer's JUDGE-M3 point on uptake
+- **Decision:** `new_type_uptake` (one rate for both, central at the top of its range) is replaced by two: `adu_uptake` (central 1.7 from Arizona's own first year under HB 2720 in Mesa and Tempe, scaled by the first-year share; low 0.44, that first year unscaled; high 2.6, California) and `middle_housing_uptake` (central 0.8, Minneapolis; high 2.7, Portland; low 0.2, the central rate times the first-year share). Uptake ramps from the first-year share (0.25) in equal steps to the full rate in year four.
+- **Why:** the precedents measure different things (California ADUs, Minneapolis 2-3 home buildings, Portland both); Arizona's own ADU records are allowed for tuning (D-111).
+- **Reversibility:** easy.
+- **Where:** `config/parameters.yaml`, `notebooks/12_scenarios.ipynb`.
+
+### D-134 · The house line pairs the latest year's sales with the same year's costs
+- **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** none
+- **Decision:** The new-house line (D-128) uses 2025 first sales against 2025 declared construction costs (Maricopa: 17.1% of the price before fees). The year-by-year table stays in notebook 11 as evidence the room is shrinking; the pooled 2021-2025 costs against 2023-2025 sales is not shown in the tool.
+- **Why:** pooling mixed 2021 costs with 2025 prices while costs rose faster than prices (methods review, 2026-11-19).
+- **Reversibility:** easy.
+
+### D-135 · Property tax rate fallback
+- **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** the open point in D-129
+- **Decision:** A county whose effective rate is flagged (as McKinley's 2.0%) or whose taxes figure is not highly reliable (Esri CV over 12%) uses its state's rate.
+- **Why:** leaving a county out would count its new homes' taxes as zero and break the state total; the counties are small.
+- **Reversibility:** easy.
+
+### D-136 · The state is the sum of its counties
+- **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** the reviewer's SCOPE-1 point
+- **Decision:** A state's central baseline and every scenario result are the sum of its counties' (with any unattributed remainder shown); the state's range still comes from the statewide backtest (D-120). A test checks the sum.
+- **Why:** scenario results are built county by county; the state row must add up.
+- **Reversibility:** easy.
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
