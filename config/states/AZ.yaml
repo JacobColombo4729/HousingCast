@@ -14,13 +14,13 @@ geography:
   boundaries: census_cartographic
 
 current_law: [AZ-2024-HB2720, AZ-2024-HB2721, AZ-2025-HB2928, AZ-QC-2015-ADU, AZ-TUC-2022-ADU, AZ-PHX-2023-ADU]
-future_law: [AZ-2025-HB2928]            # county compliance 2026-01-01
+future_law: []                          # HB 2928's county compliance date (2026-01-01) has passed; it is current law
 
 reforms:
   - type: adu_extension
     settings: {current_threshold: 75000, current_unincorporated: true, default_threshold: 0}   # HB 2720 (cities over 75,000); HB 2928 (unincorporated land, from 2026)
   - type: parking_reduction
-    settings: {binding_share: 0.3, cost_saved_per_home: 25000}
+    settings: {}                        # the numbers are assumptions in config/parameters.yaml (parking_*), both unsourced placeholders
   - type: fee_cut
     settings: {benchmark_fee: 50000, benchmark_cut: 0.5}
   - type: middle_housing                # the challenge's 2-6 homes scenario, beyond current law (D-111)

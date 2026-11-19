@@ -258,6 +258,23 @@ def project(yearly, choice, ratios, horizon, cap):
     }
 
 
+def ratios_or_pooled(ratios_by_type, kind):
+    """Return one building type's past forecast ratios, or every type's pooled if it has fewer than three.
+
+    A range needs at least three past forecasts; without this, a type with too little history got a
+    range of zero width (the central value alone), which claims a precision the history cannot give.
+
+    Args:
+        ratios_by_type: {building type: [actual-over-forecast ratios]}.
+        kind: The building type.
+
+    Returns:
+        A list of ratios.
+    """
+    own = ratios_by_type.get(kind, [])
+    return own if len(own) >= 3 else [r for values in ratios_by_type.values() for r in values]
+
+
 def for_state(abbr, folder, parameters=None, setup=None):
     """Build the baseline for one state: test the methods on its history, then project with the best.
 
@@ -296,7 +313,7 @@ def for_state(abbr, folder, parameters=None, setup=None):
     counties = []
     for key, yearly in sorted(counties_series.items()):
         counties.append({"county_fips": key[0], "type": key[1],
-                         **project(yearly, choice, ranges.get(key[1], []), horizon, cap)})
+                         **project(yearly, choice, ratios_or_pooled(ranges, key[1]), horizon, cap)})
 
     # The state's central value is forecast from its own yearly totals, which are steadier than any
     # county. Its range comes from every state's past statewide forecasts for the same building type,
@@ -307,7 +324,7 @@ def for_state(abbr, folder, parameters=None, setup=None):
     every_state = statewide_series(read_county_files(folder, None))
     national = pooled_ratios(backtest(every_state, [choice], horizon, cap, first_origin)[0]["ratios"])
     state_series = {kind: every_state.get((fips, kind), {}) for kind in TYPES}
-    state = [{"type": kind, **project(state_series[kind], choice, national.get(kind, []), horizon, cap)}
+    state = [{"type": kind, **project(state_series[kind], choice, ratios_or_pooled(national, kind), horizon, cap)}
              for kind in TYPES if state_series[kind]]
     scores = [{k: r[k] for k in ("method", "years", "typical_miss", "forecasts_scored")} for r in tested]
     return {"backtest": scores, "choice": choice, "counties": counties, "state": state}

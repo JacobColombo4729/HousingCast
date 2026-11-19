@@ -52,8 +52,10 @@ number changes, change this list in the same commit, with the decision-log entry
 | Supply response to cost | 0.3 to 1.6 | `parameters.yaml` (value empty) | R31 Saiz (2010), R32 Baum-Snow and Han (2024); notebook 6 | Published (not yet checked) |
 | Uptake of newly allowed homes | 2.6 a year per 1,000 single-family homes (0.8-2.7) | `parameters.yaml` | Notebook 6: California APR data; R2 p5, R9 p5. The three are on different bases (California's rise above its pre-reform level; Portland's and Minneapolis's gross totals), and 2.6 is at the top of the range | Data (checked); published (team source); basis to reconcile |
 | First-year share of full uptake | 25% (15-35%) | `parameters.yaml` | Notebook 6: California APR, Seattle permits | Data (checked) |
-| Share of projects where parking minimums bind | 30% | `config/states/AZ.yaml` parking_reduction binding_share | None: carried over from mockup v4 | **To source** (unsupported, in config) |
-| Parking cost saved per home | $25,000 | `config/states/AZ.yaml` parking_reduction cost_saved_per_home | None: carried over from mockup v4 | **To source** (unsupported, in config) |
+| ADU permit deduplication window | 540 days (about 18 months): a later ADU permit at the same property within this window is the same project | `src/housing_model/ingest/adu_permits.py` DEDUP_WINDOW_DAYS | Team judgement from Mesa's and Tempe's records (reissued and revised permits) | Assumed (code constant) |
+| Baseline range | 10th to 90th percentile of past five-year actual-over-forecast ratios, pooled by building type; a type with fewer than three past forecasts uses every type's pooled ratios | `src/housing_model/baseline.py` (project, ratios_or_pooled) | Notebook 1, D-118, D-120 | Decided method (code) |
+| Share of projects where parking minimums bind | 30% (10-50%) | `parameters.yaml` parking_binding_share (moved from `config/states/AZ.yaml`) | None: carried over from mockup v4; expert questions 11 | **To source** (labelled Assumed, unsupported) |
+| Parking cost saved per home | $25,000 ($5,000-29,000) | `parameters.yaml` parking_cost_saved_per_home (moved from `config/states/AZ.yaml`) | None for surface spaces; the high end is R5 p11's structured space; expert question 12 | **To source** (labelled Assumed, unsupported) |
 
 ## Decided method, value from notebooks 7 and 8
 

@@ -140,3 +140,13 @@ class StateTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RangeFallbackTests(unittest.TestCase):
+    # A building type with fewer than three past forecasts borrows every type's pooled ratios,
+    # so no range has zero width.
+    def test_thin_type_uses_pooled_ratios(self):
+        ratios = {"1": [0.8, 1.0, 1.2], "5+": [0.5]}
+        self.assertEqual(sorted(baseline.ratios_or_pooled(ratios, "5+")), [0.5, 0.8, 1.0, 1.2])
+        self.assertEqual(baseline.ratios_or_pooled(ratios, "1"), [0.8, 1.0, 1.2])
+

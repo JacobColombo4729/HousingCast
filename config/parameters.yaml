@@ -74,6 +74,24 @@ parameters:
     source: "Team assumption, to be checked against the minimum returns in R3 p10-12 and with a local builder"
     why: "A project pencils when value exceeds cost by at least this margin; the range is wide on purpose. Analysis: notebooks/05_building_costs.ipynb."
 
+  parking_binding_share:
+    value: 0.3
+    low: 0.1
+    high: 0.5
+    unit: share of small multi-home projects where the parking minimum requires more spaces than the builder would provide
+    label: Assumed
+    source: "None yet: a team placeholder, moved from config/states/AZ.yaml; expert questions 10-11 (planning/expert_questions.md)"
+    why: "Removing a minimum saves money only where it binds; the range is wide because no source measures it."
+
+  parking_cost_saved_per_home:
+    value: 25000
+    low: 5000
+    high: 29000
+    unit: dollars per home where a minimum binds
+    label: Assumed
+    source: "None yet for surface spaces; the high end is R5 p11 ($29,000 per above-ground structured space in Phoenix); the land under a surface space is $1,100 to $1,800 (notebook 5); paving is unsourced (expert question 12)"
+    why: "A team placeholder, moved from config/states/AZ.yaml so it is named, labelled and ranged with the other assumptions."
+
   fee_per_unit:
     value: 50000
     low: 50000
