@@ -106,7 +106,10 @@ def main():
                            "fee_homes": clean(res.loc[f, "Fee cut, central"]), "baseline": clean(res.loc[f, "baseline, 5 years"]),
                            # The pieces of each size's room, for the duplex-to-triplex breakdown (notebook 12, section 4b).
                            "sizes": {str(h): {p: clean(c.get(f"{p}, {h} homes")) for p in ("value", "land", "construction", "soft costs", "measured")}
-                                     for h in range(2, 7) if f"value, {h} homes" in c and c.get(f"value, {h} homes") == c.get(f"value, {h} homes")}}
+                                     for h in range(2, 7) if f"value, {h} homes" in c and c.get(f"value, {h} homes") == c.get(f"value, {h} homes")},
+                           # A new house and an ADU, for comparison (notebook 12, section 4b).
+                           "house": {p: clean(c.get(f"{p}, house")) for p in ("value", "land", "construction", "soft costs")},
+                           "adu": {p: clean(c.get(f"{p}, ADU")) for p in ("value", "land", "construction", "soft costs")}}
         sens = sensitivity[sensitivity["state"] == abbr]
         permits_a_year = ns["by_type"].loc[abbr]
         out["states"][fips] = {"abbr": abbr, "baseline": clean(totals["baseline, 5 years"]), "scenarios": scenarios, "counties": counties,
