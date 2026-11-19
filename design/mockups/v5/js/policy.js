@@ -39,7 +39,7 @@ const POLICY = (function(){
   const nameOf = f => (US_LIST.find(s=>s.fips===f)||{name:f}).name;
   // year FIVE (0) shows the five forecast years together; the default, since one year differs little from the next.
   const FIVE = 0;
-  let year=FIVE, selCounty=null, mapScn="adu", mapUnit="pencil";   // opens on where the first reform pencils
+  let year=FIVE, selCounty=null, mapScn="fee", mapUnit="percent";   // opens on the fee cut, "Change vs. Baseline": the most homes, and the clearest cash trade-off
   const yLab = y => y===FIVE ? `${O}-${END}` : String(y);
   const isF = y => y===FIVE || y>=O;
   const st = () => M.st;
@@ -54,7 +54,7 @@ const POLICY = (function(){
     mid: {name:"2-6 homes", color:"--c-mmh", desc:"Allows 2 to 6 homes on lots now limited to one house, up to three stories."},
     adu: {name:"ADUs", color:"--c-adu", desc:"Allows an ADU on every lot with a house; no extra parking required."}};
   const longName = k => (stateResults().scenarios.find(x=>x.key===k)||{label:INFO[k].name}).label;
-  let settings = {}, defaultsNow = {}, RES = {}, selected = ["adu","mid","fee"], active = "adu", chartMode = "added", showBracket = true;
+  let settings = {}, defaultsNow = {}, RES = {}, selected = ["adu","mid","fee"], active = "fee", chartMode = "added", showBracket = true;
   const pct = v => Math.round(v*100)+"%";
   /** What the law does: the dials inside each reform card ("Adjust the reform"). */
   const REFORM_DIALS = {
