@@ -244,15 +244,16 @@ const POLICY = (function(){
       <div class="row" style="gap:10px;margin:0 0 12px;flex-wrap:wrap"><span class="xb-l">Year</span><span class="seg" role="group" aria-label="Year shown" id="yearbtns"></span>
 </div>
       <p class="foot" id="ex-originnote" style="margin-top:0"></p>
-      <div class="card hidden" id="history" style="margin-bottom:20px"></div>
       <div class="grid cols">
         <div class="card" style="position:relative">
           <div id="maplegend" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:12px;line-height:1.4"></div>
           <svg id="azmap" viewBox="0 0 520 560" role="img" aria-label="State map: counties shaded by homes permitted, under the policy scenario and unit chosen above"></svg>
           <div class="tip" id="maptip"></div>
+          <p class="foot" id="mapsource" style="margin:10px 0 0">Sources: Census Building Permits Survey; American Community Survey; Survey of Construction; FHFA land prices; Home Mortgage Disclosure Act records. <a href="#research/how">How we calculated these numbers</a> · <a href="#" class="histlink" aria-controls="history">How well does this baseline forecast?</a></p>
         </div>
         <div class="card ty" id="thisyear" aria-live="polite"></div>
       </div>
+      <div class="card hidden" id="history" style="margin-top:20px"></div>
       <div class="card" id="countyinfo" style="margin-top:20px"></div>
     </section>
     <section id="reforms" class="hidden">
@@ -503,8 +504,7 @@ const POLICY = (function(){
         return `<li><b>${NAMES[e.policy]||e.policy}:</b> ${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(bill)}</a>`:esc(bill)}${e.coverage?` <span style="opacity:.75">(${esc(e.coverage.split(";")[0])})</span>`:""}</li>`; }).join("")}</ul>`
       : `<p class="foot">${esc(D.name)}'s state law on these reforms has not been researched yet, so the model assumes it allows none of them: its ADU and 2-6 home results are an upper bound.</p>`;
     return `<div class="kicker" style="margin-top:14px">Current state law</div>${list}
-      <div class="kicker" style="margin-top:16px">About these numbers</div>
-      <p class="foot" style="margin-top:6px"><a href="#research/how">How we calculated these numbers</a><br><a href="#" class="histlink" aria-controls="history">How well does this baseline forecast?</a></p>`;
+`;
   }
   function drawThisYear(){
     if(year===FIVE){ const D=st(), [lo,hi]=M.stateBaseRange(), el=document.getElementById("thisyear");
@@ -631,9 +631,9 @@ const POLICY = (function(){
     document.getElementById("resetadj").onclick=()=>{ EST_DIALS(active).forEach(d=>settings[active][d.k]=defaultsNow[active][d.k]); compute(active); syncDials(active); updateNumbers(true); };
     document.getElementById("ex-state").onchange=e=>{ collapsed=true; location.hash = "policy/"+e.target.value; };
     // The side panel is redrawn with the year, so its "How well does this baseline forecast?" link is caught here:
-    // it opens the forecast check above the map and scrolls to it.
+    // it opens the forecast check below the map and scrolls to it.
     document.getElementById("history").addEventListener("click", e=>{ if(e.target.closest(".histclose")) document.getElementById("history").classList.add("hidden"); });
-    document.getElementById("thisyear").addEventListener("click", e=>{ if(!e.target.closest(".histlink")) return; e.preventDefault();
+    document.getElementById("mapsource").addEventListener("click", e=>{ if(!e.target.closest(".histlink")) return; e.preventDefault();
       const h=document.getElementById("history"); h.classList.remove("hidden"); drawHistory(); h.scrollIntoView({behavior:"smooth", block:"start"}); });
     built=true;
   }
