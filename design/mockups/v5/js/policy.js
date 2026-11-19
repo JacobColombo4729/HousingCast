@@ -504,10 +504,7 @@ const POLICY = (function(){
       : `<p class="foot">${esc(D.name)}'s state law on these reforms has not been researched yet, so the model assumes it allows none of them: its ADU and 2-6 home results are an upper bound.</p>`;
     return `<div class="kicker" style="margin-top:14px">Current state law</div>${list}
       <div class="kicker" style="margin-top:16px">About these numbers</div>
-      <nav class="aboutnums" aria-label="About these numbers">
-        <a href="#research/how"><span>How we calculated these numbers</span><span aria-hidden="true">→</span></a>
-        <a href="#" class="histlink" aria-controls="history"><span>How well does this baseline forecast?</span><span aria-hidden="true">→</span></a>
-      </nav>`;
+      <p class="foot" style="margin-top:6px"><a href="#research/how">How we calculated these numbers</a><br><a href="#" class="histlink" aria-controls="history">How well does this baseline forecast?</a></p>`;
   }
   function drawThisYear(){
     if(year===FIVE){ const D=st(), [lo,hi]=M.stateBaseRange(), el=document.getElementById("thisyear");
