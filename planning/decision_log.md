@@ -1103,6 +1103,22 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-137 · New small homes valued at the midpoint; rural counties' lenders' values scaled
+- **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** notebook 12's open points 1 and 2
+- **Decision:** (1) The central value of a new ADU's rent and of a new home in a 2-6 home building sits at the midpoint between today's (rents and lenders' values of homes of every age) and today's times the county's new-unit rent premium (ACS B25111; the state's where the county's figure is not highly reliable); today's and the premium are the low and high cases. (2) A county with fewer than 100 loans of a building size uses the state's lenders' value times its median home value over the state's, and its result is flagged as less certain. (3) The typical ADU stays 600 sq ft at the middle of the cost range.
+- **Why:** using today's values as central took the low end as the middle (a new small home is likely worth more than an old one, less than a new complex's); the state's values, pulled up by Maricopa and Pima, made rural counties look better than they are.
+- **Reversibility:** easy.
+- **Where:** `src/housing_model/projects.py` (lender_values_by_size, state_scale), `notebooks/12_scenarios.ipynb`.
+
+### D-138 · How scenario results are shown
+- **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** notebook 12's open point 3
+- **Decision:** Each scenario shows its central extra homes with the low-to-high range and the public cost per extra home beside them; the zoning reforms add a county map of where the typical project pays for itself; a bar chart shows which inputs move each result most (one at a time: uptake, soft costs, value of new homes, ramp, supply response). The fee cut is labelled as bringing the most homes at the highest cost per home; the 2-6 home result notes that duplexes do the work.
+- **Why:** a legislator's question is the cash value of a reform; the range and its drivers show how sure the number is.
+- **Reversibility:** easy.
+- **Where:** the dashboard (to build), `notebooks/12_scenarios.ipynb` (section 7).
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).

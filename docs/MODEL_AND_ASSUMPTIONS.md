@@ -30,7 +30,7 @@ Every number is named in `config/parameters.yaml` or a state pack (`config/state
 | Ramp | 25% of the full rate in year one (15% to 35%), full by year four | Projects in design used the old rules | California, Seattle; notebooks 4, 6 |
 | Whether a project pays for itself | Judged by who builds it: the room a project leaves for fees, soft costs and return, in dollars per home; a county where the typical ADU or 2-6 home building pays gets the central uptake rate, otherwise the low rate | Ties costs to permits; builders and homeowners decide differently | D-128, D-132; notebook 11 |
 | A new house's value | The Census division's new-home sale price, scaled by the county's value of homes built since 2020 | Owners' estimates run high; anchoring to sales came within 7% of Maricopa's actual first sales | Notebook 5; D-127 |
-| A home in a 2-6 home building | The value lenders relied on for investor-owned 2, 3 and 4 home buildings (HMDA, by size); 5 and 6 bracketed by the trend | Measured in every county and state; needs no cap rate | Notebook 11; D-130 |
+| A home in a 2-6 home building | The value lenders relied on for investor-owned 2, 3 and 4 home buildings (HMDA, by size; rural counties: the state's, scaled to their home values); 5 and 6 bracketed by the trend; new homes at the midpoint between today's and the new-unit rent premium | Measured in every county and state; needs no cap rate | Notebooks 11, 12; D-130, D-137 |
 | Building costs | Builders' declared construction value per home (Census permits); small buildings at the median year's ratio to a house (Arizona: 0.44 for duplexes, 0.63 for 3-6 homes) | Free, national, every state | Notebooks 5, 7; D-131 |
 | Soft costs | 30% of total cost (20% to 35%) for ADUs and small buildings | Infill case studies | R1 p22 |
 | Fee cut | $25,000 a home (half the $50,000 benchmark) | The challenge's scenario | SCN-5 |
@@ -59,7 +59,7 @@ Code: `src/housing_model/` (`baseline.py`, `projects.py`, `proforma.py`, `scenar
 
 - **Uptake rests on a few precedents.** Arizona's own first ADU year, Minneapolis and Portland. Arizona and New Mexico may differ.
 - **Whether projects pay for itself turns on soft costs** (30%), which have no source for homeowners and small builders. Small changes flip the ADU and duplex results.
-- **Rural counties use state figures** where they have few loans or unreliable survey figures; Arizona's state lenders' values are pulled up by Maricopa and Pima, so rural 2-6 home results are likely optimistic.
+- **Rural counties use state figures** where they have few loans or unreliable survey figures, scaled to their home values (D-137); their results are flagged as less certain.
 - **5 and 6 home buildings are bracketed, not measured.**
 - **New Mexico:** a third of its baseline permits are not attributed to any county by Census; they stay in state totals but get no zoning scenario homes.
 - **Arizona's cities over 75,000 are treated as already covered for 2-6 homes**, which understates that scenario.
@@ -68,7 +68,7 @@ Code: `src/housing_model/` (`baseline.py`, `projects.py`, `proforma.py`, `scenar
 
 # Sensitivity Notes
 
-- **Zoning reforms:** the uptake rate matters most. Central to high moves Arizona's ADUs from 583 to 3,642 and 2-6 homes from 1,924 to 8,924 over five years. Whether projects pay for itself (soft costs, ADU cost, the new-unit rent premium) decides whether a county gets the central or low rate.
+- **Zoning reforms:** the uptake rate matters most: low to high everywhere moves Arizona's ADUs from 583 to 3,445 and 2-6 homes from 625 to 8,442 over five years. Next come the value of new small homes (today's buildings against the new-unit rent premium) and soft costs, which decide whether a county gets the central or low rate; the ramp matters least (notebook 12, section 7).
 - **Fee cut:** the supply response sets the result in proportion: 0.3 to 1.6 gives 3,805 to 20,295 extra homes in Arizona.
 - **The new-house benchmark:** pairing 2025 sales with 2025 costs leaves 17% of the price before fees (D-134); costs have risen faster than prices since 2021.
 - Notebook 11 shows each project's room at 20%, 30% and 35% soft costs and with and without the new-unit premium; notebook 12 shows every scenario at low, central and high settings.

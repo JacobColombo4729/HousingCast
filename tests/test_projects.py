@@ -121,6 +121,9 @@ class AdoptedMethodTests(unittest.TestCase):
         self.assertEqual(projects.lender_values_by_size(loans, "04013", "AZ", sizes=(2,))[2],
                          {"value": 250_000, "loans": 100, "from": "county"})
         self.assertEqual(projects.lender_values_by_size(loans, "04015", "AZ", sizes=(2,))[2]["from"], "state")
+        # D-137: a county on the state's figure is scaled by its home values against the state's.
+        self.assertAlmostEqual(projects.lender_values_by_size(loans, "04015", "AZ", sizes=(2,), state_scale=0.5)[2]["value"],
+                               projects.lender_values_by_size(loans, "04015", "AZ", sizes=(2,))[2]["value"] * 0.5)
 
     def test_trend_brackets_five_and_six(self):
         # value = 120,000 + 240,000 / homes exactly: 2 -> 240,000, 3 -> 200,000, 4 -> 180,000.

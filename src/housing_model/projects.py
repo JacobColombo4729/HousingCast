@@ -181,7 +181,7 @@ def soft_costs(hard_costs, share):
     return hard_costs * share / (1 - share)
 
 
-def lender_values_by_size(loans, county, state, sizes=(2, 3, 4), min_loans=100):
+def lender_values_by_size(loans, county, state, sizes=(2, 3, 4), min_loans=100, state_scale=1.0):
     """Value per home of investor-owned small buildings, by building size, from lenders' values (D-130).
 
     Args:
@@ -191,6 +191,8 @@ def lender_values_by_size(loans, county, state, sizes=(2, 3, 4), min_loans=100):
         state: The state's abbreviation (the fallback).
         sizes: Building sizes to value.
         min_loans: Loans of a size a county needs to use its own; otherwise the state's.
+        state_scale: Multiplies the state's value when a county falls back to it: the county's median
+            home value over the state's (D-137), so a cheaper county's small buildings are worth less.
 
     Returns:
         {size: {"value": median value per home, "loans": count, "from": "county" or "state"}}; a size
@@ -209,7 +211,7 @@ def lender_values_by_size(loans, county, state, sizes=(2, 3, 4), min_loans=100):
             [l["property_value"] / size for l in loans if l["state_code"] == state and l["homes"] == size
              and l["occupancy_type"] == "3" and l["property_value"]], "state")
         if used:
-            out[size] = {"value": median(used), "loans": len(used), "from": source}
+            out[size] = {"value": median(used) * (state_scale if source == "state" else 1.0), "loans": len(used), "from": source}
     return out
 
 
