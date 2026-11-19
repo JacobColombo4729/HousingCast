@@ -1119,7 +1119,7 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ### D-139 · Results are called "added permits"
 - **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** how the dashboard names what each reform adds
-- **Decision:** What each reform adds is called **added permits** (and "added ADU permits"), the wording used before, not "extra homes" or "added homes". Current-law figures are homes permitted. Property taxes count every added permit as a home built, which is now stated, and "Permits, not finished homes" is listed among the limitations.
+- **Decision:** What each reform adds is called **added permits** for every reform, the wording of mockup v4, not "extra homes" or "added homes"; current-law figures are **permits** ("permits a year", "Arizona permits about ... homes a year"), as in v4. Property taxes count every added permit as a home built, which is now stated, and "Permits, not finished homes" is listed among the limitations.
 - **Why:** the outcome is building permits (D-017). "Homes" reads as homes built; some permitted homes are never built and the rest are finished a year or more later.
 - **Reversibility:** easy.
 - **Where:** the dashboard (`design/mockups/v5/js/`).

@@ -142,7 +142,7 @@ function drawResults(el){
         <li><b>Beyond three homes</b> cost per home stays flat while value keeps falling, so 4 to 6 home buildings do slightly worse (5 and 6 are bracketed, not measured).</li>
         <li><b>HB 2721</b> bars cities from requiring the commercial code or sprinklers for middle housing, which could narrow the jump where it applies; the ratio comes from permits before it.</li>
       </ul>`}
-      <p><b>Builders' choices agree.</b> Homes permitted a year in ${esc(window.STATE_DATA[fips].name)}, 2021-2025:</p>
+      <p><b>Builders' choices agree.</b> Permits a year in ${esc(window.STATE_DATA[fips].name)}, 2021-2025:</p>
       ${bar("Houses", pm["1"])}${bar("Duplex homes", pm["2"])}${bar("Homes in 3-4 unit buildings", pm["3-4"])}`;
   }
 
@@ -204,7 +204,7 @@ function drawResults(el){
       <tr><td>Horizon</td><td>${A.horizon_years.value} years</td><td>The challenge</td></tr>
       </tbody></table><p class="dek">Every assumption, with its source and range, is in the project's assumptions file; the bars above show which move the results most.</p></div>
       <div><h3>What these numbers cannot tell you</h3><ul>
-      <li><b>Rents, prices and who benefits.</b> The model counts homes permitted, not whether rents fall or who moves in.</li>
+      <li><b>Rents, prices and who benefits.</b> The model counts permits, not whether rents fall or who moves in.</li>
       <li><b>Net public cost.</b> Property taxes are gross and a floor; the cost of services new homes need is not counted.</li>
       <li><b>Exact numbers.</b> The zoning reforms' ranges are wide: uptake rests on a few places' experience.</li>
       <li><b>Rural counties.</b> Where a county has little data, state figures stand in, and its result is less certain.</li>
