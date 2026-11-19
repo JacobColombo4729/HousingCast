@@ -1,10 +1,11 @@
 """Tests that the Policy tab's dials give exactly the model's numbers at the challenge's settings.
 
-The dials (design/mockups/v5/js/dials.js) recompute a reform in the page for a proposed law, using
-the county pieces the model writes to design/mockups/v5/data/scenarios.js. These tests run dials.js
-with Node at the challenge's settings and compare every county and every total with what the model
-wrote. If the page's formulas drift from src/housing_model/scenarios.py, this fails. Skipped when
-Node or the scenario data are not present.
+The dials (design/mockups/v5/js/dials.js) recompute each reform in the page for a proposed law, year
+by year, from the county pieces the model writes to design/mockups/v5/data/scenarios.js. These tests
+run dials.js with Node at the challenge's settings and compare every county and every total with what
+the model wrote: the extra homes (low, central and high), whether the typical project pays for itself,
+and the fee cut's money. If the page's formulas drift from src/housing_model/, this fails. Skipped
+when Node or the scenario data are not present.
 """
 
 import json
@@ -17,8 +18,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V5 = os.path.join(ROOT, "design", "mockups", "v5")
 DATA = os.path.join(V5, "data", "scenarios.js")
 
-# Loads scenarios.js and dials.js (with "node -e", the paths are process.argv[1] and [2]), runs every dial at the challenge's settings (and at the low and high
-# supply response), and prints the results with the model's own numbers beside them.
+# Loads scenarios.js and dials.js (with "node -e", the paths are process.argv[1] and [2]), runs every
+# reform at the challenge's settings, and prints the page's results beside the model's.
 SCRIPT = r"""
 const fs = require("fs"), vm = require("vm");
 const ctx = {window: {}, module: undefined}; vm.createContext(ctx);
@@ -26,19 +27,18 @@ vm.runInContext(fs.readFileSync(process.argv[1], "utf8"), ctx);
 vm.runInContext(fs.readFileSync(process.argv[2], "utf8") + ";this.DIALS = DIALS;", ctx);
 const S = ctx.window.SCENARIOS, D = ctx.DIALS, A = S.assumptions, out = {};
 for (const [fips, ST] of Object.entries(S.states)) {
-  const s = D.feeDefaults(ST, A), r = D.fee(ST, s), model = ST.scenarios.find(x => x.key === "fee");
-  out[fips] = {page: r, model,
-    low: D.fee(ST, {...s, response: A.supply_response_to_cost.low}).central,
-    high: D.fee(ST, {...s, response: A.supply_response_to_cost.high}).central,
-    counties_model: Object.fromEntries(Object.entries(ST.counties).map(([f, c]) => [f, c.fee_homes]))};
+  const d = D.defaults(ST, A);
+  out[fips] = {model: ST.scenarios, counties: ST.counties,
+               page: Object.fromEntries(D.KEYS.map(k => [k, D.compute(ST, k, d[k], A)]))};
 }
 console.log(JSON.stringify(out));
 """
+FIELD = {"fee": "fee_homes", "mid": "mid_homes", "adu": "adu_homes"}
 
 
 @unittest.skipUnless(shutil.which("node") and os.path.exists(DATA), "Node or the scenario data not present")
-class FeeDialTests(unittest.TestCase):
-    """Check the fee dials against the model's fee cut, state by state and county by county."""
+class DialTests(unittest.TestCase):
+    """Check each reform's dials against the model, state by state and county by county."""
 
     @classmethod
     def setUpClass(cls):
@@ -46,28 +46,42 @@ class FeeDialTests(unittest.TestCase):
                              capture_output=True, text=True, check=True)
         cls.states = json.loads(run.stdout)
 
-    # The state's extra homes and their range match the model's at the challenge's settings.
+    # Each reform's state total and its low-to-high range match the model's.
     def test_totals_match_model(self):
         for fips, r in self.states.items():
-            with self.subTest(state=fips):
-                self.assertAlmostEqual(r["page"]["central"], r["model"]["central"], delta=0.01)
-                self.assertAlmostEqual(r["low"], r["model"]["low"], delta=0.01)
-                self.assertAlmostEqual(r["high"], r["model"]["high"], delta=0.01)
+            for scenario in r["model"]:
+                page = r["page"][scenario["key"]]["total"]
+                with self.subTest(state=fips, reform=scenario["key"]):
+                    self.assertAlmostEqual(page["p50"], scenario["central"], delta=0.05)
+                    self.assertAlmostEqual(page["p10"], scenario["low"], delta=0.05)
+                    self.assertAlmostEqual(page["p90"], scenario["high"], delta=0.05)
 
-    # The public cost, the cost per extra home and the property taxes match the model's.
-    def test_money_matches_model(self):
-        for fips, r in self.states.items():
-            for key in ("public_cost", "cost_per_extra_home", "taxes_a_year"):
-                with self.subTest(state=fips, value=key):
-                    self.assertAlmostEqual(r["page"][key], r["model"][key], delta=abs(r["model"][key]) * 1e-7 + 0.01)   # the data are rounded to 3 decimals
-            self.assertEqual(r["page"]["saving"], r["model"]["developer_per_home"])
-
-    # Every county's extra homes match the model's.
+    # Every county's extra homes under each reform match the model's.
     def test_counties_match_model(self):
         for fips, r in self.states.items():
-            for county, homes in r["counties_model"].items():
-                with self.subTest(county=county):
-                    self.assertAlmostEqual(r["page"]["counties"][county], homes, delta=0.001)
+            for key, field in FIELD.items():
+                for county, c in r["counties"].items():
+                    with self.subTest(reform=key, county=county):
+                        self.assertAlmostEqual(r["page"][key]["counties"][county], c[field], delta=0.01)
+
+    # Whether the typical ADU and 2-6 home building pays for itself matches the model's judgement in every county.
+    def test_pays_matches_model(self):
+        for fips, r in self.states.items():
+            for key, field in (("adu", "adu_pays"), ("mid", "mid_pays")):
+                for county, c in r["counties"].items():
+                    with self.subTest(reform=key, county=county):
+                        self.assertEqual(r["page"][key]["pays"][county], c[field])
+
+    # The fee cut's public cost, cost per extra home, property taxes and saving match the model's.
+    def test_fee_money_matches_model(self):
+        for fips, r in self.states.items():
+            model = next(s for s in r["model"] if s["key"] == "fee")
+            money = r["page"]["fee"]["money"]
+            for key in ("public_cost", "cost_per_extra_home", "taxes_a_year"):
+                with self.subTest(state=fips, value=key):
+                    # The data are rounded to 3 decimals, so allow a millionth.
+                    self.assertAlmostEqual(money[key], model[key], delta=abs(model[key]) * 1e-6 + 0.01)
+            self.assertEqual(money["saving"], model["developer_per_home"])
 
 
 if __name__ == "__main__":

@@ -22,18 +22,161 @@ const POLICY = (function(){
   const modelCounty = c => { const S = window.SCENARIOS && window.SCENARIOS.states[st().fips]; return S ? S.counties[st().fips+c] || null : null; };
   const REFORMS = [["fee_homes","Fee cut","--c-fees"],["mid_homes","2-6 homes","--c-mmh"],["adu_homes","ADUs","--c-adu"]];
 
-  // --- Proposed law: the dials (DIALS, dials.js), starting at the challenge's scenario ---
-  const S_ = () => window.SCENARIOS, stateResults = () => S_() && S_().states[st().fips];
-  let proposal = {}, feeResult = null;
-  /** The fee dials: what the law does (policy) and our estimate (in a drop-down). */
-  const FEE_DIALS = {
-    law: [{k:"fee", label:"Fees per home today", min:10000, max:100000, step:1000, show:v=>"$"+fmt0(v), note:["$10,000","$100,000"]},
-          {k:"cut", label:"Share of fees cut", min:0, max:1, step:0.05, show:v=>Math.round(v*100)+"%", note:["0%","100%"]}],
-    est: [{k:"response", label:"Supply response", min:0.3, max:1.6, step:0.05, show:v=>v.toFixed(2), note:["0.3, low","1.6, high"]}]};
-  /** Recompute the fee cut for the state shown at the dials' settings. */
-  function computeFee(){ const ST=stateResults(); feeResult = ST ? DIALS.fee(ST, proposal) : null; }
-  /** Extra homes for county c under the fee cut as proposed (the model's number at the challenge's settings). */
-  const proposedFee = c => feeResult ? feeResult.counties[st().fips+c] : null;
+  // --- Reforms: cards, chart and dials (DIALS, dials.js), starting at the challenge's scenario ---
+  const S_ = () => window.SCENARIOS, stateResults = () => S_() && S_().states[st().fips], A_ = () => S_().assumptions;
+  const INFO = {
+    fee: {name:"Fee cut", color:"--c-fees", desc:"Cuts development fees on every new home."},
+    mid: {name:"2-6 homes", color:"--c-mmh", desc:"Allows 2 to 6 homes on lots now limited to one house, up to three stories."},
+    adu: {name:"ADUs", color:"--c-adu", desc:"Allows an ADU on every lot with a house; no extra parking required."}};
+  const longName = k => (stateResults().scenarios.find(x=>x.key===k)||{label:INFO[k].name}).label;
+  let settings = {}, defaultsNow = {}, RES = {}, selected = ["fee","mid","adu"], active = "fee", chartMode = "added", showBracket = true;
+  const pct = v => Math.round(v*100)+"%";
+  /** What the law does: the dials inside each reform card ("Adjust the reform"). */
+  const REFORM_DIALS = {
+    fee: [{k:"fee", label:"Fees per home today", min:10000, max:100000, step:1000, show:v=>"$"+fmt0(v), note:["$10,000","$100,000"]},
+          {k:"cut", label:"Share of fees cut", min:0, max:1, step:0.05, show:pct, note:["0%","100%"]}],
+    mid: [{k:"perlot", label:"Most homes allowed per lot", min:2, max:6, step:1, show:v=>"up to "+v, note:["2","6"]},
+          {k:"reach", label:"Share of single-family lots the law reaches", min:0, max:1, step:0.05, show:pct, note:["0%","100% of those not already allowed"]}],
+    adu: [{k:"size", label:"ADU size", min:400, max:1200, step:25, show:v=>fmt0(v)+" sq ft", note:["400","1,200"]},
+          {k:"reach", label:"Share of single-family lots the law reaches", min:0, max:1, step:0.05, show:pct, note:["0%","100% of those not already allowed"]}]};
+  /** Our estimates: the dials in "Adjust the assumptions", each within its tested range. */
+  const EST_DIALS = k => { const A=A_(), R=A.uptake_ramp_first_year_share, SC=A.soft_cost_share;
+    if(k==="fee"){ const r=A.supply_response_to_cost; return [{k:"response", label:"Supply response to a cost cut", min:r.low, max:r.high, step:0.05, show:v=>v.toFixed(2), note:[`${r.low}, low`,`${r.high}, high`]}]; }
+    const U = k==="adu" ? A.adu_uptake : A.middle_housing_uptake;
+    return [{k:"rate", label:"Uptake where the typical project pays, a year per 1,000 lots", min:U.low, max:U.high, step:0.05, show:v=>v.toFixed(2), note:[`${U.low}, low`,`${U.high}, high`]},
+            {k:"first", label:"First year's share of the full uptake", min:R.low, max:R.high, step:0.01, show:pct, note:[pct(R.low),pct(R.high)]},
+            {k:"soft", label:"Soft costs, share of total cost", min:SC.low, max:SC.high, step:0.01, show:pct, note:[pct(SC.low),pct(SC.high)]}]; };
+  const allDials = k => REFORM_DIALS[k].concat(EST_DIALS(k));
+  /** Recompute reform k for the state shown. */
+  const compute = k => { RES[k] = DIALS.compute(stateResults(), k, settings[k], A_()); };
+  /** Whether reform k is at the challenge's scenario and our estimates. */
+  const atDefaults = k => !settings[k] || allDials(k).every(d=>Math.abs(settings[k][d.k]-defaultsNow[k][d.k])<1e-9);
+  /** Extra homes for county c under reform k as the dials set it. */
+  const countyValue = (c,k) => { const key={fee_homes:"fee",mid_homes:"mid",adu_homes:"adu"}[k]; return RES[key] ? RES[key].counties[st().fips+c] : null; };
+  /** One dial's HTML: label, badge, value, slider and its ends. */
+  const dial = (k, d, est) => `<div class="sl"><label for="dl-${k}-${d.k}"><span>${d.label}${est?'<span class="badge b-est">Estimated</span>':""}</span><span class="val" data-v="${k}-${d.k}">${d.show(settings[k][d.k])}</span></label>
+    <input type="range" id="dl-${k}-${d.k}" data-r="${k}" data-k="${d.k}" min="${d.min}" max="${d.max}" step="${d.step}" value="${settings[k][d.k]}"><div class="note"><span>${d.note[0]}</span><span>${d.note[1]}</span></div></div>`;
+  /** Wire every slider inside el to its reform's settings. */
+  function wireDials(el){
+    el.querySelectorAll("input[type=range][data-r]").forEach(inp=>inp.addEventListener("input",()=>{
+      const k=inp.dataset.r, d=allDials(k).find(x=>x.k===inp.dataset.k), v=+inp.value;
+      settings[k][d.k]=v; document.querySelectorAll(`#tab-policy [data-v="${k}-${d.k}"]`).forEach(e=>e.textContent=d.show(v));
+      document.querySelectorAll(`#tab-policy input[data-r="${k}"][data-k="${d.k}"]`).forEach(o=>{ if(o!==inp) o.value=v; });
+      compute(k); schedule(); }));
+  }
+  let pending=false;
+  function schedule(){ if(pending) return; pending=true; requestAnimationFrame(()=>{ pending=false; updateNumbers(false); }); }
+
+  /** Draw the three reform cards, each with "Adjust the reform". */
+  function drawCards(){
+    const el=document.getElementById("policies");
+    el.innerHTML = DIALS.KEYS.map(k=>`<div class="policy" role="button" tabindex="0" style="--pc:var(${INFO[k].color});cursor:default" aria-pressed="${selected.includes(k)}" data-p="${k}">
+      <span class="tick" style="cursor:pointer" title="Show on the chart">${selected.includes(k)?"✓":""}</span><div class="pn">${esc(longName(k))}</div><div class="pd">${INFO[k].desc}</div>
+      <div class="pv" id="pv-${k}"></div><div class="pr" id="prr-${k}"></div><div class="pr" id="pdef-${k}"></div>
+      <details class="estdrop" data-k="${k}"><summary>Adjust the reform</summary><div class="sliders" style="margin-top:10px">${REFORM_DIALS[k].map(d=>dial(k,d,false)).join("")}</div>
+        <button class="btn ghost small" data-reset-law="${k}" style="margin-top:10px">Reset to the challenge's scenario</button></details></div>`).join("");
+    wireDials(el);
+    el.querySelectorAll("[data-reset-law]").forEach(b=>b.onclick=()=>{ const k=b.dataset.resetLaw; REFORM_DIALS[k].forEach(d=>settings[k][d.k]=defaultsNow[k][d.k]); compute(k); syncDials(k); updateNumbers(true); });
+    el.querySelectorAll(".policy").forEach(card=>card.addEventListener("click",e=>{
+      if(e.target.closest("details")) return;
+      const k=card.dataset.p;
+      if(selected.includes(k)){ if(selected.length>1){ selected=selected.filter(x=>x!==k); if(active===k) active=selected[0]; } }
+      else { selected=DIALS.KEYS.filter(x=>selected.includes(x)||x===k); active=k; }
+      el.querySelectorAll(".policy").forEach(c=>{ const on=selected.includes(c.dataset.p); c.setAttribute("aria-pressed",on); c.querySelector(".tick").textContent=on?"✓":""; });
+      drawAdjust(); updateNumbers(true); }));
+  }
+  /** Set every slider and value label of reform k to its settings (after a reset). */
+  function syncDials(k){ allDials(k).forEach(d=>{ document.querySelectorAll(`#tab-policy input[data-r="${k}"][data-k="${d.k}"]`).forEach(i=>i.value=settings[k][d.k]);
+    document.querySelectorAll(`#tab-policy [data-v="${k}-${d.k}"]`).forEach(e=>e.textContent=d.show(settings[k][d.k])); }); }
+  /** Draw "Adjust the assumptions": a tab per reform shown, our estimates for the one followed. */
+  function drawAdjust(){
+    document.getElementById("tabs").innerHTML = selected.map(k=>`<button style="--pc:var(${INFO[k].color})" aria-pressed="${k===active}" data-t="${k}">${INFO[k].name}</button>`).join("");
+    document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{ active=b.dataset.t; drawAdjust(); updateNumbers(false); });
+    const box=document.getElementById("adjsliders"); box.style.setProperty("--pc",`var(${INFO[active].color})`);
+    box.innerHTML = EST_DIALS(active).map(d=>dial(active,d,true)).join("");
+    wireDials(box);
+  }
+  /** Update every number the dials move: cards, headline, chart and the county table. */
+  function updateNumbers(animate){
+    for(const k of DIALS.KEYS){ const t=RES[k].total, model=stateResults().scenarios.find(x=>x.key===k);
+      document.getElementById("pv-"+k).textContent = "+"+fmt0(r50(t.p50));
+      document.getElementById("prr-"+k).textContent = `extra homes permitted ${O}-${END} · range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}`;
+      document.getElementById("pdef-"+k).textContent = atDefaults(k) ? "The challenge's scenario" : `The challenge's scenario: +${fmt0(r50(model.central))}`; }
+    drawHeadline(); updateChart(animate); drawCountyInfo();
+  }
+
+  // --- Chart and headline (from mockup v4's Explore) ---
+  const W=720, Hh=340, Mg={t:18,r:20,b:30,l:62}; let CH, xs;
+  function buildChart(){
+    const chart=d3.select("#chart"); chart.selectAll("*").remove();
+    CH={chart, grid:chart.append("g"), xAxis:chart.append("g").attr("class","axis").attr("transform",`translate(0,${Hh-Mg.b})`), yAxis:chart.append("g").attr("class","axis").attr("transform",`translate(${Mg.l},0)`),
+      base:chart.append("g"), bracket:chart.append("path"), bands:chart.append("g"), meds:chart.append("g"), zero:chart.append("line").attr("class","base"), overlay:chart.append("g"), top:null, key:null};
+    chart.append("defs").append("pattern").attr("id","hatch").attr("patternUnits","userSpaceOnUse").attr("width",7).attr("height",7).attr("patternTransform","rotate(45)")
+      .append("line").attr("x1",0).attr("y1",0).attr("x2",0).attr("y2",7).attr("stroke","var(--ink-2)").attr("stroke-width",1.4).attr("opacity",.45);
+  }
+  const bracketYears = () => d3.range(H).map(t=>({lo:d3.max(selected,k=>RES[k].years[t].p50), hi:d3.sum(selected,k=>RES[k].years[t].p50)}));
+  /** Redraw the chart: extra homes a year for each reform shown (middle line and range), or total homes with current law. */
+  function updateChart(animate){
+    const total = chartMode==="total", add = t => total ? M.stateBaseline(O+t) : 0;
+    const key=selected.join(",")+"|"+showBracket+"|"+chartMode+"|"+fips, keyChanged=key!==CH.key; CH.key=key;
+    xs=d3.scaleLinear([O-1.4,END+0.3],[Mg.l,W-Mg.r]);
+    CH.xAxis.call(d3.axisBottom(xs).tickValues(d3.range(O-1,END+1)).tickFormat(d3.format("d")));
+    const brk = !total && selected.length>1 && showBracket, [blo,bhi]=M.stateBaseRange();
+    const need = total ? Math.max(bhi, d3.max(selected,k=>d3.max(RES[k].years,(d,t)=>d.p90+add(t)))) : d3.max([d3.max(selected,k=>d3.max(RES[k].years,d=>d.p90)), brk?d3.max(bracketYears(),d=>d.hi):0]);
+    let rescale=false;
+    if(keyChanged||CH.top===null){ CH.top=Math.max(total?1000:300,need*1.2); rescale=true; }
+    else if(need>CH.top*0.97){ CH.top=need*1.4; rescale=true; }
+    else if(need<CH.top*0.3 && CH.top>300){ CH.top=Math.max(300,need*1.3); rescale=true; }
+    const y=d3.scaleLinear([0,CH.top],[Hh-Mg.b,Mg.t]).nice();
+    const T=s=>(animate||rescale)?s.transition().duration(animate?420:250).ease(d3.easeCubicOut):s.interrupt();
+    T(CH.yAxis).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(",")));
+    CH.grid.selectAll("line").data(y.ticks(5)).join("line").attr("class","gridline").attr("x1",Mg.l).attr("x2",W-Mg.r); T(CH.grid.selectAll("line")).attr("y1",y).attr("y2",y);
+    CH.zero.attr("x1",xs(O-1)).attr("x2",xs(END+0.3)).attr("y1",y(0)).attr("y2",y(0));
+    const last = st().state_permits[M.yi(O-1)];
+    const pts = k => [[O-1,{p10:total?last:0,p50:total?last:0,p90:total?last:0}],...M.fut().map((yy,i)=>[yy,{p10:RES[k].years[i].p10+add(i),p50:RES[k].years[i].p50+add(i),p90:RES[k].years[i].p90+add(i)}])];
+    const area=(lo,hi)=>d3.area().curve(d3.curveMonotoneX).x(d=>xs(d[0])).y0(d=>y(d[1][lo])).y1(d=>y(d[1][hi]));
+    CH.base.selectAll("*").remove();
+    if(total){ CH.base.append("path").attr("fill","var(--data)").attr("opacity",.10).attr("d",d3.area().x(d=>xs(d)).y0(y(blo)).y1(y(bhi))(M.fut()));
+      CH.base.append("path").attr("class","base").attr("d",d3.line()([[xs(O-1),y(last)],...M.fut().map(yy=>[xs(yy),y(M.stateBaseline(yy))])])); }
+    T(CH.bands.selectAll("path").data(selected,k=>k).join("path").attr("fill",k=>`var(${INFO[k].color})`).attr("opacity",k=>k===active?0.22:0.13)).attr("d",k=>area("p10","p90")(pts(k)));
+    T(CH.meds.selectAll("path").data(selected,k=>k).join("path").attr("fill","none").attr("stroke",k=>`var(${INFO[k].color})`).attr("stroke-width",k=>k===active?2.8:2)).attr("d",k=>d3.line().curve(d3.curveMonotoneX).x(d=>xs(d[0])).y(d=>y(d[1].p50))(pts(k)));
+    const b=[[O-1,{lo:0,hi:0}],...M.fut().map((yy,i)=>[yy,bracketYears()[i]])];
+    CH.bracket.attr("fill","url(#hatch)").attr("stroke","var(--ink-2)").attr("stroke-dasharray","3 3").attr("stroke-width",1).attr("display",brk?null:"none");
+    if(brk) T(CH.bracket).attr("d",d3.area().curve(d3.curveMonotoneX).x(d=>xs(d[0])).y0(d=>y(d[1].lo)).y1(d=>y(d[1].hi))(b));
+    if(keyChanged) buildOverlay();
+    document.getElementById("chartkicker").textContent = `${total?"Total homes permitted":"Extra homes permitted"}, ${st().name}, ${O}-${END}`;
+    document.getElementById("chartlegend").innerHTML = (total?`<span><i style="border-top:2px dashed var(--ink-2);height:0;border-radius:0"></i>Current law, with its range</span>`:"")+selected.map(k=>`<span><i style="background:var(${INFO[k].color})"></i>${INFO[k].name}${total?" added":""}</span>`).join("")+
+      `<span><i style="background:var(--rule)"></i>Shaded: low to high</span>`+(brk?`<span><i style="border:1px dashed var(--ink-2)"></i>Package bracket</span>`:"");
+  }
+  function buildOverlay(){
+    const tip=document.getElementById("tip");
+    CH.overlay.selectAll("rect").data(d3.range(O-1,END+1)).join("rect").attr("x",d=>xs(d-0.5)).attr("width",d=>xs(d+0.5)-xs(d-0.5)).attr("y",Mg.t).attr("height",Hh-Mg.t-Mg.b).attr("fill","transparent")
+      .on("mousemove",(e,d)=>{ const t=d-O; let s;
+        if(t<0) s=`${d}: no reform yet`;
+        else { s=`${d}: `+(chartMode==="total"?`current law ${fmt0(r50(M.stateBaseline(d)))} · `:"")+selected.map(k=>`${INFO[k].name} +${fmt0(r50(RES[k].years[t].p50))}`).join(" · "); if(chartMode!=="total"&&selected.length>1&&showBracket){ const bb=bracketYears()[t]; s+=` · package ${fmt0(r50(bb.lo))} to ${fmt0(r50(bb.hi))}`; } }
+        tip.textContent=s; const r=CH.chart.node().getBoundingClientRect(); tip.style.left=Math.min(e.clientX-r.left+12, r.width-260)+"px"; tip.style.top=(e.clientY-r.top-10)+"px"; tip.style.opacity=1; })
+      .on("mouseleave",()=>tip.style.opacity=0);
+  }
+  function drawHeadline(){
+    const base=M.stateBaseLevel(), [lo,hi]=M.stateBaseRange(), money=v=>(v<0?"−$":"$")+fmt0(Math.abs(v));
+    document.getElementById("headline").innerHTML = selected.map(k=>{ const t=RES[k].total, m=RES[k].money;
+      return `<div class="hl-row"><div class="hl-num" style="color:var(${INFO[k].color})">+${fmt0(r50(t.p50))}</div><div class="hl-txt"><b>${esc(longName(k))}</b> · range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}${m?`<br><span style="font-size:13px">Saves builders ${money(m.saving)} a home; net public cost ${money(Math.round(m.public_cost/1e6))} million over five years (${m.cost_per_extra_home!=null?money(Math.round(m.cost_per_extra_home/1000)*1000):"–"} per extra home); property taxes added back at least $${(m.taxes_a_year/1e6).toFixed(1)} million a year once built</span>`:""}</div></div>`; }).join("");
+    const a=RES[active].total.p50/H;
+    document.getElementById("context").innerHTML = `Under current law ${esc(st().name)} permits about <b>${fmt0(r50(base))}</b> homes a year in ${O}-${END} (range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}, ${REAL}). ${esc(longName(active))} adds about <b>${fmt0(r50(a))}</b> a year (<b>+${(a/base*100).toFixed(1)}%</b>).`;
+    const brk=selected.length>1 && showBracket && chartMode!=="total", bb=document.getElementById("bracketbox");
+    document.getElementById("bracketctl").classList.toggle("hidden", selected.length<2 || chartMode==="total");
+    if(brk){ const l=d3.max(selected,k=>RES[k].total.p50), h=d3.sum(selected,k=>RES[k].total.p50);
+      bb.innerHTML = `<div class="bracket-box"><b>Package bracket (rough, not an estimate):</b> a package of these ${selected.length} reforms would likely add somewhere between <b>${fmt0(r50(l))}</b> (the largest single reform) and <b>${fmt0(r50(h))}</b> (their sum, which ignores competition between them) over ${O}-${END}.</div>`; }
+    else bb.innerHTML="";
+  }
+  /** Load the reforms for the state shown: settings at the challenge's scenario, cards, dials and chart. */
+  function loadReforms(){
+    const ST=stateResults(); ["reforms","reforms-chart"].forEach(id=>document.getElementById(id).classList.toggle("hidden", !ST)); RES={};
+    if(!ST) return;
+    defaultsNow = DIALS.defaults(ST, A_()); settings = JSON.parse(JSON.stringify(defaultsNow));
+    DIALS.KEYS.forEach(compute); if(!selected.includes(active)) active=selected[0];
+    drawCards(); drawAdjust(); CH.key=null; updateNumbers(false);
+  }
 
   // --- Layout ---
   /** Write the tab's page structure (state picker, state bar, year buttons, map, this-year panel, county table). */
@@ -74,14 +217,29 @@ const POLICY = (function(){
       </div>
       <div class="card" id="countyinfo" style="margin-top:20px"></div>
     </section>
-    <section id="pr" class="hidden">
+    <section id="reforms" class="hidden">
       <div class="kicker">Propose a state law</div>
-      <h2>Start from the challenge's reform, then change it</h2>
-      <p class="dek" style="margin-bottom:12px">Each reform starts at the challenge's scenario. Move the dials to estimate a different version of the law; the numbers use the model's own formulas, and at the challenge's settings they match the Research tab exactly. Reset returns to the challenge's scenario.</p>
-      <div class="subnav" id="pr-tabs"></div>
-      <div class="grid cols2" style="align-items:start">
-        <div class="card lawcard" id="pr-law" style="--pc:var(--c-fees)"></div>
-        <div class="card" id="pr-result" aria-live="polite"></div>
+      <h2>Three reforms, each compared with current law</h2>
+      <p class="dek" style="margin-bottom:12px">Each starts at the challenge's scenario. Pick which to show on the chart; open "Adjust the reform" in a card to change what the law does, and "Adjust the assumptions" beside the chart to change our estimates. The numbers use the model's own formulas: at the challenge's settings they match the Research tab exactly.</p>
+      <div class="policies" id="policies" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+      <div class="note-add"><b>Why they aren't added together:</b> the reforms compete for the same lots, builders and lenders. Adding the estimates would count some homes twice. With two or more shown, the chart shows a rough <b>package bracket</b> instead.</div>
+    </section>
+    <section id="reforms-chart" class="hidden">
+      <div class="grid cols">
+        <div class="card">
+          <div class="kicker" id="chartkicker"></div>
+          <div id="headline"></div>
+          <div class="context" id="context"></div>
+          <div id="bracketbox"></div>
+          <label class="row" style="font-size:13px;color:var(--ink-2);margin:8px 0" id="bracketctl"><input type="checkbox" id="bracket" checked> Show package bracket</label>
+          <div class="seg small" role="group" aria-label="Chart measure" style="margin:4px 0 8px"><button aria-pressed="true" data-chart="added">Extra homes</button><button aria-pressed="false" data-chart="total">Total homes</button></div>
+          <div class="chartwrap"><svg id="chart" viewBox="0 0 720 340" role="img" aria-label="Extra homes permitted per year for each reform shown, with ranges"></svg><div class="tip" id="tip"></div></div>
+          <div class="legend" id="chartlegend"></div>
+        </div>
+        <div class="grid" style="align-content:start">
+          <div class="card"><h3>Adjust the assumptions</h3><p class="sub">Our estimates, each within the range the evidence supports</p><div class="tabs" id="tabs"></div><div class="sliders" id="adjsliders"></div><button class="btn ghost" id="resetadj" style="margin-top:14px">Reset to our estimate</button></div>
+          <div class="limits"><b>What this can't tell you:</b> which lots get built on; effects beyond five years; the effect of a package of reforms (the bracket is rough, not an estimate); how many permitted homes are finished.</div>
+        </div>
       </div>
     </section>
   </div>
@@ -204,14 +362,13 @@ const POLICY = (function(){
   // --- Counties: every county, or one county's detail ---
   function toggleCounty(id){ if(!st().counties[id]) return; selCounty = selCounty===id ? null : id; cpaths.filter(d=>cid(d)===selCounty).raise(); circles.raise(); plabels.raise(); drawMap(); drawCountyInfo(); }
   /** The model's extra homes for a county, by reform, as table cells. */
-  const countyValue = (c,k) => { if(k==="fee_homes" && feeResult) return proposedFee(c); const m=modelCounty(c); return m ? m[k] : null; };
   const reformCells = c => REFORMS.map(([k])=>{ const v=countyValue(c,k); return `<td class="n">${v!=null?"+"+fmt0(r50(v)):"–"}</td>`; }).join("");
   function drawCountyInfo(){
     const D=st(), el=document.getElementById("countyinfo"), yrs=`${O}-${END}`, has=!!(window.SCENARIOS && window.SCENARIOS.states[D.fips]);
     const head = `<th class="n">Current law, a year</th>`+(has?REFORMS.map(([,n,col])=>`<th class="n" style="color:var(${col})">${n}, 5 yrs</th>`).join(""):"");
     if(!selCounty){
       const rows = M.COUNTY_IDS.slice().sort((a,b)=>M.baseLevel(b)-M.baseLevel(a));
-      el.innerHTML = `<h3>All counties</h3><p class="sub">Homes permitted a year under current law, ${yrs} ${REAL}${has?`, and the extra homes permitted over five years under each of the challenge's reforms (central estimate; the model's results, compared one at a time and not to be added; the fee cut follows the dials below)`:""}. Click a county on the map for detail.</p>
+      el.innerHTML = `<h3>All counties</h3><p class="sub">Homes permitted a year under current law, ${yrs} ${REAL}${has?`, and the extra homes permitted over five years under each of the challenge's reforms (central estimate; the model's results, compared one at a time and not to be added; they follow the dials below)`:""}. Click a county on the map for detail.</p>
         <div class="tablewrap"><table><thead><tr><th>County</th>${head}</tr></thead><tbody>${rows.map(c=>`<tr><td>${D.counties[c].name}</td><td class="n">${fmt0(r50(M.baseLevel(c)))}</td>${has?reformCells(c):""}</tr>`).join("")}</tbody></table></div>`+
         (D.balance_of_state.some(v=>v>0) ? `<p class="foot">Some counties do not report to the Census; their permits are in its "balance of state" estimate, included in the statewide figures but not in this table.</p>` : "");
       return;
@@ -220,50 +377,11 @@ const POLICY = (function(){
     const places = M.PLACES.filter(p=>p.county===selCounty).sort((a,b)=>M.placeBaseLevel(b)-M.placeBaseLevel(a)).slice(0,8);
     el.innerHTML = `<div class="kicker">County detail</div><h3 style="font-size:24px">${C0.name} County</h3>
       <p class="sub">${fmt0(C0.sf_homes)} single-family homes · median home value ${C0.median_value?"$"+fmt0(C0.median_value):"–"} · current law about ${fmt0(r50(M.baseLevel(selCounty)))} homes permitted a year</p>
-      ${m ? `<div class="grid cols3" style="margin:10px 0">${REFORMS.map(([k,n,col])=>`<div class="card" style="border-top:4px solid var(${col});padding:10px 14px"><div class="kicker">${n}</div><div style="font-family:var(--serif);font-size:26px;font-weight:700;color:var(${col})">+${fmt0(r50(countyValue(selCounty,k)))}</div><p class="sub" style="margin:0">extra homes permitted, ${yrs}${k==="fee_homes"&&!atDefaults()?" (as proposed)":""}</p></div>`).join("")}</div>
+      ${m ? `<div class="grid cols3" style="margin:10px 0">${REFORMS.map(([k,n,col])=>`<div class="card" style="border-top:4px solid var(${col});padding:10px 14px"><div class="kicker">${n}</div><div style="font-family:var(--serif);font-size:26px;font-weight:700;color:var(${col})">+${fmt0(r50(countyValue(selCounty,k)))}</div><p class="sub" style="margin:0">extra homes permitted, ${yrs}${!atDefaults({fee_homes:"fee",mid_homes:"mid",adu_homes:"adu"}[k])?" (as proposed)":""}</p></div>`).join("")}</div>
         <p><a class="btn ghost small" href="#project/${D.fips}/${selCounty}">Typical project, line by line</a></p>` : ""}
       <div class="tablewrap"><table><thead><tr><th>Place</th><th class="n">Permits ${LAST_HIST}</th><th class="n">Current law, a year</th></tr></thead><tbody>${places.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${fmt0(p.permits[M.yi(LAST_HIST)])}</td><td class="n">${fmt0(r50(M.placeBaseLevel(p)))}</td></tr>`).join("")}</tbody></table></div>
       <button class="btn ghost" id="allc" style="margin-top:10px">All counties</button>`;
     document.getElementById("allc").onclick=()=>toggleCounty(selCounty);
-  }
-
-  const feeDefaults = () => DIALS.feeDefaults(stateResults(), S_().assumptions);
-  const atDefaults = () => { if(!stateResults()) return true; const d=feeDefaults(); return Object.keys(d).every(k=>Math.abs(proposal[k]-d[k])<1e-9); };
-  /** One dial's HTML: label, value, slider and its ends. */
-  const dial = (d, v) => `<div class="sl"><label for="pr-${d.k}"><span>${d.label}</span><span class="val" data-v="${d.k}">${d.show(v)}</span></label><input type="range" id="pr-${d.k}" data-k="${d.k}" min="${d.min}" max="${d.max}" step="${d.step}" value="${v}"><div class="note"><span>${d.note[0]}</span><span>${d.note[1]}</span></div></div>`;
-  /** Draw the proposal section: reform tabs, the dials and their result. */
-  function drawProposal(){
-    const ST=stateResults(), box=document.getElementById("pr"); box.classList.toggle("hidden", !ST); if(!ST) return;
-    document.getElementById("pr-tabs").innerHTML = `<button class="btn small" aria-pressed="true">Development fee reduction</button><button class="btn ghost small" disabled title="Next: homes allowed per lot">2-6 homes (next)</button><button class="btn ghost small" disabled title="Next: which cities the law reaches">ADUs (next)</button>`;
-    const d=feeDefaults(), A=S_().assumptions.supply_response_to_cost;
-    document.getElementById("pr-law").innerHTML = `<h3 style="margin:0">Set the proposed law</h3><p class="sub" style="margin:2px 0 0">The challenge's scenario: fees of $${fmt0(d.fee)} a home, cut by ${Math.round(d.cut*100)}%.</p>
-      <div class="sliders lawgrid">${FEE_DIALS.law.map(x=>dial(x,proposal[x.k])).join("")}</div>
-      <details class="estdrop"><summary>Our estimates</summary><p class="sub" style="margin:6px 0 10px">How strongly building responds to a cost cut: the percent change in homes permitted for a 1% change in what a builder earns over cost. Central ${d.response}, tested range ${A.low} to ${A.high} (published studies).</p><div class="sliders">${FEE_DIALS.est.map(x=>dial(x,proposal[x.k])).join("")}</div></details>
-      <button class="btn ghost small" id="pr-reset" style="margin-top:12px">Reset to the challenge's scenario</button>`;
-    document.querySelectorAll("#pr-law input[type=range]").forEach(inp=>inp.addEventListener("input",()=>{
-      const k=inp.dataset.k, def=FEE_DIALS.law.concat(FEE_DIALS.est).find(x=>x.k===k);
-      proposal[k]=+inp.value; document.querySelector(`#pr-law [data-v="${k}"]`).textContent=def.show(+inp.value);
-      computeFee(); drawFeeResult(); drawCountyInfo(); }));
-    document.getElementById("pr-reset").onclick=()=>{ proposal=feeDefaults(); computeFee(); drawProposal(); drawCountyInfo(); };
-    drawFeeResult();
-  }
-  /** Draw the fee cut's result at the dials' settings, beside the challenge's scenario. */
-  function drawFeeResult(){
-    const ST=stateResults(), r=feeResult, model=ST.scenarios.find(x=>x.key==="fee"), A=S_().assumptions.supply_response_to_cost;
-    const lo=DIALS.fee(ST,{...proposal,response:A.low}).central, hi=DIALS.fee(ST,{...proposal,response:A.high}).central;
-    const money = v => (v<0?"−$":"$")+fmt0(Math.abs(v));
-    const big = v => (v<0?"−$":"$")+(Math.abs(v)>=1e9 ? (Math.abs(v)/1e9).toFixed(2)+" billion" : (Math.abs(v)/1e6).toFixed(1)+" million");
-    const dd = v => `<dd style="margin:0;text-align:right;font-weight:600">${v}</dd>`;
-    document.getElementById("pr-result").innerHTML = `<div class="kicker">${atDefaults()?"The challenge's scenario":"Your proposal"}, ${esc(st().name)}, ${O}-${END}</div>
-      <div style="font-family:var(--serif);font-size:40px;font-weight:700;color:var(--c-fees)">+${fmt0(r50(r.central))}</div>
-      <p class="sub" style="margin:0 0 10px">extra homes permitted against current law · range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}</p>
-      ${atDefaults()?"":`<p class="foot" style="margin:0 0 10px">The challenge's scenario: +${fmt0(r50(model.central))}.</p>`}
-      <dl style="display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14px;margin:0">
-        <dt>Saving per home</dt>${dd(money(r.saving))}
-        <dt>Public cost over five years, net</dt>${dd(big(r.public_cost))}
-        <dt>Per extra home</dt>${dd(r.cost_per_extra_home!=null?money(Math.round(r.cost_per_extra_home/1000)*1000):"–")}
-        <dt>Property taxes added back a year, once built, at least</dt>${dd(big(r.taxes_a_year))}</dl>
-      <p class="foot" style="margin-top:10px">Extra homes = homes permitted under current law × supply response × saving ÷ a new home's value, county by county. Public cost: the saving on every home current law expects, less the fees the extra homes still pay.</p>`;
   }
 
   // --- Refresh and year ---
@@ -313,14 +431,17 @@ const POLICY = (function(){
 
   // --- Wiring ---
   function build(){
-    shell(); buildUSMap();
+    shell(); buildUSMap(); buildChart();
+    document.querySelectorAll("#tab-policy [data-chart]").forEach(b=>b.onclick=()=>{ chartMode=b.dataset.chart; document.querySelectorAll("#tab-policy [data-chart]").forEach(x=>x.setAttribute("aria-pressed",x===b)); updateNumbers(true); });
+    document.getElementById("bracket").onchange=e=>{ showBracket=e.target.checked; updateNumbers(true); };
+    document.getElementById("resetadj").onclick=()=>{ EST_DIALS(active).forEach(d=>settings[active][d.k]=defaultsNow[active][d.k]); compute(active); syncDials(active); updateNumbers(true); };
     document.getElementById("ex-state").onchange=e=>{ collapsed=true; location.hash = "policy/"+e.target.value; };
     document.getElementById("histbtn").onclick=e=>{ const h=document.getElementById("history"), open=h.classList.toggle("hidden")===false; e.target.setAttribute("aria-expanded",open); if(open) drawHistory(); };
     built=true;
   }
   /** Load state f into every part of the page. */
   function loadState(f){
-    fips=f; M.setState(f); selCounty=null; year=O; proposal = stateResults() ? feeDefaults() : {}; computeFee(); buildMap(); refresh(); drawProposal();
+    fips=f; M.setState(f); selCounty=null; year=O; buildMap(); refresh(); loadReforms();
     if(!document.getElementById("history").classList.contains("hidden")) drawHistory();
   }
   function show(f){
@@ -334,5 +455,5 @@ const POLICY = (function(){
   }
   RENDER.policy = build;
   RENDER.policy_sub = sub => { const f = sub && /^\d\d$/.test(sub) && +sub<60 ? sub : SITE.states[0]; show(f); };
-  return { refresh: ()=>built && cpaths && refresh() };
+  return { refresh: ()=>{ if(built && cpaths){ refresh(); if(stateResults()) updateNumbers(false); } } };
 })();

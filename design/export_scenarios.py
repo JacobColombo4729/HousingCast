@@ -90,6 +90,7 @@ def main():
             if f.endswith("000"):
                 # Permits not tied to a county: in the state's totals, so the Policy tab's dials need them too.
                 unattributed = {"baseline": clean(res.loc[f, "baseline, 5 years"]), "fee_homes": clean(res.loc[f, "Fee cut, central"]),
+                                "path": [clean(v, 6) for v in ns["BASE_PATH"].get(f, [])],
                                 "tax_rate": clean(c["tax rate"], 9), "new_home_value": clean(c["new-home value"])}
                 continue
             counties[f] = {"name": c["county"], "single_family": clean(c["single-family homes"]),
@@ -99,6 +100,10 @@ def main():
                            "adu_homes": clean(res.loc[f, "ADUs, central"]), "mid_homes": clean(res.loc[f, "2-6 homes, central"]),
                            "fee_homes": clean(res.loc[f, "Fee cut, central"]), "baseline": clean(res.loc[f, "baseline, 5 years"]),
                            "tax_rate": clean(c["tax rate"], 9), "new_home_value": clean(c["new-home value"]),
+                           # Homes a year under current law, and whether each kind pays for itself (for the Policy tab's dials).
+                           "path": [clean(v, 6) for v in ns["BASE_PATH"].get(f, [])],
+                           "adu_pays": None if c["ADU pays"] != c["ADU pays"] else bool(c["ADU pays"]),
+                           "mid_pays": None if c["2-6 pays"] != c["2-6 pays"] else bool(c["2-6 pays"]),
                            # The pieces of each size's room, for the duplex-to-triplex breakdown (notebook 12, section 4b).
                            "sizes": {str(h): {p: clean(c.get(f"{p}, {h} homes")) for p in ("value", "land", "construction", "soft costs", "measured")}
                                      for h in range(2, 7) if f"value, {h} homes" in c and c.get(f"value, {h} homes") == c.get(f"value, {h} homes")},

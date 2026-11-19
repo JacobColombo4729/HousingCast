@@ -1,45 +1,94 @@
 "use strict";
 /** @file The Policy tab's dials: the model's own formulas, recomputed in the page for a proposed law.
 
-   The model (src/housing_model/scenarios.py, run by assemble.py) writes each county's pieces to
-   data/scenarios.js. These functions apply the same formulas to those pieces with the settings a
-   reader chooses, so a proposal that differs from the challenge's scenario can be estimated on the
-   spot. At the challenge's settings they give exactly the model's numbers: tests/test_dials.py runs
-   this file against scenarios.js and fails if any county or total differs. Why it matters: the dials
-   cannot drift from the model, which is what went wrong with the earlier in-page simulator.
-   No drawing here; policy.js draws the dials and their results. */
+   The model (src/housing_model/scenarios.py and projects.py, run by assemble.py) writes each
+   county's pieces to data/scenarios.js: homes a year under current law, single-family homes each
+   reform newly reaches, and the land, construction, soft costs and value of a typical ADU and of
+   2 to 6 home buildings. These functions apply the model's formulas to those pieces with the
+   settings a reader chooses, so a version of a law that differs from the challenge's scenario can be
+   estimated on the spot, year by year. At the challenge's settings they give exactly the model's
+   numbers: tests/test_dials.py runs this file against scenarios.js and fails if any county or total
+   differs. Why it matters: the dials cannot drift from the model, which is what went wrong with the
+   earlier in-page simulator. No drawing here; policy.js draws the cards, dials and chart. */
 const DIALS = (function(){
+  const KEYS = ["fee", "mid", "adu"];
   /** The places a state's homes are counted: its counties, plus permits not tied to a county. */
-  const places = ST => Object.values(ST.counties).concat(ST.unattributed ? [ST.unattributed] : []);
+  const places = ST => Object.entries(ST.counties).concat(ST.unattributed ? [["unattributed", ST.unattributed]] : []);
 
-  /** Extra homes permitted over the horizon when a cost falls: scenarios.cost_cut_homes. */
-  const costCutHomes = (baseline, saving, price, response) => price > 0 ? baseline * response * saving / price : 0;
+  /** The share of the full yearly uptake reached in each year: scenarios.ramp. */
+  function ramp(first, horizon, fullBy = 4){
+    const steps = Math.max(fullBy - 1, 1);
+    return Array.from({length: horizon}, (_, i) => Math.min(1, first + (1 - first) * i / steps));
+  }
+  /** Soft costs on land and construction at a share of total cost: projects.soft_costs. */
+  const softCosts = (hard, share) => hard * share / (1 - share);
+  /** What one home leaves after land, construction and soft costs, before fees (D-128). */
+  const room = (p, share, constructionScale = 1) => {
+    if (!p || p.value == null || p.construction == null) return null;
+    const construction = p.construction * constructionScale, land = p.land || 0;
+    return p.value - land - construction - softCosts(land + construction, share);
+  };
 
-  /** Fees the public forgoes, net: scenarios.net_public_cost_of_fee_cut. */
-  const netPublicCost = (baseline, extra, saving, stillPaid) => saving * baseline - stillPaid * extra;
-
-  /**
-   * The fee cut for one state at the chosen settings (D-132).
-   * @param {object} ST - window.SCENARIOS.states[fips].
-   * @param {{fee:number, cut:number, response:number}} s - fee per home today, share cut, supply response.
-   * @returns {{saving:number, counties:Object<string,number>, central:number, public_cost:number,
-   *   cost_per_extra_home:number, taxes_a_year:number}}
-   */
-  function fee(ST, s){
-    const saving = s.fee * s.cut, still = s.fee - saving, counties = {};
-    let central = 0, baseline = 0, taxes = 0;
-    for (const [f, c] of Object.entries(ST.counties)) counties[f] = costCutHomes(c.baseline, saving, c.new_home_value, s.response);
-    for (const c of places(ST)) {
-      const extra = costCutHomes(c.baseline, saving, c.new_home_value, s.response);
-      central += extra; baseline += c.baseline; taxes += extra * c.new_home_value * c.tax_rate;
-    }
-    const cost = netPublicCost(baseline, central, saving, still);
-    return {saving, counties, central, public_cost: cost, cost_per_extra_home: central > 0 ? cost / central : null, taxes_a_year: taxes};
+  /** The settings each reform starts at: the challenge's scenario and our central estimates. */
+  function defaults(ST, A){
+    const est = {first: A.uptake_ramp_first_year_share.value, soft: A.soft_cost_share.value};
+    return {
+      fee: {fee: ST.fee.benchmark, cut: ST.fee.cut, response: A.supply_response_to_cost.value},
+      mid: {reach: 1, perlot: 6, rate: A.middle_housing_uptake.value, low_rate: A.middle_housing_uptake.low, ...est},
+      adu: {reach: 1, size: A.adu_size_square_feet.value, rate: A.adu_uptake.value, low_rate: A.adu_uptake.low, ...est}};
   }
 
-  /** The challenge's settings for a state, from its state pack and our central estimate. */
-  const feeDefaults = (ST, A) => ({fee: ST.fee.benchmark, cut: ST.fee.cut, response: A.supply_response_to_cost.value});
+  /** Whether a county's typical project pays for itself at these settings (true, false, or null if it cannot be judged). */
+  function pays(key, c, s, A){
+    if (key === "adu") { const r = room(c.adu, s.soft, s.size / A.adu_size_square_feet.value); return r == null ? null : r >= 0; }
+    const rooms = Object.entries(c.sizes || {}).filter(([h]) => +h <= s.perlot).map(([, p]) => room(p, s.soft)).filter(r => r != null);
+    return rooms.length ? Math.max(...rooms) >= 0 : null;
+  }
 
-  return {fee, feeDefaults, places};
+  /**
+   * One reform for one state at the chosen settings: extra homes permitted a year and in total, low,
+   * central and high, by county; and for the fee cut, its money.
+   * @param {object} ST - window.SCENARIOS.states[fips].
+   * @param {string} key - "fee", "mid" or "adu".
+   * @param {object} s - the reform's settings (see defaults).
+   * @param {object} A - window.SCENARIOS.assumptions.
+   * @returns {{years: Array<{p10:number,p50:number,p90:number}>, total: {p10:number,p50:number,p90:number},
+   *   counties: Object<string,number>, pays: Object<string,?boolean>, money: ?object}}
+   */
+  function compute(ST, key, s, A){
+    const H = A.horizon_years.value, years = Array.from({length: H}, () => ({p10: 0, p50: 0, p90: 0}));
+    const counties = {}, paysBy = {};
+    let money = null;
+    if (key === "fee") {
+      const saving = s.fee * s.cut, R = A.supply_response_to_cost;
+      let baseline = 0, central = 0, taxes = 0;
+      for (const [f, c] of places(ST)) {
+        const per = (c.path || []).map(b => c.new_home_value > 0 ? b * saving / c.new_home_value : 0);
+        per.forEach((v, t) => { years[t].p10 += v * R.low; years[t].p50 += v * s.response; years[t].p90 += v * R.high; });
+        const extra = per.reduce((a, b) => a + b, 0) * s.response;
+        if (f !== "unattributed") counties[f] = extra;
+        baseline += c.baseline; central += extra; taxes += extra * c.new_home_value * c.tax_rate;
+      }
+      const cost = saving * baseline - (s.fee - saving) * central;
+      money = {saving, public_cost: cost, cost_per_extra_home: central > 0 ? cost / central : null, taxes_a_year: taxes};
+    } else {
+      const U = key === "adu" ? A.adu_uptake : A.middle_housing_uptake, R = A.uptake_ramp_first_year_share;
+      const central = ramp(s.first, H), high = ramp(R.high, H);
+      for (const [f, c] of Object.entries(ST.counties)) {
+        const eligible = (key === "adu" ? c.eligible_adu : c.eligible_mid) * s.reach / 1000, p = pays(key, c, s, A);
+        paysBy[f] = p;
+        let total = 0;
+        for (let t = 0; t < H; t++) {
+          const mid = p === true ? eligible * s.rate * central[t] : eligible * s.low_rate;
+          years[t].p10 += eligible * U.low; years[t].p50 += mid; years[t].p90 += eligible * U.high * high[t]; total += mid;
+        }
+        counties[f] = total;
+      }
+    }
+    const sum = k => years.reduce((a, y) => a + y[k], 0);
+    return {years, total: {p10: sum("p10"), p50: sum("p50"), p90: sum("p90")}, counties, pays: paysBy, money};
+  }
+
+  return {KEYS, defaults, compute, ramp, room, pays};
 })();
 if (typeof module !== "undefined") module.exports = DIALS;
