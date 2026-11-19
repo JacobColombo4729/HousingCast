@@ -14,7 +14,9 @@
    challenge's scenario) and assumption dials (our estimates, from config/parameters.yaml).
    The range is v4's: the model re-run with 600 fixed-seed random draws of the uncertain inputs
    around the current settings (a Monte Carlo simulation), shown as the 80% range (10th to 90th
-   percentile) with the median as the line. Why it matters: every number on the Policy tab comes from here. */
+   percentile) with the median as the line. Why it matters: every number on the Policy tab comes from here. 
+   Since 2026-11-19 the State explorer uses only the baseline here (by county and city); the reform
+   preview is no longer shown, because the model's own results (data/scenarios.js) replaced it. */
 const MODEL = (function(){
   const SITE = window.SITE, PAR = SITE.params, H = 5, ORIGIN = 2026;
   const S = { origin: ORIGIN };

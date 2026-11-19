@@ -103,7 +103,10 @@ def main():
                            "adu": {p: clean(c.get(f"{p}, ADU")) for p in ("value", "land", "construction", "soft costs")}}
         sens = sensitivity[sensitivity["state"] == abbr]
         permits_a_year = ns["by_type"].loc[abbr]
+        fee = ns["fee_setting"][abbr]
         out["states"][fips] = {"abbr": abbr, "baseline": clean(totals["baseline, 5 years"]), "scenarios": scenarios, "counties": counties,
+                               # The challenge's fee per home and the share cut, from the state pack (Project tab).
+                               "fee": {"benchmark": clean(fee["benchmark_fee"]), "cut": clean(fee["benchmark_cut"])},
                                "permits_a_year": {k: clean(v) for k, v in permits_a_year.items()},
                                "small_building_ratio": {str(h): clean(v) for h, v in ns["SMALL_BUILDING_RATIO"][abbr].items()},
                                "sensitivity": [{"scenario": r["scenario"], "input": r["input"], "low": clean(r["low"]),

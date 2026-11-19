@@ -1,0 +1,144 @@
+"use strict";
+/** @file Draw the Project tab: the typical project behind a county's number, line by line.
+
+   A reader picks a state, a county and a project: a new house under current law (status quo), the
+   same house with the challenge's fee reduction, an ADU, or a building of 2 to 6 homes (2, 3, 4 to 6,
+   or all sizes combined). The tab shows what one home costs to build (land, construction, soft
+   costs), what it is worth, what is left, and how the model turns that into the county's extra homes
+   permitted. Why it matters: every county number on the dashboard can be traced to a project a
+   builder or a homeowner would recognise. Numbers are the model's own (window.SCENARIOS, written by
+   design/export_scenarios.py from src/housing_model/assemble.py); nothing is computed here but sums. */
+
+// --- Choices ---
+const PJ_PROJECTS = [["status","Status quo"],["fee","Fee reduction"],["adu","ADU"],["mid","2-6 homes"]];
+const PJ_UNITS = [["2","2 homes"],["3","3 homes"],["4-6","4-6 homes"],["all","Combined"]];
+const PJ_SIZES = {"2":["2"], "3":["3"], "4-6":["4","5","6"], "all":["2","3","4","5","6"]};
+
+RENDER.project = function(){
+  const S = window.SCENARIOS, states = Object.keys(S.states);
+  const opt = (list) => list.map(([k,n])=>`<option value="${k}">${n}</option>`).join("");
+  document.getElementById("tab-project").innerHTML = `<div class="wrap"><section style="padding-bottom:10px"><div class="kicker">Project</div><h1>The typical project behind a county's number</h1>
+    <p class="dek">What one new home costs to build in a county, what it is worth and what is left, for each of the challenge's reforms, and how the model turns that into extra homes permitted. These are the model's own numbers; the Research tab explains each line's source.</p>
+    <div class="row pj-ctl" style="gap:12px;flex-wrap:wrap">
+      <label class="xb-l">State <select id="pj-state">${states.map(f=>`<option value="${f}">${esc(window.STATE_DATA[f].name)}</option>`).join("")}</select></label>
+      <label class="xb-l">County <select id="pj-county"></select></label>
+      <label class="xb-l">Project <select id="pj-kind">${opt(PJ_PROJECTS)}</select></label>
+      <label class="xb-l" id="pj-units-l">Homes in the building <select id="pj-units">${opt(PJ_UNITS)}</select></label>
+    </div></section><div id="pj-body"></div></div>`;
+  const go = () => { const v = id => document.getElementById(id).value, k = v("pj-kind");
+    location.hash = `project/${v("pj-state")}/${v("pj-county")}/${k}` + (k==="mid" ? `/${v("pj-units")}` : ""); };
+  document.getElementById("pj-state").onchange = () => { location.hash = `project/${document.getElementById("pj-state").value}//${document.getElementById("pj-kind").value}`; };
+  ["pj-county","pj-kind","pj-units"].forEach(id => document.getElementById(id).onchange = go);
+};
+
+RENDER.project_sub = function(sub){
+  const S = window.SCENARIOS, [f0,c0,k0,u0] = (sub||"").split("/");
+  const f = S.states[f0] ? f0 : Object.keys(S.states)[0], ST = S.states[f], D = window.STATE_DATA[f];
+  const ids = Object.keys(ST.counties).filter(i=>ST.counties[i].house && ST.counties[i].house.value!=null).sort((a,b)=>ST.counties[b].single_family-ST.counties[a].single_family);
+  const c = ids.includes(f+c0) ? f+c0 : ids.includes(c0) ? c0 : ids[0];
+  const kind = PJ_PROJECTS.some(([k])=>k===k0) ? k0 : "status", units = PJ_SIZES[u0] ? u0 : "all";
+  document.getElementById("pj-state").value = f;
+  document.getElementById("pj-county").innerHTML = ids.map(i=>`<option value="${i.slice(2)}" ${i===c?"selected":""}>${esc(ST.counties[i].name)}</option>`).join("");
+  document.getElementById("pj-kind").value = kind;
+  document.getElementById("pj-units").value = units;
+  document.getElementById("pj-units-l").classList.toggle("hidden", kind!=="mid");
+  const C = ST.counties[c], A = S.assumptions, O = MODEL.S.origin, yrs = `${O}-${O+4}`;
+  const money = v => (v<0?"−$":"$")+fmt0(Math.abs(v)), pct = v => Math.round(v*100)+"%";
+  const fee = ST.fee.benchmark, cutFee = fee*(1-ST.fee.cut), saving = fee-cutFee;
+  const room = p => p.value - p.land - p.construction - p["soft costs"];
+  const where = `${esc(C.name)}, ${esc(D.name)}`;
+  let html;
+
+  /** A cost-and-value table for one or more projects: columns are projects, rows the lines. */
+  function table(cols, opts={}){
+    const wide = cols.length >= 3, notes = [];   // with many columns, sources go under the table, not beside it
+    const row = (name, f, note, bold) => { if(wide && note) notes.push([name, note]);
+      return `<tr${bold?' style="font-weight:700"':""}><td>${name}</td>${cols.map(([,p])=>`<td class="n" style="white-space:nowrap">${f(p)}</td>`).join("")}${wide?"":`<td class="sub" style="margin:0">${note||""}</td>`}</tr>`; };
+    const feeRows = opts.fees!=null ? row("Fees", ()=>money(opts.fees), opts.feeNote) : "";
+    const total = p => p.land + p.construction + p["soft costs"] + (opts.fees||0);
+    const body = `${row("Land", p=>money(p.land), opts.landNote)}
+      ${row("Construction", p=>money(p.construction), opts.conNote)}
+      ${row("Soft costs", p=>money(p["soft costs"]), opts.softNote)}
+      ${feeRows}
+      ${row("Total cost", p=>money(total(p)), "", true)}
+      ${row(opts.valueName||"Value", p=>money(p.value), opts.valueNote)}
+      ${row(opts.fees!=null ? "Left after fees" : "Left before fees", p=>`<span style="color:var(${p.value-total(p)>=0?"--checked":"--bad"})">${money(p.value-total(p))}</span>`, opts.leftNote, true)}
+      ${opts.building ? row("Left for the whole building", p=>money((p.value-total(p))*p.homes), "per home × homes in the building") : ""}`;
+    return `<div class="tablewrap"><table><thead><tr><th>Per home</th>${cols.map(([h,,best])=>`<th class="n"${best?' style="color:var(--accent)"':""}>${h}${best?" ✓":""}</th>`).join("")}${wide?"":"<th>Where it comes from</th>"}</tr></thead><tbody>
+      ${body}</tbody></table></div>${wide?`<dl class="pj-notes" style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;color:var(--ink-2);margin:12px 0">${notes.map(([n,t])=>`<dt style="font-weight:600">${n}</dt><dd style="margin:0">${t}</dd>`).join("")}</dl>`:""}`;
+  }
+  /** Cost stacked against value, one pair of bars per column. */
+  function bars(cols, fees){
+    const pieces = [["land","--c-fees"],["construction","--data"],["soft costs","--warn"]].concat(fees?[["fees","--accent"]]:[]);
+    const feeOf = i => fees ? fees[i] : 0, cost = (p,i) => p.land + p.construction + p["soft costs"] + feeOf(i);
+    const max = d3.max(cols, ([,p],i)=>Math.max(cost(p,i), p.value)), x = d3.scaleLinear([0,max],[0,440]);
+    const svg = d3.select("#pj-bars").attr("viewBox",`0 0 560 ${cols.length*62+10}`);
+    cols.forEach(([h,p],i)=>{ const y=i*62+6; let acc=0;
+      svg.append("text").attr("x",0).attr("y",y+14).attr("font-size",12).style("fill","var(--ink-2)").text(h);
+      pieces.forEach(([k,col])=>{ const v = k==="fees" ? feeOf(i) : p[k]; svg.append("rect").attr("x",110+x(acc)).attr("y",y).attr("width",Math.max(0,x(v))).attr("height",20).attr("fill",`var(${col})`).append("title").text(`${k}: ${money(v)}`); acc+=v; });
+      svg.append("rect").attr("x",110).attr("y",y+24).attr("width",Math.max(0,x(Math.max(0,p.value)))).attr("height",20).attr("fill","var(--checked)").attr("opacity",.7).append("title").text(`value: ${money(p.value)}`);
+      svg.append("text").attr("x",104).attr("y",y+14).attr("text-anchor","end").attr("font-size",10).style("fill","var(--ink-2)").text("cost");
+      svg.append("text").attr("x",104).attr("y",y+38).attr("text-anchor","end").attr("font-size",10).style("fill","var(--ink-2)").text("value"); });
+    document.getElementById("pj-legend").innerHTML = pieces.map(([k,col])=>`<span><i style="background:var(${col})"></i>${k[0].toUpperCase()+k.slice(1)}</span>`).join("")+`<span><i style="background:var(--checked);opacity:.7"></i>Value</span>`;
+  }
+  const card = (title, body) => `<div class="card"><h3>${title}</h3>${body}</div>`;
+  const stat = (n, label, col) => `<div style="font-family:var(--serif);font-size:30px;font-weight:700;color:var(${col||"--ink"})">${n}</div><p class="sub" style="margin:0 0 8px">${label}</p>`;
+  const houseNotes = {landNote:"The county's typical lot: lot size × land value per square foot (FHFA)", conNote:"What builders declare on permits for a new house (Census, 2021-2025)",
+    softNote:`${pct(A.soft_cost_share_single_family.value)} of total cost, a production builder's`, valueNote:"New homes' median sale price in the Census division, scaled to the county's newer homes (Survey of Construction, ACS)"};
+  let cols;
+
+  if(kind==="status" || kind==="fee"){
+    const H = C.house, cut = kind==="fee";
+    cols = cut ? [["Current law", H, false], ["Fee reduction", H, true]] : [["New house", H, false]];
+    const left = H.value - H.land - H.construction - H["soft costs"];
+    const tbl = cut
+      ? `<div class="tablewrap"><table><thead><tr><th>Per home</th><th class="n">Current law</th><th class="n" style="color:var(--accent)">Fee reduction</th><th>Where it comes from</th></tr></thead><tbody>
+          <tr><td>Land</td><td class="n">${money(H.land)}</td><td class="n">${money(H.land)}</td><td class="sub">${houseNotes.landNote}</td></tr>
+          <tr><td>Construction</td><td class="n">${money(H.construction)}</td><td class="n">${money(H.construction)}</td><td class="sub">${houseNotes.conNote}</td></tr>
+          <tr><td>Soft costs</td><td class="n">${money(H["soft costs"])}</td><td class="n">${money(H["soft costs"])}</td><td class="sub">${houseNotes.softNote}</td></tr>
+          <tr><td>Fees</td><td class="n">${money(fee)}</td><td class="n">${money(cutFee)}</td><td class="sub">The challenge's benchmark, ${money(fee)} a home, cut by ${pct(ST.fee.cut)}</td></tr>
+          <tr style="font-weight:700"><td>Total cost</td><td class="n">${money(H.land+H.construction+H["soft costs"]+fee)}</td><td class="n">${money(H.land+H.construction+H["soft costs"]+cutFee)}</td><td></td></tr>
+          <tr><td>Value</td><td class="n">${money(H.value)}</td><td class="n">${money(H.value)}</td><td class="sub">${houseNotes.valueNote}</td></tr>
+          <tr style="font-weight:700"><td>Left after fees</td><td class="n">${money(left-fee)}</td><td class="n">${money(left-cutFee)}</td><td class="sub">The builder keeps ${money(saving)} more a home</td></tr></tbody></table></div>`
+      : table(cols, {...houseNotes, fees: fee, feeNote:`The challenge's benchmark for all fees, ${money(fee)} a home`});
+    const side = cut
+      ? card("How the saving becomes extra homes", `${stat("+"+fmt0(r50(C.fee_homes)), `extra homes permitted in ${esc(C.name)}, ${yrs}`, "--c-fees")}
+          <p>Saving ÷ value: ${money(saving)} ÷ ${money(H.value)} = <b>${(saving/H.value*100).toFixed(1)}%</b> of a new home's price.</p>
+          <p>Extra homes = homes permitted under current law (${fmt0(r50(C.baseline))} over five years) × supply response (${A.supply_response_to_cost.value}; range ${A.supply_response_to_cost.low} to ${A.supply_response_to_cost.high}) × ${(saving/H.value*100).toFixed(1)}% = <b>${fmt0(r50(C.fee_homes))}</b>.</p>
+          <p class="sub">Public cost: fees forgone on every home permitted, less the fees the extra homes still pay: ${money(saving)} × ${fmt0(r50(C.baseline))} − ${money(cutFee)} × ${fmt0(r50(C.fee_homes))} ≈ <b>${money(Math.round((saving*C.baseline - cutFee*C.fee_homes)/1e6)*1e6)}</b> over five years, about ${money(Math.round((saving*C.baseline - cutFee*C.fee_homes)/C.fee_homes/1000)*1000)} per extra home.</p>`)
+      : card("Under current law", `${stat(fmt0(r50(C.baseline)), `homes permitted in ${esc(C.name)}, ${yrs} (the tested baseline)`)}
+          <p>The typical new house leaves <b>${money(left)}</b> before fees (${pct(left/H.value)} of its value) and <b>${money(left-fee)}</b> after the challenge's ${money(fee)} in fees.</p>
+          <p class="sub">The baseline is the county's own permit history, not this project: these lines show what a builder faces today, the starting point for the reforms.</p>`);
+    html = `<div class="grid cols2"><div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">${cut?"A new house with the fee reduction":"A new house under current law"}</h2>${tbl}<svg id="pj-bars" style="width:100%;max-width:620px"></svg><div class="legend" id="pj-legend"></div></div><div class="grid" style="align-content:start">${side}</div></div>`;
+  }
+  else if(kind==="adu"){
+    const P = C.adu, left = room(P), pays = left >= 0;
+    cols = [["ADU", P, false]];
+    const tbl = table(cols, {landNote:"None: the homeowner already owns the lot",
+      conNote:`The county's new-house cost per sq ft × ${A.adu_cost_ratio.value} (small homes cost more per sq ft) × ${fmt0(A.adu_size_square_feet.value)} sq ft`,
+      softNote:`${pct(A.soft_cost_share.value)} of total cost`, valueName:"Loan its rent can carry",
+      valueNote:`1-bedroom rent less vacancy, ${money(A.operating_cost_single_home.value)} a year of operating costs and property taxes, over 30 years at ${(S.inputs.mortgage_rate*100).toFixed(1)}%`,
+      leftNote:"Positive: the rent repays the loan that builds it"});
+    html = `<div class="grid cols2"><div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">An ADU, built by the homeowner: ${pays?"pays for itself":"does not pay for itself"}</h2>${tbl}<svg id="pj-bars" style="width:100%;max-width:620px"></svg><div class="legend" id="pj-legend"></div>
+      <p class="foot">Before fees: the model's test leaves fees out. ${P.value<0?"Here the rent does not even cover operating costs and taxes, so it carries no loan.":""}</p></div>
+      <div class="grid" style="align-content:start">${card("How the county's extra ADUs are counted", `${stat("+"+fmt0(r50(C.adu_homes)), `extra ADUs permitted in ${esc(C.name)}, ${yrs}`, "--c-adu")}
+        <p>Single-family homes the reform newly reaches: <b>${fmt0(r50(C.eligible_adu))}</b> of ${fmt0(r50(C.single_family))}${C.eligible_adu<C.single_family?" (state law already allows ADUs on the rest)":""}.</p>
+        <p>× <b>${pays?A.adu_uptake.value:A.adu_uptake.low}</b> ADUs a year per 1,000 of them (${pays?"the central rate, because the typical ADU pays for itself here":"the low rate, held flat, because the typical ADU does not pay for itself here"}), ${pays?`built up over the first years (${pct(A.uptake_ramp_first_year_share.value)} in year one, full by year four)`:"for five years"}.</p>`)}</div></div>`;
+  }
+  else {
+    const sizes = PJ_SIZES[units].filter(h=>C.sizes[h]), best = String(C.mid_best_size);
+    cols = sizes.map(h=>[`${h} homes${C.sizes[h].measured?"":" *"}`, {...C.sizes[h], homes:+h}, units==="all" && h===best]);
+    const tbl = table(cols, {landNote:"The county's typical lot, shared among the homes on it",
+      conNote:`The new-house cost × ${ST.small_building_ratio["2"].toFixed(2)} for a duplex home, × ${ST.small_building_ratio["3"].toFixed(2)} for 3 or more (Census permits)`,
+      softNote:`${pct(A.soft_cost_share.value)} of total cost, a small builder's`, valueNote:"What lenders relied on for buildings of that size, per home (HMDA), raised halfway toward newer units' rents", building:true});
+    const pays = C.mid_room >= 0;
+    html = `<div class="grid ${sizes.length>=3?"":"cols2"}"><div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">${units==="all"?"Buildings of 2 to 6 homes":PJ_UNITS.find(([k])=>k===units)[1].replace(" homes"," home")+" buildings"}, built by a small builder</h2>${tbl}<svg id="pj-bars" style="width:100%;max-width:620px"></svg><div class="legend" id="pj-legend"></div>
+      <p class="foot">Before fees: the model's test leaves fees out.${sizes.some(h=>!C.sizes[h].measured)?" * 5 and 6 homes continue the trend from 2 to 4 homes; lenders' records have too few buildings of that size to measure.":""}${C.values_from&&C.values_from!=="county"?` Lenders' values here: ${esc(C.values_from)}.`:""}</p></div>
+      <div class="grid" style="align-content:start">${card("How the county's extra homes are counted", `${stat("+"+fmt0(r50(C.mid_homes)), `extra homes in 2-6 home buildings permitted in ${esc(C.name)}, ${yrs}`, "--c-mmh")}
+        <p>The model judges the best size for the county: here <b>${best} homes</b>, leaving ${money(C.mid_room)} a home, so the typical building ${pays?"pays for itself":"does not pay for itself"}.</p>
+        <p>Single-family homes the reform newly reaches: <b>${fmt0(r50(C.eligible_mid))}</b> × <b>${pays?A.middle_housing_uptake.value:A.middle_housing_uptake.low}</b> homes a year per 1,000 (${pays?"the central rate, built up over the first years":"the low rate, held flat"}).</p>
+        ${units!=="all"?`<p class="sub">The extra homes are for 2 to 6 home buildings together: the uptake rates come from reforms that counted them together, so the model does not split them by size.</p>`:""}`)}</div></div>`;
+  }
+  document.getElementById("pj-body").innerHTML = `<section>${html}</section>`;
+  bars(cols.map(([h,p])=>[h.replace(" *",""),p]), kind==="status" ? [fee] : kind==="fee" ? [fee, cutFee] : null);
+};
