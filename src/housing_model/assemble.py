@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 # The results build() returns, by the notebook's names for them.
 RESULTS = ("res", "state", "roi", "exposure", "sensitivity", "STATES", "params", "MORTGAGE", "division_sale",
-           "division_acs", "by_type", "SMALL_BUILDING_RATIO", "base", "fee_setting", "BASE_PATH", "places", "packs", "DIVISION")
+           "division_acs", "by_type", "SMALL_BUILDING_RATIO", "base", "fee_setting", "BASE_PATH", "BASE_LEVEL", "places", "packs", "DIVISION")
 
 
 def build(raw=None):
@@ -65,7 +65,7 @@ def build(raw=None):
         SMALL_BUILDING_RATIO[abbr] = {2: r['2'], **{h: r['3-4'] for h in (3, 4, 5, 6)}}
         print(abbr, 'small-building ratios:', round(r['2'], 2), round(r['3-4'], 2), r['from'])
     # --- 1. Baseline: homes permitted over five years under current law, by county (D-136) ---
-    (base_rows, BASE_PATH) = ([], {})
+    (base_rows, BASE_PATH, BASE_LEVEL) = ([], {}, {})
     for abbr in STATES:
         result = baseline.for_state(abbr, RAW / 'census_bps_county')
         county = pd.DataFrame(result['counties']).groupby('county_fips')[['horizon_low', 'horizon', 'horizon_high']].sum()
@@ -74,6 +74,7 @@ def build(raw=None):
         for row in result['counties']:
             key = STATES[abbr] + row['county_fips']
             BASE_PATH[key] = [x + y for (x, y) in zip(BASE_PATH.get(key, [0.0] * HORIZON), row['path'])]
+            BASE_LEVEL[key] = BASE_LEVEL.get(key, 0.0) + row['level']
         statewide = sum((r['horizon'] for r in result['state']))
         print(f"{abbr}: method {result['choice']}; counties sum to {county['horizon'].sum():,.0f} homes over {HORIZON} years; the statewide series alone projects {statewide:,.0f} ({county['horizon'].sum() / statewide - 1:+.1%})")
     base = pd.concat(base_rows)

@@ -24,7 +24,7 @@ Every assumed number is named in `config/parameters.yaml` or a state pack (`conf
 | Assumption | Value / choice | Rationale | Source |
 | ---------- | -------------- | --------- | ------ |
 | Horizon | 5 years (2026-2030) | The challenge's horizon | SCOPE-4 |
-| Baseline | Each county's permits projected flat or on trend, whichever tested better on history; the state is the sum of its counties; range from past forecast misses | Simple rules beat complex ones on 2009-2020 backtests | Notebook 1; D-116, D-118, D-120, D-136 |
+| Baseline | Each county's permits projected flat, on trend or on a fading trend, whichever tested better on history; the state is the sum of its counties; range from past forecast misses | Simple rules beat complex ones on 2009-2020 backtests | Notebook 1; D-116, D-118, D-120, D-136 |
 | ADU uptake | 1.7 new ADUs a year per 1,000 newly eligible single-family homes (0.44 to 2.6) | Arizona's own first year under HB 2720 (Mesa, Tempe), scaled for the ramp; California as the high end | Notebooks 3, 6; D-133 |
 | 2-6 home uptake | 0.8 homes a year per 1,000 newly eligible single-family homes (0.2 to 2.7) | Minneapolis after its 2020 reform; Portland as the high end | R2, R9; D-133 |
 | Ramp | 25% of the full rate in year one (15% to 35%), full by year four | Projects in design used the old rules | California, Seattle; notebooks 4, 6 |
@@ -47,7 +47,7 @@ Cleaning, each shown in a notebook: ACS figures are used only where Esri's relia
 
 For each county, then summed to the state:
 
-1. **Baseline.** Homes permitted a year under current law, projected from each county's history (flat or trend), with a range from how far past forecasts missed.
+1. **Baseline.** Homes permitted a year under current law, projected from each county's history (flat, trend or fading trend), with a range from how far past forecasts missed.
 2. **Typical projects.** For a new house, an ADU and a home in a 2-6 home building: land, construction, fees and soft costs against what the home is worth (or, for an ADU, the loan its rent can carry). The difference is the **room** the project leaves, in dollars per home.
 3. **Newly allowed homes (ADUs, 2-6 homes).** Single-family homes the reform newly reaches (in Arizona, outside what HB 2720, HB 2928 and HB 2721 already cover) × the uptake rate, over five years. Where the typical project leaves room, the central rate builds up along the ramp; where it does not, the low rate, an early-year level, is held flat. A county without its own construction value uses its state's, so every county is judged.
 4. **Cost cuts (fees).** The baseline's permits × the supply response × the saving as a share of a new home's price. The published elasticities describe the housing stock over decades; applying them to yearly permits for five years is a short-run translation, supported by new construction's short-run response in R43 and bracketing R44's stock response.

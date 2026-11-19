@@ -1,11 +1,17 @@
 """Projects the homes each county would permit over the next five years under current law: the baseline.
 
-Every policy scenario is measured against this baseline (challenge requirement SCOPE-2). Two simple
+Every policy scenario is measured against this baseline (challenge requirement SCOPE-2). Simple
 methods are tried, and the data decide between them (D-116):
 
 - **flat:** the average yearly number of homes over the last few years, held steady;
 - **trend:** the growth (or decline) of recent years, fitted as a steady yearly rate and continued,
-  capped so a boom or a bust cannot run away.
+  capped so a boom or a bust cannot run away;
+- **damped:** the same fitted trend, fading each year ahead (D-142), so a recent rise or fall is not
+  assumed to run on unchanged for five years.
+
+Two more versions exist only to be tested, and lost (notebooks/14_baseline_window.ipynb): **resistant**, a
+trend whose slope is the median of every pair of years' growth, so one unusual year cannot tilt it; and
+**from_last**, the fitted trend continued from the latest year's actual permits instead of the fitted line.
 
 Each method comes in a few versions, differing in how many past years they look at; the versions are
 fixed in advance in config/parameters.yaml, not tuned here. Every version is then tested on history:
@@ -19,6 +25,7 @@ covers; it is kept as its own row, so county rows add up to the state total.
 """
 
 import math
+import statistics
 from collections import defaultdict
 
 from housing_model import settings
@@ -52,15 +59,51 @@ def yearly_series(rows):
     return dict(series)
 
 
-def forecast(history, method, years, horizon, cap):
+def _fitted_trend(recent, cap):
+    """Fit a steady yearly rate through the logarithm of recent homes; return (latest fitted log level, slope).
+
+    A straight line through the logarithm of homes is a steady yearly rate of growth or decline. One is
+    added so years with no homes can be logged; callers take it off again. The slope is capped.
+    """
+    logs = [math.log(h + 1) for h in recent]
+    n = len(logs)
+    mean_x, mean_y = (n - 1) / 2, sum(logs) / n
+    spread = sum((x - mean_x) ** 2 for x in range(n))
+    slope = sum((x - mean_x) * (y - mean_y) for x, y in enumerate(logs)) / spread if spread else 0.0
+    slope = max(math.log(1 - cap), min(math.log(1 + cap), slope))
+    return mean_y + slope * (n - 1 - mean_x), slope
+
+
+def current_level(history, method, years, cap):
+    """The method's own estimate of the latest year's homes: where its forecast starts from.
+
+    For the flat methods this is the recent average; for the trend methods, the fitted line at the latest
+    year. It smooths out one unusual year, so changes measured from it show the forecast's direction and
+    not the luck of the last year (D-142).
+
+    Args:
+        history: Homes permitted each past year, oldest first.
+        method: "flat", "trend" or "damped".
+        years: How many of the latest years the method looks at.
+        cap: The trend's yearly cap.
+    """
+    recent = history[-years:]
+    if method == "flat":
+        return sum(recent) / len(recent)
+    return max(math.exp(_fitted_trend(recent, cap)[0]) - 1, 0.0)
+
+
+def forecast(history, method, years, horizon, cap, damping=None):
     """Forecast the next years from a list of past yearly homes, oldest first.
 
     Args:
         history: Homes permitted each past year, oldest first.
-        method: "flat" or "trend".
+        method: "flat", "trend", "damped", "resistant" or "from_last".
         years: How many of the latest years the method looks at.
         horizon: How many years ahead to forecast.
         cap: The largest yearly growth or decline the trend may continue, such as 0.15 for 15%.
+        damping: For "damped", the share of each year's trend carried into the next, such as 0.8: the
+            first year ahead moves by the full trend, the second by 0.8 of it, the third by 0.64, and so on.
 
     Returns:
         A list of forecast homes, one per year ahead.
@@ -71,18 +114,27 @@ def forecast(history, method, years, horizon, cap):
     recent = history[-years:]
     if method == "flat":
         return [sum(recent) / len(recent)] * horizon
-    if method != "trend":
+    if method == "resistant":
+        logs = [math.log(h + 1) for h in recent]
+        n = len(logs)
+        slopes = [(logs[j] - logs[i]) / (j - i) for i in range(n) for j in range(i + 1, n)]
+        slope = max(math.log(1 - cap), min(math.log(1 + cap), statistics.median(slopes) if slopes else 0.0))
+        level = statistics.median([y - slope * x for x, y in enumerate(logs)]) + slope * (n - 1)
+        return [max(math.exp(level + slope * h) - 1, 0.0) for h in range(1, horizon + 1)]
+    if method not in ("trend", "damped", "from_last"):
         raise ValueError(f"unknown baseline method {method!r}")
-    # A straight line through the logarithm of homes is a steady yearly rate of growth or decline.
-    # One is added so years with no homes can be logged; it is taken off again below.
-    logs = [math.log(h + 1) for h in recent]
-    n = len(logs)
-    mean_x, mean_y = (n - 1) / 2, sum(logs) / n
-    spread = sum((x - mean_x) ** 2 for x in range(n))
-    slope = sum((x - mean_x) * (y - mean_y) for x, y in enumerate(logs)) / spread if spread else 0.0
-    slope = max(math.log(1 - cap), min(math.log(1 + cap), slope))
-    level = mean_y + slope * (n - 1 - mean_x)  # the fitted value for the latest year
-    return [max(math.exp(level + slope * h) - 1, 0.0) for h in range(1, horizon + 1)]
+    level, slope = _fitted_trend(recent, cap)  # level: the fitted value for the latest year
+    if method == "from_last":
+        level = math.log(recent[-1] + 1)
+    if method in ("trend", "from_last"):
+        return [max(math.exp(level + slope * h) - 1, 0.0) for h in range(1, horizon + 1)]
+    if damping is None:
+        raise ValueError("the damped method needs a damping share")
+    out, moved = [], 0.0
+    for h in range(1, horizon + 1):
+        moved += slope * damping ** (h - 1)
+        out.append(max(math.exp(level + moved) - 1, 0.0))
+    return out
 
 
 def miss(actual, predicted):
@@ -124,7 +176,7 @@ def past_forecasts(yearly, candidate, horizon, cap, first_origin):
         if origin < first_origin or i + 1 < candidate["years"] or i + horizon >= len(years):
             continue
         history = [yearly[y] for y in years[: i + 1]]
-        predicted = sum(forecast(history, candidate["method"], candidate["years"], horizon, cap))
+        predicted = sum(forecast(history, candidate["method"], candidate["years"], horizon, cap, candidate.get("damping")))
         actual = sum(yearly[y] for y in years[i + 1: i + 1 + horizon])
         out.append((origin, predicted, actual))
     return out
@@ -161,6 +213,44 @@ def backtest(series, candidates, horizon, cap, first_origin, weighted=True):
         results.append({**candidate, "typical_miss": total_miss / total_weight if total_weight else 0.0,
                         "forecasts_scored": scored, "ratios": dict(ratios)})
     return results
+
+
+def typical_miss(series, candidate, horizon, cap, origins, last_year, full_horizon_only=True):
+    """Score one version on chosen starting years, as backtest() does, optionally on shorter horizons too.
+
+    backtest() scores only forecasts with a full horizon of later years to check, so its last starting year
+    is five years before the data end. With full_horizon_only False, forecasts made since are scored on the
+    years that have happened (one to four), which is the only check on forecasts made inside the pandemic
+    spike (notebooks/14_baseline_window.ipynb).
+
+    Args:
+        series: {key: {year: homes}}.
+        candidate: The {"method", "years"} version (with "damping" for the damped method).
+        horizon: The full horizon in years.
+        cap: The trend's yearly cap.
+        origins: The starting years to score; a series without the year is skipped.
+        last_year: The latest year with data.
+        full_horizon_only: Score only forecasts with the full horizon to check.
+
+    Returns:
+        The typical miss, weighted by size as in backtest().
+    """
+    total = weight = 0.0
+    for yearly in series.values():
+        years = sorted(yearly)
+        for origin in origins:
+            if origin not in yearly:
+                continue
+            i = years.index(origin)
+            ahead = min(horizon, last_year - origin)
+            if i + 1 < candidate["years"] or ahead < 1 or (full_horizon_only and ahead < horizon):
+                continue
+            history = [yearly[y] for y in years[: i + 1]]
+            predicted = sum(forecast(history, candidate["method"], candidate["years"], ahead, cap, candidate.get("damping")))
+            actual = sum(yearly[y] for y in years[i + 1: i + 1 + ahead])
+            total += miss(actual, predicted) * (actual + predicted)
+            weight += actual + predicted
+    return total / weight if weight else 0.0
 
 
 def building_type(key):
@@ -248,13 +338,14 @@ def project(yearly, choice, ratios, horizon, cap):
         A dict with homes a year and over the horizon, each as low, central and high.
     """
     history = [yearly[y] for y in sorted(yearly)]
-    path = forecast(history, choice["method"], choice["years"], horizon, cap)
+    path = forecast(history, choice["method"], choice["years"], horizon, cap, choice.get("damping"))
     central = sum(path)
     low_ratio, high_ratio = (percentile(ratios, 0.1), percentile(ratios, 0.9)) if len(ratios) >= 3 else (1.0, 1.0)
     low, high = central * min(low_ratio, 1.0), central * max(high_ratio, 1.0)
     return {
         "per_year_low": low / horizon, "per_year": central / horizon, "per_year_high": high / horizon,
         "horizon_low": low, "horizon": central, "horizon_high": high, "path": path,
+        "level": current_level(history, choice["method"], choice["years"], cap),
     }
 
 
@@ -304,7 +395,7 @@ def for_state(abbr, folder, parameters=None, setup=None):
     counties_series = yearly_series(rows)
     tested = backtest(counties_series, setup["candidates"], horizon, cap, first_origin)
     best = min(tested, key=lambda r: r["typical_miss"])
-    choice = {"method": best["method"], "years": best["years"]}
+    choice = {k: best[k] for k in ("method", "years", "damping") if k in best}
 
     # Ranges come from every county's past forecasts for the same building type, pooled: one county's
     # dozen forecasts gave ranges that held the actual only about half the time out of sample, pooled
@@ -334,5 +425,7 @@ def for_state(abbr, folder, parameters=None, setup=None):
         for key in ("per_year_low", "per_year", "per_year_high", "horizon_low", "horizon", "horizon_high"):
             row[key] *= scale
         row["path"] = [v * scale for v in row["path"]]
-    scores = [{k: r[k] for k in ("method", "years", "typical_miss", "forecasts_scored")} for r in tested]
+        row["level"] = sum(c["level"] for c in counties if c["type"] == row["type"])
+    scores = [{k: r[k] for k in ("method", "years", "damping", "typical_miss", "forecasts_scored") if k in r}
+              for r in tested]
     return {"backtest": scores, "choice": choice, "counties": counties, "state": state}

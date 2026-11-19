@@ -1,6 +1,6 @@
 """Tests that the baseline forecasts correctly, picks the method that did best on history, and runs for any state.
 
-baseline.py tries two methods (a flat recent average and a capped recent trend), scores each on history
+baseline.py tries a flat recent average, a capped recent trend and a fading (damped) trend, scores each on history
 by forecasting five years ahead from past years, and uses the one that missed least (D-116). These tests
 check each method on numbers worked out by hand, that the cap stops a trend running away, that the
 scoring prefers the trend for a steadily growing county and the flat average for a level one, and that
@@ -41,6 +41,36 @@ class ForecastTests(unittest.TestCase):
         fitted_latest = math.exp(sum(math.log(h + 1) for h in [1, 3, 7, 15, 31]) / 5 + math.log(1.15) * 2)
         self.assertAlmostEqual(path[0] + 1, fitted_latest * 1.15, places=6)
 
+    # The damped trend moves by the full trend in year one, then 0.8 of it, then 0.64: growth of 10% a year
+    # becomes 10%, then about 7.9%, then about 6.3%. The current level is the fitted latest year either way.
+    def test_damped_trend_fades(self):
+        history = [100 * 1.1 ** t - 1 for t in range(5)]
+        path = baseline.forecast(history, "damped", 5, 3, 0.5, damping=0.8)
+        step = math.log(1.1)
+        for h, expected in enumerate([step, step * 1.8, step * 2.44]):
+            self.assertAlmostEqual(path[h] + 1, 100 * 1.1 ** 4 * math.exp(expected), places=6)
+        self.assertAlmostEqual(baseline.current_level(history, "damped", 5, 0.5) + 1, 100 * 1.1 ** 4, places=6)
+        with self.assertRaises(ValueError):
+            baseline.forecast(history, "damped", 5, 3, 0.5)
+
+    # The current level smooths one unusual year: a dip in the latest year leaves the trend's level above it,
+    # and the flat methods' level is their average.
+    def test_current_level(self):
+        history = [100, 110, 121, 133, 90]
+        self.assertGreater(baseline.current_level(history, "trend", 5, 0.5), 90)
+        self.assertAlmostEqual(baseline.current_level(history, "flat", 3, 0.5), (121 + 133 + 90) / 3)
+
+    # The resistant trend ignores one outlier: steady 10% growth with one spiked year keeps the 10% slope.
+    # The from_last version continues the fitted trend from the latest actual year.
+    def test_resistant_and_from_last(self):
+        history = [100 * 1.1 ** t - 1 for t in range(5)]
+        spiked = history[:2] + [history[2] * 3] + history[3:]
+        path = baseline.forecast(spiked, "resistant", 5, 1, 0.5)
+        self.assertAlmostEqual(path[0] + 1, 100 * 1.1 ** 5, places=6)
+        dipped = history[:4] + [50]
+        slope = math.log(baseline.forecast(dipped, "trend", 5, 2, 0.5)[1] + 1) - math.log(baseline.forecast(dipped, "trend", 5, 1, 0.5)[0] + 1)
+        self.assertAlmostEqual(baseline.forecast(dipped, "from_last", 5, 1, 0.5)[0] + 1, 51 * math.exp(slope), places=6)
+
     # A shrinking county never forecasts fewer than zero homes, and an unknown method is refused.
     def test_limits(self):
         self.assertTrue(all(h >= 0 for h in baseline.forecast([50, 20, 5, 1, 0], "trend", 5, 5, 0.9)))
@@ -50,6 +80,18 @@ class ForecastTests(unittest.TestCase):
 
 class BacktestTests(unittest.TestCase):
     """Check that scoring on history prefers the method that would have forecast better."""
+
+    # typical_miss() gives backtest()'s score on the same starting years, and with shorter horizons allowed it
+    # also scores forecasts made too recently to have five later years.
+    def test_typical_miss_matches_backtest(self):
+        yearly = {2000 + t: 100 + 7 * t + (15 if t % 3 == 0 else 0) for t in range(16)}
+        series = {("001", "1"): yearly}
+        candidate = {"method": "trend", "years": 3}
+        full = baseline.backtest(series, [candidate], 5, 0.5, 2003)[0]["typical_miss"]
+        self.assertAlmostEqual(baseline.typical_miss(series, candidate, 5, 0.5, range(2003, 2011), 2015), full, places=12)
+        recent = baseline.typical_miss(series, candidate, 5, 0.5, range(2011, 2015), 2015, full_horizon_only=False)
+        self.assertGreater(recent, 0)
+        self.assertEqual(baseline.typical_miss(series, candidate, 5, 0.5, range(2011, 2015), 2015), 0.0)
 
     # A county growing steadily is forecast better by the trend; a level, wobbling county by the flat average.
     def test_scoring_prefers_the_better_method(self):
@@ -138,7 +180,7 @@ class StateTests(unittest.TestCase):
                 for row in result["state"]:
                     total = sum(c["horizon"] for c in result["counties"] if c["type"] == row["type"])
                     self.assertAlmostEqual(row["horizon"], total, places=6)
-                self.assertIn(result["choice"]["method"], ("flat", "trend"))
+                self.assertIn(result["choice"]["method"], ("flat", "trend", "damped"))
                 self.assertEqual(len(result["backtest"]), len(settings.load_methods()["baseline"]["candidates"]))
 
 
@@ -147,6 +189,7 @@ if __name__ == "__main__":
 
 
 class RangeFallbackTests(unittest.TestCase):
+    """Check that thin building types borrow pooled ranges."""
     # A building type with fewer than three past forecasts borrows every type's pooled ratios,
     # so no range has zero width.
     def test_thin_type_uses_pooled_ratios(self):

@@ -8,6 +8,7 @@ SETTING = {"value": 1.7, "low": 0.44, "high": 2.6}
 
 
 class RampTests(unittest.TestCase):
+    """Check the uptake ramp."""
     # From the first-year share in equal steps to the full rate in year four, then full.
     def test_shape(self):
         self.assertEqual(scenarios.ramp(0.25, 5), [0.25, 0.5, 0.75, 1.0, 1.0])
@@ -18,6 +19,7 @@ class RampTests(unittest.TestCase):
 
 
 class NewlyAllowedTests(unittest.TestCase):
+    """Check homes from newly allowed lots."""
     # 10,000 eligible homes at 2 a year per 1,000, ramp summing to 3.5: 70 homes.
     def test_homes(self):
         self.assertAlmostEqual(scenarios.newly_allowed_homes(10_000, 2.0, [0.25, 0.5, 0.75, 1, 1]), 70.0)
@@ -29,6 +31,7 @@ class NewlyAllowedTests(unittest.TestCase):
 
 
 class CostCutTests(unittest.TestCase):
+    """Check the fee cut's added homes and public cost."""
     # 10,000 baseline homes, response 1.0, $25,000 off a $500,000 home (5%): 500 more homes.
     def test_fee_cut(self):
         self.assertAlmostEqual(scenarios.cost_cut_homes(10_000, 25_000, 500_000, 1.0), 500.0)
@@ -39,6 +42,7 @@ class CostCutTests(unittest.TestCase):
 
 
 class TotalsTests(unittest.TestCase):
+    """Check property taxes and totals."""
     def test_taxes(self):
         self.assertAlmostEqual(scenarios.property_taxes(100, 200_000, 0.005), 100_000.0)
 
@@ -53,6 +57,7 @@ class TotalsTests(unittest.TestCase):
 
 
 class ScenarioHomesTests(unittest.TestCase):
+    """Check homes when a project pays and when it does not."""
     # Pays: central along the ramp. Does not pay: the low (early) rate held flat, not ramped again.
     def test_pays_and_not(self):
         shares = [0.25, 0.5, 0.75, 1, 1]

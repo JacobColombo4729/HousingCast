@@ -61,6 +61,7 @@ def clean(value, digits=3):
 
 
 def main():
+    """Run the model and write the dashboard's scenario files."""
     ns = run_model()
     res, roi, exposure, sensitivity, state = ns["res"], ns["roi"], ns["exposure"], ns["sensitivity"], ns["state"]
     out = {"built": datetime.date.today().isoformat(),
@@ -109,6 +110,9 @@ def main():
                            "tax_rate": clean(c["tax rate"], 9), "new_home_value": clean(c["new-home value"]),
                            # Homes a year under current law, and whether each kind pays for itself (for the Policy tab's dials).
                            "path": [clean(v, 6) for v in ns["BASE_PATH"].get(f, [])],
+                           # The baseline method's own estimate of 2025 (the smoothed last year), which the
+                           # Simulator map measures change from (D-142).
+                           "level": clean(ns["BASE_LEVEL"].get(f), 3),
                            # Each city's population and single-family homes, for the ADU law's city-size dial (not drawn).
                            "places": [[clean(p, 0), clean(h, 0)] for p, h in city_homes.get(f, [])],
                            "adu_pays": None if c["ADU pays"] != c["ADU pays"] else bool(c["ADU pays"]),

@@ -26,6 +26,10 @@ methods:
       - {method: flat, years: 5}     # the last five years' average, held steady
       - {method: trend, years: 5}    # the growth rate of the last five years, continued
       - {method: trend, years: 10}   # the growth rate of the last ten years, continued
+      # The growth rate of the last five years, fading by a fifth each year ahead (D-142): added after
+      # notebooks/14_baseline_window.ipynb. The 0.8 was fixed before the test, not tuned; the notebook
+      # shows 0.7 and 0.9 as well.
+      - {method: damped, years: 5, damping: 0.8}
     # The trend may continue at most this much growth or decline a year (15%), so one boom or bust
     # cannot run away; Arizona's one-unit homes moved between -20% and +24% a year in
     # 2016-2025 (notebooks/01_permits_baseline.ipynb).
