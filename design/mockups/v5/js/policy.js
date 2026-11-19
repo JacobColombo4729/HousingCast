@@ -234,7 +234,7 @@ const POLICY = (function(){
     <label class="xb-l">State <select id="ex-state">${stateOpts}</select></label>
     <label class="xb-l">Policy scenario <select id="map-scn"><option value="status">Status quo</option><option value="adu">Accessory dwelling units</option><option value="mid">Missing middle: 2 to 6 homes per lot</option><option value="fee">Development fee reduction</option></select></label>
     <span class="row" style="gap:6px"><span class="xb-l">Economic scenario</span><span class="seg" role="group" aria-label="Economic scenario (coming)" title="Coming soon"><button disabled>Unfavorable</button><button disabled aria-pressed="true">Baseline</button><button disabled>Favorable</button></span><span class="foot" style="margin:0">coming</span></span>
-    <span class="row" style="gap:6px"><span class="xb-l">Unit</span><span class="seg" role="group" aria-label="Map unit" id="map-unit"><button data-u="total" aria-pressed="true">Total</button><button data-u="net" aria-pressed="false">Net</button><button data-u="percent" aria-pressed="false">Percent</button><button data-u="change" aria-pressed="false" title="Homes permitted a year against 2025, the last Census year">Change vs. 2025</button></span></span>
+    <span class="row" style="gap:6px"><span class="xb-l">Unit</span><span class="seg" role="group" aria-label="Map unit" id="map-unit"><button data-u="total" aria-pressed="true">Total</button><button data-u="net" aria-pressed="false">Net</button><button data-u="percent" aria-pressed="false">Percent</button><button data-u="change" aria-pressed="false" title="Homes permitted a year against 2025, the last Census year">Change vs. 2025</button><button data-u="pencil" aria-pressed="false" title="What the typical project leaves per home, after land, construction and soft costs">Does it pencil?</button><button data-u="why" aria-pressed="false" title="What limits the reform in each county">Why not here?</button><button data-u="gap" aria-pressed="false" title="How much per home the typical project is short of paying for itself">Gap to break-even</button></span></span>
   </div>
   <div id="ex-roughnote" class="limits hidden" style="margin:12px 0"></div>
   <div id="ex-other" class="hidden"></div>
@@ -305,8 +305,43 @@ const POLICY = (function(){
   // so +50 homes reads as +80%); in Percent and Change they are hatched, kept out of the colour scale,
   // and shown by their counts in the hover box.
   const SMALL = 100;
-  const isSmall = c => mapUnit!=="total" && mapUnit!=="net" && recentAvg(c) < SMALL;
-  function countyYear(c,y){ const v=countyVals(c,y);
+  const isSmall = c => (mapUnit==="percent" || mapUnit==="change") && recentAvg(c) < SMALL;
+
+  // --- Where the reform works, and why not elsewhere: the model's typical projects, by county ---
+  // These views are today's costs and values (not a forecast year), at the reform's dials as set below.
+  const ECON = new Set(["pencil","why","gap"]);
+  const money = v => (v<0?"−$":"$")+fmt0(Math.abs(Math.round(v/100)*100));
+  /** County c's typical project under the map's reform: room per home, its value and pieces, and the share of single-family lots the reform newly reaches. */
+  function econ(c){
+    const k=mapScn, S=stateResults(), mc=S && S.counties[st().fips+c];
+    if(!mc || k==="status" || !settings[k]) return null;
+    const s=settings[k], A=A_();
+    if(k==="adu"){ const r=DIALS.room(mc.adu, s.soft, s.size/A.adu_size_square_feet.value);
+      return {room:r, p:mc.adu, what:"ADU", share: mc.single_family ? DIALS.aduEligible(S, mc, s.cities_over)/mc.single_family : 0}; }
+    if(k==="mid"){ let best=null, bh=null;
+      for(const [h,p] of Object.entries(mc.sizes||{})){ if(+h>s.perlot) continue; const r=DIALS.room(p, s.soft); if(r!=null && (best==null || r>best)){ best=r; bh=h; } }
+      return {room:best, p: bh ? mc.sizes[bh] : null, what: bh ? `${bh}-home building (per home)` : "2-6 home building", share: mc.single_family ? mc.eligible_mid*s.reach/mc.single_family : 0}; }
+    const H=mc.house; if(!H || H.value==null) return {room:null};
+    const before = H.value-H.land-H.construction-H["soft costs"];
+    return {room: before - s.fee*(1-s.cut), without: before - s.fee, p:H, what:"new house", share:1};
+  }
+  /** Why the reform does or does not add homes in county c: the law, the economics, or neither. */
+  function whyCat(c){
+    const e=econ(c); if(!e || e.room==null) return "na";
+    if(mapScn==="fee") return e.without>=0 ? "pays" : e.room>=0 ? "cut" : "short";
+    if(e.share < 0.5) return "allowed";
+    return e.room>=0 ? "pays" : -e.room < 50000 ? "near" : "short";
+  }
+  const WHY = {allowed:["State law already allows it on most lots","#c9c4b8"], pays:["Pencils: the typical project pays for itself","#2c7bb6"],
+    cut:["Pencils only with the fee cut","#7fbcd2"], near:["Doesn't pencil: short by under $50,000 a home","#fdae61"],
+    short:["Doesn't pencil: short by $50,000 or more a home","#d7301f"], na:["Not enough data","var(--rule)"]};
+  const WHY_ORDER = () => mapScn==="fee" ? ["pays","cut","short","na"] : ["allowed","pays","near","short","na"];
+  /** The legend's words for category k: the fee cut's are about the cut itself. */
+  const whyLabel = k => mapScn!=="fee" ? WHY[k][0] : ({pays:"Pays for itself with or without the cut", cut:"Pays only with the fee cut", short:"Short even with the fee cut", na:WHY.na[0]})[k];
+  function countyYear(c,y){
+    if(mapUnit==="pencil"){ const e=econ(c); return e && e.room!=null ? e.room : NaN; }
+    if(mapUnit==="gap"){ const e=econ(c); return e && e.room!=null ? Math.max(0, -e.room) : NaN; }
+    const v=countyVals(c,y);
     if(mapUnit==="change"){ const h=recentAvg(c), perYear = y===FIVE ? v.total/H : v.total; return h>0 ? (perYear-h)/h*100 : 0; }
     if(mapUnit==="percent") return v.base>0 ? v.added/v.base*100 : 0;
     return v.sf ? (mapUnit==="net" ? v.added : v.total)/v.sf*1000 : 0; }
@@ -343,6 +378,13 @@ const POLICY = (function(){
     let html = `<b>${C.name} County</b>, ${yLab(y)}<br>${fmt0(r50(v.base))} homes permitted under current law${inF?" (forecast)":" (Census)"}`;
     if(mapScn!=="status") html += inF ? `<br>+${fmt0(r50(v.added))} extra homes permitted by ${esc(SCN_NAME[mapScn])} (${v.base>0?(v.added/v.base*100).toFixed(1):"–"}%)` : `<br>${esc(SCN_NAME[mapScn])} starts in ${O}`;
     if(isSmall(c)) html += `<br><i>${fmt0(Math.round(recentAvg(c)))} homes permitted in ${LAST_HIST}: too few for a percentage to mean much.</i>`;
+    if(ECON.has(mapUnit)){ const e=econ(c);
+      if(!e || e.room==null) html += `<br><i>Not enough data to price the typical project.</i>`;
+      else { const p=e.p, s=settings[mapScn];
+        html += `<br><b>Typical ${e.what}</b>: worth ${money(p.value)}; land ${money(p.land||0)}, construction ${money(p.construction)}, soft costs ${money(p["soft costs"])}`+
+          (mapScn==="fee" ? `, fees ${money(s.fee*(1-s.cut))} after the cut` : "")+
+          `<br>${e.room>=0 ? `Leaves ${money(e.room)} a home` : `Short ${money(-e.room)} a home (${p.value>0?Math.round(-e.room/p.value*100)+"% of its value":""}); a fee waiver of ${money(-e.room)} would close it`}`+
+          (mapScn!=="fee" ? `<br>${Math.round(e.share*100)}% of single-family lots newly reached${e.share<0.5?" (state law already allows it on most)":""}` : ""); } }
     return html+`<br>${C.sf_homes?fmt0(C.sf_homes):"–"} single-family homes${spark(c)}<span style="opacity:.75">Click for county detail</span>`; }
   /** A small line chart of county c: Census permits 2010-2025 (solid), then current law (dashed) and, with a reform, current law plus it. */
   function spark(c){
@@ -365,6 +407,12 @@ const POLICY = (function(){
   const YEAR_CHOICES = d3.range(LAST_HIST, END+1);
   /** Set the county colour scale from the largest value in the years shown. */
   function scales(){
+    if(mapUnit==="pencil" || mapUnit==="gap"){ const vals = M.COUNTY_IDS.map(c=>countyYear(c,year)).filter(v=>!isNaN(v));
+      const q = (a,p) => d3.quantile(a.slice().sort(d3.ascending), p) || 1;
+      CSCALE = mapUnit==="pencil" ? d3.scaleDiverging([-q(vals.map(Math.abs),0.95),0,q(vals.map(Math.abs),0.95)], t=>d3.interpolateRdBu(0.1+0.8*t)).clamp(true)
+        : d3.scaleSequential([0, q(vals.filter(v=>v>0),0.95)], t=>d3.interpolateOranges(0.15+0.75*t)).clamp(true);
+      return; }
+    if(mapUnit==="why"){ CSCALE = null; return; }
     const shown = M.COUNTY_IDS.filter(c=>!isSmall(c));   // small counties stay out of the colour scale
     const cmax = (year===FIVE ? d3.max(shown, c=>countyYear(c,FIVE)) : d3.max(shown, c=>d3.max(YEAR_CHOICES, y=>countyYear(c,y)))) || 1;
     if(mapUnit==="change"){ const vals = year===FIVE ? shown.map(c=>countyYear(c,FIVE)) : shown.flatMap(c=>YEAR_CHOICES.map(y=>countyYear(c,y)));
@@ -374,12 +422,29 @@ const POLICY = (function(){
   }
   /** Redraw the map for the year shown. */
   function drawMap(){
-    cpaths.attr("fill",d=>!st().counties[cid(d)] ? "var(--rule)" : isSmall(cid(d)) ? "url(#small-hatch)" : CSCALE(countyYear(cid(d),year))).classed("sel",d=>cid(d)===selCounty);
-    document.getElementById("maptitle").textContent = `${st().name}, ${yLab(year)}: ${isF(year) ? (year===FIVE ? "five-year forecast" : "forecast") : "Census"}`;
+    const fill = c => { if(mapUnit==="why") return WHY[whyCat(c)][1];
+      if(mapUnit==="gap" && countyYear(c,year)===0) return WHY.pays[1];
+      const v=countyYear(c,year); return isNaN(v) ? "var(--rule)" : CSCALE(v); };
+    cpaths.attr("fill",d=>!st().counties[cid(d)] ? "var(--rule)" : isSmall(cid(d)) ? "url(#small-hatch)" : fill(cid(d))).classed("sel",d=>cid(d)===selCounty);
+    document.getElementById("maptitle").textContent = ECON.has(mapUnit) ? `${st().name}: ${SCN_NAME[mapScn]}, today's costs and values`
+      : `${st().name}, ${yLab(year)}: ${isF(year) ? (year===FIVE ? "five-year forecast" : "forecast") : "Census"}`;
     drawMapLegend();
   }
   /** The legend card on the map: exactly what is shaded, and the colour scale. */
   function drawMapLegend(){
+    if(ECON.has(mapUnit)){ const el=document.getElementById("maplegend"), scn=esc(SCN_NAME[mapScn]), set = !atDefaults(mapScn) ? " as set below" : "";
+      const what = mapScn==="fee" ? "a typical new house, after the fees left" : mapScn==="adu" ? "a typical ADU (the homeowner's loan test)" : "the best 2-6 home building size, per home";
+      if(mapUnit==="why"){ el.innerHTML = `<div><b>What limits ${scn}</b>${set}, county by county (today's costs and values)</div>`+
+        WHY_ORDER().filter(k=>M.COUNTY_IDS.some(c=>whyCat(c)===k)).map(k=>`<div style="display:flex;gap:6px;align-items:center;margin-top:5px"><i style="width:12px;height:12px;border-radius:3px;background:${WHY[k][1]};flex:none"></i><span>${whyLabel(k)}</span></div>`).join(""); return; }
+      if(mapUnit==="pencil"){ const m=CSCALE.domain()[2];
+        el.innerHTML = `<div><b>What ${what} leaves per home</b> after land, construction and soft costs, under <b>${scn}</b>${set}${mapScn==="fee"?"":", before fees"}</div>
+          <div style="height:10px;border-radius:5px;margin:8px 0 3px;background:linear-gradient(90deg,${CSCALE(-m)},${CSCALE(0)},${CSCALE(m)})"></div>
+          <div style="display:flex;justify-content:space-between;color:var(--ink-2)"><span>short ${money(m)}+</span><span>break-even</span><span>${money(m)}+ left</span></div>`; return; }
+      const m=CSCALE.domain()[1];
+      el.innerHTML = `<div><b>How much per home ${what} is short</b> of paying for itself, under <b>${scn}</b>${set}. A fee waiver of that size would close the gap.</div>
+        <div style="height:10px;border-radius:5px;margin:8px 0 3px;background:linear-gradient(90deg,${CSCALE(0)},${CSCALE(m/2)},${CSCALE(m)})"></div>
+        <div style="display:flex;justify-content:space-between;color:var(--ink-2)"><span>$0</span><span>${money(m/2)}</span><span>${money(m)}+</span></div>
+        <div style="display:flex;gap:6px;align-items:center;margin-top:6px;color:var(--ink-2)"><i style="width:12px;height:12px;border-radius:3px;background:${WHY.pays[1]}"></i><span>Already pays for itself</span></div>`; return; }
     if(mapUnit==="change"){ const m=CSCALE.domain()[2], el=document.getElementById("maplegend"), scn=mapScn==="status"?"Status quo":esc(SCN_NAME[mapScn]);
       const set = mapScn!=="status" && !atDefaults(mapScn) ? " as set below" : "", when = year===FIVE ? `a year in ${O}-${END}` : `in ${year}`;
       el.innerHTML = `<div><b>Change in homes permitted</b> ${when} under <b>${scn}</b>${set}, against ${LAST_HIST} (Census)</div>
@@ -401,8 +466,9 @@ const POLICY = (function(){
   /** Wire the map's policy scenario and unit controls (Net and Percent need a reform). */
   function wireMapControls(){
     const sel=document.getElementById("map-scn"), units=document.querySelectorAll("#map-unit button");
-    const sync = () => { units.forEach(b=>{ const off = mapScn==="status" && (b.dataset.u==="net" || b.dataset.u==="percent"); b.disabled=off; b.setAttribute("aria-pressed", b.dataset.u===mapUnit); }); };
-    sel.onchange = () => { mapScn=sel.value; if(mapScn==="status" && mapUnit!=="change") mapUnit="total"; sync(); scales(); drawMap(); };
+    const sync = () => { units.forEach(b=>{ const off = mapScn==="status" && (b.dataset.u==="net" || b.dataset.u==="percent" || ECON.has(b.dataset.u)); b.disabled=off; b.setAttribute("aria-pressed", b.dataset.u===mapUnit); }); };
+    sel.onchange = () => { const was=mapScn; mapScn=sel.value; if(mapScn==="status" && mapUnit!=="change") mapUnit="total";
+      else if(mapScn!=="status" && was==="status" && (mapUnit==="total" || mapUnit==="change")) mapUnit="pencil"; sync(); scales(); drawMap(); };
     units.forEach(b=>b.onclick=()=>{ mapUnit=b.dataset.u; if((mapUnit==="net" || mapUnit==="percent") && !isF(year)) setYear(FIVE); sync(); scales(); drawMap(); });
     sync();
   }
