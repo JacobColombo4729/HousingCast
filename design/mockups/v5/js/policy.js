@@ -234,7 +234,7 @@ const POLICY = (function(){
     <label class="xb-l">State <select id="ex-state">${stateOpts}</select></label>
     <label class="xb-l">Policy scenario <select id="map-scn"><option value="status">Status quo</option><option value="adu">Accessory dwelling units</option><option value="mid">Missing middle: 2 to 6 homes per lot</option><option value="fee">Development fee reduction</option></select></label>
     <span class="row" style="gap:6px"><span class="xb-l">Economic scenario</span><span class="seg" role="group" aria-label="Economic scenario (coming)" title="Coming soon"><button disabled>Unfavorable</button><button disabled aria-pressed="true">Baseline</button><button disabled>Favorable</button></span><span class="foot" style="margin:0">coming</span></span>
-    <span class="row" style="gap:6px"><span class="xb-l">Unit</span><span class="seg" role="group" aria-label="Map unit" id="map-unit"><button data-u="total" aria-pressed="true">Total</button><button data-u="net" aria-pressed="false">Net</button><button data-u="percent" aria-pressed="false">Percent</button><button data-u="change" aria-pressed="false" title="Homes permitted a year against the 2021-2025 average">Change vs. 2021-2025</button></span></span>
+    <span class="row" style="gap:6px"><span class="xb-l">Unit</span><span class="seg" role="group" aria-label="Map unit" id="map-unit"><button data-u="total" aria-pressed="true">Total</button><button data-u="net" aria-pressed="false">Net</button><button data-u="percent" aria-pressed="false">Percent</button><button data-u="change" aria-pressed="false" title="Homes permitted a year against 2025, the last Census year">Change vs. 2025</button></span></span>
   </div>
   <div id="ex-roughnote" class="limits hidden" style="margin:12px 0"></div>
   <div id="ex-other" class="hidden"></div>
@@ -296,11 +296,13 @@ const POLICY = (function(){
     return {base, added, total: base+added, sf: C.sf_homes};
   }
   /** The value shaded for county c in year y: per 1,000 single-family homes (Total, Net) or percent of current law (Percent). */
-  const RECENT = d3.range(LAST_HIST-4, LAST_HIST+1);   // 2021-2025, the Census years the change is measured from
-  /** County c's Census permits a year, on average, in 2021-2025. */
+  // The change is measured from 2025, the last Census year: 2021-2022 were a pandemic-era spike that would make
+  // almost every county look like a decline.
+  const RECENT = [LAST_HIST];
+  /** County c's Census permits in 2025. */
   const recentAvg = c => d3.mean(RECENT, y=>st().counties[c].permits[M.yi(y)]);
-  // Below this many homes permitted a year, a county's percentages swing too much to mean much (La Paz: 54 a
-  // year, so +50 homes reads as +86%); in Percent and Change they are hatched, kept out of the colour scale,
+  // Below this many homes permitted in 2025, a county's percentages swing too much to mean much (La Paz: 62,
+  // so +50 homes reads as +80%); in Percent and Change they are hatched, kept out of the colour scale,
   // and shown by their counts in the hover box.
   const SMALL = 100;
   const isSmall = c => mapUnit!=="total" && mapUnit!=="net" && recentAvg(c) < SMALL;
@@ -340,7 +342,7 @@ const POLICY = (function(){
   function countyTip(c){ const C=st().counties[c]; if(!C) return ""; const y=year, inF=isF(y), v=countyVals(c,y);
     let html = `<b>${C.name} County</b>, ${yLab(y)}<br>${fmt0(r50(v.base))} homes permitted under current law${inF?" (forecast)":" (Census)"}`;
     if(mapScn!=="status") html += inF ? `<br>+${fmt0(r50(v.added))} extra homes permitted by ${esc(SCN_NAME[mapScn])} (${v.base>0?(v.added/v.base*100).toFixed(1):"–"}%)` : `<br>${esc(SCN_NAME[mapScn])} starts in ${O}`;
-    if(isSmall(c)) html += `<br><i>About ${fmt0(Math.round(recentAvg(c)))} homes permitted a year in ${RECENT[0]}-${LAST_HIST}: too few for a percentage to mean much.</i>`;
+    if(isSmall(c)) html += `<br><i>${fmt0(Math.round(recentAvg(c)))} homes permitted in ${LAST_HIST}: too few for a percentage to mean much.</i>`;
     return html+`<br>${C.sf_homes?fmt0(C.sf_homes):"–"} single-family homes${spark(c)}<span style="opacity:.75">Click for county detail</span>`; }
   /** A small line chart of county c: Census permits 2010-2025 (solid), then current law (dashed) and, with a reform, current law plus it. */
   function spark(c){
@@ -380,7 +382,7 @@ const POLICY = (function(){
   function drawMapLegend(){
     if(mapUnit==="change"){ const m=CSCALE.domain()[2], el=document.getElementById("maplegend"), scn=mapScn==="status"?"Status quo":esc(SCN_NAME[mapScn]);
       const set = mapScn!=="status" && !atDefaults(mapScn) ? " as set below" : "", when = year===FIVE ? `a year in ${O}-${END}` : `in ${year}`;
-      el.innerHTML = `<div><b>Change in homes permitted</b> ${when} under <b>${scn}</b>${set}, against the ${RECENT[0]}-${LAST_HIST} average</div>
+      el.innerHTML = `<div><b>Change in homes permitted</b> ${when} under <b>${scn}</b>${set}, against ${LAST_HIST} (Census)</div>
         <div style="height:10px;border-radius:5px;margin:8px 0 3px;background:linear-gradient(90deg,${CSCALE(-m)},${CSCALE(0)},${CSCALE(m)})"></div>
         <div style="display:flex;justify-content:space-between;color:var(--ink-2)"><span>−${Math.round(m)}% or less</span><span>no change</span><span>+${Math.round(m)}% or more</span></div>${smallNote()}`; return; }
     const cm=CSCALE.domain()[1], el=document.getElementById("maplegend"), scn=mapScn==="status"?"":esc(SCN_NAME[mapScn]);
@@ -395,7 +397,7 @@ const POLICY = (function(){
       <div style="display:flex;justify-content:space-between;color:var(--ink-2)"><span>0</span><span>${lab(cm/4)}</span><span>${lab(cm)}</span></div>${mapUnit==="percent"?smallNote():""}`;
   }
   /** The legend's line on hatched counties, when any are. */
-  const smallNote = () => M.COUNTY_IDS.some(isSmall) ? `<div style="display:flex;gap:6px;align-items:center;margin-top:6px;color:var(--ink-2)"><svg width="14" height="14" aria-hidden="true"><rect width="14" height="14" fill="url(#small-hatch)" stroke="var(--rule)"/></svg><span>Fewer than ${SMALL} homes permitted a year: too few for a percentage to mean much. Hover for the counts.</span></div>` : "";
+  const smallNote = () => M.COUNTY_IDS.some(isSmall) ? `<div style="display:flex;gap:6px;align-items:center;margin-top:6px;color:var(--ink-2)"><svg width="14" height="14" aria-hidden="true"><rect width="14" height="14" fill="url(#small-hatch)" stroke="var(--rule)"/></svg><span>Fewer than ${SMALL} homes permitted in ${LAST_HIST}: too few for a percentage to mean much. Hover for the counts.</span></div>` : "";
   /** Wire the map's policy scenario and unit controls (Net and Percent need a reform). */
   function wireMapControls(){
     const sel=document.getElementById("map-scn"), units=document.querySelectorAll("#map-unit button");
