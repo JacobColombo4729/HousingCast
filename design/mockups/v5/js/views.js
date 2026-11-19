@@ -1,9 +1,9 @@
 "use strict";
-/** @file Draw the Evidence and Project tabs (the evidence view and the project view, D-111).
+/** @file Draw the Evidence and Pro Forma tabs (the evidence view and the project view, D-111).
 
    The Evidence tab shows the real reforms behind each uptake range and why they were chosen: what
    cities reported, what California's and Seattle's permits did, Arizona's own ADU permits, how fast
-   the effect built up, and why official Census counts miss middle housing. The Project tab opens the
+   the effect built up, and why official Census counts miss middle housing. The Pro Forma tab opens the
    typical new home behind any county number, every cost and revenue line from the tested pro forma
    (src/housing_model/proforma.py), and what each policy's saving does to it. Read-only during the
    competition. Why it matters: a judge can check where every estimate comes from. */

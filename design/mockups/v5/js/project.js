@@ -1,5 +1,5 @@
 "use strict";
-/** @file Draw the Project tab: the typical project behind a county's number, line by line.
+/** @file Draw the Pro Forma tab: the typical project behind a county's number, line by line.
 
    A reader picks a state, a county and a project: a new house under current law (status quo), the
    same house with the challenge's fee reduction, an ADU, or a building of 2 to 6 homes (2, 3, 4 to 6,
@@ -17,7 +17,7 @@ const PJ_SIZES = {"2":["2"], "3":["3"], "4-6":["4","5","6"], "all":["2","3","4",
 RENDER.project = function(){
   const S = window.SCENARIOS, states = Object.keys(S.states);
   const opt = (list) => list.map(([k,n])=>`<option value="${k}">${n}</option>`).join("");
-  document.getElementById("tab-project").innerHTML = `<div class="wrap"><section style="padding-bottom:10px"><div class="kicker">Project</div><h1>The typical project behind a county's number</h1>
+  document.getElementById("tab-project").innerHTML = `<div class="wrap"><section style="padding-bottom:10px"><div class="kicker">Pro Forma</div><h1>The typical project behind a county's number</h1>
     <p class="dek">What one new home costs to build in a county, what it is worth and what is left, for each of the challenge's reforms, and how the model turns that into extra homes permitted. These are the model's own numbers; the Research tab explains each line's source.</p>
     <div class="row pj-ctl" style="gap:12px;flex-wrap:wrap">
       <label class="xb-l">State <select id="pj-state">${states.map(f=>`<option value="${f}">${esc(window.STATE_DATA[f].name)}</option>`).join("")}</select></label>

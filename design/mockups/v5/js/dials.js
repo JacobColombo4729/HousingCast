@@ -1,5 +1,5 @@
 "use strict";
-/** @file The Policy tab's dials: the model's own formulas, recomputed in the page for a proposed law.
+/** @file The Simulator tab's dials: the model's own formulas, recomputed in the page for a proposed law.
 
    The model (src/housing_model/scenarios.py and projects.py, run by assemble.py) writes each
    county's pieces to data/scenarios.js: homes a year under current law, single-family homes each

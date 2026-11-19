@@ -3,7 +3,7 @@
 
    HousingCast estimates how many more homes a statewide housing reform would bring over five years,
    for any state, with a range. The dashboard is one page with tabs (Home, Research,
-   Policy, Evidence, Project, About); each tab's code lives in its own file and registers a render
+   Simulator, Evidence, Pro Forma, About); each tab's code lives in its own file and registers a render
    function here. This file is loaded first. Why it matters: every other tab relies on it. */
 // --- Formatting and text helpers ---
 
@@ -88,7 +88,7 @@ const EXPLAIN = (function(){
     const [title, how, parts, weak] = TEXT[k], d=document.getElementById("drawer");
     document.getElementById("drawertitle").textContent = title;
     document.getElementById("drawerbody").innerHTML = `<p><b>How it is worked out.</b> ${how}</p><ul>${parts.map(p=>`<li>${p}</li>`).join("")}</ul>
-      <p><b>Weakest assumption:</b> ${weak}</p><p class="foot">Scenario results are an illustrative preview of the engine, computed in the page from the settings on the left. The baseline is the tested model's output. Evidence: <a href="#evidence">Evidence tab</a>; costs: <a href="#project">Project tab</a>.</p>`;
+      <p><b>Weakest assumption:</b> ${weak}</p><p class="foot">Scenario results are an illustrative preview of the engine, computed in the page from the settings on the left. The baseline is the tested model's output. Evidence: <a href="#evidence">Evidence tab</a>; costs: <a href="#project">Pro Forma tab</a>.</p>`;
     d.hidden=false; document.getElementById("drawerclose").focus();
   }
   document.getElementById("drawerclose").onclick=()=>document.getElementById("drawer").hidden=true;
