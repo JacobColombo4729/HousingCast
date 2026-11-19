@@ -4,14 +4,14 @@
    The Policy tab lets a reader propose a state law (allow ADUs, allow 2 to 6 homes per lot, reduce
    parking minimums, cut development fees) and see the extra homes permitted over five years
    compared with current law. The baseline is the tested model's output (src/housing_model/baseline.py,
-   D-116, D-118, D-120), built into data/state_<ab>.js. The scenario arithmetic below previews the
+   D-116), built into data/state_<ab>.js. The scenario arithmetic below previews the
    planned engine (PRIORITY_QUEUE item 4) and is illustrative until the engine writes its results:
      ADUs and middle housing: newly eligible single-family lots x uptake per 1,000 a year x the ramp;
      parking and fees: baseline x supply response x saving per home / a new home's price.
    The right-hand assumption sliders are mockup v4's, exactly; D-119's uptake and first-year share sit
    in a drop-down under the policy dials.
-   Each reform has two kinds of setting (D-121): policy dials (what the law does, defaulting to the
-   challenge's scenario) and assumption dials (our estimates, from config/parameters.yaml, D-119).
+   Each reform has two kinds of setting: policy dials (what the law does, defaulting to the
+   challenge's scenario) and assumption dials (our estimates, from config/parameters.yaml).
    The range is v4's: the model re-run with 600 fixed-seed random draws of the uncertain inputs
    around the current settings (a Monte Carlo simulation), shown as the 80% range (10th to 90th
    percentile) with the median as the line. Why it matters: every number on the Policy tab comes from here. */
@@ -47,24 +47,24 @@ const MODEL = (function(){
   const uptake = def => ({k:"uptake", label:"Uptake, homes per 1,000 single-family homes a year", min:U.low, max:U.high, step:0.1, def, unit:"x1", badge:"est", dir:1, note:["0.8 Minneapolis","2.7 Portland"]});
   const firstYear = {k:"ramp", label:"Share of the full rate reached in year one", min:R.low, max:R.high, step:0.05, def:R.value, unit:"pct", badge:"est", dir:1, note:["15% California","35% Seattle"]};
   const POLICIES = {
-    adu:{name:"ADUs", long:"Accessory dwelling units", color:"--c-adu", scn:"SCN-1",
+    adu:{name:"ADUs", long:"Accessory dwelling units", color:"--c-adu", scn:"challenge scenario 1",
       desc:"Allow an ADU on every single-family lot, with no added parking.",
       law:[{...V4.threshold, label:"Cities and towns covered: population over", step:500, note:["0 (every city and town)","75,000"]}],
       est:[uptake(U.value), firstYear],
       adj:[V4.threshold, V4.theta, V4.net, V4.years]},
-    mmh:{name:"Middle housing", long:"Middle housing: 2 to 6 homes per lot", color:"--c-mmh", scn:"SCN-2",
+    mmh:{name:"Middle housing", long:"Middle housing: 2 to 6 homes per lot", color:"--c-mmh", scn:"challenge scenario 2",
       desc:"Allow 2 to 6 homes on single-family lots, up to three stories.",
       law:[{k:"eligible", label:"Single-family lots newly allowed 2 to 6 homes", min:0, max:1, step:0.01, def:1, unit:"pct", badge:"obs", note:["0%","100% (the scenario)"]},
            {k:"perlot", label:"Most homes allowed per lot", min:2, max:6, step:1, def:6, unit:"n", badge:"obs", note:["2","6"], inert:true},
            {k:"stories", label:"Most stories allowed", min:1, max:3, step:1, def:3, unit:"n", badge:"obs", note:["1","3"], inert:true}],
       est:[{...uptake(0.8), warn:"Set to Minneapolis (0.8), the only middle-housing-only precedent; the shared central value (2.6) includes ADUs. A question for the team."}, firstYear],
       adj:[{...V4.theta, label:"How fully cities let it work"}, {...V4.net, label:"Share that are new homes (net of houses torn down)"}, V4.years]},
-    parking:{name:"Parking", long:"Parking minimums", color:"--c-parking", scn:"SCN-4",
+    parking:{name:"Parking", long:"Parking minimums", color:"--c-parking", scn:"challenge scenario 4",
       desc:"Reduce or remove minimum parking requirements for new homes.",
       law:[{k:"removed", label:"Share of required parking removed", min:0, max:1, step:0.05, def:1, unit:"pct", badge:"obs", note:["0%","100% (removed)"]}],
       est:[],
       adj:[V4.bind, V4.cost, V4.eps, V4.ptheta]},
-    fees:{name:"Fees", long:"Development fees", color:"--c-fees", scn:"SCN-5",
+    fees:{name:"Fees", long:"Development fees", color:"--c-fees", scn:"challenge scenario 5",
       desc:"Cut development fees by half from $50,000 a home.",
       law:[{...V4.fee, min:5000, step:1000, note:["$5,000","$80,000 (benchmark $50,000)"]}, {...V4.cut, label:"Share of fees cut", step:0.05}],
       est:[],

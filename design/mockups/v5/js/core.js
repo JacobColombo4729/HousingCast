@@ -2,7 +2,7 @@
 /** @file Provide the helpers, the tab router and the plain-language explanations that every tab shares.
 
    HousingCast estimates how many more homes a statewide housing reform would bring over five years,
-   for any state, with a range (D-111, D-121). The dashboard is one page with tabs (Home, Research,
+   for any state, with a range. The dashboard is one page with tabs (Home, Research,
    Policy, Evidence, Project, About); each tab's code lives in its own file and registers a render
    function here. This file is loaded first. Why it matters: every other tab relies on it. */
 // --- Formatting and text helpers ---
@@ -17,6 +17,15 @@ const r50 = n => Math.abs(n) >= 1000 ? Math.round(n/50)*50 : Math.round(n/10)*10
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // Badges that mark a figure as real data or an illustrative preview.
 const REAL = '<span class="tag real">Real</span>', ILL = '<span class="tag ill">Illustrative</span>';
+/** Remove internal record numbers (decision-log entries such as "D-119" and requirement codes such as
+    "SCN-5") from text meant for readers; they live in the repository, not on the page. */
+const plain = t => t.replace(/\s*\((?:D-\d{3})(?:,\s*D-\d{3})*\)/g, "").replace(/,\s*D-\d{3}(?=[),.;])/g, "")
+  .replace(/(?<=[.;]) D-\d{3}\./g, "").replace(/\s*\(SCN-\d\)/g, "").replace(/\bSCN-(\d)\b/g, "challenge scenario $1")
+  .replace(/\bD-\d{3}('s)?\s*/g, "");
+/** Apply plain() to every string inside the page's data, once, as it loads. */
+function plainAll(o){ if(!o || typeof o !== "object") return; for(const k of Object.keys(o)){ const v = o[k];
+  if(typeof v === "string") o[k] = plain(v); else plainAll(v); } }
+[window.SITE, window.STATE_DATA, window.SCENARIOS].forEach(plainAll);
 const SITE = window.SITE;
 const DECLOG = "../../../planning/decision_log.md";
 /** Link to an entry in the decision log, which records why each choice was made. */
@@ -50,7 +59,7 @@ const EXPLAIN = (function(){
     adu: ["Accessory dwelling units",
       "Newly eligible single-family lots, times how many owners add an ADU each year, times how far the effect has built up.",
       ["<b>Eligible lots:</b> single-family homes (Census survey) in the cities and towns the proposed law newly covers. Lots current law already covers are left out.",
-       "<b>Uptake:</b> 2.6 new homes a year per 1,000 single-family homes once the effect has built up (California ADUs), range 0.8 (Minneapolis) to 2.7 (Portland). Notebook 6, D-119.",
+       "<b>Uptake:</b> 2.6 new homes a year per 1,000 single-family homes once the effect has built up (California ADUs), range 0.8 (Minneapolis) to 2.7 (Portland). Notebook 6.",
        "<b>Build-up:</b> 25% of the full rate in the first year (range 15% California to 35% Seattle), rising along a smooth curve to 95% by the years-to-full-effect setting (3). The shaded range is the 80% range from 600 random draws around these settings.",
        "<b>Implementation and net new homes:</b> how fully cities and homeowner associations let it work (100% as in the evidence places), and the share of ADUs that are new homes rather than converted space (85%)."],
       "Uptake comes from other places, not this state; Arizona's own ADU permits rose in 2025 but are still below these rates (notebook 3)."],
@@ -63,13 +72,13 @@ const EXPLAIN = (function(){
     parking: ["Parking minimums",
       "The cost of the spaces no longer required, as a share of a new home's price, times how strongly building responds to price.",
       ["<b>Saving per home:</b> the share of the minimum removed, times the share of projects where the minimum binds (30%, not yet sourced: elsewhere builders would build the spaces anyway), times the parking cost saved per home ($25,000), times how fully cities implement it.",
-       "<b>Cost saved per home:</b> about 1.5 spaces; a structured space costs $29,000 to $99,000 (R5), the land under a surface space $370 to $2,300 in Arizona (FHFA), plus paving still to source. D-119.",
-       "<b>Supply elasticity:</b> 1.5 more homes per 1% rise in what a home earns over its cost (v4's slider, 0.5 to 3; the studies behind D-119 suggest 0.3 to 1.6, pending a person's check). A saving is treated like an equal price rise."],
+       "<b>Cost saved per home:</b> about 1.5 spaces; a structured space costs $29,000 to $99,000 (R5), the land under a surface space $370 to $2,300 in Arizona (FHFA), plus paving still to source.",
+       "<b>Supply elasticity:</b> 1.5 more homes per 1% rise in what a home earns over its cost (v4's slider, 0.5 to 3; the studies suggest 0.3 to 1.6, pending a person's check). A saving is treated like an equal price rise."],
       "Where the minimum binds (how many spaces builders would build anyway), and the supply response."],
     fees: ["Development fees",
       "The fee saved as a share of a new home's price, times the supply response, applied to every new home under current law.",
       ["<b>Saving:</b> the challenge's benchmark is $50,000 a home, cut by 50%: $25,000, about 4.5% of a typical new home's price ($559,000, Mountain states, 2024-2025). Part of it (40%, assumed) ends up in higher land prices rather than builders' margins.",
-       "<b>Supply elasticity:</b> 1.5 (v4's slider, 0.5 to 3; the studies behind D-119 suggest 0.3 to 1.6, pending a person's check).",
+       "<b>Supply elasticity:</b> 1.5 (v4's slider, 0.5 to 3; the studies suggest 0.3 to 1.6, pending a person's check).",
        "Real fees are often lower: Phoenix's single-family impact fees run $5,806 to $34,907, so set the fee dial to a state's own figure."],
       "Treating a fee saving like an equal price rise, and the supply response."],
   };

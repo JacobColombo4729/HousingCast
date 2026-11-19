@@ -1,7 +1,7 @@
 "use strict";
 /** @file Draw the Policy tab: choose a state, propose statewide reforms and see the homes they add.
 
-   This is the dashboard's main tool (the policy view, D-111, D-121). A reader picks a state, then
+   This is the dashboard's main tool (the policy view). A reader picks a state, then
    plays its permits from 2010 through the five forecast years by county and city, picks one or more
    of four reforms (ADUs, middle housing, parking minimums, fee cut), sets what the proposed law does
    and our uncertain estimates, and compares the homes each adds with current law. Why it matters:
@@ -69,7 +69,7 @@ const POLICY = (function(){
       <div class="policies" id="policies"></div>
       <div class="card lawcard" id="lawcard"><div class="row between" style="gap:10px;flex-wrap:wrap"><div><h3 style="margin:0">Set the proposed law</h3><p class="sub" style="margin:2px 0 0">What the state would enact. Starts at the challenge's scenario (<span id="scnid"></span>).</p></div><div class="tabs" id="lawtabs"></div></div>
         <div class="sliders lawgrid" id="lawsliders"></div><div id="lawnote"></div><button class="btn ghost small" id="resetlaw" style="margin-top:12px">Reset to the challenge scenario</button>
-        <details class="estdrop" id="estdrop"><summary>Our estimates</summary><p class="sub" style="margin:6px 0 10px">Uncertain numbers from the evidence (D-119), with their tested ranges.</p><div class="sliders lawgrid" id="estsliders"></div><button class="btn ghost small" id="resetest" style="margin-top:12px">Reset to our estimates</button></details></div>
+        <details class="estdrop" id="estdrop"><summary>Our estimates</summary><p class="sub" style="margin:6px 0 10px">Uncertain numbers from the evidence, with their tested ranges.</p><div class="sliders lawgrid" id="estsliders"></div><button class="btn ghost small" id="resetest" style="margin-top:12px">Reset to our estimates</button></details></div>
       <div class="note-add"><b>Why they aren't added together:</b> the reforms compete for the same lots, builders and lenders, and a fee cut also makes some ADUs pay off. Adding the estimates would count some homes twice. With two or more selected, the chart shows a rough <b>package bracket</b> instead.</div>
     </section>
     <section>
@@ -215,7 +215,7 @@ const POLICY = (function(){
   }
   function drawNote(){
     const m=st().baseline.method;
-    document.getElementById("ex-originnote").innerHTML = `${LAST_HIST}: Census permits. ${O}-${END}: current law (the tested baseline, ${REAL}) plus the followed reform (${ILL}). Baseline method chosen by testing on history: ${m.method==="trend"?`the trend of the last ${m.years} years`:`the average of the last ${m.years} years`} (D-116).`;
+    document.getElementById("ex-originnote").innerHTML = `${LAST_HIST}: Census permits. ${O}-${END}: current law (the tested baseline, ${REAL}) plus the followed reform (${ILL}). Baseline method chosen by testing on history: ${m.method==="trend"?`the trend of the last ${m.years} years`:`the average of the last ${m.years} years`}.`;
   }
 
   // --- Timeline (removed: year buttons above the map instead) ---
@@ -225,7 +225,7 @@ const POLICY = (function(){
     const D=st(), B=D.baseline, el=document.getElementById("history");
     const best = B.backtest.reduce((a,b)=>b.typical_miss<a.typical_miss?b:a);
     el.innerHTML = `<div class="grid cols"><div><h3>Each forecast against what happened ${REAL}</h3><p class="sub">Standing in each year from 2009 to 2020, the chosen method forecast the next five years' total from the years before.</p><svg id="histchart" viewBox="0 0 520 240"></svg><div class="legend"><span><i style="background:var(--ink)"></i>Actual five-year total</span><span><i style="background:var(--data)"></i>Forecast</span></div></div>
-      <div><h3>Which method forecast best</h3><p class="sub">Typical miss on ${fmt0(B.backtest[0].forecasts_scored)} county forecasts (lower is better); the best leads (D-116).</p>
+      <div><h3>Which method forecast best</h3><p class="sub">Typical miss on ${fmt0(B.backtest[0].forecasts_scored)} county forecasts (lower is better); the best leads.</p>
       <div class="tablewrap"><table><thead><tr><th>Method</th><th class="n">Typical miss</th></tr></thead><tbody>${B.backtest.map(r=>`<tr${r===best?' style="font-weight:700"':""}><td>${r.method==="trend"?"Trend":"Average"}, last ${r.years} years${r===best?" ✓":""}</td><td class="n">${r.typical_miss.toFixed(2)}</td></tr>`).join("")}</tbody></table></div>
       <p class="foot">It misses turning points: ${D.abbr==="AZ"?"too low after the 2010-2012 recovery and too high from 2020":"too low through the 2016-2020 rise"}. See notebook 01 and the Evidence tab.</p></div></div>`;
     const svg=d3.select("#histchart"), x=d3.scaleBand(B.checks.map(c=>c.origin),[44,510]).padding(0.25), y=d3.scaleLinear([0,d3.max(B.checks,c=>Math.max(c.actual,c.forecast))*1.1],[210,10]).nice();
@@ -386,7 +386,7 @@ const POLICY = (function(){
     const el=document.getElementById("ex-other"), name=nameOf(f);
     el.innerHTML = `<section style="padding-top:4px"><div class="kicker">${esc(name)} · no state pack yet</div>
       <h2>${esc(name)}'s baseline can be built from national data; its scenario cards need a state pack</h2>
-      <p class="dek">The baseline method runs for every state from the Census county files (D-121, D-122): the methods are tested on its own history and the best one projects five years ahead. The scenario cards also need the state's current housing laws, its counties' homes and values, and its cities' populations, which a state pack provides.</p>
+      <p class="dek">The baseline method runs for every state from the Census county files: the methods are tested on its own history and the best one projects five years ahead. The scenario cards also need the state's current housing laws, its counties' homes and values, and its cities' populations, which a state pack provides.</p>
       <div class="grid cols"><div class="card"><h3>What a state pack holds</h3><ul class="check">${SITE.contract.map(c=>`<li><span class="no">○</span>${esc(c.label)}${c.required?"":" (recommended)"}</li>`).join("")}</ul><p class="foot">Format: <code>config/states/TEMPLATE.yaml</code>. Arizona and New Mexico are built; New Mexico shows the thin-data case.</p></div>
       <div class="card"><h3>Try a state that is ready</h3>${SITE.states.map(s=>`<p><a class="btn" href="#policy/${s}">${esc(window.STATE_DATA[s].name)}</a></p>`).join("")}</div></div></section>`;
   }
@@ -415,7 +415,7 @@ const POLICY = (function(){
     const ready=READY.has(f), D=ready?window.STATE_DATA[f]:null;
     document.getElementById("ex-stateinfo").innerHTML = `<span class="pill" style="background:${ready?"var(--accent)":"var(--role-none)"};${ready?"":"color:var(--ink-2)"}">${ready?"State pack ready":"Baseline only"}</span>
       <h3 style="margin-top:10px;font-size:24px">${esc(nameOf(f))}</h3>`+
-      (ready ? `<p>${D.abbr==="AZ"?"The worked example: current law includes HB 2720 (ADUs in cities over 75,000), HB 2721 (middle housing near downtowns) and HB 2928 (ADUs on county land).":"The thin-data demonstration: national data only, and no statewide ADU or middle housing law yet (D-122)."}</p>
+      (ready ? `<p>${D.abbr==="AZ"?"The worked example: current law includes HB 2720 (ADUs in cities over 75,000), HB 2721 (middle housing near downtowns) and HB 2928 (ADUs on county land).":"The thin-data demonstration: national data only, and no statewide ADU or middle housing law yet."}</p>
         <p class="sub">Under current law about ${fmt0(r50(d3.sum(Object.values(D.baseline.types),t=>t.central)))} homes a year in ${O}-${END}.</p><button class="btn" data-scroll-xbar>See ${esc(D.name)} ↓</button>`
       : `<p>The baseline method runs here from national data; the scenario cards need a state pack.</p>`);
   }

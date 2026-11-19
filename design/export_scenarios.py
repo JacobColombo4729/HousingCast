@@ -25,6 +25,18 @@ NOTEBOOK = os.path.join(ROOT, "notebooks", "12_scenarios.ipynb")
 OUT = os.path.join(ROOT, "design", "mockups", "v5", "data", "scenarios.js")
 
 
+# The challenge's own words for each benchmark scenario (Participant Handbook, benchmark scenarios 1, 2 and 5).
+TITLES = {"fee": "Development fee reduction", "mid": "Missing middle: 2 to 6 homes per lot", "adu": "Accessory dwelling units"}
+CHALLENGE = {
+    "fee": "Model the effect of reducing total development fees (planning, environmental review, building, and impact fees) "
+           "by 50% across all major fee categories. For comparability across submissions, Teams should assume development "
+           "fees total $50,000 per unit across all major fee categories.",
+    "mid": "Model the effect of allowing 2\u20136 dwelling units on parcels currently restricted to single-family use, with "
+           "building heights up to three stories.",
+    "adu": "Model the effect of allowing one ADU on parcels with existing single-family buildings. Assume detached and "
+           "semi-detached ADUs of at least 600 square feet are allowed, and no additional parking is required."}
+
+
 def run_notebook(path):
     """Run every code cell of a notebook in one namespace, from the notebooks folder, and return it."""
     with open(path, encoding="utf-8") as source:
@@ -66,9 +78,19 @@ def main():
         rows = roi[roi["state"] == abbr]
         totals = state.loc[abbr]
         scenarios = []
+        e = exposure[exposure["state"] == abbr]
+        thousands = lambda n: f"{round(n / 1000):,},000"
+        applied = {
+            "fee": "Every new home pays $25,000 in fees instead of $50,000.",
+            "mid": (f"Reaches about {thousands(e['eligible, 2-6 homes'].sum())} single-family homes"
+                    + (": every one except lots within a mile of downtown in cities over 75,000, where state law (HB 2721) already allows 2 to 4 homes."
+                       if e["covered by HB 2721 (at most)"].sum() > 0 else ", all of the state's (no state middle housing law yet).")),
+            "adu": (f"Reaches about {thousands(e['eligible, ADUs'].sum())} single-family homes"
+                    + (" in cities and towns of 75,000 or fewer; state law (HB 2720, HB 2928) already allows ADUs in larger cities and on county land."
+                       if e["eligible, ADUs"].sum() < e["single-family homes"].sum() else ", all of the state's (no state ADU law yet)."))}
         for key, label, column in (("fee", "Fee cut (SCN-5)", "Fee cut"), ("mid", "2-6 homes (SCN-2)", "2-6 homes"), ("adu", "ADUs (SCN-1)", "ADUs")):
             row = rows[rows["scenario"] == label].iloc[0]
-            scenarios.append({"key": key, "label": label,
+            scenarios.append({"key": key, "label": TITLES[key], "challenge": CHALLENGE[key], "applied": applied[key],
                               "central": clean(totals[f"{column}, central"]), "low": clean(totals[f"{column}, low"]), "high": clean(totals[f"{column}, high"]),
                               "public_cost": clean(row["public cost, 5 years"]), "cost_per_extra_home": clean(row["public cost per extra home"]),
                               "taxes_a_year": clean(row["property taxes a year, at least"]), "developer_per_home": clean(row["developer, $ per home"])})

@@ -17,7 +17,8 @@ RENDER.results = function(){
   let fips = "04", layer = "mid";
   el.innerHTML = `<section class="wrap">
     <h1>Results: the cash value of three reforms ${REAL}</h1>
-    <p class="dek">Extra homes permitted over five years (2026-2030) against current law, by the model (notebook 12, ${decLink("D-132")}). The ranges run from the low to the high setting of every assumption at once. Built ${esc(S.built)} from commit ${esc(S.commit)}.</p>
+    <p class="dek">Three of the challenge’s five benchmark reforms, each as the challenge defines it (quoted on each card), applied to each state’s current law.</p>
+    <p class="dek">Extra homes permitted over five years (2026-2030) against current law, by the model (notebook 12). The ranges run from the low to the high setting of every assumption at once. Built ${esc(S.built)} from commit ${esc(S.commit)}.</p>
     <div class="subnav" id="rx-state"></div>
     <div class="grid cols3" id="rx-cards" style="margin-top:16px"></div>
     <p class="dek" id="rx-rank" style="margin-top:12px"></p>
@@ -45,13 +46,16 @@ RENDER.results = function(){
     const W = 260, x = v => 10 + (W - 20) * v / max;
     const cost = s.key === "fee" ? `${money(Math.round(s.cost_per_extra_home / 1000) * 1000)} of fees forgone per extra home (net; ${big(s.public_cost)} over five years)` : "Little direct cost to the public";
     return `<div class="card"><h3>${esc(s.label)}</h3>
+      <details open style="margin:4px 0 8px"><summary class="dek" style="cursor:pointer">What the challenge proposes</summary>
+        <blockquote style="margin:6px 0;padding-left:10px;border-left:3px solid var(--rule);font-size:14px">${esc(s.challenge)}</blockquote>
+        <p class="dek" style="margin:4px 0 0"><b>Here:</b> ${esc(s.applied)}</p></details>
       <div style="font-size:32px;font-weight:700">+${fmt0(r50(s.central))} <span style="font-size:14px;font-weight:400">homes</span></div>
       <svg viewBox="0 0 ${W} 28" style="width:100%" aria-label="Range ${fmt0(s.low)} to ${fmt0(s.high)}">
         <line x1="${x(s.low)}" x2="${x(s.high)}" y1="14" y2="14" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" opacity=".35"/>
         <circle cx="${x(s.central)}" cy="14" r="6" fill="var(--accent)"/></svg>
       <div class="dek">Range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</div>
       <p><b>Public cost:</b> ${cost}</p>
-      <p><b>Property taxes added back:</b> at least ${big(s.taxes_a_year)} a year once built ${decLink("D-129")}</p>
+      <p><b>Property taxes added back:</b> at least ${big(s.taxes_a_year)} a year once built</p>
       <p><b>Developer:</b> ${s.key === "fee" ? money(s.developer_per_home) + " saved per home" : (s.developer_per_home >= 0 ? money(s.developer_per_home) + " of room per home" : money(-s.developer_per_home) + " short per home") + " (typical county, after soft costs)"}</p>
       <p class="dek">${NOTES[s.key]}</p></div>`;
   }
@@ -120,7 +124,7 @@ RENDER.results = function(){
     document.getElementById("rx-why").innerHTML = `<h3>${esc(c.name)}: room per home ${money(r2)} for a duplex, ${money(r3)} for a triplex</h3>
       ${reversed ? `<p>In ${esc(window.STATE_DATA[fips].name)} the jump runs the other way: the state's duplex cost ratio (${ratio["2"].toFixed(2)}, from few homes) is above the 3-4 unit ratio it uses (${ratio["3"].toFixed(2)}, national), so a triplex comes out less short than a duplex. Every size falls short, because lenders' values are low against building costs.</p>` :
       `<ul>
-        <li><b>Construction per home jumps ${pct(two.construction, three.construction)}%</b> (${money(two.construction)} to ${money(three.construction)}): builders declare a home in a 3-4 unit building at ${ratio["3"].toFixed(2)} of a new house's cost, a duplex home at ${ratio["2"].toFixed(2)} (Census permits, median year, ${decLink("D-131")}). A likely reason, not yet checked: three or more homes usually fall under the commercial building code (fire separation, sprinklers).</li>
+        <li><b>Construction per home jumps ${pct(two.construction, three.construction)}%</b> (${money(two.construction)} to ${money(three.construction)}): builders declare a home in a 3-4 unit building at ${ratio["3"].toFixed(2)} of a new house's cost, a duplex home at ${ratio["2"].toFixed(2)} (Census permits, median year). A likely reason, not yet checked: three or more homes usually fall under the commercial building code (fire separation, sprinklers).</li>
         <li><b>Sharing the lot saves little:</b> land per home falls only from ${money(two.land)} to ${money(three.land)}, because land is cheap here.</li>
         <li><b>Value per home falls</b> from ${money(two.value)} to ${money(three.value)}: homes in bigger buildings are smaller (lenders' values, HMDA).</li>
         <li><b>Beyond three homes</b> cost per home stays flat while value keeps falling, so 4 to 6 home buildings do slightly worse (5 and 6 are bracketed, not measured).</li>
