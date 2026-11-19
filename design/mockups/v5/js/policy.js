@@ -234,7 +234,7 @@ const POLICY = (function(){
     <label class="xb-l">State <select id="ex-state">${stateOpts}</select></label>
     <label class="xb-l">Policy scenario <select id="map-scn"><option value="status">Status quo</option><option value="adu">Accessory dwelling units</option><option value="mid">Missing middle: 2 to 6 homes per lot</option><option value="fee">Development fee reduction</option></select></label>
     <span class="row" style="gap:6px"><span class="xb-l">Economic scenario</span><span class="seg" role="group" aria-label="Economic scenario (coming)" title="Coming soon"><button disabled>Unfavorable</button><button disabled aria-pressed="true">Baseline</button><button disabled>Favorable</button></span><span class="foot" style="margin:0">coming</span></span>
-    <span class="row" style="gap:6px"><span class="xb-l">Unit</span><span class="seg" role="group" aria-label="Map unit" id="map-unit"><button data-u="total" aria-pressed="true">Total</button><button data-u="net" aria-pressed="false">Net</button><button data-u="percent" aria-pressed="false">Percent</button></span></span>
+    <span class="row" style="gap:6px"><span class="xb-l">Unit</span><span class="seg" role="group" aria-label="Map unit" id="map-unit"><button data-u="total" aria-pressed="true">Total</button><button data-u="net" aria-pressed="false">Net</button><button data-u="percent" aria-pressed="false">Percent</button><button data-u="change" aria-pressed="false" title="Homes permitted a year against the 2021-2025 average">Change vs. 2021-2025</button></span></span>
   </div>
   <div id="ex-roughnote" class="limits hidden" style="margin:12px 0"></div>
   <div id="ex-other" class="hidden"></div>
@@ -296,7 +296,11 @@ const POLICY = (function(){
     return {base, added, total: base+added, sf: C.sf_homes};
   }
   /** The value shaded for county c in year y: per 1,000 single-family homes (Total, Net) or percent of current law (Percent). */
+  const RECENT = d3.range(LAST_HIST-4, LAST_HIST+1);   // 2021-2025, the Census years the change is measured from
+  /** County c's Census permits a year, on average, in 2021-2025. */
+  const recentAvg = c => d3.mean(RECENT, y=>st().counties[c].permits[M.yi(y)]);
   function countyYear(c,y){ const v=countyVals(c,y);
+    if(mapUnit==="change"){ const h=recentAvg(c), perYear = y===FIVE ? v.total/H : v.total; return h>0 ? (perYear-h)/h*100 : 0; }
     if(mapUnit==="percent") return v.base>0 ? v.added/v.base*100 : 0;
     return v.sf ? (mapUnit==="net" ? v.added : v.total)/v.sf*1000 : 0; }
 
@@ -328,12 +332,32 @@ const POLICY = (function(){
   function countyTip(c){ const C=st().counties[c]; if(!C) return ""; const y=year, inF=isF(y), v=countyVals(c,y);
     let html = `<b>${C.name} County</b>, ${yLab(y)}<br>${fmt0(r50(v.base))} homes permitted under current law${inF?" (forecast)":" (Census)"}`;
     if(mapScn!=="status") html += inF ? `<br>+${fmt0(r50(v.added))} extra homes permitted by ${esc(SCN_NAME[mapScn])} (${v.base>0?(v.added/v.base*100).toFixed(1):"–"}%)` : `<br>${esc(SCN_NAME[mapScn])} starts in ${O}`;
-    return html+`<br>${C.sf_homes?fmt0(C.sf_homes):"–"} single-family homes<br><span style="opacity:.75">Click for county detail</span>`; }
+    return html+`<br>${C.sf_homes?fmt0(C.sf_homes):"–"} single-family homes${spark(c)}<span style="opacity:.75">Click for county detail</span>`; }
+  /** A small line chart of county c: Census permits 2010-2025 (solid), then current law (dashed) and, with a reform, current law plus it. */
+  function spark(c){
+    const C=st().counties[c], W=230, Hs=58, years=M.YEARS.concat(M.fut());
+    const hist = M.YEARS.map(y=>[y, C.permits[M.yi(y)]]), fut = M.fut().map(y=>[y, countyVals(c,y).base]);
+    const withR = mapScn!=="status" ? M.fut().map(y=>[y, countyVals(c,y).total]) : null;
+    const ymax = d3.max(hist.concat(fut, withR||[]), d=>d[1]) || 1;
+    const x = d3.scaleLinear([years[0], years[years.length-1]], [2, W-2]), y = d3.scaleLinear([0, ymax], [Hs-12, 4]);
+    const line = pts => d3.line().x(d=>x(d[0])).y(d=>y(d[1]))(pts);
+    const join = [[LAST_HIST, C.permits[M.yi(LAST_HIST)]]];
+    return `<svg width="${W}" height="${Hs}" style="display:block;margin:6px 0 2px" aria-hidden="true">
+      <line x1="${x(LAST_HIST+0.5)}" x2="${x(LAST_HIST+0.5)}" y1="2" y2="${Hs-12}" stroke="currentColor" opacity=".25"/>
+      <path d="${line(hist)}" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="${line(join.concat(fut))}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2" opacity=".8"/>
+      ${withR?`<path d="${line(join.concat(withR))}" fill="none" stroke="var(${INFO[mapScn].color})" stroke-width="2"/>`:""}
+      <text x="2" y="${Hs-1}" font-size="9" fill="currentColor" opacity=".7">${M.YEARS[0]}</text><text x="${x(LAST_HIST+0.5)}" y="${Hs-1}" font-size="9" text-anchor="middle" fill="currentColor" opacity=".7">${LAST_HIST}</text><text x="${W-2}" y="${Hs-1}" font-size="9" text-anchor="end" fill="currentColor" opacity=".7">${END}</text>
+      <text x="${W-2}" y="10" font-size="9" text-anchor="end" fill="currentColor" opacity=".7">${fmt0(Math.round(ymax))} a year</text></svg>`;
+  }
 
   const YEAR_CHOICES = d3.range(LAST_HIST, END+1);
   /** Set the county colour scale from the largest value in the years shown. */
   function scales(){
     const cmax = (year===FIVE ? d3.max(M.COUNTY_IDS, c=>countyYear(c,FIVE)) : d3.max(M.COUNTY_IDS, c=>d3.max(YEAR_CHOICES, y=>countyYear(c,y)))) || 1;
+    if(mapUnit==="change"){ const vals = year===FIVE ? M.COUNTY_IDS.map(c=>countyYear(c,FIVE)) : M.COUNTY_IDS.flatMap(c=>YEAR_CHOICES.map(y=>countyYear(c,y)));
+      const m = Math.min(100, d3.quantile(vals.map(Math.abs).sort(d3.ascending), 0.95) || 1);   // the 95th percentile, so one outlier does not wash out the rest
+      CSCALE = d3.scaleDiverging([-m,0,m], t=>d3.interpolateRdBu(0.1+0.8*t)).clamp(true); return; }
     CSCALE = d3.scaleSequentialSqrt([0,cmax],t=>d3.interpolateBlues(0.06+0.74*t));
   }
   /** Redraw the map for the year shown. */
@@ -344,6 +368,11 @@ const POLICY = (function(){
   }
   /** The legend card on the map: exactly what is shaded, and the colour scale. */
   function drawMapLegend(){
+    if(mapUnit==="change"){ const m=CSCALE.domain()[2], el=document.getElementById("maplegend"), scn=mapScn==="status"?"Status quo":esc(SCN_NAME[mapScn]);
+      const set = mapScn!=="status" && !atDefaults(mapScn) ? " as set below" : "", when = year===FIVE ? `a year in ${O}-${END}` : `in ${year}`;
+      el.innerHTML = `<div><b>Change in homes permitted</b> ${when} under <b>${scn}</b>${set}, against the ${RECENT[0]}-${LAST_HIST} average</div>
+        <div style="height:10px;border-radius:5px;margin:8px 0 3px;background:linear-gradient(90deg,${CSCALE(-m)},${CSCALE(0)},${CSCALE(m)})"></div>
+        <div style="display:flex;justify-content:space-between;color:var(--ink-2)"><span>−${Math.round(m)}% or less</span><span>no change</span><span>+${Math.round(m)}% or more</span></div>`; return; }
     const cm=CSCALE.domain()[1], el=document.getElementById("maplegend"), scn=mapScn==="status"?"":esc(SCN_NAME[mapScn]);
     const set = mapScn!=="status" && !atDefaults(mapScn) ? " as set below" : "";
     const per = year===FIVE ? `over ${O}-${END}` : "per year";
@@ -358,9 +387,9 @@ const POLICY = (function(){
   /** Wire the map's policy scenario and unit controls (Net and Percent need a reform). */
   function wireMapControls(){
     const sel=document.getElementById("map-scn"), units=document.querySelectorAll("#map-unit button");
-    const sync = () => { units.forEach(b=>{ const off = mapScn==="status" && b.dataset.u!=="total"; b.disabled=off; b.setAttribute("aria-pressed", b.dataset.u===mapUnit); }); };
-    sel.onchange = () => { mapScn=sel.value; if(mapScn==="status") mapUnit="total"; sync(); scales(); drawMap(); };
-    units.forEach(b=>b.onclick=()=>{ mapUnit=b.dataset.u; if(mapUnit!=="total" && !isF(year)) setYear(FIVE); sync(); scales(); drawMap(); });
+    const sync = () => { units.forEach(b=>{ const off = mapScn==="status" && (b.dataset.u==="net" || b.dataset.u==="percent"); b.disabled=off; b.setAttribute("aria-pressed", b.dataset.u===mapUnit); }); };
+    sel.onchange = () => { mapScn=sel.value; if(mapScn==="status" && mapUnit!=="change") mapUnit="total"; sync(); scales(); drawMap(); };
+    units.forEach(b=>b.onclick=()=>{ mapUnit=b.dataset.u; if((mapUnit==="net" || mapUnit==="percent") && !isF(year)) setYear(FIVE); sync(); scales(); drawMap(); });
     sync();
   }
 
