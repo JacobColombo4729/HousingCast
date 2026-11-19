@@ -1,0 +1,30 @@
+# The settings a state starts with before its current housing laws are added (a rough state pack).
+#
+# Background: the model runs for any state from national data. What national data cannot say is what
+# the state's law already allows; until someone adds that in config/states/<AB>.yaml (from
+# TEMPLATE.yaml), the model assumes the state has no ADU or middle housing law yet, so its ADU and
+# 2-6 home results are an upper bound wherever state law already allows some of either. The fee cut
+# uses the challenge's benchmark. Read by housing_model.settings.load_pack.
+
+forecast:
+  last_census_year: 2025
+
+geography:
+  levels: [county, place]
+  boundaries: census_cartographic
+
+current_law: []
+future_law: []
+
+reforms:
+  - type: adu_extension
+    settings: {current_threshold: null, default_threshold: 0}
+  - type: parking_reduction
+    settings: {}                        # kept on purpose: parking analysis is to be added (decision log O-18)
+  - type: fee_cut
+    settings: {benchmark_fee: 50000, benchmark_cut: 0.5}   # the challenge's benchmark
+  - type: middle_housing
+    settings: {units_min: 2, units_max: 6, max_stories: 3, current_coverage: null}
+
+status:
+  current_law: {status: missing, notes: "Rough: no current housing laws added; ADU and 2-6 home results are an upper bound"}

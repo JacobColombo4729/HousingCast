@@ -21,18 +21,17 @@
 #   DATA_DIR           where files go                    (default: data/raw)
 #   FORCE              1 = re-download existing files    (default: 0)
 #   BPS_START/BPS_END  Building Permits Survey years     (default: 2010/2025)
-#   BPS_REGIONS        BPS regional place files          (default: "West Midwest": Arizona, New
-#                      Mexico and the reform precedents in CA, OR, WA and MN)
+#   BPS_REGIONS        BPS regional place files          (default: every region, so any state works)
 #                      (county files cover every state and are always downloaded)
 #   BPS_COUNTY_START   first year of county files        (default: 2000; the baseline is tested
 #                      on a full boom, bust and recovery, D-116)
 #   ACS_YEAR           ACS 5-year end year               (default: 2024)
 #   ACS_TABLES         ACS detailed tables               (default: see below)
-#   ACS_PLACE_STATES   states whose places are kept      (default: "AZ CA MN OR NM")
-#   ACS_COUNTY_STATES  states whose counties are kept    (default: "AZ NM")
+#   ACS_PLACE_STATES   states whose places are kept      (default: every state and DC)
+#   ACS_COUNTY_STATES  states whose counties are kept    (default: every state and DC)
 #   SOC_YEARS          Survey of Construction microdata years (default: "2023 2024 2025")
 #   GAZ_YEAR           Census Gazetteer year for place coordinates (default: 2024)
-#   GAZ_STATES         state FIPS codes for Gazetteer place files (default: "04 35")
+#   GAZ_STATES         state FIPS codes for Gazetteer place files (default: every state and DC)
 #   LEAGUE_URL         League of Arizona Cities and Towns city and town data
 #                      (default: the League's "Arizona City & Town Data" XLSX)
 #   US_ATLAS_VERSION   us-atlas map boundaries version     (default: 3.0.1)
@@ -56,19 +55,22 @@ case "$DATA_DIR" in /*) ;; *) DATA_DIR="$ROOT/$DATA_DIR" ;; esac
 FORCE="${FORCE:-0}"
 BPS_START="${BPS_START:-2010}"
 BPS_END="${BPS_END:-2025}"
-BPS_REGIONS="${BPS_REGIONS:-West Midwest}"
+BPS_REGIONS="${BPS_REGIONS:-Northeast Midwest South West}"
 ACS_YEAR="${ACS_YEAR:-2024}"
 # b19113 is median family income, the measure HUD's area median income starts from (D-115).
 ACS_TABLES="${ACS_TABLES:-b01003 b19013 b19113 b25003 b25004 b25024 b25031 b25036 b25064 b25058 b25077 b25103 b25107 b25111 b25127}"
-ACS_PLACE_STATES="${ACS_PLACE_STATES:-AZ CA MN OR NM}"
-ACS_COUNTY_STATES="${ACS_COUNTY_STATES:-AZ NM}"
+# Every state and DC, so any state works out of the box (rough until its current housing laws are added).
+ALL_STATES="AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY"
+ALL_STATE_FIPS="01 02 04 05 06 08 09 10 11 12 13 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 44 45 46 47 48 49 50 51 53 54 55 56"
+ACS_PLACE_STATES="${ACS_PLACE_STATES:-$ALL_STATES}"
+ACS_COUNTY_STATES="${ACS_COUNTY_STATES:-$ALL_STATES}"
 SOC_YEARS="${SOC_YEARS:-2023 2024 2025}"
 HMDA_YEARS="${HMDA_YEARS:-2022 2023 2024 2025}"
-HMDA_STATES="${HMDA_STATES:-AZ NM}"
+HMDA_STATES="${HMDA_STATES:-$ALL_STATES}"
 BPS_COUNTY_START="${BPS_COUNTY_START:-2000}"
 
 GAZ_YEAR="${GAZ_YEAR:-2024}"
-GAZ_STATES="${GAZ_STATES:-04 35}"
+GAZ_STATES="${GAZ_STATES:-$ALL_STATE_FIPS}"
 LEAGUE_URL="${LEAGUE_URL:-https://azleague.org/DocumentCenter/View/1599/CITY_AND_TOWN_DATA}"
 
 BPS_BASE="https://www2.census.gov/econ/bps/Place"
@@ -233,7 +235,8 @@ done
 # the same whichever states are kept (they are recorded in filters.txt), so the code
 # that reads it never needs a state list in a file name.
 joined="$DATA_DIR/census_acs/acs5_${ACS_YEAR}_selected.csv"
-if [ "$changed" = "1" ] || need "$joined"; then
+# Also rebuilt when a table is newer than it (a run stopped part-way leaves the join stale).
+if [ "$changed" = "1" ] || need "$joined" || [ -n "$(find "$ACS_DIR" -name '*.dat' -newer "$joined" 2>/dev/null)" ]; then
   echo "  $(relpath "$joined")"
   # shellcheck disable=SC2086
   python3 -I - "$geos" "$joined.part" $(for t in $ACS_TABLES; do echo "$ACS_DIR/$t.dat"; done) <<'PY'

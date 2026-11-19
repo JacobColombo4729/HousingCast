@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 # The results build() returns, by the notebook's names for them.
 RESULTS = ("res", "state", "roi", "exposure", "sensitivity", "STATES", "params", "MORTGAGE", "division_sale",
-           "division_acs", "by_type", "SMALL_BUILDING_RATIO", "base", "fee_setting", "BASE_PATH", "places", "packs")
+           "division_acs", "by_type", "SMALL_BUILDING_RATIO", "base", "fee_setting", "BASE_PATH", "places", "packs", "DIVISION")
 
 
 def build(raw=None):
@@ -44,8 +44,8 @@ def build(raw=None):
     RAW = Path(raw) if raw else ROOT / "data" / "raw"
     # --- 12. The scenarios: extra homes over five years, and what they are worth (Arizona and New Mexico) ---
     params = settings.load_parameters()
-    STATES = {abbr: settings.load_state(abbr)['state']['fips'] for abbr in settings.available_states()}
-    packs = {abbr: settings.load_state(abbr) for abbr in STATES}
+    packs = {abbr: settings.load_pack(abbr) for abbr in settings.states_in_scope()}
+    STATES = {abbr: pack['state']['fips'] for (abbr, pack) in packs.items()}
     HORIZON = int(params['horizon_years']['value'])
     fee_setting = {abbr: next((r['settings'] for r in pack['reforms'] if r['type'] == 'fee_cut')) for (abbr, pack) in packs.items()}
     SAVING = {abbr: s['benchmark_fee'] * s['benchmark_cut'] for (abbr, s) in fee_setting.items()}
@@ -122,12 +122,15 @@ def build(raw=None):
     own = (cv('B25107_E002', 'B25107_M002') <= MAX_CV) & (cv('B25127_E003', 'B25127_M003') <= MAX_CV) & (num(counties, 'B25127_E009') / num(counties, 'B25127_E003') <= 0.5)
     value_used = num(counties, 'B25107_E002').where(own, num(counties, 'B25077_E001') * counties['STUSAB'].map(state_ratio))
     sold = pd.DataFrame([h for year in (2023, 2024, 2025) for h in soc.read_sold_homes(RAW / 'census_soc' / f'soc{str(year)[2:]}.xlsx', sale_years={year})])
-    (DIVISION,) = {soc.division_of(abbr) for abbr in STATES}
-    mountain = sold[sold['division'] == DIVISION].sort_values('sale_price')
-    division_sale = mountain.loc[mountain['weight'].cumsum() / mountain['weight'].sum() >= 0.5, 'sale_price'].iloc[0]
-    mtn = state_rows.loc[soc.DIVISION_STATES[DIVISION]]
-    division_acs = (mtn['B25107_E002'] * mtn['B25127_E003']).sum() / mtn['B25127_E003'].sum()
-    exposure['new-home value'] = [projects.anchored_value(division_sale, value_used[f], division_acs) for f in exposure.index]
+    DIVISION = {abbr: soc.division_of(abbr) for abbr in STATES}
+    (division_sale, division_acs) = ({}, {})
+    for d in sorted(set(DIVISION.values())):
+        sold_d = sold[sold['division'] == d].sort_values('sale_price')
+        division_sale[d] = sold_d.loc[sold_d['weight'].cumsum() / sold_d['weight'].sum() >= 0.5, 'sale_price'].iloc[0]
+        rows_d = state_rows.loc[[a for a in soc.DIVISION_STATES[d] if a in state_rows.index]].dropna(subset=['B25107_E002', 'B25127_E003'])
+        division_acs[d] = (rows_d['B25107_E002'] * rows_d['B25127_E003']).sum() / rows_d['B25127_E003'].sum()
+    county_division = counties['STUSAB'].map(DIVISION)
+    exposure['new-home value'] = [projects.anchored_value(division_sale[county_division[f]], value_used[f], division_acs[county_division[f]]) for f in exposure.index]
     exposure['value from'] = own.reindex(exposure.index).map({True: 'county', False: 'state ratio'})
     # --- 4. Does the typical ADU and 2-6 home building pay for itself, by county? (D-128, D-130) ---
     permits = pd.DataFrame(read_county_files(RAW / 'census_bps_county', set(STATES.values()), years=range(2021, 2026)))
@@ -162,7 +165,8 @@ def build(raw=None):
     hmda = pd.concat([pd.read_csv(p, dtype=str) for p in sorted((RAW / 'hmda').glob('hmda_*_2to24_homes.csv'))])
     hmda['property_value'] = pd.to_numeric(hmda['property_value'], errors='coerce')
     hmda['homes'] = pd.to_numeric(hmda['total_units'], errors='coerce')
-    loans = hmda[hmda['homes'].between(2, 4) & hmda['property_value'].notna()].to_dict('records')
+    loans = hmda[hmda['homes'].between(2, 4) & hmda['property_value'].notna()]
+    loans_by_state = {st: g.to_dict('records') for (st, g) in loans.groupby('state_code')}
     feas = []
     for (fips, c) in exposure.iterrows():
         row = {'fips': fips}
@@ -180,7 +184,7 @@ def build(raw=None):
                 cost = c['construction per house'] / NEW_HOME_SQ_FT * ratio * size
                 test = projects.adu_loan_room(c['rent, 1 bedroom'] * lift['midpoint'], c['vacancy'], OPERATING_ADU, c['tax rate'], cost, MORTGAGE)
                 row[f'ADU room|{label}'] = test['room'] - projects.soft_costs(cost, SOFT)
-        values = projects.lender_values_by_size(loans, fips, c['state'], min_loans=MIN_LOANS, state_scale=c['value scale vs state'])
+        values = projects.lender_values_by_size(loans_by_state.get(c['state'], []), fips, c['state'], min_loans=MIN_LOANS, state_scale=c['value scale vs state'])
         if values and pd.notna(c['construction per house']) and pd.notna(c['lot value']):
             measured = {h: v['value'] for (h, v) in values.items()}
             all_sizes = {**measured, **({h: lo for (h, (lo, hi)) in projects.extend_by_trend(measured).items()} if len(measured) >= 2 else {})}
@@ -211,7 +215,7 @@ def build(raw=None):
     exposure['soft costs, house'] = projects.soft_costs(exposure['lot value'] + exposure['construction per house'], P('soft_cost_share_single_family'))
     (exposure['value, ADU'], exposure['land, ADU'], exposure['construction, ADU']) = (exposure['ADU loan carried'], 0.0, exposure['ADU cost'])
     exposure['soft costs, ADU'] = projects.soft_costs(exposure['ADU cost'], SOFT)
-    for fips in ('04013', '35001'):
+    for fips in [exposure[exposure['state'] == a]['single-family homes'].idxmax() for a in list(STATES)[:2]]:
         c = exposure.loc[fips]
         table = pd.DataFrame({k: {p: c[f'{p}, {k}' if k in ('house', 'ADU') else f'{p}, {k} homes'] for p in pieces} for k in ['house', 'ADU', 2, 3, 4, 5, 6]}).T
         table['room'] = table['value'] - table[['land', 'construction', 'soft costs']].sum(axis=1)

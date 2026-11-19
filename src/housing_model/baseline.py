@@ -296,7 +296,7 @@ def for_state(abbr, folder, parameters=None, setup=None):
     setup = setup or settings.load_methods()["baseline"]
     horizon = int(parameters["horizon_years"]["value"])
     cap, first_origin = setup["trend_cap"], setup["first_origin"]
-    fips = settings.load_state(abbr)["state"]["fips"]
+    fips = settings.load_pack(abbr)["state"]["fips"]
     rows = read_county_files(folder, {fips})
     if not rows:
         raise settings.SettingsError(f"no county permit files for {abbr} in {folder}; run scripts/get_data.sh")

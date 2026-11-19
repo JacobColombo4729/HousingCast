@@ -349,6 +349,9 @@ def evidence(acs):
     }
 
 
+from housing_model.ingest.census_geography import STATES as ALL_STATES
+
+
 def main():
     """Build every state's file and the site file, printing counts to check by eye."""
     if len(sys.argv) != 2:
@@ -361,7 +364,11 @@ def main():
         geo_counties = json.load(f)
     acs = acs_rows()
     params = settings.load_parameters()
-    packs = {settings.load_state(a)["state"]["fips"]: settings.load_state(a) for a in settings.available_states()}
+    rough = bool(os.environ.get("HOUSINGCAST_STATES"))
+    # With HOUSINGCAST_STATES set, build rough states (no current housing laws added) into data/rough/, one
+    # file each, loaded by the page only when picked; otherwise the states with a pack and the site file.
+    chosen = settings.states_in_scope() if rough else settings.available_states()
+    packs = {settings.load_pack(a)["state"]["fips"]: settings.load_pack(a) for a in chosen if not (rough and a in settings.available_states())}
     land = {r["fips"]: r for r in fhfa_land.read_counties(os.path.join(RAW, "fhfa_land", "land-prices_2024_20_june.xlsx"), set(packs))}
     sold = soc.read_sold_homes(os.path.join(RAW, "census_soc", "soc25.xlsx"), division="8", sale_years={2024, 2025})
     price = statistics.median(h["sale_price"] for h in sold)
@@ -372,19 +379,25 @@ def main():
     premium = projects.new_home_premium(price, premium_inputs)
     for fips, state in states.items():
         state["new_home_price"] = price
-        state["typical_homes"] = typical_homes(state, params, premium)
-        write_js(f"state_{state['abbr'].lower()}.js", f"window.STATE_DATA = window.STATE_DATA || {{}}; window.STATE_DATA[\"{fips}\"]", state)
+        state["typical_homes"] = {} if rough else typical_homes(state, params, premium)
+        state["rough"] = rough
+        name = f"rough/state_{state['abbr'].lower()}.js" if rough else f"state_{state['abbr'].lower()}.js"
+        write_js(name, f"window.STATE_DATA = window.STATE_DATA || {{}}; window.STATE_DATA[\"{fips}\"]", state)
         b = state["baseline"]
         print(f"{state['abbr']}: {len(state['counties'])} counties, {len(state['places'])} places, "
               f"method {b['method']}, baseline {sum(t['central'] for t in b['types'].values()):,} a year, "
               f"{len(state['typical_homes'])} typical homes, {len(state['events'])} events")
 
+    if rough:
+        return
     with open(os.path.join(ROOT, "config", "states", "TEMPLATE.yaml"), encoding="utf-8") as f:
         contract = yaml.safe_load(f)["categories"]
     site = {"built": datetime.date.today().isoformat(), "commit": git("rev-parse", "--short", "HEAD"),
             "params": params, "methods": settings.load_methods(), "contract": contract,
             "packs": {f: {"abbr": p["state"]["abbr"], "name": p["state"]["name"], "status": p.get("status", {})} for f, p in packs.items()},
-            "states": sorted(packs), "new_home_price": price, "new_home_premium": round(premium, 3),
+            "states": sorted(packs), "new_home_price": price,
+            # Every other state runs rough from national data (data/rough/, built with HOUSINGCAST_STATES=all).
+            "rough_states": {f: a for a, (f, _) in sorted(ALL_STATES.items()) if f not in packs}, "new_home_premium": round(premium, 3),
             "evidence": evidence(acs)}
     write_js("site.js", "window.SITE", site)
     print(f"site: new-home price {price:,.0f}, premium {premium:.2f}, states {site['states']}")

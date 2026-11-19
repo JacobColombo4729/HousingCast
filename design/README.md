@@ -14,6 +14,8 @@ Design work for the HousingCast dashboard. Mockups are prototypes for deciding h
 
 Open `mockups/v5/index.html` directly in a browser, or start it with `bash scripts/run.sh` (or `make run`), which serves it on this computer only with a security policy that lets the page connect nowhere but the server (`scripts/serve_dashboard.py`). Neither needs an internet connection. Each tab has its own address (`#policy/35`, `#project/04/013`, `#research/baseline`).
 
+**Every other state (rough):** `scripts/build_rough_states.sh` builds each state without a state pack from national data into `mockups/v5/data/rough/` (git-ignored, about 8 MB); the Simulator loads one only when it is picked (D-140).
+
 **Rebuilding the data:** `python3 design/build_dashboard_data.py GEO_DIR`, where GEO_DIR holds us-atlas 3.0.1 `states-10m.json` and `counties-10m.json` (https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/). It reads `data/raw/` (from `scripts/get_data.sh`), `config/` and `src/`, and writes `mockups/v5/data/`: one file per state with a state pack, a site file and the state outlines. Third-party libraries are in `mockups/vendor/` with their licenses (all ISC).
 
 **Code:** `js/core.js` (helpers, tab router, explanations), `js/model.js` (the baseline by county and city; its old reform preview is no longer shown), `js/policy.js` (the Simulator tab, adapted from v4's Explore), `js/views.js` (Evidence), `js/project.js` (Project), `js/results.js` (Research results), `js/pages.js` (Home, Research, About), `js/main.js` (start-up).

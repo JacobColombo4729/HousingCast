@@ -13,10 +13,35 @@ const POLICY = (function(){
   const M = MODEL, H = M.H, LAST_HIST = 2025, O = M.S.origin, END = O+H-1;
   let built = false, fips = SITE.states[0];
   const READY = new Set(SITE.states);
+  // Every other state runs rough from national data (data/rough/, built by scripts/build_rough_states.sh):
+  // its files load only when it is picked.
+  const ROUGH = SITE.rough_states || {};
+  const loaded = f => !!(window.STATE_DATA && window.STATE_DATA[f] && window.SCENARIOS && window.SCENARIOS.states[f]);
+  const kind = f => READY.has(f) ? "ready" : ROUGH[f] ? "rough" : "none";
+  const usable = f => READY.has(f) || (!!ROUGH[f] && loaded(f));
+  const STATUS = {ready: ["Ready: current housing laws added", "var(--accent)", ""],
+                  rough: ["Rough: national data, current housing laws not yet added", "color-mix(in srgb, var(--data) 40%, var(--surface))", "color:var(--ink)"],
+                  none: ["Forecast only", "var(--role-none)", "color:var(--ink-2)"]};
+  const pill = (f, short) => { const [t, bg, extra] = STATUS[kind(f)]; return `<span class="pill" style="background:${bg};${extra}">${short ? t.split(":")[0] : t}</span>`; };
+  /** Load a rough state's two files (its map and baseline, its scenario results), then call done(ok). */
+  function loadRough(f, done){
+    if(loaded(f)) return done(true);
+    const ab = ROUGH[f], files = [`data/rough/state_${ab.toLowerCase()}.js`, `data/rough/${ab}.js`];
+    let left = files.length, failed = false;
+    const finish = ok => { failed = failed || !ok; if(--left) return;
+      const x = window.SCENARIOS_EXTRA && window.SCENARIOS_EXTRA[f];
+      if(x && window.SCENARIOS) window.SCENARIOS.states[f] = x;
+      done(!failed && loaded(f)); };
+    files.forEach(src => { const el = document.createElement("script"); el.src = src; el.onload = () => finish(true); el.onerror = () => finish(false); document.head.appendChild(el); });
+  }
   const US_LIST = topojson.feature(window.US_STATES, window.US_STATES.objects.states).features.filter(f=>+f.id<60)
     .map(f=>({fips:f.id, name:f.properties.name})).sort((a,b)=>a.name.localeCompare(b.name));
   const nameOf = f => (US_LIST.find(s=>s.fips===f)||{name:f}).name;
-  let year=O, selCounty=null, mapScn="status", mapUnit="total";
+  // year FIVE (0) shows the five forecast years together; the default, since one year differs little from the next.
+  const FIVE = 0;
+  let year=FIVE, selCounty=null, mapScn="status", mapUnit="total";
+  const yLab = y => y===FIVE ? `${O}-${END}` : String(y);
+  const isF = y => y===FIVE || y>=O;
   const st = () => M.st;
   /** The model's results for county c of the state shown (extra homes by reform), or null. */
   const modelCounty = c => { const S = window.SCENARIOS && window.SCENARIOS.states[st().fips]; return S ? S.counties[st().fips+c] || null : null; };
@@ -191,7 +216,7 @@ const POLICY = (function(){
   // --- Layout ---
   /** Write the tab's page structure (state picker, state bar, year buttons, map, this-year panel, county table). */
   function shell(){
-    const stateOpts = US_LIST.map(s=>`<option value="${s.fips}">${s.name}${READY.has(s.fips)?" · ready":""}</option>`).join("");
+    const stateOpts = US_LIST.map(s=>`<option value="${s.fips}">${s.name}${READY.has(s.fips)?" · ready":ROUGH[s.fips]?" · rough":""}</option>`).join("");
     document.getElementById("tab-policy").innerHTML = `
 <div class="wrap" style="padding-top:22px">
   <section style="padding:6px 0 18px" id="ex-national">
@@ -207,16 +232,15 @@ const POLICY = (function(){
   </section>
   <div class="xbar" id="xbar">
     <label class="xb-l">State <select id="ex-state">${stateOpts}</select></label>
-    <span class="xb-l">Forecast ${O}-${END}, current law</span>
+    <label class="xb-l">Policy scenario <select id="map-scn"><option value="status">Status quo</option><option value="adu">Accessory dwelling units</option><option value="mid">Missing middle: 2 to 6 homes per lot</option><option value="fee">Development fee reduction</option></select></label>
+    <span class="row" style="gap:6px"><span class="xb-l">Economic scenario</span><span class="seg" role="group" aria-label="Economic scenario (coming)" title="Coming soon"><button disabled>Unfavorable</button><button disabled aria-pressed="true">Baseline</button><button disabled>Favorable</button></span><span class="foot" style="margin:0">coming</span></span>
+    <span class="row" style="gap:6px"><span class="xb-l">Unit</span><span class="seg" role="group" aria-label="Map unit" id="map-unit"><button data-u="total" aria-pressed="true">Total</button><button data-u="net" aria-pressed="false">Net</button><button data-u="percent" aria-pressed="false">Percent</button></span></span>
   </div>
+  <div id="ex-roughnote" class="limits hidden" style="margin:12px 0"></div>
   <div id="ex-other" class="hidden"></div>
   <div id="ex-state-page">
     <section style="padding-top:4px">
       <h2 id="maptitle"></h2>
-      <div class="row" style="gap:18px;flex-wrap:wrap;align-items:center;margin:0 0 12px">
-        <label class="xb-l">Policy scenario <select id="map-scn"><option value="status">Status quo</option><option value="adu">Accessory dwelling units</option><option value="mid">Missing middle: 2 to 6 homes per lot</option><option value="fee">Development fee reduction</option></select></label>
-        <span class="row" style="gap:6px"><span class="xb-l">Unit</span><span class="seg" role="group" aria-label="Map unit" id="map-unit"><button data-u="total" aria-pressed="true">Total</button><button data-u="net" aria-pressed="false">Net</button><button data-u="percent" aria-pressed="false">Percent</button></span></span>
-      </div>
       <div class="row" style="gap:10px;margin:0 0 12px;flex-wrap:wrap"><span class="xb-l">Year</span><span class="seg" role="group" aria-label="Year shown" id="yearbtns"></span>
         <button class="btn ghost small" id="histbtn" aria-expanded="false" style="margin-left:auto">How well does this baseline forecast?</button></div>
       <p class="foot" id="ex-originnote" style="margin-top:0"></p>
@@ -264,6 +288,7 @@ const POLICY = (function(){
   const SCN_NAME = {status:"Status quo", adu:"Accessory dwelling units", mid:"Missing middle: 2 to 6 homes per lot", fee:"Development fee reduction"};
   /** County c in year y: homes permitted under current law, extra homes permitted by the map's reform, and single-family homes. */
   function countyVals(c,y){
+    if(y===FIVE){ const v=M.fut().map(yy=>countyVals(c,yy)); const sum=k=>d3.sum(v,x=>x[k]); return {base:sum("base"), added:sum("added"), total:sum("total"), sf:st().counties[c].sf_homes}; }
     const C=st().counties[c], f=st().fips+c, S=stateResults(), mc=S&&S.counties[f], t=y-O, inF=t>=0;
     const base = !inF ? C.permits[M.yi(y)] : (mc && mc.path && mc.path[t]!=null ? mc.path[t] : M.baselineYear(c,y));
     const r = mapScn!=="status" && RES[mapScn] ? RES[mapScn].countyYears[f] : null;
@@ -300,32 +325,33 @@ const POLICY = (function(){
     const x=e.clientX-box.left+14, y=e.clientY-box.top+14; el.style.left=Math.min(x, box.width-270)+"px"; el.style.top=y+"px"; }
   function hideTip(){ const el=document.getElementById("maptip"); if(el) el.style.opacity=0; }
   /** Tooltip text for a county in the year shown. */
-  function countyTip(c){ const C=st().counties[c]; if(!C) return ""; const y=year, inF=y>=O, v=countyVals(c,y);
-    let html = `<b>${C.name} County</b>, ${y}<br>${fmt0(r50(v.base))} homes permitted under current law${inF?" (forecast)":" (Census)"}`;
+  function countyTip(c){ const C=st().counties[c]; if(!C) return ""; const y=year, inF=isF(y), v=countyVals(c,y);
+    let html = `<b>${C.name} County</b>, ${yLab(y)}<br>${fmt0(r50(v.base))} homes permitted under current law${inF?" (forecast)":" (Census)"}`;
     if(mapScn!=="status") html += inF ? `<br>+${fmt0(r50(v.added))} extra homes permitted by ${esc(SCN_NAME[mapScn])} (${v.base>0?(v.added/v.base*100).toFixed(1):"–"}%)` : `<br>${esc(SCN_NAME[mapScn])} starts in ${O}`;
     return html+`<br>${C.sf_homes?fmt0(C.sf_homes):"–"} single-family homes<br><span style="opacity:.75">Click for county detail</span>`; }
 
   const YEAR_CHOICES = d3.range(LAST_HIST, END+1);
   /** Set the county colour scale from the largest value in the years shown. */
   function scales(){
-    const cmax = d3.max(M.COUNTY_IDS, c=>d3.max(YEAR_CHOICES, y=>countyYear(c,y))) || 1;
+    const cmax = (year===FIVE ? d3.max(M.COUNTY_IDS, c=>countyYear(c,FIVE)) : d3.max(M.COUNTY_IDS, c=>d3.max(YEAR_CHOICES, y=>countyYear(c,y)))) || 1;
     CSCALE = d3.scaleSequentialSqrt([0,cmax],t=>d3.interpolateBlues(0.06+0.74*t));
   }
   /** Redraw the map for the year shown. */
   function drawMap(){
     cpaths.attr("fill",d=>st().counties[cid(d)] ? CSCALE(countyYear(cid(d),year)) : "var(--rule)").classed("sel",d=>cid(d)===selCounty);
-    document.getElementById("maptitle").textContent = `${st().name}, ${year}: ${year<O ? "Census" : "forecast"}`;
+    document.getElementById("maptitle").textContent = `${st().name}, ${yLab(year)}: ${isF(year) ? (year===FIVE ? "five-year forecast" : "forecast") : "Census"}`;
     drawMapLegend();
   }
   /** The legend card on the map: exactly what is shaded, and the colour scale. */
   function drawMapLegend(){
     const cm=CSCALE.domain()[1], el=document.getElementById("maplegend"), scn=mapScn==="status"?"":esc(SCN_NAME[mapScn]);
     const set = mapScn!=="status" && !atDefaults(mapScn) ? " as set below" : "";
-    const what = mapUnit==="total" ? `<b>Homes permitted per year</b>, per 1,000 single-family homes, under <b>${mapScn==="status"?"Status quo":scn}</b>${set}`
-      : mapUnit==="net" ? `<b>Extra homes permitted per year</b> by <b>${scn}</b>${set}, per 1,000 single-family homes`
+    const per = year===FIVE ? `over ${O}-${END}` : "per year";
+    const what = mapUnit==="total" ? `<b>Homes permitted ${per}</b>, per 1,000 single-family homes, under <b>${mapScn==="status"?"Status quo":scn}</b>${set}`
+      : mapUnit==="net" ? `<b>Extra homes permitted ${per}</b> by <b>${scn}</b>${set}, per 1,000 single-family homes`
       : `<b>Extra homes permitted</b> by <b>${scn}</b>${set}, as a <b>percent</b> of current law`;
     const lab = v => mapUnit==="percent" ? v.toFixed(1)+"%" : v.toFixed(1);
-    el.innerHTML = `<div>${what}, ${year}${mapUnit!=="total"&&year<O?` <i>(starts in ${O})</i>`:""}</div>
+    el.innerHTML = `<div>${what}${year===FIVE?"":", "+year}${mapUnit!=="total"&&!isF(year)?` <i>(starts in ${O})</i>`:""}</div>
       <div style="height:10px;border-radius:5px;margin:8px 0 3px;background:linear-gradient(90deg,${CSCALE(0)},${CSCALE(cm/4)},${CSCALE(cm)})"></div>
       <div style="display:flex;justify-content:space-between;color:var(--ink-2)"><span>0</span><span>${lab(cm/4)}</span><span>${lab(cm)}</span></div>`;
   }
@@ -334,12 +360,18 @@ const POLICY = (function(){
     const sel=document.getElementById("map-scn"), units=document.querySelectorAll("#map-unit button");
     const sync = () => { units.forEach(b=>{ const off = mapScn==="status" && b.dataset.u!=="total"; b.disabled=off; b.setAttribute("aria-pressed", b.dataset.u===mapUnit); }); };
     sel.onchange = () => { mapScn=sel.value; if(mapScn==="status") mapUnit="total"; sync(); scales(); drawMap(); };
-    units.forEach(b=>b.onclick=()=>{ mapUnit=b.dataset.u; if(mapUnit!=="total" && year<O) setYear(O); sync(); scales(); drawMap(); });
+    units.forEach(b=>b.onclick=()=>{ mapUnit=b.dataset.u; if(mapUnit!=="total" && !isF(year)) setYear(FIVE); sync(); scales(); drawMap(); });
     sync();
   }
 
   // --- This-year panel and year buttons ---
   function drawThisYear(){
+    if(year===FIVE){ const D=st(), [lo,hi]=M.stateBaseRange(), el=document.getElementById("thisyear");
+      el.innerHTML = `<div class="kicker">Five years</div><div class="yr">${O}-${END}</div>
+        <span class="chap" style="background:var(--ch-scen);color:var(--accent)">Forecast, current law</span>
+        <dl><dt>${esc(D.name)}, homes permitted, five years</dt><dd>${fmt0(r50(d3.sum(M.fut(), M.stateBaseline)))}</dd><dt>A year, on average</dt><dd>${fmt0(r50(M.stateBaseLevel()))}</dd><dt>Range for a typical year</dt><dd>${fmt0(r50(lo))} to ${fmt0(r50(hi))}</dd></dl>
+        <p class="foot">Pick a year above to see one year at a time. What each reform would add: the policy scenario menu, the <a href="#research/results">Research tab</a>, or click a county.</p>`;
+      return; }
     const D=st(), y=year, inF=y>=O, el=document.getElementById("thisyear"), [lo,hi]=M.stateBaseRange();
     const evs = EVENTS.filter(e=>Math.floor(e.yf)===y);
     const sofar = d3.sum(M.fut().filter(f=>f<=y), M.stateBaseline);
@@ -353,7 +385,7 @@ const POLICY = (function(){
   }
   function drawYearButtons(){
     const el=document.getElementById("yearbtns");
-    el.innerHTML = YEAR_CHOICES.map(y=>`<button aria-pressed="${y===year}" data-y="${y}" title="${y<O?"Last Census year (actual permits)":"Forecast"}">${y}${y<O?" · Census":""}</button>`).join("");
+    el.innerHTML = `<button aria-pressed="${year===FIVE}" data-y="${FIVE}" title="The five forecast years together">${O}-${END}</button>` + YEAR_CHOICES.map(y=>`<button aria-pressed="${y===year}" data-y="${y}" title="${y<O?"Last Census year (actual permits)":"Forecast"}">${y}${y<O?" · Census":""}</button>`).join("");
     el.querySelectorAll("button").forEach(b=>b.onclick=()=>setYear(+b.dataset.y));
   }
   function drawNote(){
@@ -406,13 +438,14 @@ const POLICY = (function(){
   // --- Refresh and year ---
   function refresh(){ scales(); drawMap(); drawThisYear(); drawYearButtons(); drawNote(); drawCountyInfo(); }
   /** Show year v on the map and the this-year panel. */
-  function setYear(v){ year=Math.max(LAST_HIST,Math.min(END,v)); drawMap(); hideTip(); drawThisYear(); drawYearButtons(); }
+  function setYear(v){ year = v===FIVE ? FIVE : Math.max(LAST_HIST,Math.min(END,v)); scales(); drawMap(); hideTip(); drawThisYear(); drawYearButtons(); }
 
   // --- Other states: baseline available, no state pack yet ---
-  function renderOther(f){
+  function renderOther(f, missing){
     const el=document.getElementById("ex-other"), name=nameOf(f);
     el.innerHTML = `<section style="padding-top:4px"><div class="kicker">${esc(name)} · forecast only</div>
       <h2>${esc(name)}'s forecast comes from national data; its reform results need its current housing laws</h2>
+      ${missing ? `<p class="limits">This state's rough results haven't been built on this computer yet: run <code>scripts/build_rough_states.sh</code> (after <code>scripts/get_data.sh</code>).</p>` : ""}
       <p class="dek">The baseline method runs for every state from the Census county files: the methods are tested on its own history and the best one projects five years ahead. The reform results also need the state's current housing laws: what state law already allows for ADUs and 2 to 6 homes, and when each law took effect. Everything else comes from national data.</p>
       <div class="grid cols"><div class="card"><h3>What is needed to add a state</h3><ul class="check">${SITE.contract.map(c=>`<li><span class="no">○</span>${esc(c.label)}${c.required?"":" (recommended)"}</li>`).join("")}</ul><p class="foot">Format: <code>config/states/TEMPLATE.yaml</code>. Arizona and New Mexico are built; New Mexico shows the thin-data case.</p></div>
       <div class="card"><h3>Try a state that is ready</h3>${SITE.states.map(s=>`<p><a class="btn" href="#policy/${s}">${esc(window.STATE_DATA[s].name)}</a></p>`).join("")}</div></div></section>`;
@@ -424,27 +457,27 @@ const POLICY = (function(){
     const geo = topojson.feature(window.US_STATES, window.US_STATES.objects.states);
     const path = d3.geoPath(d3.geoAlbersUsa().fitSize([975,610], geo));
     usPaths = d3.select("#ex-usmap").append("g").selectAll("path").data(geo.features.filter(f=>+f.id<60)).join("path")
-      .attr("class","state").attr("d",path).attr("fill",d=>READY.has(d.id)?"var(--accent)":"var(--role-none)")
-      .attr("tabindex",0).attr("role","button").attr("aria-label",d=>`${d.properties.name}: ${READY.has(d.id)?"ready":"forecast only"}`)
+      .attr("class","state").attr("d",path).attr("fill",d=>STATUS[kind(d.id)][1])
+      .attr("tabindex",0).attr("role","button").attr("aria-label",d=>`${d.properties.name}: ${STATUS[kind(d.id)][0]}`)
       .on("click",(e,d)=>pick(d.id)).on("keydown",(e,d)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(d.id); } });
-    usPaths.append("title").text(d=>`${d.properties.name} · ${READY.has(d.id)?"ready: current housing laws added":"forecast only"}`);
-    document.getElementById("ex-uslegend").innerHTML = `<span><i style="background:var(--accent)"></i>Ready: current housing laws added, with forecast and reform results</span><span><i style="background:var(--role-none)"></i>Forecast only: current housing laws not yet added</span>`;
+    usPaths.append("title").text(d=>`${d.properties.name} · ${STATUS[kind(d.id)][0]}`);
+    document.getElementById("ex-uslegend").innerHTML = ["ready","rough"].map(k=>`<span><i style="background:${STATUS[k][1]}"></i>${STATUS[k][0]}</span>`).join("");
   }
   let collapsed=false;
   function pick(f){ collapsed=true; location.hash="policy/"+f; setTimeout(()=>document.getElementById("xbar").scrollIntoView({behavior:"smooth",block:"start"}),30); }
   function drawStrip(f){
-    document.getElementById("ex-natstrip").innerHTML = `<div class="card row" style="padding:10px 16px"><span class="pill" style="background:${READY.has(f)?"var(--accent)":"var(--role-none)"};${READY.has(f)?"":"color:var(--ink-2)"}">${READY.has(f)?"Ready":"Forecast only"}</span><b style="font-family:var(--serif);font-size:20px">${esc(nameOf(f))}</b><span style="flex:1"></span><button class="btn ghost small" id="ex-expand">Change state on the map ▾</button></div>`;
+    document.getElementById("ex-natstrip").innerHTML = `<div class="card row" style="padding:10px 16px">${pill(f, true)}<b style="font-family:var(--serif);font-size:20px">${esc(nameOf(f))}</b><span style="flex:1"></span><button class="btn ghost small" id="ex-expand">Change state on the map ▾</button></div>`;
     document.getElementById("ex-expand").onclick=()=>{ collapsed=false; setCollapsed(); };
   }
   function setCollapsed(){ document.getElementById("ex-natfull").classList.toggle("hidden",collapsed); document.getElementById("ex-natstrip").classList.toggle("hidden",!collapsed); }
   function drawStateInfo(f){
     usPaths.classed("sel",d=>d.id===f).filter(d=>d.id===f).raise();
-    const ready=READY.has(f), D=ready?window.STATE_DATA[f]:null;
-    document.getElementById("ex-stateinfo").innerHTML = `<span class="pill" style="background:${ready?"var(--accent)":"var(--role-none)"};${ready?"":"color:var(--ink-2)"}">${ready?"Ready: current housing laws added":"Forecast only"}</span>
-      <h3 style="margin-top:10px;font-size:24px">${esc(nameOf(f))}</h3>`+
-      (ready ? `<p>${D.abbr==="AZ"?"The worked example: current law includes HB 2720 (ADUs in cities over 75,000), HB 2721 (middle housing near downtowns) and HB 2928 (ADUs on county land).":"The thin-data demonstration: national data only, and no statewide ADU or middle housing law yet."}</p>
-        <p class="sub">Under current law about ${fmt0(r50(d3.sum(Object.values(D.baseline.types),t=>t.central)))} homes permitted a year in ${O}-${END}.</p><button class="btn" data-scroll-xbar>See ${esc(D.name)} ↓</button>`
-      : `<p>The forecast runs here from national data; the reform results need the state's current housing laws.</p>`);
+    const k=kind(f), D=usable(f)?window.STATE_DATA[f]:null;
+    const about = k==="ready" ? (D.abbr==="AZ"?"The worked example: current law includes HB 2720 (ADUs in cities over 75,000), HB 2721 (middle housing near downtowns) and HB 2928 (ADUs on county land).":"The thin-data demonstration: national data only, and no statewide ADU or middle housing law yet.")
+      : k==="rough" ? "A rough estimate from national data: the forecast and the fee cut as for Arizona; ADUs and 2 to 6 homes assume state law allows neither yet." : "";
+    document.getElementById("ex-stateinfo").innerHTML = `${pill(f)}<h3 style="margin-top:10px;font-size:24px">${esc(nameOf(f))}</h3>`+
+      (k==="none" ? `<p>The forecast runs here from national data; the reform results need the state's current housing laws.</p>`
+       : `<p>${about}</p>`+(D?`<p class="sub">Under current law about ${fmt0(r50(d3.sum(Object.values(D.baseline.types),t=>t.central)))} homes permitted a year in ${O}-${END}.</p>`:"")+`<button class="btn" data-scroll-xbar>See ${esc(nameOf(f))} ↓</button>`);
   }
   document.addEventListener("click",e=>{ if(e.target.closest("[data-scroll-xbar]")) document.getElementById("xbar").scrollIntoView({behavior:"smooth"}); });
 
@@ -460,12 +493,17 @@ const POLICY = (function(){
   }
   /** Load state f into every part of the page. */
   function loadState(f){
-    fips=f; M.setState(f); selCounty=null; year=O; buildMap(); refresh(); loadReforms();
+    fips=f; M.setState(f); selCounty=null; year=FIVE; buildMap(); refresh(); loadReforms();
     if(!document.getElementById("history").classList.contains("hidden")) drawHistory();
   }
   function show(f){
+    if(kind(f)==="rough" && !loaded(f)){ loadRough(f, ok=>{ if(ok) show(f); else { drawStateInfo(f); drawStrip(f); setCollapsed(); document.getElementById("ex-state").value=f;
+      document.getElementById("ex-state-page").classList.add("hidden"); document.getElementById("ex-roughnote").classList.add("hidden");
+      document.getElementById("ex-other").classList.remove("hidden"); renderOther(f, true); } }); return; }
     drawStateInfo(f); drawStrip(f); setCollapsed();
-    const ready = READY.has(f);
+    const ready = usable(f), note = document.getElementById("ex-roughnote");
+    note.classList.toggle("hidden", !(ready && kind(f)==="rough"));
+    if(ready && kind(f)==="rough") note.innerHTML = `<b>Rough estimate for ${esc(nameOf(f))}.</b> Its current housing laws aren't added yet, so the ADU and 2-6 home results assume state law allows neither anywhere: an upper bound wherever it already allows some. The forecast and the fee cut come from national data as for Arizona. Adding the state's laws (config/states/, from TEMPLATE.yaml) makes it ready.`;
     document.getElementById("ex-state").value = f;
     document.getElementById("ex-state-page").classList.toggle("hidden", !ready);
     document.getElementById("ex-other").classList.toggle("hidden", ready);

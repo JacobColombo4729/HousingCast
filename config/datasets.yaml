@@ -18,7 +18,7 @@ datasets:
     publisher: U.S. Census Bureau
     url: https://www2.census.gov/econ/bps/Place/
     files: data/raw/census_bps/
-    vintage: 2010-2025 annual files (West and Midwest regions)
+    vintage: 2010-2025 annual files (every region)
     license: Public domain (U.S. federal government work)
     category: public
 
@@ -38,7 +38,7 @@ datasets:
     license: Public domain (U.S. federal government work)
     category: public
 
-  - name: Gazetteer place files (city locations), Arizona and New Mexico
+  - name: Gazetteer place files (city locations), every state and DC
     publisher: U.S. Census Bureau
     url: https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/
     files: data/raw/census_gazetteer/

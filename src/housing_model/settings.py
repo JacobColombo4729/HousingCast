@@ -32,7 +32,39 @@ class SettingsError(ValueError):
 
 def available_states():
     """List the abbreviations of every state that has a pack (the template is not a state)."""
-    return sorted(name[:-5] for name in os.listdir(STATES) if name.endswith(".yaml") and name != "TEMPLATE.yaml")
+    return sorted(name[:-5] for name in os.listdir(STATES) if name.endswith(".yaml") and name not in ("TEMPLATE.yaml", "DEFAULT.yaml"))
+
+
+def load_pack(abbr):
+    """Load a state's pack, or a rough one if its current housing laws have not been added yet.
+
+    Args:
+        abbr: The state's two-letter abbreviation.
+
+    Returns:
+        The pack as a dictionary; a rough pack (config/states/DEFAULT.yaml with the state's name and
+        codes) has "rough": True.
+    """
+    if abbr in available_states():
+        return load_state(abbr)
+    from housing_model.ingest.census_geography import STATES as ALL
+    with open(os.path.join(STATES, "DEFAULT.yaml"), encoding="utf-8") as source:
+        pack = yaml.safe_load(source)
+    fips, name = ALL[abbr]
+    return {"state": {"name": name, "abbr": abbr, "fips": fips}, **pack, "rough": True}
+
+
+def states_in_scope():
+    """The states the model runs for: those with a pack, or every state when HOUSINGCAST_STATES says so.
+
+    HOUSINGCAST_STATES may be "all" (every state and DC) or a comma-separated list of abbreviations;
+    unset, only states with a pack run (fast enough for the notebooks and tests).
+    """
+    from housing_model.ingest.census_geography import STATES as ALL
+    chosen = os.environ.get("HOUSINGCAST_STATES", "").strip()
+    if not chosen:
+        return available_states()
+    return sorted(ALL) if chosen == "all" else [a.strip() for a in chosen.split(",") if a.strip() in ALL]
 
 
 def load_state(abbr):
