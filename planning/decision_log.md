@@ -1028,6 +1028,16 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-128 · "Pays for itself" is judged by who builds: three lines, and the developer's result in dollars per home
+- **Date:** 2026-11-18 · **Decided by:** Jacob · **Settles:** O-15
+- **Decision:** The developer's result (D-126) is reported first as the change a policy makes in dollars per home, which does not depend on any margin. Whether a project pays for itself is then judged by the people who build it: (1) **new houses**, production builders: the room a typical new house leaves today for soft costs and margin (sale price less land, construction and fees), measured, not assumed, since builders put up these homes in volume; (2) **ADUs**, homeowners: whether the rent covers the cost of building at the rate a homeowner borrows at, or for cash buyers whether the ADU is worth at least its cost; (3) **2-6 home buildings**, small builders and investors: whether the building's value from rent (cap rate dial, D-125) exceeds its cost, with the return they need as a second dial. D-119's 10% soft costs and 15% margin stay as a sensitivity. Numbers for each line are explored in a notebook first (D-124).
+- **Why:** the 10% and 15% have no source; a new Maricopa home leaves about 15% (growth areas) to 21% (infill) of its price under Phoenix's 2025 impact fees (R40) against 21.7% needed; and most projects under the ADU and 2-6 home reforms are built by homeowners and small builders, not production builders, so one builder's line would borrow the wrong people's rules.
+- **Alternatives considered:** keep 10% / 15%; lower the margin to fit; wait for an expert; one calibrated line for every kind of project.
+- **Reversibility:** easy.
+- **Where:** a new notebook (the three lines), `planning/expert_questions.md` (question 7), `planning/claims_ledger.md`.
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
@@ -1057,7 +1067,7 @@ Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
 | O-12 | Bedrooms an ADU and a 2-6 home unit rent like | ADU: 1-bedroom or studio; 2-6 homes: 2- or 3-bedroom | Notebook 8 | Yes (ADU and middle housing) |
 | O-13 | Missing or unreliable county rents | The state's renter-weighted ratio × the county's median rent, or the median rent unadjusted | Notebook 8 | Yes (New Mexico) |
 | O-14 | Cap rate and operating costs for rent-based values | Assumption dials (D-125); defaults and ranges To source: published surveys, `planning/expert_questions.md` 1-2, or measured from Maricopa's sales of 2-4 unit buildings | Claims ledger | Yes (ADU and middle housing) |
-| O-15 | D-119's single-family soft costs and margin | A new Maricopa home leaves 12.8% of its price for soft costs and margin under the fee benchmark, against 21.7% needed for 10% and 15% (notebook 5, finding 8): lower soft costs, a lower margin, a range, or an expert's figures | Notebook 5 | Yes (single-family pencil results) |
+| ~~O-15~~ | ~~D-119's single-family soft costs and margin~~ | **Settled by D-128** | Notebook 5 | No |
 | O-16 | Utilities in gross rent | Convert ACS gross rent to what owners collect (contract over gross: Arizona about 0.875), or count utilities as an operating cost; not both | Notebook 8 | Yes (ADU and middle housing values) |
 | O-17 | Property taxes added back | County effective rates (median taxes over median value), statewide rate as fallback for unreliable or flagged counties; all owner-occupied homes or mortgaged homes; confirm Arizona's treatment of new homes and rentals | Notebook 10 | Yes (legislator's ROI, D-126) |
 

@@ -45,7 +45,12 @@ Home Builders Association of Central Arizona and the Arizona Multihousing Associ
    and by roughly how much? *Ledger: construction cost of a house.*
 7. **Soft costs and margin.** For an ADU built by a homeowner, and for a small infill building, what share of
    the total goes to design, permits, financing and overhead? What profit on cost does a small builder need to
-   go ahead? *Ledger: soft costs (10% houses, 30% infill); required margin 15%.*
+   go ahead? *Ledger: soft costs (10% houses, 30% infill); required margin 15%.* D-128 judges each kind of
+   project by who builds it, so this splits into:
+   - *Homeowners and ADUs.* Do homeowners decide on an ADU by whether the rent repays the cost? How many pay cash,
+     borrow against the home, or build for family rather than rent?
+   - *Small builders and 2-6 homes.* What return does a small local builder or investor need on a duplex or
+     fourplex, and how does it differ from a production home builder's?
 
 ## 3. Parking (builder, planner)
 
