@@ -22,8 +22,10 @@ Home Builders Association of Central Arizona and the Arizona Multihousing Associ
    unit buildings, nationally, excluding property taxes (notebook 9): does that match Arizona? *Ledger: operating
    costs.*
 3. **New against existing rents.** How much more does a newly built 1-bedroom ADU or a 2-bedroom duplex
-   home rent for than the typical existing home of that size? (The model uses ACS rents of all rented homes,
-   mostly older, so it likely undervalues new ones.) *Ledger: rent by home size.*
+   home rent for than the typical existing home of that size? (Notebook 11 brackets it: today's median rents
+   as the low case, and the 23% that Maricopa units built since 2020 rent above all units as the high case,
+   a figure driven by large new complexes. Where does a new ADU or duplex fall?) *Ledger: rent by home size;
+   new-unit rent premium.*
 
 ## 1b. Uptake (planner, economist)
 
