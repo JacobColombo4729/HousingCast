@@ -133,3 +133,11 @@ datasets:
     vintage: 2024 survey (financial figures for calendar year 2023), revised release of 2026
     license: Public domain (U.S. federal government work)
     category: public
+
+  - name: Home Mortgage Disclosure Act (HMDA) data, loan-level public file
+    publisher: Federal Financial Institutions Examination Council and Consumer Financial Protection Bureau
+    url: https://ffiec.cfpb.gov/data-browser/
+    files: data/raw/hmda/
+    vintage: 2022 to 2025 loan records, originated loans on 2 to 24 home buildings in the configured states; applicants' demographic fields dropped at download
+    license: Public domain (U.S. federal government work)
+    category: public

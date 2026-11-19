@@ -63,6 +63,8 @@ ACS_TABLES="${ACS_TABLES:-b01003 b19013 b19113 b25003 b25004 b25024 b25031 b2503
 ACS_PLACE_STATES="${ACS_PLACE_STATES:-AZ CA MN OR NM}"
 ACS_COUNTY_STATES="${ACS_COUNTY_STATES:-AZ NM}"
 SOC_YEARS="${SOC_YEARS:-2023 2024 2025}"
+HMDA_YEARS="${HMDA_YEARS:-2022 2023 2024 2025}"
+HMDA_STATES="${HMDA_STATES:-AZ NM}"
 BPS_COUNTY_START="${BPS_COUNTY_START:-2000}"
 
 GAZ_YEAR="${GAZ_YEAR:-2024}"
@@ -467,5 +469,38 @@ if need "$rhfs"; then
   fetch "$rhfs_url" "$rhfs"
   log "$rhfs" "$rhfs_url"
 fi
+
+# --- 11. Home Mortgage Disclosure Act (HMDA) loan records, 2-24 home buildings ---
+# Mortgages lenders made (action taken 1) on buildings of 2, 3, 4 and 5-24 homes, from the
+# FFIEC/CFPB Data Browser. Kept: the year, county, number of homes, occupancy (investor or
+# not), loan purpose, construction method, loan amount and the property value the lender
+# relied on. Applicants' demographic fields are dropped at download. Used for the value per
+# home of small rental buildings, a measured check on the cap rate dial (notebook 11, D-125).
+echo "== HMDA loan records, 2-24 home buildings, ${HMDA_YEARS} (${HMDA_STATES})"
+mkdir -p "$DATA_DIR/hmda"
+hmda_states="$(echo "$HMDA_STATES" | tr ' ' ',')"
+for year in $HMDA_YEARS; do
+  dest="$DATA_DIR/hmda/hmda_${year}_2to24_homes.csv"
+  url="https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?years=${year}&states=${hmda_states}&total_units=2,3,4,5-24&actions_taken=1"
+  if need "$dest"; then
+    echo "  $(relpath "$dest")"
+    curl -fsSL --retry 3 --retry-delay 2 "$url" | python3 -I -c '
+import csv, sys
+keep = ["activity_year", "state_code", "county_code", "total_units", "occupancy_type", "loan_purpose",
+        "business_or_commercial_purpose", "construction_method", "loan_amount", "property_value"]
+reader = csv.DictReader(sys.stdin)
+with open(sys.argv[1], "w", newline="") as out:
+    writer = csv.DictWriter(out, fieldnames=keep)
+    writer.writeheader()
+    n = 0
+    for row in reader:
+        writer.writerow({k: row[k] for k in keep}); n += 1
+if n == 0:
+    sys.exit("error: no HMDA rows for " + sys.argv[1])
+' "$dest.part"
+    mv "$dest.part" "$dest"
+    log "$dest" "$url"
+  fi
+done
 
 echo "Done. Download log: $(relpath "$LOG")"
