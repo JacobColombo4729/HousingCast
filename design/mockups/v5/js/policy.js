@@ -26,7 +26,7 @@ const POLICY = (function(){
   /** Load a rough state's two files (its map and baseline, its scenario results), then call done(ok). */
   function loadRough(f, done){
     if(loaded(f)) return done(true);
-    const ab = ROUGH[f], files = [`data/rough/state_${ab.toLowerCase()}.js`, `data/rough/${ab}.js`];
+    const ab = ROUGH[f], v = Date.now(), files = [`data/rough/state_${ab.toLowerCase()}.js?v=${v}`, `data/rough/${ab}.js?v=${v}`];
     let left = files.length, failed = false;
     const finish = ok => { failed = failed || !ok; if(--left) return;
       const x = window.SCENARIOS_EXTRA && window.SCENARIOS_EXTRA[f];
@@ -299,6 +299,11 @@ const POLICY = (function(){
   const RECENT = d3.range(LAST_HIST-4, LAST_HIST+1);   // 2021-2025, the Census years the change is measured from
   /** County c's Census permits a year, on average, in 2021-2025. */
   const recentAvg = c => d3.mean(RECENT, y=>st().counties[c].permits[M.yi(y)]);
+  // Below this many homes permitted a year, a county's percentages swing too much to mean much (La Paz: 54 a
+  // year, so +50 homes reads as +86%); in Percent and Change they are hatched, kept out of the colour scale,
+  // and shown by their counts in the hover box.
+  const SMALL = 100;
+  const isSmall = c => mapUnit!=="total" && mapUnit!=="net" && recentAvg(c) < SMALL;
   function countyYear(c,y){ const v=countyVals(c,y);
     if(mapUnit==="change"){ const h=recentAvg(c), perYear = y===FIVE ? v.total/H : v.total; return h>0 ? (perYear-h)/h*100 : 0; }
     if(mapUnit==="percent") return v.base>0 ? v.added/v.base*100 : 0;
@@ -312,6 +317,9 @@ const POLICY = (function(){
     const D=st(), geo = topojson.feature(D.topology, D.topology.objects.counties);
     const proj = d3.geoMercator().fitSize([520,560], geo), path = d3.geoPath(proj);
     azmap = d3.select("#azmap"); azmap.selectAll("*").remove();
+    const pat = azmap.append("defs").append("pattern").attr("id","small-hatch").attr("patternUnits","userSpaceOnUse").attr("width",6).attr("height",6).attr("patternTransform","rotate(45)");
+    pat.append("rect").attr("width",6).attr("height",6).attr("fill","var(--surface)");
+    pat.append("line").attr("x1",0).attr("y1",0).attr("x2",0).attr("y2",6).attr("stroke","var(--ink-2)").attr("stroke-width",1.5).attr("opacity",.45);
     cpaths = azmap.append("g").selectAll("path").data(geo.features).join("path")
       .attr("class","county").attr("d",path).attr("tabindex",0).attr("role","button").attr("aria-label",d=>`${(D.counties[cid(d)]||{name:"?"}).name} County`)
       .on("click",(e,d)=>toggleCounty(cid(d))).on("keydown",(e,d)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleCounty(cid(d)); } })
@@ -332,6 +340,7 @@ const POLICY = (function(){
   function countyTip(c){ const C=st().counties[c]; if(!C) return ""; const y=year, inF=isF(y), v=countyVals(c,y);
     let html = `<b>${C.name} County</b>, ${yLab(y)}<br>${fmt0(r50(v.base))} homes permitted under current law${inF?" (forecast)":" (Census)"}`;
     if(mapScn!=="status") html += inF ? `<br>+${fmt0(r50(v.added))} extra homes permitted by ${esc(SCN_NAME[mapScn])} (${v.base>0?(v.added/v.base*100).toFixed(1):"–"}%)` : `<br>${esc(SCN_NAME[mapScn])} starts in ${O}`;
+    if(isSmall(c)) html += `<br><i>About ${fmt0(Math.round(recentAvg(c)))} homes permitted a year in ${RECENT[0]}-${LAST_HIST}: too few for a percentage to mean much.</i>`;
     return html+`<br>${C.sf_homes?fmt0(C.sf_homes):"–"} single-family homes${spark(c)}<span style="opacity:.75">Click for county detail</span>`; }
   /** A small line chart of county c: Census permits 2010-2025 (solid), then current law (dashed) and, with a reform, current law plus it. */
   function spark(c){
@@ -354,15 +363,16 @@ const POLICY = (function(){
   const YEAR_CHOICES = d3.range(LAST_HIST, END+1);
   /** Set the county colour scale from the largest value in the years shown. */
   function scales(){
-    const cmax = (year===FIVE ? d3.max(M.COUNTY_IDS, c=>countyYear(c,FIVE)) : d3.max(M.COUNTY_IDS, c=>d3.max(YEAR_CHOICES, y=>countyYear(c,y)))) || 1;
-    if(mapUnit==="change"){ const vals = year===FIVE ? M.COUNTY_IDS.map(c=>countyYear(c,FIVE)) : M.COUNTY_IDS.flatMap(c=>YEAR_CHOICES.map(y=>countyYear(c,y)));
+    const shown = M.COUNTY_IDS.filter(c=>!isSmall(c));   // small counties stay out of the colour scale
+    const cmax = (year===FIVE ? d3.max(shown, c=>countyYear(c,FIVE)) : d3.max(shown, c=>d3.max(YEAR_CHOICES, y=>countyYear(c,y)))) || 1;
+    if(mapUnit==="change"){ const vals = year===FIVE ? shown.map(c=>countyYear(c,FIVE)) : shown.flatMap(c=>YEAR_CHOICES.map(y=>countyYear(c,y)));
       const m = Math.min(100, d3.quantile(vals.map(Math.abs).sort(d3.ascending), 0.95) || 1);   // the 95th percentile, so one outlier does not wash out the rest
       CSCALE = d3.scaleDiverging([-m,0,m], t=>d3.interpolateRdBu(0.1+0.8*t)).clamp(true); return; }
     CSCALE = d3.scaleSequentialSqrt([0,cmax],t=>d3.interpolateBlues(0.06+0.74*t));
   }
   /** Redraw the map for the year shown. */
   function drawMap(){
-    cpaths.attr("fill",d=>st().counties[cid(d)] ? CSCALE(countyYear(cid(d),year)) : "var(--rule)").classed("sel",d=>cid(d)===selCounty);
+    cpaths.attr("fill",d=>!st().counties[cid(d)] ? "var(--rule)" : isSmall(cid(d)) ? "url(#small-hatch)" : CSCALE(countyYear(cid(d),year))).classed("sel",d=>cid(d)===selCounty);
     document.getElementById("maptitle").textContent = `${st().name}, ${yLab(year)}: ${isF(year) ? (year===FIVE ? "five-year forecast" : "forecast") : "Census"}`;
     drawMapLegend();
   }
@@ -372,7 +382,7 @@ const POLICY = (function(){
       const set = mapScn!=="status" && !atDefaults(mapScn) ? " as set below" : "", when = year===FIVE ? `a year in ${O}-${END}` : `in ${year}`;
       el.innerHTML = `<div><b>Change in homes permitted</b> ${when} under <b>${scn}</b>${set}, against the ${RECENT[0]}-${LAST_HIST} average</div>
         <div style="height:10px;border-radius:5px;margin:8px 0 3px;background:linear-gradient(90deg,${CSCALE(-m)},${CSCALE(0)},${CSCALE(m)})"></div>
-        <div style="display:flex;justify-content:space-between;color:var(--ink-2)"><span>−${Math.round(m)}% or less</span><span>no change</span><span>+${Math.round(m)}% or more</span></div>`; return; }
+        <div style="display:flex;justify-content:space-between;color:var(--ink-2)"><span>−${Math.round(m)}% or less</span><span>no change</span><span>+${Math.round(m)}% or more</span></div>${smallNote()}`; return; }
     const cm=CSCALE.domain()[1], el=document.getElementById("maplegend"), scn=mapScn==="status"?"":esc(SCN_NAME[mapScn]);
     const set = mapScn!=="status" && !atDefaults(mapScn) ? " as set below" : "";
     const per = year===FIVE ? `over ${O}-${END}` : "per year";
@@ -382,8 +392,10 @@ const POLICY = (function(){
     const lab = v => mapUnit==="percent" ? v.toFixed(1)+"%" : v.toFixed(1);
     el.innerHTML = `<div>${what}${year===FIVE?"":", "+year}${mapUnit!=="total"&&!isF(year)?` <i>(starts in ${O})</i>`:""}</div>
       <div style="height:10px;border-radius:5px;margin:8px 0 3px;background:linear-gradient(90deg,${CSCALE(0)},${CSCALE(cm/4)},${CSCALE(cm)})"></div>
-      <div style="display:flex;justify-content:space-between;color:var(--ink-2)"><span>0</span><span>${lab(cm/4)}</span><span>${lab(cm)}</span></div>`;
+      <div style="display:flex;justify-content:space-between;color:var(--ink-2)"><span>0</span><span>${lab(cm/4)}</span><span>${lab(cm)}</span></div>${mapUnit==="percent"?smallNote():""}`;
   }
+  /** The legend's line on hatched counties, when any are. */
+  const smallNote = () => M.COUNTY_IDS.some(isSmall) ? `<div style="display:flex;gap:6px;align-items:center;margin-top:6px;color:var(--ink-2)"><svg width="14" height="14" aria-hidden="true"><rect width="14" height="14" fill="url(#small-hatch)" stroke="var(--rule)"/></svg><span>Fewer than ${SMALL} homes permitted a year: too few for a percentage to mean much. Hover for the counts.</span></div>` : "";
   /** Wire the map's policy scenario and unit controls (Net and Percent need a reform). */
   function wireMapControls(){
     const sel=document.getElementById("map-scn"), units=document.querySelectorAll("#map-unit button");

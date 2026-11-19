@@ -57,6 +57,10 @@ low" and why is enough.
    areas). Do other Valley cities charge in that range? Do ADUs and duplexes pay much less?
 9. *(list #1)* **Uptake in Arizona.** HB 2720 and HB 2721 allow ADUs and middle housing. From what you see, are
    Valley homeowners and small builders actually building them yet?
+10. *(list #19)* **Where permitting is headed.** Arizona permitted about 65,000 homes in 2021 and 51,500 in 2025.
+    Our current-law forecast keeps that decline going, about 5% a year, to roughly 42,000 in 2030 (Maricopa from
+    about 31,700 to 23,600). Does a steady slide through 2030 sound reasonable, or would you expect it to level
+    off or recover, and when?
 
 ### Paavo Monkkonen (office hours; land use regulation, not Arizona-specific)
 
@@ -90,6 +94,10 @@ public finance, infrastructure costs, land assembly ([profile](https://tspppa.gw
 4. *(list #16)* **Property taxes added back.** We count new homes' property taxes as gross revenue at the
    county's effective rate from owner-occupied homes, as a floor. Is that a fair way to show a legislator the
    fiscal side, and what do levy limits and service costs do to it?
+5. *(list #20)* **Forecasting the baseline.** For each state we test a flat recent average and a capped recent
+   trend on twelve years of past five-year forecasts and keep the one that missed less. For Arizona that is the
+   trend, which extends the 2021-2025 decline through 2030. Would a damped trend (one that fades toward flat) be
+   a better default, and is twelve years of backtests enough to choose between them?
 
 ### Amy Tomasso (office hours; state housing policy and missing middle, not Arizona-specific)
 
@@ -217,6 +225,14 @@ property assessment); formerly a program analyst in HUD's Office of Policy Devel
 18. **How much of a fee cut goes into land prices.** *(land economist)* If Arizona cut development fees by
     $25,000 a home, how much would land sellers capture? The model gives builders the whole saving
     (`fee_cut_land_absorption`, 0, Assumed); mockup v4 used 40% without a source.
+
+19. **Where Arizona's permitting is headed.** *(Arizona developer: Mark Stapp)* The current-law forecast extends
+    the 2021-2025 decline about 5% a year, to roughly 42,000 homes in 2030. Does a steady slide through 2030
+    sound reasonable, or would it level off? *Baseline: the trend method's five-year extrapolation (D-116).*
+
+20. **A damped trend for the baseline.** *(urban economist: Leah Brooks)* Would a trend that fades toward flat
+    be a better default than a straight capped trend, and are twelve years of backtests enough to choose? To
+    test before changing anything: add a damped trend to the backtest and keep it only if it misses less.
 
 ## Checks a team member can do without an expert
 
