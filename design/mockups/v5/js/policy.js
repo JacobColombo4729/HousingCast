@@ -198,9 +198,9 @@ const POLICY = (function(){
    <div id="ex-natstrip" class="hidden"></div>
    <div id="ex-natfull">
     <div class="kicker">Choose a state</div>
-    <h2>Any state's forecast, from national data</h2>
+    <h2>Any state's forecast, from national data down to the county</h2>
     <div class="grid cols">
-      <div class="card"><svg id="ex-usmap" viewBox="0 0 975 610" role="img" aria-label="United States map; states with a full state pack are highlighted; click one to explore it"></svg><div class="legend" id="ex-uslegend"></div></div>
+      <div class="card"><svg id="ex-usmap" viewBox="0 0 975 610" role="img" aria-label="United States map; states with a full current housing laws added are highlighted; click one to explore it"></svg><div class="legend" id="ex-uslegend"></div></div>
       <div class="card" id="ex-stateinfo" aria-live="polite"></div>
     </div>
    </div>
@@ -411,10 +411,10 @@ const POLICY = (function(){
   // --- Other states: baseline available, no state pack yet ---
   function renderOther(f){
     const el=document.getElementById("ex-other"), name=nameOf(f);
-    el.innerHTML = `<section style="padding-top:4px"><div class="kicker">${esc(name)} · no state pack yet</div>
-      <h2>${esc(name)}'s baseline can be built from national data; its reform results need a state pack</h2>
-      <p class="dek">The baseline method runs for every state from the Census county files: the methods are tested on its own history and the best one projects five years ahead. The reform results also need the state's current housing laws, its counties' homes and values, and its cities' populations, which a state pack provides.</p>
-      <div class="grid cols"><div class="card"><h3>What a state pack holds</h3><ul class="check">${SITE.contract.map(c=>`<li><span class="no">○</span>${esc(c.label)}${c.required?"":" (recommended)"}</li>`).join("")}</ul><p class="foot">Format: <code>config/states/TEMPLATE.yaml</code>. Arizona and New Mexico are built; New Mexico shows the thin-data case.</p></div>
+    el.innerHTML = `<section style="padding-top:4px"><div class="kicker">${esc(name)} · forecast only</div>
+      <h2>${esc(name)}'s forecast comes from national data; its reform results need its current housing laws</h2>
+      <p class="dek">The baseline method runs for every state from the Census county files: the methods are tested on its own history and the best one projects five years ahead. The reform results also need the state's current housing laws: what state law already allows for ADUs and 2 to 6 homes, and when each law took effect. Everything else comes from national data.</p>
+      <div class="grid cols"><div class="card"><h3>What is needed to add a state</h3><ul class="check">${SITE.contract.map(c=>`<li><span class="no">○</span>${esc(c.label)}${c.required?"":" (recommended)"}</li>`).join("")}</ul><p class="foot">Format: <code>config/states/TEMPLATE.yaml</code>. Arizona and New Mexico are built; New Mexico shows the thin-data case.</p></div>
       <div class="card"><h3>Try a state that is ready</h3>${SITE.states.map(s=>`<p><a class="btn" href="#policy/${s}">${esc(window.STATE_DATA[s].name)}</a></p>`).join("")}</div></div></section>`;
   }
 
@@ -425,26 +425,26 @@ const POLICY = (function(){
     const path = d3.geoPath(d3.geoAlbersUsa().fitSize([975,610], geo));
     usPaths = d3.select("#ex-usmap").append("g").selectAll("path").data(geo.features.filter(f=>+f.id<60)).join("path")
       .attr("class","state").attr("d",path).attr("fill",d=>READY.has(d.id)?"var(--accent)":"var(--role-none)")
-      .attr("tabindex",0).attr("role","button").attr("aria-label",d=>`${d.properties.name}: ${READY.has(d.id)?"ready":"baseline only"}`)
+      .attr("tabindex",0).attr("role","button").attr("aria-label",d=>`${d.properties.name}: ${READY.has(d.id)?"ready":"forecast only"}`)
       .on("click",(e,d)=>pick(d.id)).on("keydown",(e,d)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(d.id); } });
-    usPaths.append("title").text(d=>`${d.properties.name} · ${READY.has(d.id)?"state pack ready":"baseline only"}`);
-    document.getElementById("ex-uslegend").innerHTML = `<span><i style="background:var(--accent)"></i>State pack ready: baseline and reform results</span><span><i style="background:var(--role-none)"></i>Baseline from national data; state pack not built yet</span>`;
+    usPaths.append("title").text(d=>`${d.properties.name} · ${READY.has(d.id)?"ready: current housing laws added":"forecast only"}`);
+    document.getElementById("ex-uslegend").innerHTML = `<span><i style="background:var(--accent)"></i>Ready: current housing laws added, with forecast and reform results</span><span><i style="background:var(--role-none)"></i>Forecast only: current housing laws not yet added</span>`;
   }
   let collapsed=false;
   function pick(f){ collapsed=true; location.hash="policy/"+f; setTimeout(()=>document.getElementById("xbar").scrollIntoView({behavior:"smooth",block:"start"}),30); }
   function drawStrip(f){
-    document.getElementById("ex-natstrip").innerHTML = `<div class="card row" style="padding:10px 16px"><span class="pill" style="background:${READY.has(f)?"var(--accent)":"var(--role-none)"};${READY.has(f)?"":"color:var(--ink-2)"}">${READY.has(f)?"Ready":"Baseline only"}</span><b style="font-family:var(--serif);font-size:20px">${esc(nameOf(f))}</b><span style="flex:1"></span><button class="btn ghost small" id="ex-expand">Change state on the map ▾</button></div>`;
+    document.getElementById("ex-natstrip").innerHTML = `<div class="card row" style="padding:10px 16px"><span class="pill" style="background:${READY.has(f)?"var(--accent)":"var(--role-none)"};${READY.has(f)?"":"color:var(--ink-2)"}">${READY.has(f)?"Ready":"Forecast only"}</span><b style="font-family:var(--serif);font-size:20px">${esc(nameOf(f))}</b><span style="flex:1"></span><button class="btn ghost small" id="ex-expand">Change state on the map ▾</button></div>`;
     document.getElementById("ex-expand").onclick=()=>{ collapsed=false; setCollapsed(); };
   }
   function setCollapsed(){ document.getElementById("ex-natfull").classList.toggle("hidden",collapsed); document.getElementById("ex-natstrip").classList.toggle("hidden",!collapsed); }
   function drawStateInfo(f){
     usPaths.classed("sel",d=>d.id===f).filter(d=>d.id===f).raise();
     const ready=READY.has(f), D=ready?window.STATE_DATA[f]:null;
-    document.getElementById("ex-stateinfo").innerHTML = `<span class="pill" style="background:${ready?"var(--accent)":"var(--role-none)"};${ready?"":"color:var(--ink-2)"}">${ready?"State pack ready":"Baseline only"}</span>
+    document.getElementById("ex-stateinfo").innerHTML = `<span class="pill" style="background:${ready?"var(--accent)":"var(--role-none)"};${ready?"":"color:var(--ink-2)"}">${ready?"Ready: current housing laws added":"Forecast only"}</span>
       <h3 style="margin-top:10px;font-size:24px">${esc(nameOf(f))}</h3>`+
       (ready ? `<p>${D.abbr==="AZ"?"The worked example: current law includes HB 2720 (ADUs in cities over 75,000), HB 2721 (middle housing near downtowns) and HB 2928 (ADUs on county land).":"The thin-data demonstration: national data only, and no statewide ADU or middle housing law yet."}</p>
         <p class="sub">Under current law about ${fmt0(r50(d3.sum(Object.values(D.baseline.types),t=>t.central)))} homes permitted a year in ${O}-${END}.</p><button class="btn" data-scroll-xbar>See ${esc(D.name)} ↓</button>`
-      : `<p>The baseline method runs here from national data; the reform results need a state pack.</p>`);
+      : `<p>The forecast runs here from national data; the reform results need the state's current housing laws.</p>`);
   }
   document.addEventListener("click",e=>{ if(e.target.closest("[data-scroll-xbar]")) document.getElementById("xbar").scrollIntoView({behavior:"smooth"}); });
 

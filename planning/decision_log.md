@@ -1159,6 +1159,7 @@ Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
 | ~~O-15~~ | ~~D-119's single-family soft costs and margin~~ | **Settled by D-128** | Notebook 5 | No |
 | O-16 | Utilities in gross rent | Convert ACS gross rent to what owners collect (contract over gross: Arizona about 0.875), or count utilities as an operating cost; not both | Notebook 8 | Yes (ADU and middle housing values) |
 | ~~O-17~~ | ~~Property taxes added back~~ | **Settled by D-129** | Notebook 10 | No |
+| O-18 | Parking analysis (the challenge's scenario 4) | **Jacob: to be included across the whole project** (evidence, model, Simulator, Pro Forma, Research). Not built yet; see `planning/future_work.md` | Notebooks 5 and 12 | Yes (a fourth reform) |
 
 ## Already settled by entries above
 

@@ -3,6 +3,22 @@
 Ideas we have set aside on purpose, with what we learned, so they can be picked up after the
 competition. Each links to the decision that set it aside.
 
+## To do: parking analysis across the whole project (Jacob, 2026-11-19)
+
+**Jacob wants parking analysis included in the entire project**, not dropped. It is the challenge's
+benchmark scenario 4 (reducing parking minimums). It is left out of the current three reforms only
+for now. When picked up, it runs through every part, like the other reforms:
+
+- **Evidence and numbers:** where parking minimums bind on small Arizona projects and what a space
+  costs (expert questions 11-12; notebook 5 already has surface vs structured space costs). Today
+  `parking_binding_share` and `parking_cost_saved_per_home` in `config/parameters.yaml` are unsourced
+  placeholders (Assumed), and `config/states/AZ.yaml` keeps an empty `parking_reduction` reform.
+- **Model:** a parking scenario in notebook 12 and `src/housing_model/` (saving per home x supply
+  response, as for the fee cut), with tests.
+- **Dashboard:** a fourth reform card in the Simulator (with "Adjust the reform" and v4's parking
+  sliders: "Projects where the minimum binds", "Parking cost saved per home"), the Pro Forma, the
+  Research results and the Home tiles.
+
 ## A local AI assistant in the dashboard (removed by D-123)
 
 **What it was.** Mockup v4 had an "Ask AI" sidebar and a Chat tab. A small open-licensed language

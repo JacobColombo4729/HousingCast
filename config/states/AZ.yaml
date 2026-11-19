@@ -20,7 +20,7 @@ reforms:
   - type: adu_extension
     settings: {current_threshold: 75000, current_unincorporated: true, default_threshold: 0}   # HB 2720 (cities over 75,000); HB 2928 (unincorporated land, from 2026)
   - type: parking_reduction
-    settings: {}                        # the numbers are assumptions in config/parameters.yaml (parking_*), both unsourced placeholders
+    settings: {}                        # kept on purpose: parking analysis is to be added across the project (O-18); parking_* in config/parameters.yaml are unsourced placeholders
   - type: fee_cut
     settings: {benchmark_fee: 50000, benchmark_cut: 0.5}
   - type: middle_housing                # the challenge's 2-6 homes scenario, beyond current law (D-111)
