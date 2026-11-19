@@ -1048,6 +1048,16 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-130 · 2-6 home buildings are valued from lenders' values (HMDA), not rent over a cap rate
+- **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** none (changes how D-125's dials are used for 2-6 homes)
+- **Decision:** A home in a 2-6 home building is valued at the median value per home lenders relied on for investor-owned buildings of that size (HMDA, the latest four years; value ÷ homes), by size where the data allow (2, 3 and 4 homes; 5 and 6 home buildings use the 4-home figure, since HMDA reports only "5-24"). A county uses its own loans if it has 100 or more, otherwise its state's. New homes: from that value (low) to that value times the county's new-unit rent premium (high, ACS B25111). The result is reported as one 2-6 home category with the spread across sizes shown. Cap rate and operating costs become checks for 2-6 homes, not inputs; they remain inputs for the ADU homeowner test (D-128).
+- **Why:** lenders' values are measured for every county and state, need no cap rate or operating cost (the two weakest inputs), and mirror D-127 (new houses anchored to actual sales). The cap rate they imply in Maricopa (6.0%) agrees with Arbor's lender reports (R41) and Phoenix's apartment market (R39).
+- **Alternatives considered:** net rent over a cap rate (the measured HMDA rate, or the 5-7% dial).
+- **Reversibility:** easy.
+- **Where:** `notebooks/11_pays_for_itself.ipynb` (section 4b), `scripts/get_data.sh` (HMDA), `planning/claims_ledger.md`.
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
