@@ -18,6 +18,20 @@ DIVISIONS = {"1": "New England", "2": "Middle Atlantic", "3": "East North Centra
              "5": "South Atlantic", "6": "East South Central", "7": "West South Central", "8": "Mountain",
              "9": "Pacific"}
 
+# The states in each division, by abbreviation (Census Bureau, "Census Regions and Divisions of the
+# United States"). Used to find a state's division and to weight division-wide figures by state.
+DIVISION_STATES = {
+    "1": ["CT", "ME", "MA", "NH", "RI", "VT"], "2": ["NJ", "NY", "PA"], "3": ["IL", "IN", "MI", "OH", "WI"],
+    "4": ["IA", "KS", "MN", "MO", "NE", "ND", "SD"],
+    "5": ["DE", "DC", "FL", "GA", "MD", "NC", "SC", "VA", "WV"], "6": ["AL", "KY", "MS", "TN"],
+    "7": ["AR", "LA", "OK", "TX"], "8": ["AZ", "CO", "ID", "MT", "NV", "NM", "UT", "WY"],
+    "9": ["AK", "CA", "HI", "OR", "WA"]}
+
+
+def division_of(abbr):
+    """Return the Census division code ("1" to "9") of a state, by its two-letter abbreviation."""
+    return next(code for code, states in DIVISION_STATES.items() if abbr in states)
+
 
 def read_sold_homes(path, division=None, sale_years=None):
     """Read the new single-family homes that have sold, with their price, lot value and floor area.

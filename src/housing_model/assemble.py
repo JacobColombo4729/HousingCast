@@ -1,0 +1,264 @@
+"""Assemble the three benchmark scenarios for each state, from the downloaded data (D-132 to D-138).
+
+Background: notebooks/12_scenarios.ipynb explores and explains each step with its tables and findings
+(D-124: numbers are explored in a notebook first). This module is the same computation, without the
+displays, so the dashboard (design/export_scenarios.py) and tests can run it: the baseline by county,
+the single-family homes each reform newly reaches, a new home's value, whether the typical ADU and 2-6
+home building pays for itself, the extra homes over five years, the cash value for the legislator and
+the developer, and which inputs move the results. The arithmetic itself lives in scenarios.py and
+projects.py, which are tested by hand-worked cases; this module reads data and applies them.
+
+Generated from the notebook's code cells by scripts/explore/gen_assemble.py; regenerate it, do not edit
+it by hand, so the notebook and the module cannot drift apart. tests/test_assemble.py checks they agree.
+"""
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from housing_model import baseline, projects, scenarios, settings
+from housing_model.ingest import fhfa_land, soc
+from housing_model.ingest.census_permits import read_county_files, read_place_files
+
+ROOT = Path(__file__).resolve().parents[2]
+
+# The results build() returns, by the notebook's names for them.
+RESULTS = ("res", "state", "roi", "exposure", "sensitivity", "STATES", "params", "MORTGAGE", "division_sale",
+           "division_acs", "by_type", "SMALL_BUILDING_RATIO", "base")
+
+
+def build(raw=None):
+    """Run the scenarios for Arizona and New Mexico and return the tables the notebook shows.
+
+    Args:
+        raw: The folder of downloaded data; data/raw/ under the repository when None.
+
+    Returns:
+        A dict of the notebook's results, by the names in RESULTS: "res" (extra homes by county and
+        scenario), "state" (state totals), "roi" (the cash value by state and scenario), "exposure"
+        (each county's inputs and whether projects pay), "sensitivity" (one input at a time), and the
+        inputs the dashboard shows.
+    """
+    RAW = Path(raw) if raw else ROOT / "data" / "raw"
+    # --- 12. The scenarios: extra homes over five years, and what they are worth (Arizona and New Mexico) ---
+    params = settings.load_parameters()
+    STATES = {abbr: settings.load_state(abbr)['state']['fips'] for abbr in settings.available_states()}
+    packs = {abbr: settings.load_state(abbr) for abbr in STATES}
+    HORIZON = int(params['horizon_years']['value'])
+    fee_setting = {abbr: next((r['settings'] for r in pack['reforms'] if r['type'] == 'fee_cut')) for (abbr, pack) in packs.items()}
+    SAVING = {abbr: s['benchmark_fee'] * s['benchmark_cut'] for (abbr, s) in fee_setting.items()}
+    SOFT = params['soft_cost_share']['value']
+    P = lambda name, key='value': params[name][key]
+    (ADU_SQ_FT, SMALL_HOUSE_RATIO, NEW_HOME_SQ_FT) = (P('adu_size_square_feet'), P('adu_cost_ratio'), P('new_home_square_feet'))
+    (OPERATING_ADU, PREMIUM_SHARE) = (P('operating_cost_single_home'), P('new_home_value_share_of_premium'))
+    (MAX_CV, MIN_LOANS, TAX_FLAG) = (P('reliability_max_cv'), P('lender_min_loans'), P('tax_rate_flag_multiple'))
+    every_state = read_county_files(RAW / 'census_bps_county', None, years=range(2021, 2026))
+    SMALL_BUILDING_RATIO = {}
+    for (abbr, fips) in STATES.items():
+        r = projects.small_building_ratios(every_state, fips)
+        SMALL_BUILDING_RATIO[abbr] = {2: r['2'], **{h: r['3-4'] for h in (3, 4, 5, 6)}}
+        print(abbr, 'small-building ratios:', round(r['2'], 2), round(r['3-4'], 2), r['from'])
+    # --- 1. Baseline: homes permitted over five years under current law, by county (D-136) ---
+    base_rows = []
+    for abbr in STATES:
+        result = baseline.for_state(abbr, RAW / 'census_bps_county')
+        county = pd.DataFrame(result['counties']).groupby('county_fips')[['horizon_low', 'horizon', 'horizon_high']].sum()
+        county['state'] = abbr
+        base_rows.append(county)
+        statewide = sum((r['horizon'] for r in result['state']))
+        print(f"{abbr}: method {result['choice']}; counties sum to {county['horizon'].sum():,.0f} homes over {HORIZON} years; the statewide series alone projects {statewide:,.0f} ({county['horizon'].sum() / statewide - 1:+.1%})")
+    base = pd.concat(base_rows)
+    base.index = base['state'].map(STATES) + base.index
+    # --- 2. Single-family homes each reform newly reaches ---
+    acs = pd.read_csv(RAW / 'census_acs' / 'acs5_2024_selected.csv', dtype=str)
+    num = lambda frame, column: pd.to_numeric(frame[column], errors='coerce').where(lambda v: v >= 0)
+    counties = acs[(acs['SUMLEVEL'] == '050') & acs['STUSAB'].isin(STATES)].copy()
+    counties['fips'] = counties['GEO_ID'].str[-5:]
+    counties = counties.set_index('fips')
+    sf = (num(counties, 'B25024_E002') + num(counties, 'B25024_E003')).rename('single-family homes')
+    places = acs[(acs['SUMLEVEL'] == '160') & acs['STUSAB'].isin(STATES)].copy()
+    places = places[places['NAME'].str.contains(' (?:city|town|village),', regex=True)]
+    places['key'] = places['STUSAB'] + '|' + places['NAME'].str.replace(' (city|town|village), .*$', '', regex=True).str.lower()
+    places['population'] = num(places, 'B01003_E001')
+    places['single-family homes'] = num(places, 'B25024_E002') + num(places, 'B25024_E003')
+    bps = pd.DataFrame(read_place_files(RAW / 'census_bps', set(STATES.values()), years=[2025]))
+    bps = bps[~bps['place'].str.contains('Unincorporated')].drop_duplicates(['state_fips', 'place'])
+    bps['key'] = bps['state_fips'].map({v: k for (k, v) in STATES.items()}) + '|' + bps['place'].str.replace(' (city|town|village)$', '', regex=True).str.lower()
+    places = places.merge(bps[['key', 'state_fips', 'county_fips']].drop_duplicates('key'), on='key', how='left')
+    gaz = pd.concat([pd.read_csv(RAW / 'census_gazetteer' / f'2024_gaz_place_{fips}.txt', sep='\t', dtype={'GEOID': str}) for fips in STATES.values()])
+    gaz.columns = gaz.columns.str.strip()
+    places['land sq mi'] = places['GEO_ID'].str[-7:].map(gaz.set_index('GEOID')['ALAND_SQMI'])
+    places['share within a mile of downtown (at most)'] = (np.pi / places['land sq mi']).clip(upper=1)
+    places['fips'] = places['state_fips'] + places['county_fips']
+    rows = []
+    for (fips, homes) in sf.items():
+        abbr = counties.loc[fips, 'STUSAB']
+        adu = packs[abbr]['reforms'][[r['type'] for r in packs[abbr]['reforms']].index('adu_extension')]['settings']
+        threshold = adu.get('current_threshold')
+        in_county = places[places['fips'] == fips]
+        big_cities = in_county[in_county['population'] > threshold] if threshold else in_county.iloc[0:0]
+        big = big_cities['single-family homes'].sum()
+        big_near_downtown = (big_cities['single-family homes'] * big_cities['share within a mile of downtown (at most)']).sum()
+        small = in_county.loc[in_county['population'] <= threshold, 'single-family homes'].sum() if threshold else 0
+        middle_covered = packs[abbr]['reforms'][[r['type'] for r in packs[abbr]['reforms']].index('middle_housing')]['settings'].get('current_coverage')
+        rows.append({'fips': fips, 'state': abbr, 'county': counties.loc[fips, 'NAME'].split(',')[0], 'single-family homes': homes, 'eligible, ADUs': small if threshold and adu.get('current_unincorporated') else homes - big if threshold else homes, 'eligible, 2-6 homes': homes - big_near_downtown if middle_covered else homes, 'covered by HB 2721 (at most)': big_near_downtown if middle_covered else 0})
+    exposure = pd.DataFrame(rows).set_index('fips')
+    # --- 3. What a new home is worth, by county (D-127) ---
+    acs_all = acs.copy()
+    state_rows = acs_all[acs_all['SUMLEVEL'] == '040'].set_index('STUSAB')
+    for column in ('B25077_E001', 'B25107_E002', 'B25127_E003'):
+        state_rows[column] = pd.to_numeric(state_rows[column], errors='coerce').where(lambda v: v > 0)
+    state_ratio = state_rows['B25107_E002'] / state_rows['B25077_E001']
+    cv = lambda e, m: num(counties, m) / 1.645 / num(counties, e)
+    own = (cv('B25107_E002', 'B25107_M002') <= MAX_CV) & (cv('B25127_E003', 'B25127_M003') <= MAX_CV) & (num(counties, 'B25127_E009') / num(counties, 'B25127_E003') <= 0.5)
+    value_used = num(counties, 'B25107_E002').where(own, num(counties, 'B25077_E001') * counties['STUSAB'].map(state_ratio))
+    sold = pd.DataFrame([h for year in (2023, 2024, 2025) for h in soc.read_sold_homes(RAW / 'census_soc' / f'soc{str(year)[2:]}.xlsx', sale_years={year})])
+    (DIVISION,) = {soc.division_of(abbr) for abbr in STATES}
+    mountain = sold[sold['division'] == DIVISION].sort_values('sale_price')
+    division_sale = mountain.loc[mountain['weight'].cumsum() / mountain['weight'].sum() >= 0.5, 'sale_price'].iloc[0]
+    mtn = state_rows.loc[soc.DIVISION_STATES[DIVISION]]
+    division_acs = (mtn['B25107_E002'] * mtn['B25127_E003']).sum() / mtn['B25127_E003'].sum()
+    exposure['new-home value'] = [projects.anchored_value(division_sale, value_used[f], division_acs) for f in exposure.index]
+    exposure['value from'] = own.reindex(exposure.index).map({True: 'county', False: 'state ratio'})
+    # --- 4. Does the typical ADU and 2-6 home building pay for itself, by county? (D-128, D-130) ---
+    permits = pd.DataFrame(read_county_files(RAW / 'census_bps_county', set(STATES.values()), years=range(2021, 2026)))
+    permits['fips'] = permits['state_fips'] + permits['county_fips']
+    declared = permits[permits['type'] == '1'].groupby('fips')[['value', 'units']].sum()
+    exposure['construction per house'] = (declared['value'] / declared['units']).reindex(exposure.index)
+    state_declared = permits[permits['type'] == '1'].groupby('state_fips')[['value', 'units']].sum()
+    state_declared = (state_declared['value'] / state_declared['units']).rename(index={v: k for (k, v) in STATES.items()})
+    missing_cost = exposure['construction per house'].isna()
+    exposure.loc[missing_cost, 'construction per house'] = exposure.loc[missing_cost, 'state'].map(state_declared)
+    land = pd.DataFrame(fhfa_land.read_counties(RAW / 'fhfa_land' / 'land-prices_2024_20_june.xlsx', set(STATES.values()))).set_index('fips')
+    exposure['lot value'] = (land['lot_square_feet'] * land['land_value_per_square_foot']).reindex(exposure.index)
+    county_rate = num(counties, 'B25103_E001') / num(counties, 'B25077_E001')
+    state_rate = pd.to_numeric(state_rows['B25103_E001'], errors='coerce') / state_rows['B25077_E001']
+    rate_ok = (cv('B25103_E001', 'B25103_M001') <= MAX_CV) & (county_rate <= TAX_FLAG * counties['STUSAB'].map(state_rate))
+    exposure['tax rate'] = county_rate.where(rate_ok, counties['STUSAB'].map(state_rate)).reindex(exposure.index)
+    contract = (num(counties, 'B25058_E001') / num(counties, 'B25064_E001')).fillna(counties['STUSAB'].map(pd.to_numeric(state_rows['B25058_E001'], errors='coerce') / pd.to_numeric(state_rows['B25064_E001'], errors='coerce')))
+    for (beds, column) in (('1 bedroom', 'B25031_E003'), ('2 bedrooms', 'B25031_E004')):
+        state_bed = pd.to_numeric(state_rows[column], errors='coerce') / pd.to_numeric(state_rows['B25031_E001'], errors='coerce')
+        reliable = cv(column, column.replace('_E', '_M')) <= MAX_CV
+        exposure[f'rent, {beds}'] = (num(counties, column).where(reliable, num(counties, 'B25031_E001') * counties['STUSAB'].map(state_bed)) * contract).reindex(exposure.index)
+    exposure['vacancy'] = (num(counties, 'B25004_E002') / (num(counties, 'B25004_E002') + num(counties, 'B25003_E003'))).reindex(exposure.index)
+    state_premium = pd.to_numeric(state_rows['B25111_E002'], errors='coerce') / pd.to_numeric(state_rows['B25111_E001'], errors='coerce')
+    county_premium = (num(counties, 'B25111_E002') / num(counties, 'B25111_E001')).where(cv('B25111_E002', 'B25111_M002') <= MAX_CV)
+    exposure['new-unit premium'] = county_premium.fillna(counties['STUSAB'].map(state_premium)).clip(lower=1).reindex(exposure.index)
+    exposure['value scale vs state'] = (num(counties, 'B25077_E001') / counties['STUSAB'].map(state_rows['B25077_E001'])).reindex(exposure.index)
+    VALUE_CASES = {'today': P('new_home_value_share_of_premium', 'low'), 'midpoint': PREMIUM_SHARE, 'premium': P('new_home_value_share_of_premium', 'high')}
+    SOFT_CASES = (0.2, SOFT, 0.35)
+    pmms = pd.read_excel(RAW / 'freddie_pmms' / 'historicalweeklydata.xlsx', header=None, skiprows=7, usecols=[0, 1], names=['week', 'rate']).dropna()
+    pmms = pmms[pd.to_datetime(pmms['week'], errors='coerce').notna()]
+    MORTGAGE = pmms.tail(52)['rate'].astype(float).mean() / 100
+    hmda = pd.concat([pd.read_csv(p, dtype=str) for p in sorted((RAW / 'hmda').glob('hmda_*_2to24_homes.csv'))])
+    hmda['property_value'] = pd.to_numeric(hmda['property_value'], errors='coerce')
+    hmda['homes'] = pd.to_numeric(hmda['total_units'], errors='coerce')
+    loans = hmda[hmda['homes'].between(2, 4) & hmda['property_value'].notna()].to_dict('records')
+    feas = []
+    for (fips, c) in exposure.iterrows():
+        row = {'fips': fips}
+        lift = {case: 1 + share * (c['new-unit premium'] - 1) for (case, share) in VALUE_CASES.items()}
+        if pd.notna(c['construction per house']) and pd.notna(c['rent, 1 bedroom']):
+            adu_cost = c['construction per house'] / NEW_HOME_SQ_FT * SMALL_HOUSE_RATIO * ADU_SQ_FT
+            row['ADU cost'] = adu_cost
+            for (case, factor) in lift.items():
+                test = projects.adu_loan_room(c['rent, 1 bedroom'] * factor, c['vacancy'], OPERATING_ADU, c['tax rate'], adu_cost, MORTGAGE)
+                for soft in SOFT_CASES:
+                    row[f'ADU room|{case}|{soft}'] = test['room'] - projects.soft_costs(adu_cost, soft)
+                if case == 'midpoint':
+                    row['ADU loan carried'] = test['loan_carried']
+            for (label, ratio, size) in (('cost low', P('adu_cost_ratio', 'low'), ADU_SQ_FT), ('cost high', P('adu_cost_ratio', 'high'), ADU_SQ_FT), ('size high', SMALL_HOUSE_RATIO, P('adu_size_square_feet', 'high'))):
+                cost = c['construction per house'] / NEW_HOME_SQ_FT * ratio * size
+                test = projects.adu_loan_room(c['rent, 1 bedroom'] * lift['midpoint'], c['vacancy'], OPERATING_ADU, c['tax rate'], cost, MORTGAGE)
+                row[f'ADU room|{label}'] = test['room'] - projects.soft_costs(cost, SOFT)
+        values = projects.lender_values_by_size(loans, fips, c['state'], min_loans=MIN_LOANS, state_scale=c['value scale vs state'])
+        if values and pd.notna(c['construction per house']) and pd.notna(c['lot value']):
+            measured = {h: v['value'] for (h, v) in values.items()}
+            all_sizes = {**measured, **({h: lo for (h, (lo, hi)) in projects.extend_by_trend(measured).items()} if len(measured) >= 2 else {})}
+            row['HMDA from'] = 'county' if all((v['from'] == 'county' for v in values.values())) else 'state, scaled (less certain)'
+            row['2-6 value per home (duplex)'] = all_sizes.get(2, np.nan) * lift['midpoint']
+            for (case, factor) in lift.items():
+                for soft in SOFT_CASES:
+                    rooms = projects.small_building_rooms(all_sizes, c['lot value'], c['construction per house'], SMALL_BUILDING_RATIO[c['state']], soft, factor)
+                    row[f'2-6 room|{case}|{soft}'] = max(rooms.values())
+                    if case == 'midpoint' and soft == SOFT:
+                        row['2-6 best size'] = max(rooms, key=rooms.get)
+                        for (h, value) in all_sizes.items():
+                            land_h = c['lot value'] / h
+                            build_h = c['construction per house'] * SMALL_BUILDING_RATIO[c['state']][h]
+                            row.update({f'value, {h} homes': value * factor, f'land, {h} homes': land_h, f'construction, {h} homes': build_h, f'soft costs, {h} homes': projects.soft_costs(land_h + build_h, soft), f'measured, {h} homes': h in measured})
+                        row.update({f'room, {h} homes': r for (h, r) in rooms.items()})
+        feas.append(row)
+    feas = pd.DataFrame(feas).set_index('fips')
+    exposure = exposure.join(feas)
+    CENTRAL = f'midpoint|{SOFT}'
+    exposure['ADU room after soft costs'] = exposure[f'ADU room|{CENTRAL}']
+    exposure['2-6 best room after soft costs'] = exposure[f'2-6 room|{CENTRAL}']
+    exposure['ADU pays'] = exposure['ADU room after soft costs'].ge(0).where(exposure['ADU room after soft costs'].notna())
+    exposure['2-6 pays'] = exposure['2-6 best room after soft costs'].ge(0).where(exposure['2-6 best room after soft costs'].notna())
+    # --- 4b. Cost breakdown: the jump from duplexes to triplexes ---
+    pieces = ['value', 'land', 'construction', 'soft costs']
+    (exposure['value, house'], exposure['land, house'], exposure['construction, house']) = (exposure['new-home value'], exposure['lot value'], exposure['construction per house'])
+    exposure['soft costs, house'] = projects.soft_costs(exposure['lot value'] + exposure['construction per house'], P('soft_cost_share_single_family'))
+    (exposure['value, ADU'], exposure['land, ADU'], exposure['construction, ADU']) = (exposure['ADU loan carried'], 0.0, exposure['ADU cost'])
+    exposure['soft costs, ADU'] = projects.soft_costs(exposure['ADU cost'], SOFT)
+    for fips in ('04013', '35001'):
+        c = exposure.loc[fips]
+        table = pd.DataFrame({k: {p: c[f'{p}, {k}' if k in ('house', 'ADU') else f'{p}, {k} homes'] for p in pieces} for k in ['house', 'ADU', 2, 3, 4, 5, 6]}).T
+        table['room'] = table['value'] - table[['land', 'construction', 'soft costs']].sum(axis=1)
+        table['measured (not bracketed)'] = [True if h in ('house', 'ADU') else bool(c[f'measured, {h} homes']) for h in table.index]
+        print(c['county'])
+        print(table.round(0).to_string())
+        print()
+    by_type = permits.assign(state=permits['state_fips'].map({v: k for (k, v) in STATES.items()})).groupby(['state', 'type'])['units'].sum().unstack() / 5
+    # --- 5. Extra homes over five years, by scenario (central, with low and high) ---
+    for (abbr, sfips) in STATES.items():
+        key = sfips + '000'
+        if key in base.index:
+            e = exposure[exposure['state'] == abbr]
+            exposure.loc[key, ['state', 'county']] = [abbr, 'Not attributed to a county (Census county 000)']
+            exposure.loc[key, ['single-family homes', 'eligible, ADUs', 'eligible, 2-6 homes']] = [0, 0, 0]
+            exposure.loc[key, 'new-home value'] = (e['new-home value'] * e['single-family homes']).sum() / e['single-family homes'].sum()
+            exposure.loc[key, 'tax rate'] = state_rate[abbr]
+            print(f"{abbr}: {base.loc[key, 'horizon']:,.0f} baseline homes not attributed to a county")
+    (adu, mid, ramp_p, response) = (params['adu_uptake'], params['middle_housing_uptake'], params['uptake_ramp_first_year_share'], params['supply_response_to_cost'])
+    shares = {case: scenarios.ramp(ramp_p[key], HORIZON) for (case, key) in (('low', 'low'), ('central', 'value'), ('high', 'high'))}
+    res = exposure[['state', 'county']].copy()
+    for (label, eligible, setting, pays) in (('ADUs', 'eligible, ADUs', adu, 'ADU pays'), ('2-6 homes', 'eligible, 2-6 homes', mid, '2-6 pays')):
+        res[f'{label}, central'] = [scenarios.scenario_homes(e, None if pd.isna(p) else bool(p), setting, shares['central']) for (e, p) in zip(exposure[eligible], exposure[pays])]
+        res[f'{label}, low'] = scenarios.scenario_homes(exposure[eligible], False, setting, shares['low'])
+        res[f'{label}, high'] = scenarios.newly_allowed_homes(exposure[eligible], setting['high'], shares['high'])
+    base_h = base['horizon'].reindex(res.index).fillna(0)
+    for (case, key) in (('low', 'low'), ('central', 'value'), ('high', 'high')):
+        res[f'Fee cut, {case}'] = [scenarios.cost_cut_homes(b, SAVING[s], v, response[key]) for (b, s, v) in zip(base_h, res['state'], exposure['new-home value'])]
+    res['baseline, 5 years'] = base_h
+    cols = [c for c in res.columns if c not in ('state', 'county')]
+    state = res.groupby('state')[cols].sum()
+    # --- 6. The cash value: the legislator's and the developer's returns (D-126) ---
+    weighted_median = scenarios.weighted_median
+    roi = []
+    for abbr in STATES:
+        (c, e) = (res[res['state'] == abbr], exposure[exposure['state'] == abbr])
+        taxes = lambda homes, value: (homes * value * e['tax rate']).sum()
+        roi += [{'state': abbr, 'scenario': 'ADUs (SCN-1)', 'extra homes, 5 years': c['ADUs, central'].sum(), 'range': f"{c['ADUs, low'].sum():,.0f} to {c['ADUs, high'].sum():,.0f}", 'public cost, 5 years': 0, 'property taxes a year, at least': taxes(c['ADUs, central'], e['ADU cost'].fillna(e['ADU cost'].median())), 'developer, $ per home': weighted_median(e['ADU room after soft costs'], e['eligible, ADUs'])}, {'state': abbr, 'scenario': '2-6 homes (SCN-2)', 'extra homes, 5 years': c['2-6 homes, central'].sum(), 'range': f"{c['2-6 homes, low'].sum():,.0f} to {c['2-6 homes, high'].sum():,.0f}", 'public cost, 5 years': 0, 'property taxes a year, at least': taxes(c['2-6 homes, central'], e['2-6 value per home (duplex)'].fillna(e['2-6 value per home (duplex)'].median())), 'developer, $ per home': weighted_median(e['2-6 best room after soft costs'], e['eligible, 2-6 homes'])}, {'state': abbr, 'scenario': 'Fee cut (SCN-5)', 'extra homes, 5 years': c['Fee cut, central'].sum(), 'range': f"{c['Fee cut, low'].sum():,.0f} to {c['Fee cut, high'].sum():,.0f}", 'public cost, 5 years': scenarios.net_public_cost_of_fee_cut(c['baseline, 5 years'].sum(), c['Fee cut, central'].sum(), SAVING[abbr]), 'property taxes a year, at least': taxes(c['Fee cut, central'], e['new-home value']), 'developer, $ per home': SAVING[abbr]}]
+    roi = pd.DataFrame(roi)
+    roi['public cost per extra home'] = roi['public cost, 5 years'] / roi['extra homes, 5 years']
+    # --- 7. Which inputs move the results most (one at a time) ---
+    rows = []
+    for abbr in STATES:
+        e = exposure[exposure['state'] == abbr]
+        b = base['horizon'].reindex(e.index).fillna(0)
+        def_central = {'ADU': ('eligible, ADUs', adu, 'ADU room'), '2-6': ('eligible, 2-6 homes', mid, '2-6 room')}
+        for (label, (eligible, setting, room)) in def_central.items():
+            homes = lambda rate_key=None, value='midpoint', soft=SOFT, ramp_key='value', column=None: sum((scenarios.newly_allowed_homes(el, setting['high'], scenarios.ramp(ramp_p['high'], HORIZON)) if rate_key == 'high' else scenarios.scenario_homes(el, False, setting, scenarios.ramp(ramp_p[ramp_key], HORIZON)) if rate_key == 'low' else scenarios.scenario_homes(el, None if pd.isna(r) else bool(r >= 0), setting, scenarios.ramp(ramp_p[ramp_key], HORIZON)) for (el, r) in zip(e[eligible], e.get(column or f'{room}|{value}|{soft}', pd.Series(np.nan, index=e.index)))))
+            central = homes()
+            for (name, low, high) in (('uptake rate (low / high everywhere)', homes(rate_key='low'), homes(rate_key='high')), (f'soft costs ({SOFT_CASES[2]:.0%} / {SOFT_CASES[0]:.0%})', homes(soft=SOFT_CASES[2]), homes(soft=SOFT_CASES[0])), ("value of new homes (today's / with the premium)", homes(value='today'), homes(value='premium')), (f"ramp's first-year share ({ramp_p['low']} / {ramp_p['high']})", homes(ramp_key='low'), homes(ramp_key='high'))) + ((('ADU cost ratio (1.32 / 0.95)', homes(column='ADU room|cost high'), homes(column='ADU room|cost low')), ('ADU size (875 / 600 sq ft)', homes(column='ADU room|size high'), central)) if label == 'ADU' else ()):
+                rows.append({'state': abbr, 'scenario': label, 'input': name, 'low': low, 'central': central, 'high': high})
+        fee = lambda key: sum((scenarios.cost_cut_homes(x, SAVING[abbr], v, response[key]) for (x, v) in zip(b, e['new-home value'])))
+        rows.append({'state': abbr, 'scenario': 'fee cut', 'input': 'supply response (0.3 / 1.6)', 'low': fee('low'), 'central': fee('value'), 'high': fee('high')})
+    sensitivity = pd.DataFrame(rows)
+    sensitivity['spread'] = sensitivity['high'] - sensitivity['low']
+    found = locals()
+    return {name: found[name] for name in RESULTS}
