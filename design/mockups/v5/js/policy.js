@@ -234,7 +234,7 @@ const POLICY = (function(){
     <label class="xb-l">State <select id="ex-state">${stateOpts}</select></label>
     <label class="xb-l">Policy scenario <select id="map-scn"><option value="status">Status quo</option><option value="adu">Accessory dwelling units</option><option value="mid">Missing middle: 2 to 6 homes per lot</option><option value="fee">Development fee reduction</option></select></label>
     <span class="row" style="gap:6px"><span class="xb-l">Economic scenario</span><span class="seg" role="group" aria-label="Economic scenario (coming)" title="Coming soon"><button disabled>Unfavorable</button><button disabled aria-pressed="true">Baseline</button><button disabled>Favorable</button></span><span class="foot" style="margin:0">coming</span></span>
-    <span class="row" style="gap:6px"><span class="xb-l">Unit</span><span class="seg" role="group" aria-label="Map unit" id="map-unit"><button data-u="total" aria-pressed="true">Total</button><button data-u="net" aria-pressed="false">Net</button><button data-u="percent" aria-pressed="false">Percent</button><button data-u="change" aria-pressed="false" title="Homes permitted a year against the baseline: 2025, smoothed by each county's own trend so one unusual year does not skew it">Change vs. Baseline</button><button data-u="pencil" aria-pressed="false" title="What the typical project leaves (or falls short) per home, for the chosen reform">Does it pencil?</button><button data-u="why" aria-pressed="false" title="Whether the obstacle is the law or the economics">Why not here?</button><button data-u="gap" aria-pressed="false" title="How much per home the typical project is short of paying for itself">Gap to break-even</button></span></span>
+    <span class="row" style="gap:6px"><span class="xb-l">Unit</span><span class="seg" role="group" aria-label="Map unit" id="map-unit"><button data-u="total" aria-pressed="true">Total</button><button data-u="net" aria-pressed="false">Net</button><button data-u="percent" aria-pressed="false">Percent</button><button data-u="change" aria-pressed="false" title="Homes permitted a year against the baseline: each county's average over its last three Census years, held steady">Change vs. Baseline</button><button data-u="pencil" aria-pressed="false" title="What the typical project leaves (or falls short) per home, for the chosen reform">Does it pencil?</button><button data-u="why" aria-pressed="false" title="Whether the obstacle is the law or the economics">Why not here?</button><button data-u="gap" aria-pressed="false" title="How much per home the typical project is short of paying for itself">Gap to break-even</button></span></span>
   </div>
   <div id="ex-roughnote" class="limits hidden" style="margin:12px 0"></div>
   <div id="ex-other" class="hidden"></div>
@@ -381,7 +381,7 @@ const POLICY = (function(){
   function countyTip(c){ const C=st().counties[c]; if(!C) return ""; const y=year, inF=isF(y), v=countyVals(c,y);
     let html = `<b>${C.name} County</b>, ${yLab(y)}<br>${fmt0(r50(v.base))} homes permitted under current law${inF?" (forecast)":" (Census)"}`;
     if(mapScn!=="status") html += inF ? `<br>+${fmt0(r50(v.added))} extra homes permitted by ${esc(SCN_NAME[mapScn])} (${v.base>0?(v.added/v.base*100).toFixed(1):"–"}%)` : `<br>${esc(SCN_NAME[mapScn])} starts in ${O}`;
-    if(mapUnit==="change") html += `<br>Baseline: ${fmt0(r50(levelOf(c)))} a year (${LAST_HIST} smoothed by the county's trend; Census ${LAST_HIST}: ${fmt0(recentAvg(c))})`;
+    if(mapUnit==="change") html += `<br>Baseline: ${fmt0(r50(levelOf(c)))} a year (the county's ${LAST_HIST-2}-${LAST_HIST} average; Census ${LAST_HIST}: ${fmt0(recentAvg(c))})`;
     if(isSmall(c)) html += `<br><i>${fmt0(Math.round(recentAvg(c)))} homes permitted in ${LAST_HIST}: too few for a percentage to mean much.</i>`;
     if(ECON.has(mapUnit)){ const e=econ(c);
       if(!e || e.room==null) html += `<br><i>Not enough data to price the typical project.</i>`;
@@ -466,7 +466,7 @@ const POLICY = (function(){
         <div style="display:flex;gap:6px;align-items:center;margin-top:6px;color:var(--ink-2)"><i style="width:12px;height:12px;border-radius:3px;background:${WHY.pays[1]}"></i><span>Already pays for itself</span></div>`; return; }
     if(mapUnit==="change"){ const m=CSCALE.domain()[2], el=document.getElementById("maplegend"), scn=mapScn==="status"?"Status quo":esc(SCN_NAME[mapScn]);
       const set = mapScn!=="status" && !atDefaults(mapScn) ? " as set below" : "", when = year===FIVE ? `a year in ${O}-${END}` : `in ${year}`;
-      el.innerHTML = `<div><b>Change in homes permitted</b> ${when} under <b>${scn}</b>${set}, against the baseline (${LAST_HIST}, the last Census year, smoothed by each county's own trend)</div>
+      el.innerHTML = `<div><b>Change in homes permitted</b> ${when} under <b>${scn}</b>${set}, against the baseline (each county's ${LAST_HIST-2}-${LAST_HIST} average, held steady)</div>
         <div style="height:10px;border-radius:5px;margin:8px 0 3px;background:linear-gradient(90deg,${CSCALE(-m)},${CSCALE(0)},${CSCALE(m)})"></div>
         <div style="display:flex;justify-content:space-between;color:var(--ink-2)"><span>≤ −${Math.round(m)}%</span><span>no change</span><span>≥ +${Math.round(m)}%</span></div>${smallNote()}`; return; }
     const cm=CSCALE.domain()[1], el=document.getElementById("maplegend"), scn=mapScn==="status"?"":esc(SCN_NAME[mapScn]);
@@ -529,18 +529,19 @@ const POLICY = (function(){
   }
   function drawNote(){
     const m=st().baseline.method;
-    document.getElementById("ex-originnote").innerHTML = `${LAST_HIST}: Census permits. ${O}-${END}: current law, the tested baseline ${REAL}. Method chosen by testing on the state's history: ${m.method==="trend"?`the trend of the last ${m.years} years`:m.method==="damped"?`the trend of the last ${m.years} years, fading each year ahead`:`the average of the last ${m.years} years`}.`;
+    document.getElementById("ex-originnote").innerHTML = `${LAST_HIST}: Census permits. ${O}-${END}: current law, the tested baseline ${REAL}. The same method for every state, the one that forecast best across every county in the country: ${m.method==="trend"?`the trend of the last ${m.years} years`:m.method==="damped"?`the trend of the last ${m.years} years, fading each year ahead`:`the average of the last ${m.years} years`}.`;
   }
 
   // --- History check ---
   /** Draw the history check: each past five-year forecast against what was permitted, and the methods' scores. */
   function drawHistory(){
     const D=st(), B=D.baseline, el=document.getElementById("history");
-    const best = B.backtest.reduce((a,b)=>b.typical_miss<a.typical_miss?b:a);
+    // The method used is the same in every state (D-143); the state's own scores are shown beside it as evidence.
+    const used = B.method, best = B.backtest.find(r=>r.method===used.method && r.years===used.years) || B.backtest[0];
     el.innerHTML = `<div class="grid cols"><div><h3>Each forecast against what happened ${REAL}</h3><p class="sub">Standing in each year from 2009 to 2020, the chosen method forecast the next five years' total from the years before.</p><svg id="histchart" viewBox="0 0 520 240"></svg><div class="legend"><span><i style="background:var(--ink)"></i>Actual five-year total</span><span><i style="background:var(--data)"></i>Forecast</span></div></div>
-      <div><h3>Which method forecast best</h3><p class="sub">Typical miss on ${fmt0(B.backtest[0].forecasts_scored)} county forecasts (lower is better); the best leads.</p>
+      <div><h3>Which method forecast best</h3><p class="sub">Typical miss on ${fmt0(B.backtest[0].forecasts_scored)} of this state's county forecasts (lower is better). ✓ marks the method used in every state, chosen on every county in the country (notebook 14).</p>
       <div class="tablewrap"><table><thead><tr><th>Method</th><th class="n">Typical miss</th></tr></thead><tbody>${B.backtest.map(r=>`<tr${r===best?' style="font-weight:700"':""}><td>${r.method==="trend"?"Trend":r.method==="damped"?"Fading trend":"Average"}, last ${r.years} years${r===best?" ✓":""}</td><td class="n">${r.typical_miss.toFixed(2)}</td></tr>`).join("")}</tbody></table></div>
-      <p class="foot">It misses turning points: ${D.abbr==="AZ"?"too low after the 2010-2012 recovery and too high from 2020":"too low through the 2016-2020 rise"}. See notebook 01 and the Evidence tab.</p></div></div>`;
+      <p class="foot">A flat average misses lasting growth or decline, as the chart shows. Why one method serves every state, and what Arizona's own best fit would change: notebook 14.</p></div></div>`;
     const svg=d3.select("#histchart"), x=d3.scaleBand(B.checks.map(c=>c.origin),[44,510]).padding(0.25), y=d3.scaleLinear([0,d3.max(B.checks,c=>Math.max(c.actual,c.forecast))*1.1],[210,10]).nice();
     svg.append("g").attr("class","axis").attr("transform","translate(0,210)").call(d3.axisBottom(x).tickValues(B.checks.map(c=>c.origin).filter((o,i)=>i%2===0)));
     svg.append("g").attr("class","axis").attr("transform","translate(44,0)").call(d3.axisLeft(y).ticks(4).tickFormat(d3.format("~s")));

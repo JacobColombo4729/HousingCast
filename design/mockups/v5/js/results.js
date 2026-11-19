@@ -188,7 +188,7 @@ function drawResults(el){
       </tbody></table></div>
       <h3>Homes permitted over five years</h3>
       <div class="tablewrap"><table style="table-layout:fixed;width:100%">${head}<tbody>
-      ${row("Baseline (current law)", "Each county's permits, projected by the method that best forecast its state's own history: a recent average, a trend, or a fading trend", "Census Building Permits Survey, 2000-2025")}
+      ${row("Baseline (current law)", "Each county's average homes permitted a year over its last three years, held steady for five years<br>The same in every state: of five methods tested, it forecast best across every county in the country", "Census Building Permits Survey, 2000-2025")}
       ${row("ADUs, 2-6 homes", "Single-family lots the reform newly reaches × uptake rate × ramp<br>Uptake: the central rate where room ≥ 0, the low rate where not<br>Lots newly reached: single-family homes − those current state law already covers", "American Community Survey; reform precedents (Arizona cities, California, Seattle, Minneapolis, Portland)")}
       ${row("Fee cut", "Baseline homes × supply response × builder's saving ÷ new-home value<br>Builder's saving: fee cut × (1 − share absorbed by land prices)", "Published studies of housing supply")}
       </tbody></table></div>

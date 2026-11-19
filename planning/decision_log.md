@@ -1149,7 +1149,18 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Why:** Notebook 14 tested longer and steadier windows. A 10-year trend misses most of the trends everywhere (it reaches back to a pre-pandemic, low-rate market); a trend that resists one unusual year does no better than the plain one; starting the forecast from 2025's actual permits does worse. Since 2020 every trend overshot the spike's direction; the fading trend overshot least of the trends (0.327 against 0.372) and still wins the main test, and 0.7 or 0.9 give much the same. On the map, one year's luck read as change: Mohave's low 2025 after a record 2024 made +10% read as +31%.
 - **Effect:** Arizona's current-law baseline over 2026-2030 rises from about 230,200 to 236,500 homes (2030: about 45,200 a year instead of 42,400); the fee cut adds 12,960 homes instead of 12,685, at about $431,000 of fees forgone per extra home; ADUs and middle housing are unchanged. New Mexico is unchanged.
 - **Reversibility:** easy (remove the candidate in `config/parameters.yaml`).
+- **Update (D-143):** part (1) is superseded: one method now serves every state. Part (2) stands.
 - **Where:** `notebooks/14_baseline_window.ipynb`, `src/housing_model/baseline.py` (`damped`, `current_level`, `typical_miss`), `config/parameters.yaml`, `design/export_scenarios.py` (county `level`), `design/mockups/v5/js/policy.js`, `tests/test_baseline.py`.
+
+
+### D-143 · One baseline method for every state: the 3-year average
+- **Date:** 2026-11-19 · **Decided by:** Jacob · **Amends:** D-116, D-142 · **Settles:** whether each state picks its own baseline method
+- **Decision:** Every state uses the same baseline: each county's average homes permitted a year over its last three Census years, held steady for five years. The other versions (5-year average, 5- and 10-year trends, fading trend) are still scored on each state's history and shown beside it as evidence, but no longer choose the method. Ranges still come from the method's own past misses (D-118). The Simulator map's "Change vs. Baseline" measures from each county's 2023-2025 average.
+- **Why:** Simpler and the same everywhere. Of the five versions, the 3-year average misses least across every county in the country on the model's measure (0.46, against 0.48 for the fading trend and 0.50 for the trend), is best since COVID, and wins in 31 of 51 states. Choosing by state totals instead would favour the fading trend; the model forecasts counties, so counties decide.
+- **What it changes (notebook 14, section 6):** Arizona's own history favours the fading trend (0.34 against 0.48). With it, Arizona's five-year baseline would be 236,500 homes instead of 282,600 (-16%), and the fee cut would add 12,960 homes instead of 15,190 (-15%; public cost $5.6 billion against $6.7 billion); cost per extra home moves 2%; ADUs and middle housing do not change; the reforms rank the same. The change is 11% of the width of the fee cut's reported range (4,560 to 24,310), so it is not significant for the analysis.
+- **Alternatives considered:** each state's best method (D-116, D-142; more accurate for Arizona, harder to explain); one national method for every state plus Arizona's best fit as a second line on the Simulator chart (rejected: two baselines for the focus state).
+- **Reversibility:** easy (`methods.baseline.method` in `config/parameters.yaml`).
+- **Where:** `config/parameters.yaml`, `src/housing_model/baseline.py`, `src/housing_model/settings.py`, `tests/test_baseline.py`, `notebooks/14_baseline_window.ipynb`, `design/mockups/v5/js/policy.js`, `pages.js`, `results.js`, `docs/`.
 
 ---
 

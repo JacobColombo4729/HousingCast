@@ -17,10 +17,13 @@
 version: 1
 updated: 2026-11-18
 
-# How the baseline is projected (D-116). The versions below are fixed in advance, then each is tested on
-# history and the one with the smallest typical miss is used; nothing is tuned to the answer.
+# How the baseline is projected (D-116, D-143). One method for every state: each county's average over the
+# last three years, held steady. It forecast best across every county in the country (notebooks/14_baseline_window.ipynb).
+# The candidates below are the versions tested on history; every state's scores are shown beside the
+# method used, as evidence, but they no longer choose it.
 methods:
   baseline:
+    method: {method: flat, years: 3}
     candidates:
       - {method: flat, years: 3}     # the last three years' average, held steady
       - {method: flat, years: 5}     # the last five years' average, held steady

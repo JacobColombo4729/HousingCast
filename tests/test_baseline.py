@@ -17,7 +17,8 @@ from housing_model import baseline, settings
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COUNTY_FILES = os.path.join(ROOT, "data", "raw", "census_bps_county")
 PARAMETERS = {"horizon_years": {"value": 5}}
-SETUP = {"candidates": [{"method": "flat", "years": 3}, {"method": "trend", "years": 3}],
+SETUP = {"method": {"method": "flat", "years": 3},
+         "candidates": [{"method": "flat", "years": 3}, {"method": "trend", "years": 3}],
          "trend_cap": 0.5, "first_origin": 2003}
 
 
@@ -154,7 +155,8 @@ class CoverageTests(unittest.TestCase):
 class StateTests(unittest.TestCase):
     """Check the baseline for whole states, read through their state packs."""
 
-    # A made-up two-county state, growing steadily: the trend is chosen and every row has low <= central <= high.
+    # A made-up two-county state, growing steadily: the trend would forecast it better, but the configured
+    # method is used anyway (D-143), every version is still scored, and every row has low <= central <= high.
     def test_state_from_county_files(self):
         line = "{y},35,00{c},4,8,County {c},{n},{n},100" + ",0" * 9 + ",{n},{n},100" + ",0" * 9
         with tempfile.TemporaryDirectory() as folder:
@@ -163,7 +165,9 @@ class StateTests(unittest.TestCase):
                     lines = [line.format(y=2000 + t, c=c, n=round(50 * 1.1 ** t)) for c in (1, 3)]
                     f.write("h\nh\n" + "\n".join(lines) + "\n")
             result = baseline.for_state("NM", folder, PARAMETERS, SETUP)
-        self.assertEqual(result["choice"]["method"], "trend")
+        self.assertEqual(result["choice"], SETUP["method"])
+        scores = {r["method"]: r["typical_miss"] for r in result["backtest"]}
+        self.assertLess(scores["trend"], scores["flat"])
         self.assertEqual(len(result["counties"]), 8)  # two counties x four building types
         for row in result["state"]:
             self.assertLessEqual(row["per_year_low"], row["per_year"])
@@ -180,7 +184,7 @@ class StateTests(unittest.TestCase):
                 for row in result["state"]:
                     total = sum(c["horizon"] for c in result["counties"] if c["type"] == row["type"])
                     self.assertAlmostEqual(row["horizon"], total, places=6)
-                self.assertIn(result["choice"]["method"], ("flat", "trend", "damped"))
+                self.assertEqual(result["choice"], settings.load_methods()["baseline"]["method"])
                 self.assertEqual(len(result["backtest"]), len(settings.load_methods()["baseline"]["candidates"]))
 
 

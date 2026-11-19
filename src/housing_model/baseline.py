@@ -1,7 +1,9 @@
 """Projects the homes each county would permit over the next five years under current law: the baseline.
 
-Every policy scenario is measured against this baseline (challenge requirement SCOPE-2). Simple
-methods are tried, and the data decide between them (D-116):
+Every policy scenario is measured against this baseline (challenge requirement SCOPE-2). One method
+serves every state (D-143): each county's average over the last three years, held steady, the version that
+forecast best across every county in the country (notebooks/14_baseline_window.ipynb). The versions tested
+against it, whose scores are still reported for each state as evidence (D-116, D-142):
 
 - **flat:** the average yearly number of homes over the last few years, held steady;
 - **trend:** the growth (or decline) of recent years, fitted as a steady yearly rate and continued,
@@ -14,10 +16,10 @@ trend whose slope is the median of every pair of years' growth, so one unusual y
 **from_last**, the fitted trend continued from the latest year's actual permits instead of the fitted line.
 
 Each method comes in a few versions, differing in how many past years they look at; the versions are
-fixed in advance in config/parameters.yaml, not tuned here. Every version is then tested on history:
-standing in each past year, it forecasts the next five years from the years before, and its forecast
-is compared with what was actually permitted. The version with the smallest typical miss leads; its own
-past misses on each county set that county's range. The test covers forecasts made from 2009 onwards,
+fixed in advance in config/parameters.yaml, not tuned here. Every version is tested on history: standing
+in each past year, it forecasts the next five years from the years before, and its forecast is compared
+with what was actually permitted. The method used is set in config/parameters.yaml, not picked per state;
+its own past misses set each county's range. The test covers forecasts made from 2009 onwards,
 so it includes the recovery from the 2008 crash, the 2021 peak and the decline after it.
 
 Census county files include a "Balance of State" line (county code 000) for areas no reporting county
@@ -367,19 +369,20 @@ def ratios_or_pooled(ratios_by_type, kind):
 
 
 def for_state(abbr, folder, parameters=None, setup=None):
-    """Build the baseline for one state: test the methods on its history, then project with the best.
+    """Build the baseline for one state: project with the common method, and score every version on its history.
 
     The state's two-digit code comes from its state pack (config/states/), so the same code serves
-    every state, and each state's history chooses its own method.
+    every state. Every state uses the same method (D-143); the other versions' scores are reported beside
+    it as evidence.
 
     Args:
         abbr: The state's abbreviation, such as "NM".
         folder: The folder of Census county files (data/raw/census_bps_county).
         parameters: The shared assumptions; read from config/parameters.yaml when None.
-        setup: The baseline methods to try; read from config/parameters.yaml when None.
+        setup: The baseline method and the versions to score; read from config/parameters.yaml when None.
 
     Returns:
-        A dict with "backtest" (every candidate's score), "choice" (the method used), "counties"
+        A dict with "backtest" (every version's score, the method used among them), "choice" (the method used), "counties"
         (one row per county and building type) and "state" (one row per building type, projected
         from the state's own yearly totals, with a range from every state's past statewide forecasts).
     """
@@ -393,9 +396,10 @@ def for_state(abbr, folder, parameters=None, setup=None):
         raise settings.SettingsError(f"no county permit files for {abbr} in {folder}; run scripts/get_data.sh")
 
     counties_series = yearly_series(rows)
-    tested = backtest(counties_series, setup["candidates"], horizon, cap, first_origin)
-    best = min(tested, key=lambda r: r["typical_miss"])
-    choice = {k: best[k] for k in ("method", "years", "damping") if k in best}
+    choice = dict(setup["method"])
+    versions = setup["candidates"] + ([] if choice in setup["candidates"] else [choice])
+    tested = backtest(counties_series, versions, horizon, cap, first_origin)
+    best = next(r for r in tested if {k: r[k] for k in ("method", "years", "damping") if k in r} == choice)
 
     # Ranges come from every county's past forecasts for the same building type, pooled: one county's
     # dozen forecasts gave ranges that held the actual only about half the time out of sample, pooled
