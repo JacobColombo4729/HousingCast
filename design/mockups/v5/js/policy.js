@@ -198,7 +198,7 @@ const POLICY = (function(){
    <div id="ex-natstrip" class="hidden"></div>
    <div id="ex-natfull">
     <div class="kicker">Choose a state</div>
-    <h2>Any state's baseline, from national data</h2>
+    <h2>Any state's forecast, from national data</h2>
     <div class="grid cols">
       <div class="card"><svg id="ex-usmap" viewBox="0 0 975 610" role="img" aria-label="United States map; states with a full state pack are highlighted; click one to explore it"></svg><div class="legend" id="ex-uslegend"></div></div>
       <div class="card" id="ex-stateinfo" aria-live="polite"></div>
