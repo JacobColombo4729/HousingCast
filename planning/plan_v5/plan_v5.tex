@@ -1,15 +1,27 @@
-\documentclass[10.5pt,letterpaper]{article}
+% !TEX program = xelatex
+\documentclass[10pt,letterpaper]{article}
 % =====================================================================
 %  HousingCast: Project Plan v5
-%  Compile with: latexmk -lualatex plan_v5.tex
+%  Compile with: latexmk plan_v5.tex (uses XeLaTeX, set in .latexmkrc), or
+%  xelatex plan_v5.tex. pdflatex cannot build it (fontspec needs XeLaTeX or LuaLaTeX).
 % =====================================================================
 \usepackage[sc]{mathpazo}
 \usepackage[no-math]{fontspec}
-\setmainfont{TeX Gyre Pagella}
-\IfFontExistsTF{Inter}{\setsansfont{Inter}[Scale=0.92]}{\setsansfont{TeX Gyre Heros}[Scale=0.90]}
-\setmonofont{DejaVu Sans Mono}[Scale=0.80]
+% Fonts are loaded by file name, not system name, so XeLaTeX finds the copies
+% that ship with TeX Live even when they are not installed as system fonts.
+\setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+% Sans font by file name too (TeX Gyre Heros ships with TeX Live), so no system font lookup can fail.
+\setsansfont{texgyreheros}[Scale=0.90,
+  Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{DejaVuSansMono}[Scale=0.80,Extension=.ttf,UprightFont=*,BoldFont=*-Bold,
+  ItalicFont=*-Oblique,BoldItalicFont=*-BoldOblique]
 \usepackage[letterpaper,margin=1in,headheight=14pt]{geometry}
 \usepackage{microtype}
+% A little extra stretch lets TeX break lines with long numbers and file names instead of
+% overrunning the margin; \hbadness quiets the harmless "underfull" notes from \hfill in box titles.
+\setlength{\emergencystretch}{1.5em}
+\hbadness=10000
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \usepackage{amsmath,amssymb,mathtools}
@@ -132,6 +144,8 @@
 
 % ============================ TITLE ==================================
 \begin{titlepage}
+% Letter page numbers for the title page, so its PDF anchor is not a second "page 1".
+\pagenumbering{Alph}
 \vspace*{1.5in}
 \noindent{\sffamily\footnotesize\color{muted} HOUSING DATA AND TECHNOLOGY INNOVATION CHALLENGE}\par\vspace{10pt}
 \noindent{\sffamily\fontsize{30}{34}\selectfont\bfseries HousingCast}\par\vspace{8pt}
@@ -150,6 +164,7 @@ reforms behind that estimate, and the typical project behind every number.}\par
 \vfill
 \noindent{\sffamily\small\color{muted} Administered by The Turnout \textperiodcentered{} Sponsored by Arnold Ventures\\ Working plan, November 17, 2026 \textperiodcentered{} Direction decided in the decision log (D-111), to be confirmed at the team meeting}
 \end{titlepage}
+\pagenumbering{arabic}
 
 \tableofcontents
 \clearpage
@@ -449,7 +464,7 @@ checks whose results users can see, and three views.
 % ---------------------------------------------------------------------
 \needspace{8\baselineskip}\subsection{The engine: general by design, Arizona by example}\label{sec:engine}
 \textbf{The rule.} No state-specific logic lives in the model code. Each state's law, reforms and data status live in
-a state pack (\texttt{config/states/AZ.yaml}, \texttt{NM.yaml}); each law, with dates and citation, in
+its own state pack, one file per state in \texttt{config/states/}; each law, with dates and citation, in
 \texttt{config/reform\_events.yaml}; every assumed number in \texttt{config/parameters.yaml}. A test fails if model
 code outside \texttt{ingest/} names a state.
 
