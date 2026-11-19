@@ -29,8 +29,9 @@ number changes, change this list in the same commit, with the decision-log entry
 | Construction cost of a house | Declared value per one-unit home, 2021-2025, over FHFA's typical floor area | `src/housing_model/projects.py` | Notebook 5; assumes declared values are hard costs (they likely run low) | Data (checked), with a stated limit |
 | Land | FHFA typical lot × county land value per sq ft | `projects.py` | Notebook 5; FHFA calls the series experimental | Data (checked), with a stated limit |
 | New-home value | ACS median value × new-home premium 1.55 (Mountain new homes sold 2024-2025, median $559,000, over the home-weighted ACS median) | `projects.py`, `design/build_dashboard_data.py` | Notebook 5; D-119; likely overvalues Maricopa (about $700,000 against $593,400 for its homes built since 2020, ACS); the premium also pools states and uses an unweighted price (methods review 2026-11-18); a replacement is being explored in notebook 5 | Data (checked), with a stated limit |
-| Soft costs, houses | 10% (5-15%) | `parameters.yaml` soft_cost_share_single_family | Notebook 5: new homes leave 12-20% of price for soft costs and margin together | Data (checked) |
+| Soft costs, houses | 10% (5-15%) | `parameters.yaml` soft_cost_share_single_family | Chosen so typical homes pencil (methods review); notebook 5's corrected check leaves 15-27% of a new home's price for soft costs and margin together, against 21.7% needed with a 15% margin | Assumed (checked against data) |
 | Soft costs, infill and multi-home | 30% (20-35%) | `parameters.yaml` soft_cost_share | R1 p22, two case studies | Published (team source) |
+| Phoenix single-family impact fees | $5,806 to $34,907 | `notebooks/05_building_costs.ipynb` (reality check) | None recorded | **To source** (in a notebook, unsourced) |
 | Builder's required margin | 15% (10-20%) | `parameters.yaml` required_margin | Team assumption; to check against R3 p10-12 and a builder | Assumed |
 | Structured parking cost | $52,000 per space ($29,000-99,000) | `parameters.yaml` | R5 p11, p13 | Published (team source) |
 | Land under a surface space | 330 sq ft (300-350) | `parameters.yaml` | R5 p13; range is ours | Published (team source); range assumed |
@@ -46,17 +47,17 @@ number changes, change this list in the same commit, with the decision-log entry
 | Number | Value (range) | Evidence | Status |
 |---|---|---|---|
 | Small-building ratio (cost per home, 2-6 homes over a house) | State's own if it permitted 500+ such homes in 2021-2025, otherwise national: US 0.56 (2-unit), 0.54 (3-4 unit); Arizona 0.45, 0.75; New Mexico 0.64, national 0.54 | Notebook 7, section 4 | Data (checked); rule decided |
-| Small-house ratio (ADU cost per sq ft over a house's) | 1.06 to 1.26; central value **for decision** | Notebook 7, sections 1-3 | Data (checked); central value open |
-| ADU size | 600 sq ft (scenario minimum) or Mesa's detached median 873 sq ft for Arizona: **for decision** | SCN-1; notebook 7, section 5 | Benchmark / Data (checked); choice open |
-| Rent by home size | ACS median rent by bedrooms; ADU and 2-6 home bedroom counts **for decision** | Notebook 8 | Data (checked); choices open |
+| Small-house ratio (ADU cost per sq ft over a house's) | 1.03 to 1.18 (within Census divisions; the national 1.06 to 1.26 mixed in regional costs, methods review 2026-11-18); central value **for decision** (O-09) | Notebook 7, sections 1-3 | Data (checked); central value open |
+| ADU size | A modelling choice: SCN-1 says ADUs \"of at least 600 square feet are allowed\" (rules must allow that size; it is not the ADU's size). Mesa's detached median 900 sq ft (227 permits, cleaned) for Arizona: **for decision** (O-11) | SCN-1; notebook 7, section 5 | Data (checked); choice open |
+| Rent by home size | ACS median rent by bedrooms; ADU and 2-6 home bedroom counts **for decision** (O-12): about half of Arizona's stated ADUs are 1-bedroom | Notebook 8 | Data (checked); choices open |
 | Rule for missing or unreliable county rents | **For decision** (notebook 8 lists the options) | Notebook 8, section 3 | Open |
 
 ## Needed for rent-based values, not yet sourced
 
 | Number | Placeholder used in conversation | Status |
 |---|---|---|
-| Cap rate for small rental buildings | Assumption dial (D-125); default and range to source. Only figure so far: a Phoenix multifamily market report's 4.9% (Q2 2025; large buildings; AI-found, not in references) | To source |
-| Operating costs as a share of rent | Assumption dial (D-125); default and range to source. About 35% was used in conversation with no source | To source |
+| Cap rate for small rental buildings | Assumption dial (D-125). Candidate range 5.0% to 7.0% (Northmarq Phoenix, Q1 2026, R39, apartment complexes); the Rental Housing Finance Survey cannot set it (notebook 9); default **for decision** | Published (not yet checked) |
+| Operating costs (excluding property taxes) | Assumption dial (D-125). Rental Housing Finance Survey 2024, national medians: 2-4 homes $3,240 a home a year ($2,660-3,500), single-home rentals $4,700 ($3,200-5,400); about 20% of rent. Form (dollars per home or share of rent) **for decision** | Data (checked) |
 
 ## In the dashboard mockups only (illustrative; not the model)
 
