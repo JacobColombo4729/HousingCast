@@ -1058,6 +1058,16 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-131 · Small-building cost ratios: the median of each year's ratio (settles O-10)
+- **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** O-10
+- **Decision:** A state's small-building ratio (construction value per home in 2-unit or 3-4 unit buildings over that per one-unit home, Census permits 2021-2025) is the median of its five yearly ratios, not the pooled five-year figure; the 500-home rule for using the state's own ratio stays; the national ratio is computed the same way. Arizona's 3-4 unit ratio becomes 0.63 (pooled 0.75, pulled up by 1.19 in 2022), shown with a range from the national figure (0.54) to the pooled one (0.75). Why Arizona jumped in 2022 and runs above other states is expert question 2.
+- **Why:** one unusual year should not swing a state's answer, and a rule applied to every state needs no case-by-case judgement; the reviewer asked for a stability test (SCN-2).
+- **Alternatives considered:** the pooled 0.75; the national 0.54 for Arizona; a range only.
+- **Reversibility:** easy.
+- **Where:** `notebooks/07_small_building_costs.ipynb`, `notebooks/11_pays_for_itself.ipynb`, `planning/expert_questions.md` (question 2).
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
@@ -1082,7 +1092,7 @@ Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
 | ~~O-07~~ | ~~Arizona statute PDFs~~ | **Settled by D-068:** all of `materials/` is git-ignored | Next steps | No |
 | O-08 | Fee threshold in records requests | Amount above which cities must send an estimate (drafts use $50) | Records request drafts | No |
 | O-09 | Small-house ratio for ADUs: central value | Within Census divisions: 1.03 (every house) to 1.18 (without capped values); range with sampling about 0.95 to 1.32 | Notebook 7 | Yes (ADU scenario) |
-| O-10 | Arizona's 3-4 unit small-building ratio | 0.75 as measured, or noted as the figure most affected by one year (2022) | Notebook 7 | No |
+| ~~O-10~~ | ~~Arizona's 3-4 unit small-building ratio~~ | **Settled by D-131** | Notebook 7 | No |
 | O-11 | ADU size | A modelling choice (SCN-1 sets what rules must allow, not the size). Arizona: Mesa's detached ADUs about 600 (recorded, no garage or patio) to 875 sq ft (living area stated); a national default to source | Notebook 7 | Yes (ADU scenario) |
 | O-12 | Bedrooms an ADU and a 2-6 home unit rent like | ADU: 1-bedroom or studio; 2-6 homes: 2- or 3-bedroom | Notebook 8 | Yes (ADU and middle housing) |
 | O-13 | Missing or unreliable county rents | The state's renter-weighted ratio × the county's median rent, or the median rent unadjusted | Notebook 8 | Yes (New Mexico) |

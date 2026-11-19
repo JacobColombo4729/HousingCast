@@ -1,81 +1,87 @@
 # Questions for experts
 
 The numbers HousingCast is least sure of, written as questions a specialist could answer in a short
-conversation. Each one names what the model uses now, why it is uncertain, and the row of
-`planning/claims_ledger.md` it would change. An answer becomes a dated source: record who said it, their
-role and the date in `config/parameters.yaml`, and update the ledger in the same commit.
+conversation. **A running list, ranked from most to least important**: how much the answer would move the
+results, and whether the number is unsourced today. Re-rank when a question is answered or a new one is added
+(last ranked 2026-11-19). Each question names what the model uses now and the row of
+`planning/claims_ledger.md` it would change. An answer becomes a dated source: record who said it, their role
+and the date in `config/parameters.yaml`, and update the ledger in the same commit.
 
 **Who could answer.** The challenge's mentors and office hours; a small-scale builder or ADU builder in
 Phoenix or Tucson; a lender or appraiser who values small rental buildings; a city planner (Mesa, Tempe,
 Phoenix); an economist who works on housing supply. Industry groups that may point to the right person: the
-Home Builders Association of Central Arizona and the Arizona Multihousing Association.
+Home Builders Association of Central Arizona and the Arizona Multihousing Association. (Teammates are not
+experts for this list.)
 
-**Most important first** (the ones that most move results, or are unsourced and already in config).
+## Ranked questions
 
-## 1. Rents and values (lender, appraiser, small-building owner)
+1. **Uptake: how fast are newly allowed homes built?** *(planner, economist)* The model uses 2.6 a year per
+   1,000 single-family homes, at the top of its range (0.8 to 2.7) and mixing a net rise (California) with
+   gross totals (Portland, Minneapolis). Is that a reasonable rate for Arizona's cities, for ADUs and for 2 to 6
+   home buildings separately? *Why first: it sets how many homes a reform brings, the legislator's headline.*
+   *Ledger: uptake of newly allowed homes.*
 
-1. **Cap rate.** What capitalization rate do buyers and lenders use today for a small rental (an ADU, a
-   duplex, a fourplex) in Phoenix and Tucson? Is it close to the roughly 5% reported for larger Phoenix
-   apartment buildings, or higher? *Ledger: cap rate, To source.*
-2. **Operating costs.** What share of rent goes to vacancy, property taxes, insurance, maintenance and
-   management for a small rental? The Rental Housing Finance Survey gives about $3,240 a home a year for 2 to 4
-   unit buildings, nationally, excluding property taxes (notebook 9): does that match Arizona? *Ledger: operating
-   costs.*
-3. **New against existing rents.** How much more does a newly built 1-bedroom ADU or a 2-bedroom duplex
-   home rent for than the typical existing home of that size? (Notebook 11 brackets it: today's median rents
-   as the low case, and the 23% that Maricopa units built since 2020 rent above all units as the high case,
-   a figure driven by large new complexes. Where does a new ADU or duplex fall?) *Ledger: rent by home size;
-   new-unit rent premium.*
+2. **What a home in a new 2-6 home building costs, and Arizona's 2022 jump.** *(builder)* What does a home in
+   a new wood-frame duplex, fourplex or six-plex cost per home against a new production house? Census permits
+   put a 3-4 unit home at 0.51 to 0.58 of a house nationally every year, but Arizona at 0.61 to 0.70, with 1.19
+   in 2022 (about 300 homes a year). What could explain 2022 (a few expensive projects, build-to-rent
+   communities, how permits were classed), and why does Arizona run above every other state's typical figure?
+   Do 5 and 6 home buildings cost about the same per home as 3 and 4 home buildings? *Why: it decides whether
+   4-6 home buildings pay for themselves (notebook 11). Uses the median year, 0.63 (D-131).* *Ledger:
+   small-building ratio.*
 
-## 1b. Uptake (planner, economist)
+3. **What an ADU costs to build.** *(ADU builder)* What does a detached ADU of about 600 and about 900 square
+   feet cost to build in Phoenix today, excluding land and city fees? What costs are specific to ADUs (utility
+   connections to the main house, site work)? *Why: it decides whether an ADU pays for itself (notebook 11:
+   about $87,000 to $146,000 from house costs and the Survey of Construction's small-house ratio, 1.03 to
+   1.18).* *Ledger: ADU construction cost; small-house ratio.*
 
-- **How fast are newly allowed homes built?** The model uses 2.6 a year per 1,000 single-family homes, at the
-  top of its range (0.8 to 2.7) and mixing a net rise (California) with gross totals (Portland, Minneapolis).
-  Is that a reasonable rate for Arizona's cities, for ADUs and for 2 to 6 home buildings separately? Do
-  homeowners decide on an ADU the way a builder decides on a project? *Ledger: uptake of newly allowed homes.*
+4. **A cut in cost against a rise in price.** *(economist)* Published estimates measure how building responds
+   to a rise in price. Is it fair to treat a cut in cost (fees, parking) like an equal rise in price over five
+   years? Which range would you use for Phoenix, Tucson and Albuquerque? *Ledger: supply response to cost, 0.3
+   to 1.6, Published (not yet checked).*
 
-## 2. Construction costs (builder, ADU builder)
+5. **How much more new small homes are worth.** *(lender, appraiser)* Notebook 11 values 2-6 home buildings
+   from what lenders relied on (HMDA, buildings of every age) and brackets new ones between that value and that
+   value times the 23% that Maricopa units built since 2020 rent above all units (driven by large new
+   complexes). Where does a new duplex, fourplex or ADU fall, in rent and in value? *Ledger: value of 2-6 home
+   buildings (D-130); new-unit rent premium.*
 
-4. **ADU cost.** What does a detached ADU of about 600 and about 900 square feet cost to build in Phoenix
-   today, excluding land and city fees? What are the costs specific to ADUs (utility connections to the main
-   house, site work)? *Ledger: small-house ratio (1.06 to 1.26 from the Survey of Construction).*
-5. **Duplex and fourplex cost.** What does a home in a new wood-frame duplex, fourplex or six-plex cost per
-   home and per square foot, against a new production house? Do 5 and 6 home buildings cost about the same
-   per home as 3 and 4 home buildings? *Ledger: small-building ratio (Census permits; 5-6 homes estimated
-   from 3-4).*
-6. **Declared values.** Do the construction values builders declare on Arizona permits run below true cost,
-   and by roughly how much? *Ledger: construction cost of a house.*
-7. **Soft costs and margin.** For an ADU built by a homeowner, and for a small infill building, what share of
-   the total goes to design, permits, financing and overhead? What profit on cost does a small builder need to
-   go ahead? *Ledger: soft costs (10% houses, 30% infill); required margin 15%.* D-128 judges each kind of
-   project by who builds it, so this splits into:
-   - *Homeowners and ADUs.* Do homeowners decide on an ADU by whether the rent repays the cost? How many pay cash,
-     borrow against the home, or build for family rather than rent?
-   - *Small builders and 2-6 homes.* What return does a small local builder or investor need on a duplex or
-     fourplex, and how does it differ from a production home builder's?
+6. **Declared values.** *(builder, assessor)* Do the construction values builders declare on Arizona permits
+   run below true cost, and by roughly how much? *Ledger: construction cost of a house; small-building ratio.*
 
-## 3. Parking (builder, planner)
+7. **How homeowners decide on an ADU.** *(ADU builder, lender)* Do homeowners decide by whether the rent
+   repays the cost? How many pay cash, borrow against the home, or build for family rather than rent? What
+   share of the cost goes to design and permits? *Ledger: D-128's ADU line; soft costs.*
 
-8. **Where minimums bind.** In Phoenix and Tucson, on what share of small multi-home projects does the
-   parking minimum require more spaces than the builder would provide anyway? *Ledger: share of projects
-   where minimums bind, 30%, unsupported, in `config/states/AZ.yaml`.*
-9. **What a space costs.** What does a surface space cost on a small infill lot, for grading, paving,
-   striping and drainage, apart from the land? *Ledger: surface parking paving, To source; parking cost saved
-   per home, $25,000, unsupported, in `config/states/AZ.yaml`.*
+8. **What return small builders need.** *(builder, lender)* What profit on cost does a small local builder or
+   investor need on a duplex or fourplex, and how does it differ from a production home builder's? What share
+   of the cost goes to design, permits, financing and overhead? *Ledger: D-128's 2-6 home line; soft costs;
+   required margin.*
 
-## 4. Supply response (economist)
+9. **Real fees.** *(planner)* What do Mesa or Phoenix actually charge in total fees for a new ADU and a new
+   duplex? Phoenix's single-family impact fees are $7,467 to $37,866 (R40, to be checked). *Ledger: Phoenix
+   impact fees; the $50,000 benchmark is fixed.*
 
-10. **Cost against price.** Published estimates measure how building responds to a rise in price. Is it fair
-    to treat a cut in cost (fees, parking) like an equal rise in price over five years? Which range would you
-    use for Phoenix, Tucson and Albuquerque? *Ledger: supply response to cost, 0.3 to 1.6, Published (not yet
-    checked).*
+10. **Where parking minimums bind.** *(builder, planner)* In Phoenix and Tucson, on what share of small
+    multi-home projects does the parking minimum require more spaces than the builder would provide anyway?
+    *Ledger: share of projects where minimums bind, 30%, unsupported, in `config/states/AZ.yaml`.*
 
-## 5. Law and implementation (planner)
+11. **What a parking space costs.** *(builder)* What does a surface space cost on a small infill lot, for
+    grading, paving, striping and drainage, apart from the land? *Ledger: surface parking paving, To source;
+    parking cost saved per home, $25,000, unsupported, in `config/states/AZ.yaml`.*
 
-11. **How fully cities have implemented** HB 2720 (ADUs) and HB 2721 (middle housing), and where ADU and
-    middle housing permits are counted, so the baseline and the ADU check use the right records.
-12. **Fees.** What does Mesa or Phoenix actually charge in total fees for a new ADU and a new duplex? *Ledger:
-    the $50,000 benchmark is fixed; real fees are the Arizona layer.*
+12. **How fully cities have implemented** HB 2720 (ADUs) and HB 2721 (middle housing), and where ADU and
+    middle housing permits are counted. *(planner)*
+
+13. **The cap rate, as a check.** *(lender, broker)* Lenders' values imply about 6.0% for Maricopa's 2-4 home
+    buildings (HMDA), close to Arbor's 6.0% for small apartment buildings (R41) and Phoenix's apartment market
+    (R39). Is that what buyers and lenders use for a duplex or fourplex in Phoenix today? *Lower now: no longer
+    an input for 2-6 homes (D-130).* *Ledger: cap rate implied by lenders' values.*
+
+14. **Operating costs of an ADU.** *(lender, small landlord)* The ADU test uses $4,700 a year (range $3,200 to
+    $5,400) for single rental homes, nationally, excluding property taxes (notebook 9). Is that right for an
+    ADU its owner rents out in the backyard? *Ledger: operating costs.*
 
 ## Checks a team member can do without an expert
 
@@ -83,5 +89,7 @@ Home Builders Association of Central Arizona and the Arizona Multihousing Associ
   figures; record `checked_by` (D-112).
 - Confirm the page figures cited from team sources: R1 p22 (soft costs), R5 p11 and p13 (parking costs and
   330 sq ft per space), R2 p5 and R9 p5 (Minneapolis and Portland uptake).
+- Check the AI-read figures: R40 (Phoenix impact fee tables), R41 and R42 (Arbor cap rates and spreads), R39
+  (Northmarq).
 - Read a sample of Mesa's ADU permit descriptions and note the stated ADU size, to settle the Arizona ADU
   size (notebook 7, section 5).

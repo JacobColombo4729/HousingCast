@@ -59,7 +59,7 @@ number changes, change this list in the same commit, with the decision-log entry
 
 | Number | Value (range) | Evidence | Status |
 |---|---|---|---|
-| Small-building ratio (cost per home, 2-6 homes over a house) | State's own if it permitted 500+ such homes in 2021-2025, otherwise national: US 0.56 (2-unit), 0.54 (3-4 unit); Arizona 0.45, 0.75; New Mexico 0.64, national 0.54 | Notebook 7, section 4 | Data (checked); rule decided |
+| Small-building ratio (cost per home, 2-6 homes over a house) | Median of the five yearly ratios, 2021-2025 (D-131); state's own if it permitted 500+ such homes, otherwise national: US 0.55 (2-unit), 0.53 (3-4 unit); Arizona 0.44, 0.63 (pooled 0.75; range 0.54 to 0.75); New Mexico 0.69, national 0.53. Notebook 7 to show the medians | Notebook 7, section 4 | Data (checked); rule decided (D-131) |
 | Small-house ratio (ADU cost per sq ft over a house's) | 1.03 to 1.18 within Census divisions, about 0.95 to 1.32 with sampling (the national 1.06 to 1.26 mixed in regional costs, methods review 2026-11-18); central value **for decision** (O-09) | Notebook 7, sections 1-3 | Data (checked); central value open |
 | ADU size | A modelling choice: SCN-1 says ADUs \"of at least 600 square feet are allowed\" (rules must allow that size; it is not the ADU's size). Mesa's detached ADUs about 600 sq ft (recorded areas without a garage or patio) to 875 sq ft (living area stated): **for decision** (O-11) | SCN-1; notebook 7, section 5 | Data (checked); choice open |
 | Rent by home size | ACS median rent by bedrooms; ADU and 2-6 home bedroom counts **for decision** (O-12): about half of Arizona's stated ADUs are 1-bedroom | Notebook 8 | Data (checked); choices open |
