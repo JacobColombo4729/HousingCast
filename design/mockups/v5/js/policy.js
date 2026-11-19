@@ -16,7 +16,7 @@ const POLICY = (function(){
   const US_LIST = topojson.feature(window.US_STATES, window.US_STATES.objects.states).features.filter(f=>+f.id<60)
     .map(f=>({fips:f.id, name:f.properties.name})).sort((a,b)=>a.name.localeCompare(b.name));
   const nameOf = f => (US_LIST.find(s=>s.fips===f)||{name:f}).name;
-  let year=O, selCounty=null;
+  let year=O, selCounty=null, mapScn="status", mapUnit="total";
   const st = () => M.st;
   /** The model's results for county c of the state shown (extra homes by reform), or null. */
   const modelCounty = c => { const S = window.SCENARIOS && window.SCENARIOS.states[st().fips]; return S ? S.counties[st().fips+c] || null : null; };
@@ -37,8 +37,8 @@ const POLICY = (function(){
           {k:"cut", label:"Share of fees cut", min:0, max:1, step:0.05, show:pct, note:["0%","100%"]}],
     mid: [{k:"perlot", label:"Most homes allowed per lot", min:2, max:6, step:1, show:v=>"up to "+v, note:["2","6"]},
           {k:"reach", label:"Share of single-family lots the law reaches", min:0, max:1, step:0.05, show:pct, note:["0%","100% of those not already allowed"]}],
-    adu: [{k:"size", label:"ADU size", min:400, max:1200, step:25, show:v=>fmt0(v)+" sq ft", note:["400","1,200"]},
-          {k:"reach", label:"Share of single-family lots the law reaches", min:0, max:1, step:0.05, show:pct, note:["0%","100% of those not already allowed"]}]};
+    adu: [{k:"cities_over", label:"Rules apply to cities over", min:0, max:75000, step:2500, show:v=>v>0?fmt0(v)+" people":"every lot", note:["0: every lot (the challenge)","75,000 (Arizona's current law)"]},
+          {k:"size", label:"ADU size", min:400, max:1200, step:25, show:v=>fmt0(v)+" sq ft", note:["400","1,200"]}]};
   /** Our estimates: the dials in "Adjust the assumptions", each within its tested range. */
   const EST_DIALS = k => { const A=A_(), R=A.uptake_ramp_first_year_share, SC=A.soft_cost_share, Y=A.uptake_years_to_full_effect;
     if(k==="fee"){ const r=A.supply_response_to_cost, L=A.fee_cut_land_absorption;
@@ -112,7 +112,7 @@ const POLICY = (function(){
       document.getElementById("pv-"+k).textContent = "+"+fmt0(r50(t.p50));
       document.getElementById("prr-"+k).textContent = `extra homes permitted ${O}-${END} · range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}`;
       document.getElementById("pdef-"+k).textContent = atDefaults(k) ? "The challenge's scenario" : `The challenge's scenario: +${fmt0(r50(model.central))}`; }
-    drawHeadline(); updateChart(animate); drawCountyInfo();
+    drawHeadline(); updateChart(animate); drawCountyInfo(); if(cpaths && mapScn!=="status"){ scales(); drawMap(); }
   }
 
   // --- Chart and headline (from mockup v4's Explore) ---
@@ -213,14 +213,18 @@ const POLICY = (function(){
   <div id="ex-state-page">
     <section style="padding-top:4px">
       <h2 id="maptitle"></h2>
+      <div class="row" style="gap:18px;flex-wrap:wrap;align-items:center;margin:0 0 12px">
+        <label class="xb-l">Policy scenario <select id="map-scn"><option value="status">Status quo</option><option value="adu">Accessory dwelling units</option><option value="mid">Missing middle: 2 to 6 homes per lot</option><option value="fee">Development fee reduction</option></select></label>
+        <span class="row" style="gap:6px"><span class="xb-l">Unit</span><span class="seg" role="group" aria-label="Map unit" id="map-unit"><button data-u="total" aria-pressed="true">Total</button><button data-u="net" aria-pressed="false">Net</button><button data-u="percent" aria-pressed="false">Percent</button></span></span>
+      </div>
       <div class="row" style="gap:10px;margin:0 0 12px;flex-wrap:wrap"><span class="xb-l">Year</span><span class="seg" role="group" aria-label="Year shown" id="yearbtns"></span>
         <button class="btn ghost small" id="histbtn" aria-expanded="false" style="margin-left:auto">How well does this baseline forecast?</button></div>
       <p class="foot" id="ex-originnote" style="margin-top:0"></p>
       <div class="card hidden" id="history" style="margin-bottom:20px"></div>
       <div class="grid cols">
         <div class="card" style="position:relative">
-          <svg id="azmap" viewBox="0 0 520 560" role="img" aria-label="State map: circles are cities sized by homes permitted; counties shaded per 1,000 single-family homes"></svg>
-          <div class="legend" id="maplegend"></div>
+          <svg id="azmap" viewBox="0 0 520 560" role="img" aria-label="State map: counties shaded by homes permitted, under the policy scenario and unit chosen above"></svg>
+          <div id="maplegend" style="position:absolute;left:14px;top:14px;max-width:290px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.4;box-shadow:0 4px 14px rgba(0,0,0,.10)"></div>
           <div class="tip" id="maptip"></div>
         </div>
         <div class="card ty" id="thisyear" aria-live="polite"></div>
@@ -256,77 +260,82 @@ const POLICY = (function(){
 </div>`;
   }
 
-  // --- Values for places and counties ---
-  /** A place's homes permitted in year y: Census permits up to the last Census year, then its share of the county's baseline. */
-  const placeYear = (pl,y) => y<O ? pl.permits[M.yi(y)] : M.placeBaselineYear(pl,y);
-  /** A county's homes permitted in year y, per 1,000 single-family homes. */
-  function countyYear(c,y){ const C=st().counties[c]; const total = y<O ? C.permits[M.yi(y)] : M.baselineYear(c,y); return C.sf_homes ? total/C.sf_homes*1000 : 0; }
+  // --- Values for counties, by policy scenario and unit (cities are used in the ADU dial, not drawn) ---
+  const SCN_NAME = {status:"Status quo", adu:"Accessory dwelling units", mid:"Missing middle: 2 to 6 homes per lot", fee:"Development fee reduction"};
+  /** County c in year y: homes permitted under current law, extra homes permitted by the map's reform, and single-family homes. */
+  function countyVals(c,y){
+    const C=st().counties[c], f=st().fips+c, S=stateResults(), mc=S&&S.counties[f], t=y-O, inF=t>=0;
+    const base = !inF ? C.permits[M.yi(y)] : (mc && mc.path && mc.path[t]!=null ? mc.path[t] : M.baselineYear(c,y));
+    const r = mapScn!=="status" && RES[mapScn] ? RES[mapScn].countyYears[f] : null;
+    const added = inF && r ? r[t] : 0;
+    return {base, added, total: base+added, sf: C.sf_homes};
+  }
+  /** The value shaded for county c in year y: per 1,000 single-family homes (Total, Net) or percent of current law (Percent). */
+  function countyYear(c,y){ const v=countyVals(c,y);
+    if(mapUnit==="percent") return v.base>0 ? v.added/v.base*100 : 0;
+    return v.sf ? (mapUnit==="net" ? v.added : v.total)/v.sf*1000 : 0; }
 
   // --- State map ---
-  let azmap, cpaths, circles, plabels, pulseG, RSCALE, CSCALE, EVENTS, centroid;
+  let azmap, cpaths, CSCALE, EVENTS, centroid;
   const cid = f => String(f.id).slice(2);
-  /** Draw the state's map: counties, place circles, labels, and reform events placed on it. */
+  /** Draw the state's map: counties shaded by the chosen measure, with their names. */
   function buildMap(){
     const D=st(), geo = topojson.feature(D.topology, D.topology.objects.counties);
     const proj = d3.geoMercator().fitSize([520,560], geo), path = d3.geoPath(proj);
     azmap = d3.select("#azmap"); azmap.selectAll("*").remove();
     cpaths = azmap.append("g").selectAll("path").data(geo.features).join("path")
       .attr("class","county").attr("d",path).attr("tabindex",0).attr("role","button").attr("aria-label",d=>`${(D.counties[cid(d)]||{name:"?"}).name} County`)
-      .on("click",(e,d)=>toggleCounty(cid(d))).on("keydown",(e,d)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleCounty(cid(d)); } });
+      .on("click",(e,d)=>toggleCounty(cid(d))).on("keydown",(e,d)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleCounty(cid(d)); } })
+      .on("mousemove",(e,d)=>tip(e, countyTip(cid(d)))).on("mouseleave",hideTip);
     centroid = Object.fromEntries(geo.features.map(f=>[cid(f), path.centroid(f)]));
-    const big = new Set(M.COUNTY_IDS.slice(0, D.abbr==="AZ"?15:10));
+    const big = new Set(M.COUNTY_IDS.slice(0, D.abbr==="AZ"?15:12));
     azmap.append("g").selectAll("text").data(geo.features.filter(f=>big.has(cid(f)))).join("text").attr("class","clabel")
-      .attr("transform",d=>`translate(${centroid[cid(d)][0]},${centroid[cid(d)][1]-14})`).attr("text-anchor","middle").attr("pointer-events","none").text(d=>(D.counties[cid(d)]||{}).name);
-    M.PLACES.forEach(p=>{ const c=centroid[p.county]||[260,280]; p.xy = (p.uninc || p.lat==null) ? [c[0]+10, c[1]+8] : proj([p.lon,p.lat]); });
-    pulseG = azmap.append("g");
-    circles = azmap.append("g").selectAll("circle").data(M.PLACES.filter(p=>centroid[p.county]).sort((a,b)=>d3.max(b.permits)-d3.max(a.permits))).join("circle")
-      .attr("class","place").attr("cx",p=>p.xy[0]).attr("cy",p=>p.xy[1]).style("cursor","default")
-      .on("mousemove",(e,p)=>tip(e, placeTip(p))).on("mouseleave",hideTip);
-    cpaths.on("mousemove",(e,d)=>tip(e, countyTip(cid(d)))).on("mouseleave",hideTip);
-    const top = M.PLACES.filter(p=>!p.uninc && p.lat!=null).sort((a,b)=>d3.sum(b.permits.slice(-5))-d3.sum(a.permits.slice(-5))).slice(0,7);
-    plabels = azmap.append("g").selectAll("text").data(top).join("text").attr("class","plabel")
-      .attr("text-anchor",p=>p.xy[0]>300?"end":"start").attr("x",p=>p.xy[0]+(p.xy[0]>300?-8:8)).attr("y",p=>p.xy[1]+4).text(p=>p.name);
+      .attr("transform",d=>`translate(${centroid[cid(d)][0]},${centroid[cid(d)][1]})`).attr("text-anchor","middle").attr("pointer-events","none").text(d=>(D.counties[cid(d)]||{}).name);
     const eventYear = e => { const d=new Date(e.date+"T00:00:00"); return d.getFullYear()+(d.getMonth()+d.getDate()/31)/12; };
-    EVENTS = D.events.filter(e=>e.date).map(e=>({...e, yf:eventYear(e), place: e.city ? M.PLACES.find(p=>!p.uninc && p.name===e.city) : null}));
+    EVENTS = D.events.filter(e=>e.date).map(e=>({...e, yf:eventYear(e)}));
   }
   /** Show the map tooltip with html next to the pointer. */
   function tip(e, html){ const el=document.getElementById("maptip"), box=el.parentNode.getBoundingClientRect();
     el.innerHTML=html; el.style.opacity=1; el.style.whiteSpace="normal"; el.style.maxWidth="260px";
     const x=e.clientX-box.left+14, y=e.clientY-box.top+14; el.style.left=Math.min(x, box.width-270)+"px"; el.style.top=y+"px"; }
   function hideTip(){ const el=document.getElementById("maptip"); if(el) el.style.opacity=0; }
-  /** Tooltip text for a place in the year shown. */
-  function placeTip(p){ const y=year;
-    return `<b>${esc(p.name)}</b>${p.population?` · ${fmt0(p.population)} people`:""}<br>${y}: `+
-      (y>=O ? `about ${fmt0(r50(placeYear(p,y)))} homes permitted (current law forecast)` : `${fmt0(placeYear(p,y))} homes permitted (Census)`)+
-      (M.alreadyCovered(p) ? `<br>ADUs already allowed by state law` : ""); }
   /** Tooltip text for a county in the year shown. */
-  function countyTip(c){ const C=st().counties[c]; if(!C) return ""; const y=year, inF=y>=O;
-    const total = inF ? M.baselineYear(c,y) : C.permits[M.yi(y)];
-    return `<b>${C.name} County</b><br>${y}: ${fmt0(r50(total))} homes permitted${inF?" (forecast)":" (Census)"} · ${C.sf_homes?(total/C.sf_homes*1000).toFixed(1):"–"} per 1,000 single-family homes<br><span style="opacity:.75">Click for county detail</span>`; }
+  function countyTip(c){ const C=st().counties[c]; if(!C) return ""; const y=year, inF=y>=O, v=countyVals(c,y);
+    let html = `<b>${C.name} County</b>, ${y}<br>${fmt0(r50(v.base))} homes permitted under current law${inF?" (forecast)":" (Census)"}`;
+    if(mapScn!=="status") html += inF ? `<br>+${fmt0(r50(v.added))} extra homes permitted by ${esc(SCN_NAME[mapScn])} (${v.base>0?(v.added/v.base*100).toFixed(1):"–"}%)` : `<br>${esc(SCN_NAME[mapScn])} starts in ${O}`;
+    return html+`<br>${C.sf_homes?fmt0(C.sf_homes):"–"} single-family homes<br><span style="opacity:.75">Click for county detail</span>`; }
 
   const YEAR_CHOICES = d3.range(LAST_HIST, END+1);
-  /** Set the circle and county colour scales from the largest value in the years shown. */
+  /** Set the county colour scale from the largest value in the years shown. */
   function scales(){
-    const pmax = d3.max(M.PLACES, p=>d3.max(YEAR_CHOICES, y=>placeYear(p,y))) || 1;
-    RSCALE = d3.scaleSqrt([0,pmax],[0,24]);
     const cmax = d3.max(M.COUNTY_IDS, c=>d3.max(YEAR_CHOICES, y=>countyYear(c,y))) || 1;
-    CSCALE = d3.scaleSequentialSqrt([0,cmax],t=>d3.interpolateBlues(0.05+0.5*t));
+    CSCALE = d3.scaleSequentialSqrt([0,cmax],t=>d3.interpolateBlues(0.06+0.74*t));
   }
   /** Redraw the map for the year shown. */
   function drawMap(){
     cpaths.attr("fill",d=>st().counties[cid(d)] ? CSCALE(countyYear(cid(d),year)) : "var(--rule)").classed("sel",d=>cid(d)===selCounty);
-    circles.attr("r",p=>RSCALE(Math.max(0,placeYear(p,year))));
-    const live = EVENTS.filter(e=>e.place && Math.abs(year-e.yf)<0.7);
-    pulseG.selectAll("circle").data(live,e=>e.id).join("circle").attr("class","pulse").attr("cx",e=>e.place.xy[0]).attr("cy",e=>e.place.xy[1])
-      .attr("r",e=>14+20*Math.abs(year-e.yf)).attr("opacity",e=>1-Math.abs(year-e.yf)/0.7);
-    document.getElementById("maptitle").textContent = `${st().name}: homes permitted, ${year} · ${year<O ? "Census" : "current law forecast"}`;
+    document.getElementById("maptitle").textContent = `${st().name}, ${year}: ${year<O ? "Census" : "forecast"}`;
+    drawMapLegend();
   }
+  /** The legend card on the map: exactly what is shaded, and the colour scale. */
   function drawMapLegend(){
-    const cm=CSCALE.domain()[1], pm=RSCALE.domain()[1];
-    document.getElementById("maplegend").innerHTML =
-      `<span>Circles: homes permitted a year by city (largest ${fmt0(pm)})</span>`+
-      `<span>Counties: per 1,000 single-family homes</span><span style="width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,${CSCALE(0)},${CSCALE(cm/2)},${CSCALE(cm)})"></span>`+
-      (EVENTS.some(e=>e.place) ? `<span><i style="border:2px solid var(--accent);border-radius:50%;background:none"></i>Local reform takes effect</span>` : "");
+    const cm=CSCALE.domain()[1], el=document.getElementById("maplegend"), scn=mapScn==="status"?"":esc(SCN_NAME[mapScn]);
+    const set = mapScn!=="status" && !atDefaults(mapScn) ? " as set below" : "";
+    const what = mapUnit==="total" ? `<b>Homes permitted per year</b>, per 1,000 single-family homes, under <b>${mapScn==="status"?"Status quo":scn}</b>${set}`
+      : mapUnit==="net" ? `<b>Extra homes permitted per year</b> by <b>${scn}</b>${set}, per 1,000 single-family homes`
+      : `<b>Extra homes permitted</b> by <b>${scn}</b>${set}, as a <b>percent</b> of current law`;
+    const lab = v => mapUnit==="percent" ? v.toFixed(1)+"%" : v.toFixed(1);
+    el.innerHTML = `<div>${what}, ${year}${mapUnit!=="total"&&year<O?` <i>(starts in ${O})</i>`:""}</div>
+      <div style="height:10px;border-radius:5px;margin:8px 0 3px;background:linear-gradient(90deg,${CSCALE(0)},${CSCALE(cm/4)},${CSCALE(cm)})"></div>
+      <div style="display:flex;justify-content:space-between;color:var(--ink-2)"><span>0</span><span>${lab(cm/4)}</span><span>${lab(cm)}</span></div>`;
+  }
+  /** Wire the map's policy scenario and unit controls (Net and Percent need a reform). */
+  function wireMapControls(){
+    const sel=document.getElementById("map-scn"), units=document.querySelectorAll("#map-unit button");
+    const sync = () => { units.forEach(b=>{ const off = mapScn==="status" && b.dataset.u!=="total"; b.disabled=off; b.setAttribute("aria-pressed", b.dataset.u===mapUnit); }); };
+    sel.onchange = () => { mapScn=sel.value; if(mapScn==="status") mapUnit="total"; sync(); scales(); drawMap(); };
+    units.forEach(b=>b.onclick=()=>{ mapUnit=b.dataset.u; if(mapUnit!=="total" && year<O) setYear(O); sync(); scales(); drawMap(); });
+    sync();
   }
 
   // --- This-year panel and year buttons ---
@@ -370,7 +379,7 @@ const POLICY = (function(){
   }
 
   // --- Counties: every county, or one county's detail ---
-  function toggleCounty(id){ if(!st().counties[id]) return; selCounty = selCounty===id ? null : id; cpaths.filter(d=>cid(d)===selCounty).raise(); circles.raise(); plabels.raise(); drawMap(); drawCountyInfo(); }
+  function toggleCounty(id){ if(!st().counties[id]) return; selCounty = selCounty===id ? null : id; cpaths.filter(d=>cid(d)===selCounty).raise(); drawMap(); drawCountyInfo(); }
   /** The model's extra homes for a county, by reform, as table cells. */
   const reformCells = c => REFORMS.map(([k])=>{ const v=countyValue(c,k); return `<td class="n">${v!=null?"+"+fmt0(r50(v)):"–"}</td>`; }).join("");
   function drawCountyInfo(){
@@ -395,7 +404,7 @@ const POLICY = (function(){
   }
 
   // --- Refresh and year ---
-  function refresh(){ scales(); drawMapLegend(); drawMap(); drawThisYear(); drawYearButtons(); drawNote(); drawCountyInfo(); }
+  function refresh(){ scales(); drawMap(); drawThisYear(); drawYearButtons(); drawNote(); drawCountyInfo(); }
   /** Show year v on the map and the this-year panel. */
   function setYear(v){ year=Math.max(LAST_HIST,Math.min(END,v)); drawMap(); hideTip(); drawThisYear(); drawYearButtons(); }
 
@@ -441,7 +450,7 @@ const POLICY = (function(){
 
   // --- Wiring ---
   function build(){
-    shell(); buildUSMap(); buildChart();
+    shell(); buildUSMap(); buildChart(); wireMapControls();
     document.querySelectorAll("#tab-policy [data-chart]").forEach(b=>b.onclick=()=>{ chartMode=b.dataset.chart; document.querySelectorAll("#tab-policy [data-chart]").forEach(x=>x.setAttribute("aria-pressed",x===b)); updateNumbers(true); });
     document.getElementById("bracket").onchange=e=>{ showBracket=e.target.checked; updateNumbers(true); };
     document.getElementById("resetadj").onclick=()=>{ EST_DIALS(active).forEach(d=>settings[active][d.k]=defaultsNow[active][d.k]); compute(active); syncDials(active); updateNumbers(true); };

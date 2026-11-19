@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 # The results build() returns, by the notebook's names for them.
 RESULTS = ("res", "state", "roi", "exposure", "sensitivity", "STATES", "params", "MORTGAGE", "division_sale",
-           "division_acs", "by_type", "SMALL_BUILDING_RATIO", "base", "fee_setting", "BASE_PATH")
+           "division_acs", "by_type", "SMALL_BUILDING_RATIO", "base", "fee_setting", "BASE_PATH", "places", "packs")
 
 
 def build(raw=None):

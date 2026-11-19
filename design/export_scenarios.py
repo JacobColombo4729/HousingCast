@@ -86,11 +86,17 @@ def main():
                               "public_cost": clean(row["public cost, 5 years"]), "cost_per_extra_home": clean(row["public cost per extra home"]),
                               "taxes_a_year": clean(row["property taxes a year, at least"]), "developer_per_home": clean(row["developer, $ per home"])})
         counties, unattributed = {}, None
+        pl = ns["places"]
+        pl = pl[(pl["fips"].notna()) & pl["population"].notna() & pl["single-family homes"].notna()]
+        city_homes = {f: list(zip(g["population"], g["single-family homes"])) for f, g in pl.groupby("fips")}
+        adu_law = next(r["settings"] for r in ns["packs"][abbr]["reforms"] if r["type"] == "adu_extension")
         for f, c in exposure[exposure["state"] == abbr].iterrows():
             if f.endswith("000"):
                 # Permits not tied to a county: in the state's totals, so the Policy tab's dials need them too.
                 unattributed = {"baseline": clean(res.loc[f, "baseline, 5 years"]), "fee_homes": clean(res.loc[f, "Fee cut, central"]),
                                 "path": [clean(v, 6) for v in ns["BASE_PATH"].get(f, [])],
+                           # Each city's population and single-family homes, for the ADU law's city-size dial (not drawn).
+                           "places": [[clean(p, 0), clean(h, 0)] for p, h in city_homes.get(f, [])],
                                 "tax_rate": clean(c["tax rate"], 9), "new_home_value": clean(c["new-home value"])}
                 continue
             counties[f] = {"name": c["county"], "single_family": clean(c["single-family homes"]),
@@ -102,6 +108,8 @@ def main():
                            "tax_rate": clean(c["tax rate"], 9), "new_home_value": clean(c["new-home value"]),
                            # Homes a year under current law, and whether each kind pays for itself (for the Policy tab's dials).
                            "path": [clean(v, 6) for v in ns["BASE_PATH"].get(f, [])],
+                           # Each city's population and single-family homes, for the ADU law's city-size dial (not drawn).
+                           "places": [[clean(p, 0), clean(h, 0)] for p, h in city_homes.get(f, [])],
                            "adu_pays": None if c["ADU pays"] != c["ADU pays"] else bool(c["ADU pays"]),
                            "mid_pays": None if c["2-6 pays"] != c["2-6 pays"] else bool(c["2-6 pays"]),
                            # The pieces of each size's room, for the duplex-to-triplex breakdown (notebook 12, section 4b).
@@ -117,6 +125,8 @@ def main():
                                # The challenge's fee per home and the share cut, from the state pack (Project tab).
                                "fee": {"benchmark": clean(fee["benchmark_fee"]), "cut": clean(fee["benchmark_cut"])},
                                "unattributed": unattributed,
+                               # Current ADU law: cities over this population already allow ADUs (None: no state ADU law yet).
+                               "adu_law": {"cities_over": adu_law.get("current_threshold"), "unincorporated": bool(adu_law.get("current_unincorporated"))},
                                "permits_a_year": {k: clean(v) for k, v in permits_a_year.items()},
                                "small_building_ratio": {str(h): clean(v) for h, v in ns["SMALL_BUILDING_RATIO"][abbr].items()},
                                "sensitivity": [{"scenario": r["scenario"], "input": r["input"], "low": clean(r["low"]),

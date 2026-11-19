@@ -35,7 +35,18 @@ const DIALS = (function(){
     return {
       fee: {fee: ST.fee.benchmark, cut: ST.fee.cut, response: A.supply_response_to_cost.value, absorbed: A.fee_cut_land_absorption.value},
       mid: {reach: 1, perlot: 6, rate: A.middle_housing_uptake.value, low_rate: A.middle_housing_uptake.low, ...est},
-      adu: {reach: 1, size: A.adu_size_square_feet.value, rate: A.adu_uptake.value, low_rate: A.adu_uptake.low, share_new: A.adu_share_new_homes.value, ...est}};
+      adu: {cities_over: 0, size: A.adu_size_square_feet.value, rate: A.adu_uptake.value, low_rate: A.adu_uptake.low, share_new: A.adu_share_new_homes.value, ...est}};
+  }
+
+  /**
+   * Single-family homes a proposed ADU law newly reaches in a county. citiesOver 0 is the challenge's
+   * scenario, every lot not already allowed (the model's count). Above 0 the law covers only cities over
+   * that population, less those state law already covers (ST.adu_law), from the county's cities' homes.
+   */
+  function aduEligible(ST, c, citiesOver){
+    if (!(citiesOver > 0)) return c.eligible_adu;
+    const now = ST.adu_law && ST.adu_law.cities_over;
+    return (c.places || []).filter(([pop]) => pop > citiesOver && (now == null || pop <= now)).reduce((a, [, homes]) => a + homes, 0);
   }
 
   /** Whether a county's typical project pays for itself at these settings (true, false, or null if it cannot be judged). */
@@ -57,7 +68,7 @@ const DIALS = (function(){
    */
   function compute(ST, key, s, A){
     const H = A.horizon_years.value, years = Array.from({length: H}, () => ({p10: 0, p50: 0, p90: 0}));
-    const counties = {}, paysBy = {};
+    const counties = {}, paysBy = {}, countyYears = {};
     let money = null;
     if (key === "fee") {
       // The public forgoes the whole cut; builders get what land prices do not absorb.
@@ -65,6 +76,7 @@ const DIALS = (function(){
       let baseline = 0, central = 0, taxes = 0;
       for (const [f, c] of places(ST)) {
         const per = (c.path || []).map(b => c.new_home_value > 0 ? b * builder / c.new_home_value : 0);
+        if (f !== "unattributed") countyYears[f] = per.map(v => v * s.response);
         per.forEach((v, t) => { years[t].p10 += v * R.low; years[t].p50 += v * s.response; years[t].p90 += v * R.high; });
         const extra = per.reduce((a, b) => a + b, 0) * s.response;
         if (f !== "unattributed") counties[f] = extra;
@@ -77,20 +89,20 @@ const DIALS = (function(){
       const central = ramp(s.first, H, s.fullby), high = ramp(R.high, H, s.fullby);
       for (const [f, c] of Object.entries(ST.counties)) {
         // ADUs count only those that add a home (share_new); 2-6 home buildings all do.
-        const eligible = (key === "adu" ? c.eligible_adu * s.share_new : c.eligible_mid) * s.reach / 1000, p = pays(key, c, s, A);
+        const eligible = (key === "adu" ? aduEligible(ST, c, s.cities_over) * s.share_new : c.eligible_mid * s.reach) / 1000, p = pays(key, c, s, A);
         paysBy[f] = p;
-        let total = 0;
+        let total = 0; countyYears[f] = [];
         for (let t = 0; t < H; t++) {
           const mid = p === true ? eligible * s.rate * central[t] : eligible * s.low_rate;
-          years[t].p10 += eligible * U.low; years[t].p50 += mid; years[t].p90 += eligible * U.high * high[t]; total += mid;
+          years[t].p10 += eligible * U.low; years[t].p50 += mid; years[t].p90 += eligible * U.high * high[t]; total += mid; countyYears[f].push(mid);
         }
         counties[f] = total;
       }
     }
     const sum = k => years.reduce((a, y) => a + y[k], 0);
-    return {years, total: {p10: sum("p10"), p50: sum("p50"), p90: sum("p90")}, counties, pays: paysBy, money};
+    return {years, total: {p10: sum("p10"), p50: sum("p50"), p90: sum("p90")}, counties, countyYears, pays: paysBy, money};
   }
 
-  return {KEYS, defaults, compute, ramp, room, pays};
+  return {KEYS, defaults, compute, ramp, room, pays, aduEligible};
 })();
 if (typeof module !== "undefined") module.exports = DIALS;

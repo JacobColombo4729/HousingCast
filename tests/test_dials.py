@@ -28,8 +28,10 @@ vm.runInContext(fs.readFileSync(process.argv[2], "utf8") + ";this.DIALS = DIALS;
 const S = ctx.window.SCENARIOS, D = ctx.DIALS, A = S.assumptions, out = {};
 for (const [fips, ST] of Object.entries(S.states)) {
   const d = D.defaults(ST, A);
-  out[fips] = {model: ST.scenarios, counties: ST.counties,
-               page: Object.fromEntries(D.KEYS.map(k => [k, D.compute(ST, k, d[k], A)]))};
+  out[fips] = {model: ST.scenarios, counties: ST.counties, law: ST.adu_law,
+               page: Object.fromEntries(D.KEYS.map(k => [k, D.compute(ST, k, d[k], A)])),
+               // ADU homes newly reached when the law covers cities over 1 person (every city), by county.
+               adu_any_city: Object.fromEntries(Object.entries(ST.counties).map(([f, c]) => [f, D.aduEligible(ST, c, 1)]))};
 }
 console.log(JSON.stringify(out));
 """
@@ -71,6 +73,16 @@ class DialTests(unittest.TestCase):
                 for county, c in r["counties"].items():
                     with self.subTest(reform=key, county=county):
                         self.assertEqual(r["page"][key]["pays"][county], c[field])
+
+    # Where state law already covers large cities (Arizona), a law reaching every city newly reaches exactly
+    # the homes the model counts: those in cities at or below the current threshold.
+    def test_city_size_dial_matches_model(self):
+        for fips, r in self.states.items():
+            if not r["law"]["cities_over"]:
+                continue
+            for county, c in r["counties"].items():
+                with self.subTest(county=county):
+                    self.assertAlmostEqual(r["adu_any_city"][county], c["eligible_adu"], delta=1)
 
     # The fee cut's public cost, cost per extra home, property taxes and saving match the model's.
     def test_fee_money_matches_model(self):
