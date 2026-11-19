@@ -13,6 +13,33 @@ Phoenix); an economist who works on housing supply. Industry groups that may poi
 Home Builders Association of Central Arizona and the Arizona Multihousing Association. (Teammates are not
 experts for this list.)
 
+## By expert
+
+Each person's questions, most important first (numbers refer to the ranked list below). Roles are from public
+profiles read on 2026-11-19; confirm them before reaching out.
+
+- **Mark Stapp**, Fred Taylor Endowed Professor of Real Estate and director of the Master of Real Estate
+  Development, W. P. Carey School of Business, Arizona State University; about 42 years developing in Arizona
+  ([profile](https://search.asu.edu/profile/1207501)). Ask: **2** (cost of a home in a new 2-6 home building;
+  the jump from 2 to 3 homes; Arizona's 2022 figure), **3** (ADU cost), **5** (value of new small buildings),
+  **6** (declared values), **8** (small builders' return), **9** (real fees), **11** (parking space cost),
+  **13** (cap rate check), **14** (ADU operating costs).
+- **Paavo Monkkonen**, Professor of Urban Planning and Public Policy, UCLA Luskin; measures land use
+  regulation, approval times and upzoning effects, including Auckland's
+  ([profile](https://luskin.ucla.edu/profile/paavo-monkkonen/)). Ask: **1** (uptake), **4** (cost cut against
+  price rise), **12** (implementation and where permits are counted).
+- **Leah Brooks**, Professor of Public Policy and Public Administration, George Washington University; urban
+  economics, local public finance, infrastructure costs, land assembly
+  ([profile](https://tspppa.gwu.edu/leah-brooks)). Ask: **4** (cost cut against price rise), **1** (uptake),
+  **15** (property taxes added back).
+- **Amy Tomasso**, believed to be director of policy innovation at Ivory Innovations, formerly a planner at
+  Vermont's Department of Housing and Community Development who wrote on Vermont's HOME Act (missing middle
+  housing, parking) ([LinkedIn](https://www.linkedin.com/in/amytomasso/); public bios, not the LinkedIn page,
+  which could not be read). Ask: **12** (implementation), **10** (where parking minimums bind), **1** (uptake),
+  **7** (how homeowners decide on an ADU).
+- **Greg Miller** ([LinkedIn](https://www.linkedin.com/in/gmmiller00/)): role to confirm (the page could not be
+  read, and the name is common); questions to assign once known.
+
 ## Ranked questions
 
 1. **Uptake: how fast are newly allowed homes built?** *(planner, economist)* The model uses 2.6 a year per
@@ -26,9 +53,12 @@ experts for this list.)
    put a 3-4 unit home at 0.51 to 0.58 of a house nationally every year, but Arizona at 0.61 to 0.70, with 1.19
    in 2022 (about 300 homes a year). What could explain 2022 (a few expensive projects, build-to-rent
    communities, how permits were classed), and why does Arizona run above every other state's typical figure?
-   Do 5 and 6 home buildings cost about the same per home as 3 and 4 home buildings? *Why: it decides whether
-   4-6 home buildings pay for themselves (notebook 11). Uses the median year, 0.63 (D-131).* *Ledger:
-   small-building ratio.*
+   Why does cost per home jump from a duplex (0.44 of a house) to a 3-4 unit building (0.63), while value per
+   home falls steadily? Is it the commercial building code (fire separation, sprinklers) that applies from three
+   homes in many places? Do 5 and 6 home buildings cost about the same per home as 3 and 4 home buildings, and
+   does their value per home keep falling the way it does from 2 to 4 homes, or change at 5, where loans become
+   commercial? *Why: it decides whether 3-6 home buildings pay for themselves (notebook 11). Uses the median
+   year, 0.63 (D-131).* *Ledger: small-building ratio; value of 2-6 home buildings.*
 
 3. **What an ADU costs to build.** *(ADU builder)* What does a detached ADU of about 600 and about 900 square
    feet cost to build in Phoenix today, excluding land and city fees? What costs are specific to ADUs (utility
@@ -82,6 +112,11 @@ experts for this list.)
 14. **Operating costs of an ADU.** *(lender, small landlord)* The ADU test uses $4,700 a year (range $3,200 to
     $5,400) for single rental homes, nationally, excluding property taxes (notebook 9). Is that right for an
     ADU its owner rents out in the backyard? *Ledger: operating costs.*
+
+15. **Property taxes added back.** *(public finance economist)* The legislator's result counts new homes'
+    property taxes as gross revenue at the county's effective rate from owner-occupied homes, as a conservative
+    estimate (D-129). Is that a fair floor for new rentals in Arizona and New Mexico, and how much do levy limits
+    change what is actually collected? *Ledger: county effective property tax rate.*
 
 ## Checks a team member can do without an expert
 
