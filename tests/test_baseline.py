@@ -82,6 +82,14 @@ class ForecastTests(unittest.TestCase):
 class BacktestTests(unittest.TestCase):
     """Check that scoring on history prefers the method that would have forecast better."""
 
+    # Counties with the same code in two states stay separate in the national series.
+    def test_national_series_keeps_states_apart(self):
+        rows = [{"state_fips": s, "county_fips": "013", "type": "1", "year": y, "units": u}
+                for s, u in (("04", 10), ("35", 3)) for y in (2020, 2021)]
+        series = baseline.national_series(rows)
+        self.assertEqual(series[("04", "013", "1")], {2020: 10, 2021: 10})
+        self.assertEqual(series[("35", "013", "1")], {2020: 3, 2021: 3})
+
     # typical_miss() gives backtest()'s score on the same starting years, and with shorter horizons allowed it
     # also scores forecasts made too recently to have five later years.
     def test_typical_miss_matches_backtest(self):

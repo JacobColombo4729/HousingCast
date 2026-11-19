@@ -255,6 +255,37 @@ def typical_miss(series, candidate, horizon, cap, origins, last_year, full_horiz
     return total / weight if weight else 0.0
 
 
+def national_series(rows):
+    """Add up permit rows for every county in the country into homes per year, by (state, county, type).
+
+    County codes repeat across states, so the state is kept in the key (yearly_series() alone would
+    merge, say, every state's county 013).
+
+    Returns:
+        A dict from (state_fips, county_fips, type) to {year: homes}.
+    """
+    by_state = defaultdict(list)
+    for r in rows:
+        by_state[r["state_fips"]].append(r)
+    return {(state,) + key: yearly for state, part in by_state.items() for key, yearly in yearly_series(part).items()}
+
+
+def national_scores(folder, setup, horizon):
+    """Score every baseline version on every county in the country: the test that chose the method (D-143).
+
+    Args:
+        folder: The folder of Census county files.
+        setup: The baseline settings ("candidates", "trend_cap", "first_origin").
+        horizon: Years ahead.
+
+    Returns:
+        A list of {"method", "years", ("damping",) "typical_miss", "forecasts_scored"}, one per version.
+    """
+    series = national_series(read_county_files(folder, None))
+    rows = backtest(series, setup["candidates"], horizon, setup["trend_cap"], setup["first_origin"])
+    return [{k: r[k] for k in ("method", "years", "damping", "typical_miss", "forecasts_scored") if k in r} for r in rows]
+
+
 def building_type(key):
     """Return the building type of a series key: (county, type) for counties, or the type itself."""
     return key[1] if isinstance(key, tuple) else key

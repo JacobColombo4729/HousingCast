@@ -400,7 +400,11 @@ def main():
             "states": sorted(packs), "new_home_price": price,
             # Every other state runs rough from national data (data/rough/, built with HOUSINGCAST_STATES=all).
             "rough_states": {f: a for a, (f, _) in sorted(ALL_STATES.items()) if f not in packs}, "new_home_premium": round(premium, 3),
-            "evidence": evidence(acs)}
+            "evidence": evidence(acs),
+            # Every baseline version scored on every county in the country: the test that chose the one
+            # method all states use (D-143), shown in the Simulator's "How well does this baseline forecast?".
+            "national_backtest": baseline.national_scores(os.path.join(RAW, "census_bps_county"), settings.load_methods()["baseline"],
+                                                          int(params["horizon_years"]["value"]))}
     write_js("site.js", "window.SITE", site)
     print(f"site: new-home price {price:,.0f}, premium {premium:.2f}, states {site['states']}")
 

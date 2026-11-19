@@ -253,7 +253,7 @@ const POLICY = (function(){
         </div>
         <div class="card ty" id="thisyear" aria-live="polite"></div>
       </div>
-      <div class="card hidden" id="history" style="margin-top:20px"></div>
+      <div class="card hidden" id="history" style="margin-top:20px;scroll-margin-top:150px"></div>
       <div class="card" id="countyinfo" style="margin-top:20px"></div>
     </section>
     <section id="reforms" class="hidden">
@@ -539,10 +539,11 @@ const POLICY = (function(){
   function drawHistory(){
     const D=st(), B=D.baseline, el=document.getElementById("history");
     // The method used is the same in every state (D-143); the state's own scores are shown beside it as evidence.
-    const used = B.method, best = B.backtest.find(r=>r.method===used.method && r.years===used.years) || B.backtest[0];
-    el.innerHTML = `<button class="btn ghost small histclose" style="float:right">Close</button><div class="grid cols"><div><h3>Each forecast against what happened ${REAL}</h3><p class="sub">Standing in each year from 2009 to 2020, the chosen method forecast the next five years' total from the years before.</p><svg id="histchart" viewBox="0 0 520 240"></svg><div class="legend"><span><i style="background:var(--ink)"></i>Actual five-year total</span><span><i style="background:var(--data)"></i>Forecast</span></div></div>
-      <div><h3>Which method forecast best</h3><p class="sub">Typical miss on ${fmt0(B.backtest[0].forecasts_scored)} of this state's county forecasts (lower is better). ✓ marks the method used in every state, chosen on every county in the country (notebook 14).</p>
-      <div class="tablewrap"><table><thead><tr><th>Method</th><th class="n">Typical miss</th></tr></thead><tbody>${B.backtest.map(r=>`<tr${r===best?' style="font-weight:700"':""}><td>${r.method==="trend"?"Trend":r.method==="damped"?"Fading trend":"Average"}, last ${r.years} years${r===best?" ✓":""}</td><td class="n">${r.typical_miss.toFixed(2)}</td></tr>`).join("")}</tbody></table></div>
+    // The scores are national (every county in the country), the test that chose the one method all states use (D-143).
+    const NB = SITE.national_backtest || B.backtest, used = B.method, best = NB.find(r=>r.method===used.method && r.years===used.years) || NB[0];
+    el.innerHTML = `<button class="btn ghost small histclose" style="float:right">Close</button><div class="grid cols"><div><h3>Each forecast against what happened ${REAL}</h3><p class="sub">The national method's past forecasts for ${esc(D.name)}: standing in each year from 2009 to 2020, it forecast the next five years' total from the years before.</p><svg id="histchart" viewBox="0 0 520 240"></svg><div class="legend"><span><i style="background:var(--ink)"></i>Actual five-year total</span><span><i style="background:var(--data)"></i>Forecast</span></div></div>
+      <div><h3>Which method forecast best, nationally</h3><p class="sub">We tested five methods on every county in the country, ${fmt0(NB[0].forecasts_scored)} past five-year forecasts, and chose the one that missed least. That method is applied to every state, this one included. Typical miss, lower is better:</p>
+      <div class="tablewrap"><table><thead><tr><th>Method</th><th class="n">Typical miss, every U.S. county</th></tr></thead><tbody>${NB.map(r=>`<tr${r===best?' style="font-weight:700"':""}><td>${r.method==="trend"?"Trend":r.method==="damped"?"Fading trend":"Average"}, last ${r.years} years${r===best?" ✓ used everywhere":""}</td><td class="n">${r.typical_miss.toFixed(2)}</td></tr>`).join("")}</tbody></table></div>
       <p class="foot">A flat average misses lasting growth or decline, as the chart shows. Why one method serves every state, and what Arizona's own best fit would change: notebook 14.</p></div></div>`;
     const svg=d3.select("#histchart"), x=d3.scaleBand(B.checks.map(c=>c.origin),[44,510]).padding(0.25), y=d3.scaleLinear([0,d3.max(B.checks,c=>Math.max(c.actual,c.forecast))*1.1],[210,10]).nice();
     svg.append("g").attr("class","axis").attr("transform","translate(0,210)").call(d3.axisBottom(x).tickValues(B.checks.map(c=>c.origin).filter((o,i)=>i%2===0)));
