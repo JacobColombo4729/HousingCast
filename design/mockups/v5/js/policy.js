@@ -242,7 +242,8 @@ const POLICY = (function(){
     <section style="padding-top:4px">
       <h2 id="maptitle"></h2>
       <div class="row" style="gap:10px;margin:0 0 12px;flex-wrap:wrap"><span class="xb-l">Year</span><span class="seg" role="group" aria-label="Year shown" id="yearbtns"></span>
-</div>
+        <a class="btn ghost small" href="#research/how" style="background:var(--ch-scen);color:var(--accent);border-color:transparent;margin-left:auto">How we calculated these numbers →</a>
+        <button class="btn ghost small" id="histbtn" aria-expanded="false" aria-controls="history" style="background:var(--ch-scen);color:var(--accent);border-color:transparent">How well does this baseline forecast?</button></div>
       <p class="foot" id="ex-originnote" style="margin-top:0"></p>
       <div class="card hidden" id="history" style="margin-bottom:20px"></div>
       <div class="grid cols">
@@ -337,8 +338,13 @@ const POLICY = (function(){
   const WHY = {law:["The law: state law does not yet require cities to allow it on most lots, and the typical project would pay","#2c7bb6"],
     both:["Both: not yet required on most lots, and the typical project would not pay","#a58cc4"],
     econ:["The economics: state law already requires it on most lots, but the typical project does not pay","#e0937a"],
-    neither:["Neither: required on most lots and pays; the limit is elsewhere (owners' interest, HOAs, financing, rules not modelled)","#c9c4b8"],
+    neither:["Neither: required on most lots and pays; the limit is elsewhere (owners' interest, financing, or the rules below)","#c9c4b8"],
     na:["Not enough data","var(--rule)"]};
+  // Other rules that can stand between a reform and new homes, which the model does not test yet (parking: O-18).
+  const OTHER_RULES = {
+    adu: ["parking minimums for the ADU", "city fees on ADUs (not in the ADU's room, which is before fees)", "owner-occupancy and size or setback rules beyond state law", "HOA covenants", "permitting time"],
+    mid: ["parking minimums", "city fees (not in the building's room, which is before fees)", "height, lot coverage and setback limits", "transit-oriented density limits", "design review and permitting time"],
+    fee: ["parking minimums", "zoning that limits what can be built", "design review and permitting time"]};
   const WHY_ORDER = () => mapScn==="fee" ? ["law","econ","neither","na"] : ["law","both","econ","neither","na"];
   /** The legend's words for category k: the fee cut's are about the cut itself. */
   const whyLabel = k => mapScn!=="fee" ? WHY[k][0] : ({law:"The fees: the typical house pays only with the cut", econ:"The economics: short even with the cut", neither:"Neither: pays with today's fees", na:WHY.na[0]})[k];
@@ -389,6 +395,7 @@ const POLICY = (function(){
           (mapScn==="fee" ? `, fees ${money(s.fee*(1-s.cut))} after the cut` : "")+
           `<br>${e.room>=0 ? `Leaves ${money(e.room)} a home` : `Short ${money(-e.room)} a home (${p.value>0?Math.round(-e.room/p.value*100)+"% of its value":""}); a fee waiver of ${money(-e.room)} would close it`}`+
           (mapScn!=="fee" ? `<br>${Math.round(e.share*100)}% of single-family lots newly reached${e.share<0.5?" (state law already requires cities to allow it on the rest)":" (state law does not yet require it there; a city may still allow it)"}` : "");
+        if(mapUnit==="why") html += `<br><span style="opacity:.8">Not yet tested here: ${OTHER_RULES[mapScn].slice(0,3).join("; ")}</span>`;
         if(mapUnit==="why") html = html.replace(`<b>${C.name} County</b>, ${yLab(y)}`, `<b>${C.name} County</b><br><b>Obstacle: ${esc(whyLabel(whyCat(c)).split(":")[0])}</b>`); } }
     return html+`<br>${C.sf_homes?fmt0(C.sf_homes):"–"} single-family homes${spark(c)}<span style="opacity:.75">Click for county detail</span>`; }
   /** A small line chart of county c: Census permits 2010-2025 (solid), then current law (dashed) and, with a reform, current law plus it. */
@@ -450,8 +457,9 @@ const POLICY = (function(){
   function drawMapKey(){
     if(ECON.has(mapUnit)){ const el=document.getElementById("maplegend"), scn=esc(SCN_NAME[mapScn]), set = !atDefaults(mapScn) ? " as set below" : "";
       const what = mapScn==="fee" ? "a typical new house, after the fees left" : mapScn==="adu" ? "a typical ADU (the homeowner's loan test)" : "the best 2-6 home building size, per home";
-      if(mapUnit==="why"){ el.innerHTML = `<div style="flex-basis:100%"><b>Why not here? The law or the economics</b>, for ${scn}${set}. ${mapScn==="fee" ? "The law: do today's fees stop the typical new house from paying for itself? The economics: is it short even with the cut?" : "The law: does current state law already require cities to allow it on at least half the county's single-family lots (state laws in the side panel)? The economics: does the typical project pay for itself at today's costs and values? Rules the model does not include yet, such as parking minimums, are not tested; where they bind, they add to the economics."}${READY.has(st().fips)?"":" <i>This state's law is not yet researched, so no lot counts as covered.</i>"}</div>`+
-        WHY_ORDER().filter(k=>M.COUNTY_IDS.some(c=>whyCat(c)===k)).map(k=>`<div style="display:flex;gap:6px;align-items:center;margin-top:5px"><i style="width:12px;height:12px;border-radius:3px;background:${WHY[k][1]};flex:none"></i><span>${whyLabel(k)}</span></div>`).join(""); return; }
+      if(mapUnit==="why"){ el.innerHTML = `<div style="flex-basis:100%"><b>Why not here? The law or the economics</b>, for ${scn}${set}. ${mapScn==="fee" ? "The law: do today's fees stop the typical new house from paying for itself? The economics: is it short even with the cut?" : "The law: does current state law already require cities to allow it on at least half the county's single-family lots (state laws in the side panel)? The economics: does the typical project pay for itself at today's costs and values? "}${READY.has(st().fips)?"":" <i>This state's law is not yet researched, so no lot counts as covered.</i>"}</div>`+
+        WHY_ORDER().filter(k=>M.COUNTY_IDS.some(c=>whyCat(c)===k)).map(k=>`<div style="display:flex;gap:6px;align-items:center;margin-top:5px"><i style="width:12px;height:12px;border-radius:3px;background:${WHY[k][1]};flex:none"></i><span>${whyLabel(k)}</span></div>`).join("")+
+        `<div style="flex-basis:100%;margin-top:8px;color:var(--ink-2)"><b>Also in the way, not yet tested:</b> ${OTHER_RULES[mapScn].join("; ")}. Where they bind, a county shown as "the economics" or "neither" may be held back by these rules instead.</div>`; return; }
       if(mapUnit==="pencil"){ const m=CSCALE.domain()[2];
         el.innerHTML = `<div><b>What ${what} leaves per home</b> after land, construction and soft costs, under <b>${scn}</b>${set}${mapScn==="fee"?"":", before fees"}</div>
           <div style="height:10px;border-radius:5px;margin:8px 0 3px;background:linear-gradient(90deg,${CSCALE(-m)},${CSCALE(0)},${CSCALE(m)})"></div>
@@ -523,7 +531,7 @@ const POLICY = (function(){
   }
   function drawNote(){
     const m=st().baseline.method;
-    document.getElementById("ex-originnote").innerHTML = `${LAST_HIST}: Census permits. ${O}-${END}: current law, the tested baseline ${REAL}. The same method for every state, the one that forecast best across every county in the country: ${m.method==="trend"?`the trend of the last ${m.years} years`:m.method==="damped"?`the trend of the last ${m.years} years, fading each year ahead`:`the average of the last ${m.years} years`}. <a href="#" id="histlink" aria-expanded="false" aria-controls="history">How well does it forecast?</a> · <a href="#research/how">How we calculated these numbers</a>`;
+    document.getElementById("ex-originnote").innerHTML = `${LAST_HIST}: Census permits. ${O}-${END}: current law, the tested baseline ${REAL}. The same method for every state, the one that forecast best across every county in the country: ${m.method==="trend"?`the trend of the last ${m.years} years`:m.method==="damped"?`the trend of the last ${m.years} years, fading each year ahead`:`the average of the last ${m.years} years`}.`;
   }
 
   // --- History check ---
@@ -622,9 +630,7 @@ const POLICY = (function(){
     document.getElementById("bracket").onchange=e=>{ showBracket=e.target.checked; updateNumbers(true); };
     document.getElementById("resetadj").onclick=()=>{ EST_DIALS(active).forEach(d=>settings[active][d.k]=defaultsNow[active][d.k]); compute(active); syncDials(active); updateNumbers(true); };
     document.getElementById("ex-state").onchange=e=>{ collapsed=true; location.hash = "policy/"+e.target.value; };
-    // The note under the year buttons is redrawn with the state, so its "How well does it forecast?" link is caught here.
-    document.getElementById("ex-originnote").addEventListener("click", e=>{ const a=e.target.closest("#histlink"); if(!a) return; e.preventDefault();
-      const h=document.getElementById("history"), open=h.classList.toggle("hidden")===false; a.setAttribute("aria-expanded",open); if(open) drawHistory(); });
+    document.getElementById("histbtn").onclick=e=>{ const h=document.getElementById("history"), open=h.classList.toggle("hidden")===false; e.currentTarget.setAttribute("aria-expanded",open); if(open) drawHistory(); };
     built=true;
   }
   /** Load state f into every part of the page. */
