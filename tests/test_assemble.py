@@ -3,7 +3,7 @@
 assemble.py is notebook 12's code as a function, so the dashboard's numbers come from tested code.
 These tests check that the module still matches the notebook it is made from, and, when the
 downloaded data are present, that its results hold together: each state is the sum of its counties,
-no scenario adds a negative number of units, the low-central-high ranges are in order, and the fee
+no scenario adds a negative number of homes, the low-central-high ranges are in order, and the fee
 cut's public cost matches its formula. The data run is skipped on a fresh clone without data.
 """
 
@@ -58,7 +58,7 @@ class ResultsTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             cls.r = assemble.build()
 
-    # Each state's added units and baseline are the sum of its counties (D-136).
+    # Each state's extra homes and baseline are the sum of its counties (D-136).
     def test_state_is_sum_of_counties(self):
         res, state = self.r["res"], self.r["state"]
         for abbr in state.index:
@@ -67,7 +67,7 @@ class ResultsTests(unittest.TestCase):
                 if column in counties.columns:
                     self.assertAlmostEqual(counties[column].sum(), state.loc[abbr, column], delta=1, msg=(abbr, column))
 
-    # No scenario adds fewer than zero units, in any county or case.
+    # No scenario adds fewer than zero homes, in any county or case.
     def test_no_negative_homes(self):
         numbers = self.r["res"].select_dtypes("number")
         self.assertTrue((numbers >= 0).all().all())
@@ -75,7 +75,7 @@ class ResultsTests(unittest.TestCase):
     # Each scenario's state total runs low <= central <= high.
     def test_ranges_in_order(self):
         state = self.r["state"]
-        for name in ("ADUs", "2-6 units", "Fee cut"):
+        for name in ("ADUs", "2-6 homes", "Fee cut"):
             low, central, high = (state[f"{name}, {case}"] for case in ("low", "central", "high"))
             self.assertTrue(((low <= central + 0.5) & (central <= high + 0.5)).all(), name)
 
@@ -83,7 +83,7 @@ class ResultsTests(unittest.TestCase):
     def test_only_fee_cut_costs(self):
         roi = self.r["roi"]
         for _, row in roi.iterrows():
-            cost = row["public cost per added unit"]
+            cost = row["public cost per extra home"]
             if row["scenario"].startswith("Fee cut"):
                 self.assertGreater(cost, 0)
             else:

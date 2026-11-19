@@ -51,7 +51,7 @@ parameters:
     value: 0.30
     low: 0.20
     high: 0.35
-    unit: share of a multi-unit or infill project's total cost that is soft costs (design, permits, financing, overhead)
+    unit: share of a multi-home or infill project's total cost that is soft costs (design, permits, financing, overhead)
     label: Estimated
     source: "R1 p22: hard construction costs are about 70% of the total budget in its two infill case studies"
     why: "Grosses up land, construction, parking and fees to a full project cost for ADUs, 2 to 6-home and larger buildings; the range is a team assumption. Analysis: notebooks/05_building_costs.ipynb."
@@ -60,7 +60,7 @@ parameters:
     value: 0.10
     low: 0.05
     high: 0.15
-    unit: share of a production single-family unit's total cost that is soft costs
+    unit: share of a production single-family home's total cost that is soft costs
     label: Estimated
     source: "notebooks/05_building_costs.ipynb: new Mountain-division homes sold in 2024-2025 (Survey of Construction), built at Maricopa's declared cost, leave 12% to 20% of the price for soft costs and margin together"
     why: "At 0.30 no county's typical new home pencils, though Arizona builders permit tens of thousands a year; 0.10 with a 15% margin needs about 22% of the price, at the top of what new homes leave (D-119)."
@@ -105,7 +105,7 @@ parameters:
     value: 4700
     low: 3200
     high: 5400
-    unit: dollars a year per unit, excluding property taxes, for a single rental unit (used for ADUs)
+    unit: dollars a year per home, excluding property taxes, for a single rental home (used for ADUs)
     label: Estimated
     source: "notebooks/09_rental_values.ipynb: Rental Housing Finance Survey 2024, national weighted median; approximate 90% range from resampling"
     why: "The homeowner's ADU test nets it from rent (D-128); property taxes are a separate county line."
@@ -114,7 +114,7 @@ parameters:
     value: 0.5
     low: 0.0
     high: 1.0
-    unit: share of the county's new-unit rent premium applied to new small units' rents and values
+    unit: share of the county's new-unit rent premium applied to new small homes' rents and values
     label: Assumed
     source: "D-137: ACS B25111 (rent of units built since 2020 over all units), floored at 1"
     why: "A new small home is likely worth more than an old one but less than a new apartment complex's; the midpoint is central, the ends are the low and high cases."
@@ -150,7 +150,7 @@ parameters:
     value: 0.3
     low: 0.1
     high: 0.5
-    unit: share of small multi-unit projects where the parking minimum requires more spaces than the builder would provide
+    unit: share of small multi-home projects where the parking minimum requires more spaces than the builder would provide
     label: Assumed
     source: "None yet: a team placeholder, moved from config/states/AZ.yaml; expert questions 10-11 (planning/expert_questions.md)"
     why: "Removing a minimum saves money only where it binds; the range is wide because no source measures it."
@@ -159,7 +159,7 @@ parameters:
     value: 25000
     low: 5000
     high: 29000
-    unit: dollars per unit where a minimum binds
+    unit: dollars per home where a minimum binds
     label: Assumed
     source: "None yet for surface spaces; the high end is R5 p11 ($29,000 per above-ground structured space in Phoenix); the land under a surface space is $1,100 to $1,800 (notebook 5); paving is unsourced (expert question 12)"
     why: "A team placeholder, moved from config/states/AZ.yaml so it is named, labelled and ranged with the other assumptions."
@@ -206,7 +206,7 @@ parameters:
     value: 1.7
     low: 0.44
     high: 2.6
-    unit: new ADUs a year per 1,000 newly eligible single-family units, once uptake has built up
+    unit: new ADUs a year per 1,000 newly eligible single-family homes, once uptake has built up
     label: Estimated
     source: "D-133. Central: Arizona's own first year under HB 2720 (2025): Mesa's and Tempe's ADU rate rose over their 2019-2024 levels by about 0.44 a year per 1,000 single-family homes (notebook 3), divided by the first-year share (0.25) to give the built-up rate. Low: that first-year rise, unscaled. High: California's rise (2.6, HCD APR, notebook 6)."
     why: "How fast homeowners use a newly legal ADU. Where an ADU does not pay for itself (notebook 11), a county gets the low rate (D-132)."
@@ -215,7 +215,7 @@ parameters:
     value: 0.8
     low: 0.2
     high: 2.7
-    unit: new units in 2-6 unit buildings a year per 1,000 newly eligible single-family units, once uptake has built up
+    unit: new homes in 2-6 home buildings a year per 1,000 newly eligible single-family homes, once uptake has built up
     label: Estimated
     source: "D-133. Central: Minneapolis, homes in duplexes and triplexes after its 2020 reform (R2 p5, notebook 6). High: Portland, ADUs and middle housing together (R9 p5). Low: the central rate times the first-year share (0.25), the early level, kept where projects do not pay for themselves (D-132)."
     why: "How fast small builders use newly legal 2-6 home buildings. Where they do not pay for themselves (notebook 11), a county gets the low rate."
