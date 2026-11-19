@@ -232,7 +232,7 @@ const POLICY = (function(){
           <div class="context" id="context"></div>
           <div id="bracketbox"></div>
           <label class="row" style="font-size:13px;color:var(--ink-2);margin:8px 0" id="bracketctl"><input type="checkbox" id="bracket" checked> Show package bracket</label>
-          <div class="seg small" role="group" aria-label="Chart measure" style="margin:4px 0 8px"><button aria-pressed="true" data-chart="added">Extra homes</button><button aria-pressed="false" data-chart="total">Total homes</button></div>
+          <div class="seg small" role="group" aria-label="Chart measure" style="margin:4px 0 8px"><button aria-pressed="true" data-chart="added">Extra homes permitted</button><button aria-pressed="false" data-chart="total">Total homes permitted</button></div>
           <div class="chartwrap"><svg id="chart" viewBox="0 0 720 340" role="img" aria-label="Extra homes permitted per year for each reform shown, with ranges"></svg><div class="tip" id="tip"></div></div>
           <div class="legend" id="chartlegend"></div>
         </div>

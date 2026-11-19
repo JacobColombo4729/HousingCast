@@ -102,10 +102,10 @@ RENDER.project_sub = function(sub){
           <tr style="font-weight:700"><td>Left after fees</td><td class="n">${money(left-fee)}</td><td class="n">${money(left-cutFee)}</td><td class="sub">The builder keeps ${money(saving)} more a home</td></tr></tbody></table></div>`
       : table(cols, {...houseNotes, fees: fee, feeNote:`The challenge's benchmark for all fees, ${money(fee)} a home`});
     const side = cut
-      ? card("How the saving becomes extra homes", `${stat("+"+fmt0(r50(C.fee_homes)), `extra homes permitted in ${esc(C.name)}, ${yrs}`, "--c-fees")}
+      ? card("How the saving becomes extra homes permitted", `${stat("+"+fmt0(r50(C.fee_homes)), `extra homes permitted in ${esc(C.name)}, ${yrs}`, "--c-fees")}
           <p>Saving ÷ value: ${money(saving)} ÷ ${money(H.value)} = <b>${(saving/H.value*100).toFixed(1)}%</b> of a new home's price.</p>
-          <p>Extra homes = homes permitted under current law (${fmt0(r50(C.baseline))} over five years) × supply response (${A.supply_response_to_cost.value}; range ${A.supply_response_to_cost.low} to ${A.supply_response_to_cost.high}) × ${(saving/H.value*100).toFixed(1)}% = <b>${fmt0(r50(C.fee_homes))}</b>.</p>
-          <p class="sub">Public cost: fees forgone on every home permitted, less the fees the extra homes still pay: ${money(saving)} × ${fmt0(r50(C.baseline))} − ${money(cutFee)} × ${fmt0(r50(C.fee_homes))} ≈ <b>${money(Math.round((saving*C.baseline - cutFee*C.fee_homes)/1e6)*1e6)}</b> over five years, about ${money(Math.round((saving*C.baseline - cutFee*C.fee_homes)/C.fee_homes/1000)*1000)} per extra home.</p>`)
+          <p>Extra homes permitted = homes permitted under current law (${fmt0(r50(C.baseline))} over five years) × supply response (${A.supply_response_to_cost.value}; range ${A.supply_response_to_cost.low} to ${A.supply_response_to_cost.high}) × ${(saving/H.value*100).toFixed(1)}% = <b>${fmt0(r50(C.fee_homes))}</b>.</p>
+          <p class="sub">Public cost: fees forgone on every home permitted, less the fees the extra homes permitted still pay: ${money(saving)} × ${fmt0(r50(C.baseline))} − ${money(cutFee)} × ${fmt0(r50(C.fee_homes))} ≈ <b>${money(Math.round((saving*C.baseline - cutFee*C.fee_homes)/1e6)*1e6)}</b> over five years, about ${money(Math.round((saving*C.baseline - cutFee*C.fee_homes)/C.fee_homes/1000)*1000)} per extra home permitted.</p>`)
       : card("Under current law", `${stat(fmt0(r50(C.baseline)), `homes permitted in ${esc(C.name)}, ${yrs} (the tested baseline)`)}
           <p>The typical new house leaves <b>${money(left)}</b> before fees (${pct(left/H.value)} of its value) and <b>${money(left-fee)}</b> after the challenge's ${money(fee)} in fees.</p>
           <p class="sub">The baseline is the county's own permit history, not this project: these lines show what a builder faces today, the starting point for the reforms.</p>`);
@@ -121,7 +121,7 @@ RENDER.project_sub = function(sub){
       leftNote:"Positive: the rent repays the loan that builds it"});
     html = `<div class="grid cols2"><div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">An ADU, built by the homeowner: ${pays?"pays for itself":"does not pay for itself"}</h2>${tbl}<svg id="pj-bars" style="width:100%;max-width:620px"></svg><div class="legend" id="pj-legend"></div>
       <p class="foot">Before fees: the model's test leaves fees out. ${P.value<0?"Here the rent does not even cover operating costs and taxes, so it carries no loan.":""}</p></div>
-      <div class="grid" style="align-content:start">${card("How the county's extra ADUs are counted", `${stat("+"+fmt0(r50(C.adu_homes)), `extra ADUs permitted in ${esc(C.name)}, ${yrs}`, "--c-adu")}
+      <div class="grid" style="align-content:start">${card("How the county's extra ADUs permitted are counted", `${stat("+"+fmt0(r50(C.adu_homes)), `extra ADUs permitted in ${esc(C.name)}, ${yrs}`, "--c-adu")}
         <p>Single-family homes the reform newly reaches: <b>${fmt0(r50(C.eligible_adu))}</b> of ${fmt0(r50(C.single_family))}${C.eligible_adu<C.single_family?" (state law already allows ADUs on the rest)":""}.</p>
         <p>× <b>${pays?A.adu_uptake.value:A.adu_uptake.low}</b> ADUs a year per 1,000 of them (${pays?"the central rate, because the typical ADU pays for itself here":"the low rate, held flat, because the typical ADU does not pay for itself here"}), ${pays?`built up over the first years (${pct(A.uptake_ramp_first_year_share.value)} in year one, full by year four)`:"for five years"}.</p>`)}</div></div>`;
   }
@@ -134,10 +134,10 @@ RENDER.project_sub = function(sub){
     const pays = C.mid_room >= 0;
     html = `<div class="grid ${sizes.length>=3?"":"cols2"}"><div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">${units==="all"?"Buildings of 2 to 6 homes":PJ_UNITS.find(([k])=>k===units)[1].replace(" homes"," home")+" buildings"}, built by a small builder</h2>${tbl}<svg id="pj-bars" style="width:100%;max-width:620px"></svg><div class="legend" id="pj-legend"></div>
       <p class="foot">Before fees: the model's test leaves fees out.${sizes.some(h=>!C.sizes[h].measured)?" * 5 and 6 homes continue the trend from 2 to 4 homes; lenders' records have too few buildings of that size to measure.":""}${C.values_from&&C.values_from!=="county"?` Lenders' values here: ${esc(C.values_from)}.`:""}</p></div>
-      <div class="grid" style="align-content:start">${card("How the county's extra homes are counted", `${stat("+"+fmt0(r50(C.mid_homes)), `extra homes in 2-6 home buildings permitted in ${esc(C.name)}, ${yrs}`, "--c-mmh")}
+      <div class="grid" style="align-content:start">${card("How the county's extra homes permitted are counted", `${stat("+"+fmt0(r50(C.mid_homes)), `extra homes in 2-6 home buildings permitted in ${esc(C.name)}, ${yrs}`, "--c-mmh")}
         <p>The model judges the best size for the county: here <b>${best} homes</b>, leaving ${money(C.mid_room)} a home, so the typical building ${pays?"pays for itself":"does not pay for itself"}.</p>
-        <p>Single-family homes the reform newly reaches: <b>${fmt0(r50(C.eligible_mid))}</b> × <b>${pays?A.middle_housing_uptake.value:A.middle_housing_uptake.low}</b> homes a year per 1,000 (${pays?"the central rate, built up over the first years":"the low rate, held flat"}).</p>
-        ${units!=="all"?`<p class="sub">The extra homes are for 2 to 6 home buildings together: the uptake rates come from reforms that counted them together, so the model does not split them by size.</p>`:""}`)}</div></div>`;
+        <p>Single-family homes the reform newly reaches: <b>${fmt0(r50(C.eligible_mid))}</b> × <b>${pays?A.middle_housing_uptake.value:A.middle_housing_uptake.low}</b> homes permitted a year per 1,000 (${pays?"the central rate, built up over the first years":"the low rate, held flat"}).</p>
+        ${units!=="all"?`<p class="sub">The extra homes permitted are for 2 to 6 home buildings together: the uptake rates come from reforms that counted them together, so the model does not split them by size.</p>`:""}`)}</div></div>`;
   }
   document.getElementById("pj-body").innerHTML = `<section>${html}</section>`;
   bars(cols.map(([h,p])=>[h.replace(" *",""),p]), kind==="status" ? [fee] : kind==="fee" ? [fee, cutFee] : null);
