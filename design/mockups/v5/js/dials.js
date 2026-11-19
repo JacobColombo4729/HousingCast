@@ -75,12 +75,14 @@ const DIALS = (function(){
       const saving = s.fee * s.cut, builder = saving * (1 - s.absorbed), R = A.supply_response_to_cost;
       let baseline = 0, central = 0, taxes = 0;
       for (const [f, c] of places(ST)) {
-        const per = (c.path || []).map(b => c.new_home_value > 0 ? b * builder / c.new_home_value : 0);
+        // The saving is set against a new house's price, never below its cost (D-144).
+        const price = c.fee_price != null ? c.fee_price : c.new_home_value;
+        const per = (c.path || []).map(b => price > 0 ? b * builder / price : 0);
         if (f !== "unattributed") countyYears[f] = per.map(v => v * s.response);
         per.forEach((v, t) => { years[t].p10 += v * R.low; years[t].p50 += v * s.response; years[t].p90 += v * R.high; });
         const extra = per.reduce((a, b) => a + b, 0) * s.response;
         if (f !== "unattributed") counties[f] = extra;
-        baseline += c.baseline; central += extra; taxes += extra * c.new_home_value * c.tax_rate;
+        baseline += c.baseline; central += extra; taxes += extra * price * c.tax_rate;
       }
       const cost = saving * baseline - (s.fee - saving) * central;
       money = {saving, builder_saving: builder, public_cost: cost, cost_per_extra_home: central > 0 ? cost / central : null, taxes_a_year: taxes};

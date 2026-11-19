@@ -105,6 +105,12 @@ class AdoptedMethodTests(unittest.TestCase):
         # 30% of the total on $70 of hard costs is $30.
         self.assertAlmostEqual(projects.soft_costs(70, 0.30), 30)
 
+    def test_price_at_least_cost(self):
+        # Land $40,000 + construction $50,000 at a 10% soft-cost share cost $100,000: a $76,800 value is
+        # raised to the cost; a $300,000 value is kept.
+        self.assertAlmostEqual(projects.price_at_least_cost(76_800, 40_000, 50_000, 0.10), 100_000)
+        self.assertEqual(projects.price_at_least_cost(300_000, 40_000, 50_000, 0.10), 300_000)
+
     def test_new_home_value_replaces_the_premium(self):
         county = {**COUNTY, "new_home_value": 600_000}
         project = projects.typical_project("single_family", county, PARAMS, fee=50_000)

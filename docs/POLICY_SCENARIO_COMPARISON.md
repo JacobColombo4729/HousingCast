@@ -25,7 +25,7 @@ Extra homes permitted over five years against the baseline, central (low to high
 
 | Scenario | Modeled effect vs. baseline | Confidence | Notes |
 | -------- | --------------------------- | ---------- | ----- |
-| Development Fee Reduction | Arizona +15,190 (4,560 to 24,310), about +5.4%; New Mexico +2,646 (794 to 4,234) | Medium | Most homes at central settings, but forgoes about $440,000 (Arizona) and $350,000 (New Mexico) of fees per extra home, net, because every home the baseline expects gets the cut |
+| Development Fee Reduction | Arizona +14,790 (4,440 to 23,660), about +5.2%; New Mexico +2,445 (734 to 3,913) | Medium | Most homes at central settings, but forgoes about $453,000 (Arizona) and $381,000 (New Mexico) of fees per extra home, net, because every home the baseline expects gets the cut |
 | Missing Middle (2-6 homes) | Arizona +5,240 (2,184 to 21,822); New Mexico +654 (654 to 6,529) | Low | Reaches 2.18 million Arizona single-family homes; duplexes do the work (they pay for themselves in 6 of the 14 Arizona counties with data, Maricopa by about $31,000 a home); 3-6 home buildings and New Mexico's fall short; costs the public little |
 | Accessory Dwelling Units | Arizona +1,082 (833 to 3,642); New Mexico +1,461 (1,438 to 6,287) | Low | The typical ADU pays for itself only in Maricopa (about $14,000 a home), where state law already allows ADUs in the large cities; costs the public little |
 

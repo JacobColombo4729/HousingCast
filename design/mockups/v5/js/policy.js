@@ -387,6 +387,8 @@ const POLICY = (function(){
     let html = `<b>${C.name} County</b>, ${yLab(y)}<br>${fmt0(r50(v.base))} homes permitted under current law${inF?" (forecast)":" (Census)"}`;
     if(mapScn!=="status") html += inF ? `<br>+${fmt0(r50(v.added))} extra homes permitted by ${esc(SCN_NAME[mapScn])} (${v.base>0?(v.added/v.base*100).toFixed(1):"–"}%)` : `<br>${esc(SCN_NAME[mapScn])} starts in ${O}`;
     if(mapUnit==="percent" && inF && mapScn!=="status") html += `<br><b>Change vs. Baseline:</b> ${fmt0(r50(v.base))} → ${fmt0(r50(v.total))} homes permitted (${v.base>0?"+"+(v.added/v.base*100).toFixed(1)+"%":"–"})`;
+    { const mc=(stateResults()||{counties:{}}).counties[st().fips+c];   // D-144: the estimated value is below the cost to build
+      if(mapScn==="fee" && mc && mc.value_below_cost) html += `<br><i>Less certain: the estimated new-house value (${money(mc.new_home_value)}) is below its cost to build (${money(mc.fee_price)}), so the fee cut sets its saving against the cost.</i>`; }
     if(isSmall(c)) html += `<br><i>${fmt0(Math.round(recentAvg(c)))} homes permitted in ${LAST_HIST}: too few for a percentage to mean much.</i>`;
     if(ECON.has(mapUnit)){ const e=econ(c);
       if(!e || e.room==null) html += `<br><i>Not enough data to price the typical project.</i>`;

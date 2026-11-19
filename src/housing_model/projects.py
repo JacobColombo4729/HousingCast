@@ -181,6 +181,27 @@ def soft_costs(hard_costs, share):
     return hard_costs * share / (1 - share)
 
 
+def price_at_least_cost(value, land, construction, soft_share):
+    """A new house's price for the fee cut's response: its estimated value, but never below its cost (D-144).
+
+    Where builders keep building, a new house sells for at least what it costs: land, construction and
+    soft costs. An estimated value below that is a measurement problem (in rural counties the owners'
+    estimates behind it run low), and dividing a fee saving by it overstates the saving's share of the
+    price: Apache County's $25,000 saving on a $76,800 value read as a 33% cut.
+
+    Args:
+        value: The estimated value of a new house (anchored_value()).
+        land: The lot's value.
+        construction: The declared construction cost.
+        soft_share: Soft costs as a share of total cost for a production house.
+
+    Returns:
+        The larger of the value and land + construction + soft costs.
+    """
+    cost = land + construction + soft_costs(land + construction, soft_share)
+    return max(value, cost)
+
+
 def lender_values_by_size(loans, county, state, sizes=(2, 3, 4), min_loans=100, state_scale=1.0):
     """Value per home of investor-owned small buildings, by building size, from lenders' values (D-130).
 

@@ -99,7 +99,8 @@ def main():
                                 "path": [clean(v, 6) for v in ns["BASE_PATH"].get(f, [])],
                            # Each city's population and single-family homes, for the ADU law's city-size dial (not drawn).
                            "places": [[clean(p, 0), clean(h, 0)] for p, h in city_homes.get(f, [])],
-                                "tax_rate": clean(c["tax rate"], 9), "new_home_value": clean(c["new-home value"])}
+                                "tax_rate": clean(c["tax rate"], 9), "new_home_value": clean(c["new-home value"]),
+                                "fee_price": clean(c["fee-cut price"])}
                 continue
             counties[f] = {"name": c["county"], "single_family": clean(c["single-family homes"]),
                            "eligible_adu": clean(c["eligible, ADUs"]), "eligible_mid": clean(c["eligible, 2-6 homes"]),
@@ -108,6 +109,8 @@ def main():
                            "adu_homes": clean(res.loc[f, "ADUs, central"]), "mid_homes": clean(res.loc[f, "2-6 homes, central"]),
                            "fee_homes": clean(res.loc[f, "Fee cut, central"]), "baseline": clean(res.loc[f, "baseline, 5 years"]),
                            "tax_rate": clean(c["tax rate"], 9), "new_home_value": clean(c["new-home value"]),
+                           # The price the fee cut's saving is set against: the value, never below the cost (D-144).
+                           "fee_price": clean(c["fee-cut price"]), "value_below_cost": bool(c["value below cost"]),
                            # Homes a year under current law, and whether each kind pays for itself (for the Policy tab's dials).
                            "path": [clean(v, 6) for v in ns["BASE_PATH"].get(f, [])],
                            # The baseline method's own estimate of 2025 (the smoothed last year), which the
