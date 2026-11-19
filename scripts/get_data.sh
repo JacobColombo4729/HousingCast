@@ -454,4 +454,18 @@ PY
   log "$mcao" "$mcao_url"
 fi
 
+# --- 10. Rental Housing Finance Survey 2024 (Census and HUD) public-use file ---
+# One row per sampled rental property, national: rent collected, operating costs, the owner's
+# estimate of market value, property taxes (in brackets) and size. Used for the cap rate and
+# operating cost dials (notebook 9, D-125). No names or addresses; public file.
+echo "== Rental Housing Finance Survey 2024 public-use file"
+mkdir -p "$DATA_DIR/rhfs"
+rhfs="$DATA_DIR/rhfs/rhfspuf2024.csv"
+rhfs_url="https://www2.census.gov/programs-surveys/rhfs/data/public-use-files/2024/rhfspuf2024.csv"
+if need "$rhfs"; then
+  echo "  $(relpath "$rhfs")"
+  fetch "$rhfs_url" "$rhfs"
+  log "$rhfs" "$rhfs_url"
+fi
+
 echo "Done. Download log: $(relpath "$LOG")"

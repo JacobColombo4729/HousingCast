@@ -125,3 +125,11 @@ datasets:
     vintage: Current tax year at the access date; each parcel's last recorded sale; parcels built 2000 or later kept; owners' names and addresses dropped at download, parcel numbers replaced by a one-way key
     license: No licence stated; provided "as is" under the Assessor's disclaimer (users to verify before relying on it)
     category: state-provided
+
+  - name: Rental Housing Finance Survey, public-use file
+    publisher: U.S. Census Bureau and U.S. Department of Housing and Urban Development
+    url: https://www.census.gov/programs-surveys/rhfs/data/puf.html
+    files: data/raw/rhfs/
+    vintage: 2024 survey (financial figures for calendar year 2023), revised release of 2026
+    license: Public domain (U.S. federal government work)
+    category: public
