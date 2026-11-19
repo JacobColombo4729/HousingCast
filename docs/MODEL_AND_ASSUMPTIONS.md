@@ -6,7 +6,7 @@ This is a required deliverable. It is the single most important document for the
 
 **The question it answers.** Policymakers are struggling to determine their ROI for a given housing reform: whether a change is worth their time and investment. HousingCast asks: what is the real cash value of a given housing policy? (`docs/guide/CORE_QUESTION.md`, D-126.)
 
-- **For a legislator:** how many more homes a reform brings over five years, what it costs the public, and what the new homes add back in property taxes.
+- **For a legislator:** how many more housing units are permitted over five years under a reform, what it costs the public, and what the new homes add back in property taxes.
 - **For a developer or homeowner:** how much the reform changes whether a typical project pays for itself, in dollars per home.
 
 **Geography.** Built to run for any state from free national data, with Arizona as the worked example and a stronger Arizona layer (Maricopa County sales and permits) used to check the national method. New Mexico is the thin-data state, run on the same code (D-121, D-122). Results are by county and add up to the state (D-136).
@@ -15,7 +15,7 @@ This is a required deliverable. It is the single most important document for the
 
 **Out of scope.** Rents and prices after a reform, who moves into the new homes, the public cost of services the new homes need, and parcel-level predictions.
 
-**Outcome.** Homes permitted (Census Building Permits Survey), the extra homes over 2026-2030 against the baseline. Permits are counted consistently in every state; they run ahead of completions, and ADUs are undercounted in some places' permit records.
+**Outcome.** Units permitted (Census Building Permits Survey), the added units over 2026-2030 against the baseline. Units permitted: housing units approved for construction by a building permit (the Census counts each unit, so a fourplex is 4). Most are finished a year or more after the permit; some are never built. Permits are counted consistently in every state; they run ahead of completions, and ADUs are undercounted in some places' permit records.
 
 # Core Assumptions and Their Rationale
 
@@ -47,11 +47,11 @@ Cleaning, each shown in a notebook: ACS figures are used only where Esri's relia
 
 For each county, then summed to the state:
 
-1. **Baseline.** Homes permitted a year under current law, projected from each county's history (flat or trend), with a range from how far past forecasts missed.
+1. **Baseline.** Units permitted a year under current law, projected from each county's history (flat or trend), with a range from how far past forecasts missed.
 2. **Typical projects.** For a new house, an ADU and a home in a 2-6 home building: land, construction, fees and soft costs against what the home is worth (or, for an ADU, the loan its rent can carry). The difference is the **room** the project leaves, in dollars per home.
 3. **Newly allowed homes (ADUs, 2-6 homes).** Single-family homes the reform newly reaches (in Arizona, outside what HB 2720, HB 2928 and HB 2721 already cover) × the uptake rate, over five years. Where the typical project leaves room, the central rate builds up along the ramp; where it does not, the low rate, an early-year level, is held flat. A county without its own construction value uses its state's, so every county is judged.
 4. **Cost cuts (fees).** The baseline's permits × the supply response × the saving as a share of a new home's price. The published elasticities describe the housing stock over decades; applying them to yearly permits for five years is a short-run translation, supported by new construction's short-run response in R43 and bracketing R44's stock response.
-5. **The cash value.** Homes added; the public's cost (for the fee cut, fees forgone on the homes the baseline expects, net of what the extra homes still pay; little for the zoning reforms); property taxes the new homes add back each year, at least; the developer's change in dollars per home.
+5. **The cash value.** Homes added; the public's cost (for the fee cut, fees forgone on the units the baseline expects, net of what the added units still pay; little for the zoning reforms); property taxes the new homes add back each year, at least; the developer's change in dollars per home.
 
 Code: `src/housing_model/` (`baseline.py`, `projects.py`, `proforma.py`, `scenarios.py`), tested in `tests/`. Every step is shown with its numbers in `notebooks/` (12 shows the scenarios).
 
@@ -64,12 +64,12 @@ Code: `src/housing_model/` (`baseline.py`, `projects.py`, `proforma.py`, `scenar
 - **New Mexico:** a third of its baseline permits are not attributed to any county by Census; they stay in state totals but get no zoning scenario homes.
 - **HB 2721's coverage is estimated, not mapped:** each large city's share within a mile of downtown is taken as at most a one-mile circle's share of its land.
 - **Property taxes are gross revenue at owner-occupied rates**, a floor, and ignore the services new homes need.
-- **Gross homes:** some extra homes would have been built in another form anyway.
+- **Gross units:** some added units would have been permitted in another form anyway.
 
 # Sensitivity Notes
 
 - **Zoning reforms:** the uptake rate matters most: low to high everywhere moves Arizona's ADUs from 833 to 3,642 and 2-6 homes from 2,184 to 21,822 over five years. Next come the value of new small homes, soft costs and, for ADUs, their cost and size, which decide whether a county gets the central or low rate; the ramp matters least (notebook 12, section 7).
-- **Fee cut:** the supply response sets the result in proportion: 0.3 to 1.6 gives 3,805 to 20,295 extra homes in Arizona. The ranges of the fee cut and 2-6 homes overlap, so their ranking depends on these two inputs.
+- **Fee cut:** the supply response sets the result in proportion: 0.3 to 1.6 gives 3,805 to 20,295 added units permitted in Arizona. The ranges of the fee cut and 2-6 homes overlap, so their ranking depends on these two inputs.
 - **The new-house benchmark:** pairing 2025 sales with 2025 costs leaves 17% of the price before fees (D-134); costs have risen faster than prices since 2021.
 - Notebook 11 shows each project's room at 20%, 30% and 35% soft costs and with and without the new-unit premium; notebook 12 shows every scenario at low, central and high settings.
 

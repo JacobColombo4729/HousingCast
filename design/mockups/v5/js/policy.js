@@ -1,11 +1,11 @@
 "use strict";
-/** @file Draw the Policy tab: choose any state, see its permits and the tested baseline by county and city.
+/** @file Draw the Policy tab: choose any state, see its units permitted and the tested baseline by county and city.
 
-   A reader picks a state on the national map, then sees the permits in its last Census year
+   A reader picks a state on the national map, then sees the units permitted in its last Census year
    and the five forecast years under current law, by county and city, how well the baseline method
    forecast the state's own history, and, for states with a state pack, what each of the challenge's
    reforms adds in each county (the model's results, from window.SCENARIOS). Why it matters: it shows
-   that the baseline runs for any state and where in a state the reforms' homes would be permitted.
+   that the baseline runs for any state and where in a state the reforms' added units would be permitted.
    The reform sliders this tab used to have computed results in the page with older assumptions;
    they were removed so every reform number on the dashboard is the model's own (Research tab).
    Numbers come from MODEL (model.js, the baseline) and window.SCENARIOS (export_scenarios.py). */
@@ -18,7 +18,7 @@ const POLICY = (function(){
   const nameOf = f => (US_LIST.find(s=>s.fips===f)||{name:f}).name;
   let year=O, selCounty=null;
   const st = () => M.st;
-  /** The model's results for county c of the state shown (added permits by reform), or null. */
+  /** The model's results for county c of the state shown (added units permitted, by reform), or null. */
   const modelCounty = c => { const S = window.SCENARIOS && window.SCENARIOS.states[st().fips]; return S ? S.counties[st().fips+c] || null : null; };
   const REFORMS = [["fee_homes","Fee cut","--c-fees"],["mid_homes","2-6 homes","--c-mmh"],["adu_homes","ADUs","--c-adu"]];
 
@@ -53,7 +53,7 @@ const POLICY = (function(){
       <div class="card hidden" id="history" style="margin-bottom:20px"></div>
       <div class="grid cols">
         <div class="card" style="position:relative">
-          <svg id="azmap" viewBox="0 0 520 560" role="img" aria-label="State map: circles are cities sized by permits; counties shaded per 1,000 single-family homes"></svg>
+          <svg id="azmap" viewBox="0 0 520 560" role="img" aria-label="State map: circles are cities sized by units permitted; counties shaded per 1,000 single-family homes"></svg>
           <div class="legend" id="maplegend"></div>
           <div class="tip" id="maptip"></div>
         </div>
@@ -66,9 +66,9 @@ const POLICY = (function(){
   }
 
   // --- Values for places and counties ---
-  /** A place's permits in year y: Census permits up to the last Census year, then its share of the county's baseline. */
+  /** A place's units permitted in year y: Census permits up to the last Census year, then its share of the county's baseline. */
   const placeYear = (pl,y) => y<O ? pl.permits[M.yi(y)] : M.placeBaselineYear(pl,y);
-  /** A county's permits in year y, per 1,000 single-family homes. */
+  /** A county's units permitted in year y, per 1,000 single-family homes. */
   function countyYear(c,y){ const C=st().counties[c]; const total = y<O ? C.permits[M.yi(y)] : M.baselineYear(c,y); return C.sf_homes ? total/C.sf_homes*1000 : 0; }
 
   // --- State map ---
@@ -106,12 +106,12 @@ const POLICY = (function(){
   /** Tooltip text for a place in the year shown. */
   function placeTip(p){ const y=year;
     return `<b>${esc(p.name)}</b>${p.population?` · ${fmt0(p.population)} people`:""}<br>${y}: `+
-      (y>=O ? `about ${fmt0(r50(placeYear(p,y)))} permits (current law forecast)` : `${fmt0(placeYear(p,y))} permits (Census)`)+
+      (y>=O ? `about ${fmt0(r50(placeYear(p,y)))} units permitted (current law forecast)` : `${fmt0(placeYear(p,y))} units permitted (Census)`)+
       (M.alreadyCovered(p) ? `<br>ADUs already allowed by state law` : ""); }
   /** Tooltip text for a county in the year shown. */
   function countyTip(c){ const C=st().counties[c]; if(!C) return ""; const y=year, inF=y>=O;
     const total = inF ? M.baselineYear(c,y) : C.permits[M.yi(y)];
-    return `<b>${C.name} County</b><br>${y}: ${fmt0(r50(total))} permits${inF?" (forecast)":" (Census)"} · ${C.sf_homes?(total/C.sf_homes*1000).toFixed(1):"–"} per 1,000 single-family homes<br><span style="opacity:.75">Click for county detail</span>`; }
+    return `<b>${C.name} County</b><br>${y}: ${fmt0(r50(total))} units permitted${inF?" (forecast)":" (Census)"} · ${C.sf_homes?(total/C.sf_homes*1000).toFixed(1):"–"} per 1,000 single-family homes<br><span style="opacity:.75">Click for county detail</span>`; }
 
   const YEAR_CHOICES = d3.range(LAST_HIST, END+1);
   /** Set the circle and county colour scales from the largest value in the years shown. */
@@ -128,12 +128,12 @@ const POLICY = (function(){
     const live = EVENTS.filter(e=>e.place && Math.abs(year-e.yf)<0.7);
     pulseG.selectAll("circle").data(live,e=>e.id).join("circle").attr("class","pulse").attr("cx",e=>e.place.xy[0]).attr("cy",e=>e.place.xy[1])
       .attr("r",e=>14+20*Math.abs(year-e.yf)).attr("opacity",e=>1-Math.abs(year-e.yf)/0.7);
-    document.getElementById("maptitle").textContent = `${st().name}: permits, ${year} · ${year<O ? "Census" : "current law forecast"}`;
+    document.getElementById("maptitle").textContent = `${st().name}: units permitted, ${year} · ${year<O ? "Census" : "current law forecast"}`;
   }
   function drawMapLegend(){
     const cm=CSCALE.domain()[1], pm=RSCALE.domain()[1];
     document.getElementById("maplegend").innerHTML =
-      `<span>Circles: permits a year by city (largest ${fmt0(pm)})</span>`+
+      `<span>Circles: units permitted a year by city (largest ${fmt0(pm)})</span>`+
       `<span>Counties: per 1,000 single-family homes</span><span style="width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,${CSCALE(0)},${CSCALE(cm/2)},${CSCALE(cm)})"></span>`+
       (EVENTS.some(e=>e.place) ? `<span><i style="border:2px solid var(--accent);border-radius:50%;background:none"></i>Local reform takes effect</span>` : "");
   }
@@ -145,15 +145,15 @@ const POLICY = (function(){
     const sofar = d3.sum(M.fut().filter(f=>f<=y), M.stateBaseline);
     el.innerHTML = `<div class="kicker">This year</div><div class="yr">${y}</div>
       <span class="chap" style="background:var(${inF?"--ch-scen":"--ch-base"});color:var(${inF?"--accent":"--warn"})">${inF?"Forecast, current law":"Last Census year"}</span>
-      <dl>${inF ? `<dt>${esc(D.name)}, permits</dt><dd>${fmt0(r50(M.stateBaseline(y)))}</dd><dt>Range for a typical year</dt><dd>${fmt0(r50(lo))} to ${fmt0(r50(hi))}</dd>`
-        : `<dt>${esc(D.name)}, permits (Census)</dt><dd>${fmt0(D.state_permits[M.yi(y)])}</dd>`}</dl>
-      ${inF?`<div class="kicker">Permits ${y===O?"in "+O:O+"-"+y}</div><div class="counter">${fmt0(r50(sofar))}</div>`:`<p class="foot">Pick a forecast year to see the current-law forecast.</p>`}
+      <dl>${inF ? `<dt>${esc(D.name)}, units permitted</dt><dd>${fmt0(r50(M.stateBaseline(y)))}</dd><dt>Range for a typical year</dt><dd>${fmt0(r50(lo))} to ${fmt0(r50(hi))}</dd>`
+        : `<dt>${esc(D.name)}, units permitted (Census)</dt><dd>${fmt0(D.state_permits[M.yi(y)])}</dd>`}</dl>
+      ${inF?`<div class="kicker">Units permitted ${y===O?"in "+O:O+"-"+y}</div><div class="counter">${fmt0(r50(sofar))}</div>`:`<p class="foot">Pick a forecast year to see the current-law forecast.</p>`}
       ${evs.length?`<ul class="evlist">${evs.map(e=>`<li><b>${e.city||D.name}</b>: ${esc(e.id)}${e.verify?" <i>(to verify)</i>":""}</li>`).join("")}</ul>`:""}
       ${window.SCENARIOS && window.SCENARIOS.states[D.fips] ? `<p class="foot">What each reform would add: <a href="#research/results">Research tab</a>, or click a county.</p>` : ""}`;
   }
   function drawYearButtons(){
     const el=document.getElementById("yearbtns");
-    el.innerHTML = YEAR_CHOICES.map(y=>`<button aria-pressed="${y===year}" data-y="${y}" title="${y<O?"Last Census year (actual permits)":"Forecast"}">${y}${y<O?" · Census":""}</button>`).join("");
+    el.innerHTML = YEAR_CHOICES.map(y=>`<button aria-pressed="${y===year}" data-y="${y}" title="${y<O?"Last Census year (actual units permitted)":"Forecast"}">${y}${y<O?" · Census":""}</button>`).join("");
     el.querySelectorAll("button").forEach(b=>b.onclick=()=>setYear(+b.dataset.y));
   }
   function drawNote(){
@@ -180,14 +180,14 @@ const POLICY = (function(){
 
   // --- Counties: every county, or one county's detail ---
   function toggleCounty(id){ if(!st().counties[id]) return; selCounty = selCounty===id ? null : id; cpaths.filter(d=>cid(d)===selCounty).raise(); circles.raise(); plabels.raise(); drawMap(); drawCountyInfo(); }
-  /** The model's added permits for a county, by reform, as table cells. */
+  /** The model's added units permitted for a county, by reform, as table cells. */
   const reformCells = c => { const m=modelCounty(c); return REFORMS.map(([k])=>`<td class="n">${m&&m[k]!=null?"+"+fmt0(r50(m[k])):"–"}</td>`).join(""); };
   function drawCountyInfo(){
     const D=st(), el=document.getElementById("countyinfo"), yrs=`${O}-${END}`, has=!!(window.SCENARIOS && window.SCENARIOS.states[D.fips]);
     const head = `<th class="n">Current law, a year</th>`+(has?REFORMS.map(([,n,col])=>`<th class="n" style="color:var(${col})">${n}, 5 yrs</th>`).join(""):"");
     if(!selCounty){
       const rows = M.COUNTY_IDS.slice().sort((a,b)=>M.baseLevel(b)-M.baseLevel(a));
-      el.innerHTML = `<h3>All counties</h3><p class="sub">Permits a year under current law, ${yrs} ${REAL}${has?`, and the added permits over five years under each of the challenge's reforms (central estimate; the model's results, compared one at a time and not to be added)`:""}. Click a county on the map for detail.</p>
+      el.innerHTML = `<h3>All counties</h3><p class="sub">Units permitted a year under current law, ${yrs} ${REAL}${has?`, and the added units permitted over five years under each of the challenge's reforms (central estimate; the model's results, compared one at a time and not to be added)`:""}. Click a county on the map for detail.</p>
         <div class="tablewrap"><table><thead><tr><th>County</th>${head}</tr></thead><tbody>${rows.map(c=>`<tr><td>${D.counties[c].name}</td><td class="n">${fmt0(r50(M.baseLevel(c)))}</td>${has?reformCells(c):""}</tr>`).join("")}</tbody></table></div>`+
         (D.balance_of_state.some(v=>v>0) ? `<p class="foot">Some counties do not report to the Census; their permits are in its "balance of state" estimate, included in the statewide figures but not in this table.</p>` : "");
       return;
@@ -195,10 +195,10 @@ const POLICY = (function(){
     const C0=D.counties[selCounty], m=modelCounty(selCounty);
     const places = M.PLACES.filter(p=>p.county===selCounty).sort((a,b)=>M.placeBaseLevel(b)-M.placeBaseLevel(a)).slice(0,8);
     el.innerHTML = `<div class="kicker">County detail</div><h3 style="font-size:24px">${C0.name} County</h3>
-      <p class="sub">${fmt0(C0.sf_homes)} single-family homes · median home value ${C0.median_value?"$"+fmt0(C0.median_value):"–"} · current law about ${fmt0(r50(M.baseLevel(selCounty)))} permits a year</p>
-      ${m ? `<div class="grid cols3" style="margin:10px 0">${REFORMS.map(([k,n,col])=>`<div class="card" style="border-top:4px solid var(${col});padding:10px 14px"><div class="kicker">${n}</div><div style="font-family:var(--serif);font-size:26px;font-weight:700;color:var(${col})">+${fmt0(r50(m[k]))}</div><p class="sub" style="margin:0">added permits, ${yrs}</p></div>`).join("")}</div>
+      <p class="sub">${fmt0(C0.sf_homes)} single-family homes · median home value ${C0.median_value?"$"+fmt0(C0.median_value):"–"} · current law about ${fmt0(r50(M.baseLevel(selCounty)))} units permitted a year</p>
+      ${m ? `<div class="grid cols3" style="margin:10px 0">${REFORMS.map(([k,n,col])=>`<div class="card" style="border-top:4px solid var(${col});padding:10px 14px"><div class="kicker">${n}</div><div style="font-family:var(--serif);font-size:26px;font-weight:700;color:var(${col})">+${fmt0(r50(m[k]))}</div><p class="sub" style="margin:0">added units permitted, ${yrs}</p></div>`).join("")}</div>
         <p><a class="btn ghost small" href="#project/${D.fips}/${selCounty}">Typical project, line by line</a></p>` : ""}
-      <div class="tablewrap"><table><thead><tr><th>Place</th><th class="n">Permits ${LAST_HIST}</th><th class="n">Current law, a year</th></tr></thead><tbody>${places.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${fmt0(p.permits[M.yi(LAST_HIST)])}</td><td class="n">${fmt0(r50(M.placeBaseLevel(p)))}</td></tr>`).join("")}</tbody></table></div>
+      <div class="tablewrap"><table><thead><tr><th>Place</th><th class="n">Units permitted ${LAST_HIST}</th><th class="n">Current law, a year</th></tr></thead><tbody>${places.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${fmt0(p.permits[M.yi(LAST_HIST)])}</td><td class="n">${fmt0(r50(M.placeBaseLevel(p)))}</td></tr>`).join("")}</tbody></table></div>
       <button class="btn ghost" id="allc" style="margin-top:10px">All counties</button>`;
     document.getElementById("allc").onclick=()=>toggleCounty(selCounty);
   }
@@ -243,7 +243,7 @@ const POLICY = (function(){
     document.getElementById("ex-stateinfo").innerHTML = `<span class="pill" style="background:${ready?"var(--accent)":"var(--role-none)"};${ready?"":"color:var(--ink-2)"}">${ready?"State pack ready":"Baseline only"}</span>
       <h3 style="margin-top:10px;font-size:24px">${esc(nameOf(f))}</h3>`+
       (ready ? `<p>${D.abbr==="AZ"?"The worked example: current law includes HB 2720 (ADUs in cities over 75,000), HB 2721 (middle housing near downtowns) and HB 2928 (ADUs on county land).":"The thin-data demonstration: national data only, and no statewide ADU or middle housing law yet."}</p>
-        <p class="sub">Under current law about ${fmt0(r50(d3.sum(Object.values(D.baseline.types),t=>t.central)))} permits a year in ${O}-${END}.</p><button class="btn" data-scroll-xbar>See ${esc(D.name)} ↓</button>`
+        <p class="sub">Under current law about ${fmt0(r50(d3.sum(Object.values(D.baseline.types),t=>t.central)))} units permitted a year in ${O}-${END}.</p><button class="btn" data-scroll-xbar>See ${esc(D.name)} ↓</button>`
       : `<p>The baseline method runs here from national data; the reform results need a state pack.</p>`);
   }
   document.addEventListener("click",e=>{ if(e.target.closest("[data-scroll-xbar]")) document.getElementById("xbar").scrollIntoView({behavior:"smooth"}); });

@@ -1117,12 +1117,12 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** the dashboard (to build), `notebooks/12_scenarios.ipynb` (section 7).
 
-### D-139 · Results are called "added permits"
-- **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** how the dashboard names what each reform adds
-- **Decision:** What each reform adds is called **added permits** for every reform, the wording of mockup v4, not "extra homes" or "added homes"; current-law figures are **permits** ("permits a year", "Arizona permits about ... homes a year"), as in v4. Property taxes count every added permit as a home built, which is now stated, and "Permits, not finished homes" is listed among the limitations.
-- **Why:** the outcome is building permits (D-017). "Homes" reads as homes built; some permitted homes are never built and the rest are finished a year or more later.
+### D-139 · Results are counted in "units permitted"
+- **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** how the dashboard, notebooks and documents name what the model counts
+- **Decision:** The model's count is **units permitted**: a reform adds **added units permitted**, and current law gives **units permitted a year**. A count is never called "homes" ("extra homes", "added homes", "more homes"). Defined once where it first appears: *housing units approved for construction by a building permit (the Census counts each unit, so a fourplex is 4); most are finished a year or more after the permit; some are never built.* "Home" still names one dwelling (cost and value per home), the homes that exist today (single-family homes), and the reforms ("2-6 homes"). "Allowed", not "permitted", is used for what zoning allows. Property taxes state that they count every unit permitted as built.
+- **Why:** the outcome is units permitted (D-017), and the research meant how much housing, counted at the permit. "Homes" as a count reads as homes built. "Added permits" (mockup v4) and "permitted units" were considered: the first does not say housing, and the second can read as units zoning allows.
 - **Reversibility:** easy.
-- **Where:** the dashboard (`design/mockups/v5/js/`).
+- **Where:** the dashboard (`design/mockups/v5/js/`), notebooks 1, 3, 4, 6 and 12, `docs/MODEL_AND_ASSUMPTIONS.md`, `docs/POLICY_SCENARIO_COMPARISON.md`.
 
 ---
 

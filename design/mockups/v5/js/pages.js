@@ -12,9 +12,9 @@ RENDER.home = function(){
   const M=MODEL, D=M.st, O=M.S.origin, base=M.stateBaseLevel(), [lo,hi]=M.stateBaseRange();
   // The model's own results (window.SCENARIOS, from notebook 12) for the state shown, one tile per reform.
   const R = window.SCENARIOS && window.SCENARIOS.states[D.fips], COLORS = {fee:"--c-fees", mid:"--c-mmh", adu:"--c-adu"};
-  const tiles = R ? R.scenarios.map(s=>`<a class="card tile" href="#research/results" style="border-top:4px solid var(${COLORS[s.key]})"><div class="kicker">${esc(s.label)}</div><div class="bignum" style="color:var(${COLORS[s.key]})">+${fmt0(r50(s.central))}</div><p class="sub" style="margin:2px 0 0">added permits ${O}-${O+4} · range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</p><p class="sub" style="margin:4px 0 0">${s.key==="fee" ? "about $"+fmt0(Math.round(s.cost_per_extra_home/1000)*1000)+" of fees forgone per added permit" : "little direct cost to the public"}</p></a>`).join("") : "";
+  const tiles = R ? R.scenarios.map(s=>`<a class="card tile" href="#research/results" style="border-top:4px solid var(${COLORS[s.key]})"><div class="kicker">${esc(s.label)}</div><div class="bignum" style="color:var(${COLORS[s.key]})">+${fmt0(r50(s.central))}</div><p class="sub" style="margin:2px 0 0">added units permitted ${O}-${O+4} · range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</p><p class="sub" style="margin:4px 0 0">${s.key==="fee" ? "about $"+fmt0(Math.round(s.cost_per_extra_home/1000)*1000)+" of fees forgone per added unit" : "little direct cost to the public"}</p></a>`).join("") : "";
   const principles = [
-    ["One cost engine, three views","A policy view for any state's baseline and where a reform's homes would be permitted, an evidence view for the reforms behind each estimate, and a project view for the typical project behind any county number.","D-111"],
+    ["One cost engine, three views","A policy view for any state's baseline and where a reform's added units would be permitted, an evidence view for the reforms behind each estimate, and a project view for the typical project behind any county number.","D-111"],
     ["General by design, Arizona by example","The state is an input: laws and local data live in state packs, assumptions in one file, and the model code names no state. New Mexico shows the thin-data case.","D-122"],
     ["Proposals are statewide","Each result estimates a state law applied across the state, with a central estimate and a range from the uncertain inputs.","D-121"],
     ["The baseline is tested, not assumed","A flat recent average and a capped recent trend are tested on twelve years of forecasts; the one that missed least leads in each state.","D-116"],
@@ -27,22 +27,23 @@ RENDER.home = function(){
   <section class="hero">
     <div class="kicker">Statewide housing reform estimates · built for any state, Arizona by example</div>
     <h1>What is the real cash value of a housing reform?</h1>
-    <p class="dek">HousingCast estimates how many more homes would be permitted over five years if a state allowed accessory dwelling units, allowed 2 to 6 homes on single-family lots or cut development fees, and what each reform is worth: what it costs the public, what the new homes add back in property taxes, and whether a typical project pays for itself. It starts from a baseline tested on the state's own history, gives a range, and shows the evidence and the typical project behind every number.</p>
+    <p class="dek">HousingCast estimates how many more housing units would be permitted over five years if a state allowed accessory dwelling units, allowed 2 to 6 homes on single-family lots or cut development fees, and what each reform is worth: what it costs the public, what the added units add back in property taxes once built, and whether a typical project pays for itself. It starts from a baseline tested on the state's own history, gives a range, and shows the evidence and the typical project behind every number.</p>
     <div class="row"><a class="btn" href="#research/results">See the results</a><a class="btn ghost" href="#evidence">See the evidence</a><a class="btn ghost" href="#policy">Explore a state</a></div>
   </section>
   <section>
     <div class="row between"><h2 style="margin:0">${esc(D.name)}, ${O}-${O+4}: three of the challenge's reforms ${REAL}</h2><span class="foot" style="margin:0">Each compared with current law; not to be added together. <a href="#research/results">Full results</a>.</span></div>
-    <p class="sub">Under current law ${esc(D.name)} permits about ${fmt0(r50(base))} homes a year (range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}, ${REAL}).</p>
+    <p class="sub">Under current law ${esc(D.name)} permits about ${fmt0(r50(base))} units a year (range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}, ${REAL}).</p>
     <div class="grid cols3">${tiles}</div>
+    <p class="foot"><b>Units permitted:</b> housing units approved for construction by a building permit (the Census counts each unit, so a fourplex is 4). Most are finished a year or more after the permit; some are never built.</p>
   </section>
   <section>
     <h2>How it works</h2>
     <div class="grid cols3 steps">
       <div class="step"><h3>Baseline</h3><p>Census permits for every county since 2000. Two simple methods are tested on history, and the better one projects five years of current law, with a range checked out of sample.</p></div>
       <div class="step"><h3>Costs</h3><p>A typical project for each county: construction, land, parking, fees and soft costs against what new homes sell for. A policy's saving per home moves the margin.</p></div>
-      <div class="step"><h3>Response</h3><p>A saving becomes added permits through published supply responses; a newly legal home type through uptake rates seen after real reforms, built up over the first years.</p></div>
+      <div class="step"><h3>Response</h3><p>A saving becomes added units permitted through published supply responses; a newly legal home type through uptake rates seen after real reforms, built up over the first years.</p></div>
     </div>
-    <div class="card" style="margin-top:18px;text-align:center;font-family:var(--serif);font-size:19px">added permits = <span style="color:var(--data)">current-law permits</span> × <span style="color:var(--accent)">response</span> × <span style="color:var(--checked)">saving ÷ price</span> &nbsp;·&nbsp; or &nbsp;<span style="color:var(--data)">newly eligible lots</span> × <span style="color:var(--accent)">uptake</span> × <span style="color:var(--checked)">ramp</span></div>
+    <div class="card" style="margin-top:18px;text-align:center;font-family:var(--serif);font-size:19px">added units permitted = <span style="color:var(--data)">units permitted under current law</span> × <span style="color:var(--accent)">response</span> × <span style="color:var(--checked)">saving ÷ price</span> &nbsp;·&nbsp; or &nbsp;<span style="color:var(--data)">newly eligible lots</span> × <span style="color:var(--accent)">uptake</span> × <span style="color:var(--checked)">ramp</span></div>
   </section>
   <section>
     <h2>Design decisions</h2>
@@ -64,10 +65,10 @@ RENDER.research_sub = function(sub){
   const el = document.getElementById("rs-body"), A=window.STATE_DATA["04"], N=window.STATE_DATA["35"], P=SITE.params, Q=(window.SCENARIOS||{}).assumptions||{};
   if(cur==="results"){ drawResults(el); return; }
   if(cur==="overview") el.innerHTML = `<section>
-    <div class="card" style="font-family:var(--serif);font-size:21px;line-height:1.35">If a state adopted a given housing law, how many more homes would be permitted over the next five years than under current law, where, and how confident can we be?</div>
+    <div class="card" style="font-family:var(--serif);font-size:21px;line-height:1.35">If a state adopted a given housing law, how many more housing units would be permitted over the next five years than under current law, where, and how confident can we be?</div>
     <h3 style="margin-top:26px">The challenge's scenarios, as statewide laws</h3>
     <ul><li><b>ADUs:</b> one ADU allowed on every single-family lot, detached or semi-detached, at least 600 square feet, no added parking.</li><li><b>Middle housing:</b> 2 to 6 homes allowed on lots now limited to one, up to three stories.</li><li><b>Fees:</b> development fees cut by 50% from $50,000 a home.</li></ul>
-    <p>These three are modelled. Parking minimums are not yet (two of their inputs have no source), and transit-oriented density is not modelled. The outcome is building permits. Census building-type counts miss most ADUs and middle housing, so their outcomes come from city records and reports.</p>
+    <p>These three are modelled. Parking minimums are not yet (two of their inputs have no source), and transit-oriented density is not modelled. The outcome is housing units permitted (Census building permits). Census building-type counts miss most ADUs and middle housing, so their outcomes come from city records and reports.</p>
     <h3>Two states</h3><p><b>Arizona</b> is the worked example: current law already includes HB 2720, HB 2721 and HB 2928. <b>New Mexico</b> runs on national data alone, the thin-data demonstration. The baseline runs for every state.</p></section>`;
   if(cur==="baseline") el.innerHTML = `<section><div class="grid cols2">
     <div><h3>Tested, not assumed</h3><p>Four versions were fixed in advance: a flat average of the last 3 or 5 years, or a growth rate fitted to the last 5 or 10 years, capped at 15% a year. Standing in each year from 2009 to 2020, each forecast five years ahead from the years before; the one with the smallest typical miss leads.</p>
@@ -94,7 +95,7 @@ RENDER.research_sub = function(sub){
       ["09 · Rental values","Operating costs of small rentals (about $3,240 a home a year in 2-4 home buildings); the survey cannot set a cap rate."],
       ["10 · Property tax rates","Effective rates: Maricopa 0.44%, Pima 0.71%, Bernalillo 0.90%; a floor for new rentals."],
       ["11 · Does it pay for itself?","Each kind of project judged by who builds it; lenders' values for 2-6 home buildings; the jump from duplexes to triplexes."],
-      ["12 · The scenarios","The three reforms for Arizona and New Mexico: added permits, public cost, taxes added back and what moves them."]].map(([t,d])=>`<div class="card"><h3>${t}</h3><p class="sub" style="margin:0">${d}</p></div>`).join("")}</div></section>`;
+      ["12 · The scenarios","The three reforms for Arizona and New Mexico: added units permitted, public cost, taxes added back and what moves them."]].map(([t,d])=>`<div class="card"><h3>${t}</h3><p class="sub" style="margin:0">${d}</p></div>`).join("")}</div></section>`;
 };
 
 // --- About tab ---
@@ -114,7 +115,7 @@ python3 design/build_dashboard_data.py GEO_DIR        # rebuild this site's data
 bash scripts/run.sh                                   # serve it on this computer only</pre>
     <p class="sub">Built from commit ${esc(SITE.commit||"")} on ${esc(SITE.built)}.</p></section>
   <section><h2>How AI is used</h2><p>AI coding assistants helped write the code and documents, and every change was reviewed and tested (disclosed in <code>docs/DISCLOSURES.md</code>). The site itself contains no AI: no assistant, no model and no calls to any AI service. An in-browser assistant from an earlier mockup was removed and recorded as future work.</p></section>
-  <section><h2>License and citation</h2><p>Code: Apache License 2.0. Data: each source keeps its own terms, listed in <code>docs/DATA_PROVENANCE.md</code>.</p><p class="sub">Cite as: HousingCast (2026). <i>Estimating homes permitted under statewide housing reforms.</i></p></section>
+  <section><h2>License and citation</h2><p>Code: Apache License 2.0. Data: each source keeps its own terms, listed in <code>docs/DATA_PROVENANCE.md</code>.</p><p class="sub">Cite as: HousingCast (2026). <i>Estimating housing units permitted under statewide housing reforms.</i></p></section>
 </div>`;
 };
 RENDER.about_sub = function(sub){ if(sub==="real") setTimeout(()=>document.getElementById("about-real").scrollIntoView(),30); };

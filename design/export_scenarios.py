@@ -83,7 +83,7 @@ def main():
             row = rows[rows["scenario"] == label].iloc[0]
             scenarios.append({"key": key, "label": TITLES[key], "challenge": CHALLENGE[key], "applied": applied[key],
                               "central": clean(totals[f"{column}, central"]), "low": clean(totals[f"{column}, low"]), "high": clean(totals[f"{column}, high"]),
-                              "public_cost": clean(row["public cost, 5 years"]), "cost_per_extra_home": clean(row["public cost per extra home"]),
+                              "public_cost": clean(row["public cost, 5 years"]), "cost_per_extra_home": clean(row["public cost per added unit"]),
                               "taxes_a_year": clean(row["property taxes a year, at least"]), "developer_per_home": clean(row["developer, $ per home"])})
         counties = {}
         for f, c in exposure[exposure["state"] == abbr].iterrows():

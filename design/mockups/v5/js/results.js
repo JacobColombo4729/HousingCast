@@ -2,8 +2,8 @@
 /** @file Draw the Research tab's Results section: the model's own scenario results for each state (D-132, D-138).
 
    Reads window.SCENARIOS, written by design/export_scenarios.py from notebook 12, and the county
-   maps in window.STATE_DATA. For each scenario it shows the added permits over five years with their
-   range, the public's cost per added permit, the property taxes added back and the developer's dollars
+   maps in window.STATE_DATA. For each scenario it shows the added units permitted over five years with their
+   range, the public's cost per added unit, the property taxes added back and the developer's dollars
    per home; a county map of where the typical ADU or 2-6 home building pays for itself; and which
    inputs move each result most. Why it matters: these are the numbers the core question asks for. */
 function drawResults(el){
@@ -11,14 +11,14 @@ function drawResults(el){
   if(!S){ el.innerHTML = `<section><p>No scenario results yet: run <code>python3 design/export_scenarios.py</code>.</p></section>`; return; }
   const money = n => n == null ? "n/a" : (n < 0 ? "-$" : "$") + fmt0(Math.abs(n));
   const big = n => n >= 1e9 ? "$" + (n/1e9).toFixed(1) + " billion" : n >= 1e6 ? "$" + (n/1e6).toFixed(1) + " million" : money(n);
-  const NOTES = {fee: "Most homes at central settings, but the highest cost to the public per added permit: every home the baseline expects gets the cut.",
+  const NOTES = {fee: "Most homes at central settings, but the highest cost to the public per added unit: every unit the baseline expects gets the cut.",
                  mid: "Duplexes do the work; 3 to 6 home buildings fall short in most places (land is cheap, and cost per home jumps at three homes).",
                  adu: "Arizona's large cities already allow ADUs; the typical ADU pays for itself by renting only where rents are high relative to building costs."};
   let fips = "04", layer = "mid";
   el.innerHTML = `<section>
     <h2>Results: the cash value of three reforms ${REAL}</h2>
     <p class="dek">Three of the challenge’s five benchmark reforms, applied to each state’s current law.</p>
-    <p class="dek">Added permits over five years (2026-2030) against current law, by the model (notebook 12). The ranges run from the low to the high setting of every assumption at once. Built ${esc(S.built)} from commit ${esc(S.commit)}.</p>
+    <p class="dek">Added units permitted over five years (2026-2030) against current law, by the model (notebook 12). A unit permitted is a housing unit approved for construction by a building permit (a fourplex is 4); most are finished a year or more later, and some never are. The ranges run from the low to the high setting of every assumption at once. Built ${esc(S.built)} from commit ${esc(S.commit)}.</p>
     <div class="subnav" id="rx-state"></div>
     <div class="grid cols3" id="rx-cards" style="margin-top:16px"></div>
     <p class="dek" id="rx-rank" style="margin-top:12px"></p>
@@ -54,7 +54,7 @@ function drawResults(el){
   /** Draw one scenario card: central homes, a range bar, and the cash value lines. */
   function card(s, max, stateName){
     const W = 260, x = v => 10 + (W - 20) * v / max;
-    const cost = s.key === "fee" ? `${money(Math.round(s.cost_per_extra_home / 1000) * 1000)} of fees forgone per added permit (net; ${big(s.public_cost)} over five years)` : "Little direct cost to the public";
+    const cost = s.key === "fee" ? `${money(Math.round(s.cost_per_extra_home / 1000) * 1000)} of fees forgone per added unit (net; ${big(s.public_cost)} over five years)` : "Little direct cost to the public";
     return `<div class="card" style="position:relative"><h3>${esc(s.label)}</h3>
       <button class="scopebtn" aria-expanded="false" aria-label="Where this reform applies in ${esc(stateName)}">Where it applies ▾</button>
       <div class="scopepop" role="dialog" hidden><b>In ${esc(stateName)}:</b> ${esc(s.applied)}</div>
@@ -82,7 +82,7 @@ function drawResults(el){
       .append("title").text(f => { const c = R[f.id]; if(!c) return "No data";
         const room = c[key] == null ? "no data" : (c[key] >= 0 ? money(c[key]) + " of room" : money(-c[key]) + " short") + " per home after soft costs";
         const homes = layer === "mid" ? c.mid_homes : c.adu_homes;
-        return `${c.name}: ${room}; about ${fmt0(homes)} added permits over five years` + (layer === "mid" && c.values_from && c.values_from !== "county" ? " (state lenders' values, scaled: less certain)" : ""); });
+        return `${c.name}: ${room}; about ${fmt0(homes)} added units permitted over five years` + (layer === "mid" && c.values_from && c.values_from !== "county" ? " (state lenders' values, scaled: less certain)" : ""); });
     const counts = Object.values(R).filter(c => c[key] != null), pays = counts.filter(c => c[key] >= 0).length;
     document.getElementById("rx-mapnote").textContent = `${pays} of ${counts.length} counties pay for themselves at central settings (midpoint value of new homes, 30% soft costs). Hover a county for its room per home.`;
   }
@@ -142,7 +142,7 @@ function drawResults(el){
         <li><b>Beyond three homes</b> cost per home stays flat while value keeps falling, so 4 to 6 home buildings do slightly worse (5 and 6 are bracketed, not measured).</li>
         <li><b>HB 2721</b> bars cities from requiring the commercial code or sprinklers for middle housing, which could narrow the jump where it applies; the ratio comes from permits before it.</li>
       </ul>`}
-      <p><b>Builders' choices agree.</b> Permits a year in ${esc(window.STATE_DATA[fips].name)}, 2021-2025:</p>
+      <p><b>Builders' choices agree.</b> Units permitted a year in ${esc(window.STATE_DATA[fips].name)}, 2021-2025:</p>
       ${bar("Houses", pm["1"])}${bar("Duplex homes", pm["2"])}${bar("Homes in 3-4 unit buildings", pm["3-4"])}`;
   }
 
@@ -182,12 +182,12 @@ function drawResults(el){
       <tr><td><b>Value per home</b></td><td><b>New house:</b> the median sale price of new homes in the Census division ($${fmt0(I.division_sale)}, Survey of Construction, 2023-2025), scaled by the county's value of homes built since 2020 against the division's (American Community Survey). <b>2 to 6 homes:</b> the median value lenders relied on for investor-owned buildings of that size, per home (Home Mortgage Disclosure Act records, 2022-2025; the state's, scaled to the county's home values, where a county has fewer than ${fmt0(A.lender_min_loans.value)} loans), raised halfway toward what units built since 2020 rent for (American Community Survey). 5 and 6 homes continue the trend across 2 to 4. <b>ADU:</b> the loan its rent can carry: 1-bedroom rent (American Community Survey, utilities out, raised halfway toward new units' rents) less vacancy, $${fmt0(A.operating_cost_single_home.value)} a year of operating costs (Rental Housing Finance Survey) and property taxes, over 30 years at ${(I.mortgage_rate * 100).toFixed(1)}% (Freddie Mac).</td></tr>
       <tr><td><b>Room</b></td><td>Value − land − construction − soft costs. Fees, and the builder's or owner's return, must fit in it.</td></tr>
       </tbody></table></div><div>
-      <h3>Added permits over five years</h3><table><tbody>
+      <h3>Added units permitted over five years</h3><table><tbody>
       <tr><td><b>ADUs, 2-6 homes</b></td><td>Single-family homes the reform newly reaches (American Community Survey, less what state law already allows) × homes built a year per 1,000 of them × a ramp (${pct(A.uptake_ramp_first_year_share.value)} of the full rate in year one, full by year four). The rate is ${A.adu_uptake.value} for ADUs and ${A.middle_housing_uptake.value} for 2-6 homes where the typical project pays for itself, ${A.adu_uptake.low} and ${A.middle_housing_uptake.low} where it does not.</td></tr>
       <tr><td><b>Fee cut</b></td><td>Homes the baseline expects × ${A.supply_response_to_cost.value} (how strongly building responds to a cost cut; range ${A.supply_response_to_cost.low} to ${A.supply_response_to_cost.high}) × $25,000 ÷ a new home's value.</td></tr>
-      <tr><td><b>Baseline</b></td><td>Each county's permits projected flat or on trend, whichever forecast history better (Census Building Permits Survey, 2000-2025); the state is the sum of its counties.</td></tr>
-      <tr><td><b>Public cost</b></td><td>Fee cut: $25,000 on every home the baseline expects, less the $25,000 still paid on the added permits. The zoning reforms: little directly.</td></tr>
-      <tr><td><b>Property taxes</b></td><td>Added permits × value × the county's effective rate (median taxes ÷ median value, owner-occupied homes, American Community Survey; the state's where unreliable), counting every permitted home as built. The rate is a floor (rentals and new homes likely pay more); some permitted homes are never built.</td></tr>
+      <tr><td><b>Baseline</b></td><td>Each county's units permitted, projected flat or on trend, whichever forecast history better (Census Building Permits Survey, 2000-2025); the state is the sum of its counties.</td></tr>
+      <tr><td><b>Public cost</b></td><td>Fee cut: $25,000 on every unit the baseline expects, less the $25,000 still paid on the added units. The zoning reforms: little directly.</td></tr>
+      <tr><td><b>Property taxes</b></td><td>Added units permitted × value × the county's effective rate (median taxes ÷ median value, owner-occupied homes, American Community Survey; the state's where unreliable), counting every unit permitted as built. The rate is a floor (rentals and new homes likely pay more); some units permitted are never built.</td></tr>
       </tbody></table></div></div>`;
   }
 
@@ -204,14 +204,14 @@ function drawResults(el){
       <tr><td>Horizon</td><td>${A.horizon_years.value} years</td><td>The challenge</td></tr>
       </tbody></table><p class="dek">Every assumption, with its source and range, is in the project's assumptions file; the bars above show which move the results most.</p></div>
       <div><h3>What these numbers cannot tell you</h3><ul>
-      <li><b>Rents, prices and who benefits.</b> The model counts permits, not whether rents fall or who moves in.</li>
+      <li><b>Rents, prices and who benefits.</b> The model counts units permitted, not whether rents fall or who moves in.</li>
       <li><b>Net public cost.</b> Property taxes are gross and a floor; the cost of services new homes need is not counted.</li>
       <li><b>Exact numbers.</b> The zoning reforms' ranges are wide: uptake rests on a few places' experience.</li>
       <li><b>Rural counties.</b> Where a county has little data, state figures stand in, and its result is less certain.</li>
       <li><b>5 and 6 home buildings</b> are estimated from the trend across 2 to 4, not measured.</li>
       <li><b>How cities carry out state laws.</b> The scenarios assume full adoption; New Mexico's permits not tied to a county get no zoning homes.</li>
-      <li><b>Permits, not finished homes.</b> The model counts building permits. Some permitted homes are never built, and the rest are finished a year or more later.</li>
-      <li><b>Gross permits.</b> Some added permits would have been issued in another form anyway.</li>
+      <li><b>Units permitted, not finished homes.</b> The model counts housing units given a building permit. Some are never built, and the rest are finished a year or more later.</li>
+      <li><b>Gross units.</b> Some added units would have been permitted in another form anyway.</li>
       <li><b>Places and years.</b> It does not predict a particular lot, or which year within the five.</li></ul></div></div>`;
   }
 
