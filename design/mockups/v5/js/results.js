@@ -1,36 +1,36 @@
 "use strict";
-/** @file Draw the Results tab: the model's own scenario results for each state (D-132, D-138).
+/** @file Draw the Research tab's Results section: the model's own scenario results for each state (D-132, D-138).
 
    Reads window.SCENARIOS, written by design/export_scenarios.py from notebook 12, and the county
    maps in window.STATE_DATA. For each scenario it shows the extra homes over five years with their
    range, the public's cost per extra home, the property taxes added back and the developer's dollars
    per home; a county map of where the typical ADU or 2-6 home building pays for itself; and which
    inputs move each result most. Why it matters: these are the numbers the core question asks for. */
-RENDER.results = function(){
-  const el = document.getElementById("tab-results"), S = window.SCENARIOS;
-  if(!S){ el.innerHTML = `<section class="wrap"><p>No scenario results yet: run <code>python3 design/export_scenarios.py</code>.</p></section>`; return; }
+function drawResults(el){
+  const S = window.SCENARIOS;
+  if(!S){ el.innerHTML = `<section><p>No scenario results yet: run <code>python3 design/export_scenarios.py</code>.</p></section>`; return; }
   const money = n => n == null ? "n/a" : (n < 0 ? "-$" : "$") + fmt0(Math.abs(n));
   const big = n => n >= 1e9 ? "$" + (n/1e9).toFixed(1) + " billion" : n >= 1e6 ? "$" + (n/1e6).toFixed(1) + " million" : money(n);
   const NOTES = {fee: "Most homes at central settings, but the highest cost to the public per extra home: every home the baseline expects gets the cut.",
                  mid: "Duplexes do the work; 3 to 6 home buildings fall short in most places (land is cheap, and cost per home jumps at three homes).",
                  adu: "Arizona's large cities already allow ADUs; the typical ADU pays for itself by renting only where rents are high relative to building costs."};
   let fips = "04", layer = "mid";
-  el.innerHTML = `<section class="wrap">
-    <h1>Results: the cash value of three reforms ${REAL}</h1>
+  el.innerHTML = `<section>
+    <h2>Results: the cash value of three reforms ${REAL}</h2>
     <p class="dek">Three of the challenge’s five benchmark reforms, applied to each state’s current law.</p>
     <p class="dek">Extra homes permitted over five years (2026-2030) against current law, by the model (notebook 12). The ranges run from the low to the high setting of every assumption at once. Built ${esc(S.built)} from commit ${esc(S.commit)}.</p>
     <div class="subnav" id="rx-state"></div>
     <div class="grid cols3" id="rx-cards" style="margin-top:16px"></div>
     <p class="dek" id="rx-rank" style="margin-top:12px"></p>
   </section>
-  <section class="wrap"><div class="grid cols2">
+  <section><div class="grid cols2">
     <div><h2>Where the typical project pays for itself</h2><div class="subnav" id="rx-layer"></div>
       <svg id="rx-map" viewBox="0 0 520 560" style="width:100%;max-width:520px" role="img" aria-label="County map"></svg>
       <div class="legend"><span><i style="background:var(--checked)"></i>Pays for itself (central uptake rate)</span><span><i style="background:#c0504d"></i>Falls short (low uptake rate)</span><span><i style="background:var(--rule)"></i>No data</span></div>
       <p class="dek" id="rx-mapnote"></p></div>
     <div><h2>Which inputs move each result most</h2><p class="dek">One input at a time from its low to its high end, the rest at their central values (notebook 12, section 7).</p><div id="rx-sens"></div></div>
   </div></section>
-  <section class="wrap">
+  <section>
     <h2>Does it pencil?</h2>
     <p class="dek">What one home leaves, in dollars, after its land, construction and soft costs, before fees: positive means the typical project pays for itself in this county, negative how far it falls short (notebook 12, section 4b).</p>
     <div class="grid cols2">
@@ -39,7 +39,7 @@ RENDER.results = function(){
       <div id="rx-pencil-note" class="dek"></div>
     </div>
   </section>
-  <section class="wrap">
+  <section>
     <h2>Inside 2-6 homes: the jump from duplexes to triplexes</h2>
     <p class="dek">The results above treat 2 to 6 homes as one reform, as the challenge does. Inside it, what a typical project leaves changes sharply between 2 and 3 homes. Each bar is what one home costs, before fees; the dot is what it is worth (same county as above).</p>
     <div class="grid cols2">
@@ -48,8 +48,8 @@ RENDER.results = function(){
       <div id="rx-why"></div>
     </div>
   </section>
-  <section class="wrap" id="rx-how"></section>
-  <section class="wrap" id="rx-limits"></section>`;
+  <section id="rx-how"></section>
+  <section id="rx-limits"></section>`;
 
   /** Draw one scenario card: central homes, a range bar, and the cash value lines. */
   function card(s, max, stateName){
@@ -229,4 +229,4 @@ RENDER.results = function(){
     drawMap(); drawSensitivity(); drawHow(); drawLimits();
   }
   draw();
-};
+}

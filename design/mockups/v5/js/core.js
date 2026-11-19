@@ -33,11 +33,12 @@ const decLink = id => `<a href="${DECLOG}" target="_blank" title="Decision log e
 
 // --- Router: show the tab named in the URL (#tab/sub) ---
 // Each tab is drawn the first time it is opened, so the page starts quickly.
-const TABS = ["home","research","results","policy","evidence","project","about"];
+const TABS = ["home","research","policy","evidence","project","about"];
 const RENDERED = {}, RENDER = {};
 let currentTab = null;
 /** Show the tab in location.hash, render it the first time, and pass any sub-path to its _sub handler. */
 function route(){
+  if(location.hash === "#results"){ location.replace("#research/results"); return; }   // the Results tab moved into Research
   const parts = (location.hash.slice(1) || "home").split("/"), tab = parts[0], sub = parts.slice(1).join("/");
   const t = TABS.includes(tab) ? tab : "home";
   TABS.forEach(x=>document.getElementById("tab-"+x).classList.toggle("on", x===t));

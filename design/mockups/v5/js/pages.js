@@ -52,20 +52,21 @@ RENDER.home = function(){
 };
 
 // --- Research tab ---
-const RESEARCH_SECTIONS = [["overview","Question and scenarios"],["baseline","The baseline"],["costs","Costs and response"],["findings","Notebook findings"],["method","Method and limits"]];
+const RESEARCH_SECTIONS = [["results","Results"],["overview","Question and scenarios"],["baseline","The baseline"],["costs","Costs and response"],["findings","Notebook findings"]];
 RENDER.research = function(){
-  document.getElementById("tab-research").innerHTML = `<div class="wrap"><section style="padding-bottom:10px"><div class="kicker">Research</div><h1>The research behind the numbers</h1>
-    <p class="dek">The plan (plan v5), the analysis notebooks and the decision log back every number on this site. This tab summarizes them.</p><div class="subnav" id="rs-nav"></div></section><div id="rs-body"></div></div>`;
+  document.getElementById("tab-research").innerHTML = `<div class="wrap"><section style="padding-bottom:10px"><div class="kicker">Research</div><h1>What we found, and how</h1>
+    <p class="dek">The model's results for each reform first; then the question, the baseline, the costs and the notebook findings behind them. Every number comes from analysis anyone can rerun.</p><div class="subnav" id="rs-nav"></div></section><div id="rs-body"></div></div>`;
 };
 RENDER.research_sub = function(sub){
-  const cur = RESEARCH_SECTIONS.some(s=>s[0]===sub) ? sub : "overview";
+  const cur = RESEARCH_SECTIONS.some(s=>s[0]===sub) ? sub : "results";
   subnav(document.getElementById("rs-nav"), RESEARCH_SECTIONS, cur, k=>location.hash="research/"+k);
-  const el = document.getElementById("rs-body"), A=window.STATE_DATA["04"], N=window.STATE_DATA["35"], P=SITE.params;
+  const el = document.getElementById("rs-body"), A=window.STATE_DATA["04"], N=window.STATE_DATA["35"], P=SITE.params, Q=(window.SCENARIOS||{}).assumptions||{};
+  if(cur==="results"){ drawResults(el); return; }
   if(cur==="overview") el.innerHTML = `<section>
     <div class="card" style="font-family:var(--serif);font-size:21px;line-height:1.35">If a state adopted a given housing law, how many more homes would be permitted over the next five years than under current law, where, and how confident can we be?</div>
     <h3 style="margin-top:26px">The challenge's scenarios, as statewide laws</h3>
-    <ul><li><b>ADUs:</b> one ADU on every single-family lot, no added parking.</li><li><b>Middle housing:</b> 2 to 6 homes on single-family lots, up to three stories.</li><li><b>Parking:</b> minimum parking requirements reduced or removed.</li><li><b>Fees:</b> development fees cut by 50% from $50,000 a home.</li></ul>
-    <p>Transit-oriented density is not modelled. The outcome is homes permitted. Census building-type counts miss most ADUs and middle housing, so their outcomes come from city records and reports.</p>
+    <ul><li><b>ADUs:</b> one ADU allowed on every single-family lot, detached or semi-detached, at least 600 square feet, no added parking.</li><li><b>Middle housing:</b> 2 to 6 homes allowed on lots now limited to one, up to three stories.</li><li><b>Fees:</b> development fees cut by 50% from $50,000 a home.</li></ul>
+    <p>These three are modelled. Parking minimums are not yet (two of their inputs have no source), and transit-oriented density is not modelled. The outcome is homes permitted. Census building-type counts miss most ADUs and middle housing, so their outcomes come from city records and reports.</p>
     <h3>Two states</h3><p><b>Arizona</b> is the worked example: current law already includes HB 2720, HB 2721 and HB 2928. <b>New Mexico</b> runs on national data alone, the thin-data demonstration. The baseline runs for every state.</p></section>`;
   if(cur==="baseline") el.innerHTML = `<section><div class="grid cols2">
     <div><h3>Tested, not assumed</h3><p>Four versions were fixed in advance: a flat average of the last 3 or 5 years, or a growth rate fitted to the last 5 or 10 years, capped at 15% a year. Standing in each year from 2009 to 2020, each forecast five years ahead from the years before; the one with the smallest typical miss leads.</p>
@@ -78,7 +79,7 @@ RENDER.research_sub = function(sub){
     <div><h3>The typical project</h3><p>Construction is the value builders declare per new one-unit home (2021-2025); land is a typical lot at the county's FHFA land price; soft costs are ${Math.round(P.soft_cost_share_single_family.value*100)}% of cost for production single-family homes and ${Math.round(P.soft_cost_share.value*100)}% for infill; a builder needs a ${Math.round(P.required_margin.value*100)}% margin; homes are valued at new-home prices.</p>
       <p>The first assumptions said no county's typical new home paid for itself, though Arizona builds tens of thousands a year. New homes sold in the Mountain states (median $${fmt0(SITE.new_home_price)}) leave 12-20% of the price for soft costs and margin, against 39% those assumptions needed, so single-family soft costs were cut and homes valued as new. The typical home now pencils in 6 of 14 Arizona counties, including Maricopa and Pinal. Notebook 05; <a href="#project">Project tab</a>.</p></div>
     <div><h3>From a saving to more homes</h3><p>A saving per home is set against a new home's price and multiplied by a supply response of 0.3 to 1.6 (Saiz 2010 for metro areas; Baum-Snow and Han 2024 for neighbourhoods; pending a person's check). The challenge's $25,000 fee cut is 4.5% of the price: 1.3% to 7.2% more homes.</p>
-      <h3>Uptake of a newly legal home type</h3><p>${P.new_type_uptake.value} new homes a year per 1,000 single-family homes (range ${P.new_type_uptake.low} to ${P.new_type_uptake.high}), reaching ${Math.round(P.uptake_ramp_first_year_share.value*100)}% of that in the first year. <a href="#evidence">Evidence tab</a>.</p></div></div></section>`;
+      <h3>Uptake of a newly legal home type</h3><p>ADUs: ${Q.adu_uptake?Q.adu_uptake.value:"?"} new homes a year per 1,000 newly eligible single-family homes (range ${Q.adu_uptake?Q.adu_uptake.low:"?"} to ${Q.adu_uptake?Q.adu_uptake.high:"?"}); 2 to 6 homes: ${Q.middle_housing_uptake?Q.middle_housing_uptake.value:"?"} (range ${Q.middle_housing_uptake?Q.middle_housing_uptake.low:"?"} to ${Q.middle_housing_uptake?Q.middle_housing_uptake.high:"?"}), reaching ${Math.round(P.uptake_ramp_first_year_share.value*100)}% of that in the first year. Where the typical project does not pay for itself, the low rate. <a href="#evidence">Evidence tab</a>.</p></div></div></section>`;
   if(cur==="findings") el.innerHTML = `<section><p class="dek">Each analysis is a notebook in <code>notebooks/</code> that anyone can rerun from the downloaded data. Their findings, in brief:</p>
     <div class="grid cols2">${[
       ["01 · Permits and the baseline","The tested baseline; Census counts miss middle housing (Portland's 2-4 unit permits fell to 34 in 2025 while the city reported over 1,400 middle housing and ADU units); ranges rebuilt after an out-of-sample check."],
@@ -86,11 +87,13 @@ RENDER.research_sub = function(sub){
       ["03 · Uptake precedents","Portland 2.7 and Minneapolis 0.8 new homes a year per 1,000 single-family homes; Mesa's and Tempe's ADUs jumped in 2025, the first year after HB 2720."],
       ["04 · Reform outcomes","California ADUs rose every year for five years after its 2020 law, from 9,000 to 42,000 a year; Seattle's roughly tripled after 2019."],
       ["05 · Building costs","A surface parking space's land is cheap ($370-$2,300 in Arizona) against a structured space ($29,000-$99,000); the reality check that set soft costs by kind of project."],
-      ["06 · Supply response and uptake","The supply response range and what it implies; the uptake and first-year ramp values."]].map(([t,d])=>`<div class="card"><h3>${t}</h3><p class="sub" style="margin:0">${d}</p></div>`).join("")}</div></section>`;
-  if(cur==="method") el.innerHTML = `<section><div class="grid cols2">
-    <div><h3>Method</h3><ol><li><b>Baseline</b> by county and building type from Census county files, tested on history.</li><li><b>Typical projects</b> by county and building type through a line-by-line pro forma.</li><li><b>Parking and fee scenarios</b> on all new housing: saving per home over price, times the supply response.</li><li><b>ADU and middle housing scenarios</b>: newly eligible lots, uptake from precedents, built up over the first years.</li><li><b>Ranges</b> from each assumption's tested range; the weakest assumption named on every card.</li></ol>
-      <p class="sub">The scenario arithmetic on this site previews the engine, which is being built (PRIORITY_QUEUE item 4).</p></div>
-    <div><h3>Limitations</h3><ul><li>Results are by county and statewide, not by lot.</li><li>Permits are approvals, not completions; the horizon is five years.</li><li>Scenarios can't be added together.</li><li>Uptake rates come from other places; the supply response from studies of price, applied to costs.</li><li>Some assumptions are not yet sourced (parking minimums today, spaces builders keep, paving), and the cards say so.</li></ul></div></div></section>`;
+      ["06 · Supply response and uptake","The supply response range and what it implies; the uptake and first-year ramp values."],
+      ["07 · Small building costs","A duplex home costs about 0.44 of a new house to build in Arizona, a home in a 3-4 unit building 0.63; ADUs in Mesa are about 600 to 875 square feet."],
+      ["08 · Rents by home size","County rents by bedrooms, with utilities taken out; where a county's figure is unreliable, the state's pattern stands in."],
+      ["09 · Rental values","Operating costs of small rentals (about $3,240 a home a year in 2-4 home buildings); the survey cannot set a cap rate."],
+      ["10 · Property tax rates","Effective rates: Maricopa 0.44%, Pima 0.71%, Bernalillo 0.90%; a floor for new rentals."],
+      ["11 · Does it pay for itself?","Each kind of project judged by who builds it; lenders' values for 2-6 home buildings; the jump from duplexes to triplexes."],
+      ["12 · The scenarios","The three reforms for Arizona and New Mexico: extra homes, public cost, taxes added back and what moves them."]].map(([t,d])=>`<div class="card"><h3>${t}</h3><p class="sub" style="margin:0">${d}</p></div>`).join("")}</div></section>`;
 };
 
 // --- About tab ---
