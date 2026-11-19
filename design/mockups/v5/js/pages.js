@@ -10,8 +10,9 @@
 // --- Home tab ---
 RENDER.home = function(){
   const M=MODEL, D=M.st, O=M.S.origin, base=M.stateBaseLevel(), [lo,hi]=M.stateBaseRange();
-  const tiles = M.PKEYS.map(k=>{ const p=M.POLICIES[k], t=M.SUM[k].total;
-    return `<a class="card tile" href="#policy/${D.fips}" style="border-top:4px solid var(${p.color})"><div class="kicker">${p.long}</div><div class="bignum" style="color:var(${p.color})">+${fmt0(r50(t.p50))}</div><p class="sub" style="margin:2px 0 0">homes added ${O}-${O+4} · likely ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}</p><p class="sub" style="margin:4px 0 0">${p.desc} (${p.scn})</p></a>`; }).join("");
+  // The model's own results (window.SCENARIOS, from notebook 12) for the state shown, one tile per reform.
+  const R = window.SCENARIOS && window.SCENARIOS.states[D.fips], COLORS = {fee:"--c-fees", mid:"--c-mmh", adu:"--c-adu"};
+  const tiles = R ? R.scenarios.map(s=>`<a class="card tile" href="#research/results" style="border-top:4px solid var(${COLORS[s.key]})"><div class="kicker">${esc(s.label)}</div><div class="bignum" style="color:var(${COLORS[s.key]})">+${fmt0(r50(s.central))}</div><p class="sub" style="margin:2px 0 0">extra homes ${O}-${O+4} · range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</p><p class="sub" style="margin:4px 0 0">${s.key==="fee" ? "about $"+fmt0(Math.round(s.cost_per_extra_home/1000)*1000)+" of fees forgone per extra home" : "little direct cost to the public"}</p></a>`).join("") : "";
   const principles = [
     ["One cost engine, three views","A policy view for what a law would add, an evidence view for the reforms behind each estimate, and a project view for the typical project behind any county number.","D-111"],
     ["General by design, Arizona by example","The state is an input: laws and local data live in state packs, assumptions in one file, and the model code names no state. New Mexico shows the thin-data case.","D-122"],
@@ -25,14 +26,14 @@ RENDER.home = function(){
 <div class="wrap">
   <section class="hero">
     <div class="kicker">Statewide housing reform estimates · built for any state, Arizona by example</div>
-    <h1>How many more homes would a state housing reform bring, and how sure can we be?</h1>
-    <p class="dek">HousingCast estimates how many additional homes would be permitted over five years if a state allowed accessory dwelling units, allowed 2 to 6 homes on single-family lots, reduced parking minimums or cut development fees. It starts from a baseline tested on the state's own history, gives a range, and shows the evidence and the typical project behind every number.</p>
-    <div class="row"><a class="btn" href="#policy">Try a policy</a><a class="btn ghost" href="#evidence">See the evidence</a><a class="btn ghost" href="#research">Read the research</a></div>
+    <h1>What is the real cash value of a housing reform?</h1>
+    <p class="dek">HousingCast estimates how many more homes would be permitted over five years if a state allowed accessory dwelling units, allowed 2 to 6 homes on single-family lots or cut development fees, and what each reform is worth: what it costs the public, what the new homes add back in property taxes, and whether a typical project pays for itself. It starts from a baseline tested on the state's own history, gives a range, and shows the evidence and the typical project behind every number.</p>
+    <div class="row"><a class="btn" href="#research/results">See the results</a><a class="btn ghost" href="#evidence">See the evidence</a><a class="btn ghost" href="#policy">Explore a state</a></div>
   </section>
   <section>
-    <div class="row between"><h2 style="margin:0">${esc(D.name)}, ${O}-${O+4}, the challenge's scenarios ${ILL}</h2><span class="foot" style="margin:0">Each compared with current law; not to be added together.</span></div>
+    <div class="row between"><h2 style="margin:0">${esc(D.name)}, ${O}-${O+4}: three of the challenge's reforms ${REAL}</h2><span class="foot" style="margin:0">Each compared with current law; not to be added together. <a href="#research/results">Full results</a>.</span></div>
     <p class="sub">Under current law ${esc(D.name)} permits about ${fmt0(r50(base))} homes a year (range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}, ${REAL}).</p>
-    <div class="grid cols4">${tiles}</div>
+    <div class="grid cols3">${tiles}</div>
   </section>
   <section>
     <h2>How it works</h2>
@@ -45,7 +46,7 @@ RENDER.home = function(){
   </section>
   <section>
     <h2>Design decisions</h2>
-    <p class="dek">The choices that make the numbers trustworthy. Each links to its entry in the decision log.</p>
+    <p class="dek">The choices that make the numbers trustworthy.</p>
     <div class="grid cols2">${principles.map(([t,d,id])=>`<div class="card principle"><h3>${t}</h3><p style="margin:4px 0 6px">${d}</p></div>`).join("")}</div>
   </section>
 </div>`;

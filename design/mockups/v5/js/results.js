@@ -55,8 +55,9 @@ function drawResults(el){
   function card(s, max, stateName){
     const W = 260, x = v => 10 + (W - 20) * v / max;
     const cost = s.key === "fee" ? `${money(Math.round(s.cost_per_extra_home / 1000) * 1000)} of fees forgone per extra home (net; ${big(s.public_cost)} over five years)` : "Little direct cost to the public";
-    return `<div class="card"><h3>${esc(s.label)}</h3>
-      <p class="dek" style="margin:2px 0 10px">${esc(s.applied)}</p>
+    return `<div class="card" style="position:relative"><h3>${esc(s.label)}</h3>
+      <button class="scopebtn" aria-expanded="false" aria-label="Where this reform applies in ${esc(stateName)}">Where it applies ▾</button>
+      <div class="scopepop" role="dialog" hidden><b>In ${esc(stateName)}:</b> ${esc(s.applied)}</div>
       <div style="font-size:32px;font-weight:700">+${fmt0(r50(s.central))} <span style="font-size:14px;font-weight:400">homes</span></div>
       <svg viewBox="0 0 ${W} 28" style="width:100%" aria-label="Range ${fmt0(s.low)} to ${fmt0(s.high)}">
         <line x1="${x(s.low)}" x2="${x(s.high)}" y1="14" y2="14" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" opacity=".35"/>
@@ -216,6 +217,12 @@ function drawResults(el){
   function draw(){
     const st = S.states[fips], max = Math.max(...st.scenarios.map(s => s.high));
     document.getElementById("rx-cards").innerHTML = st.scenarios.map(s => card(s, max, window.STATE_DATA[fips].name)).join("");
+    // "Where it applies" opens a small panel over the card, so the cards stay the same height.
+    const closeAll = except => document.querySelectorAll("#rx-cards .scopepop").forEach(p => { if(p !== except){ p.hidden = true; p.previousElementSibling.setAttribute("aria-expanded", "false"); } });
+    document.querySelectorAll("#rx-cards .scopebtn").forEach(b => b.onclick = e => { e.stopPropagation(); const p = b.nextElementSibling;
+      closeAll(p); p.hidden = !p.hidden; b.setAttribute("aria-expanded", String(!p.hidden)); });
+    document.addEventListener("click", () => closeAll(null));
+    document.addEventListener("keydown", e => { if(e.key === "Escape") closeAll(null); });
     const [fee, mid] = [st.scenarios.find(s => s.key === "fee"), st.scenarios.find(s => s.key === "mid")];
     document.getElementById("rx-rank").innerHTML = `Baseline under current law: ${fmt0(r50(st.baseline))} homes over five years. ` +
       (fee.low < mid.central || mid.high > fee.high ? "<b>The ranking of the fee cut and 2-6 homes is not robust:</b> their ranges overlap. Per dollar of public cost, the zoning reforms come first." : "The fee cut brings the most homes across the ranges.");
