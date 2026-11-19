@@ -17,7 +17,7 @@ const HOW = (function(){
   /** The full section's HTML: an introduction and three tables. */
   function html(){
     // .hv: a defined term, lightly bold.
-    return `<style>.howsec strong{font-weight:600}</style><div class="howsec"><p class="dek" style="max-width:none">The same formulas run for every county in every state. Values for each assumption, with its range, are under "Adjust the assumptions" in the Simulator; the Pro Forma tab fills them in for one county. Notebooks are in <code>notebooks/</code>; decisions (D-) in <code>planning/decision_log.md</code>; every dataset is listed in <code>docs/DATA_PROVENANCE.md</code> and downloaded by <code>scripts/get_data.sh</code>.</p>
+    return `<style>.howsec strong{font-weight:600}.howsec td:nth-child(2) strong{font-weight:500}</style><div class="howsec"><p class="dek" style="max-width:none">The same formulas run for every county in every state. Values for each assumption, with its range, are under "Adjust the assumptions" in the Simulator; the Pro Forma tab fills them in for one county. Notebooks are in <code>notebooks/</code>; decisions (D-) in <code>planning/decision_log.md</code>; every dataset is listed in <code>docs/DATA_PROVENANCE.md</code> and downloaded by <code>scripts/get_data.sh</code>.</p>
     <h3>One typical home, in each county</h3>
     ${table([
       row("Land", "Typical lot size × land value per square foot ÷ homes on the lot<br>An ADU: none (the owner already has the lot)",
