@@ -134,6 +134,10 @@ class StateTests(unittest.TestCase):
         for abbr in ("AZ", "NM"):
             with self.subTest(state=abbr):
                 result = baseline.for_state(abbr, COUNTY_FILES)
+                # D-136: each building type's state central value is the sum of its counties'.
+                for row in result["state"]:
+                    total = sum(c["horizon"] for c in result["counties"] if c["type"] == row["type"])
+                    self.assertAlmostEqual(row["horizon"], total, places=6)
                 self.assertIn(result["choice"]["method"], ("flat", "trend"))
                 self.assertEqual(len(result["backtest"]), len(settings.load_methods()["baseline"]["candidates"]))
 

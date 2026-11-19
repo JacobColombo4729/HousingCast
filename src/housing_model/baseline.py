@@ -326,5 +326,13 @@ def for_state(abbr, folder, parameters=None, setup=None):
     state_series = {kind: every_state.get((fips, kind), {}) for kind in TYPES}
     state = [{"type": kind, **project(state_series[kind], choice, ratios_or_pooled(national, kind), horizon, cap)}
              for kind in TYPES if state_series[kind]]
+    # The state's central value is the sum of its counties (D-136), so scenario results built county by
+    # county add up; the statewide projection sets the range around it, scaled to that sum.
+    for row in state:
+        county_sum = sum(c["horizon"] for c in counties if c["type"] == row["type"])
+        scale = county_sum / row["horizon"] if row["horizon"] else 1.0
+        for key in ("per_year_low", "per_year", "per_year_high", "horizon_low", "horizon", "horizon_high"):
+            row[key] *= scale
+        row["path"] = [v * scale for v in row["path"]]
     scores = [{k: r[k] for k in ("method", "years", "typical_miss", "forecasts_scored")} for r in tested]
     return {"backtest": scores, "choice": choice, "counties": counties, "state": state}
