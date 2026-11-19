@@ -15,6 +15,7 @@ itself lives in `src/housing_model/`, with tests; the notebooks only call it.
 | [`07_small_building_costs.ipynb`](07_small_building_costs.ipynb) | How should a county's cost of building a house be scaled for a small house (an ADU) and for a home in a 2 to 6 home building, using data every state has? How big are Arizona's ADUs? | The ADU and 2 to 6 home projects' construction cost (settings to add) |
 | [`08_rents_by_home_size.ipynb`](08_rents_by_home_size.ipynb) | How much do rents differ by number of bedrooms, county by county, and is that reliable enough to value ADUs and homes in small buildings by size? What size are Arizona's ADUs in bedrooms? | The rent each kind of project is valued at (settings to add) |
 | [`09_rental_values.ipynb`](09_rental_values.ipynb) | What do real small rental properties show for the cap rate and operating costs, and how sure can we be? | The cap rate and operating cost dials (D-125; defaults and ranges to set) |
+| [`10_property_tax_rates.ipynb`](10_property_tax_rates.ipynb) | Can free national data give each county's effective property tax rate, and how far does it describe the new homes and rentals reforms add? | Property taxes added back, the legislator's side of the core question (D-126) |
 
 **Every methodological choice is justified here.** When the model uses a method or setting, such as the
 baseline's window or cap, the notebook shows the data behind the choice, so a reader can check it.
