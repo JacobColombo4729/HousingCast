@@ -81,9 +81,15 @@ def main():
                            "adu_room": clean(c["ADU room after soft costs"]), "mid_room": clean(c["2-6 best room after soft costs"]),
                            "mid_best_size": clean(c.get("2-6 best size")), "values_from": c.get("HMDA from") if isinstance(c.get("HMDA from"), str) else None,
                            "adu_homes": clean(res.loc[f, "ADUs, central"]), "mid_homes": clean(res.loc[f, "2-6 homes, central"]),
-                           "fee_homes": clean(res.loc[f, "Fee cut, central"]), "baseline": clean(res.loc[f, "baseline, 5 years"])}
+                           "fee_homes": clean(res.loc[f, "Fee cut, central"]), "baseline": clean(res.loc[f, "baseline, 5 years"]),
+                           # The pieces of each size's room, for the duplex-to-triplex breakdown (notebook 12, section 4b).
+                           "sizes": {str(h): {p: clean(c.get(f"{p}, {h} homes")) for p in ("value", "land", "construction", "soft costs", "measured")}
+                                     for h in range(2, 7) if f"value, {h} homes" in c and c.get(f"value, {h} homes") == c.get(f"value, {h} homes")}}
         sens = sensitivity[sensitivity["state"] == abbr]
+        permits_a_year = ns["by_type"].loc[abbr]
         out["states"][fips] = {"abbr": abbr, "baseline": clean(totals["baseline, 5 years"]), "scenarios": scenarios, "counties": counties,
+                               "permits_a_year": {k: clean(v) for k, v in permits_a_year.items()},
+                               "small_building_ratio": {str(h): clean(v) for h, v in ns["SMALL_BUILDING_RATIO"][abbr].items()},
                                "sensitivity": [{"scenario": r["scenario"], "input": r["input"], "low": clean(r["low"]),
                                                 "central": clean(r["central"]), "high": clean(r["high"])} for _, r in sens.iterrows()]}
     with open(OUT, "w", encoding="utf-8") as f:
