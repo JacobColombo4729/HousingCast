@@ -242,8 +242,8 @@ const POLICY = (function(){
     <section style="padding-top:4px">
       <h2 id="maptitle"></h2>
       <div class="row" style="gap:10px;margin:0 0 12px;flex-wrap:wrap"><span class="xb-l">Year</span><span class="seg" role="group" aria-label="Year shown" id="yearbtns"></span>
-        <a class="btn ghost small" href="#research/how" style="background:rgba(44,123,182,.12);color:#2c6fa3;border-color:transparent;margin-left:auto">How we calculated these numbers →</a>
-        <button class="btn ghost small" id="histbtn" aria-expanded="false" aria-controls="history" style="background:rgba(44,123,182,.12);color:#2c6fa3;border-color:transparent">How well does this baseline forecast?</button></div>
+        <a class="btn ghost small" href="#research/how" style="background:var(--ch-scen);color:var(--accent);border-color:transparent;margin-left:auto">How we calculated these numbers →</a>
+        <button class="btn ghost small" id="histbtn" aria-expanded="false" aria-controls="history" style="background:var(--ch-scen);color:var(--accent);border-color:transparent">How well does this baseline forecast?</button></div>
       <p class="foot" id="ex-originnote" style="margin-top:0"></p>
       <div class="card hidden" id="history" style="margin-bottom:20px"></div>
       <div class="grid cols">
@@ -509,7 +509,7 @@ const POLICY = (function(){
   function drawThisYear(){
     if(year===FIVE){ const D=st(), [lo,hi]=M.stateBaseRange(), el=document.getElementById("thisyear");
       el.innerHTML = `<div class="kicker">Five years</div><div class="yr">${O}-${END}</div>
-        <span class="chap" style="background:var(--ch-scen);color:var(--accent)">Forecast, current law</span>
+        <span class="chap" style="background:rgba(44,123,182,.12);color:#2c6fa3">Forecast, current law</span>
         <dl><dt>${esc(D.name)}, homes permitted, five years</dt><dd>${fmt0(r50(d3.sum(M.fut(), M.stateBaseline)))}</dd><dt>A year, on average</dt><dd>${fmt0(r50(M.stateBaseLevel()))}</dd><dt>Range for a typical year</dt><dd>${fmt0(r50(lo))} to ${fmt0(r50(hi))}</dd></dl>
         <p class="foot">Pick a year above to see one year at a time. What each reform would add: the policy scenario menu, the <a href="#research/results">Research tab</a>, or click a county.</p>${lawAndHow()}`;
       return; }
@@ -517,7 +517,7 @@ const POLICY = (function(){
     const evs = EVENTS.filter(e=>Math.floor(e.yf)===y);
     const sofar = d3.sum(M.fut().filter(f=>f<=y), M.stateBaseline);
     el.innerHTML = `<div class="kicker">This year</div><div class="yr">${y}</div>
-      <span class="chap" style="background:var(${inF?"--ch-scen":"--ch-base"});color:var(${inF?"--accent":"--warn"})">${inF?"Forecast, current law":"Last Census year"}</span>
+      <span class="chap" style="background:${inF?"rgba(44,123,182,.12)":"var(--ch-base)"};color:${inF?"#2c6fa3":"var(--warn)"}">${inF?"Forecast, current law":"Last Census year"}</span>
       <dl>${inF ? `<dt>${esc(D.name)}, homes permitted</dt><dd>${fmt0(r50(M.stateBaseline(y)))}</dd><dt>Range for a typical year</dt><dd>${fmt0(r50(lo))} to ${fmt0(r50(hi))}</dd>`
         : `<dt>${esc(D.name)}, homes permitted (Census)</dt><dd>${fmt0(D.state_permits[M.yi(y)])}</dd>`}</dl>
       ${inF?`<div class="kicker">Permitted ${y===O?"in "+O:O+"-"+y}</div><div class="counter">${fmt0(r50(sofar))}</div>`:`<p class="foot">Pick a forecast year to see the current-law forecast.</p>`}
