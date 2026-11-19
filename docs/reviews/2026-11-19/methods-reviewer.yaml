@@ -1,426 +1,409 @@
 reviewer: methods-reviewer
-date: 2026-11-19
-commit: 04aec9a
-summary: >-
-  Third review today (the second, at 386e50c, is in git history). The project has moved a long way: both
-  deliverables are now written, three benchmark scenarios plus the baseline run for Arizona and New Mexico
-  (notebook 12, src/housing_model/scenarios.py), and each state is the sum of its counties, with a test. I
-  re-ran notebooks 1, 11 and 12 and the model tests (46 pass). Every number in the two deliverables and in
-  those notebooks' Findings matches the run. Most of the earlier issues are fixed: notebook 11 now shows soft
-  costs and the year pairing, finding 4's $1,106, D-131's 0.53, notebook 5's 3%, HB 2928 listed once, one fee
-  setting, county sums, the zero-width baseline range, the uptake split, the tax fallback (D-135), D-130's
-  minimum applied per building size, and the causal forest retired.
-
-  Four method problems remain, and they change the conclusions:
-  (1) The 2-6 home scenario leaves out every single-family home in Arizona cities over 75,000, about 1.32
-  million homes. The project's own config/reform_events.yaml:63 says HB 2721 covers only lots within a mile of
-  downtown, plus 20% of large new subdivisions. Counting all single-family homes as eligible raises Arizona's
-  central result from 1,828 to about 5,180. That is more than the fee cut's low end (3,805), so the claim that
-  the ranking is "robust" (POLICY_SCENARIO_COMPARISON.md:43) does not hold.
-  (2) Fifteen New Mexico counties have no construction cost, so no pays-for-itself verdict. They get the
-  central uptake rate even though every New Mexico county that could be judged fails. These counties supply
-  362 of the 1,274 ADUs (28%) and 170 of the 585 2-6 homes (29%).
-  (3) The fee cut's public cost also counts fees "forgone" on the extra homes. Those homes would not exist
-  without the cut, and they still pay the other $25,000. The correct cost is about $429,000 per extra home in
-  Arizona, not $480,000 ($350,000 in New Mexico, not $400,000).
-  (4) The ADU build cost (a ratio of 1.10) is left out of the sensitivity table. Notebook 11 shows it can flip
-  Maricopa, the only county where ADUs pay.
-  The most important fix is to correct the 2-6 home eligibility and then restate the ranking.
+date: '2026-11-19'
+commit: 2bff207
+summary: 'Fourth review today (the first three, the last at 04aec9a, are in git history). It covers D-142 to D-145:
+  one baseline method for every state, the fee cut''s price never below the cost to build, each building type priced
+  separately, and state figures where a county''s are missing or implausible. I re-ran the model (src/housing_model/assemble.py)
+  and the model tests (63 pass). The dashboard data (design/mockups/v5/data/scenarios.js) matches the run exactly.
+  Every method problem from the third review is fixed: HB 2721''s coverage, every county judged, the net cost of
+  the fee cut, the low rate held flat, the premium floored at 1, the constants moved into config/parameters.yaml,
+  and the ADU cost and size added to the sensitivity table. What remains is mostly that the documents have not caught
+  up with today''s changes, and it matters because judges read those numbers: (1) Old fee-cut numbers survive in
+  the two deliverables and in notebook 12''s finding 6. The range is given as 3,805 to 20,295, but the model now
+  gives 5,824 to 31,059. POLICY_SCENARIO_COMPARISON.md:32 and :45 say the fee cut''s low end is below the 2-6 home
+  scenario''s central result (5,240). That is no longer true (5,824 against 5,240); the ranges still overlap, but
+  for a different reason. Notebook 1''s Findings still give Arizona''s baseline as 46,000 a year (33,400 to 112,800);
+  the model gives 56,500 (47,700 to 102,900). (2) The deliverables do not describe the new fee-cut pricing (D-144,
+  D-145). POLICY_SCENARIO_COMPARISON.md:36 and notebook 12 finding 6 still say the saving is divided by a house''s
+  price, which contradicts what the model now does. New Mexico''s Los Alamos ADU pays for itself (+$15,490), but
+  the deliverable and notebook 12 say no New Mexico county''s ADU pays. (3) One assumption that drives the fee cut
+  is in neither deliverable: builders keep the whole saving. fee_cut_land_absorption is 0, with a range of 0 to
+  0.8 and no source. The fee cut scales with one minus it, so at 0.4 Arizona''s 19,412 becomes about 11,650. The
+  most important fix is to bring both deliverables and notebook 12''s findings up to the current run, and to name
+  the land-absorption assumption among the assumptions that matter most.'
 items:
-
-  - id: PRIN-3
-    verdict: partly
-    evidence:
-      - docs/MODEL_AND_ASSUMPTIONS.md:24
-      - docs/MODEL_AND_ASSUMPTIONS.md:52
-      - config/reform_events.yaml:63
-      - notebooks/12_scenarios.ipynb:299
-    reasoning: >-
-      Assumptions are allowed "provided those assumptions are clearly described and justified". Fixed since the
-      last review: the deliverable now has a full assumptions table (lines 24-38) giving each value, its range,
-      its rationale and its source. Two assumptions that drive results are still not justified. First, treating
-      Arizona's cities over 75,000 as "already covered" for 2-6 homes is described, but it contradicts the
-      project's own record of HB 2721's coverage (reform_events.yaml:63). Second, counties whose projects cannot
-      be judged get the central uptake rate. Line 52 does not describe this rule at all, and it supplies about
-      28% of New Mexico's zoning results.
-    fixes:
-      - "Justify the 2-6 home eligibility from HB 2721's actual coverage (see SCN-2), or change it."
-      - "Describe at MODEL_AND_ASSUMPTIONS.md:52 what rate a county gets when its project cannot be judged, and why."
-
-  - id: SCOPE-1
-    verdict: meets
-    evidence:
-      - src/housing_model/baseline.py:329
-      - tests/test_baseline.py:137
-      - notebooks/12_scenarios.ipynb:308
-      - src/housing_model/scenarios.py:95
-    reasoning: >-
-      Tools "should aggregate them to the state level". Fixed: each state's central baseline is now the sum of
-      its counties, and a test checks this. Every scenario result is built county by county and summed to the
-      state. Census's permits with no county (34% of New Mexico's baseline) are kept and shown as a separate
-      row. Reproduced: Arizona 230,230 and New Mexico 39,717 homes over five years.
-    fixes: []
-
-  - id: SCOPE-2
-    verdict: meets
-    evidence:
-      - docs/MODEL_AND_ASSUMPTIONS.md:27
-      - docs/POLICY_SCENARIO_COMPARISON.md:16
-      - notebooks/01_permits_baseline.ipynb:340
-    reasoning: >-
-      "all tools must estimate a baseline scenario". The tested baseline is now described in both deliverables.
-      Reproduced: Arizona about 46,000 homes a year (33,400 to 112,800) and New Mexico 7,900 (6,800 to 13,400).
-      Beyond the requirements: the baseline is projected from history, so it does not include the continuing
-      build-up of HB 2720 in the large cities. Saying so in one sentence would help a reader.
-    fixes: []
-
-  - id: SCOPE-3
-    verdict: meets
-    evidence:
-      - docs/POLICY_SCENARIO_COMPARISON.md:14
-      - notebooks/12_scenarios.ipynb:308
-      - src/housing_model/scenarios.py:1
-      - planning/decision_log.md:1071
-    reasoning: >-
-      "A Submission must model a baseline scenario plus at least three of the five benchmark policy scenarios
-      ... aggregated to the state level." The baseline, ADUs (SCN-1), 2-6 homes (SCN-2) and the fee cut (SCN-5)
-      are modelled for Arizona and New Mexico and summed to the state (D-132). How well SCN-2 is modelled is
-      judged under SCN-2.
-    fixes: []
-
-  - id: SCOPE-5
-    verdict: meets
-    evidence:
-      - docs/MODEL_AND_ASSUMPTIONS.md:18
-    reasoning: >-
-      Teams "must clearly define and justify that choice". The deliverable defines the outcome as homes
-      permitted (Census BPS), extra homes over 2026-2030. It justifies the choice (counted the same way in
-      every state) and states its limits (permits run ahead of completions; ADUs are undercounted).
-    fixes: []
-
-  - id: SCOPE-6
-    verdict: partly
-    evidence:
-      - docs/POLICY_SCENARIO_COMPARISON.md:28
-      - docs/POLICY_SCENARIO_COMPARISON.md:32
-      - docs/POLICY_SCENARIO_COMPARISON.md:45
-      - notebooks/12_scenarios.ipynb:372
-      - notebooks/11_pays_for_itself.ipynb:437
-    reasoning: >-
-      For each scenario teams should show how outputs change, what drives the differences, "How sensitive the
-      results are to key inputs and assumptions", and "What the model cannot tell policymakers about the
-      scenario." The first two are now done for every scenario. Two gaps remain. First, the sensitivity table
-      leaves out the inputs that notebook 11 says decide the ADU result, the build-cost ratio and the ADU size.
-      At notebook 7's 1.32 instead of 1.10, Maricopa's ADU falls about $13,000 short, and Arizona's ADUs drop
-      from 875 to about 580. The table also leaves out the 2-6 home eligibility (see SCN-2). Second, the
-      "cannot tell" list covers the model in general; it is not given for each scenario.
-    fixes:
-      - "Add the ADU cost ratio (0.95 to 1.32) and size (600 to 875 sq ft), and the 2-6 home eligibility, to notebook 12 section 7 and the deliverables."
-      - "Under 'What the Tool Cannot Say', add one or two points for each scenario (for example: the fee cut assumes the $50,000 benchmark, not Arizona's actual fees; for ADUs, the county's typical ADU stands in for the small towns that are actually eligible)."
-
-  - id: SCN-1
-    verdict: meets
-    evidence:
-      - notebooks/12_scenarios.ipynb:12
-      - notebooks/12_scenarios.ipynb:133
-      - docs/POLICY_SCENARIO_COMPARISON.md:17
-      - config/states/AZ.yaml:21
-    reasoning: >-
-      "Model the effect of allowing one ADU on parcels with existing single-family buildings. Assume detached
-      and semi-detached ADUs of at least 600 square feet are allowed, and no additional parking is required."
-      The scenario is modelled on single-family homes not already covered by HB 2720 or HB 2928. A 600 sq ft
-      ADU is priced with no land and no parking cost, and results are summed to the state. The weaknesses
-      (sensitivity, the county's typical project) are covered under SCOPE-6 and JUDGE-M1.
-    fixes: []
-
-  - id: SCN-2
-    verdict: partly
-    evidence:
-      - notebooks/12_scenarios.ipynb:133
-      - config/reform_events.yaml:63
-      - docs/MODEL_AND_ASSUMPTIONS.md:65
-      - config/states/AZ.yaml:27
-    reasoning: >-
-      "Model the effect of allowing 2-6 dwelling units on parcels currently restricted to single-family use,
-      with building heights up to three stories." The scenario is built, but in Arizona it leaves out every
-      single-family home in cities over 75,000 (1.32 of 2.21 million). The project's own record of HB 2721 says
-      it covers only lots within one mile of downtown plus 20% of new subdivisions over ten acres, so most of
-      those lots are still "currently restricted to single-family use". Counting all of them gives about 5,180
-      homes, not 1,828, mostly in Maricopa, where duplexes pay. The deliverable says this "understates", but not
-      by how much. max_stories: 3 is set in config but is used nowhere, and nothing says why three stories do
-      not limit 2-6 homes on a typical lot.
-    fixes:
-      - "Count as eligible the single-family homes in cities over 75,000 outside HB 2721's one-mile areas (or all of them, with the one-mile areas as a sensitivity), and report the change."
-      - "State how the three-story limit enters, or why it does not bind for 2-6 homes on the typical lot."
-
-  - id: SCN-3
-    verdict: cannot_assess
-    evidence: []
-    reasoning: >-
-      "Teams should define major transit stops and justify their transit proximity threshold." The transit
-      scenario was not chosen (D-132), so there is nothing to assess.
-    fixes: []
-
-  - id: SCN-4
-    verdict: cannot_assess
-    evidence:
-      - config/parameters.yaml:77
-      - docs/POLICY_SCENARIO_COMPARISON.md:20
-    reasoning: >-
-      "Specify assumptions about developer-provided parking in the absence of mandates." The parking scenario is
-      no longer modelled (D-132). Its two placeholders now sit in parameters.yaml, labelled unsourced. If the
-      scenario is added, the developer-provided parking assumption must be stated in the deliverables.
-    fixes: []
-
-  - id: AVOID-1
-    verdict: meets
-    evidence:
-      - notebooks/12_scenarios.ipynb:308
-      - docs/MODEL_AND_ASSUMPTIONS.md:79
-    reasoning: >-
-      "State- or region-level breadth and policy relevance will be prioritized over parcel-level granularity."
-      Results are by county and state for two states, and the deliverable rules out parcel predictions.
-    fixes: []
-
-  - id: AVOID-2
-    verdict: meets
-    evidence:
-      - config/preregistration.yaml:6
-      - src/housing_model/scenarios.py:1
-    reasoning: >-
-      "Machine learning approaches are welcome, but only if they include meaningful interpretability and
-      explainability components." Fixed: the causal forest is retired (pre-registration version 2). The model
-      is plain arithmetic that a reader can follow step by step, and it uses no machine learning.
-    fixes: []
-
-  - id: AVOID-4
-    verdict: meets
-    evidence:
-      - docs/POLICY_SCENARIO_COMPARISON.md:26
-      - notebooks/12_scenarios.ipynb:372
-      - src/housing_model/baseline.py:261
-    reasoning: >-
-      "We prefer tools that present results as estimates, ranges, or sensitivity analyses rather than
-      single-point forecasts that claim precision." Every scenario is shown as central with a low-to-high range,
-      plus a one-at-a-time sensitivity table. Fixed: the zero-width baseline range now falls back to pooled
-      ratios. Beyond the requirements: POLICY_SCENARIO_COMPARISON.md:16 gives the baseline without its range.
-    fixes: []
-
-  - id: JUDGE-T1
-    verdict: meets
-    evidence:
-      - docs/MODEL_AND_ASSUMPTIONS.md:46
-      - src/housing_model/scenarios.py:1
-      - notebooks/12_scenarios.ipynb:12
-    reasoning: >-
-      "Assumptions, model architecture, and logic are clearly defined and interpretable." Fixed: the
-      Methodological Approach section sets out five steps a reader can follow. The missing link the last review
-      named is now there: whether a project pays sets the uptake rate, and a cost cut moves permits through the
-      supply response. The flaws in that logic are judged under JUDGE-M1.
-    fixes: []
-
-  - id: JUDGE-T4
-    verdict: partly
-    evidence:
-      - notebooks/12_scenarios.ipynb:372
-      - docs/MODEL_AND_ASSUMPTIONS.md:69
-      - notebooks/11_pays_for_itself.ipynb:433
-    reasoning: >-
-      "Sensitivity considerations: how changes in inputs affect outputs." Fixed: notebook 12 changes the model's
-      inputs one at a time (uptake, soft costs, value of new homes, ramp, supply response) and reports the
-      effect on homes permitted, and the deliverable reports the results. Still missing are the inputs that
-      move results most after uptake. The ADU cost ratio and size can flip Maricopa (see SCOPE-6). The 2-6 home
-      eligibility nearly triples Arizona's result. The fee cut's price basis divides the $25,000 by a house
-      price, although 31% of Arizona's baseline permits are apartment units.
-    fixes:
-      - "Add the ADU cost ratio and size, the 2-6 home eligibility, and the fee cut's price basis (house value against a per-unit value for apartments) to section 7."
-
-  - id: JUDGE-M1
-    verdict: partly
-    evidence:
-      - notebooks/12_scenarios.ipynb:345
-      - notebooks/12_scenarios.ipynb:299
-      - src/housing_model/scenarios.py:47
-      - notebooks/12_scenarios.ipynb:133
-      - config/parameters.yaml:142
-      - docs/POLICY_SCENARIO_COMPARISON.md:28
-    reasoning: >-
-      "Alignment with economic and land-use logic." Fixed from the last review: notebook 11 now shows soft costs
-      on every line, pairs 2025 costs with 2025 prices (D-134), and says the owner-occupied tax rate makes the
-      rental rooms an upper bound. Problems found in this review:
-      (1) The fee cut's public cost is $25,000 times baseline plus extra homes. The extra homes would not exist
-      without the cut, and they still pay the other $25,000. The correct figures are about $5.44 billion and
-      $429,000 per extra home in Arizona (not $6.07 billion and $480,000), and $350,000 per extra home in New
-      Mexico (not $400,000).
-      (2) A county whose project cannot be judged gets the central rate (scenarios.py:47). In New Mexico these
-      are 15 rural counties with no county construction cost, in a state where every county that can be judged
-      fails. They add 362 ADUs and 170 2-6 homes.
-      (3) SCN-2 eligibility (see SCN-2).
-      (4) The low uptake rates are defined as the early, first-year level (ADU 0.44 observed; 2-6 homes 0.8 x
-      0.25), and then the ramp is applied again. A county that does not pay therefore gets a quarter of that
-      level in year one.
-      (5) Whether a project pays is a yes-or-no switch at zero room. Los Alamos at -$297 gets a quarter of the
-      rate it would get at +$1.
-    fixes:
-      - "Compute the fee cut's forgone revenue on baseline homes only, net of the fees the extra homes pay, and restate $480,000 and $400,000 in notebook 12 finding 2 and POLICY_SCENARIO_COMPARISON.md:28."
-      - "Give a county that cannot be judged its state's verdict, or the low rate, and flag it; or fill its construction cost from the state's figure."
-      - "Apply the ramp only to the central and high rates, or define the low rate as a long-run rate."
-      - "Beyond the requirements: grade uptake with room (for example, interpolate between low and central over a band around zero) instead of a yes-or-no switch."
-
-  - id: JUDGE-M2
-    verdict: partly
-    evidence:
-      - notebooks/12_scenarios.ipynb:212
-      - notebooks/11_pays_for_itself.ipynb:437
-      - notebooks/12_scenarios.ipynb:52
-      - config/parameters.yaml:124
-    reasoning: >-
-      "Validity of parameter choices." Fixed: D-130's 100-loan minimum now applies to each building size
-      (lender_values_by_size). Purchase-only values are shown beside the pooled ones. Flagged counties fall back
-      to the state's tax rate (D-135). Rural lenders' values are scaled to the county's home values (D-137).
-      Still open:
-      (1) The new-unit premium is used even where it is below 1. Grant (0.39) and Los Alamos (0.83) are flagged
-      in notebook 11 as subsidised housing, but they pass the reliability test. The "with the premium" case
-      therefore lowers their values, which is why New Mexico's ADU sensitivity runs backwards (today's 1,302
-      against the central 1,274).
-      (2) The ADU cost ratio is a single 1.10, while O-09 is still open.
-      (3) The supply response's central value (1.0, R43) is labelled Estimated, but no person has checked any
-      of its four sources yet (D-112).
-    fixes:
-      - "Set the premium to at least 1 (or use the state's) where a county's figure reflects subsidised new units."
-      - "Have a person check R31, R32, R43 and R44 before the fee cut result is published."
-
-  - id: JUDGE-M3
-    verdict: partly
-    evidence:
-      - config/parameters.yaml:133
-      - config/parameters.yaml:142
-      - notebooks/12_scenarios.ipynb:52
-    reasoning: >-
-      "Reasonableness of sensitivity ranges." Fixed: uptake is split by type, and each central value now sits
-      inside its range (ADU 1.7 within 0.44-2.6; 2-6 homes 0.8 within 0.2-2.7). The supply response has a
-      central value of 1.0 within 0.3-1.6. The cap-rate range no longer feeds results (D-130). Still open: the
-      combined low case applies the low ramp on top of low rates that are themselves early-year levels (see
-      JUDGE-M1), which pushes the low end too low. Notebook 12 also drops notebook 7's ADU cost range (0.95 to
-      1.32) for one central ratio.
-    fixes:
-      - "Remove the double ramp from the low case, and carry the 0.95 to 1.32 ADU cost range into notebook 12."
-
-  - id: JUDGE-M4
-    verdict: partly
-    evidence:
-      - docs/MODEL_AND_ASSUMPTIONS.md:22
-      - notebooks/12_scenarios.ipynb:418
-      - notebooks/01_permits_baseline.ipynb:340
-      - notebooks/11_pays_for_itself.ipynb:467
-      - planning/decision_log.md:1145
-      - planning/claims_ledger.md:52
-      - src/housing_model/projects.py:28
-      - docs/POLICY_SCENARIO_COMPARISON.md:37
-    reasoning: >-
-      "Internal consistency." Every number in the two deliverables and in the Findings of notebooks 1, 11 and
-      12 reproduces. Every inconsistency named in the last review is fixed. New inconsistencies:
-      (1) MODEL_AND_ASSUMPTIONS.md:22 says "Every number is named in config/parameters.yaml or a state pack",
-      but several numbers are constants set only in notebook 12: the 600 sq ft ADU, the 1.10 ratio, the
-      small-building ratios, the $4,700 operating cost and the value cases.
-      (2) Notebook 12 finding 6 compares the counties' sum with "the statewide series". Since D-136 that series
-      is the counties' sum, so the 0.0% difference is true by construction.
-      (3) Notebook 1's Findings header says "every number unchanged", but the baseline moved from 46,100 to
-      46,000. Notebook 1 also shows the counties' sum missed more than the direct state forecast in Arizona
-      (0.55 against 0.48), a trade-off D-136 does not record.
-      (4) Notebook 11's "For decision" list and O-09 and O-11 are still open, although D-134 and D-137 settled
-      them.
-      (5) The claims ledger lists the supply response twice (line 52 says the value is empty).
-      (6) projects.KINDS says ADUs and 2-6 homes "follow", but their pricing lives in notebook 12, not in src/.
-      (7) POLICY_SCENARIO_COMPARISON.md:37 says New Mexico's larger ADU result is "only because" no state law
-      covers it, but 28% of it comes from counties that could not be judged.
-    fixes:
-      - "Move notebook 12's constants into parameters.yaml (or correct line 22)."
-      - "Drop or reword notebook 12 finding 6; update notebook 1's header; record the backtest trade-off in D-136."
-      - "Close O-09 and O-11 and update notebook 11's 'For decision'; delete claims_ledger.md:52."
-      - "Move the ADU and 2-6 home pricing and the eligibility count into src/ with tests."
-
-  - id: JUDGE-P1
-    verdict: partly
-    evidence:
-      - docs/POLICY_SCENARIO_COMPARISON.md:32
-      - docs/POLICY_SCENARIO_COMPARISON.md:37
-    reasoning: >-
-      "Drivers behind differences across scenarios." The deliverable explains the main drivers well: the fee
-      cut reaches every project, while the zoning reforms reach only newly eligible lots where projects pay;
-      duplexes beat larger buildings because land is cheap and the cost per home jumps at three homes. Two
-      drivers it gives are incomplete. Arizona's 2-6 home result is small mainly because of how eligibility is
-      counted (SCN-2). New Mexico's ADU result is larger partly because unjudged counties get the central rate.
-    fixes:
-      - "After fixing SCN-2 and the unjudged-county rule, restate the drivers, naming eligibility as a driver."
-
-  - id: JUDGE-P2
-    verdict: partly
-    evidence:
-      - docs/POLICY_SCENARIO_COMPARISON.md:39
-      - docs/POLICY_SCENARIO_COMPARISON.md:43
-      - notebooks/12_scenarios.ipynb:416
-    reasoning: >-
-      "Which assumptions matter most, with evidence they are reasonable." Fixed: assumptions are now ranked by
-      their effect on homes permitted, and each is sourced. But the ranking leaves out the 2-6 home eligibility
-      and the ADU cost ratio. The conclusion "the top of the ranking is robust" fails once eligibility is
-      corrected (about 5,180 against the fee cut's low of 3,805).
-    fixes:
-      - "Add eligibility and the ADU cost ratio to the ranking, and restate or drop 'robust' at POLICY_SCENARIO_COMPARISON.md:43 and notebook 12 finding 5."
-
-  - id: JUDGE-P3
-    verdict: meets
-    evidence:
-      - docs/MODEL_AND_ASSUMPTIONS.md:58
-      - docs/MODEL_AND_ASSUMPTIONS.md:76
-      - docs/POLICY_SCENARIO_COMPARISON.md:45
-    reasoning: >-
-      "What the model cannot say, and where it can be appropriately applied." Fixed: both deliverables now cover
-      the limits (gross homes, a floor on taxes, few uptake precedents, rural fallbacks), what the tool cannot
-      say (rents, net public cost, parcels, implementation), and who should and should not use it for what.
-    fixes: []
-
-  - id: JUDGE-P4
-    verdict: partly
-    evidence:
-      - notebooks/12_scenarios.ipynb:299
-      - docs/MODEL_AND_ASSUMPTIONS.md:62
-      - docs/MODEL_AND_ASSUMPTIONS.md:64
-    reasoning: >-
-      Participants "demonstrating the ability to apply their methodology to states with less complete data
-      will be judged more favorably". Fixed: every scenario now runs for New Mexico on national data, and rural
-      counties use scaled state figures, flagged as less certain. But the thin-data fallback for 15 New Mexico
-      counties with no construction cost is to assume the optimistic answer (the central rate). This is not
-      stated, and it supplies 28-29% of New Mexico's zoning results.
-    fixes:
-      - "Use the state's construction cost for counties without one, judge them like the others, and flag them."
-
-  - id: TG-35
-    verdict: partly
-    evidence:
-      - docs/POLICY_SCENARIO_COMPARISON.md:43
-      - notebooks/11_pays_for_itself.ipynb:433
-    reasoning: >-
-      The template says: "Favor clarity and honest, policy-relevant insight over forecasting complexity."
-      Fixed: notebook 11's headlines now show soft costs, and the deliverables are clear and plain about their
-      limits. One conclusion still leans past the evidence: the claim that the fee cut's top ranking is
-      "robust" rests on an eligibility choice the documents themselves say understates SCN-2.
-    fixes:
-      - "Restate the robustness claim as under JUDGE-P2."
-
-  - id: TG-36
-    verdict: partly
-    evidence:
-      - notebooks/12_scenarios.ipynb:52
-      - notebooks/12_scenarios.ipynb:215
-      - notebooks/12_scenarios.ipynb:221
-      - src/housing_model/projects.py:184
-    reasoning: >-
-      The template asks to "Keep assumptions explicit, named, and separated from mechanics" with "clear parameter
-      definitions." Fixed: uptake, supply response and the parking placeholders are now named in parameters.yaml
-      with sources, and the fee benchmark is set in one place. But the scenario run's own assumptions are still
-      constants in notebook 12: ADU_SQ_FT, SMALL_HOUSE_RATIO, SMALL_BUILDING_RATIO, OPERATING_ADU, VALUE_CASES,
-      the tax flag at twice the state rate, and the 12% CV rule. The 100-loan minimum is a default argument in
-      code. A policymaker reading parameters.yaml would not see them.
-    fixes:
-      - "Move these into config/parameters.yaml (or the state packs) with source, range and label."
+- id: PRIN-3
+  verdict: partly
+  evidence:
+  - docs/MODEL_AND_ASSUMPTIONS.md:24
+  - docs/MODEL_AND_ASSUMPTIONS.md:36
+  - docs/MODEL_AND_ASSUMPTIONS.md:53
+  - config/parameters.yaml:257
+  - config/parameters.yaml:75
+  - design/mockups/v5/js/how.js:42
+  reasoning: 'Assumptions are allowed "provided those assumptions are clearly described and justified". The assumptions
+    table (lines 24-38) is complete for everything that existed before today, with values, ranges, rationale and
+    sources. Two assumptions behind the headline fee-cut result are not in the deliverable. (a) The D-144/D-145
+    price rule: each building type has its own price, never below its cost; apartments are priced at construction
+    plus soft costs plus a 15% margin, with no land. Line 36 says only "$25,000 a home", and step 4 (line 53) still
+    says "a new home''s price". (b) Builders keep the whole saving (fee_cut_land_absorption 0, range 0-0.8). This
+    is described in the tool (how.js:42) but not justified; its source is "None yet". It also sits at the most favourable
+    end of its own range.'
+  fixes:
+  - 'Add a row to the assumptions table and a sentence to step 4 for the fee cut''s price: each type''s value, never
+    below its cost to build; apartments at construction plus soft costs plus required_margin (15%), without land,
+    so a floor (D-144, D-145, notebooks 15 and 16).'
+  - Add a row for the share of the cut absorbed by land prices (0, range 0 to 0.8). Either justify 0 with a source
+    or move the central value inside the range, and say who bears the cut.
+- id: SCOPE-1
+  verdict: meets
+  evidence:
+  - src/housing_model/assemble.py:68
+  - src/housing_model/scenarios.py:95
+  - tests/test_baseline.py
+  - tests/test_assemble.py
+  - notebooks/12_scenarios.ipynb:547
+  reasoning: 'Tools "should aggregate them to the state level". Every result is built county by county and summed
+    to the state. Reproduced: Arizona''s counties sum to 282,635 baseline homes over five years and New Mexico''s
+    to 39,717. New Mexico''s 13,448 permits with no county stay in the state total as a separate row. Tests check
+    the sum, and test_dials checks the dashboard against the model county by county.'
+  fixes: []
+- id: SCOPE-2
+  verdict: meets
+  evidence:
+  - docs/MODEL_AND_ASSUMPTIONS.md:27
+  - docs/MODEL_AND_ASSUMPTIONS.md:50
+  - docs/POLICY_SCENARIO_COMPARISON.md:16
+  - src/housing_model/baseline.py
+  - notebooks/14_baseline_window.ipynb
+  reasoning: '"all tools must estimate a baseline scenario, which models housing production under the current regulatory
+    and economic environment without policy changes." Tested code estimates the baseline: each county''s 2023-2025
+    average, held steady, one method for every state (D-143). Notebook 14 shows how the method was chosen. Reproduced:
+    Arizona about 56,500 homes a year (47,700 to 102,900 from the statewide ranges by type) and New Mexico 7,900
+    (6,800 to 13,400). Beyond the requirements: notebook 1''s stale figures are covered under JUDGE-M4. Arizona''s
+    baseline sits about 10% above its 2025 permits during a decline; notebook 14 says so, and one sentence in MODEL_AND_ASSUMPTIONS.md
+    would help a reader.'
+  fixes: []
+- id: SCOPE-3
+  verdict: meets
+  evidence:
+  - docs/POLICY_SCENARIO_COMPARISON.md:14
+  - docs/MODEL_AND_ASSUMPTIONS.md:14
+  - src/housing_model/assemble.py
+  - notebooks/12_scenarios.ipynb:524
+  reasoning: '"A Submission must model a baseline scenario plus at least three of the five benchmark policy scenarios
+    ... aggregated to the state level." The baseline, ADUs (SCN-1), 2-6 homes (SCN-2) and the fee cut (SCN-5) run
+    for Arizona and New Mexico from tested code and are summed to the state. The fee cut uses the Handbook''s $50,000
+    benchmark and 50% cut (config/states/AZ.yaml:25).'
+  fixes: []
+- id: SCOPE-5
+  verdict: meets
+  evidence:
+  - docs/MODEL_AND_ASSUMPTIONS.md:18
+  reasoning: Teams "must clearly define and justify that choice". The outcome is homes permitted (Census BPS), counted
+    as extra homes over 2026-2030 against the baseline. The choice is justified (consistent in every state) and
+    its limits are stated (permits run ahead of completions; ADUs are undercounted).
+  fixes: []
+- id: SCOPE-6
+  verdict: partly
+  evidence:
+  - docs/POLICY_SCENARIO_COMPARISON.md:28
+  - docs/POLICY_SCENARIO_COMPARISON.md:36
+  - docs/POLICY_SCENARIO_COMPARISON.md:47
+  - docs/MODEL_AND_ASSUMPTIONS.md:72
+  - notebooks/12_scenarios.ipynb:545
+  reasoning: 'For each scenario teams should show how outputs change, "What drives the differences (assumptions,
+    data, model mechanics)", "How sensitive the results are to key inputs and assumptions", and "What the model
+    cannot tell policymakers about the scenario." Changes against the baseline are shown for every scenario. Notebook
+    12 section 7 now includes the ADU cost and size. Three gaps remain. (1) For the fee cut, the explanation of
+    what drives it is out of date: line 36 says the saving is divided by a house''s price, but since D-145 each
+    building type has its own price, and that change alone raised Arizona''s result from 14,790 to 19,410. (2) The
+    fee cut''s sensitivity covers only the supply response. The land-absorption share (0 to 0.8, on the Simulator)
+    is not reported, and the fee cut scales with one minus it. The range given (3,805 to 20,295) is stale. (3) "What
+    the Tool Cannot Say" (lines 47-54) is still general, not given for each scenario.'
+  fixes:
+  - 'Rewrite POLICY_SCENARIO_COMPARISON.md:36 for D-145: apartments are now priced separately, at cost plus a 15%
+    margin without land, which raises the fee cut''s effect.'
+  - Report the fee cut at land absorption 0, 0.4 and 0.8 beside the supply response, in notebook 12 section 7 and
+    both deliverables.
+  - 'Add one or two points per scenario under ''What the Tool Cannot Say''. Fee cut: the $50,000 benchmark is not
+    Arizona''s actual fees, and apartment prices are a floor. ADUs: permits may undercount, and some ADUs replace
+    existing space. 2-6 homes: the three-story limit and lot rules are assumed not to bind.'
+- id: SCN-1
+  verdict: meets
+  evidence:
+  - notebooks/12_scenarios.ipynb:12
+  - docs/POLICY_SCENARIO_COMPARISON.md:17
+  - config/parameters.yaml:84
+  - config/states/AZ.yaml:21
+  reasoning: '"Model the effect of allowing one ADU on parcels with existing single-family buildings. Assume detached
+    and semi-detached ADUs of at least 600 square feet are allowed, and no additional parking is required." The
+    scenario is modelled on single-family homes that current law (HB 2720, HB 2928) does not already cover: 379,000
+    in Arizona and every one in New Mexico. A 600 sq ft ADU is priced with no land and no parking, and the 600 to
+    875 sq ft size range is in the sensitivity table. Results are summed to the state.'
+  fixes: []
+- id: SCN-2
+  verdict: partly
+  evidence:
+  - docs/POLICY_SCENARIO_COMPARISON.md:18
+  - config/states/AZ.yaml:27
+  - notebooks/12_scenarios.ipynb:537
+  - docs/MODEL_AND_ASSUMPTIONS.md:65
+  reasoning: '"Model the effect of allowing 2-6 dwelling units on parcels currently restricted to single-family
+    use, with building heights up to three stories." Fixed: eligibility now follows HB 2721''s coverage. A one-mile
+    circle around each large city''s downtown is taken out, so about 2.18 of 2.21 million Arizona single-family
+    homes are newly reached, and the estimate is stated as a limit (line 65). Still open: the three-story condition.
+    max_stories: 3 is set in config but used nowhere. Neither deliverable says the typical 2-6 home building fits
+    within three stories, or that height, setbacks and lot coverage are assumed not to bind. The Handbook lets teams
+    make that assumption, but under PRIN-3 it must be stated.'
+  fixes:
+  - State in MODEL_AND_ASSUMPTIONS.md (assumptions table) that 2-6 home buildings on a typical lot fit within three
+    stories, and that setbacks and lot coverage are assumed not to bind, or show where max_stories enters.
+- id: SCN-3
+  verdict: cannot_assess
+  evidence: []
+  reasoning: '"Teams should define major transit stops and justify their transit proximity threshold." The transit
+    scenario was not chosen (D-132; MODEL_AND_ASSUMPTIONS.md:14), so there is nothing to assess.'
+  fixes: []
+- id: SCN-4
+  verdict: cannot_assess
+  evidence:
+  - docs/MODEL_AND_ASSUMPTIONS.md:14
+  - docs/POLICY_SCENARIO_COMPARISON.md:20
+  reasoning: '"Specify assumptions about developer-provided parking in the absence of mandates." The parking scenario
+    is not modelled until its two inputs have a source (D-132, O-18). If it is added, the deliverables must state
+    the assumption about developer-provided parking.'
+  fixes: []
+- id: AVOID-1
+  verdict: meets
+  evidence:
+  - notebooks/12_scenarios.ipynb:524
+  - docs/MODEL_AND_ASSUMPTIONS.md:80
+  - docs/MODEL_AND_ASSUMPTIONS.md:12
+  reasoning: '"State- or region-level breadth and policy relevance will be prioritized over parcel-level granularity."
+    Results are by county and state for Arizona and New Mexico, and the Simulator gives rough results for every
+    state from national data (D-140). The deliverable rules out parcel predictions.'
+  fixes: []
+- id: AVOID-2
+  verdict: meets
+  evidence:
+  - config/preregistration.yaml:6
+  - src/housing_model/scenarios.py
+  - notebooks/13_profit_and_permits.ipynb
+  reasoning: '"Machine learning approaches are welcome, but only if they include meaningful interpretability and
+    explainability components." The model uses no machine learning; it is arithmetic a reader can follow step by
+    step. Notebook 13''s regressions are plain, readable checks with standard errors.'
+  fixes: []
+- id: AVOID-4
+  verdict: meets
+  evidence:
+  - docs/POLICY_SCENARIO_COMPARISON.md:24
+  - notebooks/12_scenarios.ipynb:524
+  - src/housing_model/assemble.py:283
+  reasoning: '"We prefer tools that present results as estimates, ranges, or sensitivity analyses rather than single-point
+    forecasts that claim precision." Every scenario is shown as a central value with a low-to-high range, plus a
+    one-at-a-time sensitivity table. The Simulator''s sliders let a reader move each assumption. Beyond the requirements:
+    POLICY_SCENARIO_COMPARISON.md:16 still gives the baseline without its range.'
+  fixes: []
+- id: JUDGE-T1
+  verdict: meets
+  evidence:
+  - docs/MODEL_AND_ASSUMPTIONS.md:46
+  - design/mockups/v5/js/how.js:36
+  - src/housing_model/projects.py:205
+  - src/housing_model/projects.py:267
+  reasoning: '"Assumptions, model architecture, and logic are clearly defined and interpretable." The five-step
+    method is set out in the deliverable. The tool''s "How we calculated these numbers" gives each formula with
+    its sources, including today''s per-type fee-cut price. The code documents each step (prices_by_type, blended_price).
+    The deliverable''s step 4 lags the code; that is judged under PRIN-3 and JUDGE-M4.'
+  fixes: []
+- id: JUDGE-T4
+  verdict: meets
+  evidence:
+  - src/housing_model/assemble.py:283
+  - notebooks/12_scenarios.ipynb:545
+  - docs/MODEL_AND_ASSUMPTIONS.md:69
+  - design/mockups/v5/js/policy.js:71
+  - notebooks/16_apartment_values.ipynb
+  reasoning: '"Sensitivity considerations: how changes in inputs affect outputs." Fixed: section 7 varies uptake,
+    soft costs, the value of new homes, the ramp, the ADU cost ratio and size, and the supply response one at a
+    time. Notebook 16 tests apartment values from rents. The Simulator lets a reader move every assumption, including
+    land absorption. Gaps in what the deliverables report, and their stale numbers, are judged under SCOPE-6, JUDGE-P2
+    and JUDGE-M4.'
+  fixes: []
+- id: JUDGE-M1
+  verdict: partly
+  evidence:
+  - src/housing_model/projects.py:184
+  - src/housing_model/projects.py:242
+  - config/parameters.yaml:257
+  - notebooks/16_apartment_values.ipynb
+  - notebooks/13_profit_and_permits.ipynb
+  - docs/MODEL_AND_ASSUMPTIONS.md:52
+  reasoning: '"Alignment with economic and land-use logic." All five problems from the last review are fixed or
+    settled with evidence: the net public cost, every county judged, HB 2721 eligibility, the low rate held flat,
+    and the yes-or-no switch (notebook 13, D-141). Today''s changes are sound in principle. Where builders keep
+    building, price is at least cost (D-144), and pricing each building type is right, because a flat saving is
+    a larger share of a cheaper home. Two points remain. (1) Incidence: the model assumes builders keep the whole
+    $25,000 (fee_cut_land_absorption 0). Standard incidence reasoning, and the parameter''s own range, say part
+    of a fee cut can be capitalised into land prices where land is scarce. 0 is the end of the range most favourable
+    to the fee cut, and it has no source. (2) The apartment "cost floor" leaves out land (projects.py:242). It is
+    therefore below the true cost, and since the saving is divided by it, the fee cut''s apartment response is biased
+    upward. The tool and notebook 15 say so; the deliverables do not. Checked: the 15% margin moves Arizona''s fee
+    cut by only -2% to +2% across 10% to 20% (19,057 to 19,799), so it is not a concern.'
+  fixes:
+  - Set a central land-absorption share inside its range with a source (or justify 0 for fast-growing, land-rich
+    markets), and show 0 to 0.8 as a sensitivity.
+  - Add land to the apartment price (the county's lot value per acre times a typical apartment density, or a land
+    share of cost), or state in both deliverables that the fee cut's apartment response is an upper estimate.
+- id: JUDGE-M2
+  verdict: partly
+  evidence:
+  - config/parameters.yaml:203
+  - config/parameters.yaml:257
+  - config/parameters.yaml:75
+  - config/parameters.yaml:248
+  - docs/MODEL_AND_ASSUMPTIONS.md:61
+  reasoning: '"Validity of parameter choices." Most parameters now have a source, a range and a label, and the new-unit
+    premium is floored at 1. Still open: (1) The supply response (central 1.0), which sets the fee cut in proportion,
+    still waits for a person to check R31, R32, R43 and R44 (D-112; parameters.yaml:210). (2) fee_cut_land_absorption
+    (0) and adu_share_new_homes (1.0) are "Assumed" with "None yet" as source, and both sit at the end of their
+    ranges that raises the results. (3) required_margin (15%) is a "Team assumption". It now sets apartment prices,
+    although its effect is small (see JUDGE-M1). (4) The 30% soft cost for homeowners and small builders has no
+    source (MODEL_AND_ASSUMPTIONS.md:61).'
+  fixes:
+  - Have a person check R31, R32, R43 and R44 before publishing the fee cut.
+  - Source, or move inside the range, fee_cut_land_absorption and adu_share_new_homes (expert questions 17-18).
+- id: JUDGE-M3
+  verdict: meets
+  evidence:
+  - config/parameters.yaml:57
+  - config/parameters.yaml:93
+  - config/parameters.yaml:203
+  - config/parameters.yaml:212
+  - docs/MODEL_AND_ASSUMPTIONS.md:52
+  reasoning: '"Reasonableness of sensitivity ranges." Fixed: the low uptake rate is held flat, so the low case no
+    longer double-counts the ramp. Notebook 7''s 0.95 to 1.32 ADU cost range is now carried into the results. Every
+    central value sits inside its range: uptake (ADU 1.7 within 0.44-2.6; 2-6 homes 0.8 within 0.2-2.7), the supply
+    response (1.0 within 0.3-1.6, from neighbourhood to metro estimates), soft costs (0.30 within 0.20-0.35) and
+    the margin (0.15 within 0.10-0.20). Beyond the requirements: the land-absorption range (0 to 0.8) has no source
+    and its central value is at one end; see JUDGE-M1 and JUDGE-M2.'
+  fixes: []
+- id: JUDGE-M4
+  verdict: partly
+  evidence:
+  - docs/MODEL_AND_ASSUMPTIONS.md:72
+  - docs/POLICY_SCENARIO_COMPARISON.md:32
+  - docs/POLICY_SCENARIO_COMPARISON.md:45
+  - docs/POLICY_SCENARIO_COMPARISON.md:36
+  - docs/POLICY_SCENARIO_COMPARISON.md:39
+  - notebooks/12_scenarios.ipynb:543
+  - notebooks/12_scenarios.ipynb:545
+  - notebooks/01_permits_baseline.ipynb:356
+  - docs/POLICY_SCENARIO_COMPARISON.md:29
+  - design/mockups/v5/js/pages.js:79
+  reasoning: '"Internal consistency." The model, notebook 12''s table and finding 1, and the dashboard data all
+    agree (19,412; 5,240; 1,082; 282,635; $339,000 and $293,000 per extra home; taxes $33.6 million), and the dials
+    test passes. Every inconsistency from the last review is fixed. New ones come from today''s changes: (1) The
+    fee cut''s range is given as 3,805 to 20,295 in MODEL_AND_ASSUMPTIONS.md:72, POLICY_SCENARIO_COMPARISON.md:32
+    and notebook 12 finding 6, but the model now gives 5,824 to 31,059. As a result, POLICY_SCENARIO_COMPARISON.md:32
+    and :45 claim the fee cut''s low end is below the 2-6 central result, and the deliverable''s own table (line
+    28: 5,820) shows it is not. (2) POLICY_SCENARIO_COMPARISON.md:36 and notebook 12 finding 6 say the saving is
+    divided by a house''s price. This contradicts D-145 and notebook 12''s own finding 2. (3) The model judges that
+    Los Alamos''s typical ADU pays (+$15,490; it supplies the gap between New Mexico''s ADU low of 1,438 and its
+    central of 1,461). POLICY_SCENARIO_COMPARISON.md:39 says "no county''s typical ADU ... pays", and notebook 12
+    finding 5 says New Mexico''s counties are judged and "none pays". (4) Notebook 1''s Findings header gives 56,500
+    homes a year, but its baseline paragraph (line 356) still gives 46,000 (33,400 to 112,800). The current run
+    gives 56,500 (47,700 to 102,900). (5) Small: "6 of the 14 Arizona counties with data" (POLICY_SCENARIO_COMPARISON.md:29)
+    when all 15 are judged now; the Research tab says the fading trend would lower the fee cut by 15% (pages.js:79),
+    where D-143 and notebook 14 say 16%.'
+  fixes:
+  - 'Replace 3,805 to 20,295 with 5,824 to 31,059 in MODEL_AND_ASSUMPTIONS.md:72 and notebook 12 finding 6. Rewrite
+    POLICY_SCENARIO_COMPARISON.md:32 and :45: the ranges overlap because the 2-6 scenario''s high end (21,822) is
+    above the fee cut''s central (19,412) and the fee cut''s low (5,824) is only just above the 2-6 central.'
+  - Delete the 'divided by a house's price' sentences (POLICY_SCENARIO_COMPARISON.md:36, notebook 12 finding 6)
+    and describe D-145 instead.
+  - Say that Los Alamos's ADU pays (POLICY_SCENARIO_COMPARISON.md:39, notebook 12 finding 5), and update notebook
+    1's baseline paragraph to the 3-year average.
+  - 'Beyond the requirements: add a test that checks the numbers quoted in the deliverables against the model''s
+    output, so the documents cannot drift again.'
+- id: JUDGE-P1
+  verdict: partly
+  evidence:
+  - docs/POLICY_SCENARIO_COMPARISON.md:36
+  - docs/POLICY_SCENARIO_COMPARISON.md:37
+  - docs/POLICY_SCENARIO_COMPARISON.md:38
+  - docs/POLICY_SCENARIO_COMPARISON.md:39
+  reasoning: '"Drivers behind differences across scenarios." Good on reach and economics. The fee cut reaches every
+    project; the zoning reforms reach newly eligible lots at a rate set by whether projects pay; duplexes do better
+    than ADUs and larger small buildings (the duplex-to-triplex jump is explained piece by piece); eligibility is
+    now named as a driver. Two drivers are misstated. The fee cut''s size now depends on apartments priced separately,
+    which is about a third of Arizona''s baseline and alone raised the result by 31%, but line 36 says the opposite.
+    New Mexico''s ADU result is described as entirely low-rate, when Los Alamos gets the central rate.'
+  fixes:
+  - 'Rewrite line 36: the fee cut is large partly because a $25,000 saving is a bigger share of an apartment''s
+    price (cost plus margin), and give the share of the result that comes from buildings of 5 or more.'
+  - Correct line 39 for Los Alamos.
+- id: JUDGE-P2
+  verdict: partly
+  evidence:
+  - docs/POLICY_SCENARIO_COMPARISON.md:41
+  - docs/POLICY_SCENARIO_COMPARISON.md:45
+  - config/parameters.yaml:257
+  - design/mockups/v5/js/dials.js:75
+  reasoning: '"Which assumptions matter most, with evidence they are reasonable." Uptake, soft costs, the value
+    of new homes, the ADU cost and size, and the supply response are ranked and sourced. Two gaps. (1) The ranking
+    leaves out the share of the cut absorbed by land prices. It scales the fee cut exactly as the supply response
+    does (one minus 0.8 cuts it by 80%), it is set at its most favourable value, and it has no evidence that it
+    is reasonable. (2) The ranking''s conclusion at line 45 rests on stale numbers ("At its low end the fee cut
+    brings fewer homes than the 2-6 scenario''s central result"): 5,824 against 5,240 says otherwise.'
+  fixes:
+  - Add land absorption to 'Which Assumptions Matter Most', with its effect (Arizona about 19,400 at 0, 11,650 at
+    0.4, 3,880 at 0.8) and what evidence exists.
+  - Restate line 45 with the current numbers.
+- id: JUDGE-P3
+  verdict: meets
+  evidence:
+  - docs/MODEL_AND_ASSUMPTIONS.md:58
+  - docs/MODEL_AND_ASSUMPTIONS.md:76
+  - docs/POLICY_SCENARIO_COMPARISON.md:47
+  - design/mockups/v5/js/results.js:190
+  reasoning: '"What the model cannot say, and where it can be appropriately applied." Both deliverables cover the
+    limits (few uptake precedents, soft costs, rural fallbacks, gross homes, a floor on taxes, HB 2721 estimated),
+    what the tool cannot say (rents, net public cost, parcels, timing, implementation), and who should and should
+    not use it. The tool adds an outliers table and the rules it does not test. Beyond the requirements: add that
+    apartment prices are a floor, so the fee cut''s apartment response is an upper estimate (see JUDGE-M1).'
+  fixes: []
+- id: JUDGE-P4
+  verdict: meets
+  evidence:
+  - docs/MODEL_AND_ASSUMPTIONS.md:12
+  - docs/MODEL_AND_ASSUMPTIONS.md:62
+  - docs/MODEL_AND_ASSUMPTIONS.md:64
+  - notebooks/15_outliers.ipynb
+  - design/mockups/v5/js/results.js:196
+  reasoning: 'Participants "demonstrating the ability to apply their methodology to states with less complete data
+    will be judged more favorably". Fixed: New Mexico runs end to end on national data alone. Its 15 counties without
+    a construction value now use the state''s and are judged like the rest, and rural fallbacks are flagged. D-140
+    and notebook 15 extend the same code to every state, with outliers handled by stated rules and the limits of
+    states without their laws said plainly (ADU results an upper bound). The thin-data limits are stated: a third
+    of New Mexico''s permits have no county, and values are below cost in 25 of its 33 counties.'
+  fixes: []
+- id: TG-35
+  verdict: meets
+  evidence:
+  - docs/MODEL_AND_ASSUMPTIONS.md:46
+  - docs/POLICY_SCENARIO_COMPARISON.md:32
+  - notebooks/13_profit_and_permits.ipynb
+  reasoning: 'The template says: "The challenge is methodology-agnostic. Favor clarity and honest, policy-relevant
+    insight over forecasting complexity." The model is plain arithmetic. The baseline is the simplest method that
+    tested best nationally. A smoother uptake link was tested and rejected because the data could not support it
+    (notebook 13). The deliverables now say plainly that the top of the ranking is not robust. The stale numbers
+    supporting that statement are judged under JUDGE-M4.'
+  fixes: []
+- id: TG-36
+  verdict: meets
+  evidence:
+  - src/housing_model/assemble.py:57
+  - config/parameters.yaml:84
+  - config/parameters.yaml:93
+  - config/parameters.yaml:257
+  - src/housing_model/projects.py:205
+  reasoning: 'The template asks to "Keep assumptions explicit, named, and separated from mechanics" with "clear
+    parameter definitions." Fixed: the scenario run now reads its assumptions from config/parameters.yaml by name
+    (ADU size and cost ratio, operating cost, premium share, reliability CV, loan minimum, tax flag, margin, absorption),
+    each with unit, label, source and range. The code is generated from the notebook and tested against it. Beyond
+    the requirements: a few rules are still literals in src/housing_model/assemble.py: D-145''s "half the state''s
+    declared cost" (line 147), the 50% mobile-home rule (line 125), and SOFT_CASES (line 169), which repeats soft_cost_share''s
+    range instead of reading it.'
+  fixes: []
