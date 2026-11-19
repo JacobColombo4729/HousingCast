@@ -234,7 +234,7 @@ const POLICY = (function(){
     <label class="xb-l">State <select id="ex-state">${stateOpts}</select></label>
     <label class="xb-l">Policy scenario <select id="map-scn"><option value="status">Status quo</option><option value="adu">Accessory dwelling units</option><option value="mid">Missing middle: 2 to 6 homes per lot</option><option value="fee">Development fee reduction</option></select></label>
     <span class="row" style="gap:6px"><span class="xb-l">Economic scenario</span><span class="seg" role="group" aria-label="Economic scenario (coming)" title="Coming soon"><button disabled>Unfavorable</button><button disabled aria-pressed="true">Baseline</button><button disabled>Favorable</button></span><span class="foot" style="margin:0">coming</span></span>
-    <span class="row" style="gap:6px"><span class="xb-l">Unit</span><span class="seg" role="group" aria-label="Map unit" id="map-unit"><button data-u="total" aria-pressed="true">Total</button><button data-u="net" aria-pressed="false">Net</button><button data-u="percent" aria-pressed="false">Percent</button><button data-u="change" aria-pressed="false" title="Homes permitted a year against 2025, the last Census year">Change vs. 2025</button><button data-u="pencil" aria-pressed="false" title="What the typical project leaves (or falls short) per home, for the chosen reform">Does it pencil?</button><button data-u="why" aria-pressed="false" title="Whether the obstacle is the law or the economics">Why not here?</button><button data-u="gap" aria-pressed="false" title="How much per home the typical project is short of paying for itself">Gap to break-even</button></span></span>
+    <span class="row" style="gap:6px"><span class="xb-l">Unit</span><span class="seg" role="group" aria-label="Map unit" id="map-unit"><button data-u="total" aria-pressed="true">Total</button><button data-u="net" aria-pressed="false">Net</button><button data-u="percent" aria-pressed="false">Percent</button><button data-u="change" aria-pressed="false" title="Homes permitted a year against the baseline: 2025, the last Census year">Change vs. Baseline</button><button data-u="pencil" aria-pressed="false" title="What the typical project leaves (or falls short) per home, for the chosen reform">Does it pencil?</button><button data-u="why" aria-pressed="false" title="Whether the obstacle is the law or the economics">Why not here?</button><button data-u="gap" aria-pressed="false" title="How much per home the typical project is short of paying for itself">Gap to break-even</button></span></span>
   </div>
   <div id="ex-roughnote" class="limits hidden" style="margin:12px 0"></div>
   <div id="ex-other" class="hidden"></div>
@@ -247,8 +247,8 @@ const POLICY = (function(){
       <div class="card hidden" id="history" style="margin-bottom:20px"></div>
       <div class="grid cols">
         <div class="card" style="position:relative">
+          <div id="maplegend" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:12px;line-height:1.4"></div>
           <svg id="azmap" viewBox="0 0 520 560" role="img" aria-label="State map: counties shaded by homes permitted, under the policy scenario and unit chosen above"></svg>
-          <div id="maplegend" style="position:absolute;left:14px;top:14px;max-width:290px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.4;box-shadow:0 4px 14px rgba(0,0,0,.10)"></div>
           <div class="tip" id="maptip"></div>
         </div>
         <div class="card ty" id="thisyear" aria-live="polite"></div>
@@ -431,7 +431,21 @@ const POLICY = (function(){
     drawMapLegend();
   }
   /** The legend card on the map: exactly what is shaded, and the colour scale. */
+  /** Lay the key out in a row: what is shaded, then its colour scale, then any note, left to right. */
   function drawMapLegend(){
+    drawMapKey();
+    const el=document.getElementById("maplegend"), kids=[...el.children];
+    if(kids[0]) kids[0].style.flex="1 1 200px";
+    const bar=kids.find(k=>(k.getAttribute("style")||"").includes("height:10px"));
+    if(bar){ const box=document.createElement("div"); box.style.flex="0 0 220px"; const labels=bar.nextElementSibling;
+      bar.before(box); box.appendChild(bar); if(labels){ box.appendChild(labels); labels.style.whiteSpace="nowrap"; labels.style.gap="8px"; labels.style.fontSize="11px"; } bar.style.margin="0 0 3px"; }
+    // The note on small counties sits right after what is shaded, before the scale.
+    const note=[...el.children].find(k=>k.textContent.startsWith("Fewer than"));
+    if(note && kids[0]){ kids[0].after(note); note.style.flex="1 1 170px"; }
+    [...el.children].slice(1).forEach(k=>{ if(k.style.marginTop) k.style.marginTop="0"; if(!k.style.flex) k.style.flex="0 1 auto"; });
+  }
+  /** The key's content: exactly what is shaded, and the colour scale. */
+  function drawMapKey(){
     if(ECON.has(mapUnit)){ const el=document.getElementById("maplegend"), scn=esc(SCN_NAME[mapScn]), set = !atDefaults(mapScn) ? " as set below" : "";
       const what = mapScn==="fee" ? "a typical new house, after the fees left" : mapScn==="adu" ? "a typical ADU (the homeowner's loan test)" : "the best 2-6 home building size, per home";
       if(mapUnit==="why"){ el.innerHTML = `<div><b>What limits ${scn}</b>${set}, county by county (today's costs and values)</div>`+
@@ -447,9 +461,9 @@ const POLICY = (function(){
         <div style="display:flex;gap:6px;align-items:center;margin-top:6px;color:var(--ink-2)"><i style="width:12px;height:12px;border-radius:3px;background:${WHY.pays[1]}"></i><span>Already pays for itself</span></div>`; return; }
     if(mapUnit==="change"){ const m=CSCALE.domain()[2], el=document.getElementById("maplegend"), scn=mapScn==="status"?"Status quo":esc(SCN_NAME[mapScn]);
       const set = mapScn!=="status" && !atDefaults(mapScn) ? " as set below" : "", when = year===FIVE ? `a year in ${O}-${END}` : `in ${year}`;
-      el.innerHTML = `<div><b>Change in homes permitted</b> ${when} under <b>${scn}</b>${set}, against ${LAST_HIST} (Census)</div>
+      el.innerHTML = `<div><b>Change in homes permitted</b> ${when} under <b>${scn}</b>${set}, against the baseline (${LAST_HIST}, the last Census year)</div>
         <div style="height:10px;border-radius:5px;margin:8px 0 3px;background:linear-gradient(90deg,${CSCALE(-m)},${CSCALE(0)},${CSCALE(m)})"></div>
-        <div style="display:flex;justify-content:space-between;color:var(--ink-2)"><span>−${Math.round(m)}% or less</span><span>no change</span><span>+${Math.round(m)}% or more</span></div>${smallNote()}`; return; }
+        <div style="display:flex;justify-content:space-between;color:var(--ink-2)"><span>≤ −${Math.round(m)}%</span><span>no change</span><span>≥ +${Math.round(m)}%</span></div>${smallNote()}`; return; }
     const cm=CSCALE.domain()[1], el=document.getElementById("maplegend"), scn=mapScn==="status"?"":esc(SCN_NAME[mapScn]);
     const set = mapScn!=="status" && !atDefaults(mapScn) ? " as set below" : "";
     const per = year===FIVE ? `over ${O}-${END}` : "per year";
