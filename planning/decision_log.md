@@ -1018,6 +1018,16 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-127 · New-home value: anchored to actual sales (option C); adoption in code awaits the findings
+- **Date:** 2026-11-19 (chosen 2026-11-18) · **Decided by:** Jacob · **Settles:** none
+- **Decision:** A typical new house's value is set by actual sales, not owners' estimates: the Survey of Construction's weighted median sale price of new homes in the state's Census division, times the county's ACS value of homes built since 2020 over the division's average (weighted by new owner-occupied homes). A county uses its own ACS figure only if Esri rates both its value and its count of new owner-occupied homes high reliability (coefficient of variation 12% or less, R38) and fewer than half those homes are mobile homes; otherwise its median value of all homes times its state's new-to-all ratio. Maricopa's actual first sales (Assessor's Residential Master, Arizona layer) test it: within 7% (notebook 5). The method replaces the pooled premium in `src/` only after Jacob approves notebook 5's findings (D-124).
+- **Why:** owners' estimates run above sale prices (16% in Maricopa); the pooled premium overvalued Maricopa by 37%; anchoring to sales came within 7% using national data alone.
+- **Alternatives considered:** keep the premium per state (option A); ACS homes built since 2020 alone (option B; 16% high in Maricopa).
+- **Reversibility:** easy.
+- **Where:** `notebooks/05_building_costs.ipynb`, `scripts/get_data.sh` (Maricopa Residential Master), `planning/claims_ledger.md`.
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
@@ -1041,12 +1051,15 @@ Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
 | O-01 | Population count for Arizona coverage [9] | Which count defines "above 75,000": state (OEO) estimates, Census 2024 estimates (now in the League file) or ACS; test both | Plan v4 | No |
 | ~~O-07~~ | ~~Arizona statute PDFs~~ | **Settled by D-068:** all of `materials/` is git-ignored | Next steps | No |
 | O-08 | Fee threshold in records requests | Amount above which cities must send an estimate (drafts use $50) | Records request drafts | No |
-| O-09 | Small-house ratio for ADUs: central value | 1.06 (every house), about 1.16 (midpoint) or 1.26 (without capped values); range 1.06 to 1.26 either way | Notebook 7 | Yes (ADU scenario) |
+| O-09 | Small-house ratio for ADUs: central value | Within Census divisions: 1.03 (every house) to 1.18 (without capped values); range with sampling about 0.95 to 1.32 | Notebook 7 | Yes (ADU scenario) |
 | O-10 | Arizona's 3-4 unit small-building ratio | 0.75 as measured, or noted as the figure most affected by one year (2022) | Notebook 7 | No |
-| O-11 | ADU size | 600 sq ft (scenario minimum) everywhere; Mesa's detached median (873 sq ft) as Arizona's local layer; or read sizes from Mesa's permit descriptions first | Notebook 7 | Yes (ADU scenario) |
+| O-11 | ADU size | A modelling choice (SCN-1 sets what rules must allow, not the size). Arizona: Mesa's detached ADUs about 600 (recorded, no garage or patio) to 875 sq ft (living area stated); a national default to source | Notebook 7 | Yes (ADU scenario) |
 | O-12 | Bedrooms an ADU and a 2-6 home unit rent like | ADU: 1-bedroom or studio; 2-6 homes: 2- or 3-bedroom | Notebook 8 | Yes (ADU and middle housing) |
 | O-13 | Missing or unreliable county rents | The state's renter-weighted ratio × the county's median rent, or the median rent unadjusted | Notebook 8 | Yes (New Mexico) |
 | O-14 | Cap rate and operating costs for rent-based values | Assumption dials (D-125); defaults and ranges To source: published surveys, `planning/expert_questions.md` 1-2, or measured from Maricopa's sales of 2-4 unit buildings | Claims ledger | Yes (ADU and middle housing) |
+| O-15 | D-119's single-family soft costs and margin | A new Maricopa home leaves 12.8% of its price for soft costs and margin under the fee benchmark, against 21.7% needed for 10% and 15% (notebook 5, finding 8): lower soft costs, a lower margin, a range, or an expert's figures | Notebook 5 | Yes (single-family pencil results) |
+| O-16 | Utilities in gross rent | Convert ACS gross rent to what owners collect (contract over gross: Arizona about 0.875), or count utilities as an operating cost; not both | Notebook 8 | Yes (ADU and middle housing values) |
+| O-17 | Property taxes added back | County effective rates (median taxes over median value), statewide rate as fallback for unreliable or flagged counties; all owner-occupied homes or mortgaged homes; confirm Arizona's treatment of new homes and rentals | Notebook 10 | Yes (legislator's ROI, D-126) |
 
 ## Already settled by entries above
 

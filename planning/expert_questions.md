@@ -18,10 +18,19 @@ Home Builders Association of Central Arizona and the Arizona Multihousing Associ
    duplex, a fourplex) in Phoenix and Tucson? Is it close to the roughly 5% reported for larger Phoenix
    apartment buildings, or higher? *Ledger: cap rate, To source.*
 2. **Operating costs.** What share of rent goes to vacancy, property taxes, insurance, maintenance and
-   management for a small rental? *Ledger: operating costs, To source.*
+   management for a small rental? The Rental Housing Finance Survey gives about $3,240 a home a year for 2 to 4
+   unit buildings, nationally, excluding property taxes (notebook 9): does that match Arizona? *Ledger: operating
+   costs.*
 3. **New against existing rents.** How much more does a newly built 1-bedroom ADU or a 2-bedroom duplex
    home rent for than the typical existing home of that size? (The model uses ACS rents of all rented homes,
    mostly older, so it likely undervalues new ones.) *Ledger: rent by home size.*
+
+## 1b. Uptake (planner, economist)
+
+- **How fast are newly allowed homes built?** The model uses 2.6 a year per 1,000 single-family homes, at the
+  top of its range (0.8 to 2.7) and mixing a net rise (California) with gross totals (Portland, Minneapolis).
+  Is that a reasonable rate for Arizona's cities, for ADUs and for 2 to 6 home buildings separately? Do
+  homeowners decide on an ADU the way a builder decides on a project? *Ledger: uptake of newly allowed homes.*
 
 ## 2. Construction costs (builder, ADU builder)
 
