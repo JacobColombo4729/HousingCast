@@ -1038,6 +1038,16 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-129 · Property taxes added back: the simple Census rate, shown as a conservative estimate
+- **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** O-17
+- **Decision:** Keep the property taxes added back in the legislator's result (D-126), in its simple form: new homes × their value × the county's effective rate (ACS median taxes paid over median value, notebook 10). Show it as a conservative estimate ("at least"), with the two reasons it is likely low, and as gross revenue, not net fiscal impact. No state-law calculation now; that check goes to `planning/future_work.md`.
+- **Why:** without it, a reform that costs the public money (a fee cut) has nothing on the other side; the simple version is already built. The rate comes from owner-occupied homes, and the state rules found so far all point the same way: in Arizona, rentals (class 4) do not get the homeowner rebate or the 1% primary tax cap that owner-occupied homes (class 3) get; in New Mexico, new construction is valued at full current value while older homes' values rise at most 3% a year. Both make the Census figure low for new rentals. A law-based check (48 counties' published rates, a rebate figure and Arizona's rule for new construction, none yet confirmed by a person) is too much work for a secondary output before the core is due (25 November).
+- **Alternatives considered:** a law-based check against the Census rate in Arizona and New Mexico; dropping property taxes from the legislator's result.
+- **Reversibility:** easy.
+- **Where:** `notebooks/10_property_tax_rates.ipynb`, `docs/guide/CORE_QUESTION.md`, `planning/claims_ledger.md`.
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
@@ -1069,7 +1079,7 @@ Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
 | O-14 | Cap rate and operating costs for rent-based values | Assumption dials (D-125); defaults and ranges To source: published surveys, `planning/expert_questions.md` 1-2, or measured from Maricopa's sales of 2-4 unit buildings | Claims ledger | Yes (ADU and middle housing) |
 | ~~O-15~~ | ~~D-119's single-family soft costs and margin~~ | **Settled by D-128** | Notebook 5 | No |
 | O-16 | Utilities in gross rent | Convert ACS gross rent to what owners collect (contract over gross: Arizona about 0.875), or count utilities as an operating cost; not both | Notebook 8 | Yes (ADU and middle housing values) |
-| O-17 | Property taxes added back | County effective rates (median taxes over median value), statewide rate as fallback for unreliable or flagged counties; all owner-occupied homes or mortgaged homes; confirm Arizona's treatment of new homes and rentals | Notebook 10 | Yes (legislator's ROI, D-126) |
+| ~~O-17~~ | ~~Property taxes added back~~ | **Settled by D-129** | Notebook 10 | No |
 
 ## Already settled by entries above
 

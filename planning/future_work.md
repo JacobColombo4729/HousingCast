@@ -48,3 +48,8 @@ snapshot went stale within days. The time is better spent on the cost engine and
 - **Valuing ADUs by what they add at resale** (Brueckner and Thomaz 2023 estimate 7-9% in Los
   Angeles; not checked by a person) and **2 to 6 home buildings sold as townhomes or condos**, as
   sensitivities beside the rent-based values.
+- **Property taxes by state law** (D-129): for Arizona and New Mexico, a new rental's tax as value ×
+  assessment ratio × published county rate (Arizona Department of Revenue; New Mexico Department of
+  Finance and Administration), rentals as rentals (Arizona class 4, no homeowner rebate; New Mexico new
+  construction at full value), compared with the Census rate to measure how low it runs. Needs the
+  official rebate figure and Arizona's valuation rule for new construction confirmed by a person.

@@ -27,10 +27,14 @@ not, it is a candidate for `planning/future_work.md`.
 - **Cost to the public:** measured where it is direct, such as fee revenue given up in a fee cut. Reforms
   that change what may be built (ADUs, 2 to 6 homes per lot, parking minimums) cost the public little
   directly; that is reported as such.
-- **Property taxes added back:** new homes × their value × the county's effective property tax rate. This is
-  gross revenue, not net fiscal impact: the services new homes need (schools, roads, water) are not measured,
-  and local levy limits and the taxation of rentals change how much revenue is actually collected.
-- **Developer return:** the change in a typical project's margin, per home, from the pro forma.
+- **Property taxes added back:** new homes × their value × the county's effective property tax rate, shown
+  as a conservative estimate ("at least", D-129): the rate comes from owner-occupied homes, and new rentals
+  likely pay more (Arizona rentals get no homeowner rebate; New Mexico values new homes at full value). This
+  is gross revenue, not net fiscal impact: the services new homes need (schools, roads, water) are not
+  measured, and local levy limits change how much revenue is actually collected.
+- **Developer return:** first, the change a policy makes in dollars per home, which needs no margin
+  assumption; then whether the project pays for itself, judged by who builds it (D-128): new houses against
+  what a typical new house leaves today, ADUs by a homeowner's test, 2 to 6 homes by a small investor's.
 - **How sure:** every figure carries a range, and the tool shows which assumptions drive it.
 
 *Recorded in the decision log as D-126 (2026-11-19).*
