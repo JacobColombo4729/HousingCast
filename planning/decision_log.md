@@ -1060,9 +1060,9 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ### D-131 · Small-building cost ratios: the median of each year's ratio (settles O-10)
 - **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** O-10
-- **Decision:** A state's small-building ratio (construction value per home in 2-unit or 3-4 unit buildings over that per one-unit home, Census permits 2021-2025) is the median of its five yearly ratios, not the pooled five-year figure; the 500-home rule for using the state's own ratio stays; the national ratio is computed the same way. Arizona's 3-4 unit ratio becomes 0.63 (pooled 0.75, pulled up by 1.19 in 2022), shown with a range from the national figure (0.54) to the pooled one (0.75). Why Arizona jumped in 2022 and runs above other states is expert question 2.
+- **Decision:** A state's small-building ratio (construction value per home in 2-unit or 3-4 unit buildings over that per one-unit home, Census permits 2021-2025) is the median of its five yearly ratios, not the pooled five-year figure; the 500-home rule for using the state's own ratio stays; the national ratio is computed the same way. Arizona's 3-4 unit ratio becomes 0.63 (pooled 0.75, pulled up by 1.19 in 2022), shown with a range from the national median year (0.53) to the pooled one (0.75). Why Arizona jumped in 2022 and runs above other states is expert question 2.
 - **Why:** one unusual year should not swing a state's answer, and a rule applied to every state needs no case-by-case judgement; the reviewer asked for a stability test (SCN-2).
-- **Alternatives considered:** the pooled 0.75; the national 0.54 for Arizona; a range only.
+- **Alternatives considered:** the pooled 0.75; the national 0.53 for Arizona; a range only.
 - **Reversibility:** easy.
 - **Where:** `notebooks/07_small_building_costs.ipynb`, `notebooks/11_pays_for_itself.ipynb`, `planning/expert_questions.md` (question 2).
 

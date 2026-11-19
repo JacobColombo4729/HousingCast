@@ -43,7 +43,7 @@ low" and why is enough.
 3. *(list #5)* **New against older rentals.** Do newly built rentals in the Valley rent for roughly a fifth more
    than the typical existing rental? Would a new duplex or backyard unit get that much, or less than a new
    apartment complex?
-4. *(list #4 / new houses)* **A new house's margin.** A typical new Maricopa house sells for about $510,000,
+4. *(new; D-128 line 1)* **A new house's margin.** A typical new Maricopa house sells for about $510,000,
    builders declare about $310,000 of construction on the permit, and the lot is about a sixth of the price.
    That leaves roughly 15% to 21% of the price for soft costs and profit after Phoenix's impact fees. Does that
    feel right for production builders here?
