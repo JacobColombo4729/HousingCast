@@ -242,7 +242,7 @@ const POLICY = (function(){
     <section style="padding-top:4px">
       <h2 id="maptitle"></h2>
       <div class="row" style="gap:10px;margin:0 0 12px;flex-wrap:wrap"><span class="xb-l">Year</span><span class="seg" role="group" aria-label="Year shown" id="yearbtns"></span>
-        <span class="seg" role="group" aria-label="How the numbers are made" style="margin-left:auto"><button id="howbtn">How we calculated these numbers →</button><button id="histbtn" aria-expanded="false" aria-controls="history">How well does this baseline forecast?</button></span></div>
+</div>
       <p class="foot" id="ex-originnote" style="margin-top:0"></p>
       <div class="card hidden" id="history" style="margin-bottom:20px"></div>
       <div class="grid cols">
@@ -503,7 +503,11 @@ const POLICY = (function(){
         return `<li><b>${NAMES[e.policy]||e.policy}:</b> ${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(bill)}</a>`:esc(bill)}${e.coverage?` <span style="opacity:.75">(${esc(e.coverage.split(";")[0])})</span>`:""}</li>`; }).join("")}</ul>`
       : `<p class="foot">${esc(D.name)}'s state law on these reforms has not been researched yet, so the model assumes it allows none of them: its ADU and 2-6 home results are an upper bound.</p>`;
     return `<div class="kicker" style="margin-top:14px">Current state law</div>${list}
-      <p class="foot" style="margin-top:12px"><a href="#research/how">How we calculated these numbers →</a></p>`;
+      <div class="kicker" style="margin-top:16px">About these numbers</div>
+      <nav class="aboutnums" aria-label="About these numbers">
+        <a href="#research/how"><span>How we calculated these numbers</span><span aria-hidden="true">→</span></a>
+        <a href="#" class="histlink" aria-controls="history"><span>How well does this baseline forecast?</span><span aria-hidden="true">→</span></a>
+      </nav>`;
   }
   function drawThisYear(){
     if(year===FIVE){ const D=st(), [lo,hi]=M.stateBaseRange(), el=document.getElementById("thisyear");
@@ -539,7 +543,7 @@ const POLICY = (function(){
     const D=st(), B=D.baseline, el=document.getElementById("history");
     // The method used is the same in every state (D-143); the state's own scores are shown beside it as evidence.
     const used = B.method, best = B.backtest.find(r=>r.method===used.method && r.years===used.years) || B.backtest[0];
-    el.innerHTML = `<div class="grid cols"><div><h3>Each forecast against what happened ${REAL}</h3><p class="sub">Standing in each year from 2009 to 2020, the chosen method forecast the next five years' total from the years before.</p><svg id="histchart" viewBox="0 0 520 240"></svg><div class="legend"><span><i style="background:var(--ink)"></i>Actual five-year total</span><span><i style="background:var(--data)"></i>Forecast</span></div></div>
+    el.innerHTML = `<button class="btn ghost small histclose" style="float:right">Close</button><div class="grid cols"><div><h3>Each forecast against what happened ${REAL}</h3><p class="sub">Standing in each year from 2009 to 2020, the chosen method forecast the next five years' total from the years before.</p><svg id="histchart" viewBox="0 0 520 240"></svg><div class="legend"><span><i style="background:var(--ink)"></i>Actual five-year total</span><span><i style="background:var(--data)"></i>Forecast</span></div></div>
       <div><h3>Which method forecast best</h3><p class="sub">Typical miss on ${fmt0(B.backtest[0].forecasts_scored)} of this state's county forecasts (lower is better). ✓ marks the method used in every state, chosen on every county in the country (notebook 14).</p>
       <div class="tablewrap"><table><thead><tr><th>Method</th><th class="n">Typical miss</th></tr></thead><tbody>${B.backtest.map(r=>`<tr${r===best?' style="font-weight:700"':""}><td>${r.method==="trend"?"Trend":r.method==="damped"?"Fading trend":"Average"}, last ${r.years} years${r===best?" ✓":""}</td><td class="n">${r.typical_miss.toFixed(2)}</td></tr>`).join("")}</tbody></table></div>
       <p class="foot">A flat average misses lasting growth or decline, as the chart shows. Why one method serves every state, and what Arizona's own best fit would change: notebook 14.</p></div></div>`;
@@ -629,8 +633,11 @@ const POLICY = (function(){
     document.getElementById("bracket").onchange=e=>{ showBracket=e.target.checked; updateNumbers(true); };
     document.getElementById("resetadj").onclick=()=>{ EST_DIALS(active).forEach(d=>settings[active][d.k]=defaultsNow[active][d.k]); compute(active); syncDials(active); updateNumbers(true); };
     document.getElementById("ex-state").onchange=e=>{ collapsed=true; location.hash = "policy/"+e.target.value; };
-    document.getElementById("howbtn").onclick=()=>{ location.hash="research/how"; };   // wired here: the server's security policy allows no inline handlers
-    document.getElementById("histbtn").onclick=e=>{ const h=document.getElementById("history"), open=h.classList.toggle("hidden")===false; e.currentTarget.setAttribute("aria-expanded",open); if(open) drawHistory(); };
+    // The side panel is redrawn with the year, so its "How well does this baseline forecast?" link is caught here:
+    // it opens the forecast check above the map and scrolls to it.
+    document.getElementById("history").addEventListener("click", e=>{ if(e.target.closest(".histclose")) document.getElementById("history").classList.add("hidden"); });
+    document.getElementById("thisyear").addEventListener("click", e=>{ if(!e.target.closest(".histlink")) return; e.preventDefault();
+      const h=document.getElementById("history"); h.classList.remove("hidden"); drawHistory(); h.scrollIntoView({behavior:"smooth", block:"start"}); });
     built=true;
   }
   /** Load state f into every part of the page. */
