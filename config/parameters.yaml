@@ -255,10 +255,10 @@ parameters:
     why: "Some ADU permits convert or legalize space that was already lived in; the Simulator's \"Share of ADUs that are new homes\"."
 
   fee_cut_land_absorption:
-    value: 0.0
+    value: 0.2
     low: 0.0
     high: 0.8
     unit: share of a fee cut absorbed by higher land prices instead of reaching builders
-    label: Assumed
-    source: "None yet: the model gives builders the whole saving (0.0); mockup v4 used 0.4 without a source. To ask experts (planning/expert_questions.md)."
+    label: Estimated
+    source: "D-146. Studies of fees and undeveloped land prices: about a tenth (Evans-Cowley et al. 2005, 43 Texas cities, R49), about a sixth for school fees and about half for water and sewer fees with none detectable for road, park and other fees (Burge 2014, Florida, R46, Tables 6 and 8), about all of it in one county (Ihlanfeldt and Shaughnessy 2004, Miami-Dade, R48); none or a rise in others (R45 pp. 5-6). Central 0.2 sits among them; the range spans none to most. Measured for fees imposed, applied in reverse to a cut."
     why: "Where land is scarce, sellers can capture part of a cost cut; only the rest changes what builders earn. The public still forgoes the whole cut. The Simulator's \"Share absorbed by higher land prices\"."

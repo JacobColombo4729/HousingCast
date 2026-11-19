@@ -25,11 +25,11 @@ Extra homes permitted over five years against the baseline, central (low to high
 
 | Scenario | Modeled effect vs. baseline | Confidence | Notes |
 | -------- | --------------------------- | ---------- | ----- |
-| Development Fee Reduction | Arizona +19,410 (5,820 to 31,060), about +6.9%; New Mexico +3,120 (936 to 4,992) | Medium | Most homes at central settings, but forgoes about $339,000 (Arizona) and $293,000 (New Mexico) of fees per extra home, net, because every home the baseline expects gets the cut |
+| Development Fee Reduction | Arizona +15,530 (4,660 to 24,850), about +5.5%; New Mexico +2,496 (749 to 3,994) | Medium | Most homes at central settings, but forgoes about $430,000 (Arizona) and $373,000 (New Mexico) of fees per extra home, net, because every home the baseline expects gets the cut |
 | Missing Middle (2-6 homes) | Arizona +5,240 (2,184 to 21,822); New Mexico +654 (654 to 6,529) | Low | Reaches 2.18 million Arizona single-family homes; duplexes do the work (they pay for themselves in 6 of Arizona's 15 counties, Maricopa by about $31,000 a home); 3-6 home buildings and New Mexico's fall short; costs the public little |
 | Accessory Dwelling Units | Arizona +1,082 (833 to 3,642); New Mexico +1,461 (1,438 to 6,287) | Low | The typical ADU pays for itself only in Maricopa (about $14,000 a home), where state law already allows ADUs in the large cities, and in New Mexico only in Los Alamos (about $15,500); costs the public little |
 
-**The ranking of the first two is not fully robust in Arizona.** Their ranges overlap: the 2-6 scenario's high end (21,822) is above the fee cut's central result (19,410), though the fee cut's low end (5,820) is just above the 2-6 scenario's central (5,240). The fee cut also assumes builders keep the whole saving; if part went into land prices, it would add fewer homes (see below). Per dollar of public cost, the zoning reforms rank first.
+**The ranking of the first two is not robust in Arizona.** Their ranges overlap: the fee cut's low end (4,660) is below the 2-6 scenario's central result (5,240), and the 2-6 scenario's high end (21,822) is above the fee cut's central (15,530). Per dollar of public cost, the zoning reforms rank first.
 
 # What Drives the Differences
 
@@ -43,7 +43,7 @@ Extra homes permitted over five years against the baseline, central (low to high
 - **Uptake rates for ADUs and 2-6 homes.** Low to high everywhere moves Arizona's 2-6 homes from 2,184 to 21,822 and its ADUs from 833 to 3,642 (notebook 12, section 7). With the supply response, they decide the ranking of the fee cut against 2-6 homes. These rest on a few precedents. The ranking of the two zoning reforms against each other could flip with them.
 - **Soft costs (30%) for homeowners and small builders**, **the value of new small homes** (today's buildings against the new-unit premium) and, for ADUs, **the ADU's cost and size**: together they decide which counties' projects pay for themselves and so get the central rate (Arizona's 2-6 homes 4,999 to 5,818 across the value cases).
 - **The supply response** sets the fee cut's result in proportion (0.3 to 1.6): 5,820 to 31,060 extra homes in Arizona.
-- **The share of the fee cut absorbed by land prices** scales it the same way. The model assumes none (builders keep the whole saving), the most favourable end of its 0 to 80% range, and no source sets it yet: at 40% Arizona's fee cut would add about 11,650 homes, at 80% about 3,880. A sourced value is being added; until then this is the fee cut's least defended assumption.
+- **The share of the fee cut absorbed by land prices** scales it the same way. Central 20%, from studies of fees and land prices: about a tenth in 43 Texas cities, a sixth (school fees) to a half (water and sewer fees) in Florida, all of it in one Florida county, none in others (R45-R49; D-146). With none, Arizona's fee cut would add about 19,400 homes; with 80%, about 3,880.
 
 # What the Tool Cannot Say
 
@@ -53,4 +53,5 @@ Extra homes permitted over five years against the baseline, central (low to high
 - **Places and parcels.** County results are only as good as county data; rural counties use state figures and are less certain. It does not predict permits on a particular lot.
 - **Timing within the five years**, and what happens after them, as uptake keeps building.
 - **How cities implement state laws.** The scenarios assume full adoption.
+- **Whether cutting fees always adds homes.** In Florida suburbs, impact fees for schools, roads and parks were found to raise home building, apparently by easing approvals (R47). Where fees fund what approval depends on, a cut may add fewer homes than the model says, or none.
 - **Rural home values run low.** Where a county's estimated new-house value is below its cost to build, the fee cut uses the cost; "Does it pencil?" may look too pessimistic there (notebook 15).

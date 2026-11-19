@@ -84,9 +84,9 @@ RENDER.research_sub = function(sub){
       <p>Arizona's own history favours a fading trend (typical miss 0.34, against 0.48 for the national method). Every result for Arizona, under each:</p>
       <div class="tablewrap"><table><thead><tr><th></th><th class="n">National method (used)</th><th class="n">Arizona's best fit</th><th class="n">Difference</th></tr></thead><tbody>
       <tr><td>Baseline, homes over five years</td><td class="n">282,600</td><td class="n">236,500</td><td class="n">−16%</td></tr>
-      <tr><td>Fee cut: extra homes (range)</td><td class="n">19,410 (5,820 to 31,060)</td><td class="n">16,350 (4,910 to 26,160)</td><td class="n">−16%</td></tr>
-      <tr><td>Fee cut: public cost</td><td class="n">$6.6 billion</td><td class="n">$5.5 billion</td><td class="n">−16%</td></tr>
-      <tr><td>Fee cut: cost per extra home</td><td class="n">$339,000</td><td class="n">$337,000</td><td class="n">−1%</td></tr>
+      <tr><td>Fee cut: extra homes (range)</td><td class="n">15,530 (4,660 to 24,850)</td><td class="n">13,080 (3,920 to 20,930)</td><td class="n">−16%</td></tr>
+      <tr><td>Fee cut: public cost</td><td class="n">$6.7 billion</td><td class="n">$5.6 billion</td><td class="n">−16%</td></tr>
+      <tr><td>Fee cut: cost per extra home</td><td class="n">$430,000</td><td class="n">$427,000</td><td class="n">−1%</td></tr>
       <tr><td>ADUs: extra homes</td><td class="n">1,080</td><td class="n">1,080</td><td class="n">none</td></tr>
       <tr><td>Middle housing: extra homes</td><td class="n">5,240</td><td class="n">5,240</td><td class="n">none</td></tr>
       </tbody></table></div>

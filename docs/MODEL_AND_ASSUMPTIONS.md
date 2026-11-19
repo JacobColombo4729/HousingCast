@@ -35,7 +35,7 @@ Every assumed number is named in `config/parameters.yaml` or a state pack (`conf
 | Soft costs | 30% of total cost (20% to 35%) for ADUs and small buildings | Infill case studies | R1 p22 |
 | Fee cut | $25,000 a home (half the $50,000 benchmark), on every home the baseline expects | The challenge's scenario | SCN-5 |
 | Fee cut: the price the saving is measured against | Each building type's price, never below its cost to build, blended by the county's mix: a house its value; a home in a 2-4 unit building its lenders' value; a home in a building of 5 or more its cost to build plus a builder's 15% margin (a floor: no value source, land not measured) | A new home sells for at least its cost where builders keep building; the same dollars are a larger share of a cheaper home | Notebooks 15, 16; D-144, D-145 |
-| Fee cut: share absorbed by land prices | 0 (0 to 0.8), Assumed; no source yet | Where land is scarce, sellers capture part of a cost cut; the model gives builders the whole saving for now, the end of the range most favourable to the fee cut | `fee_cut_land_absorption`; expert question 18 |
+| Fee cut: share absorbed by land prices | 0.2 (0 to 0.8), Estimated | Where land is scarce, sellers capture part of a cost cut. Studies of fees and land prices find about a tenth (Texas), a sixth to a half by fee type (Florida), all (one Florida county) or none; measured for fees imposed, applied in reverse to a cut | R45-R49; D-146 |
 | Supply response to cost | 1.0% more permits per 1% cut in cost relative to price (0.3 to 1.6) | New construction's short-run response to price; a cost cut treated like an equal price rise (stated assumption) | R31, R32, R43, R44; D-132 |
 | Property tax rate | County median taxes over median value; the state's where unreliable or flagged | A floor: rentals and new homes likely pay more | Notebook 10; D-129, D-135 |
 
@@ -69,12 +69,13 @@ Code: `src/housing_model/` (`baseline.py`, `projects.py`, `proforma.py`, `scenar
 - **Gross homes:** some extra homes would have been built in another form anyway.
 - **Rural home values run low:** in 65% of U.S. counties the estimated new-house value is below its cost to build; the fee cut uses the cost, and the pencil views flag those counties (notebook 15).
 - **Apartments are priced at a floor** in the fee cut (cost to build plus a margin, no land), so their response is an upper estimate.
-- **The share of the fee cut absorbed by land prices has no source yet** and is set at 0, the end most favourable to the fee cut.
+- **The share of the fee cut absorbed by land prices** rests on a handful of studies that disagree (R45-R49), measured for fees imposed, not cut.
+- **Cutting fees may not always add homes:** in Florida suburbs some impact fees raised building by easing approvals (R47).
 
 # Sensitivity Notes
 
 - **Zoning reforms:** the uptake rate matters most: low to high everywhere moves Arizona's ADUs from 833 to 3,642 and 2-6 homes from 2,184 to 21,822 over five years. Next come the value of new small homes, soft costs and, for ADUs, their cost and size, which decide whether a county gets the central or low rate; the ramp matters least (notebook 12, section 7).
-- **Fee cut:** the supply response sets the result in proportion: 0.3 to 1.6 gives 5,820 to 31,060 extra homes in Arizona. The share absorbed by land prices scales it the same way: 0 gives about 19,400, 0.4 about 11,650, 0.8 about 3,880. The builder's margin on apartments (10% to 20%) moves it about 2%; valuing apartments from rents (cap rates 4.5% to 6.5%) at most 4% (notebook 16). The ranges of the fee cut and 2-6 homes overlap, so their ranking depends on these inputs.
+- **Fee cut:** the supply response sets the result in proportion: 0.3 to 1.6 gives 4,660 to 24,850 extra homes in Arizona. The share absorbed by land prices scales it the same way: 0 gives about 19,400, 0.2 (central) 15,530, 0.8 about 3,880. The builder's margin on apartments (10% to 20%) moves it about 2%; valuing apartments from rents (cap rates 4.5% to 6.5%) at most 4% (notebook 16). The ranges of the fee cut and 2-6 homes overlap, so their ranking depends on these inputs.
 - **The new-house benchmark:** pairing 2025 sales with 2025 costs leaves 17% of the price before fees (D-134); costs have risen faster than prices since 2021.
 - Notebook 11 shows each project's room at 20%, 30% and 35% soft costs and with and without the new-unit premium; notebook 12 shows every scenario at low, central and high settings.
 

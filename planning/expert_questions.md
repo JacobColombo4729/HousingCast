@@ -224,7 +224,9 @@ property assessment); formerly a program analyst in HUD's Office of Policy Devel
 
 18. **How much of a fee cut goes into land prices.** *(land economist)* If Arizona cut development fees by
     $25,000 a home, how much would land sellers capture? The model gives builders the whole saving
-    (`fee_cut_land_absorption`, 0, Assumed); mockup v4 used 40% without a source.
+    (`fee_cut_land_absorption`, 0, Assumed); mockup v4 used 40% without a source. *Now 20% (D-146), from studies
+    of fees and land prices (R45-R49: a tenth in Texas, a sixth to a half by fee type in Florida, all in Miami-Dade).
+    Still worth asking: does a cut work like a fee in reverse, and is 20% right for Arizona's growth areas?*
 
 19. **Where Arizona's permitting is headed.** *(Arizona developer: Mark Stapp)* The current-law baseline holds each
     county at its 2023-2025 average, about 56,500 homes a year statewide, about 10% above 2025. Arizona's own
