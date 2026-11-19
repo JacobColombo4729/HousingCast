@@ -75,6 +75,7 @@ agents:
       - docs/standards/DESIGN_PRINCIPLES.md
       - docs/guide/GLOSSARY.md
       - docs/guide/KEY_DECISIONS.md
+      - docs/guide/CORE_QUESTION.md
       - config/datasets.yaml
       - docs/references/references.yaml
       - docs/references/notes/

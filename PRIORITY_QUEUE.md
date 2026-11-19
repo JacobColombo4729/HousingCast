@@ -32,6 +32,10 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 5. **The Arizona layer.** *Claude.* Current law in the baseline (HB 2720, HB 2721, HB 2928 in
    `config/reform_events.yaml`), local data (Mesa and Tempe permits, League city data), and the ADU and
    2-6 home middle housing scenarios beyond current law.
+5b. **The legislator's and developer's ROI (D-126).** *Claude, Jacob.* Property taxes added back: county
+   effective tax rates from ACS (median taxes paid ÷ median value), checked in a notebook first (D-124), then
+   new homes × value × rate over five years; public cost of each reform (fee revenue given up for fee cuts);
+   the developer's change in margin per home from the pro forma.
 6. **Fill the assumptions still marked "To source"** in `config/parameters.yaml`: the supply-response
    range (task 3), surface-parking cost per space (FHFA land prices), and new-type uptake rates from the
    precedents (Portland, Minneapolis, California, Seattle). *Claude, Jacob.*
@@ -56,7 +60,8 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 ## Supporting work (alongside the build)
 
 12. **Drift guard agent.** *Claude.* Checks each change against the requirements, `CLAUDE.md`, the design
-    principles and the pull request template; takes TG-45 and TG-46.
+    principles, the pull request template and the core question (`docs/guide/CORE_QUESTION.md`, D-126): does
+    the change help show a policy's real cash value for the legislator or the developer? Takes TG-45 and TG-46.
 13. **Distiller S3: remove leftovers, and the standalone fixes.** *Claude.* Dead "discrepancies" code and an
     unused function, a stale header; the duplicated `AN\s+` regex in `adu_permits.py`; `serve_dashboard.py`
     (allowlist folder-separator guard, negative Content-Length, non-object JSON body); the `--check` help

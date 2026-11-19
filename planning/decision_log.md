@@ -1008,6 +1008,16 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-126 · The core question: the real cash value of a housing policy, for the legislator and the developer
+- **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** none
+- **Decision:** HousingCast's qualitative question, under plan v5's title, is: "Policymakers are struggling to determine their ROI for a given housing reform: whether a change is worth their time and investment. What is the real cash value of a given housing policy?" It is answered from two sides: ROI for the legislator (more homes over five years, what the policy costs the public, and what the new homes add back in property taxes) and ROI for the developer (how much the policy changes whether a typical project pays for itself, in dollars per home). The wording and what each answer can claim are in `docs/guide/CORE_QUESTION.md`, which `CLAUDE.md` lists as required reading. The planned drift guard agent (PRIORITY_QUEUE item 12) checks each change against it. Property taxes added back are new homes × their value × the county's effective property tax rate (ACS median taxes paid ÷ median value), explored in a notebook before use (D-124), and reported as gross revenue, not net fiscal impact.
+- **Why:** policymakers judge reforms by what they return for the effort and money; a count of homes alone does not say whether a reform is worth it. The question keeps every feature, number and view tied to that.
+- **Alternatives considered:** homes and public cost only (simpler, but leaves out what new homes return); a full net fiscal impact including service costs (not measurable with national data).
+- **Reversibility:** easy.
+- **Where:** `docs/guide/CORE_QUESTION.md`, `CLAUDE.md`, `PRIORITY_QUEUE.md`, `config/agent_schedule.yaml`.
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).

@@ -6,6 +6,7 @@ HousingCast is an entry in the Housing Data and Technology Innovation Challenge 
 
 1. `docs/challenge-requirements/CHALLENGE_REQUIREMENTS.md`: every requirement in both documents, with its ID, quote, source and our current status. It, `STATUS.md`, `COVERAGE.md` and `TEMPLATE_GUIDANCE.md` are generated from the YAML files below; never edit the Markdown views by hand.
 2. `planning/decision_log.md`: what the team has decided, and why.
+3. `docs/guide/CORE_QUESTION.md`: the question every piece of work must serve (the real cash value of a housing policy, for the legislator and the developer, D-126). If a request or idea does not serve it, say so before doing it.
 
 The files behind it, in `docs/challenge-requirements/`:
 
