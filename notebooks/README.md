@@ -17,6 +17,7 @@ itself lives in `src/housing_model/`, with tests; the notebooks only call it.
 | [`09_rental_values.ipynb`](09_rental_values.ipynb) | What do real small rental properties show for the cap rate and operating costs, and how sure can we be? | The cap rate and operating cost dials (D-125; defaults and ranges to set) |
 | [`10_property_tax_rates.ipynb`](10_property_tax_rates.ipynb) | Can free national data give each county's effective property tax rate, and how far does it describe the new homes and rentals reforms add? | Property taxes added back, the legislator's side of the core question (D-126) |
 | [`11_pays_for_itself.ipynb`](11_pays_for_itself.ipynb) | Judged by who builds (D-128), how much room does a new house, an ADU and a home in a 2-6 home building leave in Maricopa, in dollars per home, for fees, soft costs and return? | The developer's side of the core question (D-126) and D-128's three lines |
+| [`12_scenarios.ipynb`](12_scenarios.ipynb) | For ADUs, 2-6 homes and the fee cut: how many more homes over five years, what they cost the public, what they add back in taxes and what they change per home for builders (D-132)? | The scenarios and the ROI outputs of the core question (D-126) |
 
 **Every methodological choice is justified here.** When the model uses a method or setting, such as the
 baseline's window or cap, the notebook shows the data behind the choice, so a reader can check it.

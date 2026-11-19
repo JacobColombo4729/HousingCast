@@ -45,3 +45,9 @@ class TotalsTests(unittest.TestCase):
     def test_state_is_the_sum_of_counties(self):
         rows = [{"homes": 10}, {"homes": 5.5}, {"homes": None}, {}]
         self.assertEqual(scenarios.state_total(rows, "homes"), 15.5)
+
+    def test_weighted_median(self):
+        self.assertEqual(scenarios.weighted_median([1, 2, 10], [1, 1, 5]), 10)
+        self.assertEqual(scenarios.weighted_median([1, float("nan"), 3], [1, 1, 1]), 1)
+        self.assertIsNone(scenarios.weighted_median([], []))
+

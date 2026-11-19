@@ -103,3 +103,23 @@ def state_total(county_rows, key):
         The sum, skipping counties without the figure.
     """
     return sum(row[key] for row in county_rows if row.get(key) is not None)
+
+
+def weighted_median(values, weights):
+    """The median of values, each counted by its weight; missing values and weights are skipped.
+
+    Args:
+        values: Numbers (None or NaN skipped).
+        weights: Matching weights, such as eligible homes.
+
+    Returns:
+        The weighted median, or None if nothing is left.
+    """
+    data = sorted((v, w) for v, w in zip(values, weights) if v == v and v is not None and w == w and w and w > 0)
+    total, running = sum(w for _, w in data), 0
+    for v, w in data:
+        running += w
+        if running >= total / 2:
+            return v
+    return None
+
