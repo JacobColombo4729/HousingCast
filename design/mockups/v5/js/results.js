@@ -170,25 +170,34 @@ function drawResults(el){
       <p>Fees and the builder's or owner's return come out of this room (the challenge's benchmark fee is $50,000 a home, $25,000 after its fee cut). * 5 and 6 homes are estimated from the trend, not measured.</p>`;
   }
 
-  /** The formulas and sources behind every number on this tab. */
+  /** The formulas and sources behind every number, for any state: no state's figures, so it reads the same everywhere. */
   function drawHow(){
-    const A = S.assumptions, I = S.inputs, st = S.states[fips], r = st.small_building_ratio, pct = v => Math.round(v * 100) + "%";
+    const row = (what, formula, source) => `<tr><td><b>${what}</b></td><td>${formula}</td><td class="sub" style="margin:0">${source}</td></tr>`;
+    // The same column widths in every table, so the three read as one.
+    const head = `<colgroup><col style="width:16%"><col style="width:52%"><col style="width:32%"></colgroup><thead><tr><th>Number</th><th>Formula</th><th>Source</th></tr></thead>`;
+    document.getElementById("rx-how").style.scrollMarginTop = "90px";
     document.getElementById("rx-how").innerHTML = `<h2>How we calculated these numbers</h2>
-      <div class="grid cols2"><div>
-      <h3>Per home, for each county</h3><table><tbody>
-      <tr><td><b>Land</b></td><td>The county's typical lot: lot size × land value per square foot (FHFA land price estimates, 2024), shared among the homes on the lot. A house uses the whole lot; an ADU uses none (the owner already has it).</td></tr>
-      <tr><td><b>Construction</b></td><td>What builders declare on permits for a new house (Census Building Permits Survey, county files, 2021-2025). A home in a duplex costs ${r["2"].toFixed(2)} of that, in a 3 to 6 home building ${r["3"].toFixed(2)} (the state's median year, Census permits; the national figure where a state built fewer than 500 such homes). An ADU: the new house's cost per square foot (over ${fmt0(A.new_home_square_feet.value)} sq ft, the typical new home sold, Survey of Construction) × ${A.adu_cost_ratio.value} (small homes cost more per square foot, Survey of Construction) × ${fmt0(A.adu_size_square_feet.value)} sq ft (Mesa's ADU permits).</td></tr>
-      <tr><td><b>Soft costs</b></td><td>Design, permits, financing and overhead, as a share of total cost: ${pct(A.soft_cost_share.value)} for ADUs and small buildings (range ${pct(A.soft_cost_share.low)} to ${pct(A.soft_cost_share.high)}; infill case studies), ${pct(A.soft_cost_share_single_family.value)} for a production house. Soft costs = (land + construction) × share ÷ (1 − share).</td></tr>
-      <tr><td><b>Value per home</b></td><td><b>New house:</b> the median sale price of new homes in the Census division ($${fmt0(I.division_sale)}, Survey of Construction, 2023-2025), scaled by the county's value of homes built since 2020 against the division's (American Community Survey). <b>2 to 6 homes:</b> the median value lenders relied on for investor-owned buildings of that size, per home (Home Mortgage Disclosure Act records, 2022-2025; the state's, scaled to the county's home values, where a county has fewer than ${fmt0(A.lender_min_loans.value)} loans), raised halfway toward what units built since 2020 rent for (American Community Survey). 5 and 6 homes continue the trend across 2 to 4. <b>ADU:</b> the loan its rent can carry: 1-bedroom rent (American Community Survey, utilities out, raised halfway toward new units' rents) less vacancy, $${fmt0(A.operating_cost_single_home.value)} a year of operating costs (Rental Housing Finance Survey) and property taxes, over 30 years at ${(I.mortgage_rate * 100).toFixed(1)}% (Freddie Mac).</td></tr>
-      <tr><td><b>Room</b></td><td>Value − land − construction − soft costs. Fees, and the builder's or owner's return, must fit in it.</td></tr>
-      </tbody></table></div><div>
-      <h3>Extra homes permitted over five years</h3><table><tbody>
-      <tr><td><b>ADUs, 2-6 homes</b></td><td>Single-family homes the reform newly reaches (American Community Survey, less what state law already allows) × homes built a year per 1,000 of them × a ramp (${pct(A.uptake_ramp_first_year_share.value)} of the full rate in year one, full by year four). The rate is ${A.adu_uptake.value} for ADUs and ${A.middle_housing_uptake.value} for 2-6 homes where the typical project pays for itself, ${A.adu_uptake.low} and ${A.middle_housing_uptake.low} where it does not.</td></tr>
-      <tr><td><b>Fee cut</b></td><td>Homes the baseline expects × ${A.supply_response_to_cost.value} (how strongly building responds to a cost cut; range ${A.supply_response_to_cost.low} to ${A.supply_response_to_cost.high}) × $25,000 ÷ a new home's value.</td></tr>
-      <tr><td><b>Baseline</b></td><td>Each county's permits projected flat, on trend or on a fading trend, whichever forecast history better (Census Building Permits Survey, 2000-2025); the state is the sum of its counties.</td></tr>
-      <tr><td><b>Public cost</b></td><td>Fee cut: $25,000 on every home permitted under current law, less the $25,000 the extra homes permitted still pay. The zoning reforms: little directly.</td></tr>
-      <tr><td><b>Property taxes</b></td><td>Extra homes permitted, once built, × value × the county's effective rate (median taxes ÷ median value, owner-occupied homes, American Community Survey; the state's where unreliable). A floor: rentals and new homes likely pay more.</td></tr>
-      </tbody></table></div></div>`;
+      <p class="dek">The same formulas run for every county in every state. The values behind them (each assumption's central value and range) are in the Simulator's "Adjust the assumptions"; the Pro Forma tab shows them filled in for one county.</p>
+      <h3>One typical home, in each county</h3>
+      <div class="tablewrap"><table style="table-layout:fixed;width:100%">${head}<tbody>
+      ${row("Land", "Lot size × land value per square foot ÷ homes on the lot<br>An ADU: none (the owner already has the lot)", "FHFA land price estimates")}
+      ${row("Construction", "A house: the cost builders declare on permits<br>A home in a 2-6 home building: a house's cost × the small-building ratio<br>An ADU: a new house's cost per square foot × the small-home cost ratio × ADU size", "Census Building Permits Survey; Survey of Construction; city ADU permits")}
+      ${row("Soft costs", "(Land + construction) × share ÷ (1 − share)<br>Share: design, permits, financing and overhead", "Infill development case studies")}
+      ${row("Value", "A house: the region's median new-home price × the county's values ÷ the region's<br>A home in a 2-6 home building: what lenders valued it at, per home, adjusted toward new units' rents<br>An ADU: the loan its rent can carry = (rent × occupancy − operating costs − property taxes) as a 30-year mortgage", "Survey of Construction; American Community Survey; Home Mortgage Disclosure Act; Rental Housing Finance Survey; Freddie Mac")}
+      ${row("Room", "Value − land − construction − soft costs<br>The project pays for itself where room ≥ 0", "The rows above")}
+      </tbody></table></div>
+      <h3>Homes permitted over five years</h3>
+      <div class="tablewrap"><table style="table-layout:fixed;width:100%">${head}<tbody>
+      ${row("Baseline (current law)", "Each county's permits, projected by the method that best forecast its state's own history: a recent average, a trend, or a fading trend", "Census Building Permits Survey, 2000-2025")}
+      ${row("ADUs, 2-6 homes", "Single-family lots the reform newly reaches × uptake rate × ramp<br>Uptake: the central rate where room ≥ 0, the low rate where not<br>Lots newly reached: single-family homes − those current state law already covers", "American Community Survey; reform precedents (Arizona cities, California, Seattle, Minneapolis, Portland)")}
+      ${row("Fee cut", "Baseline homes × supply response × builder's saving ÷ new-home value<br>Builder's saving: fee cut × (1 − share absorbed by land prices)", "Published studies of housing supply")}
+      </tbody></table></div>
+      <h3>Cash value</h3>
+      <div class="tablewrap"><table style="table-layout:fixed;width:100%">${head}<tbody>
+      ${row("Public cost of the fee cut", "Fee cut × baseline homes − fee still paid × extra homes", "The rows above")}
+      ${row("Property taxes a year", "Extra homes × value × the county's effective tax rate<br>Effective rate: median taxes ÷ median home value", "American Community Survey")}
+      ${row("Developer's dollars a home", "ADUs, 2-6 homes: room, before fees<br>Fee cut: the builder's saving", "The rows above")}
+      </tbody></table></div>`;
   }
 
   /** What the numbers assume and what they cannot say. */

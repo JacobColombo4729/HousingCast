@@ -194,7 +194,9 @@ def events(abbr):
             when = f"{m.group(1)}-01-01" if m else None
         out.append({"id": e["id"], "city": e["place"].get("city"), "policy": e.get("policy"), "date": when,
                     "compliance": iso(d.get("compliance")), "citation": e.get("citation"), "coverage": e.get("coverage"),
-                    "verify": verify, "scope": "local" if e["place"].get("city") else "state"})
+                    "verify": verify, "scope": "local" if e["place"].get("city") else "state",
+                    # The first web source, linked from the Simulator's side panel as the law's text.
+                    "url": next((s for s in e.get("sources") or [] if str(s).startswith("http")), None)})
     return out
 
 

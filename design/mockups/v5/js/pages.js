@@ -59,10 +59,13 @@ RENDER.research = function(){
     <p class="dek">The model's results for each reform first; then the question, the baseline, the costs and the notebook findings behind them. Every number comes from analysis anyone can rerun.</p><div class="subnav" id="rs-nav"></div></section><div id="rs-body"></div></div>`;
 };
 RENDER.research_sub = function(sub){
+  // "how" is the Results section opened at "How we calculated these numbers" (linked from the Simulator).
   const cur = RESEARCH_SECTIONS.some(s=>s[0]===sub) ? sub : "results";
   subnav(document.getElementById("rs-nav"), RESEARCH_SECTIONS, cur, k=>location.hash="research/"+k);
   const el = document.getElementById("rs-body"), A=window.STATE_DATA["04"], N=window.STATE_DATA["35"], P=SITE.params, Q=(window.SCENARIOS||{}).assumptions||{};
-  if(cur==="results"){ drawResults(el); return; }
+  if(cur==="results"){ drawResults(el);
+    if(sub==="how") requestAnimationFrame(()=>{ const h=document.getElementById("rx-how"); if(h) h.scrollIntoView({block:"start"}); });
+    return; }
   if(cur==="overview") el.innerHTML = `<section>
     <div class="card" style="font-family:var(--serif);font-size:21px;line-height:1.35">If a state adopted a given housing law, how many more homes would be permitted over the next five years than under current law, where, and how confident can we be?</div>
     <h3 style="margin-top:26px">The challenge's scenarios, as statewide laws</h3>
