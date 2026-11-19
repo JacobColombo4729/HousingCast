@@ -242,8 +242,8 @@ const POLICY = (function(){
     <section style="padding-top:4px">
       <h2 id="maptitle"></h2>
       <div class="row" style="gap:10px;margin:0 0 12px;flex-wrap:wrap"><span class="xb-l">Year</span><span class="seg" role="group" aria-label="Year shown" id="yearbtns"></span>
-        <a class="btn ghost small" href="#research/how" style="background:var(--ch-scen);color:var(--accent);border-color:transparent;margin-left:auto">How we calculated these numbers →</a>
-        <button class="btn ghost small" id="histbtn" aria-expanded="false" aria-controls="history" style="background:var(--ch-scen);color:var(--accent);border-color:transparent">How well does this baseline forecast?</button></div>
+        <a class="btn ghost small" href="#research/how" style="background:rgba(44,123,182,.12);color:#2c6fa3;border-color:transparent;margin-left:auto">How we calculated these numbers →</a>
+        <button class="btn ghost small" id="histbtn" aria-expanded="false" aria-controls="history" style="background:rgba(44,123,182,.12);color:#2c6fa3;border-color:transparent">How well does this baseline forecast?</button></div>
       <p class="foot" id="ex-originnote" style="margin-top:0"></p>
       <div class="card hidden" id="history" style="margin-bottom:20px"></div>
       <div class="grid cols">
