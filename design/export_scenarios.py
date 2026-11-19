@@ -44,8 +44,8 @@ def run_model():
         return assemble.build()
 
 
-def clean(value):
-    """A JSON-safe number: None for missing values, rounded floats."""
+def clean(value, digits=3):
+    """A JSON-safe number: None for missing values, floats rounded to digits places."""
     if value is None:
         return None
     if isinstance(value, bool):
@@ -56,7 +56,7 @@ def clean(value):
         return value
     if math.isnan(number):
         return None
-    return round(number, 3)
+    return round(number, digits)
 
 
 def main():
@@ -85,9 +85,12 @@ def main():
                               "central": clean(totals[f"{column}, central"]), "low": clean(totals[f"{column}, low"]), "high": clean(totals[f"{column}, high"]),
                               "public_cost": clean(row["public cost, 5 years"]), "cost_per_extra_home": clean(row["public cost per extra home"]),
                               "taxes_a_year": clean(row["property taxes a year, at least"]), "developer_per_home": clean(row["developer, $ per home"])})
-        counties = {}
+        counties, unattributed = {}, None
         for f, c in exposure[exposure["state"] == abbr].iterrows():
             if f.endswith("000"):
+                # Permits not tied to a county: in the state's totals, so the Policy tab's dials need them too.
+                unattributed = {"baseline": clean(res.loc[f, "baseline, 5 years"]), "fee_homes": clean(res.loc[f, "Fee cut, central"]),
+                                "tax_rate": clean(c["tax rate"], 9), "new_home_value": clean(c["new-home value"])}
                 continue
             counties[f] = {"name": c["county"], "single_family": clean(c["single-family homes"]),
                            "eligible_adu": clean(c["eligible, ADUs"]), "eligible_mid": clean(c["eligible, 2-6 homes"]),
@@ -95,6 +98,7 @@ def main():
                            "mid_best_size": clean(c.get("2-6 best size")), "values_from": c.get("HMDA from") if isinstance(c.get("HMDA from"), str) else None,
                            "adu_homes": clean(res.loc[f, "ADUs, central"]), "mid_homes": clean(res.loc[f, "2-6 homes, central"]),
                            "fee_homes": clean(res.loc[f, "Fee cut, central"]), "baseline": clean(res.loc[f, "baseline, 5 years"]),
+                           "tax_rate": clean(c["tax rate"], 9), "new_home_value": clean(c["new-home value"]),
                            # The pieces of each size's room, for the duplex-to-triplex breakdown (notebook 12, section 4b).
                            "sizes": {str(h): {p: clean(c.get(f"{p}, {h} homes")) for p in ("value", "land", "construction", "soft costs", "measured")}
                                      for h in range(2, 7) if f"value, {h} homes" in c and c.get(f"value, {h} homes") == c.get(f"value, {h} homes")},
@@ -107,6 +111,7 @@ def main():
         out["states"][fips] = {"abbr": abbr, "baseline": clean(totals["baseline, 5 years"]), "scenarios": scenarios, "counties": counties,
                                # The challenge's fee per home and the share cut, from the state pack (Project tab).
                                "fee": {"benchmark": clean(fee["benchmark_fee"]), "cut": clean(fee["benchmark_cut"])},
+                               "unattributed": unattributed,
                                "permits_a_year": {k: clean(v) for k, v in permits_a_year.items()},
                                "small_building_ratio": {str(h): clean(v) for h, v in ns["SMALL_BUILDING_RATIO"][abbr].items()},
                                "sensitivity": [{"scenario": r["scenario"], "input": r["input"], "low": clean(r["low"]),

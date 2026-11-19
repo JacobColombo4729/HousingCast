@@ -1,5 +1,5 @@
 "use strict";
-/** @file Draw the Policy tab: choose any state, see its permits and the tested baseline by county and city.
+/** @file Draw the State explorer tab: choose any state, see its permits and the tested baseline by county and city.
 
    A reader picks a state on the national map, then sees the homes permitted in its last Census year
    and the five forecast years under current law, by county and city, how well the baseline method

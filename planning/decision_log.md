@@ -1117,6 +1117,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** the dashboard (to build), `notebooks/12_scenarios.ipynb` (section 7).
 
+### D-139 · Policy dials recompute the model's formulas, checked against the model
+- **Date:** 2026-11-19 · **Decided by:** Jacob · **Settles:** how the Policy tab estimates a proposed law that differs from the challenge's
+- **Decision:** The Policy tab's dials start at the challenge's scenario and reset to it. They apply the model's own formulas (`src/housing_model/scenarios.py`) in the page (`design/mockups/v5/js/dials.js`) to the county pieces the model exports (`scenarios.js`). `tests/test_dials.py` runs the page's formulas at the challenge's settings and fails if any county or state total differs from the model's. Built so far: the fee cut (fee per home, share cut, and the supply response in "Our estimates"). Next: homes allowed per lot (2-6 homes), then which cities the ADU law reaches. `net_public_cost_of_fee_cut` now takes the fee still paid, so cuts other than half are costed correctly (unchanged at the challenge's 50%).
+- **Why:** the earlier in-page simulator had its own, older formulas, so its numbers at the challenge's settings did not match the model's. A legislator still needs to try versions of a law.
+- **Reversibility:** easy.
+- **Where:** `design/mockups/v5/js/dials.js`, `js/policy.js`, `tests/test_dials.py`, `src/housing_model/scenarios.py`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

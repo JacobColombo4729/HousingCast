@@ -144,7 +144,7 @@ def scenario_homes(eligible_homes, pays_for_itself, setting, shares):
     return newly_allowed_homes(eligible_homes, setting["low"], [1.0] * len(shares))
 
 
-def net_public_cost_of_fee_cut(baseline_homes, extra_homes, saving):
+def net_public_cost_of_fee_cut(baseline_homes, extra_homes, saving, fee_still_paid=None):
     """Fees the public forgoes over the horizon, net (D-132).
 
     The cut forgoes the saving on every home the baseline expects; the extra homes would not exist
@@ -153,10 +153,13 @@ def net_public_cost_of_fee_cut(baseline_homes, extra_homes, saving):
     Args:
         baseline_homes: Homes the baseline expects over the horizon.
         extra_homes: Homes the cut adds.
-        saving: Dollars cut per home (equal to what each home still pays, for a half cut).
+        saving: Dollars cut per home.
+        fee_still_paid: Dollars each home still pays after the cut; the saving when None (a half cut,
+            the challenge's benchmark).
 
     Returns:
         Dollars.
     """
-    return saving * baseline_homes - saving * extra_homes
+    still = saving if fee_still_paid is None else fee_still_paid
+    return saving * baseline_homes - still * extra_homes
 
