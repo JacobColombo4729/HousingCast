@@ -91,10 +91,23 @@ RENDER.research_sub = function(sub){
       <tr><td>Middle housing: extra homes</td><td class="n">5,240</td><td class="n">5,240</td><td class="n">none</td></tr>
       </tbody></table></div>
       <p><b>No, not for the analysis.</b> Only the fee cut uses the baseline (its extra homes scale with it); ADUs and middle housing come from lots and uptake. The fee cut's change is 12% of the width of the range the model already reports for it, which comes from the supply response, a far larger uncertainty than the baseline method. The cost per extra home barely moves, and the three reforms rank the same. Notebook 14, section 6; D-143.</p></div></section>`;
+  // Both sentences below are computed from the model's output (window.SCENARIOS), so they cannot go stale.
+  const AZ = ((window.SCENARIOS||{}).states||{})["04"], pc = x => (x*100).toFixed(1)+"%";
+  const penciled = () => {
+    if(!AZ) return "";
+    const cs = Object.values(AZ.counties), cost = h => h.land + h.construction + h["soft costs"], m = P.required_margin.value;
+    const covers = cs.filter(c => c.house.value >= cost(c.house)), clears = cs.filter(c => c.house.value >= cost(c.house)*(1+m));
+    return `In ${covers.length} of Arizona's ${cs.length} counties a typical new house now sells for more than it costs to build; in ${clears.length} it also clears the ${Math.round(m*100)}% margin a builder needs (${clears.map(c=>c.name.replace(" County","")).join(", ")}).`;
+  };
+  const feeLine = () => {
+    const F = AZ && AZ.scenarios.find(s => s.key==="fee"), L = Q.fee_cut_land_absorption;
+    if(!F || !L) return "";
+    return `The challenge's $${fmt0(AZ.fee.benchmark*AZ.fee.cut)} fee cut leaves builders $${fmt0(F.developer_per_home)} a home once ${Math.round(L.value*100)}% of it goes into land prices; set against each building type's price, that is ${pc(F.central/AZ.baseline)} more homes permitted in Arizona over five years (${pc(F.low/AZ.baseline)} to ${pc(F.high/AZ.baseline)}).`;
+  };
   if(cur==="costs") el.innerHTML = `<section><div class="grid cols2">
     <div><h3>The typical project</h3><p>Construction is the value builders declare per new one-unit home (2021-2025); land is a typical lot at the county's FHFA land price; soft costs are ${Math.round(P.soft_cost_share_single_family.value*100)}% of cost for production single-family homes and ${Math.round(P.soft_cost_share.value*100)}% for infill; a builder needs a ${Math.round(P.required_margin.value*100)}% margin; homes are valued at new-home prices.</p>
-      <p>The first assumptions said no county's typical new home paid for itself, though Arizona builds tens of thousands a year. New homes sold in the Mountain states (median $${fmt0(SITE.new_home_price)}) leave 12-20% of the price for soft costs and margin, against 39% those assumptions needed, so single-family soft costs were cut and homes valued as new. The typical home now pencils in 6 of 14 Arizona counties, including Maricopa and Pinal. Notebook 05; <a href="#project">Pro Forma tab</a>.</p></div>
-    <div><h3>From a saving to more homes permitted</h3><p>A saving per home is set against a new home's price and multiplied by a supply response of 0.3 to 1.6 (Saiz 2010 for metro areas; Baum-Snow and Han 2024 for neighbourhoods; pending a person's check). The challenge's $25,000 fee cut is 4.5% of the price: 1.3% to 7.2% more homes permitted.</p>
+      <p>The first assumptions said no county's typical new home paid for itself, though Arizona builds tens of thousands a year. New homes sold in the Mountain states (median $${fmt0(SITE.new_home_price)}) leave 12-20% of the price for soft costs and margin, against 39% those assumptions needed, so single-family soft costs were cut and homes valued as new. ${penciled()} Notebook 05; <a href="#project">Pro Forma tab</a>.</p></div>
+    <div><h3>From a saving to more homes permitted</h3><p>A saving per home is set against a new home's price and multiplied by a supply response of 0.3 to 1.6 (Saiz 2010 for metro areas; Baum-Snow and Han 2024 for neighbourhoods; pending a person's check). ${feeLine()}</p>
       <h3>Uptake of a newly legal home type</h3><p>ADUs: ${Q.adu_uptake?Q.adu_uptake.value:"?"} new homes permitted a year per 1,000 newly eligible single-family homes (range ${Q.adu_uptake?Q.adu_uptake.low:"?"} to ${Q.adu_uptake?Q.adu_uptake.high:"?"}); 2 to 6 homes: ${Q.middle_housing_uptake?Q.middle_housing_uptake.value:"?"} (range ${Q.middle_housing_uptake?Q.middle_housing_uptake.low:"?"} to ${Q.middle_housing_uptake?Q.middle_housing_uptake.high:"?"}), reaching ${Math.round(P.uptake_ramp_first_year_share.value*100)}% of that in the first year. Where the typical project does not pay for itself, the low rate. <a href="#evidence">Evidence tab</a>.</p></div></div></section>`;
   if(cur==="findings") el.innerHTML = `<section><p class="dek">Each analysis is a notebook in <code>notebooks/</code> that anyone can rerun from the downloaded data. Their findings, in brief:</p>
     <div class="grid cols2">${[

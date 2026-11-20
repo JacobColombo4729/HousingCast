@@ -37,30 +37,36 @@ Either way, the generated code can be submitted and released under this reposito
 
 # Pretrained Models, Weights, and Embeddings
 
-[List any pretrained models, model weights, embeddings, or model libraries your
-tool incorporates or requires. For each, give the name, source, and the license
-or terms that govern it. Flag any noncommercial, field-of-use, or
-acceptable-use restrictions.]
-
 | Model / asset | Source | License / terms | Restrictions |
 | ------------- | ------ | --------------- | ------------ |
-| [name] | [URL] | [license] | [none / noncommercial / etc.] |
+| None | — | — | — |
+
+HousingCast uses no pretrained models, weights or embeddings. The model is arithmetic over public data (`src/housing_model/`). An in-browser assistant in an earlier mockup was removed (D-123).
 
 # External APIs and Hosted Services
 
-[List any API or hosted service your tool needs to function. Note whether there
-is a free tier, whether access could lapse, and any terms limiting commercial,
-government, or downstream use. Reviewers prioritize tools whose data and services
-remain freely available to end users.]
+None at runtime. The dashboard is served from the user's own computer (`bash scripts/run.sh`) and makes no network requests; its chart and map libraries are copied into `design/mockups/vendor/`.
+
+Building the data (`bash scripts/get_data.sh`) downloads free public files; no account, key or paid tier is needed. The sources and their terms are in `docs/DATA_PROVENANCE.md`. The terms of five sources (League of Arizona Cities and Towns, Mesa, Tempe, FHFA land prices, Maricopa County Assessor) and Freddie Mac's full terms are still to be confirmed by a person. Access could lapse if a source moves a file; the download log records each file's address and checksum.
 
 # Dependency Licenses
 
-[Confirm that your runtime dependencies are permissively licensed and compatible with closed-source downstream integration. Copyleft (GPL, AGPL, LGPL, MPL, EUPL), source-available-but-not-open-source, noncommercial, or unknown-license dependencies must be flagged here and resolved. Your SBOM (exported from GitHub's dependency graph) is the source of truth; summarize any exceptions.]
-
 | Dependency | License | Runtime or dev-only | Notes |
 | ---------- | ------- | ------------------- | ----- |
-| [name] | [license] | [runtime / dev] | [ok / flagged] |
+| PyYAML 6.0.3 | MIT | runtime | ok |
+| pandas 2.3.3 | BSD-3-Clause | runtime (model) | ok |
+| numpy 2.2.6 | BSD-3-Clause | runtime (model) | ok |
+| openpyxl 3.1.5 | MIT | runtime (data reading) | ok |
+| ipykernel 7.3.0 | BSD-3-Clause | dev (runs the notebooks) | ok |
+| ruff 0.17.5 | MIT | dev (style checks) | ok |
+| d3 7.9.0 | ISC | runtime (dashboard, vendored) | ok |
+| topojson-client 3.1.0 | ISC | runtime (dashboard, vendored) | ok |
+| us-atlas 3.0.1 | ISC | runtime (map boundaries, downloaded) | ok |
+
+Every package `requirements.txt` installs, 40 with their own dependencies, is under MIT, BSD, ISC, Apache-2.0 or PSF terms; five (ptyprocess, setuptools, exceptiongroup, prompt_toolkit, wcwidth) leave the licence field blank or "UNKNOWN" but declare ISC, MIT or BSD in their classifiers.
+
+**Resolved exception.** Until November 20, 2026, `requirements.txt` also listed `notebook` (Jupyter's browser app), which brought in two MPL-2.0 packages, `certifi` and `fqdn`. It was removed; the notebooks open in VS Code through ipykernel (`notebooks/README.md`). The GitHub SBOM (`SBOM.json`) predates this change and should be exported again.
 
 # Generated or Copied Code
 
-[Note any code copied or adapted from external sources, and the license it came under. Ensure attribution requirements (e.g., an entry in NOTICE) are met.]
+No source code was copied or adapted into `src/`, `scripts/` or `design/`. The dashboard ships unmodified minified copies of d3 and topojson-client (ISC), with their licence files beside them in `design/mockups/vendor/` (`LICENSE-d3`, `LICENSE-topojson-client`, `LICENSE-us-atlas`), as the ISC licence requires.

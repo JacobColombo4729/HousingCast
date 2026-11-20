@@ -46,8 +46,11 @@ may be used only as a benchmark for the simple one (D-113).
 From the repository root, after `scripts/get_data.sh` has downloaded the data:
 
 ```
-pip install -r requirements.txt   # includes ipykernel and notebook
-jupyter notebook notebooks/       # or open them in VS Code, which uses ipykernel
+pip install -r requirements.txt   # includes ipykernel, the kernel the notebooks run on
 ```
+
+Then open them in VS Code (with its Jupyter extension), which uses ipykernel. The browser app
+(`jupyter notebook`) is left out of `requirements.txt` on purpose: it brings in two packages under the
+MPL-2.0 licence, which the challenge does not allow. Install it outside the project if you prefer it.
 
 Before committing, clear all outputs (Jupyter: Edit, then Clear Outputs of All Cells).

@@ -1,24 +1,14 @@
-<!--
-==============================================================================
-HOW TO USE THIS TEMPLATE (delete this comment block once you've read it)
+# HousingCast
 
-1. Click "Use this template" on GitHub to create your own PUBLIC repository.
-2. Read docs/REPO_SETUP_GUIDE.md and turn on the repository security settings (secret scanning, push protection, code scanning). These are settings, not files, so the template cannot enable them for you.
-3. Replace every [bracketed placeholder] below with your project's details.
-4. Fill in the "Command contract" so anyone can set up, run, and test your tool with the exact commands you list.
-5. Work through SUBMISSION_CHECKLIST.md before you submit.
-
-This template is language-agnostic. Use Python, JavaScript, Go, R, or anything else. The files here are configuration and documentation only; nothing forces a particular language or framework on you.
-==============================================================================
--->
-
-# [Project name]
-
-[One or two sentences: what your tool does and who it is for. Example: "A state-level simulator that estimates how many additional homes a set of pro-housing reforms could unlock in [state], with a county-level breakdown."]
+A forecasting tool for state and local policymakers, advocates and builders. It estimates how many more homes three pro-housing reforms would get permitted in Arizona from 2026 to 2030, county by county, against a forecast of current law. It also runs for New Mexico and, from national data without state law, every other state.
 
 ## What this tool does
 
-[Short description of the tool, the state(s) it covers, and the benchmark policy scenarios it addresses. List which of the five benchmark scenarios you implemented (at least three are required).]
+- **Baseline:** each county's homes permitted under current law, held at its average of the last three years (the method that missed least when tested on every U.S. county, 2009-2020), with a range from its past misses.
+- **Scenarios implemented (three of the five):** Accessory Dwelling Units, Missing Middle (2 to 6 homes per lot) and Development Fee Reduction (50% of a $50,000 benchmark). Not implemented: Transit-Oriented Density and Parking Requirement Reduction.
+- **How:** for each county, what a typical new house, ADU and 2-6 home building costs to build and is worth decides whether it pays for itself; uptake rates from past reforms (Mesa, Tempe, California, Minneapolis, Portland, Seattle) and a published supply response turn that into extra homes permitted. Every assumption, its source and its range is in `config/parameters.yaml`.
+- **States:** Arizona and New Mexico with their state laws; the other 49 states (and DC) from national data.
+- **Screens:** Home, Research (results, methods and outliers), Simulator (map and dials), Pro Forma (one county's typical project, line by line), Evidence and About.
 
 ## Command contract
 
@@ -42,7 +32,7 @@ HousingCast needs no environment variables.
 
 ## Data
 
-[How to obtain the data your tool uses. Do not commit raw or large data — see data/README.md. Point to the datasets and describe any download or preparation steps. Full provenance goes in docs/DATA_PROVENANCE.md.]
+Run `bash scripts/get_data.sh` from the repository root. It downloads 16 public datasets (Census Bureau, FHFA, Freddie Mac, FFIEC, California HCD, the cities of Mesa, Tempe and Seattle, the League of Arizona Cities and Towns and the Maricopa County Assessor) into `data/raw/`, which git ignores. No accounts or keys are needed; personal details in permit and parcel files are dropped as they download. The dashboard's data files in `design/mockups/v5/data/` are already built, so the tool runs without this step. The list of datasets is `config/datasets.yaml`; sources, licences and cleaning steps are in [docs/DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md).
 
 ## Documentation
 
