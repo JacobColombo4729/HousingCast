@@ -18,7 +18,7 @@ pandas==2.3.3
 
 # Numbers for the notebooks (line fits, logarithms); pandas also needs it, but the notebooks
 # import it directly, so it is pinned here. BSD-3-Clause.
-numpy==2.2.6
+numpy==2.5.5
 
 # Runs the notebooks: ipykernel is the Python kernel any notebook editor (Jupyter, VS Code) uses,
 # and notebook opens them in a browser (notebooks/README.md). Not used by the model. BSD-3-Clause.
