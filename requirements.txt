@@ -14,7 +14,7 @@ PyYAML==6.0.3
 openpyxl==3.1.5
 
 # Tables for the analysis notebooks in notebooks/ (D-113). BSD-3-Clause.
-pandas==2.3.3
+pandas==3.1.1
 
 # Numbers for the notebooks (line fits, logarithms); pandas also needs it, but the notebooks
 # import it directly, so it is pinned here. BSD-3-Clause.
