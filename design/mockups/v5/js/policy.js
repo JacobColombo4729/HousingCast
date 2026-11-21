@@ -560,7 +560,6 @@ const POLICY = (function(){
     ["State law",  [["law-state","State laws and bills"], ["law-local","City and county codes"]]],
     ["Economics",  [["econ-fees","Development fees"], ["econ-market","Market and costs"], ["econ-data","Data we use"]]],
     ["References", [["ref-research","Research"], ["ref-tools","Tools and examples"], ["ref-evidence","Evidence data"], ["ref-maps","Maps and geography"]]]];
-  const SRC_SHOWN = 3;  // items per section on the Five-years card; the rest open below the map
   const LAW_NAMES = {adu:"ADUs", middle_housing:"Middle housing", fees:"Development fees"};
   /** This state's sources, grouped: Arizona's own documents only on Arizona; national ones on every state. */
   function stateSources(){
@@ -579,20 +578,18 @@ const POLICY = (function(){
     const flags = (r.to_get?` <span class="srcflag">to get</span>`:"") + (r.unchecked?` <span class="srcflag warn">not yet checked: do not cite</span>`:"");
     return `<li>${t}${who?` <span style="opacity:.75">(${esc(who)})</span>`:""}${flags}${full&&r.note?`<div class="srcnote">${esc(r.note)}</div>`:""}</li>`;
   }
-  /** The side panel's foot: State law, Economics and References, a few of each; the full list opens below the map. */
+  /** The side panel's foot: the state's laws on these reforms (what "current law" means here), then one line
+   *  counting the sources behind the numbers, with a link that opens them all, grouped, below the map. */
   function lawAndHow(){
-    const D=st(), secs=stateSources(), nat=D.abbr!=="AZ"; let total=0, hidden=0;
-    const html = secs.map(sec=>{ const items=sec.groups.flatMap(g=>g.items); total+=items.length;
-      // The card leads with sources we hold and have checked; the full list below keeps every group's order.
-      const rank=r=>r.law?0:(r.to_get?1:0)+(r.unchecked?2:0);
-      const shown=items.map((r,i)=>[r,i]).sort((a,b)=>rank(a[0])-rank(b[0]) || a[1]-b[1]).slice(0,SRC_SHOWN).map(x=>x[0]); hidden+=items.length-shown.length;
-      let body = shown.length ? `<ul class="evlist">${shown.map(r=>srcItem(r,false)).join("")}</ul>` : "";
-      if(sec.name==="State law" && !(D.events||[]).some(e=>e.scope==="state"))
-        body = `<p class="foot">${esc(D.name)}'s state law on these reforms has not been researched yet, so the model assumes it allows none of them: where it already does, its ADU and 2-6 home results are likely too high. National data only.</p>` + body;
-      if(items.length>shown.length) body += `<p class="foot" style="margin-top:4px">and ${items.length-shown.length} more</p>`;
-      return `<div class="kicker" style="margin-top:14px">${sec.name}${nat?` <span class="srcflag">national</span>`:""}</div>${body}`; }).join("");
-    const natNote = nat ? `<p class="foot" style="margin-top:14px"><span class="srcflag">national</span> Every source listed for ${esc(D.name)} is national: no ${esc(D.name)}-specific laws, fee documents or data have been added yet.</p>` : "";
-    return natNote + html + (hidden ? `<p class="foot" style="margin-top:10px"><a href="#" class="srclink" aria-controls="allsources">Show all ${total} sources</a></p>` : "");
+    const D=st(), secs=stateSources(), nat=D.abbr!=="AZ", laws=(D.events||[]).filter(e=>e.scope==="state");
+    const count = sec => sec.groups.reduce((n,g)=>n+g.items.length, 0);
+    const n = Object.fromEntries(secs.map(sec=>[sec.name, count(sec)])), total = d3.sum(Object.values(n));
+    const law = laws.length ? `<ul class="evlist">${laws.map(e=>srcItem({law:e},false)).join("")}</ul>`
+      : `<p class="foot">${esc(D.name)}'s state law on these reforms has not been researched yet, so the model assumes it allows none of them: where it already does, its ADU and 2-6 home results are likely too high. National data only.</p>`;
+    return `<div class="kicker" style="margin-top:14px">State law</div>${law}
+      <div class="kicker" style="margin-top:14px">Sources${nat?` <span class="srcflag">national</span>`:""}</div>
+      <p class="foot" style="margin-top:4px">${nat?`Every source listed for ${esc(D.name)} is national: no ${esc(D.name)}-specific laws, fee documents or data have been added yet. `:""}${fmt0(total)} sources behind these numbers: ${n["State law"]} state law, ${n["Economics"]} economics, ${n["References"]} references.</p>
+      <p class="foot" style="margin-top:6px"><a href="#" class="srclink" aria-controls="allsources">Show all ${fmt0(total)} sources</a></p>`;
   }
   /** The full list of sources, grouped, with what each is used for: the card below the map. */
   function drawAllSources(){
