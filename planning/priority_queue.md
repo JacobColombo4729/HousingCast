@@ -29,13 +29,19 @@ tightened so they are more reliable**, with evidence, not by narrowing ranges by
 1. Source the split of the $50,000 across planning, environmental review, building and impact fees in
    Arizona (the Next task).
 2. A notebook: the four categories for Arizona, and where they differ in effect: the share that goes into
-   land prices differs by fee type (R45, R46); planning and environmental review also cost time (Gabriel
-   and Kung, from Paavo Monkkonen's office hours).
-3. The model: the categories in `config/parameters.yaml` and the state packs; the fee cut computed by
+   land prices differs by fee type (R45, R46); planning and environmental review also cost time: in Los
+   Angeles a 25% shorter approval time raised building by 11% to 26% (R51), a way to value the review
+   categories beyond their dollar fee. Environmental review there means CEQA: a full Environmental Impact
+   Report added about 504 days, lighter reviews none (R51). Check whether Arizona has any state review like
+   CEQA (ask Mark Stapp); if not, say what the environmental review category means in Arizona.
+3. Benchmark against Terner's Tucson forecast (R55): halving all four categories adds about 7% more
+   multifamily homes, where fees are 3.1% of a $320,000 home (about $9,900, a fifth of the Handbook's
+   $50,000). Compare our Pima County fee result, in our units.
+4. The model: the categories in `config/parameters.yaml` and the state packs; the fee cut computed by
    category in `src/housing_model/scenarios.py`; tests; notebook 12 and `assemble.py` updated.
-4. The dashboard: a dial for each category on the fee card; the fee lines on the Pro Forma; "How we
+5. The dashboard: a dial for each category on the fee card; the fee lines on the Pro Forma; "How we
    calculated".
-5. The write-ups and a decision-log entry.
+6. The write-ups and a decision-log entry.
 
 **E2. Test the model on data it was not built from: the ADU blind test** (L5, D2). *Jacob, Claude.*
 1. Ask Mark Stapp which Arizona cities covered by HB 2720 already allowed ADUs before it.
@@ -49,7 +55,11 @@ tightened so they are more reliable**, with evidence, not by narrowing ranges by
 
 **E3. The supply response, which sets most of the fee cut's range** (L1, D3). *Claude, Jacob.*
 1. A one-page brief from our references (R31 Saiz, R32 Baum-Snow and Han, R43, R44): which kind of estimate
-   fits a five-year statewide forecast.
+   fits a five-year statewide forecast. Add the direct evidence on responses to a cost on building, which is
+   what a fee is: inclusionary zoning cut building 28% in California (R52); in New York, a 20% cut in
+   construction costs raises the floor area added by 2060 by 15%, about 0.75 per 1%, inside our 0.3 to 1.6
+   range but over 40 years, not five (R54). Terner's Tucson fee result (R55) can be put in the same units
+   using our builder room.
 2. A person checks R31 and R32, and the rest of R29-R36 (D-112).
 3. Ask Leah Brooks or Paavo Monkkonen the sharper question: is a metro-level, long-run response like Saiz's
    Phoenix 1.61 more fitting than a neighbourhood-level, short-run 0.3? (Expert question 4, task 9.)
@@ -65,9 +75,21 @@ tightened so they are more reliable**, with evidence, not by narrowing ranges by
 1. Source Paavo's SB 9 evidence (about 20 projects in its first year, with an owner-occupancy rule) as
    support for the low end.
 2. In a notebook, consider tying uptake to whether the typical project pays for itself in each county.
-3. Check whether Arizona's adopted building codes move buildings of 5 or more homes to the commercial code
+3. **The house already on the lot.** The 2-6 home project counts only the lot's land value
+   (`small_building_rooms`, `src/housing_model/projects.py:383`), as if the lot were empty. Rollet (R54) finds
+   the cost of replacing an existing building is the main brake on redevelopment. In notebook 11, test adding
+   the existing house's value above its land, plus a sourced demolition cost, and see how the share of
+   counties where a 2-6 home project pays changes. A decision before it enters the model.
+4. Check whether Arizona's adopted building codes move buildings of 5 or more homes to the commercial code
    (the model prices 5-6 home buildings like 3-4); ask Mark Stapp.
-4. Update notebooks 6 and 12 and the parameters with what holds up.
+5. Cross-check against broad upzonings elsewhere: Auckland's 2016 upzoning (about 21,800 more homes in five
+   years, R35) as a high-end precedent, converted to homes a year per 1,000 newly eligible homes; Chicago
+   (R34) and New York (R54: 9% of new capacity built in ten years on ripe parcels, about 3% under a uniform
+   upzoning) as cautions that little gets built where prices are low, which supports the rule of the low
+   rate where projects do not pay. Also Terner's Tucson forecast (R55): about 225 more homes a year on
+   single-family lots under a six-home rule, roughly 2 a year per 1,000 single-family lots (an estimate from
+   its parcel shares, to be checked), near our high end.
+6. Update notebooks 6 and 12 and the parameters with what holds up.
 
 Not essential, if time: public sentiment analysis (`planning/future_work.md`).
 
@@ -81,7 +103,9 @@ Decisions only the team can make. Several tasks wait on them.
 - **D3. The fee cut's two key inputs:** whether we stand behind the supply response (0.3 to 1.6) and the
   land-price share (0 to 0.8), and which experts to ask (E3, E4). *Team.*
 - **D4. A fourth scenario, or stop at three.** Parking needs sourced inputs and how much parking builders
-  would provide anyway (`planning/future_work.md`; P-20 in the decision log). *Team.*
+  would provide anyway (`planning/future_work.md`; P-20 in the decision log). Terner (R55) supplies that
+  assumption (about 0.75 spaces a home, 0.5 near transit) and finds Tucson's largest gain after middle housing
+  comes from removing parking minimums (35%). *Team.*
 - **D5. The other 49 states:** keep, move or drop, after the demo (task 3). *Jacob, team.*
 
 ## Build before the freeze (December 10)
@@ -103,8 +127,10 @@ Decisions only the team can make. Several tasks wait on them.
       results move.
 2. **"Important design considerations" in the Research tab:** what shapes real outcomes beyond the model's
    numbers, and how the model treats each. *Jacob decides the wording; Claude drafts.*
-   1. Neighbours' opposition and local implementation of state laws (Paavo Monkkonen).
-   2. "Poison pills" that block a reform in practice: owner-occupancy rules, parking, building codes.
+   1. Neighbours' opposition and local implementation of state laws (Paavo Monkkonen; R53: about 80% of 199
+      California cities planned most new housing in their least affluent neighbourhoods).
+   2. "Poison pills" that block a reform in practice: owner-occupancy rules, parking, building codes; and
+      the routes around them, such as stacked ADUs on hillside lots (W4).
    3. The building-code jump at 5+ homes.
    4. Fees as one lump sum, and the cost of delay in approvals.
    5. Broad against targeted upzoning, and land prices.
@@ -137,7 +163,9 @@ Decisions only the team can make. Several tasks wait on them.
    2. Consider a range of lot sizes per county, or city-level lots.
    3. Consider a cap on ADU size.
 8. **Parking scenario,** only if D4 says yes (`planning/future_work.md`; `surface_parking_paving_cost_per_space`
-   is still "To source"). *Claude, Jacob.*
+   is still "To source"). Builders' parking without minimums: 0.75 a home, 0.5 near transit (R55). Culdesac
+   (W5), about 760 homes on 17 acres with no resident parking, is the Arizona example; ask Culdesac for its
+   construction cost per home and what it saved on parking. *Claude, Jacob.*
 
 ## Small, any time
 
@@ -167,7 +195,9 @@ Decisions only the team can make. Several tasks wait on them.
 19. **Confirm data terms** for 6 of 16 datasets (League, Mesa, Tempe, FHFA, California HCD, Maricopa
     Assessor) and Freddie Mac's full terms (`config/datasets.yaml`). *Jacob.*
 20. **Fill the missing links** in `docs/references/references.yaml` and write notes for the key references,
-    including the papers from Paavo Monkkonen's office hours. *Claude.*
+    including the papers from Paavo Monkkonen's office hours: save Rollet's PDF (R54), find a citable version
+    of Gabriel and Kung (R51, marked preliminary) and have a person check R34 and R35. Get R56 (car-free survey)
+    and R57 (Terner's methodology). *Claude, Jacob.*
 21. **Approve two additions to the requirements file:** the Handbook's "methodology-agnostic" passage and
     the rest of Scenario 2's text. *Jacob.*
 22. **Remove the old HousingCast2 folder** from the Claude session's connected folders. *Jacob.*
