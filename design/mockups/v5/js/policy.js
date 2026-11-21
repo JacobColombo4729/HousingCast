@@ -273,6 +273,7 @@ const POLICY = (function(){
         <div class="card ty" id="thisyear" aria-live="polite"></div>
       </div>
       <div class="card hidden" id="history" style="margin-top:20px;scroll-margin-top:150px"></div>
+      <div class="card hidden" id="allsources" style="margin-top:20px;scroll-margin-top:150px"></div>
       <div class="card" id="countyinfo" style="margin-top:20px"></div>
     </section>
     <section id="reforms" class="hidden">
@@ -552,15 +553,53 @@ const POLICY = (function(){
   }
 
   // --- This-year panel and year buttons ---
-  /** The side panel's foot: links to the state's current law on these reforms, and to how the numbers are calculated. */
+  // --- Sources: State law, Economics and References ---
+  // Each section's groups, in order: [card code, label]. The codes are set in docs/references/references.yaml
+  // and config/datasets.yaml ("card"); the builder exports them as SITE.sources.
+  const SRC_SECTIONS = [
+    ["State law",  [["law-state","State laws and bills"], ["law-local","City and county codes"]]],
+    ["Economics",  [["econ-fees","Development fees"], ["econ-market","Market and costs"], ["econ-data","Data we use"]]],
+    ["References", [["ref-research","Research"], ["ref-tools","Tools and examples"], ["ref-evidence","Evidence data"], ["ref-maps","Maps and geography"]]]];
+  const SRC_SHOWN = 3;  // items per section on the Five-years card; the rest open below the map
+  const LAW_NAMES = {adu:"ADUs", middle_housing:"Middle housing", fees:"Development fees"};
+  /** This state's sources, grouped: Arizona's own documents only on Arizona; national ones on every state. */
+  function stateSources(){
+    const D=st(), az=D.abbr==="AZ", all=((window.SITE||{}).sources||[]).filter(r=>az || !r.az);
+    const order=(x,y)=>(y.az-x.az) || (x.to_get-y.to_get) || ((y.year||0)-(x.year||0));
+    const laws=(D.events||[]).filter(e=>e.scope==="state").map(e=>({law:e}));
+    return SRC_SECTIONS.map(([name,groups])=>({name, groups: groups.map(([code,label])=>({label,
+      items: (code==="law-state"?laws:[]).concat(all.filter(r=>r.card===code).sort(order))})).filter(g=>g.items.length)}));
+  }
+  /** One source as a list item; full adds its note. */
+  function srcItem(r, full){
+    if(r.law){ const e=r.law, bill=(e.citation||e.id).split(";")[0];
+      return `<li><b>${LAW_NAMES[e.policy]||e.policy}:</b> ${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(bill)}</a>`:esc(bill)}${e.coverage?` <span style="opacity:.75">(${esc(e.coverage.split(";")[0])})</span>`:""}</li>`; }
+    const t = r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.title)}</a>` : esc(r.title);
+    const who = [r.publisher, r.year].filter(Boolean).join(", ");
+    const flags = (r.to_get?` <span class="srcflag">to get</span>`:"") + (r.unchecked?` <span class="srcflag warn">not yet checked: do not cite</span>`:"");
+    return `<li>${t}${who?` <span style="opacity:.75">(${esc(who)})</span>`:""}${flags}${full&&r.note?`<div class="srcnote">${esc(r.note)}</div>`:""}</li>`;
+  }
+  /** The side panel's foot: State law, Economics and References, a few of each; the full list opens below the map. */
   function lawAndHow(){
-    const D=st(), laws=(D.events||[]).filter(e=>e.scope==="state");
-    const NAMES={adu:"ADUs", middle_housing:"Middle housing", fees:"Development fees"};
-    const list = laws.length ? `<ul class="evlist">${laws.map(e=>{ const bill=(e.citation||e.id).split(";")[0];
-        return `<li><b>${NAMES[e.policy]||e.policy}:</b> ${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(bill)}</a>`:esc(bill)}${e.coverage?` <span style="opacity:.75">(${esc(e.coverage.split(";")[0])})</span>`:""}</li>`; }).join("")}</ul>`
-      : `<p class="foot">${esc(D.name)}'s state law on these reforms has not been researched yet, so the model assumes it allows none of them: where it already does, its ADU and 2-6 home results are likely too high. National data only.</p>`;
-    return `<div class="kicker" style="margin-top:14px">Current state law</div>${list}
-`;
+    const D=st(), secs=stateSources(), nat=D.abbr!=="AZ"; let total=0, hidden=0;
+    const html = secs.map(sec=>{ const items=sec.groups.flatMap(g=>g.items); total+=items.length;
+      // The card leads with sources we hold and have checked; the full list below keeps every group's order.
+      const rank=r=>r.law?0:(r.to_get?1:0)+(r.unchecked?2:0);
+      const shown=items.map((r,i)=>[r,i]).sort((a,b)=>rank(a[0])-rank(b[0]) || a[1]-b[1]).slice(0,SRC_SHOWN).map(x=>x[0]); hidden+=items.length-shown.length;
+      let body = shown.length ? `<ul class="evlist">${shown.map(r=>srcItem(r,false)).join("")}</ul>` : "";
+      if(sec.name==="State law" && !(D.events||[]).some(e=>e.scope==="state"))
+        body = `<p class="foot">${esc(D.name)}'s state law on these reforms has not been researched yet, so the model assumes it allows none of them: where it already does, its ADU and 2-6 home results are likely too high. National data only.</p>` + body;
+      if(items.length>shown.length) body += `<p class="foot" style="margin-top:4px">and ${items.length-shown.length} more</p>`;
+      return `<div class="kicker" style="margin-top:14px">${sec.name}${nat?` <span class="srcflag">national</span>`:""}</div>${body}`; }).join("");
+    const natNote = nat ? `<p class="foot" style="margin-top:14px"><span class="srcflag">national</span> Every source listed for ${esc(D.name)} is national: no ${esc(D.name)}-specific laws, fee documents or data have been added yet.</p>` : "";
+    return natNote + html + (hidden ? `<p class="foot" style="margin-top:10px"><a href="#" class="srclink" aria-controls="allsources">Show all ${total} sources</a></p>` : "");
+  }
+  /** The full list of sources, grouped, with what each is used for: the card below the map. */
+  function drawAllSources(){
+    const D=st(), el=document.getElementById("allsources"), secs=stateSources();
+    el.innerHTML = `<button class="btn ghost small srcclose" style="float:right">Close</button><h3>Sources for ${esc(D.name)}</h3>
+      <p class="sub">${D.abbr==="AZ"?"Arizona's state laws, city fee documents and research, with the national data every state uses.":`<span class="srcflag">national</span> Every source below is national: no ${esc(D.name)}-specific laws, fee documents or data have been added yet. Arizona's own documents are listed on Arizona.`} Documents marked "not yet checked" were found with AI and no person has yet confirmed they say what we use them for: do not cite them until then.</p>
+      <div class="srccols">${secs.map(sec=>`<div><div class="kicker">${sec.name}</div>${sec.groups.map(g=>`<h4 class="srcgroup">${g.label} <span style="opacity:.6">${g.items.length}</span></h4><ul class="evlist">${g.items.map(r=>srcItem(r,true)).join("")}</ul>`).join("") || `<p class="foot">None yet.</p>`}</div>`).join("")}</div>`;
   }
   function drawThisYear(){
     if(year===FIVE){ const D=st(), [lo,hi]=M.stateBaseRange(), el=document.getElementById("thisyear");
@@ -706,12 +745,17 @@ const POLICY = (function(){
     document.getElementById("history").addEventListener("click", e=>{ if(e.target.closest(".histclose")) document.getElementById("history").classList.add("hidden"); });
     document.getElementById("mapsource").addEventListener("click", e=>{ if(!e.target.closest(".histlink")) return; e.preventDefault();
       const h=document.getElementById("history"); h.classList.remove("hidden"); drawHistory(); h.scrollIntoView({behavior:"smooth", block:"start"}); });
+    // The Five-years card's "Show all sources" link opens the full list below the map.
+    document.getElementById("allsources").addEventListener("click", e=>{ if(e.target.closest(".srcclose")) document.getElementById("allsources").classList.add("hidden"); });
+    document.getElementById("thisyear").addEventListener("click", e=>{ if(!e.target.closest(".srclink")) return; e.preventDefault();
+      const c=document.getElementById("allsources"); c.classList.remove("hidden"); drawAllSources(); c.scrollIntoView({behavior:"smooth", block:"start"}); });
     built=true;
   }
   /** Load state f into every part of the page. */
   function loadState(f){
     fips=f; M.setState(f); selCounty=null; year=FIVE; buildMap(); refresh(); loadReforms();
     if(!document.getElementById("history").classList.contains("hidden")) drawHistory();
+    if(!document.getElementById("allsources").classList.contains("hidden")) drawAllSources();
   }
   function show(f){
     if(kind(f)==="rough" && !loaded(f)){ loadRough(f, ok=>{ if(ok) show(f); else { drawStateInfo(f); drawStrip(f); setCollapsed(); document.getElementById("ex-state").value=f;

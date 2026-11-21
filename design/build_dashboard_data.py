@@ -354,6 +354,29 @@ def evidence(acs):
 from housing_model.ingest.census_geography import STATES as ALL_STATES
 
 
+def card_sources():
+    """The sources the Simulator's Five-years card lists: references and datasets tagged with a card section.
+
+    Only public fields go out (no local file paths). An AI-found reference no person has checked is marked
+    so the card can say "not yet checked: do not cite" (D-112).
+    """
+    out = []
+    with open(os.path.join(ROOT, "docs", "references", "references.yaml"), encoding="utf-8") as f:
+        for r in yaml.safe_load(f)["references"]:
+            if r.get("card"):
+                out.append({"id": r["id"], "card": r["card"], "title": r["title"], "publisher": str(r.get("publisher") or ""),
+                            "year": r.get("year"), "link": r.get("link") or "", "az": r.get("place") == "arizona",
+                            "to_get": r.get("status") == "to-get", "note": r.get("note") or "",
+                            "unchecked": r.get("found_by") == "ai" and not r.get("checked_by")})
+    with open(os.path.join(ROOT, "config", "datasets.yaml"), encoding="utf-8") as f:
+        for i, d in enumerate(yaml.safe_load(f)["datasets"]):
+            if d.get("card"):
+                out.append({"id": f"data-{i + 1}", "card": d["card"], "title": d["name"], "publisher": d["publisher"],
+                            "year": None, "link": d.get("url") or "", "az": d.get("place") == "arizona",
+                            "to_get": False, "note": f"Data we use: {d.get('vintage', '')}", "unchecked": False})
+    return out
+
+
 def main():
     """Build every state's file and the site file, printing counts to check by eye."""
     if len(sys.argv) != 2:
@@ -401,6 +424,8 @@ def main():
             # Every other state runs rough from national data (data/rough/, built with HOUSINGCAST_STATES=all).
             "rough_states": {f: a for a, (f, _) in sorted(ALL_STATES.items()) if f not in packs}, "new_home_premium": round(premium, 3),
             "evidence": evidence(acs),
+            # References and datasets for the Five-years card's State law, Economics and References lists.
+            "sources": card_sources(),
             # Every baseline version scored on every county in the country: the test that chose the one
             # method all states use (D-143), shown in the Simulator's "How well does this baseline forecast?".
             "national_backtest": baseline.national_scores(os.path.join(RAW, "census_bps_county"), settings.load_methods()["baseline"],

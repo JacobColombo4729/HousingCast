@@ -12,6 +12,8 @@
 #   vintage    which release or years we use
 #   license    the terms it comes under; "to confirm" until checked
 #   category   public | state-provided | third-party | team-created (the template's categories)
+#   card       where the Simulator lists it: econ-data (Economics), ref-evidence or ref-maps (References)
+#   place      arizona if it covers Arizona only (listed only on Arizona's card); absent means national
 
 datasets:
   - name: Building Permits Survey, places, annual
@@ -21,6 +23,7 @@ datasets:
     vintage: 2010-2025 annual files (every region)
     license: Public domain (U.S. federal government work)
     category: public
+    card: econ-data
 
   - name: Building Permits Survey, counties, annual (every state)
     publisher: U.S. Census Bureau
@@ -29,6 +32,7 @@ datasets:
     vintage: 2010-2025 annual files
     license: Public domain (U.S. federal government work)
     category: public
+    card: econ-data
 
   - name: American Community Survey 5-year estimates (selected tables)
     publisher: U.S. Census Bureau
@@ -37,6 +41,7 @@ datasets:
     vintage: 2020-2024 5-year release
     license: Public domain (U.S. federal government work)
     category: public
+    card: econ-data
 
   - name: Gazetteer place files (city locations), every state and DC
     publisher: U.S. Census Bureau
@@ -45,6 +50,7 @@ datasets:
     vintage: 2024
     license: Public domain (U.S. federal government work)
     category: public
+    card: ref-maps
 
   - name: Arizona city and town data (population and finances)
     publisher: League of Arizona Cities and Towns
@@ -53,6 +59,8 @@ datasets:
     vintage: Version current at the access date
     license: No licence stated; kept out of git and used for derived values only until reuse terms are confirmed
     category: third-party
+    card: econ-data
+    place: arizona
 
   - name: Mesa building permits (ADU candidates)
     publisher: City of Mesa, Arizona (open data portal)
@@ -61,6 +69,8 @@ datasets:
     vintage: All permits available at the access date
     license: To confirm (City of Mesa open data terms)
     category: third-party
+    card: econ-data
+    place: arizona
 
   - name: Tempe building permits (ADU candidates)
     publisher: City of Tempe, Arizona (open data, ArcGIS)
@@ -69,6 +79,8 @@ datasets:
     vintage: All permits available at the access date
     license: To confirm (City of Tempe open data terms)
     category: third-party
+    card: econ-data
+    place: arizona
 
   - name: Survey of Construction public-use microdata (new single-family homes)
     publisher: U.S. Census Bureau
@@ -77,6 +89,7 @@ datasets:
     vintage: 2023, 2024 and 2025 annual files, with the variables guide
     license: Public domain (U.S. federal government work)
     category: public
+    card: econ-data
 
   - name: Residential land prices for counties, ZIP codes and census tracts
     publisher: Federal Housing Finance Agency (Davis, Larson, Oliner and Shui)
@@ -85,6 +98,7 @@ datasets:
     vintage: June 2024 file (appraisal data from 2012)
     license: No licence stated (U.S. federal agency publication; described as experimental)
     category: public
+    card: econ-data
 
   - name: Primary Mortgage Market Survey (weekly mortgage rates)
     publisher: Freddie Mac
@@ -93,6 +107,7 @@ datasets:
     vintage: Weekly since 1971, as of the access date
     license: Use with attribution; the file may not be altered (Freddie Mac's page); full terms to confirm
     category: third-party
+    card: econ-data
 
   - name: Housing Element Annual Progress Report, Table A2 (housing projects by jurisdiction)
     publisher: California Department of Housing and Community Development (via data.ca.gov)
@@ -101,6 +116,7 @@ datasets:
     vintage: All reporting years at the access date; addresses, names and coordinates dropped at download
     license: No licence specified; the dataset page says no restrictions on public use
     category: state-provided
+    card: ref-evidence
 
   - name: Seattle permits that create or demolish homes, since 1990
     publisher: City of Seattle (via data.gov)
@@ -109,6 +125,7 @@ datasets:
     vintage: 1990 to the latest quarter at the access date; addresses dropped at download
     license: Open Data Commons Public Domain Dedication and License (PDDL)
     category: public
+    card: ref-evidence
 
   - name: us-atlas map boundaries (states and counties, TopoJSON)
     publisher: Mike Bostock (us-atlas, via jsDelivr), from U.S. Census Bureau cartographic boundary files
@@ -117,6 +134,7 @@ datasets:
     vintage: us-atlas 3.0.1 (Census 2017 cartographic boundaries, 1:10,000,000)
     license: ISC (us-atlas); the underlying Census boundaries are public domain
     category: third-party
+    card: ref-maps
 
   - name: Maricopa County Assessor Residential Master (Arizona layer)
     publisher: Maricopa County Assessor's Office (open data portal, MaricopaAssessorGIS)
@@ -125,6 +143,8 @@ datasets:
     vintage: Current tax year at the access date; each parcel's last recorded sale; parcels built 2000 or later kept; owners' names and addresses dropped at download, parcel numbers replaced by a one-way key
     license: No licence stated; provided "as is" under the Assessor's disclaimer (users to verify before relying on it)
     category: state-provided
+    card: econ-data
+    place: arizona
 
   - name: Rental Housing Finance Survey, public-use file
     publisher: U.S. Census Bureau and U.S. Department of Housing and Urban Development
@@ -133,6 +153,7 @@ datasets:
     vintage: 2024 survey (financial figures for calendar year 2023), revised release of 2026
     license: Public domain (U.S. federal government work)
     category: public
+    card: econ-data
 
   - name: Home Mortgage Disclosure Act (HMDA) data, loan-level public file
     publisher: Federal Financial Institutions Examination Council and Consumer Financial Protection Bureau
@@ -141,3 +162,4 @@ datasets:
     vintage: 2022 to 2025 loan records, originated loans on 2 to 24 home buildings in the configured states; applicants' demographic fields dropped at download
     license: Public domain (U.S. federal government work)
     category: public
+    card: econ-data
