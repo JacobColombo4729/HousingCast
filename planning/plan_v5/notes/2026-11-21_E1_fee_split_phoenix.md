@@ -1,4 +1,4 @@
-# E1, step 1: how development fees split across the Handbook's four categories, Phoenix first
+# E1, step 1: how development fees split across the Handbook's four categories (Phoenix, Tucson, Mesa)
 
 Priority queue E1, step 1. The Handbook's fee scenario cuts "total development fees (planning, environmental
 review, building, and impact fees)" by 50% and fixes the total at $50,000 a home for comparability. This note
@@ -88,10 +88,27 @@ Phoenix charges under "environmental plan review" is site review of land, gradin
    building, up to about $1,800 environmental review and about $500-$1,100 planning. These are Phoenix's shares
    applied to the Handbook's total, for the model's categories; they are not what any Arizona city charges.
 
+## Tucson and Mesa (read 2026-11-21; partial)
+
+Read by an AI tool from each city's documents; **not yet checked by a person** (D-112). Unsourced items are
+marked; the done criterion (Phoenix complete) is met, and these two cities are partial.
+
+| Category | Tucson, per house | Mesa, per house |
+| --- | --- | --- |
+| Impact fees | $2,698 (750 sq ft or less) to $9,203 (3,751 or more); **$6,677 for 1,751-2,250 sq ft** (parks $2,357, police $551, fire $372, streets $3,397), full adopted rates since July 1, 2021, citywide (R59, Table 1, p. 7). A 2025 update is in progress. | Public safety $402 a detached house (R61); solid waste residential development fee $311 (R60). Other categories not read (the report's tables did not extract). The water impact fee ended in 2024; water and wastewater capacity fees began January 1, 2026 (half price for 3/4- and 1-inch meters until July 1, 2026), amounts **unsourced**. Council minutes put Mesa at "roughly $9,500" a lot against Phoenix's "approximately $30,000" (R62). |
+| Water and sewer outside impact fees | CAP water resource fee $240 for a 5/8-inch meter, adopted July 2026 (R63); meter installation $393.66 (existing service line) to $2,700 (new line with pavement); Tucson Water's system equity fee and Pima County's wastewater utility fee **unsourced** (amounts not in the pages read). | See capacity fees (left). |
+| Building | Valuation-based on the ICC table, phased to the latest table by FY2027; new fee schedule effective July 1, 2026, **not yet read**. | Residential rate table (R60): $1,550 plus $9 per $1,000 over $200,000, up to $500,000. At $311,440: **$2,558**, plus the 4% technology fee: **about $2,660**. Standard plan reviews free for the first three submittals. |
+| Environmental review | **Unsourced** (floodplain and grading permits are in the fee schedule not yet read). | Civil plans $710 a sheet (grading and site plans), deposit $390 a sheet (R60): for a single lot built from a standard plan, often none; **unsourced** per lot. |
+| Planning | **Unsourced.** | Final plat $1,296 plus $26 a lot (planning schedule, July 2025). |
+
+**Pattern so far:** Tucson's and Mesa's impact fees are a fraction of Phoenix's edge areas, and closer to
+Phoenix's infill figure; building fees are similar in all three ($2,600-$3,200 for a typical new house). The
+Handbook's $50,000 is above what any of the three charges a typical house.
+
 ## Still to do
 
-- Tucson and Mesa next (Tucson's impact fees cover roads, parks, police and fire; its 2025 update is in
-  progress), then a statewide range.
+- Tucson and Mesa: the unsourced items above (Tucson's system equity, sewer, building, planning and environmental
+  fees; Mesa's remaining impact fees and capacity fee amounts), then a statewide range. Jacob checks R59-R63.
 - Water meter and service connection charges outside the impact fees (Phoenix Water Services), and school
   fees (none in Arizona, to confirm).
 - Phoenix's zoning fee schedule for rezoning and variance costs.

@@ -28,7 +28,8 @@ tightened so they are more reliable**, with evidence, not by narrowing ranges by
 1. Source the split of the $50,000 across planning, environmental review, building and impact fees in
    Arizona. **Drafted for Phoenix (2026-11-21):** impact fees are 70-82% of a new house's fees, building
    12-29%, planning and environmental review a few percent; totals about $10,700-$46,100, below the Handbook's
-   $50,000 (note in `planning/plan_v5/notes/`). Jacob checked the sources (2026-11-21). Still to do: Tucson and Mesa.
+   $50,000 (note in `planning/plan_v5/notes/`). Jacob checked the sources (2026-11-21). Tucson and Mesa partly drafted (impact and building fees); their
+   other items unsourced, and R59-R63 await Jacob's check.
 2. A notebook: the four categories for Arizona, and where they differ in effect: the share that goes into
    land prices differs by fee type (R45, R46); planning and environmental review also cost time: in Los
    Angeles a 25% shorter approval time raised building by 11% to 26% (R51), a way to value the review
@@ -379,37 +380,40 @@ Decisions only the team can make. Several tasks wait on them.
     the rest of Scenario 2's text. *Jacob.*
 32. **Remove the old HousingCast2 folder** from the Claude session's connected folders. *Jacob.*
 
+33. **County map label:** say on the Simulator's county map that counties sum to the statewide total shown above
+    (the Handbook asks for statewide impacts; smaller geography may be shown if it aggregates to the state). *Claude.*
+
 ## Write-up and deliverables
 
-33. **Template documents:** Data Provenance's cleaning, limitations and sensitive-data sections (they fail
+34. **Template documents:** Data Provenance's cleaning, limitations and sensitive-data sections (they fail
     the template check from Dec 10); the README's Team section; keep the two write-ups in step with the
     model; one page on adding a new state; a 50-state baseline table. *Jacob, Claude.*
-34. **Slide deck (DEL-2) and demo video (DEL-3).** *Jacob, Claude.*
+35. **Slide deck (DEL-2) and demo video (DEL-3).** *Jacob, Claude.*
 
 ## Supporting work (alongside the build)
 
-35. **Distiller S3, S6-S9** (`docs/reviews/`): leftovers (for example the duplicated `AN\s+` in
+36. **Distiller S3, S6-S9** (`docs/reviews/`): leftovers (for example the duplicated `AN\s+` in
     `adu_permits.py`), `serve_dashboard.py` guards, retiring the v1-v3 mockups, a repository map in the
     README. *Claude.*
-36. **Agents not yet written:** drift guard (checks changes against the core question, TG-45, TG-46);
+37. **Agents not yet written:** drift guard (checks changes against the core question, TG-45, TG-46);
     reviewers for a policymaker reader, data and legal/disclosure; a mock judging panel; a figure checker
     (overlaps F1); a data scout; a rules watcher. *Claude.*
 
 ## Before December 1
 
-37. **Full requirements review:** run `/run-agent all` and review every requirement's status. *Jacob, Claude.*
+38. **Full requirements review:** run `/run-agent all` and review every requirement's status. *Jacob, Claude.*
 
 ## Before December 7 (going public)
 
-38. **Pre-publication sweep, then the final PROC-6 pass:** re-run gitleaks over the full history and check
+39. **Pre-publication sweep, then the final PROC-6 pass:** re-run gitleaks over the full history and check
     everything committed since November 13. *Claude, Jacob.*
-39. **Make the repository public; turn on secret scanning and push protection; confirm CodeQL runs
+40. **Make the repository public; turn on secret scanning and push protection; confirm CodeQL runs
     clean** (GATE-3, GATE-4, GATE-6). *Jacob.*
 
 ## Before December 10 (freeze)
 
-40. **Fresh-clone replicator:** follow only the README on a clean machine. *Claude.*
-41. **Freeze checks:** SBOM against the manifests (DEL-7), disclosures against the SBOM (DISC-4), page and
+41. **Fresh-clone replicator:** follow only the README on a clean machine. *Claude.*
+42. **Freeze checks:** SBOM against the manifests (DEL-7), disclosures against the SBOM (DISC-4), page and
     slide counts. *Claude, Jacob.*
 
 ## Known limitations
