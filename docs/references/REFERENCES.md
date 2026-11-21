@@ -53,7 +53,7 @@ A reference can sit in several.
 | R2 | [Unlocking the Potential of Missing Middle Housing](https://ternercenter.berkeley.edu/wp-content/uploads/2022/12/Missing-Middle-Brief-December-2022.pdf) | Terner Center for Housing Innovation, 2022 | National | `national/terner-unlocking-missing-middle-2022.pdf` |
 | R28 | [Learning from Houston's Townhouse Reforms](https://www.aei.org/wp-content/uploads/2024/11/Hamilton_Learning-from-Houstons-Townhouse-Reforms.pdf) | Mercatus Center (Emily Hamilton), 2023 | Other states and cities | `other-states/mercatus-houston-townhouse-reforms-2023.pdf` |
 | R55 | [How Local Market Conditions Shape Housing Policy Outcomes: Comparing Denver, San Diego, and Tucson](https://ternercenter.berkeley.edu/wp-content/uploads/2026/05/HowLocalMarketConditionsShapePolicyOutcomes2026.pdf) | Terner Center for Housing Innovation and Terner Labs (Hawke, Casey, Dehnow, Moore, Metcalf), 2026 | Arizona | `arizona/hawke-et-al-terner-local-market-conditions-2026.pdf` |
-| W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://www.ternerlabs.org/data-solutions-lab) | Terner Labs | National | online |
+| W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/) | Terner Labs | National | online |
 
 ### Floor Area Ratio (FAR) and Density
 
@@ -71,7 +71,7 @@ A reference can sit in several.
 | R35 | The Impact of Upzoning on Housing Construction in Auckland | Greenaway-McGrevy and Phillips (Journal of Urban Economics; saved copy: University of Auckland Economic Policy Centre working paper 006, May 2023), 2023 | Other states and cities | `other-states/greenaway-mcgrevy-phillips-upzoning-auckland-2023.pdf` |
 | R53 | [The Fair Housing Land Use Score in California: An Evaluation of 199 Municipal Plans](https://escholarship.org/uc/item/6fn5g105) | Aaron Barrall and Paavo Monkkonen (UCLA Lewis Center for Regional Policy Studies), 2024 | California | `california/barrall-monkkonen-fair-housing-land-use-score-2024.pdf` |
 | R55 | [How Local Market Conditions Shape Housing Policy Outcomes: Comparing Denver, San Diego, and Tucson](https://ternercenter.berkeley.edu/wp-content/uploads/2026/05/HowLocalMarketConditionsShapePolicyOutcomes2026.pdf) | Terner Center for Housing Innovation and Terner Labs (Hawke, Casey, Dehnow, Moore, Metcalf), 2026 | Arizona | `arizona/hawke-et-al-terner-local-market-conditions-2026.pdf` |
-| W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://www.ternerlabs.org/data-solutions-lab) | Terner Labs | National | online |
+| W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/) | Terner Labs | National | online |
 | W4 | [Stacked hillside ADUs (case study)](https://www.adugeeks.com/stacked-hillside-adus) | ADU Geeks | California | online |
 
 ### Building Code
@@ -99,7 +99,7 @@ A reference can sit in several.
 | R66 | Tucson City Code, Chapter 29: Energy and Environment | City of Tucson (American Legal export, 2026-11-21), 2026 | Arizona | `arizona/tucson/city-code/tucson-city-code-ch29-energy-environment.pdf` |
 | R68 | [City of Tucson Development Review Fee Schedule (Planning and Permitting), FY2027](https://www.tucsonaz.gov/Departments/Planning-Development-Services/Fees/Fee-Schedule) | City of Tucson, 2026 | Arizona | `arizona/tucson/fees/tucson-development-review-fee-schedule-fy27.pdf` |
 | R75 | [HB 2946 (2026), municipalities; counties; development fees: introduced version](https://www.azleg.gov/legtext/57leg/2r/bills/hb2946p.pdf) | Arizona Legislature (Rep. Powell), 2026 | Arizona | `arizona/hb2946-2026-development-fees-introduced.pdf` |
-| W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://www.ternerlabs.org/data-solutions-lab) | Terner Labs | National | online |
+| W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/) | Terner Labs | National | online |
 
 ### Financing: Diversifying the Developer Pool
 
@@ -141,7 +141,7 @@ A reference can sit in several.
 | R75 | [HB 2946 (2026), municipalities; counties; development fees: introduced version](https://www.azleg.gov/legtext/57leg/2r/bills/hb2946p.pdf) | Arizona Legislature (Rep. Powell), 2026 | Arizona | `arizona/hb2946-2026-development-fees-introduced.pdf` |
 | W1 | [Cascadia Partners: projects](https://www.cascadia-partners.com/projects) | Cascadia Partners | Oregon | online |
 | W2 | [ShortStack Housing](https://www.shortstackhousing.com/) | ShortStack Housing | Oregon | online |
-| W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://www.ternerlabs.org/data-solutions-lab) | Terner Labs | National | online |
+| W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/) | Terner Labs | National | online |
 
 ### Not in a category (mainly ADU laws and research)
 
@@ -294,14 +294,14 @@ A reference can sit in several.
 | R69 | [Pima County Ordinance 2025 amending section 13.20.600 (wastewater utility fees)](https://codelibrary.amlegal.com/codes/pimacounty/latest/pimacounty_az/0-0-0-27804) | Arizona | `arizona/pima-county/pima-county-ordinance-2025-wastewater-fees-13.20.600.pdf` |
 | W1 | [Cascadia Partners: projects](https://www.cascadia-partners.com/projects) | Oregon | online |
 | W2 | [ShortStack Housing](https://www.shortstackhousing.com/) | Oregon | online |
-| W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://www.ternerlabs.org/data-solutions-lab) | National | online |
+| W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/) | National | online |
 
 ### Transit-oriented development
 
 | ID | Title | Place | Local copy |
 |---|---|---|---|
 | R55 | [How Local Market Conditions Shape Housing Policy Outcomes: Comparing Denver, San Diego, and Tucson](https://ternercenter.berkeley.edu/wp-content/uploads/2026/05/HowLocalMarketConditionsShapePolicyOutcomes2026.pdf) | Arizona | `arizona/hawke-et-al-terner-local-market-conditions-2026.pdf` |
-| W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://www.ternerlabs.org/data-solutions-lab) | National | online |
+| W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/) | National | online |
 | W5 | [Culdesac Tempe](https://culdesac.com/) | Arizona | online |
 
 ### Parking requirements
@@ -335,7 +335,7 @@ A reference can sit in several.
 | R75 | [HB 2946 (2026), municipalities; counties; development fees: introduced version](https://www.azleg.gov/legtext/57leg/2r/bills/hb2946p.pdf) | Arizona | `arizona/hb2946-2026-development-fees-introduced.pdf` |
 | R63 | [Notice of Intent to Adjust Water Rates and Fees (CAP water resource fee)](https://www.tucsonaz.gov/Departments/Water/Your-Water-Bill/Proposed-Water-Rate-and-Fee-Adjustments) | Arizona | online |
 | R73 | [Water and Wastewater Capacity Fee](https://www.mesaaz.gov/Utilities/Water-Wastewater/WWCapacityFee) | Arizona | `arizona/mesa/fees/mesa-water-wastewater-capacity-fee-page-2026.pdf` |
-| W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://www.ternerlabs.org/data-solutions-lab) | National | online |
+| W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/) | National | online |
 
 ## Websites and tools
 
@@ -349,7 +349,7 @@ Read online; save key pages as PDFs into the place folders. For a tool, record i
 | R74 | Mesa AZ ADU Rules 2026 (secondary summary) | HomeADU, 2026 | A secondary summary citing Mesa code: ADUs up to 75% of the house or 1,000 sq ft, 5-ft setbacks (Ord. 5950, Aug 2025), no parking, no owner occupancy; permit fee examples. Use only to find the primary sources (Mesa code 11-31-3). |
 | W1 | [Cascadia Partners: projects](https://www.cascadia-partners.com/projects) | Cascadia Partners | Pacific Northwest planning firm. Most relevant: Puget Sound Middle Housing Feasibility Analysis (eight middle housing types, scaled statewide), Asheville Missing Middle Housing Initiative (where middle housing pencils), Lebanon Housing Production Strategy, and many Oregon plans. |
 | W2 | [ShortStack Housing](https://www.shortstackhousing.com/) | ShortStack Housing | A replicable missing middle housing product in the Portland metro; its Projects and Partners pages are worth saving. Background in R11. |
-| W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://www.ternerlabs.org/data-solutions-lab) | Terner Labs | Simulates how height, unit-count, setback, fee and timeline changes affect what housing is financially feasible, by neighborhood, city or county. Covers Tucson, Phoenix and Flagstaff in Arizona, and cities in California, Colorado, North Carolina and Virginia. Its Tucson results are in R55. Interactive: when we use it, record the inputs, outputs and date in notes/. |
+| W3 | [Terner Labs Data Solutions Lab: Housing Policy Simulator](https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/) | Terner Labs | Simulates how height, unit-count, setback, fee and timeline changes affect what housing is financially feasible, by neighborhood, city or county. Covers Tucson, Phoenix and Flagstaff in Arizona, and cities in California, Colorado, North Carolina and Virginia. Its Tucson results are in R55. Interactive: when we use it, record the inputs, outputs and date in notes/. |
 | W4 | [Stacked hillside ADUs (case study)](https://www.adugeeks.com/stacked-hillside-adus) | ADU Geeks | Read 2026-11-21. Three stacked ADUs of 1,200 sq ft each (about 3,600 sq ft) on a steep San Diego lot, approved under San Diego's ADU Bonus Program; a roof redesign kept the height within 30 feet to avoid a fire-access requirement. No costs given. An example for Research's design considerations only (Paavo Monkkonen's office hours). |
 | W5 | [Culdesac Tempe](https://culdesac.com/) | Culdesac | Read 2026-11-21. A car-free neighbourhood in Tempe on a Valley Metro light rail stop, opened 2023: about 760 homes on 17 acres (about 45 homes an acre), no resident parking, about 150 spaces for visitors and shops; Tempe normally requires about one space per bedroom and approved it through a development agreement (Multi-Housing News, Bloomberg via BNN, Monocle). Listed rents from the $1,300s (studio) to the $2,700s (3 bedrooms). No published construction cost or parking savings yet. An Arizona example for parking and transit; inspired R56 (Paavo Monkkonen's office hours). |
 | W6 | [The Turnout (home page)](https://turnout.rocks/) | The Turnout | Read 2026-11-21. The challenge's host. A government-technology consultancy: security verification (RABET-V), statutory requirements, process modelling, RFPs, data standards; values usability, longevity, sustainability and interoperability. Summary and how we answer it: docs/guide/HOST.md. |

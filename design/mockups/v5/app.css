@@ -127,6 +127,11 @@ svg text{fill:var(--ink-2);font-family:var(--sans)}
 .srccols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:12px}
 @media (max-width:900px){.srccols{grid-template-columns:1fr}}
 .srcgroup{font-size:13px;margin:12px 0 4px}
+#thisyear{display:flex;flex-direction:column}
+#thisyear>.chap{align-self:flex-start}
+.srcfoot{margin-top:auto;padding-top:6px}
+.sumbig{margin:6px 0 0;font:700 30px/1.1 var(--serif, Georgia, serif)}
+.sumlead{margin:2px 0 4px;font-size:14px}
 .scen-cap{font-size:12px;color:var(--muted);border-top:1px solid var(--rule);padding-top:8px;margin-top:10px}
 .tl-ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .tl-ctl label{font-size:13px;color:var(--ink-2);display:flex;gap:6px;align-items:center}

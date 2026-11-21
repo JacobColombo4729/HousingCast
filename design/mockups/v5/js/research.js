@@ -12,7 +12,7 @@
 
 // Old addresses (#research/results and others) still land on the right part of the paper.
 const RESEARCH_ALIASES = {results: "sec-results", how: "rx-how", outliers: "rx-conf", baseline: "sec-estimation",
-  costs: "sec-framework", findings: "app-notebooks", overview: "sec-intro"};
+  costs: "sec-framework", findings: "app-notebooks", sources: "app-sources", overview: "sec-intro"};
 const PAPER_NAV = [["sec-abstract","Abstract"],["sec-intro","1 Introduction"],["sec-setting","2 Setting"],["sec-data","3 Data"],
   ["sec-framework","4 Framework"],["sec-estimation","5 Estimation"],["sec-results","6 Results"],["sec-robust","7 Robustness"],
   ["sec-discussion","8 Discussion"],["sec-conclusion","9 Conclusion"],["sec-refs","References"],["sec-appendix","Appendix"],["app-gaps","Research gaps"]];
@@ -111,7 +111,7 @@ function buildPaper(){
     ["Rollet, V. (2025).","Zoning and the Dynamics of Urban Redevelopment. Working paper, MIT.","https://vrollet.github.io/files/city_structure.pdf",""],
     ["Saiz, A. (2010).","The Geographic Determinants of Housing Supply. <i>Quarterly Journal of Economics</i> 125(3), 1253-1296.","","check"],
     ["Terner Center for Housing Innovation (2022).","Unlocking the Potential of Missing Middle Housing.","https://ternercenter.berkeley.edu/wp-content/uploads/2022/12/Missing-Middle-Brief-December-2022.pdf",""],
-    ["Terner Labs (n.d.).","Housing Policy Simulator, Data Solutions Lab.","https://www.ternerlabs.org/data-solutions-lab",""],
+    ["Terner Labs (n.d.).","Housing Policy Simulator, Data Solutions Lab.","https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/",""],
     ["Topel, R. and S. Rosen (1986).","A Time-Series Model of Housing Investment in the U.S. NBER Working Paper 1818.","https://www.nber.org/papers/w1818.pdf","check"]];
 
   const FINDINGS = [
@@ -299,7 +299,7 @@ function buildPaper(){
 
   <section id="sec-refs"><h2>References</h2>
     <ol class="refs">${REFS.map(([a,t,u,flag])=>`<li>${a} ${u?`<a href="${u}" target="_blank" rel="noopener">${t}</a>`:t}${flag==="check"?' <span class="ph-inline">[awaiting a person\'s check]</span>':flag==="prelim"?' <span class="ph-inline">[preliminary: a citable version is needed]</span>':""}</li>`).join("")}</ol>
-    <p class="tnote">The full list of sources, with local copies and notes, is in docs/references/REFERENCES.md.</p></section>
+    <p class="tnote">Every source behind the model, not only those cited here, is in <a href="#research/sources">Appendix E</a>.</p></section>
 
   <section id="sec-appendix"><h2>Appendix</h2>
     <div id="slot-how"></div>
@@ -310,17 +310,37 @@ function buildPaper(){
     <h3 id="app-gaps">D. Research still to do</h3>
     <p>Every placeholder in this paper, in one list. Each is also a task in the project's priority queue.</p>
     <div class="tablewrap"><table class="ptable"><caption><b>Table D1.</b> Research gaps</caption><thead><tr><th>Gap</th><th>Section</th><th>Kind</th><th>What is needed</th><th>Carried by</th></tr></thead><tbody>${GAPS.map(g=>`<tr><td><a href="#research/gap-${g.id}">${g.id}</a></td><td>${g.sec}</td><td>${g.kind}</td><td><b>${g.what}${/[?.]$/.test(g.what)?"":"."}</b> ${g.need}</td><td>${g.task}</td></tr>`).join("")}</tbody></table></div>
-    <h3>E. Version</h3><p>This paper is rebuilt with the model. Version of ${esc(SITE.built)}, commit ${esc(SITE.commit||"")}.</p></section>`;
+    <h3 id="app-sources">E. Every source</h3>
+    <p>The References above are the works this paper cites. Behind the model sit more: state laws and city fee documents, the data, and the research we drew on. They are the same lists as the Simulator's "Show all sources".</p>
+    <div id="srcapp"></div>
+    <h3>F. Version</h3><p>This paper is rebuilt with the model. Version of ${esc(SITE.built)}, commit ${esc(SITE.commit||"")}.</p></section>`;
 
   drawPermits(A, baseYear, bLo, bHi);
   drawForest(keys.map(x=>({...R[x], label:LABEL[x]})));
   drawBacktest(A.baseline.checks);
   placeResultsFigures();
+  drawSourcesAppendix("az", false);
 
   // Highlight the section being read in the bar.
   const nav = document.getElementById("paper-nav");
   const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.go===e.target.id)); } }), {rootMargin:"-30% 0px -65% 0px"});
   PAPER_NAV.forEach(([id])=>{ const e=document.getElementById(id); if(e) io.observe(e); });
+}
+
+/** Appendix E: every source, for Arizona (full model) or the limited-sample states (national data only),
+ *  as a short summary that opens to the full grouped list. view is "az" or "national". */
+function drawSourcesAppendix(view, open){
+  const el=document.getElementById("srcapp"); if(!el) return;
+  const az = view==="az", AZ = Object.values(window.STATE_DATA||{}).find(d=>d.abbr==="AZ");
+  const secs = groupSources(az, az && AZ ? AZ.events : []), n = srcCounts(secs), total = d3.sum(Object.values(n));
+  el.innerHTML = `<span class="seg" role="group" aria-label="Which states" style="margin:6px 0 10px">
+      <button data-v="az" aria-pressed="${az}">Arizona · full model</button><button data-v="national" aria-pressed="${!az}">Every other state · national data</button></span>
+    ${open ? `<p class="tnote">Documents marked "not yet checked" were found with AI and no person has yet confirmed they say what we use them for: do not cite them until then.</p>${srcColumns(secs)}` : `<div class="srccols">${srcPreview(secs, 3)}</div>`}
+    <p style="margin-top:14px">${az ? "Arizona's state laws, city fee documents and research, with the national data every state uses." : `<span class="srcflag">national</span> Every source for the other states, New Mexico and the limited-sample states, is national: no state-specific laws, fee documents or data have been added for them yet.`}
+      ${fmt0(total)} sources: ${n["State law"]} state law, ${n["Economics"]} economics, ${n["References"]} references.
+      <a href="#" class="srcapp-toggle">${open ? "Show the short list" : `Show all ${fmt0(total)} sources`}</a></p>`;
+  el.querySelectorAll("button[data-v]").forEach(b=>b.onclick=()=>drawSourcesAppendix(b.dataset.v, open));
+  el.querySelector(".srcapp-toggle").onclick = e => { e.preventDefault(); drawSourcesAppendix(view, !open); };
 }
 
 /** Figure 1: homes permitted a year by building type, stacked, with the baseline and its range for 2026-2030. */

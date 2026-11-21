@@ -68,3 +68,41 @@ function subnav(el, items, current, onPick){
   el.innerHTML = items.map(([k,l])=>`<button aria-pressed="${k===current}" data-k="${k}">${l}</button>`).join("");
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>onPick(b.dataset.k));
 }
+
+// --- Sources: State law, Economics and References (Simulator card and Research Appendix E) ---
+// Each section's groups, in order: [card code, label]. The codes are set in docs/references/references.yaml
+// and config/datasets.yaml ("card"); the builder exports them as SITE.sources.
+const SRC_SECTIONS = [
+  ["State law",  [["law-state","State laws and bills"], ["law-local","City and county codes"]]],
+  ["Economics",  [["econ-fees","Development fees"], ["econ-market","Market and costs"], ["econ-data","Data we use"]]],
+  ["References", [["ref-research","Research"], ["ref-tools","Tools and examples"], ["ref-evidence","Evidence data"], ["ref-maps","Maps and geography"]]]];
+const SRC_LAW_NAMES = {adu:"ADUs", middle_housing:"Middle housing", fees:"Development fees"};
+/** The sources grouped by section: with az, Arizona's own documents and its state laws (events) too. */
+function groupSources(az, events){
+  const all=((window.SITE||{}).sources||[]).filter(r=>az || !r.az);
+  const order=(x,y)=>(y.az-x.az) || (x.to_get-y.to_get) || ((y.year||0)-(x.year||0));
+  const laws=(events||[]).filter(e=>e.scope==="state").map(e=>({law:e}));
+  return SRC_SECTIONS.map(([name,groups])=>({name, groups: groups.map(([code,label])=>({label,
+    items: (code==="law-state"?laws:[]).concat(all.filter(r=>r.card===code).sort(order))})).filter(g=>g.items.length)}));
+}
+/** How many sources each section holds, by section name. */
+const srcCounts = secs => Object.fromEntries(secs.map(sec=>[sec.name, sec.groups.reduce((n,g)=>n+g.items.length, 0)]));
+/** One source as a list item; full adds its note. */
+function srcItem(r, full){
+  if(r.law){ const e=r.law, bill=(e.citation||e.id).split(";")[0];
+    return `<li><b>${SRC_LAW_NAMES[e.policy]||e.policy}:</b> ${e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(bill)}</a>`:esc(bill)}${e.coverage?` <span style="opacity:.75">(${esc(e.coverage.split(";")[0])})</span>`:""}</li>`; }
+  const t = r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.title)}</a>` : esc(r.title);
+  const who = [r.publisher, r.year].filter(Boolean).join(", ");
+  const flags = (r.to_get?` <span class="srcflag">to get</span>`:"") + (r.unchecked?` <span class="srcflag warn">not yet checked: do not cite</span>`:"");
+  return `<li>${t}${who?` <span style="opacity:.75">(${esc(who)})</span>`:""}${flags}${full&&r.note?`<div class="srcnote">${esc(r.note)}</div>`:""}</li>`;
+}
+/** A short list: each section's first few sources, those we hold and have checked first, and how many more. */
+function srcPreview(secs, shown){
+  const rank=r=>r.law?0:(r.to_get?1:0)+(r.unchecked?2:0);
+  return secs.map(sec=>{ const items=sec.groups.flatMap(g=>g.items);
+    const top=items.map((r,i)=>[r,i]).sort((a,b)=>rank(a[0])-rank(b[0]) || a[1]-b[1]).slice(0,shown).map(x=>x[0]);
+    return `<div><div class="kicker" style="margin-top:14px">${sec.name}</div>`+(top.length?`<ul class="evlist">${top.map(r=>srcItem(r,false)).join("")}</ul>`:`<p class="foot">None yet.</p>`)+
+      (items.length>top.length?`<p class="foot" style="margin-top:4px">and ${items.length-top.length} more</p>`:"")+`</div>`; }).join("");
+}
+/** The full list in three columns: State law, Economics, References. */
+const srcColumns = secs => `<div class="srccols">${secs.map(sec=>`<div><div class="kicker">${sec.name}</div>${sec.groups.map(g=>`<h4 class="srcgroup">${g.label} <span style="opacity:.6">${g.items.length}</span></h4><ul class="evlist">${g.items.map(r=>srcItem(r,true)).join("")}</ul>`).join("") || `<p class="foot">None yet.</p>`}</div>`).join("")}</div>`;
