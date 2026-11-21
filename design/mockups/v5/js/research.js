@@ -7,7 +7,7 @@
    figures from notebooks that are not exported yet are typed with their notebook named. The interactive
    figures of the earlier Results section (drawResults in js/results.js) are drawn once into a hidden holder
    and moved into the paper's sections. Placeholders come from one list (GAPS), which Appendix D also shows,
-   so the paper is also the list of research still to do (planning/priority_queue.md, build task 7).
+   so the paper is also the list of research still to do (planning/priority_queue.md, build task 9).
    Why it matters: it is where a judge reads the study end to end. */
 
 // Old addresses (#research/results and others) still land on the right part of the paper.
@@ -21,20 +21,23 @@ const PAPER_NAV = [["sec-abstract","Abstract"],["sec-intro","1 Introduction"],["
 const GAPS = [
   {id:"G1", sec:"2", kind:"Data", what:"Arizona's development fees by category", need:"How the Handbook's $50,000 a home splits across planning, environmental review, building and impact fees in Arizona, from city fee schedules and fee studies (Phoenix's impact fee report is one source), each with its source.", task:"Priority queue E1, step 1"},
   {id:"G2", sec:"2", kind:"Data", what:"Environmental review and approval time in Arizona", need:"Whether Arizona has any state environmental review like California's (to confirm with Mark Stapp), what the category covers here, and typical approval times by city, to value review time as well as its fee.", task:"E1, step 2"},
-  {id:"G3", sec:"7", kind:"Statistics", what:"Event study of Arizona's ADU law (HB 2720)", need:"ADU permits in Mesa and Tempe (covered from 2025) against comparable Arizona cities the law does not cover, by year: a difference-in-differences with an event-study plot, 95% confidence intervals, a test of parallel pre-trends and placebo reform dates. Uses only data already opened; the blind-test cities stay closed.", task:"Build task 7 (research paper), step 1"},
-  {id:"G4", sec:"7", kind:"Statistics", what:"Uncertainty propagated by simulation", need:"Draw every uncertain input from its range (a stated distribution) thousands of times instead of setting all to low or all to high; report each reform's 5th, 50th and 95th percentiles and the probability that each reform delivers the most added homes and the lowest cost per added home.", task:"Build task 7, step 2"},
+  {id:"G3", sec:"7", kind:"Statistics", what:"Event study of Arizona's ADU law (HB 2720)", need:"ADU permits in Mesa and Tempe (covered from 2025) against comparable Arizona cities the law does not cover, by year: a difference-in-differences with an event-study plot, 95% confidence intervals, a test of parallel pre-trends and placebo reform dates. Uses only data already opened; the blind-test cities stay closed.", task:"Build task 9 (research paper), step 1"},
+  {id:"G4", sec:"7", kind:"Statistics", what:"Uncertainty propagated by simulation", need:"Draw every uncertain input from its range (a stated distribution) thousands of times instead of setting all to low or all to high; report each reform's 5th, 50th and 95th percentiles and the probability that each reform delivers the most added homes and the lowest cost per added home.", task:"Build task 9, step 2"},
   {id:"G5", sec:"5", kind:"Analysis", what:"The supply response, justified for five years", need:"A table of published supply elasticities converted to a five-year response of permits to a cost cut, with the case for the 0.3 to 1.6 range; direct evidence from costs on building (Kouchekinia 2026; Rollet 2025).", task:"E3"},
   {id:"G6", sec:"5", kind:"Analysis", what:"Share of a fee cut absorbed by land prices, by fee type", need:"Estimates by category from the impact-fee literature, applied to Arizona's fee mix once G1 is filled.", task:"E4"},
   {id:"G7", sec:"5", kind:"Analysis", what:"Middle-housing uptake checked against broad upzonings", need:"Auckland, Chicago, New York and Terner's Tucson forecast converted to homes a year per 1,000 newly eligible single-family homes, with a range.", task:"E5, step 5"},
   {id:"G8", sec:"7", kind:"Statistics", what:"Out-of-sample ADU test in Arizona cities whose data no one has opened", need:"Which cities, the pass mark and the date, fixed before the data are opened; then the model's prediction against the actual permits.", task:"E2 and team decision D2"},
-  {id:"G9", sec:"7", kind:"Statistics", what:"Does a project's room predict Arizona's permits?", need:"The national test (notebook 13) repeated for Arizona's counties and cities, with standard errors; a small sample, so reported with that caveat.", task:"Build task 7, step 3"},
-  {id:"G10", sec:"7", kind:"Analysis", what:"HousingCast beside Terner's Tucson forecast", need:"Both tools' results for the fee cut and up to six homes a lot as percentage changes, with the differences in what each counts.", task:"Notebook 18 (build task 6)"},
+  {id:"G9", sec:"7", kind:"Statistics", what:"Does a project's room predict Arizona's permits?", need:"The national test (notebook 13) repeated for Arizona's counties and cities, with standard errors; a small sample, so reported with that caveat.", task:"Build task 9, step 3"},
+  {id:"G10", sec:"7", kind:"Analysis", what:"HousingCast beside Terner's Tucson forecast", need:"Both tools' results for the fee cut and up to six homes a lot as percentage changes, with the differences in what each counts.", task:"Notebook 18 (build task 8)"},
   {id:"G11", sec:"6", kind:"Analysis", what:"The house already on the lot", need:"A 2-6 home building usually replaces a house: test adding its value above the land, plus a sourced demolition cost, and report how many counties change.", task:"E5, step 3"},
-  {id:"G12", sec:"8", kind:"Analysis", what:"Net public cost including services", need:"Net the property taxes the added homes pay against the public cost over a stated horizon, as the core question defines it, and count the cost of services new homes need (schools, roads, water).", task:"Build task 7, step 4"},
-  {id:"G13", sec:"8", kind:"Analysis", what:"The cash value against bond yields", need:"The fees forgone per added home against what that money would earn or cost to borrow in Treasury or municipal bonds; the developer's return against a bond yield.", task:"Build task 11 (Luke's idea)"},
-  {id:"G14", sec:"8", kind:"Writing", what:"Design considerations, infill, upzoning and affordability (AMI)", need:"What shapes real outcomes beyond the model (design, neighbours, fair housing), and who the added homes serve relative to area median income.", task:"Build tasks 8 and 10"},
+  {id:"G12", sec:"8", kind:"Analysis", what:"Net public cost including services", need:"Net the property taxes the added homes pay against the public cost over a stated horizon, as the core question defines it, and count the cost of services new homes need (schools, roads, water).", task:"Build task 9, step 4"},
+  {id:"G13", sec:"8", kind:"Analysis", what:"The cash value against bond yields", need:"The fees forgone per added home against what that money would earn or cost to borrow in Treasury or municipal bonds; the developer's return against a bond yield.", task:"Build task 16 (Luke's idea)"},
+  {id:"G14", sec:"8", kind:"Writing", what:"Design considerations, infill, upzoning and affordability (AMI)", need:"What shapes real outcomes beyond the model (design, neighbours, fair housing), and who the added homes serve relative to area median income.", task:"Build tasks 13 and 15"},
   {id:"G15", sec:"7", kind:"Review", what:"Documented outside review", need:"Mark Stapp and field experts review the method and its Arizona realism; reviews recorded with dates.", task:"F5"},
-  {id:"G16", sec:"1", kind:"Writing", what:"Literature review and authors", need:"A fuller review of related work (supply elasticities, upzoning, fees, approval time, simulators), each source checked by a person; the authors' names.", task:"Build task 7, step 5; small task 26"}];
+  {id:"G17", sec:"2", kind:"Data", what:"Arizona's current law, completed", need:"HB 2721's building-code and parking provisions, SB 1162's deadlines for zoning decisions, and any other Arizona law since 2019 that changes what can be built or what it costs, each read in the statute before it enters the baseline.", task:"E6"},
+  {id:"G18", sec:"7", kind:"Statistics", what:"Reform precedents analysed", need:"Houston's minimum lot size reform (extended citywide in 2013) against other large Texas cities, and an event study for each precedent the model draws on (Seattle, Oregon, Portland, Minneapolis, California), each with its interval.", task:"Build task 11"},
+  {id:"G19", sec:"2", kind:"Analysis", what:"The parking scenario", need:"The challenge's fourth benchmark scenario: where minimums bind, the cost saved per home, the parking builders provide anyway, and the land freed for homes.", task:"Build task 12"},
+  {id:"G16", sec:"1", kind:"Writing", what:"Literature review and authors", need:"A fuller review of related work (supply elasticities, upzoning, fees, approval time, simulators), each source checked by a person; the authors' names.", task:"Build task 9, step 5; small task 30"}];
 
 RENDER.research = function(){
   document.getElementById("tab-research").innerHTML = `<div class="wrap paper-wrap">
@@ -157,8 +160,10 @@ function buildPaper(){
     <h3>2.1 Current law</h3>
     <p>The baseline includes Arizona's laws as enacted. Table 1 lists the state laws and earlier local reforms the model records.</p>
     <div class="tablewrap"><table class="ptable"><caption><b>Table 1.</b> Arizona housing laws and local reforms in the model</caption><thead><tr><th>Event</th><th>Policy</th><th>Where</th><th>Date</th><th>Citation</th></tr></thead><tbody>${ev}</tbody></table></div>
+    ${gap("G17")}
     <h3>2.2 The reforms studied</h3>
-    <p>We model three of the challenge's five benchmark scenarios as statewide laws. <b>ADUs:</b> one ADU allowed on every single-family lot, detached or semi-detached, at least 600 square feet, with no added parking. <b>Middle housing:</b> 2 to 6 homes allowed on lots now limited to one, up to three stories. <b>Fees:</b> development fees cut by half from the Handbook's $50,000 a home. Parking minimums and transit-oriented density are not modelled; the reasons are in Section 8.3.</p>
+    <p>We model three of the challenge's five benchmark scenarios as statewide laws. <b>ADUs:</b> one ADU allowed on every single-family lot, detached or semi-detached, at least 600 square feet, with no added parking. <b>Middle housing:</b> 2 to 6 homes allowed on lots now limited to one, up to three stories. <b>Fees:</b> development fees cut by half from the Handbook's $50,000 a home. Parking minimums and transit-oriented density are not yet modelled; the reasons are in Section 8.3.</p>
+    ${gap("G19")}
     <h3>2.3 Development fees and review in Arizona</h3>
     ${gap("G1")}${gap("G2")}</section>
 
@@ -275,7 +280,7 @@ function buildPaper(){
     ${gap("G8")}
     <h3>7.7 External benchmarks</h3>
     <p>Terner Labs' Housing Policy Simulator forecasts for the city of Tucson that halving fees adds about 7% more multifamily homes and allowing up to six homes a lot about 51% (Hawke et al. 2026); the comparison with our Pima County results is set out on the <a href="#audit/terner">Audit tab</a>. Broad upzonings elsewhere bracket our middle-housing uptake: Auckland permitted about 21,800 more homes in five years after upzoning about three quarters of its residential land (Greenaway-McGrevy and Phillips 2023), while in Chicago (Freemark 2020) and New York (Rollet 2025) little was built where prices were low.</p>
-    ${gap("G10")}${gap("G15")}</section>
+    ${gap("G18")}${gap("G10")}${gap("G15")}</section>
 
   <section id="sec-discussion"><h2>8 Discussion ${status("part")}</h2>
     <h3>8.1 Interpreting the results</h3>

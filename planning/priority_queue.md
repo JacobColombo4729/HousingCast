@@ -62,7 +62,7 @@ tightened so they are more reliable**, with evidence, not by narrowing ranges by
    using our builder room.
 2. A person checks R31 and R32, and the rest of R29-R36 (D-112).
 3. Ask Leah Brooks or Paavo Monkkonen the sharper question: is a metro-level, long-run response like Saiz's
-   Phoenix 1.61 more fitting than a neighbourhood-level, short-run 0.3? (Expert question 4, task 15.)
+   Phoenix 1.61 more fitting than a neighbourhood-level, short-run 0.3? (Expert question 4, task 19.)
 4. Record the answer as a dated source; narrow the range only if the evidence supports it.
 
 **E4. The land-price share, which rests on a handful of studies** (L2, D3). *Claude.*
@@ -91,6 +91,43 @@ tightened so they are more reliable**, with evidence, not by narrowing ranges by
    its parcel shares, to be checked), near our high end.
 6. Update notebooks 6 and 12 and the parameters with what holds up.
 
+**E6. Arizona's current law, completed** (Jacob: three laws look thin). The model's current law has HB 2720,
+HB 2721 and HB 2928 plus three local ADU reforms (`config/states/AZ.yaml`, `config/reform_events.yaml`). *Claude,
+Jacob checks each law.*
+1. **HB 2721's other provisions** (A.R.S. 9-462.13, R30): cities covered may not require the commercial building
+   code (or sprinklers) for middle housing, and may require at most one parking space a home. Save the statute
+   and session law (R30, G3); decide with Mark Stapp whether the duplex-to-triplex cost jump should shrink where
+   HB 2721 applies (the model's cost ratio comes from permits before it), and record its parking cap in the
+   baseline for the parking scenario.
+2. **SB 1162 (2024, R21):** deadlines for deciding residential zoning applications; add it to current law and use
+   it in E1 step 2 (the time cost of review).
+3. **Search for other Arizona laws since 2019** that change what can be built or what it costs (lot splits,
+   impact-fee limits, permit review by licensed professionals, rental limits in A.R.S. 9-500.39, others); each
+   read on azleg.gov before it is entered; Mark Stapp confirms the list.
+4. Verify Queen Creek's and Phoenix's ADU reform dates (flagged in `config/states/AZ.yaml`).
+5. Each law gets an entry in `config/reform_events.yaml` with its citation; the state pack, the Simulator's
+   state card and the paper's Table 1 then update.
+
+**E7. Tighter Arizona ranges, from evidence** (Jacob: a must). Narrower only where evidence supports it; some
+steps may widen a range, and that is reported. *Claude, Jacob.*
+1. Uncertainty by simulation (build task 9, step 2) in place of all-low and all-high corners.
+2. The supply response narrowed by evidence (E3), the input that sets most of the fee cut's range.
+3. Arizona's own uptake evidence: Mesa's and Tempe's 2026 ADU permits when published; Phoenix's (2023),
+   Tucson's (2022) and Queen Creek's (2015) local ADU reforms. **First check whether these are candidate cities
+   for the blind test (D2); do not open their permit data until D2 is decided.**
+4. Values for 2-6 home buildings measured in more counties (lenders' records; Maricopa's assessor file).
+5. Calibrate the baseline's statewide ranges to their stated coverage (they held 64-75% against 80%).
+6. Report each range before and after in the paper (Section 7), with what moved it.
+
+**E8. Better estimates for New Mexico and other thin-data states.** *Claude.*
+1. Partial pooling: county inputs with little data (land, values, costs, rents) pulled toward their state's and
+   Census division's figures in proportion to how little data they have (empirical Bayes), with the pull shown.
+2. Uptake from the nearest comparable precedents (Mountain and West) instead of one national set, with a range.
+3. New Mexico's own laws for its state pack (state ADU or zoning laws, Albuquerque's recent reforms), each
+   verified before entry.
+4. Test: the baseline's out-of-sample coverage by state type (full model against limited sample), reported.
+5. Mark on the dashboard what improved, so "Limited sample" stays honest.
+
 Not essential, if time: public sentiment analysis (`planning/future_work.md`).
 
 ## Team decisions
@@ -98,15 +135,15 @@ Not essential, if time: public sentiment analysis (`planning/future_work.md`).
 Decisions only the team can make. Several tasks wait on them.
 
 - **D1. Confirm the core question and its judging rules** (`docs/guide/CORE_QUESTION.md`, D-147); then
-  task 19 follows. *Team.*
+  task 23 follows. *Team.*
 - **D2. The ADU blind test:** which cities, what pass mark, by when (E2). *Jacob, team.*
 - **D3. The fee cut's two key inputs:** whether we stand behind the supply response (0.3 to 1.6) and the
   land-price share (0 to 0.8), and which experts to ask (E3, E4). *Team.*
-- **D4. A fourth scenario, or stop at three.** Parking needs sourced inputs and how much parking builders
-  would provide anyway (`planning/future_work.md`; P-20 in the decision log). Terner (R55) supplies that
-  assumption (about 0.75 spaces a home, 0.5 near transit) and finds Tucson's largest gain after middle housing
-  comes from removing parking minimums (35%). *Team.*
-- **D5. The other 49 states:** keep, move or drop, after the demo (task 9). *Jacob, team.*
+- **D4. A fourth scenario: parking.** Jacob's direction (2026-11-21): implement it (build task 12). Team to
+  confirm. Terner (R55) supplies how much parking builders provide without minimums (about 0.75 spaces a home,
+  0.5 near transit) and finds Tucson's largest gain after middle housing comes from removing minimums (35%).
+  *Team.*
+- **D5. The other 49 states:** keep, move or drop, after the demo (task 14). *Jacob, team.*
 - **D6. How we present HousingCast beside the Terner Simulator** (R55, W3). The challenge's scenarios mirror
   Terner's Tucson brief. Jacob's direction (2026-11-21): the Terner Simulator as the foundation, our
   simulator "inspired by" it. Applied in the Audit tab ("Our foundation: the Terner Housing Policy
@@ -139,12 +176,12 @@ Decisions only the team can make. Several tasks wait on them.
    independent evidence over self-description, testing on every change, knowing what is in the system,
    disclosed AI use. Show our evidence in those terms; never claim RABET-V verification. *Claude, Jacob.*
    1. Confirm CI runs the full test suite on every push and passes (`.github/workflows/ci.yml`); settle task
-      20 (the local-hook claim).
+      24 (the local-hook claim).
    2. One page of evidence laid out like their scored procurement section (W14): internal testing (unit and
       regression tests, dependency checks), external testing (CodeQL, secret scanning), and review of
       organization, architecture and dependencies (review agents, SBOM, licence check), each line linked to
       its evidence. Decide where it lives (a new page, or sections of README and DISCLOSURES).
-   3. After the SBOM re-export (task 21), record a dependency check against known vulnerabilities (Dependabot)
+   3. After the SBOM re-export (task 25), record a dependency check against known vulnerabilities (Dependabot)
       on that page; decide whether to also offer a CycloneDX copy (W16), without adding a dependency.
    4. `docs/DISCLOSURES.md`: answer W9's AI questions: which AI tools were allowed and how (governance,
       design, implementation), how AI-written code was tested and reviewed (verification), and whether
@@ -177,7 +214,31 @@ Decisions only the team can make. Several tasks wait on them.
       assumption and one thing it cannot tell them? Record the answers.
    2. Only if they get lost: a "Start here" path (a one-sentence answer per reform, then a guided walk
       through Does it pencil?, Gap to break-even and Drivers), without removing any view or dial.
-6. **Notebook 18: HousingCast beside the Terner Simulator** (R55, D6). Fills the Audit tab's Tucson table
+6. **The data behind each state, and Arizona's current economy** (Jacob). Judges should see what went into each
+   state's numbers. Transparency is 30% of the score. *Claude, Jacob.*
+   1. **Every state's card on the Simulator** lists the data it uses: for "Limited sample" states the national
+      datasets (Census permits, ACS, FHFA land prices, the Survey of Construction, HMDA), each with its year and
+      link; for Arizona and New Mexico also their own sources (state laws, city ADU permits). Read from
+      `config/datasets.yaml` and the state packs through the dashboard data, not typed.
+   2. **An expanded view** when the sources do not fit the card: a "Show all sources" link opens a card beneath the
+      state view, the way "How well does this baseline forecast?" does (`design/mockups/v5/js/policy.js`).
+   3. **Arizona's current economic conditions:** sourced articles and data on today's market (mortgage rates,
+      permits falling since 2022, home prices and sales, construction costs, population growth), from public
+      sources such as the Census Bureau, the Federal Reserve (FRED), Arizona's Office of Economic Opportunity
+      and ASU research centres; each added to `references.yaml` and the implementation map.
+   4. Use them in the paper's Section 2 (a "Current economic conditions" subsection) and as context for the
+      baseline; the same for New Mexico, briefly.
+7. **Pro Forma: compare two projects** (after E1 step 5, so the fee lines by category are in). A "Coming"
+   note is on the tab now. *Claude.*
+   1. A Compare switch: columns A and B, each with its own state, county and project, and B minus A; default
+      the same county, status quo against the fee reduction (the core question's developer side).
+   2. The line-by-line table and side-by-side bars on one scale; each side's added homes permitted and cost
+      per added home below.
+   3. Both sides saved in the address, so a comparison can be shared (useful for F5's expert review).
+   4. Notes where the comparison needs care: an ADU is judged differently from a house; a "Limited sample"
+      state is labelled; borrowed county figures keep their flags; a note when both place and project differ.
+   5. Tests and a browser check; replace the "Coming" note.
+8. **Notebook 18: HousingCast beside the Terner Simulator** (R55, D6). Fills the Audit tab's Tucson table
    (`design/mockups/v5/js/pages.js`, `RENDER.audit`) from a notebook, not typed figures. *Claude.*
    1. Terner's Tucson results as percentage changes, with what they count (multifamily market-rate homes in
       the city, a steady-state forecast).
@@ -185,7 +246,7 @@ Decisions only the team can make. Several tasks wait on them.
       permitted in the county, over five years with the ramp).
    3. The gaps, explained by those differences or left open; not explained away.
    4. Write the results into the dashboard data (`design/build_dashboard_data.py`) and the Audit table.
-7. **Research paper: the statistics and writing it is missing** (the Research tab, `design/mockups/v5/js/research.js`).
+9. **Research paper: the statistics and writing it is missing** (the Research tab, `design/mockups/v5/js/research.js`).
    The Research tab is a working paper on Arizona; its placeholders (the `GAPS` list, shown as Appendix D) are
    the research still to do. Update the paper whenever results, data or these gaps change. *Claude, Jacob.*
    1. **Event study of HB 2720 (G3):** ADU permits in Mesa and Tempe against comparable Arizona cities the law
@@ -202,7 +263,50 @@ Decisions only the team can make. Several tasks wait on them.
       stated horizon, with the cost of services.
    5. **Writing:** authors, literature review with each source checked by a person (G16), policy implications
       and conclusion once steps 1-4 are in.
-8. **"Important design considerations" in the Research tab:** what shapes real outcomes beyond the model's
+10. **Statistical analysis notebooks beside the exploratory ones** (Jacob). Each exploratory notebook gets a
+   companion that tests its main claim, with standard errors or confidence intervals, and the paper cites both.
+   *Claude.*
+   1. Notebook 01 (baseline): forecast comparison tests between methods (Diebold-Mariano) and interval coverage
+      tests.
+   2. Notebook 02 (cost and price): the 0.66 rank correlation with a bootstrapped confidence interval, and a
+      regression of permits on the price-cost gap with controls.
+   3. Notebooks 03-04 (uptake and reform outcomes): an event study or synthetic control for each precedent
+      (task 11), in place of before-and-after averages.
+   4. Notebook 06 (supply response): a table of published estimates converted to one scale, with a pooled
+      estimate and its spread (E3).
+   5. Notebooks 11-12 (does it pencil; the scenarios): bootstrap of room per home and the simulation of
+      uncertainty (task 9, step 2).
+   6. Notebook 13 for Arizona (task 9, step 3); the HB 2720 event study (task 9, step 1).
+11. **Evidence tab: more reform precedents, each analysed** (Jacob: our evidence looks light). *Claude, Jacob.*
+   1. **Houston's minimum lot size reform** (R28): in 1998 the minimum fell from 5,000 to 3,500 square feet inside
+      the I-610 Loop (down to an average of 1,400 with conditions), and in 2013 it was extended to all land with
+      city sewer service; nearly 80,000 houses have been built on small lots. The 2013 extension falls inside our
+      permit data: a notebook comparing Houston's single-family permits with other large Texas cities' around
+      2013 (synthetic control or difference-in-differences, with confidence intervals). Informs 2-6 homes and lot
+      splits.
+   2. **Texas suburbs** (R33, Gray and Furth 2019): builders seek 5,000-7,000 square foot lots that zoning rarely
+      allows. Check whether Texas's 2025 lot-size law for large cities passed and when it applies (to verify); if
+      so, a forward test.
+   3. **Precedents already in `config/reform_events.yaml`,** each with an event study: Seattle ADUs (2019), Oregon
+      HB 2001 and Portland's Residential Infill Project (2021), Minneapolis parking (2015, 2021), California ADU
+      laws (2017, 2020) and AB 2097 (2023); plus Auckland (R35) and Chicago (R34).
+   4. The Evidence tab: one card per precedent with the reform, the years, an outcome chart, the effect with
+      its interval, and which model input it informs.
+   5. The paper's Section 7 and the implementation map updated.
+12. **Parking scenario** (D4: Jacob's direction to implement; `planning/future_work.md`). The challenge's
+   scenario 4: reduce or remove parking minimums, stating what parking builders provide anyway. *Claude, Jacob.*
+   1. Inputs: where minimums bind (`parking_binding_share`), the cost saved per home (surface and structured,
+      notebook 05), `surface_parking_paving_cost_per_space` (still to source); builders still provide about
+      0.75 spaces a home, 0.5 near transit (R55).
+   2. Current law: HB 2721 already caps middle housing at one space a home (E6 step 1); Tempe's Culdesac (W5)
+      shows a development agreement can waive parking.
+   3. The model: the cost saved per home through the same response as the fee cut, plus land freed for homes on
+      the lot where parking takes space (`homes_that_fit`); tests.
+   4. Evidence: Minneapolis (2015, 2021) and California AB 2097 (2023) from `config/reform_events.yaml`; the UCLA
+      parking study; Terner's Tucson forecast (35%) as a benchmark.
+   5. The dashboard (scenario menu, cards, Pro Forma) and the paper (a fourth row in Table 6).
+   6. Ask Culdesac for its cost per home and what it saved on parking.
+13. **"Important design considerations" in the Research tab:** what shapes real outcomes beyond the model's
    numbers, and how the model treats each. *Jacob decides the wording; Claude drafts.*
    1. Neighbours' opposition and local implementation of state laws (Paavo Monkkonen; R53: about 80% of 199
       California cities planned most new housing in their least affluent neighbourhoods).
@@ -212,104 +316,99 @@ Decisions only the team can make. Several tasks wait on them.
    4. Fees as one lump sum, and the cost of delay in approvals.
    5. Broad against targeted upzoning, and land prices.
    6. Demand: most Americans aspire to a single-family home, and there is a stigma against middle housing.
-9. **Demo of the other 49 states (D5).** The labels are in ("Limited sample", "Forecast, limited sample").
+14. **Demo of the other 49 states (D5).** The labels are in ("Limited sample", "Forecast, limited sample").
    *Claude, Jacob.*
    1. List which inputs are Arizona-only and which results they feed, for the hover text.
    2. Show the team, ending with: is the label enough?
-10. **Research topics:** sections in the Research tab on residential infill, upzoning and AMI (area median
+15. **Research topics:** sections in the Research tab on residential infill, upzoning and AMI (area median
    income: what the new homes would cost as a share of local incomes). *Jacob, Claude.*
    1. Decide the scope and sources of each with Jacob.
    2. AMI: download HUD Income Limits (`scripts/get_data.sh`), then the rents and prices needed to pencil as
       a share of area median income, in a notebook (D-115).
    3. Residential infill and upzoning: what the model and the references already say, and what to add.
    4. Write the sections.
-11. **Cash value against bond yields** (from Luke). Why put money into this rather than somewhere safe?
+16. **Cash value against bond yields** (from Luke). Why put money into this rather than somewhere safe?
    Placeholders marked "Coming" are in Research's results and on the Pro Forma. *Jacob, Claude.*
    1. Decide the comparison with Jacob: for the developer, the typical project's return on cost against a
       Treasury or municipal bond yield; for the policymaker, the fees forgone per added home against what
       the money would earn, or cost to borrow, in bonds.
    2. Download Treasury yields by script (public, free).
    3. A notebook, then the model, then fill the placeholders.
-12. **F2. "What would it take?"** A reverse calculator: a legislator picks a goal and sees the fee cut that
+17. **F2. "What would it take?"** A reverse calculator: a legislator picks a goal and sees the fee cut that
    reaches it and its public cost per home; a developer sees the gap that keeps a typical project from
    paying for itself and what closes it. Every answer carries a range; best for the fee cut; one reform at a
    time. After E1 and D3. *Claude, Jacob.*
-13. **Floor area ratio, next steps.** The dial (D-148, notebook 17) acts as a cliff because the model has one
+18. **Floor area ratio, next steps.** The dial (D-148, notebook 17) acts as a cliff because the model has one
    typical lot per county. *Claude, Jacob.*
    1. A person checks R50 (floor area per home).
    2. Consider a range of lot sizes per county, or city-level lots.
    3. Consider a cap on ADU size.
-14. **Parking scenario,** only if D4 says yes (`planning/future_work.md`; `surface_parking_paving_cost_per_space`
-   is still "To source"). Builders' parking without minimums: 0.75 a home, 0.5 near transit (R55). Culdesac
-   (W5), about 760 homes on 17 acres with no resident parking, is the Arizona example; ask Culdesac for its
-   construction cost per home and what it saved on parking. *Claude, Jacob.*
-
 ## Small, any time
 
-15. **Update the expert questions** (`planning/expert_questions.md`): question 1 still quotes old uptake
+19. **Update the expert questions** (`planning/expert_questions.md`): question 1 still quotes old uptake
    rates (now ADU 1.7, range 0.44-2.6; middle housing 0.8, range 0.2-2.7); question 4 gets E3's sharper
    wording; new for Mark Stapp: how much room HB 2720 and HB 2721 give cities to delay or narrow them, and
    the 5+ home building code (E5). *Claude.*
-16. **Seattle on the findings card:** "roughly tripled" (`design/mockups/v5/js/pages.js`, card 04) against
+20. **Seattle on the findings card:** "roughly tripled" (`design/mockups/v5/js/pages.js`, card 04) against
     notebook 4's 250 to 900 a year (about 3.6 times). *Claude.*
-17. **County permit years:** `config/datasets.yaml` and `docs/DATA_PROVENANCE.md` say 2010-2025; the files
+21. **County permit years:** `config/datasets.yaml` and `docs/DATA_PROVENANCE.md` say 2010-2025; the files
     are 2000-2025 (`scripts/get_data.sh:70`). *Claude.*
-18. **The builder-margin figure** "about 2%" (`docs/MODEL_AND_ASSUMPTIONS.md:78`) has no notebook behind it:
+22. **The builder-margin figure** "about 2%" (`docs/MODEL_AND_ASSUMPTIONS.md:78`) has no notebook behind it:
     compute it in a notebook or remove it. *Claude.*
-19. **The core question's judging rules (D-147)** applied in `docs/POLICY_SCENARIO_COMPARISON.md` and
+23. **The core question's judging rules (D-147)** applied in `docs/POLICY_SCENARIO_COMPARISON.md` and
     `docs/MODEL_AND_ASSUMPTIONS.md`, and the Home tab's heading brought in line, once D1 is confirmed.
     *Claude.*
-20. **Make `docs/DISCLOSURES.md:18` true.** It says the full test suite runs before every commit; recent
+24. **Make `docs/DISCLOSURES.md:18` true.** It says the full test suite runs before every commit; recent
     commits were tested in parts with the hook skipped. Reword it, or always run the full suite. *Team.*
-21. **Export a fresh SBOM from GitHub** and run `scripts/checks/check_sbom.py`; the Nov 14 export lacks four
+25. **Export a fresh SBOM from GitHub** and run `scripts/checks/check_sbom.py`; the Nov 14 export lacks four
     Python packages and lists two removed JavaScript ones. *Jacob.*
-22. **Leftovers:** the unused `typical_homes` in `design/build_dashboard_data.py` and the unused seed in
+26. **Leftovers:** the unused `typical_homes` in `design/build_dashboard_data.py` and the unused seed in
     `config/preregistration.yaml`. *Claude.*
-23. **The email address** at `planning/plan_v4/notes/2026-11-09_D17_records_requests.md:48`: keep or
+27. **The email address** at `planning/plan_v4/notes/2026-11-09_D17_records_requests.md:48`: keep or
     remove. *Jacob.*
-24. **The v4 page** is still served by the local server (`scripts/serve_dashboard.py`) with placeholder
+28. **The v4 page** is still served by the local server (`scripts/serve_dashboard.py`) with placeholder
     numbers: keep or stop serving. *Jacob.*
-25. **Confirm data terms** for 6 of 16 datasets (League, Mesa, Tempe, FHFA, California HCD, Maricopa
+29. **Confirm data terms** for 6 of 16 datasets (League, Mesa, Tempe, FHFA, California HCD, Maricopa
     Assessor) and Freddie Mac's full terms (`config/datasets.yaml`). *Jacob.*
-26. **Fill the missing links** in `docs/references/references.yaml` and write notes for the key references,
+30. **Fill the missing links** in `docs/references/references.yaml` and write notes for the key references,
     including the papers from Paavo Monkkonen's office hours: save Rollet's PDF (R54), find a citable version
     of Gabriel and Kung (R51, marked preliminary) and have a person check R34 and R35. Get R56 (car-free survey)
     and R57 (Terner's methodology). *Claude, Jacob.*
-27. **Approve two additions to the requirements file:** the Handbook's "methodology-agnostic" passage and
+31. **Approve two additions to the requirements file:** the Handbook's "methodology-agnostic" passage and
     the rest of Scenario 2's text. *Jacob.*
-28. **Remove the old HousingCast2 folder** from the Claude session's connected folders. *Jacob.*
+32. **Remove the old HousingCast2 folder** from the Claude session's connected folders. *Jacob.*
 
 ## Write-up and deliverables
 
-29. **Template documents:** Data Provenance's cleaning, limitations and sensitive-data sections (they fail
+33. **Template documents:** Data Provenance's cleaning, limitations and sensitive-data sections (they fail
     the template check from Dec 10); the README's Team section; keep the two write-ups in step with the
     model; one page on adding a new state; a 50-state baseline table. *Jacob, Claude.*
-30. **Slide deck (DEL-2) and demo video (DEL-3).** *Jacob, Claude.*
+34. **Slide deck (DEL-2) and demo video (DEL-3).** *Jacob, Claude.*
 
 ## Supporting work (alongside the build)
 
-31. **Distiller S3, S6-S9** (`docs/reviews/`): leftovers (for example the duplicated `AN\s+` in
+35. **Distiller S3, S6-S9** (`docs/reviews/`): leftovers (for example the duplicated `AN\s+` in
     `adu_permits.py`), `serve_dashboard.py` guards, retiring the v1-v3 mockups, a repository map in the
     README. *Claude.*
-32. **Agents not yet written:** drift guard (checks changes against the core question, TG-45, TG-46);
+36. **Agents not yet written:** drift guard (checks changes against the core question, TG-45, TG-46);
     reviewers for a policymaker reader, data and legal/disclosure; a mock judging panel; a figure checker
     (overlaps F1); a data scout; a rules watcher. *Claude.*
 
 ## Before December 1
 
-33. **Full requirements review:** run `/run-agent all` and review every requirement's status. *Jacob, Claude.*
+37. **Full requirements review:** run `/run-agent all` and review every requirement's status. *Jacob, Claude.*
 
 ## Before December 7 (going public)
 
-34. **Pre-publication sweep, then the final PROC-6 pass:** re-run gitleaks over the full history and check
+38. **Pre-publication sweep, then the final PROC-6 pass:** re-run gitleaks over the full history and check
     everything committed since November 13. *Claude, Jacob.*
-35. **Make the repository public; turn on secret scanning and push protection; confirm CodeQL runs
+39. **Make the repository public; turn on secret scanning and push protection; confirm CodeQL runs
     clean** (GATE-3, GATE-4, GATE-6). *Jacob.*
 
 ## Before December 10 (freeze)
 
-36. **Fresh-clone replicator:** follow only the README on a clean machine. *Claude.*
-37. **Freeze checks:** SBOM against the manifests (DEL-7), disclosures against the SBOM (DISC-4), page and
+40. **Fresh-clone replicator:** follow only the README on a clean machine. *Claude.*
+41. **Freeze checks:** SBOM against the manifests (DEL-7), disclosures against the SBOM (DISC-4), page and
     slide counts. *Claude, Jacob.*
 
 ## Known limitations

@@ -30,8 +30,8 @@ unknown.
 | They value | Their source | HousingCast already | To do (priority queue) |
 | --- | --- | --- | --- |
 | Independent verification, not a vendor's word (self-attestation is "broken") | W15, W14 | Tests, CodeQL, review agents, the Audit tab placeholder | F1 (judges' check); F3 step 2; F5 (expert review) |
-| Continuous, risk-based testing on every change; automated tools plus human review | W13, W7 | CI runs the tests on every push (`.github/workflows/ci.yml`) | Task 20 (local hook claim); F3 step 1 |
-| Knowing what is in the system: software bills of materials, provenance, dependency health | W16, W11 | SBOM check (`scripts/checks/check_sbom.py`), licence rules | Task 21; F3 step 3 |
+| Continuous, risk-based testing on every change; automated tools plus human review | W13, W7 | CI runs the tests on every push (`.github/workflows/ci.yml`) | Task 24 (local hook claim); F3 step 1 |
+| Knowing what is in the system: software bills of materials, provenance, dependency health | W16, W11 | SBOM check (`scripts/checks/check_sbom.py`), licence rules | Task 25; F3 step 3 |
 | Machine-readable, reusable documentation (OSCAL; interoperability) | W8, W6 | Every assumption in `config/parameters.yaml` with source and range | F3 step 5 |
 | Cautious, disclosed AI use: which tools, what policies, whether data trains outside systems, thorough testing | W9, W10 | `docs/DISCLOSURES.md` | F3 step 4 |
 | What an agency needs before it adopts a tool (procurement) | W14, W15 | Apache-2.0, README replication | F3 step 2 |

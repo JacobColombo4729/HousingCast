@@ -26,7 +26,11 @@ RENDER.project = function(){
       <label class="xb-l">County <select id="pj-county"></select></label>
       <label class="xb-l">Project <select id="pj-kind">${opt(PJ_PROJECTS)}</select></label>
       <label class="xb-l" id="pj-units-l">Homes in the building <select id="pj-units">${opt(PJ_UNITS)}</select></label>
-    </div></section><div id="pj-body"></div></div>`;
+      <span class="row" style="gap:6px" title="Coming: two projects side by side, with the difference">
+        <button class="pillbtn" disabled aria-disabled="true" style="opacity:.55;cursor:not-allowed">Compare two projects</button>
+        <span class="pill" style="background:var(--rule);color:var(--ink-2)">Coming</span></span>
+    </div>
+    <p class="foot" style="margin:6px 0 0">Coming: compare any two projects side by side, such as status quo against a reform in one county, or the same reform in two counties or states, with the difference line by line.</p></section><div id="pj-body"></div></div>`;
   const go = () => { const v = id => document.getElementById(id).value, k = v("pj-kind");
     location.hash = `project/${v("pj-state")}/${v("pj-county")}/${k}` + (k==="mid" ? `/${v("pj-units")}` : ""); };
   document.getElementById("pj-state").onchange = () => { location.hash = `project/${document.getElementById("pj-state").value}//${document.getElementById("pj-kind").value}`; };
