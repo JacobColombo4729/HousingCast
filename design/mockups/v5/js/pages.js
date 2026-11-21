@@ -111,7 +111,7 @@ RENDER.research_sub = function(sub){
       <h3>Uptake of a newly legal home type</h3><p>ADUs: ${Q.adu_uptake?Q.adu_uptake.value:"?"} new homes permitted a year per 1,000 newly eligible single-family homes (range ${Q.adu_uptake?Q.adu_uptake.low:"?"} to ${Q.adu_uptake?Q.adu_uptake.high:"?"}); 2 to 6 homes: ${Q.middle_housing_uptake?Q.middle_housing_uptake.value:"?"} (range ${Q.middle_housing_uptake?Q.middle_housing_uptake.low:"?"} to ${Q.middle_housing_uptake?Q.middle_housing_uptake.high:"?"}), reaching ${Math.round(P.uptake_ramp_first_year_share.value*100)}% of that in the first year. Where the typical project does not pay for itself, the low rate. <a href="#evidence">Evidence tab</a>.</p></div></div></section>`;
   if(cur==="findings") el.innerHTML = `<section><p class="dek">Each analysis is a notebook in <code>notebooks/</code> that anyone can rerun from the downloaded data. Their findings, in brief:</p>
     <div class="grid cols2">${[
-      ["01 · Permits and the baseline","The tested baseline; Census counts miss middle housing (Portland's 2-4 unit permits fell to 34 in 2025 while the city reported over 1,400 middle housing and ADU units); ranges rebuilt after an out-of-sample check."],
+      ["01 · Permits and the baseline","The tested baseline; Census counts miss middle housing (Portland's 2-4 unit permits fell to 34 in 2025 while the city reported over 1,400 middle housing and ADU homes); ranges rebuilt after an out-of-sample check."],
       ["02 · Cost and price","Counties where homes sell well above construction cost permit more (rank correlation 0.66 across 15 Arizona counties)."],
       ["03 · Uptake precedents","Portland 2.7 and Minneapolis 0.8 new homes permitted a year per 1,000 single-family homes; Mesa's and Tempe's ADUs jumped in 2025, the first year after HB 2720."],
       ["04 · Reform outcomes","California ADUs rose every year for five years after its 2020 law, from 9,000 to 42,000 a year; Seattle's roughly tripled after 2019."],
@@ -126,7 +126,7 @@ RENDER.research_sub = function(sub){
 };
 
 // --- Audit tab ---
-// A placeholder for the judges' check (PRIORITY_QUEUE.md task 6): to be built.
+// A placeholder for the judges' check (planning/priority_queue.md, F1): to be built.
 RENDER.audit = function(){
   document.getElementById("tab-audit").innerHTML = `<div class="wrap"><section><div class="kicker">Audit</div><h1>Audit</h1></section></div>`;
 };

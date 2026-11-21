@@ -133,7 +133,7 @@ RENDER.project_sub = function(sub){
     cols = sizes.map(h=>[`${h} homes${C.sizes[h].measured?"":" *"}`, {...C.sizes[h], homes:+h}, units==="all" && h===best]);
     const tbl = table(cols, {landNote:"The county's typical lot, shared among the homes on it",
       conNote:`The new-house cost × ${ST.small_building_ratio["2"].toFixed(2)} for a duplex home, × ${ST.small_building_ratio["3"].toFixed(2)} for 3 or more (Census permits)`,
-      softNote:`${pct(A.soft_cost_share.value)} of total cost, a small builder's`, valueNote:"What lenders relied on for buildings of that size, per home (HMDA), raised halfway toward newer units' rents", building:true});
+      softNote:`${pct(A.soft_cost_share.value)} of total cost, a small builder's`, valueNote:"What lenders relied on for buildings of that size, per home (HMDA), raised halfway toward newer homes' rents", building:true});
     const pays = C.mid_room >= 0;
     html = `<div class="grid ${sizes.length>=3?"":"cols2"}"><div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">${units==="all"?"Buildings of 2 to 6 homes":PJ_UNITS.find(([k])=>k===units)[1].replace(" homes"," home")+" buildings"}, built by a small builder</h2>${tbl}<svg id="pj-bars" style="width:100%;max-width:620px"></svg><div class="legend" id="pj-legend"></div>
       <p class="foot">Before fees: the model's test leaves fees out.${sizes.some(h=>!C.sizes[h].measured)?" * 5 and 6 homes continue the trend from 2 to 4 homes; lenders' records have too few buildings of that size to measure.":""}${C.values_from&&C.values_from!=="county"?` Lenders' values here: ${esc(C.values_from)}.`:""}</p></div>

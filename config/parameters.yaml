@@ -130,7 +130,7 @@ parameters:
     value: 0.5
     low: 0.0
     high: 1.0
-    unit: share of the county's new-unit rent premium applied to new small homes' rents and values
+    unit: share of the county's new-home rent premium applied to new small homes' rents and values
     label: Assumed
     source: "D-137: ACS B25111 (rent of units built since 2020 over all units), floored at 1"
     why: "A new small home is likely worth more than an old one but less than a new apartment complex's; the midpoint is central, the ends are the low and high cases."

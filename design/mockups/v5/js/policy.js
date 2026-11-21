@@ -24,7 +24,7 @@ const POLICY = (function(){
   const loaded = f => !!(window.STATE_DATA && window.STATE_DATA[f] && window.SCENARIOS && window.SCENARIOS.states[f]);
   const kind = f => READY.has(f) ? "ready" : ROUGH[f] ? "rough" : "none";
   const usable = f => READY.has(f) || (!!ROUGH[f] && loaded(f));
-  const STATUS = {ready: ["Includes state law", "var(--accent)", ""],
+  const STATUS = {ready: ["Full model", "var(--accent)", ""],
                   rough: ["Limited sample: national data only",  "color-mix(in srgb, var(--accent) 22%, var(--surface))", "color:var(--ink)"],
                   none: ["Forecast only", "var(--role-none)", "color:var(--ink-2)"]};
   const pill = (f, short) => { const [t, bg, extra] = STATUS[kind(f)]; return `<span class="pill" style="background:${bg};${extra}">${short ? t.split(":")[0] : t}</span>`; };
@@ -111,7 +111,7 @@ const POLICY = (function(){
   function drawCards(){
     const el=document.getElementById("policies");
     el.innerHTML = DIALS.KEYS.map(k=>`<div class="policy" role="button" tabindex="0" style="--pc:var(${INFO[k].color});cursor:default" aria-pressed="${selected.includes(k)}" data-p="${k}">
-      <span class="tick" style="cursor:pointer" title="Show on the chart">${selected.includes(k)?"✓":""}</span><div class="pn">${esc(longName(k))}</div>${kind(st().fips)==="rough"?`<span class="pill" style="background:color-mix(in srgb, var(--accent) 22%, var(--surface));color:var(--ink);font-size:11px" title="Limited sample: built from national sources only. Arizona and New Mexico add their state laws and local data; this state does not. Where its laws already allow ADUs or middle housing, those results are likely too high.">Limited sample</span>`:""}<div class="pd">${INFO[k].desc}</div>
+      <span class="tick" style="cursor:pointer" title="Show on the chart">${selected.includes(k)?"✓":""}</span><div class="pn">${esc(longName(k))}</div><div class="pd">${INFO[k].desc}</div>
       <div class="pv" id="pv-${k}"></div><div class="pr" id="prr-${k}"></div><div class="pr" id="pdef-${k}"></div>
       <details class="estdrop" data-k="${k}"><summary>Adjust the reform</summary><div class="sliders" style="margin-top:10px">${REFORM_DIALS[k].map(d=>dial(k,d,false)).join("")}</div>
         <button class="btn ghost small" data-reset-law="${k}" style="margin-top:10px">Reset to the challenge's scenario</button></details></div>`).join("");
@@ -224,6 +224,8 @@ const POLICY = (function(){
     if(!ST) return;
     defaultsNow = DIALS.defaults(ST, A_()); settings = JSON.parse(JSON.stringify(defaultsNow));
     DIALS.KEYS.forEach(compute); if(!selected.includes(active)) active=selected[0];
+    // Limited-sample states carry the same tag as the five-year card, beside this section's heading.
+    document.getElementById("reforms-tag").innerHTML = kind(st().fips)==="rough" ? `<span style="display:inline-block;vertical-align:middle;margin-left:8px;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:rgba(44,123,182,.12);color:#2c6fa3">Forecast, limited sample</span>` : "";
     drawCards(); drawAdjust(); CH.key=null; updateNumbers(false);
   }
 
@@ -274,7 +276,7 @@ const POLICY = (function(){
     </section>
     <section id="reforms" class="hidden">
       <div class="kicker">Propose a state law</div>
-      <h2>Three reforms, each compared with current law</h2>
+      <h2>Three reforms, each compared with current law <span id="reforms-tag"></span></h2>
       <p class="dek" style="margin-bottom:12px">Each starts at the challenge's scenario. Pick which to show on the chart; open "Adjust the reform" in a card to change what the law does, and "Adjust the assumptions" beside the chart to change our estimates. The numbers use the model's own formulas: at the challenge's settings they match the Research tab exactly.</p>
       <div class="policies" id="policies" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
       <div class="note-add"><b>Why they aren't added together:</b> the reforms compete for the same lots, builders and lenders. Adding the estimates would count some homes twice. With two or more shown, the chart shows a rough <b>package bracket</b> instead.</div>
