@@ -22,6 +22,8 @@ function drawResults(el){
     <div class="subnav" id="rx-state"></div>
     <div class="grid cols3" id="rx-cards" style="margin-top:16px"></div>
     <p class="dek" id="rx-rank" style="margin-top:12px"></p>
+    <div class="card" style="margin-top:16px;border-style:dashed"><h3 style="margin-top:0">Compared with bond yields <span class="pill" style="background:var(--rule);color:var(--ink-2)">Coming</span></h3>
+      <p class="sub" style="margin:0">Would the same money do better somewhere safer? For the legislator: the fees given up for each extra home against what that money would earn, or cost to borrow, in Treasury or municipal bonds. For the developer: the typical project's return against a bond yield.</p></div>
   </section>
   <section><div class="grid cols2">
     <div><h2>Where the typical project pays for itself</h2><div class="subnav" id="rx-layer"></div>
@@ -187,7 +189,7 @@ function drawResults(el){
     el.innerHTML = `<h2>How we handled outliers</h2>
       <p class="dek" style="max-width:none">Things in the data that could make a county's number look higher or lower than it is, found by checking unusually high and low counties across all 51 states (notebook 15). Where one applies to a county, the Simulator's hover box says so.</p>
       <div class="tablewrap"><table style="table-layout:fixed;width:100%"><colgroup><col style="width:17%"><col style="width:27%"><col style="width:41%"><col style="width:15%"></colgroup>
-      <thead><tr><th>What we found</th><th>Where it shows</th><th>How we handle it</th><th>Record</th></tr></thead><tbody>
+      <thead><tr><th>What we found</th><th>Where it shows</th><th>How we handle it</th><th>Source</th></tr></thead><tbody>
       ${r("The 2021-2022 permit spike", "A trend through recent years carries the pandemic-era peak and the decline after it.", "One baseline method for every state, the 3-year average, chosen because it forecast best across every county in the country. Using a state's own best fit instead changes only the fee cut, and not significantly.", "Notebook 14 · D-143")}
       ${r("Small counties", "A county permitting a few dozen homes swings by large percentages.", "In percent views, counties under 100 homes permitted in 2025 are hatched, kept out of the colour scale and shown by their counts.", "Simulator map")}
       ${r("Rural home values run low", "The estimated value of a new house (owners' own estimates, scaled) is below its cost to build in 65% of U.S. counties (81% of the smaller half); manufactured homes and homes on tribal land likely pull it down.", "The fee cut never measures its saving against less than the cost to build. \"Does it pencil?\" and \"Why not here?\" keep the estimate, so they may look too pessimistic there; the hover box flags those counties. Open: a better rural value.", "D-144")}
@@ -195,8 +197,8 @@ function drawResults(el){
       ${r("Counties without land prices", "FHFA's land estimates skip some counties, which then had no cost and no price floor.", "The state's median lot is used; the hover box says so.", "D-145")}
       ${r("Declared costs far below a house's", "Some places declare far less than a house costs on their permits (Montgomery County, MS: $39,400 a house).", "Below half the state's figure, the state's construction value is used (390 counties, with those that declare none); the hover box says so.", "D-145")}
       ${r("Thin lenders' records", "Counties with fewer than 100 loans on small buildings.", "The state's values scaled to the county's home values, marked less certain.", "D-130")}
-      ${r("State law not yet added", "States other than Arizona and New Mexico.", "Labelled \"national data\": the baseline and fee cut are as reliable as Arizona's; ADU and 2-6 home results are an upper bound (without its laws, Arizona's ADU result would be about 9 times higher).", "D-140")}
-      ${r("Rules the model does not test", "Parking minimums, city fees on ADUs and small buildings, height and setback limits, transit-oriented density, design review and permitting time.", "Listed in \"Why not here?\"; where they bind, a county shown as \"the economics\" may be held back by them instead. Parking is next.", "O-18")}
+      ${r("State law not yet added", "States other than Arizona and New Mexico.", "Labelled \"National data only\" (\"limited example\" in the state list): public data available for every state, without the state's housing laws or Arizona's local data. Not finished estimates; where a state already allows ADUs or middle housing, those results are likely too high.", "D-140")}
+      ${r("Rules the model does not test", "Parking minimums, city fees on ADUs and small buildings, height and setback limits, transit-oriented density, design review and permitting time.", "Listed in \"Drivers\"; where they bind, a county shown as \"the economics\" may be held back by them instead. Parking is next.", "O-18")}
       ${r("Fees that help approvals", "In Florida suburbs, impact fees for schools, roads and parks raised home building, apparently by easing approvals (R47).", "Listed as a limit of the fee cut: where fees fund what approval depends on, a cut may add fewer homes than the model says.", "R47 · D-146")}
       ${r("A long-run response over five years", "Published supply responses describe the housing stock over decades.", "Applied to five years of permits with a wide range (low to high), which drives the fee cut's range.", "D-119")}
       ${r("Uptake borrowed from other places", "ADU and middle-housing rates come from Arizona cities, California, Seattle, Minneapolis and Portland.", "The same rates in every state, central where the typical project pays and low where not; an open question for experts.", "D-133")}

@@ -90,7 +90,7 @@ RENDER.research_sub = function(sub){
       <tr><td>ADUs: extra homes</td><td class="n">1,080</td><td class="n">1,080</td><td class="n">none</td></tr>
       <tr><td>Middle housing: extra homes</td><td class="n">5,240</td><td class="n">5,240</td><td class="n">none</td></tr>
       </tbody></table></div>
-      <p><b>No, not for the analysis.</b> Only the fee cut uses the baseline (its extra homes scale with it); ADUs and middle housing come from lots and uptake. The fee cut's change is 12% of the width of the range the model already reports for it, which comes from the supply response, a far larger uncertainty than the baseline method. The cost per extra home barely moves, and the three reforms rank the same. Notebook 14, section 6; D-143.</p></div></section>`;
+      <p><b>No, not for the analysis.</b> Only the fee cut uses the baseline (its extra homes scale with it); ADUs and middle housing come from lots and uptake. The fee cut's change is 12% of the width of the range the model already reports for it, which comes from the supply response, a far larger uncertainty than the baseline method. The cost per extra home barely moves, and the three reforms rank the same. Notebook 14, section 6.</p></div></section>`;
   // Both sentences below are computed from the model's output (window.SCENARIOS), so they cannot go stale.
   const AZ = ((window.SCENARIOS||{}).states||{})["04"], pc = x => (x*100).toFixed(1)+"%";
   const penciled = () => {
@@ -123,6 +123,12 @@ RENDER.research_sub = function(sub){
       ["10 · Property tax rates","Effective rates: Maricopa 0.44%, Pima 0.71%, Bernalillo 0.90%; a floor for new rentals."],
       ["11 · Does it pay for itself?","Each kind of project judged by who builds it; lenders' values for 2-6 home buildings; the jump from duplexes to triplexes."],
       ["12 · The scenarios","The three reforms for Arizona and New Mexico: extra homes permitted, public cost, taxes added back and what moves them."]].map(([t,d])=>`<div class="card"><h3>${t}</h3><p class="sub" style="margin:0">${d}</p></div>`).join("")}</div></section>`;
+};
+
+// --- Audit tab ---
+// A placeholder for the judges' check (PRIORITY_QUEUE.md task 6): to be built.
+RENDER.audit = function(){
+  document.getElementById("tab-audit").innerHTML = `<div class="wrap"><section><div class="kicker">Audit</div><h1>Audit</h1></section></div>`;
 };
 
 // --- About tab ---

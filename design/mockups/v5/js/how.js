@@ -12,7 +12,7 @@ const HOW = (function(){
   const row = (what, formula, source) => `<tr><td><b>${what}</b></td><td>${paras(formula)}</td><td class="sub" style="margin:0">${paras(source)}</td></tr>`;
   const table = rows => `<div class="tablewrap"><table style="table-layout:fixed;width:100%"><colgroup><col style="width:15%"><col style="width:40%"><col style="width:45%"></colgroup>
     <thead><tr><th>Number</th><th>Formula</th><th>Where the inputs come from</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
-  const nb = (n, d) => `<br><i>Analysis: notebook ${n}${d ? " · " + d : ""}</i>`;
+  const nb = n => `<br><i>Analysis: notebook ${n}</i>`;
 
   /** The full section's HTML: an introduction and three tables. */
   function html(){

@@ -31,9 +31,25 @@ const DECLOG = "../../../planning/decision_log.md";
 /** Link to an entry in the decision log, which records why each choice was made. */
 const decLink = id => `<a href="${DECLOG}" target="_blank" title="Decision log entry ${id}">${id}</a>`;
 
+// --- Decision-log numbers are for the team, not readers: strip "D-123" references from what the page shows ---
+const D_REFS = [[/\s*\((?:D-\d{3}(?:,\s*)?)+\)/g, ""], [/\((?:D-\d{3}(?:,\s*)?)+[;,]\s*/g, "("], [/[;,]\s*(?:D-\d{3}(?:,\s*)?)+\)/g, ")"],
+  [/^\s*(?:D-\d{3}(?:,\s*)?)+[:.]\s*/g, ""], [/\s*·\s*(?:D-\d{3}(?:,\s*)?)+/g, ""], [/(?:D-\d{3}(?:,\s*)?)+\s*·\s*/g, ""],
+  [/[;,]\s*(?:D-\d{3}(?:,\s*)?)+(?=[.\s]|$)/g, ""], [/\s*(?:D-\d{3}(?:,\s*)?)+\s*$/g, ""]];
+/** A text with its decision-log references removed. */
+const noDRefs = t => D_REFS.reduce((s,[re,to])=>s.replace(re,to), t);
+/** Remove decision-log references from every text node and hover title under a node. */
+function stripDRefs(root){
+  if(!root || !/D-\d{3}/.test(root.textContent + (root.getAttribute ? (root.getAttribute("title")||"") : ""))) return;
+  const w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while((n=w.nextNode())) if(/D-\d{3}/.test(n.nodeValue)) n.nodeValue=noDRefs(n.nodeValue);
+  (root.querySelectorAll ? [root, ...root.querySelectorAll("[title]")] : []).forEach(e=>{ const t=e.getAttribute && e.getAttribute("title"); if(t && /D-\d{3}/.test(t)) e.setAttribute("title", noDRefs(t)); });
+}
+new MutationObserver(ms=>ms.forEach(m=>{ if(m.type==="characterData") stripDRefs(m.target.parentNode); else m.addedNodes.forEach(n=>stripDRefs(n.nodeType===3 ? n.parentNode : n)); }))
+  .observe(document.documentElement, {childList:true, subtree:true, characterData:true});
+
 // --- Router: show the tab named in the URL (#tab/sub) ---
 // Each tab is drawn the first time it is opened, so the page starts quickly.
-const TABS = ["home","research","policy","project","evidence","about"];
+const TABS = ["home","research","policy","project","evidence","audit","about"];
 const RENDERED = {}, RENDER = {};
 let currentTab = null;
 /** Show the tab in location.hash, render it the first time, and pass any sub-path to its _sub handler. */
