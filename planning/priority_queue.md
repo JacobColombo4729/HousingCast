@@ -28,8 +28,9 @@ tightened so they are more reliable**, with evidence, not by narrowing ranges by
 1. Source the split of the $50,000 across planning, environmental review, building and impact fees in
    Arizona. **Drafted for Phoenix (2026-11-21):** impact fees are 70-82% of a new house's fees, building
    12-29%, planning and environmental review a few percent; totals about $10,700-$46,100, below the Handbook's
-   $50,000 (note in `planning/plan_v5/notes/`). Jacob checked the sources (2026-11-21). Tucson and Mesa partly drafted (impact and building fees); their
-   other items unsourced, and R59-R63 await Jacob's check.
+   $50,000 (note in `planning/plan_v5/notes/`). Jacob checked the sources (2026-11-21). Tucson drafted (about $12,400-$22,500 a house, $16,700 typical;
+   2026-11-21); Mesa about $3,000-$3,400 plus capacity fees not yet sourced. Gaps listed in the note; R59-R76
+   await a person's check.
 2. A notebook: the four categories for Arizona, and where they differ in effect: the share that goes into
    land prices differs by fee type (R45, R46); planning and environmental review also cost time: in Los
    Angeles a 25% shorter approval time raised building by 11% to 26% (R51), a way to value the review
@@ -101,13 +102,19 @@ Jacob checks each law.*
    and session law (R30, G3); decide with Mark Stapp whether the duplex-to-triplex cost jump should shrink where
    HB 2721 applies (the model's cost ratio comes from permits before it), and record its parking cap in the
    baseline for the parking scenario.
-2. **SB 1162 (2024, R21):** deadlines for deciding residential zoning applications; add it to current law and use
+2. **Laws 2026, chapter 121 (HB 2946, R76):** Arizona's new development fee law: fees deferred to the certificate
+   of occupancy, ADU fees capped at 25% of a house's (non-water) and incremental water and sewer demand, no fee
+   differences by home size, water and sewer growth fees after 2026 under the impact fee statute. Confirm its
+   effective date; enter it in current law; use its ADU cap in the ADU pro forma and its deferral in E1. Also read
+   Laws 2026, ch. 71 (SB 1566, malicious delay in residential construction) and ch. 123 (HB 2999,
+   infrastructure finance districts).
+3. **SB 1162 (2024, R21):** deadlines for deciding residential zoning applications; add it to current law and use
    it in E1 step 2 (the time cost of review).
-3. **Search for other Arizona laws since 2019** that change what can be built or what it costs (lot splits,
+4. **Search for other Arizona laws since 2019** that change what can be built or what it costs (lot splits,
    impact-fee limits, permit review by licensed professionals, rental limits in A.R.S. 9-500.39, others); each
    read on azleg.gov before it is entered; Mark Stapp confirms the list.
-4. Verify Queen Creek's and Phoenix's ADU reform dates (flagged in `config/states/AZ.yaml`).
-5. Each law gets an entry in `config/reform_events.yaml` with its citation; the state pack, the Simulator's
+5. Verify Queen Creek's and Phoenix's ADU reform dates (flagged in `config/states/AZ.yaml`).
+6. Each law gets an entry in `config/reform_events.yaml` with its citation; the state pack, the Simulator's
    state card and the paper's Table 1 then update.
 
 **E7. Tighter Arizona ranges, from evidence** (Jacob: a must). Narrower only where evidence supports it; some
