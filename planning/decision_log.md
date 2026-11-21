@@ -1220,6 +1220,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `planning/priority_queue.md`, `CLAUDE.md`, `config/agent_schedule.yaml`; the wording pass in `design/mockups/v5/js/`, `docs/`, `notebooks/` and `config/parameters.yaml`.
 
+### D-150 · An "after fees" line beside the ADU and 2-6 home results, from three Arizona cities' fees
+- **Date:** 2026-11-21 · **Decided by:** Jacob · **Amends:** D-128 (adds to it; the before-fees result is unchanged)
+- **Decision:** The ADU and 2-6 home results stay measured before fees (D-128); beside them the model now prices the fees each project would pay today and shows what is left after fees. Fees come from what Phoenix, Tucson (with Pima County sewer) and Mesa charge a new house, by the Handbook's four categories (`local_fees` in `config/states/AZ.yaml`, from R40 and R58-R79). Cities stand for counties: Maricopa uses Phoenix and Mesa, Pima uses Tucson, every other Arizona county all three (mean centrally, lowest and highest at the ends). An ADU pays under Laws 2026, ch. 121 (effective September 12, 2026): water and sewer fees for its incremental demand, taken as its floor area over a new house's (an assumption), none in Mesa, which charges only a new or upsized meter (Ordinance 5970); other development fees at most the lesser of 25% of a house's and the house's own. Each home in a 2-6 home building pays a house's impact fees. States without local fees show no after-fees line. The fee cut keeps the challenge's $50,000. Laws 2026, ch. 121 and SB 1162 (2024) enter Arizona's current law.
+- **Why:** Jacob asked to bring the fee sources and HB 2946 into the model without moving the headline numbers; judges see both lines. In Arizona, fees change no county's verdict: the typical ADU pays in 1 of 15 counties before and after fees, the best 2-6 home building in 6 of 15 (notebook 12, section 4a). Notebook 19 finds the categories differ in effect (23-42% of a cut into land by fee mix, against D-146's 20%), which waits for E4 and E1 step 4.
+- **Reversibility:** easy (a separate line; nothing it replaces).
+- **Where:** `src/housing_model/fees.py` and `tests/test_fees.py`; `notebooks/12_scenarios.ipynb` section 4a and `src/housing_model/assemble.py`; `notebooks/19_fee_categories.ipynb`; `config/states/AZ.yaml`; `config/reform_events.yaml`; `design/export_scenarios.py`; the Pro Forma's "After fees" box.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

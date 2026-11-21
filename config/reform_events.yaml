@@ -6,7 +6,7 @@
 # control states were removed on 2026-11-18 (D-117); git history keeps them. Each entry records:
 #   id              stable identifier
 #   place           state, and city where the event is local
-#   policy          adu | middle_housing | parking
+#   policy          adu | middle_housing | parking | fees | approvals
 #   kind            legalized | loosened | mixed (D-022). "mixed" means the law
 #                   legalized ADUs where they were prohibited and loosened rules
 #                   where they were already allowed; it is resolved jurisdiction
@@ -24,7 +24,7 @@
 # or ordinance text before the event is used in a model run (plan v4 rule).
 
 version: 0.1
-updated: 2026-11-18
+updated: 2026-11-21
 
 events:
 
@@ -67,6 +67,32 @@ events:
     to_verify: Session-law chapter and enacted date; the effective date is inferred from the statute's reference to development agreements in force on 2024-09-14
     sources:
       - https://www.azleg.gov/ars/9/00462-13.htm
+
+  - id: AZ-2024-SB1162
+    place: {state: AZ}
+    policy: approvals
+    kind: loosened
+    rules_changed: [zoning_application_completeness_30_days, resubmittal_15_days, decision_within_180_days, extensions_30_days, housing_needs_assessment_every_5_years, annual_housing_report_to_adoh]
+    coverage: Every municipality (the deadline, A.R.S. 9-462.10; not historic districts or planned area developments); the housing needs assessment and annual report for municipalities of 30,000 or more (A.R.S. 9-469)
+    dates: {enacted: 2024-04-23, effective: 2024-09-14, compliance: 2025-01-01}
+    citation: Laws 2024, ch. 172 (SB 1162); A.R.S. 9-462.10, 9-469
+    status: verified
+    sources:
+      - https://legiscan.com/AZ/text/SB1162/id/2988740/Arizona-2024-SB1162-Chaptered.html
+      - docs/references/arizona/arizona-sb1162-2024-chaptered.pdf (R21; approved April 23, 2024; effective on the 2024 general effective date, R78)
+
+  - id: AZ-2026-HB2946
+    place: {state: AZ}
+    policy: fees
+    kind: loosened
+    rules_changed: [adu_fee_cap_water_sewer_incremental_demand, adu_fee_cap_other_25_percent, deferral_to_15_days_after_occupancy, no_size_or_bedroom_tiers_for_new_schedules, 24_month_wait_for_new_or_increased_fees, growth_water_sewer_fees_under_9_463_05_after_2026]
+    coverage: Every city and town that charges development fees (A.R.S. 9-463.05) or water and wastewater fees (9-511.01)
+    dates: {enacted: 2026-06-04, effective: 2026-09-12, compliance: null}
+    citation: Laws 2026, ch. 121 (HB 2946); A.R.S. 9-463.05, 9-499.15, 9-511.01
+    status: verified
+    sources:
+      - https://www.azleg.gov/legtext/57leg/2R/laws/0121.htm
+      - docs/references/arizona/legislature/laws-2026-ch121-hb2946-development-fees.pdf (R76; effective date from R77 item 8 and R78)
 
   - id: AZ-QC-2015-ADU
     place: {state: AZ, city: Queen Creek}

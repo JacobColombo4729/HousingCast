@@ -76,7 +76,7 @@ const SRC_SECTIONS = [
   ["State law",  [["law-state","State laws and bills"], ["law-local","City and county codes"]]],
   ["Economics",  [["econ-fees","Development fees"], ["econ-market","Market and costs"], ["econ-data","Data we use"]]],
   ["References", [["ref-research","Research"], ["ref-tools","Tools and examples"], ["ref-evidence","Evidence data"], ["ref-maps","Maps and geography"]]]];
-const SRC_LAW_NAMES = {adu:"ADUs", middle_housing:"Middle housing", fees:"Development fees"};
+const SRC_LAW_NAMES = {adu:"ADUs", middle_housing:"Middle housing", fees:"Development fees", approvals:"Approval deadlines"};
 /** The sources grouped by section: with az, Arizona's own documents and its state laws (events) too. */
 function groupSources(az, events){
   const all=((window.SITE||{}).sources||[]).filter(r=>az || !r.az);

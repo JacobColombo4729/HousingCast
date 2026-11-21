@@ -88,7 +88,7 @@ function buildPaper(){
     return `<tr><td>${label}</td><td>${unit}</td><td class="n">${v.length}</td><td class="n">${fmt0(d3.mean(v))}</td><td class="n">${fmt0(d3.median(v))}</td><td class="n">${fmt0(v[0])}</td><td class="n">${fmt0(v[v.length-1])}</td></tr>`; };
   const pays = key => counties.filter(c=>c[key]!=null && c[key]>=0).length, withRoom = key => counties.filter(c=>c[key]!=null).length;
 
-  const ev = A.events.map(e=>`<tr><td>${esc(e.id.replace(/^AZ-/,"").replace(/-/g," "))}</td><td>${{adu:"ADUs",middle_housing:"Middle housing"}[e.policy]||esc(e.policy)}</td><td>${esc(e.city||"Statewide")}</td><td>${esc(e.date)}</td><td class="sub" style="margin:0">${esc(e.citation||"")}</td></tr>`).join("");
+  const ev = A.events.map(e=>`<tr><td>${esc(e.id.replace(/^AZ-/,"").replace(/-/g," "))}</td><td>${{adu:"ADUs",middle_housing:"Middle housing",fees:"Development fees",approvals:"Approval deadlines"}[e.policy]||esc(e.policy)}</td><td>${esc(e.city||"Statewide")}</td><td>${esc(e.date)}</td><td class="sub" style="margin:0">${esc(e.citation||"")}</td></tr>`).join("");
   const paramRows = Object.entries(P).map(([key,p])=>`<tr><td><code>${key}</code></td><td class="n">${p.value==null?"—":p.value}</td><td class="n">${p.low==null?"":p.low+" to "+p.high}</td><td>${esc(p.unit||"")}</td><td><span class="lbl lbl-${(p.label||"").toLowerCase().replace(/\s+/g,"-")}">${esc(p.label||"")}</span></td><td class="sub" style="margin:0">${esc(p.source||"")}</td></tr>`).join("");
   const btName = r => (r.method==="trend"?"Growth trend":r.method==="damped"?"Fading trend":"Flat average")+`, last ${r.years} years`;
   const natBT = SITE.national_backtest || [];

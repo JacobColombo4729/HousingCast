@@ -39,7 +39,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from housing_model import baseline, projects, scenarios, settings
+from housing_model import baseline, fees, projects, scenarios, settings
 from housing_model.ingest import fhfa_land, soc
 from housing_model.ingest.census_permits import read_county_files, read_place_files
 

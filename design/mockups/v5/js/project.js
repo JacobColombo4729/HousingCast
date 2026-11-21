@@ -55,6 +55,20 @@ RENDER.project_sub = function(sub){
   const where = `${esc(C.name)}, ${esc(D.name)}`;
   let html;
 
+  /** The "after fees" line (D-150): what the project would pay in fees in the county's cities today, beside
+   *  the before-fees result above. Arizona only for now; ADUs under Laws 2026, ch. 121's cap. */
+  function afterFees(which){
+    if(C.adu_fees==null || !C.fee_cities) return "";
+    const cities = C.fee_cities.length>1 ? C.fee_cities.slice(0,-1).join(", ")+" and "+C.fee_cities.slice(-1) : C.fee_cities[0];
+    const mean = C.fee_cities.length>1 ? "the average of " : "";
+    if(which==="adu"){ const left=C.adu_room_after_fees;
+      return `<div class="pj-after"><div class="kicker">After fees</div><p><b style="color:var(${left>=0?"--checked":"--bad"})">${money(left)}</b> left after about <b>${money(C.adu_fees)}</b> of fees (${money(C.adu_fees_low)} to ${money(C.adu_fees_high)}), ${mean}what ${esc(cities)} would charge this ADU today.</p>
+        <p class="foot">Arizona's Laws 2026, chapter 121 (from September 12, 2026) caps an ADU's fees: water and sewer only for its added demand, other development fees at most a quarter of a house's. Mesa charges its water and sewer capacity fee only for a new or larger meter, so an ADU on the house's meter pays none there. Building permit fees follow its value.</p></div>`; }
+    const h = String(C.mid_best_size_after_fees||C.mid_best_size), fee = (C.mid_fees||{})[h], left = C.mid_room_after_fees;
+    if(fee==null || left==null) return "";
+    return `<div class="pj-after"><div class="kicker">After fees</div><p>The best size after fees, <b>${h} homes</b>, leaves <b style="color:var(${left>=0?"--checked":"--bad"})">${money(left)}</b> a home after about <b>${money(fee)}</b> of fees a home, ${mean}what ${esc(cities)} would charge today.</p>
+      <p class="foot">Each home pays a house's water, sewer and other development fees and building permit fees by its value; the building's planning and site review fees are shared.</p></div>`;
+  }
   /** A cost-and-value table for one or more projects: columns are projects, rows the lines. */
   function table(cols, opts={}){
     const wide = cols.length >= 3, notes = [];   // with many columns, sources go under the table, not beside it
@@ -127,7 +141,7 @@ RENDER.project_sub = function(sub){
       valueNote:`1-bedroom rent less vacancy, ${money(A.operating_cost_single_home.value)} a year of operating costs and property taxes, over 30 years at ${(S.inputs.mortgage_rate*100).toFixed(1)}%`,
       leftNote:"Positive: the rent repays the loan that builds it"});
     html = `<div class="grid cols2"><div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">An ADU, built by the homeowner: ${pays?"pays for itself":"does not pay for itself"}</h2>${tbl}<svg id="pj-bars" style="width:100%;max-width:620px"></svg><div class="legend" id="pj-legend"></div>
-      <p class="foot">Before fees: the model's test leaves fees out. ${P.value<0?"Here the rent does not even cover operating costs and taxes, so it carries no loan.":""}</p></div>
+      <p class="foot">Before fees: the model's test leaves fees out. ${P.value<0?"Here the rent does not even cover operating costs and taxes, so it carries no loan.":""}</p>${afterFees("adu")}</div>
       <div class="grid" style="align-content:start">${card("How the county's extra ADUs permitted are counted", `${stat("+"+fmt0(r50(C.adu_homes)), `extra ADUs permitted in ${esc(C.name)}, ${yrs}`, "--c-adu")}
         <p>Single-family homes the reform newly reaches: <b>${fmt0(r50(C.eligible_adu))}</b> of ${fmt0(r50(C.single_family))}${C.eligible_adu<C.single_family?" (state law already allows ADUs on the rest)":""}.</p>
         <p>× <b>${pays?A.adu_uptake.value:A.adu_uptake.low}</b> ADUs a year per 1,000 of them (${pays?"the central rate, because the typical ADU pays for itself here":"the low rate, held flat, because the typical ADU does not pay for itself here"}), ${pays?`built up over the first years (${pct(A.uptake_ramp_first_year_share.value)} in year one, full by year four)`:"for five years"}.</p>`)}</div></div>`;
@@ -140,7 +154,7 @@ RENDER.project_sub = function(sub){
       softNote:`${pct(A.soft_cost_share.value)} of total cost, a small builder's`, valueNote:"What lenders relied on for buildings of that size, per home (HMDA), raised halfway toward newer homes' rents", building:true});
     const pays = C.mid_room >= 0;
     html = `<div class="grid ${sizes.length>=3?"":"cols2"}"><div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">${units==="all"?"Buildings of 2 to 6 homes":PJ_UNITS.find(([k])=>k===units)[1].replace(" homes"," home")+" buildings"}, built by a small builder</h2>${tbl}<svg id="pj-bars" style="width:100%;max-width:620px"></svg><div class="legend" id="pj-legend"></div>
-      <p class="foot">Before fees: the model's test leaves fees out.${sizes.some(h=>!C.sizes[h].measured)?" * 5 and 6 homes continue the trend from 2 to 4 homes; lenders' records have too few buildings of that size to measure.":""}${C.values_from&&C.values_from!=="county"?` Lenders' values here: ${esc(C.values_from)}.`:""}</p></div>
+      <p class="foot">Before fees: the model's test leaves fees out.${sizes.some(h=>!C.sizes[h].measured)?" * 5 and 6 homes continue the trend from 2 to 4 homes; lenders' records have too few buildings of that size to measure.":""}${C.values_from&&C.values_from!=="county"?` Lenders' values here: ${esc(C.values_from)}.`:""}</p>${afterFees("mid")}</div>
       <div class="grid" style="align-content:start">${card("How the county's added homes permitted are counted", `${stat("+"+fmt0(r50(C.mid_homes)), `added homes in 2-6 home buildings permitted in ${esc(C.name)}, ${yrs}`, "--c-mmh")}
         <p>The model judges the best size for the county: here <b>${best} homes</b>, leaving ${money(C.mid_room)} a home, so the typical building ${pays?"pays for itself":"does not pay for itself"}.</p>
         <p>Single-family homes the reform newly reaches: <b>${fmt0(r50(C.eligible_mid))}</b> × <b>${pays?A.middle_housing_uptake.value:A.middle_housing_uptake.low}</b> homes permitted a year per 1,000 (${pays?"the central rate, built up over the first years":"the low rate, held flat"}).</p>

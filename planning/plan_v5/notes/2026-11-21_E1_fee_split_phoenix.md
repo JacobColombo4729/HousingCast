@@ -120,12 +120,19 @@ multi-family, charged by meter size rather than per home.
 
 | Category | Per house | Source |
 | --- | --- | --- |
-| Impact fees | **$402** (public safety) through mid-2026, and **$0** once the July 27, 2026 amendment takes it out; every other category expired when its debt was repaid. Mesa is starting a new impact fee study. | R70, Table 1; R71 |
+| Impact fees | **$0** since the public safety fee ($402) ended when its debt was repaid; the July 27, 2026 consent agenda removed it from the code. Every other category had already expired. Mesa is starting a new impact fee study. | R70, Table 1; R71; R80, R81 |
 | Solid waste residential development fee | $311 | R60 |
-| Water and wastewater capacity fees | from January 1, 2026; **amounts not yet sourced** (in Mesa City Code 8-10-13 and the Black and Veatch report, neither among the documents yet) | R73 |
+| Water and wastewater capacity fees | **$9,528** for a 3/4-inch meter ($7,719 water, $1,809 wastewater); $15,880 for 1-inch. Full price for applications filed from July 1, 2026 (half before). Only new or upsized meters pay. | R79, Table 1 and sec. 4; R73 |
+| Meter installation | $460 for a 3/4-inch meter (secondary; Mesa's Utility Service Fee Schedule to confirm) | R83 |
 | Building | about **$2,660** at the model's $311,440 Maricopa valuation | R60 |
 | Environmental review and planning | little per house on an existing lot (civil plans $710 a sheet where needed; final plat $1,296 plus $26 a lot) | R60, R72 |
-| **Total known** | **about $3,000-$3,400, plus the capacity fees** | |
+| **Total** | **about $12,500 with the capacity fee ($9,528 + $311 + about $2,660), about $13,000 with the meter** | |
+
+Mesa's previous impact fees for a 3/4-inch meter were $2,220 water and $2,659 wastewater, $4,879 in all ($7,734
+adjusted for construction cost inflation): the capacity fee is about twice the old water and sewer fees (R84,
+slides 18-21). Because only a new or upsized meter pays (R79, sec. C and K), **an ADU or a second home on the
+house's existing meter pays no capacity fee in Mesa**; that matches the new state cap on ADU water and sewer fees
+at incremental demand (R76).
 
 ### Arizona's new fee law: Laws 2026, Chapter 121 (HB 2946, R76)
 
@@ -134,7 +141,9 @@ deferred fees are due within 15 days of the certificate of occupancy; **ADU fees
 wastewater at the ADU's incremental demand; other services at the lesser of 25% of the total or the single-family
 share); cities may not vary fees by home size or bedrooms (existing size-based schedules, like Tucson's, may
 continue); water and wastewater growth fees adopted or raised after December 31, 2026 must follow the impact fee
-statute. Its effective date is still to confirm. Two more 2026 laws to read for E6: Laws 2026, ch. 71 (SB 1566,
+statute. **Effective September 12, 2026**, the session's general effective date (R77 item 8; R78); the
+Senate fact sheet (R77) summarises it. Mesa's capacity fee (adopted December 1, 2025) predates the December 31,
+2026 cutoff, so the new growth-fee rule applies only to later increases. Two more 2026 laws to read for E6: Laws 2026, ch. 71 (SB 1566,
 malicious delay in residential construction) and ch. 123 (HB 2999, infrastructure finance districts).
 
 ### Coverage gaps in the documents supplied
@@ -143,12 +152,16 @@ malicious delay in residential construction) and ch. 123 (HB 2999, infrastructur
    cited by the fee schedule) are not among them; chapters 28 and 30 are unrelated to fees.
 2. Tucson's FY26 building valuation table, needed to compute its permit fee exactly.
 3. Tucson's draft 2025 impact fee update (not accessible); current rates are from R59.
-4. Mesa City Code 8-10-13 and the Black and Veatch report: the capacity fee amounts. The page supplied (R73) only
-   links to them.
+4. ~~Mesa's capacity fee amounts~~: closed by Ordinance 5970 (R79). Still open: a signed copy (the one supplied
+   has blank signature lines) and the August 2025 Capacity Fees Study Report.
 5. The older Mesa state reports with detached-house rates by category are not among the documents, and Mesa's
    code (R70) and July 20, 2026 minutes (R71) show those categories have expired; only public safety remained,
-   and it was set for removal on July 27, 2026 (the vote to confirm).
-6. The enacted HB 2946 (Laws 2026, ch. 121): save its PDF and confirm its effective date.
+   and the July 27, 2026 consent agenda removed it (R80, R81); the official July 27 minutes are still to save
+   (not yet indexed; Mesa's archive names them like `ClerkDetailedMinutes/July 27, 2026 RGL.pdf`, or call the City
+   Clerk, 480-644-2381). A second copy supplied 2026-11-21 was the August 17 minutes again (R80).
+6. ~~The enacted HB 2946~~: saved (R76), effective September 12, 2026 (R77, R78).
+8. Mesa's Utility Service Fee Schedule (meter installation, $460 per R83) and a saved copy of the September 11,
+   2025 minutes (R84, read from pasted text).
 7. The Mesa ADU summary (R74) is secondary; Mesa City Code 11-31-3 is the primary source.
 
 ## Leads for the unsourced items (2026-11-21)
@@ -178,7 +191,7 @@ malicious delay in residential construction) and ch. 123 (HB 2999, infrastructur
 
 ## Still to do
 
-- The coverage gaps above, then a statewide range. A person checks R59-R76.
+- The coverage gaps above, then a statewide range. A person checks R59-R84.
 - Water meter and service connection charges outside the impact fees (Phoenix Water Services), and school
   fees (none in Arizona, to confirm).
 - Phoenix's zoning fee schedule for rezoning and variance costs.

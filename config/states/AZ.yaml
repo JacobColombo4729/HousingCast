@@ -13,7 +13,7 @@ geography:
   levels: [county, place]
   boundaries: census_cartographic
 
-current_law: [AZ-2024-HB2720, AZ-2024-HB2721, AZ-2025-HB2928, AZ-QC-2015-ADU, AZ-TUC-2022-ADU, AZ-PHX-2023-ADU]
+current_law: [AZ-2024-HB2720, AZ-2024-HB2721, AZ-2025-HB2928, AZ-2024-SB1162, AZ-2026-HB2946, AZ-QC-2015-ADU, AZ-TUC-2022-ADU, AZ-PHX-2023-ADU]
 future_law: []                          # HB 2928's county compliance date (2026-01-01) has passed; it is current law
 
 reforms:
@@ -26,6 +26,42 @@ reforms:
   - type: middle_housing                # the challenge's 2-6 homes scenario, beyond current law (D-111)
     settings: {units_min: 2, units_max: 6, max_stories: 3, current_coverage: AZ-2024-HB2721}
 
+# What three cities charge a new house today, by the Handbook's four fee categories (E1 step 1, read
+# 2026-11-21; planning/plan_v5/notes/2026-11-21_E1_fee_split_phoenix.md). Used for the "after fees" line of
+# the ADU and 2-6 home projects (D-150) and the fee categories notebook (notebooks/19_fee_categories.ipynb);
+# the fee cut itself keeps the challenge's $50,000 benchmark above. Each value is [low, central, high].
+# central is a typical infill house on an existing lot (the zoning reforms add infill homes): no planning or
+# environmental review fee, the low figure. Building fees are by valuation, kept as a share of construction.
+local_fees:
+  as_of: "2026-11-21"
+  cities:
+    phoenix:
+      name: Phoenix
+      water_sewer: [7467, 7467, 7467]     # Balance of City (most of the built city): water and wastewater treatment $5,458 + water resources acquisition $2,009 (R40 Schedules C, F); edge areas pay up to $37,866
+      other_development: [0, 0, 0]        # Balance of City pays no fire, police, parks, library, arterial or storm fees (R40 Schedule C)
+      building_share: [0.0101, 0.0101, 0.0177]   # $3,160 standard plan and $5,510 custom at the model's $311,440 Maricopa valuation (R58 Table A, p. 31)
+      environmental: [0, 0, 1700]         # grading and drainage, sensitive land, hillside review where they apply (R58 pp. 8-9, 22, 24)
+      planning: [0, 0, 1000]              # none on an existing lot; plat shares or a lot split elsewhere (R58 pp. 7, 10, 23)
+      shared_meter_pays_water_sewer: null # not stated in R40: an ADU pays its incremental demand under Laws 2026, ch. 121 (R76)
+    tucson:
+      name: Tucson (with Pima County sewer)
+      water_sewer: [5994, 5994, 5994]     # system equity $1,311 + CAP water resource $240 (R64 sec. 27-36) + Pima County wastewater $4,443 (R69), 5/8-inch meter
+      other_development: [2698, 6677, 9203]   # parks, police, fire, streets by house size; $6,677 for 1,751-2,250 sq ft (R59 Table 1)
+      building_share: [0.0108, 0.0108, 0.0155]   # $3,680 model plan and $5,250 custom at the model's $339,366 Pima valuation (R68 4-02)
+      environmental: [0, 0, 600]          # grading, SWPPP, floodplain use permit where they apply (R68 4-03)
+      planning: [0, 0, 650]               # development package for a site under 2 acres (R68 4-03.10)
+      shared_meter_pays_water_sewer: null
+    mesa:
+      name: Mesa
+      water_sewer: [9528, 9528, 9528]     # capacity fee, 3/4-inch meter, full from July 1, 2026 (R79 Table 1, sec. 4)
+      other_development: [311, 311, 311]  # solid waste residential development fee; impact fees ended July 27, 2026 (R60; R70, R80)
+      building_share: [0.0085, 0.0085, 0.0085]   # about $2,660 at the model's $311,440 valuation (R60)
+      environmental: [0, 0, 710]          # civil plans, a sheet, where needed (R60)
+      planning: [0, 0, 1322]              # final plat $1,296 + $26 a lot (R72)
+      shared_meter_pays_water_sewer: false   # only a new or upsized meter pays the capacity fee (R79 sec. C, K)
+  # Which cities stand for a county (D-150); a county not listed uses all three.
+  counties: {"013": [phoenix, mesa], "019": [tucson]}
+
 status:
   boundaries:   {status: complete, sources: [us-atlas 3.0.1 counties]}
   permits:      {status: complete, sources: [Census BPS place files 2010-2025, Census BPS county files 2010-2025]}
@@ -33,7 +69,7 @@ status:
   places:       {status: complete, sources: [Census Gazetteer 2024, League of Arizona Cities and Towns]}
   current_law:  {status: complete, sources: [config/reform_events.yaml], notes: "Queen Creek and Phoenix dates still to verify; HB 2721 session-law details still to verify"}
   reforms:      {status: complete, sources: [challenge scenarios, D-016]}
-  local_inputs: {status: partial, sources: [challenge benchmark], notes: "City fee schedules not yet collected"}
+  local_inputs: {status: partial, sources: [challenge benchmark, "local_fees: Phoenix, Tucson and Pima County, Mesa (R40, R58-R79)"], notes: "Three cities' fees by category; other cities not yet collected"}
   adu_counts:   {status: partial, sources: [Mesa and Tempe open data], notes: "Records requests to Phoenix, Tucson and Queen Creek pending"}
   future:       {status: partial, sources: [HB 2928 compliance date], notes: "Population projections not yet added"}
   context:      {status: missing, notes: "Interviews planned"}

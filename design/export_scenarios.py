@@ -45,6 +45,13 @@ def run_model():
         return assemble.build()
 
 
+def fee_cities(abbr, fips):
+    """The names of the cities whose fees stand for a county (D-150), or None in a state without local fees."""
+    from housing_model import fees, settings
+    local = settings.load_pack(abbr).get("local_fees")
+    return [c["name"] for c in fees.county_cities(local, fips[2:])] if local else None
+
+
 def clean(value, digits=3):
     """A JSON-safe number: None for missing values, floats rounded to digits places."""
     if value is None:
@@ -105,6 +112,13 @@ def main():
             counties[f] = {"name": c["county"], "single_family": clean(c["single-family homes"]),
                            "eligible_adu": clean(c["eligible, ADUs"]), "eligible_mid": clean(c["eligible, 2-6 homes"]),
                            "adu_room": clean(c["ADU room after soft costs"]), "mid_room": clean(c["2-6 best room after soft costs"]),
+                           # After fees (D-150), beside the before-fees results: what each project would pay in its
+                           # county's cities today; None in states without local fees.
+                           "adu_fees": clean(c.get("ADU fees")), "adu_fees_low": clean(c.get("ADU fees, low")), "adu_fees_high": clean(c.get("ADU fees, high")),
+                           "adu_room_after_fees": clean(c.get("ADU room after fees")), "mid_room_after_fees": clean(c.get("2-6 best room after fees")),
+                           "mid_best_size_after_fees": clean(c.get("2-6 best size after fees")),
+                           "fee_cities": fee_cities(abbr, f),
+                           "mid_fees": {str(h): clean(c.get(f"fees, {h} homes")) for h in range(2, 7) if c.get(f"fees, {h} homes") == c.get(f"fees, {h} homes")},
                            "mid_best_size": clean(c.get("2-6 best size")), "values_from": c.get("HMDA from") if isinstance(c.get("HMDA from"), str) else None,
                            "adu_homes": clean(res.loc[f, "ADUs, central"]), "mid_homes": clean(res.loc[f, "2-6 homes, central"]),
                            "fee_homes": clean(res.loc[f, "Fee cut, central"]), "baseline": clean(res.loc[f, "baseline, 5 years"]),

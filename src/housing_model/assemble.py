@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from housing_model import baseline, projects, scenarios, settings
+from housing_model import baseline, fees, projects, scenarios, settings
 from housing_model.ingest import fhfa_land, soc
 from housing_model.ingest.census_permits import read_county_files, read_place_files
 
@@ -219,6 +219,30 @@ def build(raw=None):
     exposure['2-6 best room after soft costs'] = exposure[f'2-6 room|{CENTRAL}']
     exposure['ADU pays'] = exposure['ADU room after soft costs'].ge(0).where(exposure['ADU room after soft costs'].notna())
     exposure['2-6 pays'] = exposure['2-6 best room after soft costs'].ge(0).where(exposure['2-6 best room after soft costs'].notna())
+    # --- 4a. After fees: what each project would pay in its county's cities today (D-150) ---
+    ADU_DEMAND = ADU_SQ_FT / NEW_HOME_SQ_FT
+    for column in ['ADU fees, low', 'ADU fees, central', 'ADU fees, high', '2-6 best room after fees', '2-6 best size after fees'] + [f'fees, {h} homes' for h in range(2, 7)]:
+        exposure[column] = np.nan
+    for (fips, c) in exposure.iterrows():
+        local = packs[c['state']].get('local_fees') if c['state'] in packs else None
+        if not local:
+            continue
+        county = fips[2:]
+        if pd.notna(c['ADU cost']):
+            for case in fees.CASES:
+                exposure.loc[fips, f'ADU fees, {case}'] = fees.county_fee(local, county, lambda city: fees.adu_fees(city, c['ADU cost'], ADU_DEMAND, case)['total'], case)
+        sizes = [h for h in range(2, 7) if pd.notna(c.get(f'room, {h} homes'))]
+        for h in sizes:
+            exposure.loc[fips, f'fees, {h} homes'] = fees.county_fee(local, county, lambda city: fees.small_building_fees(city, c[f'construction, {h} homes'], h)['total'])
+        if sizes:
+            after = {h: c[f'room, {h} homes'] - exposure.loc[fips, f'fees, {h} homes'] for h in sizes}
+            exposure.loc[fips, '2-6 best room after fees'] = max(after.values())
+            exposure.loc[fips, '2-6 best size after fees'] = max(after, key=after.get)
+    exposure['ADU fees'] = exposure['ADU fees, central']
+    exposure['ADU room after fees'] = exposure['ADU room after soft costs'] - exposure['ADU fees']
+    exposure['ADU pays after fees'] = exposure['ADU room after fees'].ge(0).where(exposure['ADU room after fees'].notna())
+    exposure['2-6 pays after fees'] = exposure['2-6 best room after fees'].ge(0).where(exposure['2-6 best room after fees'].notna())
+    az = exposure[exposure['ADU fees'].notna()]
     # --- 4b. Cost breakdown: the jump from duplexes to triplexes ---
     pieces = ['value', 'land', 'construction', 'soft costs']
     (exposure['value, house'], exposure['land, house'], exposure['construction, house']) = (exposure['new-home value'], exposure['lot value'], exposure['construction per house'])

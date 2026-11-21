@@ -13,11 +13,12 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**E1, step 2: a notebook of Arizona's four fee categories and where they differ in effect.** Start from the
-Phoenix split (`planning/plan_v5/notes/2026-11-21_E1_fee_split_phoenix.md`): impact fees $7,467-$37,866 a house,
-building about $3,160-$5,510, environmental review about $0-$1,700, planning about $100-$1,000. Add each
-category's land-price share (R45, R46) and the time cost of review (R51, SB 1162). Done when the notebook gives
-each category's share of the $50,000 and its effect, with sources. *Claude.* First finish step 1 for Tucson and Mesa.
+**E1, step 4: the fee cut by category in the model.** Notebook 19 found the categories differ in how much of a cut
+reaches builders: weighting the land-price studies by each city's fee mix sends 41% (Phoenix), 42% (Mesa) and 23%
+(Tucson) of a cut into land, against D-146's single 20%. **Decision first (Jacob):** keep the single 20% for the
+Handbook's across-the-board cut, or set the land share by category (water and sewer about half, R46; other impact
+fees none detectable; building, planning and review 20%). Then the categories in `config/parameters.yaml`, the fee
+cut by category in `src/housing_model/scenarios.py` with tests, notebook 12 and `assemble.py`. *Claude, Jacob.*
 
 ## Essentials (Jacob, 2026-11-21)
 
@@ -29,17 +30,13 @@ tightened so they are more reliable**, with evidence, not by narrowing ranges by
    Arizona. **Drafted for Phoenix (2026-11-21):** impact fees are 70-82% of a new house's fees, building
    12-29%, planning and environmental review a few percent; totals about $10,700-$46,100, below the Handbook's
    $50,000 (note in `planning/plan_v5/notes/`). Jacob checked the sources (2026-11-21). Tucson drafted (about $12,400-$22,500 a house, $16,700 typical;
-   2026-11-21); Mesa about $3,000-$3,400 plus capacity fees not yet sourced. Gaps listed in the note; R59-R76
-   await a person's check.
-2. A notebook: the four categories for Arizona, and where they differ in effect: the share that goes into
-   land prices differs by fee type (R45, R46); planning and environmental review also cost time: in Los
-   Angeles a 25% shorter approval time raised building by 11% to 26% (R51), a way to value the review
-   categories beyond their dollar fee. Environmental review there means CEQA: a full Environmental Impact
-   Report added about 504 days, lighter reviews none (R51). Check whether Arizona has any state review like
-   CEQA (ask Mark Stapp); if not, say what the environmental review category means in Arizona.
-3. Benchmark against Terner's Tucson forecast (R55): halving all four categories adds about 7% more
-   multifamily homes, where fees are 3.1% of a $320,000 home (about $9,900, a fifth of the Handbook's
-   $50,000). Compare our Pima County fee result, in our units.
+   2026-11-21); Mesa about $12,500 a house, mostly its $9,528 water and sewer capacity fee (Ordinance 5970,
+   R79); its last impact fee ended July 27, 2026 (R80, R81). Gaps listed in the note; R59-R84 await a person's
+   check.
+2-3. **Done (2026-11-21, notebook 19, D-150):** infill house fees $10,600 (Phoenix) to $16,300 (Tucson), 70-79%
+   impact fees; land share by fee mix 23-42%; SB 1162's review clock costs about $2,000-$2,800 in interest;
+   ch. 121's deferral saves $240-$410; Terner's Tucson response per dollar is several times ours (to E3). Still
+   open: ask Mark Stapp whether Arizona has any state environmental review like CEQA.
 4. The model: the categories in `config/parameters.yaml` and the state packs; the fee cut computed by
    category in `src/housing_model/scenarios.py`; tests; notebook 12 and `assemble.py` updated.
 5. The dashboard: a dial for each category on the fee card; the fee lines on the Pro Forma; "How we
@@ -71,7 +68,7 @@ tightened so they are more reliable**, with evidence, not by narrowing ranges by
 **E4. The land-price share, which rests on a handful of studies** (L2, D3). *Claude.*
 1. Add it to the dashboard's "Which inputs move each result most" (`src/housing_model/assemble.py:295`,
    through notebook 12).
-2. By fee type, within E1 step 2.
+2. By fee type: **done in notebook 19** (23-42% by city fee mix); entering it in the model is E1 step 4's decision.
 3. Ask a land economist (expert question 18).
 
 **E5. Middle-housing uptake, which comes from out-of-state cities** (L3). *Claude, Jacob.*
@@ -104,12 +101,15 @@ Jacob checks each law.*
    baseline for the parking scenario.
 2. **Laws 2026, chapter 121 (HB 2946, R76):** Arizona's new development fee law: fees deferred to the certificate
    of occupancy, ADU fees capped at 25% of a house's (non-water) and incremental water and sewer demand, no fee
-   differences by home size, water and sewer growth fees after 2026 under the impact fee statute. Confirm its
-   effective date; enter it in current law; use its ADU cap in the ADU pro forma and its deferral in E1. Also read
+   differences by home size, water and sewer growth fees after 2026 under the impact fee statute. Saved, effective
+   September 12, 2026 (R77, R78). **Done (D-150):** in current law (`AZ-2026-HB2946`); its ADU cap prices the
+   ADU's after-fees line; its deferral valued in notebook 19. Still to read
    Laws 2026, ch. 71 (SB 1566, malicious delay in residential construction) and ch. 123 (HB 2999,
    infrastructure finance districts).
-3. **SB 1162 (2024, R21):** deadlines for deciding residential zoning applications; add it to current law and use
-   it in E1 step 2 (the time cost of review).
+3. **SB 1162 (2024, R21): done (D-150).** In current law (`AZ-2024-SB1162`); its review clock valued in notebook
+   19. It also requires cities of 30,000 or more to report housing applications, permits and certificates of
+   occupancy to the Arizona Department of Housing every year from 2025 (A.R.S. 9-469): a lead for Arizona's own
+   permit counts (E2, E7 step 3).
 4. **Search for other Arizona laws since 2019** that change what can be built or what it costs (lot splits,
    impact-fee limits, permit review by licensed professionals, rental limits in A.R.S. 9-500.39, others); each
    read on azleg.gov before it is entered; Mark Stapp confirms the list.
