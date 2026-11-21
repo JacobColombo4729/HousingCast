@@ -12,7 +12,7 @@ most?**
 HousingCast answers from two sides, and says how sure it is:
 
 - **ROI for the legislator:** how many more homes the reform brings over five years against current law,
-  and at what net public cost per extra home (public cost minus the property taxes the new homes add back).
+  and at what net public cost per added home (public cost minus the property taxes the new homes add back).
 - **ROI for the developer:** how much the reform changes whether a typical project pays for itself, in
   dollars per home.
 - **How sure:** every figure with its range, and the assumptions that drive it.
@@ -23,12 +23,12 @@ Built for any state; answered for Arizona.
 
 These rules apply to Arizona's results and are reported whichever way they come out.
 
-1. **Leader.** A reform is "the leader" only if its low estimate of extra homes is above every other
+1. **Leader.** A reform is "the leader" only if its low estimate of added homes is above every other
    reform's central estimate. Otherwise we report "no clear leader" and give the ranking at central settings.
 2. **Robustness.** For each result, we report which single input moves it most, and whether changing that
    input from low to high changes the ranking.
-3. **Value for money.** Cost per extra home and the developer's change in dollars per home are shown next
-   to extra homes. We never rank on homes alone.
+3. **Value for money.** Cost per added home and the developer's change in dollars per home are shown next
+   to added homes. We never rank on homes alone.
 
 **Timing.** Arizona's results existed before these rules were written. The blind test of the model is the
 ADU check in cities whose data no one has opened (`config/preregistration.yaml`, ADU-CHECK):

@@ -21,11 +21,11 @@ You must model a baseline (housing production under current rules, with no polic
 
 # Ranking of Results
 
-Extra homes permitted over five years against the baseline, central (low to high).
+Added homes permitted over five years against the baseline, central (low to high).
 
 | Scenario | Modeled effect vs. baseline | Confidence | Notes |
 | -------- | --------------------------- | ---------- | ----- |
-| Development Fee Reduction | Arizona +15,530 (4,660 to 24,850), about +5.5%; New Mexico +2,496 (749 to 3,994) | Medium | Most homes at central settings, but forgoes about $430,000 (Arizona) and $373,000 (New Mexico) of fees per extra home, net, because every home the baseline expects gets the cut |
+| Development Fee Reduction | Arizona +15,530 (4,660 to 24,850), about +5.5%; New Mexico +2,496 (749 to 3,994) | Medium | Most homes at central settings, but forgoes about $430,000 (Arizona) and $373,000 (New Mexico) of fees per added home, net, because every home the baseline expects gets the cut |
 | Missing Middle (2-6 homes) | Arizona +5,240 (2,184 to 21,822); New Mexico +654 (654 to 6,529) | Low | Reaches 2.18 million Arizona single-family homes; duplexes do the work (they pay for themselves in 6 of Arizona's 15 counties, Maricopa by about $31,000 a home); 3-6 home buildings and New Mexico's fall short; costs the public little |
 | Accessory Dwelling Units | Arizona +1,082 (833 to 3,642); New Mexico +1,461 (1,438 to 6,287) | Low | The typical ADU pays for itself only in Maricopa (about $14,000 a home), where state law already allows ADUs in the large cities, and in New Mexico only in Los Alamos (about $15,500); costs the public little |
 
@@ -42,7 +42,7 @@ Extra homes permitted over five years against the baseline, central (low to high
 
 - **Uptake rates for ADUs and 2-6 homes.** Low to high everywhere moves Arizona's 2-6 homes from 2,184 to 21,822 and its ADUs from 833 to 3,642 (notebook 12, section 7). With the supply response, they decide the ranking of the fee cut against 2-6 homes. These rest on a few precedents. The ranking of the two zoning reforms against each other could flip with them.
 - **Soft costs (30%) for homeowners and small builders**, **the value of new small homes** (today's buildings against the new-home premium) and, for ADUs, **the ADU's cost and size**: together they decide which counties' projects pay for themselves and so get the central rate (Arizona's 2-6 homes 4,999 to 5,818 across the value cases).
-- **The supply response** sets the fee cut's result in proportion (0.3 to 1.6): 5,820 to 31,060 extra homes in Arizona.
+- **The supply response** sets the fee cut's result in proportion (0.3 to 1.6): 5,820 to 31,060 added homes in Arizona.
 - **The share of the fee cut absorbed by land prices** scales it the same way. Central 20%, from studies of fees and land prices: about a tenth in 43 Texas cities, a sixth (school fees) to a half (water and sewer fees) in Florida, all of it in one Florida county, none in others (R45-R49; D-146). With none, Arizona's fee cut would add about 19,400 homes; with 80%, about 3,880.
 
 # What the Tool Cannot Say

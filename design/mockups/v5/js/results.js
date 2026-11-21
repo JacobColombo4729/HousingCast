@@ -2,8 +2,8 @@
 /** @file Draw the Research tab's Results section: the model's own scenario results for each state (D-132, D-138).
 
    Reads window.SCENARIOS, written by design/export_scenarios.py from notebook 12, and the county
-   maps in window.STATE_DATA. For each scenario it shows the extra homes permitted over five years with their
-   range, the public's cost per extra home permitted, the property taxes added back and the developer's dollars
+   maps in window.STATE_DATA. For each scenario it shows the added homes permitted over five years with their
+   range, the public's cost per added home permitted, the property taxes added back and the developer's dollars
    per home; a county map of where the typical ADU or 2-6 home building pays for itself; and which
    inputs move each result most. Why it matters: these are the numbers the core question asks for. */
 function drawResults(el){
@@ -11,19 +11,19 @@ function drawResults(el){
   if(!S){ el.innerHTML = `<section><p>No scenario results yet: run <code>python3 design/export_scenarios.py</code>.</p></section>`; return; }
   const money = n => n == null ? "n/a" : (n < 0 ? "-$" : "$") + fmt0(Math.abs(n));
   const big = n => n >= 1e9 ? "$" + (n/1e9).toFixed(1) + " billion" : n >= 1e6 ? "$" + (n/1e6).toFixed(1) + " million" : money(n);
-  const NOTES = {fee: "Most homes at central settings, but the highest cost to the public per extra home permitted: every home permitted under current law gets the cut.",
+  const NOTES = {fee: "Most homes at central settings, but the highest cost to the public per added home permitted: every home permitted under current law gets the cut.",
                  mid: "Duplexes do the work; 3 to 6 home buildings fall short in most places (land is cheap, and cost per home jumps at three homes).",
                  adu: "Arizona's large cities already allow ADUs; the typical ADU pays for itself by renting only where rents are high relative to building costs."};
   let fips = "04", layer = "mid";
   el.innerHTML = `<section>
     <h2>Results: the cash value of three reforms ${REAL}</h2>
     <p class="dek">Three of the challenge’s five benchmark reforms, applied to each state’s current law.</p>
-    <p class="dek">Extra homes permitted over five years (2026-2030) against current law, by the model (notebook 12). The ranges run from the low to the high setting of every assumption at once. Built ${esc(S.built)} from commit ${esc(S.commit)}.</p>
+    <p class="dek">Added homes permitted over five years (2026-2030) against current law, by the model (notebook 12). The ranges run from the low to the high setting of every assumption at once. Built ${esc(S.built)} from commit ${esc(S.commit)}.</p>
     <div class="subnav" id="rx-state"></div>
     <div class="grid cols3" id="rx-cards" style="margin-top:16px"></div>
     <p class="dek" id="rx-rank" style="margin-top:12px"></p>
     <div class="card" style="margin-top:16px;border-style:dashed"><h3 style="margin-top:0">Compared with bond yields <span class="pill" style="background:var(--rule);color:var(--ink-2)">Coming</span></h3>
-      <p class="sub" style="margin:0">Would the same money do better somewhere safer? For the legislator: the fees given up for each extra home against what that money would earn, or cost to borrow, in Treasury or municipal bonds. For the developer: the typical project's return against a bond yield.</p></div>
+      <p class="sub" style="margin:0">Would the same money do better somewhere safer? For the legislator: the fees given up for each added home against what that money would earn, or cost to borrow, in Treasury or municipal bonds. For the developer: the typical project's return against a bond yield.</p></div>
   </section>
   <section><div class="grid cols2">
     <div><h2>Where the typical project pays for itself</h2><div class="subnav" id="rx-layer"></div>
@@ -57,7 +57,7 @@ function drawResults(el){
   /** Draw one scenario card: central homes, a range bar, and the cash value lines. */
   function card(s, max, stateName){
     const W = 260, x = v => 10 + (W - 20) * v / max;
-    const cost = s.key === "fee" ? `${money(Math.round(s.cost_per_extra_home / 1000) * 1000)} of fees forgone per extra home permitted (net; ${big(s.public_cost)} over five years)` : "Little direct cost to the public";
+    const cost = s.key === "fee" ? `${money(Math.round(s.cost_per_extra_home / 1000) * 1000)} of fees forgone per added home permitted (net; ${big(s.public_cost)} over five years)` : "Little direct cost to the public";
     return `<div class="card" style="position:relative"><h3>${esc(s.label)}</h3>
       <button class="scopebtn" aria-expanded="false" aria-label="Where this reform applies in ${esc(stateName)}">Where it applies ▾</button>
       <div class="scopepop" role="dialog" hidden><b>In ${esc(stateName)}:</b> ${esc(s.applied)}</div>
@@ -85,7 +85,7 @@ function drawResults(el){
       .append("title").text(f => { const c = R[f.id]; if(!c) return "No data";
         const room = c[key] == null ? "no data" : (c[key] >= 0 ? money(c[key]) + " of room" : money(-c[key]) + " short") + " per home after soft costs";
         const homes = layer === "mid" ? c.mid_homes : c.adu_homes;
-        return `${c.name}: ${room}; about ${fmt0(homes)} extra homes permitted over five years` + (layer === "mid" && c.values_from && c.values_from !== "county" ? " (state lenders' values, scaled: less certain)" : ""); });
+        return `${c.name}: ${room}; about ${fmt0(homes)} added homes permitted over five years` + (layer === "mid" && c.values_from && c.values_from !== "county" ? " (state lenders' values, scaled: less certain)" : ""); });
     const counts = Object.values(R).filter(c => c[key] != null), pays = counts.filter(c => c[key] >= 0).length;
     document.getElementById("rx-mapnote").textContent = `${pays} of ${counts.length} counties pay for themselves at central settings (midpoint value of new homes, 30% soft costs). Hover a county for its room per home.`;
   }
@@ -225,7 +225,7 @@ function drawResults(el){
       <li><b>Rural counties.</b> Where a county has little data, state figures stand in, and its result is less certain.</li>
       <li><b>5 and 6 home buildings</b> are estimated from the trend across 2 to 4, not measured.</li>
       <li><b>How cities carry out state laws.</b> The scenarios assume full adoption; New Mexico's permits not tied to a county get no zoning homes.</li>
-      <li><b>Gross homes.</b> Some extra homes permitted would have been permitted in another form anyway.</li>
+      <li><b>Gross homes.</b> Some added homes permitted would have been permitted in another form anyway.</li>
       <li><b>Places and years.</b> It does not predict a particular lot, or which year within the five.</li></ul></div></div>`;
   }
 

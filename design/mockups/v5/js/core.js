@@ -41,8 +41,8 @@ const noDRefs = t => D_REFS.reduce((s,[re,to])=>s.replace(re,to), t);
 function stripDRefs(root){
   if(!root || !/D-\d{3}/.test(root.textContent + (root.getAttribute ? (root.getAttribute("title")||"") : ""))) return;
   const w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
-  while((n=w.nextNode())) if(/D-\d{3}/.test(n.nodeValue)) n.nodeValue=noDRefs(n.nodeValue);
-  (root.querySelectorAll ? [root, ...root.querySelectorAll("[title]")] : []).forEach(e=>{ const t=e.getAttribute && e.getAttribute("title"); if(t && /D-\d{3}/.test(t)) e.setAttribute("title", noDRefs(t)); });
+  while((n=w.nextNode())) if(/D-\d{3}/.test(n.nodeValue)){ const v=noDRefs(n.nodeValue); if(v!==n.nodeValue) n.nodeValue=v; }  // only on change, or the observer loops
+  (root.querySelectorAll ? [root, ...root.querySelectorAll("[title]")] : []).forEach(e=>{ const t=e.getAttribute && e.getAttribute("title"); if(t && /D-\d{3}/.test(t) && noDRefs(t)!==t) e.setAttribute("title", noDRefs(t)); });
 }
 new MutationObserver(ms=>ms.forEach(m=>{ if(m.type==="characterData") stripDRefs(m.target.parentNode); else m.addedNodes.forEach(n=>stripDRefs(n.nodeType===3 ? n.parentNode : n)); }))
   .observe(document.documentElement, {childList:true, subtree:true, characterData:true});

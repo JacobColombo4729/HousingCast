@@ -4,7 +4,7 @@
    A reader picks a state, a county and a project: a new house under current law (status quo), the
    same house with the challenge's fee reduction, an ADU, or a building of 2 to 6 homes (2, 3, 4 to 6,
    or all sizes combined). The tab shows what one home costs to build (land, construction, soft
-   costs), what it is worth, what is left, and how the model turns that into the county's extra homes
+   costs), what it is worth, what is left, and how the model turns that into the county's added homes
    permitted. Why it matters: every county number on the dashboard can be traced to a project a
    builder or a homeowner would recognise. Numbers are the model's own (window.SCENARIOS, written by
    design/export_scenarios.py from src/housing_model/assemble.py); nothing is computed here but sums. */
@@ -20,7 +20,7 @@ RENDER.project = function(){
   const states = Object.keys(S.states).sort((a,b) => (b==="04") - (a==="04") || name(a).localeCompare(name(b)));
   const opt = (list) => list.map(([k,n])=>`<option value="${k}">${n}</option>`).join("");
   document.getElementById("tab-project").innerHTML = `<div class="wrap"><section style="padding-bottom:10px"><div class="kicker">Pro Forma</div><h1>The typical project behind a county's number</h1>
-    <p class="dek">What one new home costs to build in a county, what it is worth and what is left, for each of the challenge's reforms, and how the model turns that into extra homes permitted. These are the model's own numbers; the Research tab explains each line's source.</p>
+    <p class="dek">What one new home costs to build in a county, what it is worth and what is left, for each of the challenge's reforms, and how the model turns that into added homes permitted. These are the model's own numbers; the Research tab explains each line's source.</p>
     <div class="row pj-ctl" style="gap:12px;flex-wrap:wrap">
       <label class="xb-l">State <select id="pj-state">${states.map(f=>`<option value="${f}">${esc(window.STATE_DATA[f].name)}</option>`).join("")}</select></label>
       <label class="xb-l">County <select id="pj-county"></select></label>
@@ -104,10 +104,10 @@ RENDER.project_sub = function(sub){
           <tr style="font-weight:700"><td>Left after fees</td><td class="n">${money(left-fee)}</td><td class="n">${money(left-cutFee)}</td><td class="sub">The builder keeps ${money(saving)} more a home</td></tr></tbody></table></div>`
       : table(cols, {...houseNotes, fees: fee, feeNote:`The challenge's benchmark for all fees, ${money(fee)} a home`});
     const side = cut
-      ? card("How the saving becomes extra homes permitted", `${stat("+"+fmt0(r50(C.fee_homes)), `extra homes permitted in ${esc(C.name)}, ${yrs}`, "--c-fees")}
+      ? card("How the saving becomes added homes permitted", `${stat("+"+fmt0(r50(C.fee_homes)), `added homes permitted in ${esc(C.name)}, ${yrs}`, "--c-fees")}
           <p>Saving ÷ value: ${money(saving)} ÷ ${money(H.value)} = <b>${(saving/H.value*100).toFixed(1)}%</b> of a new home's price.</p>
-          <p>Extra homes permitted = homes permitted under current law (${fmt0(r50(C.baseline))} over five years) × supply response (${A.supply_response_to_cost.value}; range ${A.supply_response_to_cost.low} to ${A.supply_response_to_cost.high}) × ${(saving/H.value*100).toFixed(1)}% = <b>${fmt0(r50(C.fee_homes))}</b>.</p>
-          <p class="sub">Public cost: fees forgone on every home permitted, less the fees the extra homes permitted still pay: ${money(saving)} × ${fmt0(r50(C.baseline))} − ${money(cutFee)} × ${fmt0(r50(C.fee_homes))} ≈ <b>${money(Math.round((saving*C.baseline - cutFee*C.fee_homes)/1e6)*1e6)}</b> over five years, about ${money(Math.round((saving*C.baseline - cutFee*C.fee_homes)/C.fee_homes/1000)*1000)} per extra home permitted.</p>`)
+          <p>Added homes permitted = homes permitted under current law (${fmt0(r50(C.baseline))} over five years) × supply response (${A.supply_response_to_cost.value}; range ${A.supply_response_to_cost.low} to ${A.supply_response_to_cost.high}) × ${(saving/H.value*100).toFixed(1)}% = <b>${fmt0(r50(C.fee_homes))}</b>.</p>
+          <p class="sub">Public cost: fees forgone on every home permitted, less the fees the added homes permitted still pay: ${money(saving)} × ${fmt0(r50(C.baseline))} − ${money(cutFee)} × ${fmt0(r50(C.fee_homes))} ≈ <b>${money(Math.round((saving*C.baseline - cutFee*C.fee_homes)/1e6)*1e6)}</b> over five years, about ${money(Math.round((saving*C.baseline - cutFee*C.fee_homes)/C.fee_homes/1000)*1000)} per added home permitted.</p>`)
       : card("Under current law", `${stat(fmt0(r50(C.baseline)), `homes permitted in ${esc(C.name)}, ${yrs} (the tested baseline)`)}
           <p>The typical new house leaves <b>${money(left)}</b> before fees (${pct(left/H.value)} of its value) and <b>${money(left-fee)}</b> after the challenge's ${money(fee)} in fees.</p>
           <p class="sub">The baseline is the county's own permit history, not this project: these lines show what a builder faces today, the starting point for the reforms.</p>`);
@@ -137,10 +137,10 @@ RENDER.project_sub = function(sub){
     const pays = C.mid_room >= 0;
     html = `<div class="grid ${sizes.length>=3?"":"cols2"}"><div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">${units==="all"?"Buildings of 2 to 6 homes":PJ_UNITS.find(([k])=>k===units)[1].replace(" homes"," home")+" buildings"}, built by a small builder</h2>${tbl}<svg id="pj-bars" style="width:100%;max-width:620px"></svg><div class="legend" id="pj-legend"></div>
       <p class="foot">Before fees: the model's test leaves fees out.${sizes.some(h=>!C.sizes[h].measured)?" * 5 and 6 homes continue the trend from 2 to 4 homes; lenders' records have too few buildings of that size to measure.":""}${C.values_from&&C.values_from!=="county"?` Lenders' values here: ${esc(C.values_from)}.`:""}</p></div>
-      <div class="grid" style="align-content:start">${card("How the county's extra homes permitted are counted", `${stat("+"+fmt0(r50(C.mid_homes)), `extra homes in 2-6 home buildings permitted in ${esc(C.name)}, ${yrs}`, "--c-mmh")}
+      <div class="grid" style="align-content:start">${card("How the county's added homes permitted are counted", `${stat("+"+fmt0(r50(C.mid_homes)), `added homes in 2-6 home buildings permitted in ${esc(C.name)}, ${yrs}`, "--c-mmh")}
         <p>The model judges the best size for the county: here <b>${best} homes</b>, leaving ${money(C.mid_room)} a home, so the typical building ${pays?"pays for itself":"does not pay for itself"}.</p>
         <p>Single-family homes the reform newly reaches: <b>${fmt0(r50(C.eligible_mid))}</b> × <b>${pays?A.middle_housing_uptake.value:A.middle_housing_uptake.low}</b> homes permitted a year per 1,000 (${pays?"the central rate, built up over the first years":"the low rate, held flat"}).</p>
-        ${units!=="all"?`<p class="sub">The extra homes permitted are for 2 to 6 home buildings together: the uptake rates come from reforms that counted them together, so the model does not split them by size.</p>`:""}`)}</div></div>`;
+        ${units!=="all"?`<p class="sub">The added homes permitted are for 2 to 6 home buildings together: the uptake rates come from reforms that counted them together, so the model does not split them by size.</p>`:""}`)}</div></div>`;
   }
   document.getElementById("pj-body").innerHTML = `<section>${html}</section>`;
   bars(cols.map(([h,p])=>[h.replace(" *",""),p]), kind==="status" ? [fee] : kind==="fee" ? [fee, cutFee] : null);

@@ -329,3 +329,52 @@ a.tile{text-decoration:none;color:var(--ink)} a.tile:hover{box-shadow:0 0 0 2px 
 .scopebtn{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:2px 10px;font:inherit;font-size:12px;color:var(--ink-2);cursor:pointer;margin:2px 0 8px}
 .scopebtn[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .scopepop{position:absolute;left:12px;right:12px;top:78px;z-index:5;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+
+/* --- Research tab: the working paper (js/research.js) --- */
+.paper-wrap{padding-top:10px}
+.paper-nav{position:sticky;top:57px;z-index:5;display:flex;flex-wrap:wrap;gap:6px;padding:10px 0;margin-bottom:6px;background:var(--bg);border-bottom:1px solid var(--rule)}
+.paper-nav button{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink-2)}
+.paper-nav button:hover{color:var(--ink)}
+.paper-nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.paper{max-width:900px;margin:0 auto;font-size:16px;line-height:1.6}
+.paper section{scroll-margin-top:120px;padding:6px 0 18px;border-top:1px solid var(--rule)}
+.paper h2{font-family:var(--serif);font-size:26px;margin:18px 0 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.paper h3{font-family:var(--serif);font-size:19px;margin:22px 0 6px}
+.paper h4{font-size:15px;margin:16px 0 4px}
+.paper-head{padding:4px 0 18px}
+.paper-head h1{font-family:var(--serif);font-size:34px;line-height:1.2;margin:6px 0 8px}
+.paper-authors{margin:0;font-size:15px}
+.paper-meta,.paper-legend{font-size:13px;color:var(--ink-2);margin:6px 0 0}
+.abstract p{font-size:15px}
+.abstract .kw{font-size:13px;color:var(--ink-2)}
+.rq{border-left:4px solid var(--accent);padding:10px 16px;margin:14px 0;font-family:var(--serif);font-size:20px;line-height:1.35;background:var(--surface)}
+.rq .kicker{font-family:inherit;font-size:11px;margin-bottom:4px}
+.eq{font-family:var(--serif);font-size:18px;text-align:center;margin:12px 0;position:relative;padding:4px 40px}
+.eq .eqn{position:absolute;right:0;top:4px;font-size:15px;color:var(--ink-2)}
+.ptable{width:100%;border-collapse:collapse;font-size:14px}
+.ptable caption{text-align:left;font-size:14px;margin-bottom:6px;caption-side:top}
+.ptable.small{font-size:12px}
+.ptable thead th{border-bottom:1.5px solid var(--ink);border-top:1.5px solid var(--ink)}
+.ptable tbody tr:last-child td{border-bottom:1.5px solid var(--ink)}
+.tnote{font-size:12.5px;color:var(--ink-2);margin:6px 0 14px}
+.fig{margin:16px 0 18px}
+.fig svg{width:100%;height:auto}
+.fig figcaption,.figcap{font-size:13.5px;color:var(--ink-2);margin-top:6px}
+.sec-status{font-family:var(--sans,inherit);font-size:11px;font-weight:600;letter-spacing:.02em;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.st-done{background:#dcefe2;color:#225c34}
+.st-part{background:#f5ead2;color:#6b4e12}
+.st-todo{background:#f3dcdc;color:#7a2424}
+.ph{border:1.5px dashed #c49a3c;background:rgba(196,154,60,.07);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:14px;scroll-margin-top:120px}
+.ph p{margin:4px 0}
+.ph-h{font-weight:600}
+.ph-tag{display:inline-block;font-size:11px;font-weight:600;background:#c49a3c;color:#fff;border-radius:4px;padding:1px 6px;margin-right:6px}
+.ph-task{font-size:12.5px;color:var(--ink-2)}
+.ph-inline{color:#8a6a1f;font-style:italic}
+.ph-fig .ph-box{border:1.5px dashed #c49a3c;border-radius:8px;height:160px;display:flex;align-items:center;justify-content:center;color:#8a6a1f;font-size:14px}
+.lbl{font-size:11px;padding:1px 6px;border-radius:4px;background:var(--rule);white-space:nowrap}
+.lbl-estimated{background:#dcefe2;color:#225c34}
+.lbl-assumed{background:#f5ead2;color:#6b4e12}
+.lbl-to-source{background:#f3dcdc;color:#7a2424}
+.refs{font-size:14px;padding-left:20px}
+.refs li{margin:4px 0}
+@media (max-width:700px){.paper-nav{position:static}}

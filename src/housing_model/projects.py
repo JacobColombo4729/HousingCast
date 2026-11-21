@@ -267,9 +267,9 @@ def income_value(monthly_rent, vacancy, operating, tax_rate, cap_rate):
 def blended_price(baseline_by_type, prices):
     """One price for a county's mix of building types, so the fee cut's homes add up exactly (D-145).
 
-    Extra homes in each type are baseline × response × saving ÷ that type's price; their sum equals the
+    Added homes in each type are baseline × response × saving ÷ that type's price; their sum equals the
     county's whole baseline × response × saving ÷ this price (the baseline-weighted harmonic mean). Its
-    property taxes also come out right: extra homes × this price = response × saving × baseline, as the sum
+    property taxes also come out right: added homes × this price = response × saving × baseline, as the sum
     over types gives. A type without a price uses the house's.
 
     Args:

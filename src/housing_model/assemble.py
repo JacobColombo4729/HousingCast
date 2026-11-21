@@ -4,7 +4,7 @@ Background: notebooks/12_scenarios.ipynb explores and explains each step with it
 (D-124: numbers are explored in a notebook first). This module is the same computation, without the
 displays, so the dashboard (design/export_scenarios.py) and tests can run it: the baseline by county,
 the single-family homes each reform newly reaches, a new home's value, whether the typical ADU and 2-6
-home building pays for itself, the extra homes over five years, the cash value for the legislator and
+home building pays for itself, the added homes over five years, the cash value for the legislator and
 the developer, and which inputs move the results. The arithmetic itself lives in scenarios.py and
 projects.py, which are tested by hand-worked cases; this module reads data and applies them.
 
@@ -36,13 +36,13 @@ def build(raw=None):
         raw: The folder of downloaded data; data/raw/ under the repository when None.
 
     Returns:
-        A dict of the notebook's results, by the names in RESULTS: "res" (extra homes by county and
+        A dict of the notebook's results, by the names in RESULTS: "res" (added homes by county and
         scenario), "state" (state totals), "roi" (the cash value by state and scenario), "exposure"
         (each county's inputs and whether projects pay), "sensitivity" (one input at a time), and the
         inputs the dashboard shows.
     """
     RAW = Path(raw) if raw else ROOT / "data" / "raw"
-    # --- 12. The scenarios: extra homes over five years, and what they are worth (Arizona and New Mexico) ---
+    # --- 12. The scenarios: added homes over five years, and what they are worth (Arizona and New Mexico) ---
     params = settings.load_parameters()
     packs = {abbr: settings.load_pack(abbr) for abbr in settings.states_in_scope()}
     STATES = {abbr: pack['state']['fips'] for (abbr, pack) in packs.items()}
@@ -245,7 +245,7 @@ def build(raw=None):
         print(table.round(0).to_string())
         print()
     by_type = permits.assign(state=permits['state_fips'].map({v: k for (k, v) in STATES.items()})).groupby(['state', 'type'])['units'].sum().unstack() / 5
-    # --- 5. Extra homes over five years, by scenario (central, with low and high) ---
+    # --- 5. Added homes over five years, by scenario (central, with low and high) ---
     for (abbr, sfips) in STATES.items():
         key = sfips + '000'
         if key in base.index:
@@ -279,9 +279,9 @@ def build(raw=None):
     for abbr in STATES:
         (c, e) = (res[res['state'] == abbr], exposure[exposure['state'] == abbr])
         taxes = lambda homes, value: (homes * value * e['tax rate']).sum()
-        roi += [{'state': abbr, 'scenario': 'ADUs (SCN-1)', 'extra homes, 5 years': c['ADUs, central'].sum(), 'range': f"{c['ADUs, low'].sum():,.0f} to {c['ADUs, high'].sum():,.0f}", 'public cost, 5 years': 0, 'property taxes a year, at least': taxes(c['ADUs, central'], e['ADU cost'].fillna(e['ADU cost'].median())), 'developer, $ per home': weighted_median(e['ADU room after soft costs'], e['eligible, ADUs'])}, {'state': abbr, 'scenario': '2-6 homes (SCN-2)', 'extra homes, 5 years': c['2-6 homes, central'].sum(), 'range': f"{c['2-6 homes, low'].sum():,.0f} to {c['2-6 homes, high'].sum():,.0f}", 'public cost, 5 years': 0, 'property taxes a year, at least': taxes(c['2-6 homes, central'], e['2-6 value per home (duplex)'].fillna(e['2-6 value per home (duplex)'].median())), 'developer, $ per home': weighted_median(e['2-6 best room after soft costs'], e['eligible, 2-6 homes'])}, {'state': abbr, 'scenario': 'Fee cut (SCN-5)', 'extra homes, 5 years': c['Fee cut, central'].sum(), 'range': f"{c['Fee cut, low'].sum():,.0f} to {c['Fee cut, high'].sum():,.0f}", 'public cost, 5 years': scenarios.net_public_cost_of_fee_cut(c['baseline, 5 years'].sum(), c['Fee cut, central'].sum(), SAVING[abbr], fee_setting[abbr]['benchmark_fee'] - SAVING[abbr]), 'property taxes a year, at least': taxes(c['Fee cut, central'], e['fee price, all types']), 'developer, $ per home': BUILDER_SAVING[abbr]}]
+        roi += [{'state': abbr, 'scenario': 'ADUs (SCN-1)', 'added homes, 5 years': c['ADUs, central'].sum(), 'range': f"{c['ADUs, low'].sum():,.0f} to {c['ADUs, high'].sum():,.0f}", 'public cost, 5 years': 0, 'property taxes a year, at least': taxes(c['ADUs, central'], e['ADU cost'].fillna(e['ADU cost'].median())), 'developer, $ per home': weighted_median(e['ADU room after soft costs'], e['eligible, ADUs'])}, {'state': abbr, 'scenario': '2-6 homes (SCN-2)', 'added homes, 5 years': c['2-6 homes, central'].sum(), 'range': f"{c['2-6 homes, low'].sum():,.0f} to {c['2-6 homes, high'].sum():,.0f}", 'public cost, 5 years': 0, 'property taxes a year, at least': taxes(c['2-6 homes, central'], e['2-6 value per home (duplex)'].fillna(e['2-6 value per home (duplex)'].median())), 'developer, $ per home': weighted_median(e['2-6 best room after soft costs'], e['eligible, 2-6 homes'])}, {'state': abbr, 'scenario': 'Fee cut (SCN-5)', 'added homes, 5 years': c['Fee cut, central'].sum(), 'range': f"{c['Fee cut, low'].sum():,.0f} to {c['Fee cut, high'].sum():,.0f}", 'public cost, 5 years': scenarios.net_public_cost_of_fee_cut(c['baseline, 5 years'].sum(), c['Fee cut, central'].sum(), SAVING[abbr], fee_setting[abbr]['benchmark_fee'] - SAVING[abbr]), 'property taxes a year, at least': taxes(c['Fee cut, central'], e['fee price, all types']), 'developer, $ per home': BUILDER_SAVING[abbr]}]
     roi = pd.DataFrame(roi)
-    roi['public cost per extra home'] = roi['public cost, 5 years'] / roi['extra homes, 5 years']
+    roi['public cost per added home'] = roi['public cost, 5 years'] / roi['added homes, 5 years']
     # --- 7. Which inputs move the results most (one at a time) ---
     rows = []
     for abbr in STATES:

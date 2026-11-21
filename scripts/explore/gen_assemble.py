@@ -25,7 +25,7 @@ Background: notebooks/12_scenarios.ipynb explores and explains each step with it
 (D-124: numbers are explored in a notebook first). This module is the same computation, without the
 displays, so the dashboard (design/export_scenarios.py) and tests can run it: the baseline by county,
 the single-family homes each reform newly reaches, a new home's value, whether the typical ADU and 2-6
-home building pays for itself, the extra homes over five years, the cash value for the legislator and
+home building pays for itself, the added homes over five years, the cash value for the legislator and
 the developer, and which inputs move the results. The arithmetic itself lives in scenarios.py and
 projects.py, which are tested by hand-worked cases; this module reads data and applies them.
 
@@ -57,7 +57,7 @@ def build(raw=None):
         raw: The folder of downloaded data; data/raw/ under the repository when None.
 
     Returns:
-        A dict of the notebook's results, by the names in RESULTS: "res" (extra homes by county and
+        A dict of the notebook's results, by the names in RESULTS: "res" (added homes by county and
         scenario), "state" (state totals), "roi" (the cash value by state and scenario), "exposure"
         (each county's inputs and whether projects pay), "sensitivity" (one input at a time), and the
         inputs the dashboard shows.

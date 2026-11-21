@@ -58,7 +58,7 @@ class ResultsTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             cls.r = assemble.build()
 
-    # Each state's extra homes and baseline are the sum of its counties (D-136).
+    # Each state's added homes and baseline are the sum of its counties (D-136).
     def test_state_is_sum_of_counties(self):
         res, state = self.r["res"], self.r["state"]
         for abbr in state.index:
@@ -83,7 +83,7 @@ class ResultsTests(unittest.TestCase):
     def test_only_fee_cut_costs(self):
         roi = self.r["roi"]
         for _, row in roi.iterrows():
-            cost = row["public cost per extra home"]
+            cost = row["public cost per added home"]
             if row["scenario"].startswith("Fee cut"):
                 self.assertGreater(cost, 0)
             else:

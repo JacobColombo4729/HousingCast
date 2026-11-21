@@ -69,7 +69,7 @@ const DIALS = (function(){
   }
 
   /**
-   * One reform for one state at the chosen settings: extra homes permitted a year and in total, low,
+   * One reform for one state at the chosen settings: added homes permitted a year and in total, low,
    * central and high, by county; and for the fee cut, its money.
    * @param {object} ST - window.SCENARIOS.states[fips].
    * @param {string} key - "fee", "mid" or "adu".

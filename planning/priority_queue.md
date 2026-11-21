@@ -62,7 +62,7 @@ tightened so they are more reliable**, with evidence, not by narrowing ranges by
    using our builder room.
 2. A person checks R31 and R32, and the rest of R29-R36 (D-112).
 3. Ask Leah Brooks or Paavo Monkkonen the sharper question: is a metro-level, long-run response like Saiz's
-   Phoenix 1.61 more fitting than a neighbourhood-level, short-run 0.3? (Expert question 4, task 9.)
+   Phoenix 1.61 more fitting than a neighbourhood-level, short-run 0.3? (Expert question 4, task 15.)
 4. Record the answer as a dated source; narrow the range only if the evidence supports it.
 
 **E4. The land-price share, which rests on a handful of studies** (L2, D3). *Claude.*
@@ -98,7 +98,7 @@ Not essential, if time: public sentiment analysis (`planning/future_work.md`).
 Decisions only the team can make. Several tasks wait on them.
 
 - **D1. Confirm the core question and its judging rules** (`docs/guide/CORE_QUESTION.md`, D-147); then
-  task 13 follows. *Team.*
+  task 19 follows. *Team.*
 - **D2. The ADU blind test:** which cities, what pass mark, by when (E2). *Jacob, team.*
 - **D3. The fee cut's two key inputs:** whether we stand behind the supply response (0.3 to 1.6) and the
   land-price share (0 to 0.8), and which experts to ask (E3, E4). *Team.*
@@ -106,7 +106,16 @@ Decisions only the team can make. Several tasks wait on them.
   would provide anyway (`planning/future_work.md`; P-20 in the decision log). Terner (R55) supplies that
   assumption (about 0.75 spaces a home, 0.5 near transit) and finds Tucson's largest gain after middle housing
   comes from removing parking minimums (35%). *Team.*
-- **D5. The other 49 states:** keep, move or drop, after the demo (task 3). *Jacob, team.*
+- **D5. The other 49 states:** keep, move or drop, after the demo (task 9). *Jacob, team.*
+- **D6. How we present HousingCast beside the Terner Simulator** (R55, W3). The challenge's scenarios mirror
+  Terner's Tucson brief. Jacob's direction (2026-11-21): the Terner Simulator as the foundation, our
+  simulator "inspired by" it. Applied in the Audit tab ("Our foundation: the Terner Housing Policy
+  Simulator") and on the Simulator, scoped to "the foundation for its design":
+  we took its kind of engine (whether a project pencils) and its map design (D-111, D-139) and built our
+  own, open and statewide, around the core question (the real cash value of each reform). Not "rebuilt": we
+  never had or reused its code or model. "Foundation" is kept to the design, and "baseline" is not
+  used for Terner: in the Handbook it means the current-law scenario. The Handbook favours state-level breadth over
+  "Parcel-level precision" (What to Avoid). Record as a decision once agreed. *Team.*
 
 ## Build before the freeze (December 10)
 
@@ -117,7 +126,7 @@ Decisions only the team can make. Several tasks wait on them.
       rebuilds from raw public data) and reality (the model against things we did not build).
    2. Start from public data: download (`get_data.sh`), rebuild, compare with the screen.
    3. Check against outside sources: inputs against their published figures, with source and page; the
-      baseline's backtest scores for every method, not only the winner; Terner's Tucson figures, with the gap
+      baseline's backtest scores for every method, not only the winner; Terner's Tucson figures (R55), with the gap
       reported, not explained away.
    4. Show what does not pass, in amber with a reason: the baseline's ranges held 64-75%, not 80%; the fee
       cut's ranking is not robust; the ADU rate comes from two cities.
@@ -125,7 +134,75 @@ Decisions only the team can make. Several tasks wait on them.
       after results.
    6. Let the judge choose: any county, every step with its source; change any assumption and watch the
       results move.
-2. **"Important design considerations" in the Research tab:** what shapes real outcomes beyond the model's
+2. **F3. Verification, presented the way the host judges software** (`docs/guide/HOST.md`). The challenge's
+   host, The Turnout, runs a software verification program (RABET-V) and writes for government buyers:
+   independent evidence over self-description, testing on every change, knowing what is in the system,
+   disclosed AI use. Show our evidence in those terms; never claim RABET-V verification. *Claude, Jacob.*
+   1. Confirm CI runs the full test suite on every push and passes (`.github/workflows/ci.yml`); settle task
+      20 (the local-hook claim).
+   2. One page of evidence laid out like their scored procurement section (W14): internal testing (unit and
+      regression tests, dependency checks), external testing (CodeQL, secret scanning), and review of
+      organization, architecture and dependencies (review agents, SBOM, licence check), each line linked to
+      its evidence. Decide where it lives (a new page, or sections of README and DISCLOSURES).
+   3. After the SBOM re-export (task 21), record a dependency check against known vulnerabilities (Dependabot)
+      on that page; decide whether to also offer a CycloneDX copy (W16), without adding a dependency.
+   4. `docs/DISCLOSURES.md`: answer W9's AI questions: which AI tools were allowed and how (governance,
+      design, implementation), how AI-written code was tested and reviewed (verification), and whether
+      project data went to train outside systems.
+   5. Results and assumptions also as machine-readable files with a documented layout (JSON or CSV), so an
+      agency can reuse them (interoperability, W8, W6).
+3. **F4. Check every change against the host's values** (`docs/guide/HOST.md`). *Claude, Jacob.*
+   1. A `host-alignment` review agent in `.claude/agents/`: reads HOST.md and checks the disclosures, the
+      verification evidence (F3), security settings, README and the dashboard's claims against what The
+      Turnout values; writes its reviews to `docs/reviews/`; scheduled in `config/agent_schedule.yaml`.
+   2. A test (`tests/test_host_alignment.py`) for what can be checked mechanically: every page in HOST.md is
+      listed in `references.yaml`; DISCLOSURES answers each AI question in F3 step 4; every evidence link on
+      the verification page points to a file that exists; CI runs the tests on every push.
+   3. Before the freeze, reread The Turnout's blog for new posts and add any to HOST.md, dated.
+4. **F5. Documented outside review by the experts.** Mark Stapp (Arizona) and one or two field experts
+   (Paavo Monkkonen, Leah Brooks, Amy Tomasso, Greg Miller) review the tool, and the review is recorded.
+   Experts review methods, Arizona realism and usability; they are not security testers, and the external
+   security testing stays CodeQL, Dependabot and secret scanning (the site is static, with no server). *Jacob,
+   Claude.*
+   1. A one-page review guide and form in `docs/reviews/external/`: 30-60 minutes; can a policymaker without
+      a technical background tell what the tool does, what it assumes and what it cannot tell them (the
+      Handbook's own test); does any number look wrong for Arizona; would you brief a legislator with it.
+   2. Send it with the dashboard link; ask permission before naming a reviewer.
+   3. Record each review, dated: what they found and what we changed in response.
+   4. Link the reviews from the verification page (F3 step 2) as external review of method and usability.
+5. **A non-specialist test of the Simulator** (Usability, 20%). The Handbook's test is that "a policymaker
+   without a technical background should understand what your tool does, what it assumes, and what it
+   cannot tell them." Keep every view; test whether a newcomer finds the answer. *Jacob, Claude.*
+   1. Five minutes each with two or three people outside housing: can they say what the tool does, one
+      assumption and one thing it cannot tell them? Record the answers.
+   2. Only if they get lost: a "Start here" path (a one-sentence answer per reform, then a guided walk
+      through Does it pencil?, Gap to break-even and Drivers), without removing any view or dial.
+6. **Notebook 18: HousingCast beside the Terner Simulator** (R55, D6). Fills the Audit tab's Tucson table
+   (`design/mockups/v5/js/pages.js`, `RENDER.audit`) from a notebook, not typed figures. *Claude.*
+   1. Terner's Tucson results as percentage changes, with what they count (multifamily market-rate homes in
+      the city, a steady-state forecast).
+   2. Ours for Pima County (fee cut, 2-6 homes) as percentage changes, with what they count (every home
+      permitted in the county, over five years with the ramp).
+   3. The gaps, explained by those differences or left open; not explained away.
+   4. Write the results into the dashboard data (`design/build_dashboard_data.py`) and the Audit table.
+7. **Research paper: the statistics and writing it is missing** (the Research tab, `design/mockups/v5/js/research.js`).
+   The Research tab is a working paper on Arizona; its placeholders (the `GAPS` list, shown as Appendix D) are
+   the research still to do. Update the paper whenever results, data or these gaps change. *Claude, Jacob.*
+   1. **Event study of HB 2720 (G3):** ADU permits in Mesa and Tempe against comparable Arizona cities the law
+      does not cover; difference-in-differences with an event-study plot, 95% confidence intervals, a
+      pre-trend test and placebo dates, in a notebook. Only data already opened; the blind-test cities stay
+      closed.
+   2. **Uncertainty by simulation (G4):** draw every uncertain input from a stated distribution over its range;
+      report 5th, 50th and 95th percentiles and the probability each reform leads (judging rule 1) and is
+      cheapest per added home, in notebook 12 or a new notebook; replaces the all-low and all-high corners in
+      the paper's figures.
+   3. **Room and permits in Arizona (G9):** notebook 13's test for Arizona's counties and cities, with standard
+      errors and the small-sample caveat.
+   4. **Net public cost as the core question defines it (G12):** property taxes netted against the cost over a
+      stated horizon, with the cost of services.
+   5. **Writing:** authors, literature review with each source checked by a person (G16), policy implications
+      and conclusion once steps 1-4 are in.
+8. **"Important design considerations" in the Research tab:** what shapes real outcomes beyond the model's
    numbers, and how the model treats each. *Jacob decides the wording; Claude drafts.*
    1. Neighbours' opposition and local implementation of state laws (Paavo Monkkonen; R53: about 80% of 199
       California cities planned most new housing in their least affluent neighbourhoods).
@@ -135,104 +212,104 @@ Decisions only the team can make. Several tasks wait on them.
    4. Fees as one lump sum, and the cost of delay in approvals.
    5. Broad against targeted upzoning, and land prices.
    6. Demand: most Americans aspire to a single-family home, and there is a stigma against middle housing.
-3. **Demo of the other 49 states (D5).** The labels are in ("Limited sample", "Forecast, limited sample").
+9. **Demo of the other 49 states (D5).** The labels are in ("Limited sample", "Forecast, limited sample").
    *Claude, Jacob.*
    1. List which inputs are Arizona-only and which results they feed, for the hover text.
    2. Show the team, ending with: is the label enough?
-4. **Research topics:** sections in the Research tab on residential infill, upzoning and AMI (area median
+10. **Research topics:** sections in the Research tab on residential infill, upzoning and AMI (area median
    income: what the new homes would cost as a share of local incomes). *Jacob, Claude.*
    1. Decide the scope and sources of each with Jacob.
    2. AMI: download HUD Income Limits (`scripts/get_data.sh`), then the rents and prices needed to pencil as
       a share of area median income, in a notebook (D-115).
    3. Residential infill and upzoning: what the model and the references already say, and what to add.
    4. Write the sections.
-5. **Cash value against bond yields** (from Luke). Why put money into this rather than somewhere safe?
+11. **Cash value against bond yields** (from Luke). Why put money into this rather than somewhere safe?
    Placeholders marked "Coming" are in Research's results and on the Pro Forma. *Jacob, Claude.*
    1. Decide the comparison with Jacob: for the developer, the typical project's return on cost against a
-      Treasury or municipal bond yield; for the policymaker, the fees forgone per extra home against what
+      Treasury or municipal bond yield; for the policymaker, the fees forgone per added home against what
       the money would earn, or cost to borrow, in bonds.
    2. Download Treasury yields by script (public, free).
    3. A notebook, then the model, then fill the placeholders.
-6. **F2. "What would it take?"** A reverse calculator: a legislator picks a goal and sees the fee cut that
+12. **F2. "What would it take?"** A reverse calculator: a legislator picks a goal and sees the fee cut that
    reaches it and its public cost per home; a developer sees the gap that keeps a typical project from
    paying for itself and what closes it. Every answer carries a range; best for the fee cut; one reform at a
    time. After E1 and D3. *Claude, Jacob.*
-7. **Floor area ratio, next steps.** The dial (D-148, notebook 17) acts as a cliff because the model has one
+13. **Floor area ratio, next steps.** The dial (D-148, notebook 17) acts as a cliff because the model has one
    typical lot per county. *Claude, Jacob.*
    1. A person checks R50 (floor area per home).
    2. Consider a range of lot sizes per county, or city-level lots.
    3. Consider a cap on ADU size.
-8. **Parking scenario,** only if D4 says yes (`planning/future_work.md`; `surface_parking_paving_cost_per_space`
+14. **Parking scenario,** only if D4 says yes (`planning/future_work.md`; `surface_parking_paving_cost_per_space`
    is still "To source"). Builders' parking without minimums: 0.75 a home, 0.5 near transit (R55). Culdesac
    (W5), about 760 homes on 17 acres with no resident parking, is the Arizona example; ask Culdesac for its
    construction cost per home and what it saved on parking. *Claude, Jacob.*
 
 ## Small, any time
 
-9. **Update the expert questions** (`planning/expert_questions.md`): question 1 still quotes old uptake
+15. **Update the expert questions** (`planning/expert_questions.md`): question 1 still quotes old uptake
    rates (now ADU 1.7, range 0.44-2.6; middle housing 0.8, range 0.2-2.7); question 4 gets E3's sharper
    wording; new for Mark Stapp: how much room HB 2720 and HB 2721 give cities to delay or narrow them, and
    the 5+ home building code (E5). *Claude.*
-10. **Seattle on the findings card:** "roughly tripled" (`design/mockups/v5/js/pages.js`, card 04) against
+16. **Seattle on the findings card:** "roughly tripled" (`design/mockups/v5/js/pages.js`, card 04) against
     notebook 4's 250 to 900 a year (about 3.6 times). *Claude.*
-11. **County permit years:** `config/datasets.yaml` and `docs/DATA_PROVENANCE.md` say 2010-2025; the files
+17. **County permit years:** `config/datasets.yaml` and `docs/DATA_PROVENANCE.md` say 2010-2025; the files
     are 2000-2025 (`scripts/get_data.sh:70`). *Claude.*
-12. **The builder-margin figure** "about 2%" (`docs/MODEL_AND_ASSUMPTIONS.md:78`) has no notebook behind it:
+18. **The builder-margin figure** "about 2%" (`docs/MODEL_AND_ASSUMPTIONS.md:78`) has no notebook behind it:
     compute it in a notebook or remove it. *Claude.*
-13. **The core question's judging rules (D-147)** applied in `docs/POLICY_SCENARIO_COMPARISON.md` and
+19. **The core question's judging rules (D-147)** applied in `docs/POLICY_SCENARIO_COMPARISON.md` and
     `docs/MODEL_AND_ASSUMPTIONS.md`, and the Home tab's heading brought in line, once D1 is confirmed.
     *Claude.*
-14. **Make `docs/DISCLOSURES.md:18` true.** It says the full test suite runs before every commit; recent
+20. **Make `docs/DISCLOSURES.md:18` true.** It says the full test suite runs before every commit; recent
     commits were tested in parts with the hook skipped. Reword it, or always run the full suite. *Team.*
-15. **Export a fresh SBOM from GitHub** and run `scripts/checks/check_sbom.py`; the Nov 14 export lacks four
+21. **Export a fresh SBOM from GitHub** and run `scripts/checks/check_sbom.py`; the Nov 14 export lacks four
     Python packages and lists two removed JavaScript ones. *Jacob.*
-16. **Leftovers:** the unused `typical_homes` in `design/build_dashboard_data.py` and the unused seed in
+22. **Leftovers:** the unused `typical_homes` in `design/build_dashboard_data.py` and the unused seed in
     `config/preregistration.yaml`. *Claude.*
-17. **The email address** at `planning/plan_v4/notes/2026-11-09_D17_records_requests.md:48`: keep or
+23. **The email address** at `planning/plan_v4/notes/2026-11-09_D17_records_requests.md:48`: keep or
     remove. *Jacob.*
-18. **The v4 page** is still served by the local server (`scripts/serve_dashboard.py`) with placeholder
+24. **The v4 page** is still served by the local server (`scripts/serve_dashboard.py`) with placeholder
     numbers: keep or stop serving. *Jacob.*
-19. **Confirm data terms** for 6 of 16 datasets (League, Mesa, Tempe, FHFA, California HCD, Maricopa
+25. **Confirm data terms** for 6 of 16 datasets (League, Mesa, Tempe, FHFA, California HCD, Maricopa
     Assessor) and Freddie Mac's full terms (`config/datasets.yaml`). *Jacob.*
-20. **Fill the missing links** in `docs/references/references.yaml` and write notes for the key references,
+26. **Fill the missing links** in `docs/references/references.yaml` and write notes for the key references,
     including the papers from Paavo Monkkonen's office hours: save Rollet's PDF (R54), find a citable version
     of Gabriel and Kung (R51, marked preliminary) and have a person check R34 and R35. Get R56 (car-free survey)
     and R57 (Terner's methodology). *Claude, Jacob.*
-21. **Approve two additions to the requirements file:** the Handbook's "methodology-agnostic" passage and
+27. **Approve two additions to the requirements file:** the Handbook's "methodology-agnostic" passage and
     the rest of Scenario 2's text. *Jacob.*
-22. **Remove the old HousingCast2 folder** from the Claude session's connected folders. *Jacob.*
+28. **Remove the old HousingCast2 folder** from the Claude session's connected folders. *Jacob.*
 
 ## Write-up and deliverables
 
-23. **Template documents:** Data Provenance's cleaning, limitations and sensitive-data sections (they fail
+29. **Template documents:** Data Provenance's cleaning, limitations and sensitive-data sections (they fail
     the template check from Dec 10); the README's Team section; keep the two write-ups in step with the
     model; one page on adding a new state; a 50-state baseline table. *Jacob, Claude.*
-24. **Slide deck (DEL-2) and demo video (DEL-3).** *Jacob, Claude.*
+30. **Slide deck (DEL-2) and demo video (DEL-3).** *Jacob, Claude.*
 
 ## Supporting work (alongside the build)
 
-25. **Distiller S3, S6-S9** (`docs/reviews/`): leftovers (for example the duplicated `AN\s+` in
+31. **Distiller S3, S6-S9** (`docs/reviews/`): leftovers (for example the duplicated `AN\s+` in
     `adu_permits.py`), `serve_dashboard.py` guards, retiring the v1-v3 mockups, a repository map in the
     README. *Claude.*
-26. **Agents not yet written:** drift guard (checks changes against the core question, TG-45, TG-46);
+32. **Agents not yet written:** drift guard (checks changes against the core question, TG-45, TG-46);
     reviewers for a policymaker reader, data and legal/disclosure; a mock judging panel; a figure checker
     (overlaps F1); a data scout; a rules watcher. *Claude.*
 
 ## Before December 1
 
-27. **Full requirements review:** run `/run-agent all` and review every requirement's status. *Jacob, Claude.*
+33. **Full requirements review:** run `/run-agent all` and review every requirement's status. *Jacob, Claude.*
 
 ## Before December 7 (going public)
 
-28. **Pre-publication sweep, then the final PROC-6 pass:** re-run gitleaks over the full history and check
+34. **Pre-publication sweep, then the final PROC-6 pass:** re-run gitleaks over the full history and check
     everything committed since November 13. *Claude, Jacob.*
-29. **Make the repository public; turn on secret scanning and push protection; confirm CodeQL runs
+35. **Make the repository public; turn on secret scanning and push protection; confirm CodeQL runs
     clean** (GATE-3, GATE-4, GATE-6). *Jacob.*
 
 ## Before December 10 (freeze)
 
-30. **Fresh-clone replicator:** follow only the README on a clean machine. *Claude.*
-31. **Freeze checks:** SBOM against the manifests (DEL-7), disclosures against the SBOM (DISC-4), page and
+36. **Fresh-clone replicator:** follow only the README on a clean machine. *Claude.*
+37. **Freeze checks:** SBOM against the manifests (DEL-7), disclosures against the SBOM (DISC-4), page and
     slide counts. *Claude, Jacob.*
 
 ## Known limitations

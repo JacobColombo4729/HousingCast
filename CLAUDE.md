@@ -7,6 +7,9 @@ HousingCast is an entry in the Housing Data and Technology Innovation Challenge 
 1. `docs/challenge-requirements/CHALLENGE_REQUIREMENTS.md`: every requirement in both documents, with its ID, quote, source and our current status. It, `STATUS.md`, `COVERAGE.md` and `TEMPLATE_GUIDANCE.md` are generated from the YAML files below; never edit the Markdown views by hand.
 2. `planning/decision_log.md`: what the team has decided, and why.
 3. `docs/guide/CORE_QUESTION.md`: the question every piece of work must serve (the real cash value of each housing reform, for the legislator and the developer, and which delivers the most, judged by written rules; D-126, D-147). If a request or idea does not serve it, say so before doing it.
+4. `docs/guide/HOST.md`: who runs the challenge (The Turnout) and what they value; read before work on verification, security, disclosures or presentation. Not requirements.
+5. `docs/references/notes/IMPLEMENTATION_MAP.md`: how each new reference will be used and which priority-queue task carries it. When adding a reference, add its row there and its work to `planning/priority_queue.md`.
+6. `design/mockups/v5/js/research.js`: the Research tab, a working paper on Arizona. Keep it current when results, data or gaps change; its `GAPS` list (Appendix D) must match the priority queue.
 
 The files behind it, in `docs/challenge-requirements/`:
 

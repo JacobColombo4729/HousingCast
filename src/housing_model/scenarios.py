@@ -1,4 +1,4 @@
-"""Turns a reform into extra homes permitted over five years, and into the legislator's and developer's returns.
+"""Turns a reform into added homes permitted over five years, and into the legislator's and developer's returns.
 
 D-132 sets the method; every number comes from config/parameters.yaml or the caller. Two kinds of
 scenario:
@@ -48,7 +48,7 @@ def uptake_rate(pays_for_itself, setting):
 
 
 def newly_allowed_homes(eligible_homes, rate_per_1000, shares):
-    """Extra homes built over the horizon where a reform newly allows a home type.
+    """Added homes built over the horizon where a reform newly allows a home type.
 
     Args:
         eligible_homes: Single-family homes the reform newly reaches.
@@ -62,7 +62,7 @@ def newly_allowed_homes(eligible_homes, rate_per_1000, shares):
 
 
 def cost_cut_homes(baseline_homes, saving, price, response):
-    """Extra homes permitted over the horizon when a cost falls (D-132).
+    """Added homes permitted over the horizon when a cost falls (D-132).
 
     Args:
         baseline_homes: Homes the baseline expects over the horizon.
@@ -71,7 +71,7 @@ def cost_cut_homes(baseline_homes, saving, price, response):
         response: Percent change in permits per percent change in what a builder earns over cost.
 
     Returns:
-        Extra homes over the horizon.
+        Added homes over the horizon.
     """
     if price <= 0:
         raise ValueError("price must be positive")
@@ -79,10 +79,10 @@ def cost_cut_homes(baseline_homes, saving, price, response):
 
 
 def property_taxes(homes, value_per_home, rate):
-    """Property taxes a year the extra homes add back, once built (gross, at least: D-129).
+    """Property taxes a year the added homes add back, once built (gross, at least: D-129).
 
     Args:
-        homes: Extra homes.
+        homes: Added homes.
         value_per_home: Each home's value.
         rate: The county's effective rate (its state's where flagged or unreliable, D-135).
 
@@ -125,7 +125,7 @@ def weighted_median(values, weights):
 
 
 def scenario_homes(eligible_homes, pays_for_itself, setting, shares):
-    """Extra homes where a reform newly allows a home type, by whether the typical project pays (D-132).
+    """Added homes where a reform newly allows a home type, by whether the typical project pays (D-132).
 
     Where it pays, the central rate builds up along the ramp. Where it does not (or cannot be judged),
     the low rate is already an early-year level, so it is held flat, not ramped again.
@@ -147,7 +147,7 @@ def scenario_homes(eligible_homes, pays_for_itself, setting, shares):
 def net_public_cost_of_fee_cut(baseline_homes, extra_homes, saving, fee_still_paid=None):
     """Fees the public forgoes over the horizon, net (D-132).
 
-    The cut forgoes the saving on every home the baseline expects; the extra homes would not exist
+    The cut forgoes the saving on every home the baseline expects; the added homes would not exist
     without the cut and still pay the rest of the fee, which offsets part of it.
 
     Args:

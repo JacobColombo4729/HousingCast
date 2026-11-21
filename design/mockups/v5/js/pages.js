@@ -1,10 +1,9 @@
 "use strict";
-/** @file Draw the Home, Research and About tabs.
+/** @file Draw the Home, Audit and About tabs (the Research tab is js/research.js).
 
    These are the dashboard's reading tabs: Home asks the question HousingCast answers (how many more
    homes would a statewide reform bring over five years, and how sure can we be?) and shows one
-   result per reform; Research summarizes the plan, the method and its tests, and the notebook
-   findings; About says who built it, what is real and how to reproduce it. Why it matters: it is
+   result per reform; About says who built it, what is real and how to reproduce it. Why it matters: it is
    what a first-time reader or judge sees before trying the numbers. */
 
 // --- Home tab ---
@@ -12,7 +11,7 @@ RENDER.home = function(){
   const M=MODEL, D=M.st, O=M.S.origin, base=M.stateBaseLevel(), [lo,hi]=M.stateBaseRange();
   // The model's own results (window.SCENARIOS, from notebook 12) for the state shown, one tile per reform.
   const R = window.SCENARIOS && window.SCENARIOS.states[D.fips], COLORS = {fee:"--c-fees", mid:"--c-mmh", adu:"--c-adu"};
-  const tiles = R ? R.scenarios.map(s=>`<a class="card tile" href="#research/results" style="border-top:4px solid var(${COLORS[s.key]})"><div class="kicker">${esc(s.label)}</div><div class="bignum" style="color:var(${COLORS[s.key]})">+${fmt0(r50(s.central))}</div><p class="sub" style="margin:2px 0 0">extra homes permitted ${O}-${O+4} · range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</p><p class="sub" style="margin:4px 0 0">${s.key==="fee" ? "about $"+fmt0(Math.round(s.cost_per_extra_home/1000)*1000)+" of fees forgone per extra home permitted" : "little direct cost to the public"}</p></a>`).join("") : "";
+  const tiles = R ? R.scenarios.map(s=>`<a class="card tile" href="#research/results" style="border-top:4px solid var(${COLORS[s.key]})"><div class="kicker">${esc(s.label)}</div><div class="bignum" style="color:var(${COLORS[s.key]})">+${fmt0(r50(s.central))}</div><p class="sub" style="margin:2px 0 0">added homes permitted ${O}-${O+4} · range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</p><p class="sub" style="margin:4px 0 0">${s.key==="fee" ? "about $"+fmt0(Math.round(s.cost_per_extra_home/1000)*1000)+" of fees forgone per added home permitted" : "little direct cost to the public"}</p></a>`).join("") : "";
   const principles = [
     ["One cost engine, three views","A policy view for any state's baseline and where a reform's homes would be permitted, an evidence view for the reforms behind each estimate, and a project view for the typical project behind any county number.","D-111"],
     ["General by design, Arizona by example","The state is an input: laws and local data live in state packs, assumptions in one file, and the model code names no state. New Mexico shows the thin-data case.","D-122"],
@@ -40,7 +39,7 @@ RENDER.home = function(){
     <div class="grid cols3 steps">
       <div class="step"><h3>Baseline</h3><p>Census permits for every county since 2000. Two simple methods are tested on history, and the better one projects five years of current law, with a range checked out of sample.</p></div>
       <div class="step"><h3>Costs</h3><p>A typical project for each county: construction, land, parking, fees and soft costs against what new homes sell for. A policy's saving per home moves the margin.</p></div>
-      <div class="step"><h3>Response</h3><p>A saving becomes extra homes permitted through published supply responses; a newly legal home type through uptake rates seen after real reforms, built up over the first years.</p></div>
+      <div class="step"><h3>Response</h3><p>A saving becomes added homes permitted through published supply responses; a newly legal home type through uptake rates seen after real reforms, built up over the first years.</p></div>
     </div>
     <div class="card" style="margin-top:18px;text-align:center;font-family:var(--serif);font-size:19px">added homes permitted = <span style="color:var(--data)">homes permitted under current law</span> × <span style="color:var(--accent)">response</span> × <span style="color:var(--checked)">saving ÷ price</span> &nbsp;·&nbsp; or &nbsp;<span style="color:var(--data)">newly eligible lots</span> × <span style="color:var(--accent)">uptake</span> × <span style="color:var(--checked)">ramp</span></div>
   </section>
@@ -52,84 +51,41 @@ RENDER.home = function(){
 </div>`;
 };
 
-// --- Research tab ---
-const RESEARCH_SECTIONS = [["results","Results"],["overview","Question and scenarios"],["baseline","The baseline"],["costs","Costs and response"],["findings","Notebook findings"]];
-RENDER.research = function(){
-  document.getElementById("tab-research").innerHTML = `<div class="wrap"><section style="padding-bottom:10px"><div class="kicker">Research</div><h1>What we found, and how</h1>
-    <p class="dek">The model's results for each reform first; then the question, the baseline, the costs and the notebook findings behind them. Every number comes from analysis anyone can rerun.</p><div class="subnav" id="rs-nav"></div></section><div id="rs-body"></div></div>`;
-};
-RENDER.research_sub = function(sub){
-  // "how" is the Results section opened at "How we calculated these numbers" (linked from the Simulator).
-  const cur = RESEARCH_SECTIONS.some(s=>s[0]===sub) ? sub : "results";
-  subnav(document.getElementById("rs-nav"), RESEARCH_SECTIONS, cur, k=>location.hash="research/"+k);
-  const el = document.getElementById("rs-body"), A=window.STATE_DATA["04"], N=window.STATE_DATA["35"], P=SITE.params, Q=(window.SCENARIOS||{}).assumptions||{};
-  if(cur==="results"){ drawResults(el);
-    const target = {how:"rx-how", outliers:"rx-conf"}[sub];   // linked from the Simulator's source line
-    if(target) requestAnimationFrame(()=>{ const h=document.getElementById(target); if(h) h.scrollIntoView({block:"start"}); });
-    return; }
-  if(cur==="overview") el.innerHTML = `<section>
-    <div class="card" style="font-family:var(--serif);font-size:21px;line-height:1.35">If a state adopted a given housing law, how many more homes would be permitted over the next five years than under current law, where, and how confident can we be?</div>
-    <h3 style="margin-top:26px">The challenge's scenarios, as statewide laws</h3>
-    <ul><li><b>ADUs:</b> one ADU allowed on every single-family lot, detached or semi-detached, at least 600 square feet, no added parking.</li><li><b>Middle housing:</b> 2 to 6 homes allowed on lots now limited to one, up to three stories.</li><li><b>Fees:</b> development fees cut by 50% from $50,000 a home.</li></ul>
-    <p>These three are modelled. Parking minimums are not yet (two of their inputs have no source), and transit-oriented density is not modelled. The outcome is homes permitted. Census building-type counts miss most ADUs and middle housing, so their outcomes come from city records and reports.</p>
-    <h3>Two states</h3><p><b>Arizona</b> is the worked example: current law already includes HB 2720, HB 2721 and HB 2928. <b>New Mexico</b> runs on national data alone, the thin-data demonstration. The baseline runs for every state.</p></section>`;
-  if(cur==="baseline") el.innerHTML = `<section><div class="grid cols2">
-    <div><h3>One method for every state, tested</h3><p>Each county keeps permitting at its average of the last three years. Five methods were fixed in advance: a flat average of the last 3 or 5 years, a growth rate fitted to the last 5 or 10 years (capped at 15% a year), and a 5-year growth rate that fades each year ahead. Standing in each year from 2009 to 2020, each forecast five years ahead; scored on every county in the country, the 3-year average missed least, and it did best in the years since COVID. Each state's own scores:</p>
-      <div class="tablewrap"><table><thead><tr><th>Method</th><th class="n">Arizona</th><th class="n">New Mexico</th></tr></thead><tbody>${A.baseline.backtest.map((r,i)=>`<tr><td>${r.method==="trend"?"Trend":r.method==="damped"?"Fading trend":"Average"}, last ${r.years} years</td><td class="n">${r.typical_miss.toFixed(2)}</td><td class="n">${N.baseline.backtest[i].typical_miss.toFixed(2)}</td></tr>`).join("")}</tbody></table></div>
-      <p class="sub">Typical miss, lower is better. Arizona's own history favours the fading trend; using it instead would lower Arizona's baseline by 16% and the fee cut's extra homes by 15%, inside the fee cut's reported range, and leave ADUs, middle housing and the reforms' ranking unchanged. Notebook 14.</p></div>
-    <div><h3>Ranges that hold</h3><p>A county's own dozen past forecasts gave ranges that held the actual only 37-55% of the time out of sample. Pooled across counties by building type, 70-87%. For the state, every state's statewide forecasts held 64-75%: slightly narrow, which we report.</p>
-      <h3>Why these windows and the cap</h3><ul><li>"The current trend" depends on how far back you look: Arizona's 5- and 10-year trends point opposite ways.</li><li>The 15% cap sits inside Arizona's real swings (-20% to +24% a year for single-family homes).</li><li>Testing from 2009 covers the crash, the recovery, the 2021 peak and the decline since.</li></ul>
-      <p class="sub">A flat average misses lasting growth or decline: Arizona grew steadily for a decade, which is why its own history favours a trend. Notebooks 01 and 14.</p></div></div>
-    <div class="card" style="margin-top:20px"><h3 style="margin-top:0">Is the difference significant?</h3>
-      <p>Arizona's own history favours a fading trend (typical miss 0.34, against 0.48 for the national method). Every result for Arizona, under each:</p>
-      <div class="tablewrap"><table><thead><tr><th></th><th class="n">National method (used)</th><th class="n">Arizona's best fit</th><th class="n">Difference</th></tr></thead><tbody>
-      <tr><td>Baseline, homes over five years</td><td class="n">282,600</td><td class="n">236,500</td><td class="n">−16%</td></tr>
-      <tr><td>Fee cut: extra homes (range)</td><td class="n">15,530 (4,660 to 24,850)</td><td class="n">13,080 (3,920 to 20,930)</td><td class="n">−16%</td></tr>
-      <tr><td>Fee cut: public cost</td><td class="n">$6.7 billion</td><td class="n">$5.6 billion</td><td class="n">−16%</td></tr>
-      <tr><td>Fee cut: cost per extra home</td><td class="n">$430,000</td><td class="n">$427,000</td><td class="n">−1%</td></tr>
-      <tr><td>ADUs: extra homes</td><td class="n">1,080</td><td class="n">1,080</td><td class="n">none</td></tr>
-      <tr><td>Middle housing: extra homes</td><td class="n">5,240</td><td class="n">5,240</td><td class="n">none</td></tr>
-      </tbody></table></div>
-      <p><b>No, not for the analysis.</b> Only the fee cut uses the baseline (its extra homes scale with it); ADUs and middle housing come from lots and uptake. The fee cut's change is 12% of the width of the range the model already reports for it, which comes from the supply response, a far larger uncertainty than the baseline method. The cost per extra home barely moves, and the three reforms rank the same. Notebook 14, section 6.</p></div></section>`;
-  // Both sentences below are computed from the model's output (window.SCENARIOS), so they cannot go stale.
-  const AZ = ((window.SCENARIOS||{}).states||{})["04"], pc = x => (x*100).toFixed(1)+"%";
-  const penciled = () => {
-    if(!AZ) return "";
-    const cs = Object.values(AZ.counties), cost = h => h.land + h.construction + h["soft costs"], m = P.required_margin.value;
-    const covers = cs.filter(c => c.house.value >= cost(c.house)), clears = cs.filter(c => c.house.value >= cost(c.house)*(1+m));
-    return `In ${covers.length} of Arizona's ${cs.length} counties a typical new house now sells for more than it costs to build; in ${clears.length} it also clears the ${Math.round(m*100)}% margin a builder needs (${clears.map(c=>c.name.replace(" County","")).join(", ")}).`;
-  };
-  const feeLine = () => {
-    const F = AZ && AZ.scenarios.find(s => s.key==="fee"), L = Q.fee_cut_land_absorption;
-    if(!F || !L) return "";
-    return `The challenge's $${fmt0(AZ.fee.benchmark*AZ.fee.cut)} fee cut leaves builders $${fmt0(F.developer_per_home)} a home once ${Math.round(L.value*100)}% of it goes into land prices; set against each building type's price, that is ${pc(F.central/AZ.baseline)} more homes permitted in Arizona over five years (${pc(F.low/AZ.baseline)} to ${pc(F.high/AZ.baseline)}).`;
-  };
-  if(cur==="costs") el.innerHTML = `<section><div class="grid cols2">
-    <div><h3>The typical project</h3><p>Construction is the value builders declare per new one-unit home (2021-2025); land is a typical lot at the county's FHFA land price; soft costs are ${Math.round(P.soft_cost_share_single_family.value*100)}% of cost for production single-family homes and ${Math.round(P.soft_cost_share.value*100)}% for infill; a builder needs a ${Math.round(P.required_margin.value*100)}% margin; homes are valued at new-home prices.</p>
-      <p>The first assumptions said no county's typical new home paid for itself, though Arizona builds tens of thousands a year. New homes sold in the Mountain states (median $${fmt0(SITE.new_home_price)}) leave 12-20% of the price for soft costs and margin, against 39% those assumptions needed, so single-family soft costs were cut and homes valued as new. ${penciled()} Notebook 05; <a href="#project">Pro Forma tab</a>.</p></div>
-    <div><h3>From a saving to more homes permitted</h3><p>A saving per home is set against a new home's price and multiplied by a supply response of 0.3 to 1.6 (Saiz 2010 for metro areas; Baum-Snow and Han 2024 for neighbourhoods; pending a person's check). ${feeLine()}</p>
-      <h3>Uptake of a newly legal home type</h3><p>ADUs: ${Q.adu_uptake?Q.adu_uptake.value:"?"} new homes permitted a year per 1,000 newly eligible single-family homes (range ${Q.adu_uptake?Q.adu_uptake.low:"?"} to ${Q.adu_uptake?Q.adu_uptake.high:"?"}); 2 to 6 homes: ${Q.middle_housing_uptake?Q.middle_housing_uptake.value:"?"} (range ${Q.middle_housing_uptake?Q.middle_housing_uptake.low:"?"} to ${Q.middle_housing_uptake?Q.middle_housing_uptake.high:"?"}), reaching ${Math.round(P.uptake_ramp_first_year_share.value*100)}% of that in the first year. Where the typical project does not pay for itself, the low rate. <a href="#evidence">Evidence tab</a>.</p></div></div></section>`;
-  if(cur==="findings") el.innerHTML = `<section><p class="dek">Each analysis is a notebook in <code>notebooks/</code> that anyone can rerun from the downloaded data. Their findings, in brief:</p>
-    <div class="grid cols2">${[
-      ["01 · Permits and the baseline","The tested baseline; Census counts miss middle housing (Portland's 2-4 unit permits fell to 34 in 2025 while the city reported over 1,400 middle housing and ADU homes); ranges rebuilt after an out-of-sample check."],
-      ["02 · Cost and price","Counties where homes sell well above construction cost permit more (rank correlation 0.66 across 15 Arizona counties)."],
-      ["03 · Uptake precedents","Portland 2.7 and Minneapolis 0.8 new homes permitted a year per 1,000 single-family homes; Mesa's and Tempe's ADUs jumped in 2025, the first year after HB 2720."],
-      ["04 · Reform outcomes","California ADUs rose every year for five years after its 2020 law, from 9,000 to 42,000 a year; Seattle's roughly tripled after 2019."],
-      ["05 · Building costs","A surface parking space's land is cheap ($370-$2,300 in Arizona) against a structured space ($29,000-$99,000); the reality check that set soft costs by kind of project."],
-      ["06 · Supply response and uptake","The supply response range and what it implies; the uptake and first-year ramp values."],
-      ["07 · Small building costs","A duplex home costs about 0.44 of a new house to build in Arizona, a home in a 3-4 unit building 0.63; ADUs in Mesa are about 600 to 875 square feet."],
-      ["08 · Rents by home size","County rents by bedrooms, with utilities taken out; where a county's figure is unreliable, the state's pattern stands in."],
-      ["09 · Rental values","Operating costs of small rentals (about $3,240 a home a year in 2-4 home buildings); the survey cannot set a cap rate."],
-      ["10 · Property tax rates","Effective rates: Maricopa 0.44%, Pima 0.71%, Bernalillo 0.90%; a floor for new rentals."],
-      ["11 · Does it pay for itself?","Each kind of project judged by who builds it; lenders' values for 2-6 home buildings; the jump from duplexes to triplexes."],
-      ["12 · The scenarios","The three reforms for Arizona and New Mexico: extra homes permitted, public cost, taxes added back and what moves them."]].map(([t,d])=>`<div class="card"><h3>${t}</h3><p class="sub" style="margin:0">${d}</p></div>`).join("")}</div></section>`;
-};
-
 // --- Audit tab ---
-// A placeholder for the judges' check (planning/priority_queue.md, F1): to be built.
+// The judges' check (planning/priority_queue.md, F1) is still to be built. The first section places HousingCast
+// against the Terner Housing Policy Simulator, the foundation for its design (R55, W3; D-111, D-139; decision D6).
 RENDER.audit = function(){
-  document.getElementById("tab-audit").innerHTML = `<div class="wrap"><section><div class="kicker">Audit</div><h1>Audit</h1></section></div>`;
+  const T = "https://ternercenter.berkeley.edu/wp-content/uploads/2026/05/HowLocalMarketConditionsShapePolicyOutcomes2026.pdf";
+  const pair = [
+    ["The question", "How likely each parcel in a city is to be developed, and how a policy changes the homes a city can expect.", "What is the real cash value of each housing reform, and which delivers the most?"],
+    ["For the legislator", "More homes a year in the city.", "Added homes over five years against current law, and the net public cost per added home (public cost minus the property taxes the new homes add back)."],
+    ["For the developer", "The likelihood that a project pencils, parcel by parcel.", "How much the reform changes whether a typical project pays for itself, in dollars per home: the pro forma behind <i>Does it pencil?</i>, the <i>Gap to break-even</i> and the <i>Drivers</i> (the law, the fees or the economics)."],
+    ["Where", "City profiles built with local research partners (more than 20 jurisdictions; Tucson in Arizona).", "Any state from free public data, aggregated to the state as the challenge asks; answered in full for Arizona."],
+    ["What gets built", "Multifamily market-rate homes (two-bedroom apartments).", "ADUs and 2-6 home buildings by homeowners and small builders, and the fee cut across building types."],
+    ["How sure", "A forecast under three economic conditions.", "A range for every figure with the input that moves it most, judged by written rules: a reform leads only if its low estimate beats every other's central one, and never on homes alone."]];
+  const tucson = [
+    ["Current rules", "About 590 homes a year", "Baseline: each county's last three Census years"],
+    ["Fees cut by half", "Fewer than 40 more (about 7%)", "Comparison in progress"],
+    ["Up to six homes a lot", "About 300 more (51%)", "Comparison in progress"],
+    ["Denser near light rail", "About 177 more (30%)", "Not modelled"],
+    ["No parking minimums", "About 210 more (35%)", "Not modelled"]];
+  document.getElementById("tab-audit").innerHTML = `<div class="wrap">
+  <section><div class="kicker">Audit</div><h1>Audit</h1>
+    <p class="dek">How to check HousingCast's numbers. The judges' check is being built; this page starts with the tool that was the foundation for our simulator's design, and how the two compare.</p></section>
+  <section id="audit-terner"><h2>Our foundation: the Terner Housing Policy Simulator</h2>
+    <p>Our simulator was inspired by Terner Labs' <a href="${T}" target="_blank" rel="noopener">Housing Policy Simulator</a>, which was the foundation for its design. We took its kind of engine, whether a project pencils, and its map design as that foundation, then built our own model, open source and statewide, around a different question: <b>what is the real cash value of each housing reform, and which delivers the most?</b> Terner forecasts how a city's parcels respond to policy; HousingCast prices each reform for the legislator and the developer. Where both cover a reform, the results are compared here, gaps included.</p>
+    <div class="tablewrap"><table style="table-layout:fixed;width:100%"><colgroup><col style="width:16%"><col style="width:42%"><col style="width:42%"></colgroup>
+      <thead><tr><th></th><th>Terner Housing Policy Simulator</th><th>HousingCast</th></tr></thead>
+      <tbody>${pair.map(([k,a,b])=>`<tr><td><b>${k}</b></td><td>${a}</td><td>${b}</td></tr>`).join("")}</tbody></table></div>
+    <h3>Tucson, side by side</h3>
+    <p class="sub">Terner's figures are its baseline-conditions forecast for the city of Tucson (Terner Center brief, May 2026). HousingCast counts every home permitted in Pima County, so the two are compared as percentage changes, in a notebook, before any number appears here.</p>
+    <div class="tablewrap"><table style="table-layout:fixed;width:100%"><colgroup><col style="width:24%"><col style="width:38%"><col style="width:38%"></colgroup>
+      <thead><tr><th>Reform</th><th>Terner, city of Tucson</th><th>HousingCast, Pima County</th></tr></thead>
+      <tbody>${tucson.map(([k,a,b])=>`<tr><td>${k}</td><td>${a}</td><td>${b}</td></tr>`).join("")}</tbody></table></div>
+    <p class="foot">Source: Hawke et al., <i>How Local Market Conditions Shape Housing Policy Outcomes</i>, Terner Center, May 2026, pp. 4-5, 9-15 (reference R55).</p>
+  </section></div>`;
 };
+RENDER.audit_sub = function(sub){ if(sub==="terner") setTimeout(()=>{ const e=document.getElementById("audit-terner"); if(e) e.scrollIntoView(); },30); };
 
 // --- About tab ---
 RENDER.about = function(){

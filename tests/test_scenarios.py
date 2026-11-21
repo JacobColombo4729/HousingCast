@@ -66,10 +66,10 @@ class ScenarioHomesTests(unittest.TestCase):
         self.assertAlmostEqual(scenarios.scenario_homes(10_000, None, SETTING, shares), 10 * 0.44 * 5)
 
     def test_net_public_cost(self):
-        # $25,000 off 1,000 baseline homes, 50 extra homes that pay the other $25,000.
+        # $25,000 off 1,000 baseline homes, 50 added homes that pay the other $25,000.
         self.assertEqual(scenarios.net_public_cost_of_fee_cut(1_000, 50, 25_000), 23_750_000)
 
-    # A 25% cut of a $50,000 fee: $12,500 forgone on each of 1,000 baseline homes; the 50 extra homes still pay $37,500 each.
+    # A 25% cut of a $50,000 fee: $12,500 forgone on each of 1,000 baseline homes; the 50 added homes still pay $37,500 each.
     def test_net_public_cost_other_cut(self):
         self.assertEqual(scenarios.net_public_cost_of_fee_cut(1_000, 50, 12_500, fee_still_paid=37_500), 10_625_000)
 

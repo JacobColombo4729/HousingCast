@@ -125,7 +125,7 @@ class AdoptedMethodTests(unittest.TestCase):
         self.assertEqual(projects.income_value(300, 0.05, 4_800, 0.01, 0.05), 0.0)
 
     def test_blended_price_adds_up(self):
-        # 60 houses at $400,000 and 40 apartments at $200,000: the extra homes from a $20,000 saving at
+        # 60 houses at $400,000 and 40 apartments at $200,000: the added homes from a $20,000 saving at
         # response 1 are 60 x 0.05 + 40 x 0.10 = 7; the blended price gives 100 x 20,000 / price = 7.
         price = projects.blended_price({"1": 60, "5+": 40}, {"1": 400_000, "5+": 200_000})
         self.assertAlmostEqual(100 * 20_000 / price, 7)

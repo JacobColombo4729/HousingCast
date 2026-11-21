@@ -44,8 +44,8 @@ const HOW = (function(){
     ])}
     <h3>Cash value</h3>
     ${table([
-      row("Public cost of the fee cut", "Fee cut × baseline homes − fee still paid × extra homes", "The rows above: every home permitted anyway gets the cut; the extra homes still pay the rest" + nb("12", "D-132")),
-      row("Property taxes a year", "Extra homes × value × the county's effective tax rate<br>Effective rate = median taxes paid ÷ median home value",
+      row("Public cost of the fee cut", "Fee cut × baseline homes − fee still paid × added homes", "The rows above: every home permitted anyway gets the cut; the added homes still pay the rest" + nb("12", "D-132")),
+      row("Property taxes a year", "Added homes × value × the county's effective tax rate<br>Effective rate = median taxes paid ÷ median home value",
         "American Community Survey, owner-occupied homes (B25103, B25077); the state's rate where the county's is unreliable or more than twice the state's. A floor: rentals and new homes likely pay more." + nb("10", "D-135")),
       row("Developer's dollars a home", "ADUs, 2-6 homes: room, before fees<br>Fee cut: the builder's saving", "The rows above" + nb("11, 12")),
     ])}</div>`;

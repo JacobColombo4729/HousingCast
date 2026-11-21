@@ -3,7 +3,7 @@
 The dials (design/mockups/v5/js/dials.js) recompute each reform in the page for a proposed law, year
 by year, from the county pieces the model writes to design/mockups/v5/data/scenarios.js. These tests
 run dials.js with Node at the challenge's settings and compare every county and every total with what
-the model wrote: the extra homes (low, central and high), whether the typical project pays for itself,
+the model wrote: the added homes (low, central and high), whether the typical project pays for itself,
 and the fee cut's money. If the page's formulas drift from src/housing_model/, this fails. Skipped
 when Node or the scenario data are not present.
 """
@@ -64,7 +64,7 @@ class DialTests(unittest.TestCase):
                     self.assertAlmostEqual(page["p10"], scenario["low"], delta=0.05)
                     self.assertAlmostEqual(page["p90"], scenario["high"], delta=0.05)
 
-    # Every county's extra homes under each reform match the model's.
+    # Every county's added homes under each reform match the model's.
     def test_counties_match_model(self):
         for fips, r in self.states.items():
             for key, field in FIELD.items():
@@ -90,7 +90,7 @@ class DialTests(unittest.TestCase):
                 with self.subTest(county=county):
                     self.assertAlmostEqual(r["adu_any_city"][county], c["eligible_adu"], delta=1)
 
-    # The fee cut's public cost, cost per extra home, property taxes and saving match the model's.
+    # The fee cut's public cost, cost per added home, property taxes and saving match the model's.
     def test_fee_money_matches_model(self):
         for fips, r in self.states.items():
             model = next(s for s in r["model"] if s["key"] == "fee")

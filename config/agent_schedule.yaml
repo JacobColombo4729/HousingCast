@@ -76,6 +76,7 @@ agents:
       - docs/guide/GLOSSARY.md
       - docs/guide/KEY_DECISIONS.md
       - docs/guide/CORE_QUESTION.md
+      - docs/guide/HOST.md
       - config/datasets.yaml
       - docs/references/references.yaml
       - docs/references/notes/
