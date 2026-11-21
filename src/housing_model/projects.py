@@ -385,6 +385,26 @@ def small_building_rooms(values_by_size, lot_value, construction_per_house, rati
     return rooms
 
 
+def homes_that_fit(lot_sqft, floor_area_ratio, home_sqft, most=6):
+    """How many homes of a given size fit on a lot under a floor area ratio cap, up to the law's limit.
+
+    The floor area ratio (FAR) is a building's total floor area over its lot's area, so a cap allows
+    lot area x FAR of floor. Used by the Simulator's floor area ratio dial for 2-6 homes per lot.
+
+    Args:
+        lot_sqft: The typical lot's area in square feet (FHFA).
+        floor_area_ratio: The cap; None means no cap.
+        home_sqft: Floor area per home (config/parameters.yaml middle_housing_home_square_feet).
+        most: The most homes the law allows per lot.
+
+    Returns:
+        Whole homes that fit, from 0 to most. With no cap, or without a lot size, most.
+    """
+    if floor_area_ratio is None or not lot_sqft or not home_sqft:
+        return most
+    return max(0, min(most, int(lot_sqft * floor_area_ratio // home_sqft)))
+
+
 def small_building_ratios(rows, state_fips, min_homes=500, kinds=("2", "3-4")):
     """Cost per home in 2-unit and 3-4 unit buildings over a one-unit home's, for a state (D-131).
 

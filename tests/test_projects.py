@@ -178,6 +178,14 @@ class AdoptedMethodTests(unittest.TestCase):
         rooms = projects.small_building_rooms({2: 300_000}, 100_000, 300_000, {2: 0.5}, 0.30)
         self.assertAlmostEqual(rooms[2], 300_000 - 200_000 - 200_000 * 0.3 / 0.7)
 
+    def test_homes_that_fit(self):
+        # A 7,000 sq ft lot at FAR 0.5 allows 3,500 sq ft: three 1,000 sq ft homes; at 1.0, seven, capped at 6.
+        self.assertEqual(projects.homes_that_fit(7_000, 0.5, 1_000), 3)
+        self.assertEqual(projects.homes_that_fit(7_000, 1.0, 1_000), 6)
+        self.assertEqual(projects.homes_that_fit(7_000, 0.2, 1_000), 1)   # not even a duplex
+        self.assertEqual(projects.homes_that_fit(7_000, None, 1_000, most=4), 4)   # no cap
+        self.assertEqual(projects.homes_that_fit(None, 0.5, 1_000), 6)   # no lot size: no cap applied
+
     def test_small_building_ratios_median_year_and_fallback(self):
         rows = []
         for year, (one, two) in {2021: (300, 120), 2022: (300, 150), 2023: (300, 600)}.items():

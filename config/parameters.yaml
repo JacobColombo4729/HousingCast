@@ -108,6 +108,15 @@ parameters:
     source: "notebooks/05_building_costs.ipynb: Survey of Construction, Mountain division, homes sold 2023-2025 (weighted median)"
     why: "Turns a new house's declared construction value into a cost per square foot."
 
+  middle_housing_home_square_feet:
+    value: 972
+    low: 952
+    high: 1285
+    unit: square feet of floor area per home in a new building of 2 to 6 homes
+    label: Estimated
+    source: "R50 (Census, Characteristics of New Housing): median floor area of new multifamily units completed in the West, 2025 (972; built for rent 969). Low: 2023's West median (952). High: West units built for sale, 2025 (1,285). Covers buildings of every size, not only 2-6 homes; not yet checked by a person."
+    why: "With a county's typical lot (FHFA), turns the Simulator's floor area ratio dial into how many homes fit on a lot: lot area x floor area ratio / this."
+
   operating_cost_single_home:
     value: 4700
     low: 3200

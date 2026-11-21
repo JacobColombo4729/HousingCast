@@ -14,6 +14,8 @@ import shutil
 import subprocess
 import unittest
 
+from housing_model import projects
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V5 = os.path.join(ROOT, "design", "mockups", "v5")
 DATA = os.path.join(V5, "data", "scenarios.js")
@@ -31,7 +33,11 @@ for (const [fips, ST] of Object.entries(S.states)) {
   out[fips] = {model: ST.scenarios, counties: ST.counties, law: ST.adu_law,
                page: Object.fromEntries(D.KEYS.map(k => [k, D.compute(ST, k, d[k], A)])),
                // ADU homes newly reached when the law covers cities over 1 person (every city), by county.
-               adu_any_city: Object.fromEntries(Object.entries(ST.counties).map(([f, c]) => [f, D.aduEligible(ST, c, 1)]))};
+               adu_any_city: Object.fromEntries(Object.entries(ST.counties).map(([f, c]) => [f, D.aduEligible(ST, c, 1)])),
+               // The floor area ratio dial: homes that fit per county at 0.5, and 2-6 homes at caps of 0.5 and 0.2.
+               fit_half: Object.fromEntries(Object.entries(ST.counties).map(([f, c]) => [f, D.homesThatFit(c, {...d.mid, far: 0.5}, A)])),
+               mid_half: D.compute(ST, "mid", {...d.mid, far: 0.5}, A).counties,
+               mid_fifth: D.compute(ST, "mid", {...d.mid, far: 0.2}, A).counties, home: A.middle_housing_home_square_feet.value};
 }
 console.log(JSON.stringify(out));
 """
@@ -94,6 +100,18 @@ class DialTests(unittest.TestCase):
                     # The data are rounded to 3 decimals, so allow a millionth.
                     self.assertAlmostEqual(money[key], model[key], delta=abs(model[key]) * 1e-6 + 0.01)
             self.assertEqual(money["builder_saving"], model["developer_per_home"])
+
+    # The floor area ratio dial: homes that fit match projects.homes_that_fit, and where not even a
+    # duplex fits the county adds no 2-6 homes; a looser cap never adds fewer homes than a tighter one.
+    def test_floor_area_ratio_dial(self):
+        for fips, r in self.states.items():
+            for f, c in r["counties"].items():
+                with self.subTest(state=fips, county=f):
+                    expected = projects.homes_that_fit(c.get("lot_sqft"), 0.5, r["home"], 6)
+                    self.assertEqual(r["fit_half"][f], expected)
+                    if r["fit_half"][f] < 2:
+                        self.assertEqual(r["mid_half"][f], 0)
+                    self.assertGreaterEqual(r["mid_half"][f] + 1e-9, r["mid_fifth"][f])
 
 
 if __name__ == "__main__":

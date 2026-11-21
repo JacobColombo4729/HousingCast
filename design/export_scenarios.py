@@ -112,7 +112,7 @@ def main():
                            # The price the fee cut's saving is set against: each building type's value, never below
                            # its cost (D-144), blended by the county's baseline mix (D-145); and what the hover box flags.
                            "fee_price": clean(c["fee price, all types"]), "house_price": clean(c["fee-cut price"]),
-                           "value_below_cost": bool(c["value below cost"]), "lot_from_state": bool(c["lot from state"]), "cost_from_state": bool(c["cost from state"]),
+                           "value_below_cost": bool(c["value below cost"]), "lot_from_state": bool(c["lot from state"]), "lot_sqft": clean(c.get("lot square feet")), "cost_from_state": bool(c["cost from state"]),
                            "apartment_share": clean(c["apartment share"]),
                            # Homes a year under current law, and whether each kind pays for itself (for the Policy tab's dials).
                            "path": [clean(v, 6) for v in ns["BASE_PATH"].get(f, [])],
@@ -148,7 +148,8 @@ def main():
     names = ["adu_uptake", "middle_housing_uptake", "uptake_ramp_first_year_share", "supply_response_to_cost", "soft_cost_share",
              "soft_cost_share_single_family", "adu_size_square_feet", "adu_cost_ratio", "new_home_square_feet",
              "operating_cost_single_home", "new_home_value_share_of_premium", "lender_min_loans", "horizon_years",
-             "uptake_years_to_full_effect", "adu_share_new_homes", "fee_cut_land_absorption"]
+             "uptake_years_to_full_effect", "adu_share_new_homes", "fee_cut_land_absorption",
+             "middle_housing_home_square_feet"]
     out["assumptions"] = {n: {k: clean(params[n].get(k)) if k in ("value", "low", "high") else params[n].get(k)
                               for k in ("value", "low", "high", "unit", "label", "source")} for n in names}
     first = ns["DIVISION"][next(iter(ns["STATES"]))]   # the division of the first state run (Arizona's: Mountain)

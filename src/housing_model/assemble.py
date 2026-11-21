@@ -151,6 +151,8 @@ def build(raw=None):
     exposure['lot value'] = (land['lot_square_feet'] * land['land_value_per_square_foot']).reindex(exposure.index)
     exposure['lot from state'] = exposure['lot value'].isna()
     exposure['lot value'] = exposure['lot value'].fillna(exposure['state'].map(exposure.groupby('state')['lot value'].median()))
+    exposure['lot square feet'] = land['lot_square_feet'].reindex(exposure.index)
+    exposure['lot square feet'] = exposure['lot square feet'].fillna(exposure['state'].map(exposure.groupby('state')['lot square feet'].median()))
     county_rate = num(counties, 'B25103_E001') / num(counties, 'B25077_E001')
     state_rate = pd.to_numeric(state_rows['B25103_E001'], errors='coerce') / state_rows['B25077_E001']
     rate_ok = (cv('B25103_E001', 'B25103_M001') <= MAX_CV) & (county_rate <= TAX_FLAG * counties['STUSAB'].map(state_rate))
