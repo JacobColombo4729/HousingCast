@@ -13,12 +13,11 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**E1, step 1: find how the $50,000 benchmark splits across the four fee categories in Arizona.** The
-Handbook's fee scenario cuts development fees by 50% "across all major fee categories": planning,
-environmental review, building and impact fees. Gather published Arizona figures for each category (Phoenix's
-impact fee tables, R40, cover one; city fee schedules and fee studies for the others), each with its source.
-Done when every category has a sourced figure or range for at least Phoenix, or is marked unsourced. *Claude,
-Jacob checks the sources.*
+**E1, step 2: a notebook of Arizona's four fee categories and where they differ in effect.** Start from the
+Phoenix split (`planning/plan_v5/notes/2026-11-21_E1_fee_split_phoenix.md`): impact fees $7,467-$37,866 a house,
+building about $3,160-$5,510, environmental review about $0-$1,700, planning about $100-$1,000. Add each
+category's land-price share (R45, R46) and the time cost of review (R51, SB 1162). Done when the notebook gives
+each category's share of the $50,000 and its effect, with sources. *Claude.* First finish step 1 for Tucson and Mesa.
 
 ## Essentials (Jacob, 2026-11-21)
 
@@ -27,7 +26,9 @@ tightened so they are more reliable**, with evidence, not by narrowing ranges by
 
 **E1. A fee cut that follows the challenge's scenario to the letter** (L4). *Claude, Jacob.*
 1. Source the split of the $50,000 across planning, environmental review, building and impact fees in
-   Arizona (the Next task).
+   Arizona. **Drafted for Phoenix (2026-11-21):** impact fees are 70-82% of a new house's fees, building
+   12-29%, planning and environmental review a few percent; totals about $10,700-$46,100, below the Handbook's
+   $50,000 (note in `planning/plan_v5/notes/`). Jacob checked the sources (2026-11-21). Still to do: Tucson and Mesa.
 2. A notebook: the four categories for Arizona, and where they differ in effect: the share that goes into
    land prices differs by fee type (R45, R46); planning and environmental review also cost time: in Los
    Angeles a 25% shorter approval time raised building by 11% to 26% (R51), a way to value the review
