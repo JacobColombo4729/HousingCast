@@ -1195,6 +1195,24 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy (one value in `config/parameters.yaml`).
 - **Where:** `config/parameters.yaml`, `docs/references/references.yaml` (R45-R49), `docs/`, notebooks 12 and 14 to 16, `design/mockups/v5/js/` (`how.js`, `results.js`, `pages.js`).
 
+### D-147 · One question: the real cash value of each reform, and which delivers the most, with judging rules
+- **Date:** 2026-11-21 · **Decided by:** Jacob (team to confirm, PRIORITY_QUEUE D1) · **Amends:** D-126
+- **Decision:** The core question and the research question become one: "What is the real cash value of each housing reform, and which delivers the most?" For the legislator, extra homes over five years against current law and the net public cost per extra home; for the developer, the change in dollars per home in whether a typical project pays for itself; every figure with its range and drivers. Built for any state, answered for Arizona. Three judging rules apply to Arizona's results: (1) a reform is "the leader" only if its low estimate of extra homes is above every other reform's central estimate, otherwise "no clear leader" with the ranking at central settings; (2) for each result, the single input that moves it most and whether it changes the ranking; (3) cost per extra home and the developer's change are shown next to extra homes, never a ranking on homes alone.
+- **Why:** the core question said what the tool is for; the submission also needs a finding it can be judged on (the Policy Scenario Comparison ranks the scenarios). One question keeps the tool, the write-ups and the presentation saying the same thing, and adds the developer side to the finding. The rules are written so they can say "no clear leader".
+- **Limit, stated openly:** Arizona's results were seen before the rules were written; the blind test is ADU-CHECK. Applied to today's numbers, rule 1 gives "no clear leader" (the fee cut's low end, about 4,660, is below middle housing's central, about 5,240).
+- **Alternatives considered:** two separate questions (the core question as the tool's purpose, a research question as the finding); a ranking on homes alone.
+- **Reversibility:** easy.
+- **Where:** `docs/guide/CORE_QUESTION.md`, `CLAUDE.md`, `PRIORITY_QUEUE.md`. To follow: `docs/POLICY_SCENARIO_COMPARISON.md`, `docs/MODEL_AND_ASSUMPTIONS.md`, the Home tab's heading.
+
+### D-148 · A floor area ratio dial for 2-6 homes per lot, in the Simulator
+- **Date:** 2026-11-21 · **Decided by:** Jacob · **Settles:** none
+- **Decision:** The Simulator's 2-6 homes reform gets a "Floor area ratio cap" dial under "Adjust the reform" (0.1 to 2.0; 2.0 means no cap, the challenge's scenario, so the model's results are unchanged). Homes that fit on a county's typical lot = lot area (FHFA) x cap / floor area per home, up to the law's limit (`projects.homes_that_fit`). Where not even a duplex fits, the county adds no 2-6 homes; elsewhere whether the typical project pays is judged on the sizes that fit. New parameter `middle_housing_home_square_feet`: 972 sq ft (952 to 1,285), Estimated, from the Census Bureau's median floor area of new multifamily units in the West, 2025 (R50, not yet checked by a person).
+- **Why:** Jacob asked for sliders under the chart, starting with floor area ratio, a common local limit on how much can be built on a lot.
+- **What it shows (notebook 17):** FHFA's typical lots are large (Arizona median 17,535 sq ft; Maricopa 10,530), so at 972 sq ft a home any cap of 0.2 or more fits a duplex everywhere in Arizona and New Mexico and changes nothing; at 0.15, 4 of Arizona's 15 counties fit no duplex, 86% of the central 2-6 result. Where 2-6 homes pay in Arizona, the duplex is the size that pays. The dial is a cliff, not a slope, because the model has one typical lot per county.
+- **Alternatives considered:** a cap on ADU size as well (more to build; later); an assumption dial rather than a law dial.
+- **Reversibility:** easy.
+- **Where:** `notebooks/17_floor_area_ratio.ipynb`, `src/housing_model/projects.py`, notebook 12 and `assemble.py` (lot area exported), `design/export_scenarios.py`, `design/mockups/v5/js/dials.js` and `policy.js`, `config/parameters.yaml`, `docs/references/references.yaml` (R50), `tests/test_projects.py`, `tests/test_dials.py`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

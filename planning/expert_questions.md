@@ -79,6 +79,44 @@ upzoning effects, including Auckland's ([profile](https://luskin.ucla.edu/profil
 4. *(list #9)* **Land after an upzoning.** When 2-6 homes become allowed on a single-family lot, how much of
    the gain shows up in land prices, and how fast? Does Auckland's experience say how much is left for building?
 
+**Answers (office hours; Jacob's notes, shared 2026-11-20; meeting date to add).** Paraphrased from notes, not
+quotes. None of these is a number the model can use yet; each points to evidence or a change to consider.
+
+- **Uptake (#1).** Carrying a rate from another place is fair *if the new place has no "poison pill"*: a rule
+  that blocks the reform in practice. Examples he gave:
+  - **California's SB 9:** about 20 projects in its first year, partly because the owner had to live in one
+    of the units. Evidence for the low end of middle-housing uptake.
+  - **Building codes:** in Los Angeles, buildings of up to 4 homes stay under the residential code. Larger
+    buildings move to the commercial code, which costs much more ("the 4 to 20 gap"). *To check for Arizona:
+    the model prices 5-6 home buildings at the same cost ratio as 3-4.*
+
+  He also described Los Angeles builders using existing duplex zoning for "double duplexes" with many small
+  units, and stacked ADUs: the same built form reached by another legal route.
+- **Demand (#1).** California homeowners want to build ADUs; the opposition comes from neighbours, who
+  write to local politicians. High interest rates have held back the ADU startups and the companies that
+  finance them. Most Americans aspire to own a single-family home, and there is a stigma against middle
+  housing. ADUs are cheaper per home and a way into some neighbourhoods, but have no huge effect on overall
+  supply; their value is showing that more density "is not the end of the world". New building follows money:
+  demand is in existing, higher-income neighbourhoods, where resistance is strongest.
+- **A cost cut against a price rise (#4).** No direct answer recorded. Related: quantify the benefit of
+  *shorter permitting timelines* (time is a cost). See Gabriel and Kung on development approvals (UCLA
+  Anderson, 2024).
+- **Implementation (#13).** How much a state law delivers depends on how much the state lets cities modify
+  or defer it. Cities defer when they can, under pressure from residents. Under California's eight-year
+  housing targets, cities have zoned unlikely sites (such as libraries) to meet the mandate. Example: SB 79,
+  which upzones near frequent transit; cities could defer or write their own plans, and some shifted density
+  between parcels (Culver City). *To ask Mark: how much room do HB 2720 and HB 2721 give Arizona cities to
+  delay or narrow them?* Paper: escholarship.org/uc/item/6fn5g105.
+- **Land after an upzoning (#9).** Upzoning one parcel in a high-demand area raises its land price more than
+  upzoning broadly, as the scenarios do. For Auckland, Greenaway-McGrevy is the person to read. Vincent Rollet
+  on zoning capacity in New York: larger buildings have economies of scale (vrollet.github.io/files/city_structure.pdf).
+- **As a judge.** He would want a submission that is ambitious, innovative and exciting, but grounded in
+  reality.
+- **Also mentioned:** Culdesac, a car-free walkable neighbourhood in Tempe (culdesac.com); unbundling
+  parking (renting it separately) is generally good; the cost of inclusionary zoning (Kouchekinia, UC Irvine,
+  2026); ADU builders Abodu and ADU Geeks; it would be interesting to compare building costs in Arizona and
+  California.
+
 ### Leah Brooks (office hours; urban economics and local public finance, not Arizona-specific)
 
 Professor of Public Policy and Public Administration, George Washington University; urban economics, local

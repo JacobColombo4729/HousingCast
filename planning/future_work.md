@@ -19,6 +19,24 @@ for now. When picked up, it runs through every part, like the other reforms:
   sliders: "Projects where the minimum binds", "Parking cost saved per home"), the Pro Forma, the
   Research results and the Home tiles.
 
+## To do: public sentiment analysis (Jacob, 2026-11-20)
+
+**Jacob wants public sentiment analysis in the research, and perhaps in other parts of the project.**
+Prompted by office hours with Paavo Monkkonen (`planning/expert_questions.md`, his answers): neighbours,
+not would-be builders, are often what holds back ADUs and middle housing, by writing to local politicians and
+pressing cities to delay or narrow state laws. The model today counts what a reform allows and whether
+projects pay for themselves, but not whether residents and cities resist it.
+
+Not yet decided:
+
+- **Where it goes.** At least the Research tab, as context for the uptake and implementation assumptions.
+  Possibly elsewhere, for example as evidence for an implementation dial (how fully cities carry out a state
+  law) or in county notes.
+- **What to measure, and from what data.** To choose. Any source has to meet the challenge's data rules
+  (downloadable by script, free, no account) and must not bring personal data into the repository: public
+  comments and meeting records carry names, so only counts or summaries could be kept.
+- **How it enters the numbers, if at all.** Evidence beside the results, or an input to the model.
+
 ## A local AI assistant in the dashboard (removed by D-123)
 
 **What it was.** Mockup v4 had an "Ask AI" sidebar and a Chat tab. A small open-licensed language
