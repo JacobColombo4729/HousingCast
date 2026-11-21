@@ -1,6 +1,6 @@
 # Design
 
-Design work for the HousingCast dashboard. Mockups are prototypes for deciding how the dashboard looks and behaves; the current one, v5, is becoming the real policy, evidence and project views (D-111, PRIORITY_QUEUE item 4).
+Design work for the HousingCast dashboard. Mockups are prototypes for deciding how the dashboard looks and behaves; the current one, v5, is becoming the real policy, evidence and project views (D-111).
 
 ## Mockup v5
 

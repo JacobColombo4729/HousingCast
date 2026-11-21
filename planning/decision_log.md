@@ -1213,6 +1213,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy.
 - **Where:** `notebooks/17_floor_area_ratio.ipynb`, `src/housing_model/projects.py`, notebook 12 and `assemble.py` (lot area exported), `design/export_scenarios.py`, `design/mockups/v5/js/dials.js` and `policy.js`, `config/parameters.yaml`, `docs/references/references.yaml` (R50), `tests/test_projects.py`, `tests/test_dials.py`.
 
+### D-149 · The priority queue moves to planning/, with a Next task; "homes" in prose
+- **Date:** 2026-11-21 · **Decided by:** Jacob · **Amends:** D-108
+- **Decision:** `PRIORITY_QUEUE.md` moves to `planning/priority_queue.md`. It lists every task, small ones included, with numbered steps for larger ones, and opens with a single **Next** task: the answer when Jacob asks "What's next?". It is updated as ideas arise, each placed by importance and dependency. In prose for readers the project writes "homes"; "unit" stays only where it is the precise term (Census building types, the Handbook's quoted definitions, "accessory dwelling units", a study's own measure).
+- **Why:** one place for planning documents; a queue that always says what to do next; plain words for readers without losing precise terms.
+- **Reversibility:** easy.
+- **Where:** `planning/priority_queue.md`, `CLAUDE.md`, `config/agent_schedule.yaml`; the wording pass in `design/mockups/v5/js/`, `docs/`, `notebooks/` and `config/parameters.yaml`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

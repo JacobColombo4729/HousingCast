@@ -7,7 +7,7 @@
 # states) no longer matches the model, and was retired by D-111 and D-117. It is kept, unchanged, at
 # planning/plan_v4/preregistration_v1.yaml, and git history shows when it was written.
 #
-# What version 2 will hold (PRIORITY_QUEUE item 9): the ADU check, which tests the cost engine on
+# What version 2 will hold (planning/priority_queue.md, E2): the ADU check, which tests the cost engine on
 # Arizona ADU permits from cities and years the model has not seen (Phoenix, Tucson, Queen Creek, or
 # permits issued after the model is fixed), with its measure and pass mark. Mesa and Tempe, already
 # seen, may tune the model but not test it (D-111). Every check reports its numbers whether it passes

@@ -23,7 +23,7 @@ GEO_DIR holds us-atlas 3.0.1 `states-10m.json` and `counties-10m.json`
                                         home per county through the pro forma (D-119)
 
 Everything here is real data or the model's output. The scenario results the page shows are still
-computed in the page (illustrative) until the engine writes them (PRIORITY_QUEUE item 4).
+computed in the page (illustrative) until the engine writes them (planning/priority_queue.md).
 Uses PyYAML and openpyxl (requirements.txt) and the model in src/.
 """
 
