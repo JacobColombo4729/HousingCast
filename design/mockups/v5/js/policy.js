@@ -25,7 +25,7 @@ const POLICY = (function(){
   const kind = f => READY.has(f) ? "ready" : ROUGH[f] ? "rough" : "none";
   const usable = f => READY.has(f) || (!!ROUGH[f] && loaded(f));
   const STATUS = {ready: ["Includes state law", "var(--accent)", ""],
-                  rough: ["Limited sample: national data only",  "color-mix(in srgb, var(--data) 40%, var(--surface))", "color:var(--ink)"],
+                  rough: ["Limited sample: national data only",  "color-mix(in srgb, #8fae8b 45%, var(--surface))", "color:var(--ink)"],
                   none: ["Forecast only", "var(--role-none)", "color:var(--ink-2)"]};
   const pill = (f, short) => { const [t, bg, extra] = STATUS[kind(f)]; return `<span class="pill" style="background:${bg};${extra}">${short ? t.split(":")[0] : t}</span>`; };
   /** Load a rough state's two files (its map and baseline, its scenario results), then call done(ok). */
@@ -111,7 +111,7 @@ const POLICY = (function(){
   function drawCards(){
     const el=document.getElementById("policies");
     el.innerHTML = DIALS.KEYS.map(k=>`<div class="policy" role="button" tabindex="0" style="--pc:var(${INFO[k].color});cursor:default" aria-pressed="${selected.includes(k)}" data-p="${k}">
-      <span class="tick" style="cursor:pointer" title="Show on the chart">${selected.includes(k)?"✓":""}</span><div class="pn">${esc(longName(k))}</div>${kind(st().fips)==="rough"?`<span class="pill" style="background:color-mix(in srgb, var(--data) 40%, var(--surface));color:var(--ink);font-size:11px" title="Built from national sources only. Arizona and New Mexico add their state laws and local data; this state does not. Where its laws already allow ADUs or middle housing, those results are likely too high.">National data only</span>`:""}<div class="pd">${INFO[k].desc}</div>
+      <span class="tick" style="cursor:pointer" title="Show on the chart">${selected.includes(k)?"✓":""}</span><div class="pn">${esc(longName(k))}</div>${kind(st().fips)==="rough"?`<span class="pill" style="background:color-mix(in srgb, #8fae8b 45%, var(--surface));color:var(--ink);font-size:11px" title="Built from national sources only. Arizona and New Mexico add their state laws and local data; this state does not. Where its laws already allow ADUs or middle housing, those results are likely too high.">National data only</span>`:""}<div class="pd">${INFO[k].desc}</div>
       <div class="pv" id="pv-${k}"></div><div class="pr" id="prr-${k}"></div><div class="pr" id="pdef-${k}"></div>
       <details class="estdrop" data-k="${k}"><summary>Adjust the reform</summary><div class="sliders" style="margin-top:10px">${REFORM_DIALS[k].map(d=>dial(k,d,false)).join("")}</div>
         <button class="btn ghost small" data-reset-law="${k}" style="margin-top:10px">Reset to the challenge's scenario</button></details></div>`).join("");
@@ -231,7 +231,7 @@ const POLICY = (function(){
   /** Write the tab's page structure (state picker, state bar, year buttons, map, this-year panel, county table). */
   function shell(){
     // Arizona and New Mexico first, highlighted; every other state is a limited sample (national data only).
-    const opt = s => `<option value="${s.fips}"${READY.has(s.fips)?' style="background:color-mix(in srgb, var(--accent) 14%, var(--surface));font-weight:600"':""}>${s.name}${READY.has(s.fips)?" · state law and local data":ROUGH[s.fips]?" · limited sample":""}</option>`;
+    const opt = s => `<option value="${s.fips}"${READY.has(s.fips)?' style="background:color-mix(in srgb, var(--accent) 14%, var(--surface));font-weight:600"':""}>${s.name}${READY.has(s.fips)?" · full model":ROUGH[s.fips]?" · limited sample":""}</option>`;
     const stateOpts = `<optgroup label="Full model: state law and local data">${US_LIST.filter(s=>READY.has(s.fips)).map(opt).join("")}</optgroup>`+
       `<optgroup label="Limited sample: national data only">${US_LIST.filter(s=>!READY.has(s.fips)).map(opt).join("")}</optgroup>`;
     document.getElementById("tab-policy").innerHTML = `
@@ -253,7 +253,7 @@ const POLICY = (function(){
     <span class="row" style="gap:6px"><span class="xb-l">Economic scenario</span><span class="seg" role="group" aria-label="Economic scenario (coming)" title="Coming soon"><button disabled>Unfavorable</button><button disabled aria-pressed="true">Baseline</button><button disabled>Favorable</button></span><span class="foot" style="margin:0">coming</span></span>
     <span class="row" style="gap:6px"><span class="xb-l">Unit</span><span class="seg" role="group" aria-label="Map unit" id="map-unit"><button data-u="total" aria-pressed="true">Total</button><button data-u="net" aria-pressed="false">Net</button><button data-u="percent" aria-pressed="false" title="Homes permitted under the reform against the baseline (each county's average of its last three Census years, held steady), as a percent">Change vs. Baseline</button><button data-u="pencil" aria-pressed="false" title="What the typical project leaves (or falls short) per home, for the chosen reform">Does it pencil?</button><button data-u="why" aria-pressed="false" title="What holds homes back in each county: the law, the fees or the economics">Drivers</button><button data-u="gap" aria-pressed="false" title="How much per home the typical project is short of paying for itself">Gap to break-even</button></span></span>
   </div>
-  <div id="ex-roughnote" class="hidden" role="note" style="margin:12px 0;padding:12px 16px;border-radius:8px;border-left:6px solid var(--data);background:color-mix(in srgb, var(--data) 40%, var(--surface));color:var(--ink)"></div>
+  <div id="ex-roughnote" class="hidden" role="note" style="margin:12px 0;padding:12px 16px;border-radius:8px;border-left:6px solid #7f9f7a;background:color-mix(in srgb, #8fae8b 45%, var(--surface));color:var(--ink)"></div>
   <div id="ex-other" class="hidden"></div>
   <div id="ex-state-page">
     <section style="padding-top:4px">
@@ -357,7 +357,7 @@ const POLICY = (function(){
     both:["Both: not yet required on most lots, and the typical project would not pay","#a58cc4"],
     econ:["The economics: state law already requires it on most lots, but the typical project does not pay","#e0937a"],
     neither:["Neither: required on most lots and pays; the limit is elsewhere (owners' interest, financing, or the rules below)","#c9c4b8"],
-    na:["Not enough data","var(--rule)"]};
+    na:["Not enough data","url(#na-hatch)"]};
   // Other rules that can stand between a reform and new homes, which the model does not test yet (parking: O-18).
   const OTHER_RULES = {
     adu: ["parking minimums for the ADU", "city fees on ADUs (not in the ADU's room, which is before fees)", "owner-occupancy and size or setback rules beyond state law", "HOA covenants", "permitting time"],
@@ -386,6 +386,10 @@ const POLICY = (function(){
     const pat = azmap.append("defs").append("pattern").attr("id","small-hatch").attr("patternUnits","userSpaceOnUse").attr("width",6).attr("height",6).attr("patternTransform","rotate(45)");
     pat.append("rect").attr("width",6).attr("height",6).attr("fill","var(--surface)");
     pat.append("line").attr("x1",0).attr("y1",0).attr("x2",0).attr("y2",6).attr("stroke","var(--ink-2)").attr("stroke-width",1.5).attr("opacity",.45);
+    // Drivers: "not enough data" is cross-hatched, so it is not mistaken for the small counties' single hatch.
+    const na = azmap.select("defs").append("pattern").attr("id","na-hatch").attr("patternUnits","userSpaceOnUse").attr("width",6).attr("height",6);
+    na.append("rect").attr("width",6).attr("height",6).attr("fill","var(--surface)");
+    na.append("path").attr("d","M0,0L6,6M6,0L0,6").attr("stroke","var(--ink-2)").attr("stroke-width",1).attr("opacity",.5);
     cpaths = azmap.append("g").selectAll("path").data(geo.features).join("path")
       .attr("class","county").attr("d",path).attr("tabindex",0).attr("role","button").attr("aria-label",d=>`${(D.counties[cid(d)]||{name:"?"}).name} County`)
       .on("click",(e,d)=>toggleCounty(cid(d))).on("keydown",(e,d)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleCounty(cid(d)); } })
@@ -500,7 +504,7 @@ const POLICY = (function(){
       if(mapUnit==="why"){ el.innerHTML = `<div style="flex-basis:100%"><b>Drivers: the law, the fees or the economics</b>, for ${scn}${set}. ${mapScn==="fee" ? "The fees: do today's fees stop the typical new house from paying for itself? The economics: is it short even with the cut?" : "The law: does current state law already require cities to allow it on at least half the county's single-family lots (state laws in the side panel)? The economics: does the typical project pay for itself at today's costs and values? "}${READY.has(st().fips)?"":" <i>This state's law is not yet researched, so no lot counts as covered.</i>"}</div>`+
         WHY_ALL.map(k=>{ const can=WHY_FOR().includes(k), here=can && M.COUNTY_IDS.some(c=>whyCat(c)===k);
           const note = !can ? (k==="fees" ? " (fee cut only)" : " (ADUs and 2-6 homes only)") : here ? "" : " (no county here)";
-          return `<div style="flex-basis:100%;display:flex;gap:6px;align-items:center;margin-top:5px;${can?"":"opacity:.45"}"><i style="width:12px;height:12px;border-radius:3px;background:${WHY[k][1]};flex:none"></i><span>${whyLabel(k)}${note}</span></div>`; }).join("")+
+          return `<div style="flex-basis:100%;display:flex;gap:6px;align-items:center;margin-top:5px;${can?"":"opacity:.45"}"><i style="width:12px;height:12px;border-radius:3px;background:${k==="na"?"repeating-linear-gradient(45deg,var(--ink-2) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,var(--ink-2) 0 1px,transparent 1px 4px)":WHY[k][1]};${k==="na"?"opacity:.6;border:1px solid var(--rule);":""}flex:none"></i><span>${whyLabel(k)}${note}</span></div>`; }).join("")+
         `<div style="flex-basis:100%;margin-top:8px;color:var(--ink-2)"><b>Also in the way, not yet tested:</b> ${OTHER_RULES[mapScn].join("; ")}. Where they bind, a county shown as "the economics" or "neither" may be held back by these rules instead.</div>`; return; }
       if(mapUnit==="pencil"){ const m=CSCALE.domain()[2];
         el.innerHTML = `<div><b>What ${what} leaves per home</b> after land, construction and soft costs, under <b>${scn}</b>${set}${mapScn==="fee"?"":", before fees"}</div>
@@ -559,7 +563,7 @@ const POLICY = (function(){
   function drawThisYear(){
     if(year===FIVE){ const D=st(), [lo,hi]=M.stateBaseRange(), el=document.getElementById("thisyear");
       el.innerHTML = `<div class="kicker">Five years</div><div class="yr">${O}-${END}</div>
-        <span class="chap" style="background:rgba(44,123,182,.12);color:#2c6fa3">Forecast, current law</span>
+        <span class="chap" style="background:rgba(44,123,182,.12);color:#2c6fa3">${kind(D.fips)==="rough"?"Forecast, limited sample":"Forecast, full model"}</span>
         <dl><dt>${esc(D.name)}, homes permitted, five years</dt><dd>${fmt0(r50(d3.sum(M.fut(), M.stateBaseline)))}</dd><dt>A year, on average</dt><dd>${fmt0(r50(M.stateBaseLevel()))}</dd><dt>Range for a typical year</dt><dd>${fmt0(r50(lo))} to ${fmt0(r50(hi))}</dd></dl>
         <p class="foot">Pick a year above to see one year at a time. What each reform would add: the policy scenario menu, the <a href="#research/results">Research tab</a>, or click a county.</p>${lawAndHow()}`;
       return; }
@@ -664,7 +668,7 @@ const POLICY = (function(){
     svg.append("g").attr("pointer-events","none").selectAll("path").data(geo.features.filter(f=>PRECEDENTS[f.id])).join("path")
       .attr("d",path).attr("fill","url(#prechatch)").attr("stroke","var(--ink)").attr("stroke-width",1.2);
     document.getElementById("ex-uslegend").innerHTML = ["ready","rough"].map(k=>`<span><i style="background:${STATUS[k][1]}"></i>${STATUS[k][0]}</span>`).join("")+
-      `<span><i style="background:repeating-linear-gradient(45deg,var(--ink) 0 2px,transparent 2px 6px);opacity:.7"></i>Reform precedent we analysed (${Object.keys(PRECEDENTS).map(f=>nameOf(f)).join(", ")}): its results set our uptake rates</span>`;
+      `<span><i style="background:repeating-linear-gradient(45deg,var(--ink) 0 2px,transparent 2px 6px);opacity:.7"></i>Reform precedent we analysed (${Object.keys(PRECEDENTS).map(f=>nameOf(f)).join(", ")})</span>`;
   }
   let collapsed=false;
   function pick(f){ collapsed=true; location.hash="policy/"+f; setTimeout(()=>document.getElementById("xbar").scrollIntoView({behavior:"smooth",block:"start"}),30); }
