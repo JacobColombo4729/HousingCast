@@ -117,8 +117,8 @@ RENDER.audit = function(){
     ["Denser near light rail", "About 177 more (30%)", "Not modelled"],
     ["No parking minimums", "About 210 more (35%)", "Not modelled"]];
   document.getElementById("tab-audit").innerHTML = `<div class="wrap">
-  <section><div class="kicker">Audit</div><h1>Audit</h1>
-    <p class="dek">How to check HousingCast's numbers. The judges' check is being built; this page starts with the tool that was the foundation for our simulator's design, and how the two compare.</p></section>
+  <section><div class="kicker">Audit</div><h1 style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">Audit <span class="pill" style="background:var(--rule);color:var(--ink-2);font-family:var(--sans, system-ui);font-size:14px;font-weight:600">Full audit coming soon</span></h1>
+    <p class="dek">How to check HousingCast's numbers. Full audit testing, a step-by-step check judges can run against every published number, is coming soon. Until then, this page starts with the tool that was the foundation for our simulator's design, and how the two compare.</p></section>
   <section id="audit-terner"><h2>Our foundation: the Terner Housing Policy Simulator</h2>
     <p>Our simulator was inspired by Terner Labs' <a href="https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/" target="_blank" rel="noopener">Housing Policy Simulator</a>, which was the foundation for its design. We took its kind of engine, whether a project pencils, and its map design as that foundation, then built our own model, open source and statewide, around a different question: <b>what is the real cash value of each housing reform, and which delivers the most?</b> Terner forecasts how a city's parcels respond to policy; HousingCast prices each reform for the legislator and the developer. Where both cover a reform, the results are compared here, gaps included.</p>
     <div class="tablewrap"><table style="table-layout:fixed;width:100%"><colgroup><col style="width:16%"><col style="width:42%"><col style="width:42%"></colgroup>
