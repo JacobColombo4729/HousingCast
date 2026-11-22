@@ -32,7 +32,7 @@ HousingCast needs no environment variables.
 
 ## Data
 
-Run `bash scripts/get_data.sh` from the repository root. It downloads 16 public datasets (Census Bureau, FHFA, Freddie Mac, FFIEC, California HCD, the cities of Mesa, Tempe and Seattle, the League of Arizona Cities and Towns and the Maricopa County Assessor) into `data/raw/`, which git ignores. No accounts or keys are needed; personal details in permit and parcel files are dropped as they download. The dashboard's data files in `design/mockups/v5/data/` are already built, so the tool runs without this step. The list of datasets is `config/datasets.yaml`; sources, licences and cleaning steps are in [docs/DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md).
+Run `bash scripts/get_data.sh` from the repository root. It downloads 25 public datasets (Census Bureau, HUD, the Bureau of Labor Statistics, FHFA, Freddie Mac, FFIEC, California HCD, the cities of Mesa, Tempe and Seattle, the League of Arizona Cities and Towns, the Maricopa and Pima County Assessors, Zillow, the International Code Council and the National Association of Home Builders) into `data/raw/`, which git ignores. No accounts or keys are needed; personal details in permit and parcel files are dropped as they download. The dashboard's data files in `design/mockups/v5/data/` are already built, so the tool runs without this step. The list of datasets is `config/datasets.yaml`; sources, licences and cleaning steps are in [docs/DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md).
 
 ## Documentation
 

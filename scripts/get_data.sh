@@ -506,4 +506,235 @@ if n == 0:
   fi
 done
 
+# --- 12. Arizona cost layer (queue E8): sales, rents, wages, published cost shares ---
+# Inputs for a more detailed Arizona layer on top of the national cost engine. Personal fields are
+# never written to disk: buyers' and sellers' names and addresses and deed numbers are dropped, and
+# parcel numbers become the same one-way key as section 9, so sales join the Residential Master.
+# No city permit records are downloaded here (the Arizona blind test, D-111).
+UA="Mozilla/5.0 (HousingCast data script)"
+AZ_COUNTY_FIPS="04001 04003 04005 04007 04009 04011 04012 04013 04015 04017 04019 04021 04023 04025 04027"
+QCEW_YEARS="${QCEW_YEARS:-2024 2025}"
+PIMA_SALE_YEARS="${PIMA_SALE_YEARS:-2023 2024 2025 2026}"
+mkdir -p "$DATA_DIR/az_cost_layer"/{maricopa_sales,pima_sales,hud_safmr,zillow_zori,qcew,icc_bvd,nahb_cost}
+
+# 12a. Maricopa County Assessor: sales affidavits (every recorded sale; free on the Data Downloads page).
+echo "== Maricopa County Assessor: sales affidavits"
+mcs="$DATA_DIR/az_cost_layer/maricopa_sales/maricopa_sales.csv"
+mcs_url="https://www.arcgis.com/sharing/rest/content/items/f3484c72a938497286adc4e5de7e9963/data"
+if need "$mcs"; then
+  echo "  $(relpath "$mcs")"
+  curl -fsSL --retry 3 --retry-delay 2 -A "$UA" -o "$TMP/mcs.zip" "$mcs_url"
+  python3 -I - "$TMP/mcs.zip" "$mcs.part" <<'PY'
+import csv, hashlib, io, sys, zipfile
+src, dest = sys.argv[1], sys.argv[2]
+keep = ["SALEDATE_MMYYYY", "SALEPRICE", "DEEDTYPE", "PROPERTYTYPECODE", "PROPERTYTYPEDESCRIPTION", "SITUSCITY",
+        "SITUSZIP", "FINANCETYPECODE", "PARTIALINTERESTINDICATOR", "MULTIPARCELINDICATOR", "NUMBEROFPARCELS",
+        "BUY_SELLRELATIONSHIPINDICATOR", "OWNEROCCUPANCYINDICATOR", "ASSESSORCODE", "ASSESSORCODEDESCRIPTION",
+        "PERSONALPROPERTYINDICATOR"]
+outer = zipfile.ZipFile(src)
+inner = zipfile.ZipFile(io.BytesIO(outer.read(next(n for n in outer.namelist() if n.endswith(".zip")))))
+rows = csv.DictReader(io.TextIOWrapper(inner.open("Data/Sales_Affidavits.txt"), encoding="latin-1"), delimiter="|")
+if rows.fieldnames is None or not set(keep + ["PARCELNUMBER"]) <= set(rows.fieldnames):
+    sys.exit("error: expected columns missing; the Assessor's file may have changed")
+n = 0
+with open(dest, "w", newline="", encoding="utf-8") as out:
+    w = csv.writer(out)
+    w.writerow(["site_key"] + keep)
+    for r in rows:
+        p = (r["PARCELNUMBER"] or "").strip()
+        key = hashlib.sha256(p.encode()).hexdigest()[:16] if p else ""
+        w.writerow([key] + [(r[c] or "").strip() for c in keep])
+        n += 1
+print(f"    kept {n} sales; names, addresses and deed numbers dropped")
+PY
+  mv "$mcs.part" "$mcs"
+  log "$mcs" "$mcs_url"
+fi
+
+# 12b. Pima County Assessor: affidavits of sales by tax year, and its residential sales summaries.
+echo "== Pima County Assessor: affidavits of sales and economic-district summaries"
+for year in $PIMA_SALE_YEARS; do
+  dest="$DATA_DIR/az_cost_layer/pima_sales/pima_sales_${year}.csv"
+  url="https://www.asr.pima.gov/Downloads/Data/sales/${year}//SALE${year}.ZIP"
+  if need "$dest"; then
+    echo "  $(relpath "$dest")"
+    curl -fsSL --retry 3 --retry-delay 2 -A "$UA" -o "$TMP/pima_sale.zip" "$url"
+    python3 -I - "$TMP/pima_sale.zip" "$dest.part" <<'PY'
+import csv, hashlib, io, sys, zipfile
+src, dest = sys.argv[1], sys.argv[2]
+z = zipfile.ZipFile(src)
+name = next(n for n in z.namelist() if n.lower().endswith(".csv"))  # the zip also holds disclaim.txt
+rows = csv.DictReader(io.TextIOWrapper(z.open(name), encoding="latin-1"))
+if rows.fieldnames is None or "Parcel" not in rows.fieldnames or "SalePrice" not in rows.fieldnames:
+    sys.exit("error: expected columns missing; the Assessor's file may have changed")
+keep = [c for c in rows.fieldnames if c not in ("Parcel", "SequenceNum")]
+n = 0
+with open(dest, "w", newline="", encoding="utf-8") as out:
+    w = csv.writer(out)
+    w.writerow(["site_key"] + keep)
+    for r in rows:
+        p = (r["Parcel"] or "").strip()
+        w.writerow([hashlib.sha256(p.encode()).hexdigest()[:16] if p else ""] + [(r[c] or "").strip() for c in keep])
+        n += 1
+print(f"    kept {n} sales; parcel numbers keyed one way")
+PY
+    mv "$dest.part" "$dest"
+    log "$dest" "$url"
+  fi
+done
+for name in 2022_SfrTwnMedSaleValue 2023_Residential_EcoDist_Stats 2024_Residential_EcoDist_Stats \
+            2025_Residential_EcoDist_Stats 2026_Residential_EcoDist_Stats 2027_Residential_EcoDist_Stats; do
+  dest="$DATA_DIR/az_cost_layer/pima_sales/pima_${name}.pdf"
+  url="https://www.asr.pima.gov/Downloads/PropData/${name}.pdf"
+  if need "$dest"; then
+    echo "  $(relpath "$dest")"
+    curl -fsSL --retry 3 --retry-delay 2 -A "$UA" -o "$dest.part" "$url" && mv "$dest.part" "$dest" && log "$dest" "$url"
+  fi
+done
+
+# 12c. HUD Small Area Fair Market Rents, FY2026, by ZIP code area (HUD's open data portal).
+echo "== HUD Small Area Fair Market Rents"
+safmr="$DATA_DIR/az_cost_layer/hud_safmr/hud_safmr_fy2026.csv"
+safmr_url="https://hudgis-hud.opendata.arcgis.com/api/download/v1/items/6458c67bad2a4cc7aa97514ef7ba8a0e/csv?layers=1"
+if need "$safmr"; then
+  echo "  $(relpath "$safmr")"
+  curl -fsSL --retry 3 --retry-delay 2 -A "$UA" -o "$safmr.part" "$safmr_url"
+  mv "$safmr.part" "$safmr"
+  log "$safmr" "$safmr_url"
+fi
+
+# 12d. Zillow Observed Rent Index (ZORI), smoothed, all homes, by ZIP and county; configured states only.
+echo "== Zillow Observed Rent Index"
+for geo in Zip County; do
+  dest="$DATA_DIR/az_cost_layer/zillow_zori/zillow_zori_$(echo "$geo" | tr "[:upper:]" "[:lower:]").csv"
+  url="https://files.zillowstatic.com/research/public_csvs/zori/${geo}_zori_uc_sfrcondomfr_sm_month.csv"
+  if need "$dest"; then
+    echo "  $(relpath "$dest")"
+    curl -fsSL --retry 3 --retry-delay 2 -A "$UA" "$url" | python3 -I -c '
+import csv, sys
+r = csv.reader(sys.stdin); header = next(r)
+col = header.index("State")
+with open(sys.argv[1], "w", newline="") as out:
+    w = csv.writer(out); w.writerow(header); n = 0
+    for row in r:
+        if row[col] in ("AZ", "NM"):
+            w.writerow(row); n += 1
+if n == 0:
+    sys.exit("error: no Arizona or New Mexico rows")
+print(f"    kept {n} rows (AZ, NM)")
+' "$dest.part"
+    mv "$dest.part" "$dest"
+    log "$dest" "$url"
+  fi
+done
+
+# 12e. BLS Quarterly Census of Employment and Wages: construction pay in Arizona's counties, the state and the U.S.
+echo "== BLS QCEW: construction employment and pay"
+for year in $QCEW_YEARS; do
+  dest="$DATA_DIR/az_cost_layer/qcew/qcew_construction_${year}.csv"
+  if need "$dest"; then
+    echo "  $(relpath "$dest")"
+    : > "$dest.part"
+    for area in US000 04000 $AZ_COUNTY_FIPS; do
+      url="https://data.bls.gov/cew/data/api/${year}/a/area/${area}.csv"
+      curl -fsSL --retry 3 --retry-delay 2 -A "$UA" "$url" | python3 -I -c '
+import csv, os, sys
+keep = {"10", "23", "236", "2361", "236115", "236116", "236117", "236118", "238"}
+r = csv.DictReader(sys.stdin)
+cols = ["area_fips", "own_code", "industry_code", "year", "disclosure_code", "annual_avg_estabs",
+        "annual_avg_emplvl", "total_annual_wages", "annual_avg_wkly_wage", "avg_annual_pay"]
+new = os.path.getsize(sys.argv[1]) == 0
+with open(sys.argv[1], "a", newline="") as out:
+    w = csv.writer(out)
+    if new:
+        w.writerow(cols)
+    for row in r:
+        if row["industry_code"] in keep and row["own_code"] in ("0", "5"):
+            w.writerow([row[c] for c in cols])
+' "$dest.part"
+    done
+    mv "$dest.part" "$dest"
+    log "$dest" "https://data.bls.gov/cew/data/api/${year}/a/area/{US000,04000,${AZ_COUNTY_FIPS// /,}}.csv"
+  fi
+done
+
+# 12f. Published cost shares: ICC Building Valuation Data (Feb 2023, the latest ICC posts free) and
+# NAHB's Cost of Constructing a Home (2024 survey). National; used for ratios and shares only.
+echo "== ICC Building Valuation Data and NAHB Cost of Constructing a Home"
+for pair in "icc_bvd/icc_bvd_feb2023.pdf https://www.iccsafe.org/wp-content/uploads/BVD-BSJ-FEB23.pdf" \
+            "nahb_cost/nahb_cost_of_constructing_2024.pdf https://nahb.org/-/media/AB4EFC742624475A97A0A62189986FF8.ashx"; do
+  set -- $pair
+  dest="$DATA_DIR/az_cost_layer/$1"
+  if need "$dest"; then
+    echo "  $(relpath "$dest")"
+    curl -fsSL --retry 3 --retry-delay 2 -A "$UA" -o "$dest.part" "$2" && mv "$dest.part" "$dest" && log "$dest" "$2"
+  fi
+done
+
+# 12g. Land and building cost by parcel: Maricopa's Land Components (lot size, zoning, location and
+# utilities, no values) and Pima's land values by parcel and residential cost tables (the Assessor's
+# replacement cost new for each building and its components). Appraisers' names and phone numbers in
+# Pima's land file are dropped; parcel numbers become the one-way key used above.
+echo "== Maricopa Land Components; Pima land values and residential cost tables"
+mkdir -p "$DATA_DIR/az_cost_layer"/{maricopa_land,pima_cost}
+mlc="$DATA_DIR/az_cost_layer/maricopa_land/maricopa_land_components.csv"
+mlc_url="https://www.arcgis.com/sharing/rest/content/items/efa5c41c405e432e9162459ad2589d16/data"
+if need "$mlc"; then
+  echo "  $(relpath "$mlc")"
+  curl -fsSL --retry 3 --retry-delay 2 -A "$UA" -o "$TMP/mlc.zip" "$mlc_url"
+  python3 -I - "$TMP/mlc.zip" "$mlc.part" <<'PY'
+import csv, hashlib, io, sys, zipfile
+src, dest = sys.argv[1], sys.argv[2]
+rows = csv.DictReader(io.TextIOWrapper(zipfile.ZipFile(src).open("Data/Land_Components.txt"), encoding="latin-1"), delimiter="|")
+if rows.fieldnames is None or "PARCELNUMBER" not in rows.fieldnames or "LANDSQUAREFEET" not in rows.fieldnames:
+    sys.exit("error: expected columns missing; the Assessor's file may have changed")
+keep = [c for c in rows.fieldnames if c != "PARCELNUMBER"]
+n = 0
+with open(dest, "w", newline="", encoding="utf-8") as out:
+    w = csv.writer(out)
+    w.writerow(["site_key"] + keep)
+    for r in rows:
+        p = (r["PARCELNUMBER"] or "").strip()
+        w.writerow([hashlib.sha256(p.encode()).hexdigest()[:16] if p else ""] + [(r[c] or "").strip() for c in keep])
+        n += 1
+print(f"    kept {n} parcels")
+PY
+  mv "$mlc.part" "$mlc"
+  log "$mlc" "$mlc_url"
+fi
+for spec in "Land27 PARCEL APPRAISER,PHONE" "CostResBldg27 PARID -" "CostResComp27 PARID -"; do
+  set -- $spec
+  dest="$DATA_DIR/az_cost_layer/pima_cost/pima_$(echo "$1" | tr "[:upper:]" "[:lower:]").csv"
+  url="https://www.asr.pima.gov/Downloads/Data/realprop/2027/noticeval/$1.ZIP"
+  if need "$dest"; then
+    echo "  $(relpath "$dest")"
+    curl -fsSL --retry 3 --retry-delay 2 -A "$UA" -o "$TMP/pima_cost.zip" "$url"
+    python3 -I - "$TMP/pima_cost.zip" "$dest.part" "$2" "$3" <<'PY'
+import csv, hashlib, io, sys, zipfile
+src, dest, parcel, drop = sys.argv[1], sys.argv[2], sys.argv[3], set(sys.argv[4].split(",")) - {"-"}
+z = zipfile.ZipFile(src)
+name = next(n for n in z.namelist() if n.lower().endswith(".csv"))
+reader = csv.reader(io.TextIOWrapper(z.open(name), encoding="latin-1"))
+header = [h.strip() for h in next(reader)]
+if parcel not in header:
+    sys.exit("error: expected columns missing; the Assessor's file may have changed")
+keep = [i for i, h in enumerate(header) if h != parcel and h not in drop]
+pi = header.index(parcel)
+n = 0
+with open(dest, "w", newline="", encoding="utf-8") as out:
+    w = csv.writer(out)
+    w.writerow(["site_key"] + [header[i] for i in keep])
+    for row in reader:
+        if len(row) < len(header):
+            continue
+        p = row[pi].strip()
+        w.writerow([hashlib.sha256(p.encode()).hexdigest()[:16] if p else ""] + [row[i].strip() for i in keep])
+        n += 1
+print(f"    kept {n} rows")
+PY
+    mv "$dest.part" "$dest"
+    log "$dest" "$url"
+  fi
+done
+
 echo "Done. Download log: $(relpath "$LOG")"

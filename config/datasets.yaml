@@ -163,3 +163,81 @@ datasets:
     license: Public domain (U.S. federal government work)
     category: public
     card: econ-data
+
+  # Arizona cost layer (queue E8), downloaded 2026-11-22. No card yet: a dataset is listed on the
+  # Simulator only once the model uses it.
+  - name: Maricopa County Assessor sales affidavits (Arizona layer)
+    publisher: Maricopa County Assessor's Office (Data Downloads, open data portal)
+    url: https://mcassessor.maricopa.gov/page/data_sales/
+    files: data/raw/az_cost_layer/maricopa_sales/
+    vintage: Every recorded sale on file at the access date; buyers' and sellers' names and addresses and deed numbers dropped at download, parcel numbers replaced by the same one-way key as the Residential Master
+    license: No licence stated; free to download and provided "as is" (Assessor's Data Downloads FAQ); to confirm
+    category: state-provided
+    place: arizona
+
+  - name: Pima County Assessor affidavits of sales and residential sales summaries (Arizona layer)
+    publisher: Pima County Assessor's Office
+    url: https://asr.pima.gov/download
+    files: data/raw/az_cost_layer/pima_sales/
+    vintage: Affidavits of sales for tax years 2023 to 2026 (the file names no buyers or sellers; parcel numbers replaced by a one-way key); economic-district summaries 2022 to 2027
+    license: No licence stated; "created for public use" with a no-warranty disclaimer (Assessor's download page); to confirm
+    category: state-provided
+    place: arizona
+
+  - name: Maricopa County Assessor Land Components (Arizona layer)
+    publisher: Maricopa County Assessor's Office (Data Downloads, open data portal)
+    url: https://mcassessor.maricopa.gov/page/data_sales/
+    files: data/raw/az_cost_layer/maricopa_land/
+    vintage: Every parcel at the access date; lot size, city zoning, location features and utilities (the file holds no land values); parcel numbers replaced by the one-way key
+    license: No licence stated; free to download and provided "as is" (Assessor's Data Downloads FAQ); to confirm
+    category: state-provided
+    place: arizona
+
+  - name: Pima County Assessor land values by parcel and residential cost tables (Arizona layer)
+    publisher: Pima County Assessor's Office
+    url: https://asr.pima.gov/download
+    files: data/raw/az_cost_layer/pima_cost/
+    vintage: Tax year 2027 notice-of-value files (coverage to check against all parcels); land full cash value by parcel, and each residential building's replacement cost new, living area, units, grade and year built; appraisers' names and phone numbers dropped, parcel numbers replaced by a one-way key
+    license: No licence stated; "created for public use" with a no-warranty disclaimer (Assessor's download page); to confirm
+    category: state-provided
+    place: arizona
+
+  - name: HUD Small Area Fair Market Rents, FY2026
+    publisher: U.S. Department of Housing and Urban Development (HUD open data portal)
+    url: https://hudgis-hud.opendata.arcgis.com/datasets/HUD::safmr-table-1
+    files: data/raw/az_cost_layer/hud_safmr/
+    vintage: Fiscal year 2026 (October 2025 to September 2026), by ZIP code tabulation area and bedrooms
+    license: Public domain (U.S. federal government work)
+    category: public
+
+  - name: Zillow Observed Rent Index (ZORI), smoothed, all homes
+    publisher: Zillow Research
+    url: https://www.zillow.com/research/data/
+    files: data/raw/az_cost_layer/zillow_zori/
+    vintage: Monthly from 2015 to the access date, by ZIP code and county; Arizona and New Mexico rows kept
+    license: Free for public use with clear attribution to Zillow, under Zillow's Terms of Use; to confirm
+    category: third-party
+
+  - name: Quarterly Census of Employment and Wages, construction industries
+    publisher: U.S. Bureau of Labor Statistics
+    url: https://www.bls.gov/cew/
+    files: data/raw/az_cost_layer/qcew/
+    vintage: Annual averages 2024 and 2025 for the U.S., Arizona and its 15 counties; construction (NAICS 23, 236, 2361, 236115-236118, 238) and all industries
+    license: Public domain (U.S. federal government work)
+    category: public
+
+  - name: ICC Building Valuation Data, February 2023
+    publisher: International Code Council (Building Safety Journal)
+    url: https://www.iccsafe.org/wp-content/uploads/BVD-BSJ-FEB23.pdf
+    files: data/raw/az_cost_layer/icc_bvd/
+    vintage: February 2023, national average cost per square foot by occupancy and construction type (the latest table ICC posts free; later tables are for members)
+    license: No licence stated; ICC's copyright, posted free; used for ratios between building types only, not redistributed; to confirm
+    category: third-party
+
+  - name: NAHB Cost of Constructing a Home, 2024 survey
+    publisher: National Association of Home Builders
+    url: https://www.nahb.org/blog/2025/01/cost-to-construct-a-home-rose-significantly-over-last-two-years
+    files: data/raw/az_cost_layer/nahb_cost/
+    vintage: Survey of fall 2024, published January 2025; national shares of a new home's price (no regional breakdown)
+    license: No licence stated; NAHB's copyright, posted free; used for cost shares only, not redistributed; to confirm
+    category: third-party
