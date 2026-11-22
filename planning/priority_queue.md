@@ -13,13 +13,12 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**E2, step 0: leave one precedent out.** The first test of a reform estimate on data the model was not built
-from, which needs no new data. The uptake rates come from out-of-state reforms (Portland, Minneapolis, Seattle,
-California; notebooks 3, 4 and 6). Rebuild the rates without one of them, predict its homes permitted after its
-reform, and compare with what happened; repeat for each; report every miss, whichever way it comes out. Done when a
-notebook gives each held-out precedent's predicted against actual, with the rule for a pass written before the
-run. *Claude.* The questions for Mark Stapp (E2 step 1, E1 step 2, E5 step 4, E6 step 1) wait in
-`planning/expert_questions.md` (his questions 11-15) until the team has a way to reach him.
+**E2, step 2: choose the blind-test cities.** Pick three or four Arizona cities covered by HB 2720 whose permit
+data no one has opened (candidates: Chandler, Gilbert, Scottsdale, Glendale) and the years to test, checking each
+city's own code for an ADU rule before HB 2720 (step 1's question, while Mark Stapp cannot be reached). Then
+write ADU-CHECK's test and pass mark (step 3) and commit the predictions before anyone downloads the permits
+(step 4). *Jacob decides the cities; Claude drafts.* The questions for Mark Stapp (E2 step 1, E1 step 2, E5
+step 4, E6 step 1) wait in `planning/expert_questions.md` (his questions 11-15).
 
 ## Essentials (Jacob, 2026-11-21)
 
@@ -44,11 +43,25 @@ tightened so they are more reliable**, with evidence, not by narrowing ranges by
 **E2. Test the model on data it was not built from** (L5, D2; Jacob's top priority). The baseline is already
 tested out of sample (148,464 past five-year forecasts across every county); **no reform estimate is yet**.
 *Jacob, Claude.*
-0. **Leave one precedent out (now, no new data):** rebuild the uptake rates without Portland, Minneapolis,
-   Seattle or California in turn, predict the one left out, and compare with what happened (see Next).
+0. **Done (2026-11-22, notebook 20, rule LOO-PRECEDENT committed before the run):** passes, narrowly. Held
+   out in turn, California is predicted at 1.03 times what it measured, Seattle 0.59, Minneapolis 1.98 (just
+   inside a factor of two), Portland 0.43 (missed); 3 of 4 inside the rebuilt range. For context, the model's
+   own rates carried onto each window give 0.31-0.58 of what each place measured: the ADU and middle housing
+   uptake is probably on the low side (for D-133's review).
    Census permits undercount ADUs and middle housing (Portland's 2-4 home permits fell to 34 in 2025 while the
    city reported over 1,400 middle housing and ADU homes), so compare against each city's own counts where the
    notebooks have them.
+0b. **Leave one precedent out, version 2: more places** (after the blind-test cities are set). A separate run;
+   version 1's result stays as recorded. Name every new place, its window and the rule in
+   `config/preregistration.yaml` (LOO-PRECEDENT-2) before computing any new place's rate. First from data in hand:
+   California's cities one by one from the HCD file (one state law, so they count as one place in the pass rule),
+   and California's SB 9 (lot splits and duplexes) if the HCD file records it, as a second middle-housing
+   precedent with very low uptake (Paavo Monkkonen). If enough places of each type, test ADUs and 2-6 homes
+   separately (Portland's and Minneapolis's misses point to separate rates). *Claude.*
+0c. **Version 3: other reforms with published counts.** Each needs a new data source and a licence check:
+   other Oregon cities under HB 2001 (2019), Austin's HOME rules (2023), Raleigh's missing middle (2021),
+   Montgomery County, Maryland's ADUs (2019), Auckland (2016, R35). Named and pre-registered before their rates
+   are computed, as for version 2. *Claude, Jacob checks each source.*
 1. Ask Mark Stapp which Arizona cities covered by HB 2720 already allowed ADUs before it.
 2. Choose three or four covered cities whose permit data no one has opened (candidates: Chandler, Gilbert,
    Scottsdale, Glendale) and the years to test.

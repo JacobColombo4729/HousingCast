@@ -40,7 +40,9 @@ def built_up_rate(measured_rate, first_year_share, months, full_by_year=4):
 
     Args:
         measured_rate: Homes a year per 1,000 single-family homes, averaged over the window.
-        first_year_share, months, full_by_year: As in window_share.
+        first_year_share: The share reached in year one.
+        months: Length of the window, from the reform's first month.
+        full_by_year: The year the full rate is reached.
 
     Returns:
         measured_rate divided by the window's average ramp share.
