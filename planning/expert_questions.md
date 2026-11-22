@@ -31,7 +31,8 @@ ask how they would judge a method or what the research says, with Arizona only a
 Fred Taylor Endowed Professor of Real Estate and director of the Master of Real Estate Development, W. P.
 Carey School of Business, Arizona State University; about 42 years developing in Arizona
 ([profile](https://search.asu.edu/profile/1207501)). For each, a "sounds about right / feels high / feels
-low" and why is enough.
+low" and why is enough. **Contact:** none yet (2026-11-22); these questions wait here until the team has a way
+to reach him.
 
 1. *(list #2)* **Small multi-home buildings.** In Census permit data, a home in a 3-4 unit building in Arizona
    costs about 0.6 to 0.7 of a new house to build, more than in most states, and duplex homes much less (0.44).
@@ -61,6 +62,20 @@ low" and why is enough.
     Our current-law baseline holds each county at its 2023-2025 average: about 56,500 homes a year statewide
     through 2030 (Maricopa about 35,400), about 10% above 2025. Does holding at that pace sound reasonable, or
     would you expect permitting to keep falling, level off at 2025's level, or recover, and when?
+11. *(list #21; queue E2 step 1)* **ADUs before HB 2720.** Which Arizona cities covered by HB 2720 already
+    allowed ADUs before it? (Tempe and Phoenix had local reforms; any others?) This decides which cities' 2025
+    rise is the state law's effect.
+12. *(list #22; queue E1 step 2)* **Environmental review.** Does Arizona have any state environmental review of
+    housing projects like California's CEQA, or is review only local?
+13. *(list #23; queue E5 step 4)* **Building code for 5 or more homes.** Do Arizona's building codes move
+    buildings of 5 or more homes to the commercial code, with the cost jump that brings? The model prices 5-6 home
+    buildings like 3-4.
+14. *(list #24; queue E6 step 1)* **HB 2721's code relief.** HB 2721 bars covered cities from requiring the
+    commercial code or sprinklers for middle housing. Should that shrink the jump in cost per home from a duplex
+    (0.44 of a house) to a triplex or fourplex (0.63), which comes from permits before the law?
+15. *(list #13; queue small task 19)* **Room to delay.** How much room do HB 2720 and HB 2721 give Arizona cities
+    to delay, narrow or write their own versions? (Paavo Monkkonen's point: what a state law delivers depends on
+    how much cities can modify or defer it.)
 
 ### Paavo Monkkonen (office hours; land use regulation, not Arizona-specific)
 
@@ -173,10 +188,12 @@ property assessment); formerly a program analyst in HUD's Office of Policy Devel
 
 ## All questions, ranked (master list)
 
-1. **Uptake: how fast are newly allowed homes built?** *(planner, economist)* The model uses 2.6 a year per
-   1,000 single-family homes, at the top of its range (0.8 to 2.7) and mixing a net rise (California) with
-   gross totals (Portland, Minneapolis). Is that a reasonable rate for Arizona's cities, for ADUs and for 2 to 6
-   home buildings separately? *Why first: it sets how many homes a reform brings, the legislator's headline.*
+1. **Uptake: how fast are newly allowed homes built?** *(planner, economist)* The model uses, a year per
+   1,000 newly eligible single-family homes once uptake has built up, 1.7 for ADUs (range 0.44 to 2.6, from
+   Mesa's and Tempe's first year and California) and 0.8 for homes in 2-6 home buildings (range 0.2 to 2.7, from
+   Minneapolis and Portland) (D-133). The precedents mix a net rise (California) with gross totals (Portland,
+   Minneapolis). Are these reasonable rates for Arizona's cities, for ADUs and for 2 to 6 home buildings
+   separately? *Why first: it sets how many homes a reform brings, the legislator's headline.*
    *Ledger: uptake of newly allowed homes.*
 
 2. **What a home in a new 2-6 home building costs, and Arizona's 2022 jump.** *(builder)* What does a home in
@@ -279,6 +296,20 @@ property assessment); formerly a program analyst in HUD's Office of Policy Devel
     misses least, so it is used for every state (D-143); the fading trend is reported for Arizona as a
     comparison (it changes only the fee cut, by about 15%). Still worth asking, in a general form: how much
     history is enough to choose a forecasting method, and is one method for every state a sound default?*
+
+21. **ADUs allowed before HB 2720.** *(Arizona: Mark Stapp)* Which covered cities already allowed ADUs? *Added
+    2026-11-22, not yet ranked. Queue E2 step 1.*
+
+22. **State environmental review.** *(Arizona: Mark Stapp)* Is there any state review like CEQA? *Added
+    2026-11-22, not yet ranked. Queue E1 step 2.*
+
+23. **The building code for 5 or more homes.** *(Arizona: Mark Stapp; builder)* Do buildings of 5 or more homes
+    move to the commercial code in Arizona? *Added 2026-11-22, not yet ranked. Queue E5 step 4. Ledger:
+    small-building ratio.*
+
+24. **HB 2721 and the duplex-to-triplex cost jump.** *(Arizona: Mark Stapp)* Should the jump shrink where HB 2721
+    bars the commercial code and sprinklers? *Added 2026-11-22, not yet ranked. Queue E6 step 1. Ledger:
+    small-building ratio.*
 
 ## Checks a team member can do without an expert
 

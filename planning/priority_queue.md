@@ -18,11 +18,8 @@ from, which needs no new data. The uptake rates come from out-of-state reforms (
 California; notebooks 3, 4 and 6). Rebuild the rates without one of them, predict its homes permitted after its
 reform, and compare with what happened; repeat for each; report every miss, whichever way it comes out. Done when a
 notebook gives each held-out precedent's predicted against actual, with the rule for a pass written before the
-run. *Claude.* In parallel, Jacob sends Mark Stapp one message (Claude drafts it): which Arizona cities covered
-by HB 2720 already allowed ADUs before it (E2 step 1), whether Arizona has any state environmental review like
-California's CEQA (E1 step 2), whether Arizona's building codes move buildings of 5 or more homes to the
-commercial code (E5 step 4), and whether the duplex-to-triplex cost jump should shrink where HB 2721 applies (E6
-step 1).
+run. *Claude.* The questions for Mark Stapp (E2 step 1, E1 step 2, E5 step 4, E6 step 1) wait in
+`planning/expert_questions.md` (his questions 11-15) until the team has a way to reach him.
 
 ## Essentials (Jacob, 2026-11-21)
 
