@@ -13,12 +13,11 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**E1, step 4: the fee cut by category in the model.** Notebook 19 found the categories differ in how much of a cut
-reaches builders: weighting the land-price studies by each city's fee mix sends 41% (Phoenix), 42% (Mesa) and 23%
-(Tucson) of a cut into land, against D-146's single 20%. **Decision first (Jacob):** keep the single 20% for the
-Handbook's across-the-board cut, or set the land share by category (water and sewer about half, R46; other impact
-fees none detectable; building, planning and review 20%). Then the categories in `config/parameters.yaml`, the fee
-cut by category in `src/housing_model/scenarios.py` with tests, notebook 12 and `assemble.py`. *Claude, Jacob.*
+**E2, step 1, with the other questions for Mark Stapp in one message.** Ask which Arizona cities covered by
+HB 2720 already allowed ADUs before it (E2 step 1), whether Arizona has any state environmental review like
+California's CEQA (E1 step 2), whether Arizona's adopted building codes move buildings of 5 or more homes to the
+commercial code (E5 step 4), and whether the duplex-to-triplex cost jump should shrink where HB 2721 applies (E6
+step 1). *Jacob sends; Claude drafts the message.* Meanwhile Claude starts E3 step 1 (the supply-response brief).
 
 ## Essentials (Jacob, 2026-11-21)
 
@@ -31,17 +30,14 @@ tightened so they are more reliable**, with evidence, not by narrowing ranges by
    12-29%, planning and environmental review a few percent; totals about $10,700-$46,100, below the Handbook's
    $50,000 (note in `planning/plan_v5/notes/`). Jacob checked the sources (2026-11-21). Tucson drafted (about $12,400-$22,500 a house, $16,700 typical;
    2026-11-21); Mesa about $12,500 a house, mostly its $9,528 water and sewer capacity fee (Ordinance 5970,
-   R79); its last impact fee ended July 27, 2026 (R80, R81). Gaps listed in the note; R59-R84 await a person's
-   check.
+   R79); its last impact fee ended July 27, 2026 (R80, R81). Gaps listed in the note; R59-R84 checked by Jacob (2026-11-22).
 2-3. **Done (2026-11-21, notebook 19, D-150):** infill house fees $10,600 (Phoenix) to $16,300 (Tucson), 70-79%
    impact fees; land share by fee mix 23-42%; SB 1162's review clock costs about $2,000-$2,800 in interest;
    ch. 121's deferral saves $240-$410; Terner's Tucson response per dollar is several times ours (to E3). Still
    open: ask Mark Stapp whether Arizona has any state environmental review like CEQA.
-4. The model: the categories in `config/parameters.yaml` and the state packs; the fee cut computed by
-   category in `src/housing_model/scenarios.py`; tests; notebook 12 and `assemble.py` updated.
-5. The dashboard: a dial for each category on the fee card; the fee lines on the Pro Forma; "How we
-   calculated".
-6. The write-ups and a decision-log entry.
+4-6. **Done (2026-11-21, D-151):** the fee cut keeps the single 20% land share, with the by-type share as a
+   robustness check (Arizona's fee cut 11,900 instead of 15,530 homes, still the most); a cut dial for each fee
+   category on the fee card; "How we calculated" and the paper's section 7.3 updated.
 
 **E2. Test the model on data it was not built from: the ADU blind test** (L5, D2). *Jacob, Claude.*
 1. Ask Mark Stapp which Arizona cities covered by HB 2720 already allowed ADUs before it.
@@ -60,14 +56,13 @@ tightened so they are more reliable**, with evidence, not by narrowing ranges by
    construction costs raises the floor area added by 2060 by 15%, about 0.75 per 1%, inside our 0.3 to 1.6
    range but over 40 years, not five (R54). Terner's Tucson fee result (R55) can be put in the same units
    using our builder room.
-2. A person checks R31 and R32, and the rest of R29-R36 (D-112).
+2. **Done (2026-11-22):** Jacob checked R29-R32, R34 and R35. Still to check: R33 and R36 (not on the dashboard).
 3. Ask Leah Brooks or Paavo Monkkonen the sharper question: is a metro-level, long-run response like Saiz's
    Phoenix 1.61 more fitting than a neighbourhood-level, short-run 0.3? (Expert question 4, task 19.)
 4. Record the answer as a dated source; narrow the range only if the evidence supports it.
 
 **E4. The land-price share, which rests on a handful of studies** (L2, D3). *Claude.*
-1. Add it to the dashboard's "Which inputs move each result most" (`src/housing_model/assemble.py:295`,
-   through notebook 12).
+1. **Done (D-151):** in "Which inputs move each result most" (80% / none: 3,880 to 19,410 homes in Arizona).
 2. By fee type: **done in notebook 19** (23-42% by city fee mix); entering it in the model is E1 step 4's decision.
 3. Ask a land economist (expert question 18).
 
@@ -429,7 +424,7 @@ The model's biggest weaknesses today, most important first. The fee-cut and midd
 and high cases, not 80% ranges: only better evidence on the inputs narrows them.
 
 - **L1. The supply response sets most of the fee cut's range.** Its ends come from studies of different
-  things: 0.3 short-run and neighbourhood-level, 1.6 long-run and metro-level. Not yet checked by a person.
+  things: 0.3 short-run and neighbourhood-level, 1.6 long-run and metro-level. Checked by Jacob (2026-11-22).
   (E3.)
 - **L2. The land-price share (0 to 0.8) rests on a handful of studies,** and is missing from the
   sensitivity table. (E4.)

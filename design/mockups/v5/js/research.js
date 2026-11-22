@@ -96,23 +96,23 @@ function buildPaper(){
 
   const REFS = [
     ["Barrall, A. and P. Monkkonen (2024).","The Fair Housing Land Use Score in California: An Evaluation of 199 Municipal Plans. UCLA Lewis Center for Regional Policy Studies.","https://escholarship.org/uc/item/6fn5g105",""],
-    ["Baum-Snow, N. and L. Han (2024).","The Microgeography of Housing Supply. <i>Journal of Political Economy</i> 132(6).","","check"],
+    ["Baum-Snow, N. and L. Han (2024).","The Microgeography of Housing Supply. <i>Journal of Political Economy</i> 132(6).","",""],
     ["Burge, G. (2014).","The capitalization effects of school, residential, and commercial impact fees on undeveloped land values. <i>Regional Science and Urban Economics</i> 44, 1-13.","https://sites.create.ou.edu/gregburge1978/wp-content/uploads/sites/1914/2023/03/RSUE-IF-Land-Prices.pdf",""],
     ["Burge, G. and K. Ihlanfeldt (2006).","Impact fees and single-family home construction. <i>Journal of Urban Economics</i> 60, 284-306.","https://sites.create.ou.edu/gregburge1978/wp-content/uploads/sites/1914/2023/03/JUE2006_SFIF.pdf",""],
-    ["City of Phoenix (2026).","Annual Development Impact Fee Report, fiscal year ended June 30, 2026 (pre-audit).","https://www.phoenix.gov/content/dam/phoenix/pddsite/documents/impact-fees/annual-reports/fy2025-26-impact-fee-annual-report.pdf","check"],
+    ["City of Phoenix (2026).","Annual Development Impact Fee Report, fiscal year ended June 30, 2026 (pre-audit).","https://www.phoenix.gov/content/dam/phoenix/pddsite/documents/impact-fees/annual-reports/fy2025-26-impact-fee-annual-report.pdf",""],
     ["City of Portland (2025).","Middle Housing Progress Report 2018-2024.","",""],
-    ["Evans-Cowley, J., F. Forgey and R. Rutherford (2005).","The effect of development impact fees on land values. <i>Growth and Change</i>.","","check"],
-    ["Freemark, Y. (2020).","Upzoning Chicago: Impacts of a Zoning Reform on Property Values and Housing Construction. <i>Urban Affairs Review</i>.","https://yonahfreemark.com/wp-content/uploads/2019/01/Freemark-Upzoning-Chicago.pdf","check"],
+    ["Evans-Cowley, J., F. Forgey and R. Rutherford (2005).","The effect of development impact fees on land values. <i>Growth and Change</i>.","",""],
+    ["Freemark, Y. (2020).","Upzoning Chicago: Impacts of a Zoning Reform on Property Values and Housing Construction. <i>Urban Affairs Review</i>.","https://yonahfreemark.com/wp-content/uploads/2019/01/Freemark-Upzoning-Chicago.pdf",""],
     ["Gabriel, S. and E. Kung (2023).","Development Approval Timelines, Approval Uncertainty, and New Housing Supply: Evidence from Los Angeles. Preliminary working paper, UCLA Anderson (marked do not cite).","","prelim"],
-    ["Greenaway-McGrevy, R. and P. C. B. Phillips (2023).","The Impact of Upzoning on Housing Construction in Auckland. <i>Journal of Urban Economics</i>; University of Auckland Economic Policy Centre working paper 006.","","check"],
+    ["Greenaway-McGrevy, R. and P. C. B. Phillips (2023).","The Impact of Upzoning on Housing Construction in Auckland. <i>Journal of Urban Economics</i>; University of Auckland Economic Policy Centre working paper 006.","",""],
     ["Hawke, S., A. Casey, A. Dehnow, M. Moore and B. Metcalf (2026).","How Local Market Conditions Shape Housing Policy Outcomes: Comparing Denver, San Diego, and Tucson. Terner Center for Housing Innovation and Terner Labs.","https://ternercenter.berkeley.edu/wp-content/uploads/2026/05/HowLocalMarketConditionsShapePolicyOutcomes2026.pdf",""],
-    ["Ihlanfeldt, K. and T. Shaughnessy (2004).","An empirical investigation of the effects of impact fees on housing and land markets. <i>Regional Science and Urban Economics</i> 34(6), 639-661.","https://econpapers.repec.org/RePEc:eee:regeco:v:34:y:2004:i:6:p:639-661","check"],
+    ["Ihlanfeldt, K. and T. Shaughnessy (2004).","An empirical investigation of the effects of impact fees on housing and land markets. <i>Regional Science and Urban Economics</i> 34(6), 639-661.","https://econpapers.repec.org/RePEc:eee:regeco:v:34:y:2004:i:6:p:639-661",""],
     ["Kouchekinia, N. (2026).","Inclusionary Zoning and Housing Supply: Evidence from California's Palmer Fix. Working paper, University of California, Irvine (version of October 12, 2026).","",""],
     ["Rollet, V. (2025).","Zoning and the Dynamics of Urban Redevelopment. Working paper, MIT.","https://vrollet.github.io/files/city_structure.pdf",""],
-    ["Saiz, A. (2010).","The Geographic Determinants of Housing Supply. <i>Quarterly Journal of Economics</i> 125(3), 1253-1296.","","check"],
+    ["Saiz, A. (2010).","The Geographic Determinants of Housing Supply. <i>Quarterly Journal of Economics</i> 125(3), 1253-1296.","",""],
     ["Terner Center for Housing Innovation (2022).","Unlocking the Potential of Missing Middle Housing.","https://ternercenter.berkeley.edu/wp-content/uploads/2022/12/Missing-Middle-Brief-December-2022.pdf",""],
     ["Terner Labs (n.d.).","Housing Policy Simulator, Data Solutions Lab.","https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/",""],
-    ["Topel, R. and S. Rosen (1986).","A Time-Series Model of Housing Investment in the U.S. NBER Working Paper 1818.","https://www.nber.org/papers/w1818.pdf","check"]];
+    ["Topel, R. and S. Rosen (1986).","A Time-Series Model of Housing Investment in the U.S. NBER Working Paper 1818.","https://www.nber.org/papers/w1818.pdf",""]];
 
   const FINDINGS = [
     ["01","Permits and the baseline","The tested baseline; Census counts miss middle housing (Portland's 2-4 unit permits fell to 34 in 2025 while the city reported over 1,400 middle housing and ADU homes); ranges rebuilt after an out-of-sample check."],
@@ -268,6 +268,9 @@ function buildPaper(){
       <p class="tnote">Only the fee cut uses the baseline. Its change is 12% of the width of the range the model already reports for it, and the ranking of the reforms does not change.</p></div>
     <h3>7.3 Sensitivity to each input</h3>
     <div id="slot-sens"></div>
+    ${(()=>{ const r = Z && Z.sensitivity.find(q=>q.input.startsWith("land share by fee type")); if(!r) return "";
+      const fmtH = v => fmt0(Math.round(v/10)*10);
+      return `<p><b>The land share by fee type.</b> The fee cut assumes 20% of the saving goes into land prices (D-146). The studies differ by fee type: about half for water and sewer fees, none detectable for road, park and other impact fees (R46). Weighting them by what Phoenix, Tucson and Mesa charge (notebook 19) puts 41% of a cut into land in Phoenix, 42% in Mesa and 23% in Tucson. With those shares by county, Arizona's fee cut adds ${fmtH(r.low)} homes over five years instead of ${fmtH(r.central)} (${Math.round((r.low/r.central-1)*100)}%), ${r.low > Math.max(...Z.scenarios.filter(x=>x.key!=="fee").map(x=>x.central)) ? "still the most of the three reforms" : "no longer the most of the three reforms"}. We keep the single 20% for the challenge's across-the-board cut, because it does not follow any one city's fee mix and the by-type split rests mainly on one study; the land share is revisited once more studies are checked (E4).</p>`; })()}
     ${gap("G4")}
     ${figPh(8, "Simulated distribution of added homes for each reform, and the probability that each delivers the most.", "[To come: G4.]")}
     <h3>7.4 Does a project's room predict permits?</h3>

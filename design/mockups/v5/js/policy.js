@@ -85,7 +85,12 @@ const POLICY = (function(){
       .concat([{k:"fullby", label:"Years to full effect", badge:"est", min:Y.low, max:Y.high, step:1, show:v=>v+" years", note:[`${Y.low} years`,`${Y.high} years`]},
                {k:"first", label:"First year's share of the full uptake", badge:"est", min:R.low, max:R.high, step:0.01, show:pct, note:[pct(R.low),pct(R.high)]},
                {k:"soft", label:"Soft costs, share of total cost", badge:"est", min:SC.low, max:SC.high, step:0.01, show:pct, note:[pct(SC.low),pct(SC.high)]}]); };
-  const allDials = k => REFORM_DIALS[k].concat(EST_DIALS(k));
+  /** The fee card's dials: one cut per fee category where the state has them (D-151), else one cut. */
+  const FEE_NAMES = {impact:"impact fees", building:"building permit fees", environmental:"environmental review fees", planning:"planning fees"};
+  const reformDials = k => { const SH = k==="fee" && stateResults().fee.shares; if(!SH) return REFORM_DIALS[k];
+    return [REFORM_DIALS.fee[0]].concat(Object.entries(SH).map(([c,sh])=>({k:"cut_"+c, label:`Cut to ${FEE_NAMES[c]||c}`, min:0, max:1, step:0.05, show:pct, note:["0%","100%"],
+      extra:()=>sh>0 ? `${pct(sh)} of what Arizona cities charge today: ${"$"+fmt0(Math.round(stateResults().fee.benchmark*sh/100)*100)} of the challenge's ${"$"+fmt0(stateResults().fee.benchmark)}.` : `Nothing on an existing lot in Arizona today; up to about ${c==="environmental"?"$1,700 where grading, drainage or sensitive-land review applies":"$1,000 for a plat or lot split"} (notebook 19). Review time costs more than the fee.`}))); };
+  const allDials = k => reformDials(k).concat(EST_DIALS(k));
   /** Recompute reform k for the state shown. */
   const compute = k => { RES[k] = DIALS.compute(stateResults(), k, settings[k], A_()); };
   /** Whether reform k is at the challenge's scenario and our estimates. */
@@ -113,10 +118,10 @@ const POLICY = (function(){
     el.innerHTML = DIALS.KEYS.map(k=>`<div class="policy" role="button" tabindex="0" style="--pc:var(${INFO[k].color});cursor:default" aria-pressed="${selected.includes(k)}" data-p="${k}">
       <span class="tick" style="cursor:pointer" title="Show on the chart">${selected.includes(k)?"✓":""}</span><div class="pn">${esc(longName(k))}</div><div class="pd">${INFO[k].desc}</div>
       <div class="pv" id="pv-${k}"></div><div class="pr" id="prr-${k}"></div><div class="pr" id="pdef-${k}"></div>
-      <details class="estdrop" data-k="${k}"><summary>Adjust the reform</summary><div class="sliders" style="margin-top:10px">${REFORM_DIALS[k].map(d=>dial(k,d,false)).join("")}</div>
+      <details class="estdrop" data-k="${k}"><summary>Adjust the reform</summary><div class="sliders" style="margin-top:10px">${reformDials(k).map(d=>dial(k,d,false)).join("")}</div>
         <button class="btn ghost small" data-reset-law="${k}" style="margin-top:10px">Reset to the challenge's scenario</button></details></div>`).join("");
     wireDials(el);
-    el.querySelectorAll("[data-reset-law]").forEach(b=>b.onclick=()=>{ const k=b.dataset.resetLaw; REFORM_DIALS[k].forEach(d=>settings[k][d.k]=defaultsNow[k][d.k]); compute(k); syncDials(k); updateNumbers(true); });
+    el.querySelectorAll("[data-reset-law]").forEach(b=>b.onclick=()=>{ const k=b.dataset.resetLaw; reformDials(k).forEach(d=>settings[k][d.k]=defaultsNow[k][d.k]); compute(k); syncDials(k); updateNumbers(true); });
     el.querySelectorAll(".policy").forEach(card=>card.addEventListener("click",e=>{
       if(e.target.closest("details")) return;
       const k=card.dataset.p;
@@ -343,7 +348,7 @@ const POLICY = (function(){
       return {room:best, p: bh ? mc.sizes[bh] : null, what: bh ? `${bh}-home building (per home)` : "2-6 home building", share: mc.single_family ? mc.eligible_mid*s.reach/mc.single_family : 0}; }
     const H=mc.house; if(!H || H.value==null) return {room:null};
     const before = H.value-H.land-H.construction-H["soft costs"];
-    return {room: before - s.fee*(1-s.cut), without: before - s.fee, p:H, what:"new house", share:1};
+    return {room: before - s.fee*(1-DIALS.feeCut(stateResults(), s)), without: before - s.fee, p:H, what:"new house", share:1};
   }
   /** What stands in the way in county c, the law or the economics, from two tests:
       the law: does current state law block it on most single-family lots (the reform newly reaches half or more)?
@@ -441,7 +446,7 @@ const POLICY = (function(){
       if(!e || e.room==null) html += `<br><i>Not enough data to price the typical project.</i>`;
       else { const p=e.p, s=settings[mapScn];
         html += `<br><b>Typical ${e.what}</b>: worth ${money(p.value)}; land ${money(p.land||0)}, construction ${money(p.construction)}, soft costs ${money(p["soft costs"])}`+
-          (mapScn==="fee" ? `, fees ${money(s.fee*(1-s.cut))} after the cut` : "")+
+          (mapScn==="fee" ? `, fees ${money(s.fee*(1-DIALS.feeCut(stateResults(), s)))} after the cut` : "")+
           `<br>${e.room>=0 ? `Leaves ${money(e.room)} a home` : `Short ${money(-e.room)} a home (${p.value>0?Math.round(-e.room/p.value*100)+"% of its value":""}); a fee waiver of ${money(-e.room)} would close it`}`+
           (mapScn!=="fee" ? `<br>${Math.round(e.share*100)}% of single-family lots newly reached${e.share<0.5?" (state law already requires cities to allow it on the rest)":" (state law does not yet require it there; a city may still allow it)"}` : "");
         if(mapUnit==="why") html += `<br><span style="opacity:.8">Not yet tested here: ${OTHER_RULES[mapScn].slice(0,3).join("; ")}</span>`;
@@ -577,10 +582,9 @@ const POLICY = (function(){
   }
 
   // --- The state as a whole, or the selected county: the county hover's analysis and chart, enlarged ---
-  const SUMMARY_STATES = new Set(["AZ"]);   // preview on Arizona first, then every state
-  /** The side card's summary: the selected county's hover, enlarged, or else the state as a whole. */
+  /** The side card's summary, for every state: the selected county's hover, enlarged, or else the state as a whole. */
   function stateSummary(){
-    const D=st(); if(!SUMMARY_STATES.has(D.abbr)) return "";
+    const D=st(); if(!D || !D.counties) return "";
     return selCounty && D.counties[selCounty] ? countySummary(selCounty) : wholeSummary();
   }
   /** The reform's added homes as a big number, with its share of current law. */

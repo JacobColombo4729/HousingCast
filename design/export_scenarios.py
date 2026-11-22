@@ -148,7 +148,7 @@ def main():
         fee = ns["fee_setting"][abbr]
         out["states"][fips] = {"abbr": abbr, "rough": bool(ns["packs"][abbr].get("rough")), "baseline": clean(totals["baseline, 5 years"]), "scenarios": scenarios, "counties": counties,
                                # The challenge's fee per home and the share cut, from the state pack (Project tab).
-                               "fee": {"benchmark": clean(fee["benchmark_fee"]), "cut": clean(fee["benchmark_cut"])},
+                               "fee": {"benchmark": clean(fee["benchmark_fee"]), "cut": clean(fee["benchmark_cut"]), "shares": fee.get("category_shares")},
                                "unattributed": unattributed,
                                # Current ADU law: cities over this population already allow ADUs (None: no state ADU law yet).
                                "adu_law": {"cities_over": adu_law.get("current_threshold"), "unincorporated": bool(adu_law.get("current_unincorporated"))},

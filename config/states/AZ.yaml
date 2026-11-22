@@ -22,7 +22,14 @@ reforms:
   - type: parking_reduction
     settings: {}                        # kept on purpose: parking analysis is to be added across the project (O-18); parking_* in config/parameters.yaml are unsourced placeholders
   - type: fee_cut
-    settings: {benchmark_fee: 50000, benchmark_cut: 0.5}
+    settings:
+      benchmark_fee: 50000
+      benchmark_cut: 0.5
+      # The Handbook's four categories as shares of the $50,000, the mean of what Phoenix, Tucson and Mesa
+      # charge an infill house today (notebook 19; D-151): impact fees 70-79%, building permits the rest;
+      # planning and environmental review nothing on an existing lot. The Simulator's fee card has a dial
+      # for each; the challenge's scenario cuts every category by half, the same as the single cut.
+      category_shares: {impact: 0.756, building: 0.244, environmental: 0.0, planning: 0.0}
   - type: middle_housing                # the challenge's 2-6 homes scenario, beyond current law (D-111)
     settings: {units_min: 2, units_max: 6, max_stories: 3, current_coverage: AZ-2024-HB2721}
 
@@ -59,6 +66,11 @@ local_fees:
       environmental: [0, 0, 710]          # civil plans, a sheet, where needed (R60)
       planning: [0, 0, 1322]              # final plat $1,296 + $26 a lot (R72)
       shared_meter_pays_water_sewer: false   # only a new or upsized meter pays the capacity fee (R79 sec. C, K)
+  # The share of a cut in each category that goes into land prices, from the studies behind D-146: about half
+  # for water and sewer fees, none detectable for road, park and other fees (Burge 2014, R46, Tables 6 and 8);
+  # no study for the rest, which keep D-146's 20%. Used only for the robustness line (D-151, notebook 19);
+  # the fee cut itself uses the single 20% (fee_cut_land_absorption).
+  land_share_by_category: {water_sewer: 0.5, other: 0.0, building: 0.2, environmental: 0.2, planning: 0.2}
   # Which cities stand for a county (D-150); a county not listed uses all three.
   counties: {"013": [phoenix, mesa], "019": [tucson]}
 

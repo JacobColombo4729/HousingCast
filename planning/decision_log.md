@@ -1227,6 +1227,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy (a separate line; nothing it replaces).
 - **Where:** `src/housing_model/fees.py` and `tests/test_fees.py`; `notebooks/12_scenarios.ipynb` section 4a and `src/housing_model/assemble.py`; `notebooks/19_fee_categories.ipynb`; `config/states/AZ.yaml`; `config/reform_events.yaml`; `design/export_scenarios.py`; the Pro Forma's "After fees" box.
 
+### D-151 · The fee cut keeps a single 20% land share; fee categories get their own dials; by type as a robustness check
+- **Date:** 2026-11-21 · **Decided by:** Jacob (on Claude's recommendation) · **Amends:** D-146 (adds a robustness check)
+- **Decision:** The challenge's fee cut keeps D-146's single 20% share going into land prices. The land share by fee type (water and sewer about half, R46; other impact fees none detectable; building, planning and review 20%), weighted by the county's cities' fee mix (41% Phoenix, 42% Mesa, 23% Tucson; notebook 19), is reported as a robustness check: Arizona's fee cut adds about 11,900 homes over five years instead of 15,530 (−23%), still the most of the three reforms. The fee card gets a cut dial for each of the Handbook's four categories, from Arizona's shares (impact fees 75.6%, building 24.4%, planning and environmental review none on an existing lot; `category_shares` in `config/states/AZ.yaml`); halving each equals the challenge's 50% cut, so no result moves. The share into land prices also joins "Which inputs move each result most" (E4 step 1).
+- **Why:** the challenge's cut is across the board and follows no one city's fee mix; the by-type split rests mainly on one study, and two of the four studies await a person's check; the by-type values sit inside the existing 0-80% range, so switching would move the central value without evidence strong enough to tighten it. Revisit after R48 and R49 are checked and the land economist is asked (E4 step 3).
+- **Reversibility:** easy (one setting).
+- **Where:** `notebooks/12_scenarios.ipynb` section 7 and `src/housing_model/assemble.py`; `config/states/AZ.yaml` (`category_shares`, `land_share_by_category`); `design/mockups/v5/js/dials.js` (`feeCut`), `policy.js` (category dials), `research.js` (section 7.3), `how.js`; `tests/test_dials.py`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

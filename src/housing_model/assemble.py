@@ -319,6 +319,15 @@ def build(raw=None):
                 rows.append({'state': abbr, 'scenario': label, 'input': name, 'low': low, 'central': central, 'high': high})
         fee = lambda key: sum((scenarios.cost_cut_homes(x, BUILDER_SAVING[abbr], v, response[key]) for (x, v) in zip(b, e['fee price, all types'])))
         rows.append({'state': abbr, 'scenario': 'fee cut', 'input': 'supply response (0.3 / 1.6)', 'low': fee('low'), 'central': fee('value'), 'high': fee('high')})
+        absorbed = lambda share: sum((scenarios.cost_cut_homes(x, SAVING[abbr] * (1 - share), v, response['value']) for (x, v) in zip(b, e['fee price, all types'])))
+        (lo_share, hi_share) = (params['fee_cut_land_absorption']['high'], params['fee_cut_land_absorption']['low'])
+        rows.append({'state': abbr, 'scenario': 'fee cut', 'input': f'share into land prices ({lo_share:.0%} / {hi_share:.0%})', 'low': absorbed(lo_share), 'central': fee('value'), 'high': absorbed(hi_share)})
+        local = packs[abbr].get('local_fees')
+        if local:
+            cost = e['construction per house'].fillna(e['construction per house'].median())
+            share = [fees.county_fee(local, f[2:], lambda city: fees.absorbed_share(fees.house_fees(city, k), local['land_share_by_category'])) for (f, k) in zip(e.index, cost)]
+            fee_by_type = sum((scenarios.cost_cut_homes(x, SAVING[abbr] * (1 - sh), v, response['value']) for (x, v, sh) in zip(b, e['fee price, all types'], share)))
+            rows.append({'state': abbr, 'scenario': 'fee cut', 'input': 'land share by fee type (by type / single 20%)', 'low': min(fee_by_type, fee('value')), 'central': fee('value'), 'high': max(fee_by_type, fee('value'))})
     sensitivity = pd.DataFrame(rows)
     sensitivity['spread'] = sensitivity['high'] - sensitivity['low']
     found = locals()

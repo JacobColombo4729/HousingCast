@@ -37,7 +37,11 @@ for (const [fips, ST] of Object.entries(S.states)) {
                // The floor area ratio dial: homes that fit per county at 0.5, and 2-6 homes at caps of 0.5 and 0.2.
                fit_half: Object.fromEntries(Object.entries(ST.counties).map(([f, c]) => [f, D.homesThatFit(c, {...d.mid, far: 0.5}, A)])),
                mid_half: D.compute(ST, "mid", {...d.mid, far: 0.5}, A).counties,
-               mid_fifth: D.compute(ST, "mid", {...d.mid, far: 0.2}, A).counties, home: A.middle_housing_home_square_feet.value};
+               mid_fifth: D.compute(ST, "mid", {...d.mid, far: 0.2}, A).counties, home: A.middle_housing_home_square_feet.value,
+               // The fee card's category dials (D-151): only impact fees cut, fully; the cut equals their share of fees.
+               shares: ST.fee.shares || null,
+               impact_only: ST.fee.shares ? D.feeCut(ST, {...d.fee, ...Object.fromEntries(Object.keys(ST.fee.shares).map(c => ["cut_" + c, c === "impact" ? 1 : 0]))}) : null,
+               default_cut: D.feeCut(ST, d.fee), single_cut: ST.fee.cut};
 }
 console.log(JSON.stringify(out));
 """
@@ -112,6 +116,17 @@ class DialTests(unittest.TestCase):
                     if r["fit_half"][f] < 2:
                         self.assertEqual(r["mid_half"][f], 0)
                     self.assertGreaterEqual(r["mid_half"][f] + 1e-9, r["mid_fifth"][f])
+
+
+    # The fee card's category dials: at the challenge's settings they give the single cut; cutting only one
+    # category gives that category's share of the fees (D-151).
+    def test_fee_category_dials(self):
+        for fips, r in self.states.items():
+            with self.subTest(state=fips):
+                self.assertAlmostEqual(r["default_cut"], r["single_cut"])
+                if r["shares"]:
+                    self.assertAlmostEqual(sum(r["shares"].values()), 1.0)
+                    self.assertAlmostEqual(r["impact_only"], r["shares"]["impact"])
 
 
 if __name__ == "__main__":

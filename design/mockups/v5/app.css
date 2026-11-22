@@ -392,3 +392,16 @@ a.tile{text-decoration:none;color:var(--ink)} a.tile:hover{box-shadow:0 0 0 2px 
 
 .pj-after{margin-top:14px;padding:10px 14px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0}
 .pj-after p{margin:4px 0}
+
+/* Phones: every tab visible (two rows under the brand), and a one-line banner. */
+.banner-short{display:none}
+@media (max-width:700px){
+  .banner-long{display:none} .banner-short{display:inline}
+  .topbar{flex-wrap:wrap;gap:0 12px}
+  .topbar .brand{flex:1}
+  .tabsnav{order:3;flex:1 0 100%;flex-wrap:wrap;overflow:visible;gap:0 2px}
+  .tabsnav a{padding:8px 8px 10px}
+  .paper-nav{top:auto}
+  /* The Simulator's control bar scrolls with the page on phones, so the map has room. */
+  .xbar{position:static}
+}

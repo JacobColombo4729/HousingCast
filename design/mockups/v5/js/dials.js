@@ -31,11 +31,16 @@ const DIALS = (function(){
     return p.value - land - construction - softCosts(land + construction, share);
   };
 
+  /** The fee cut as a share of all fees: each category's cut weighted by its share (D-151), or the single cut. */
+  const feeCut = (ST, s) => ST.fee.shares ? Object.entries(ST.fee.shares).reduce((a, [c, sh]) => a + sh * s["cut_" + c], 0) : s.cut;
+
   /** The settings each reform starts at: the challenge's scenario and our central estimates. */
   function defaults(ST, A){
     const est = {first: A.uptake_ramp_first_year_share.value, fullby: A.uptake_years_to_full_effect.value, soft: A.soft_cost_share.value};
     return {
-      fee: {fee: ST.fee.benchmark, cut: ST.fee.cut, response: A.supply_response_to_cost.value, absorbed: A.fee_cut_land_absorption.value},
+      // With the four categories (D-151), one cut dial per category, each starting at the challenge's cut.
+      fee: {fee: ST.fee.benchmark, cut: ST.fee.cut, response: A.supply_response_to_cost.value, absorbed: A.fee_cut_land_absorption.value,
+            ...Object.fromEntries(Object.keys(ST.fee.shares || {}).map(c => ["cut_" + c, ST.fee.cut]))},
       mid: {reach: 1, perlot: 6, far: NO_CAP, rate: A.middle_housing_uptake.value, low_rate: A.middle_housing_uptake.low, ...est},
       adu: {cities_over: 0, size: A.adu_size_square_feet.value, rate: A.adu_uptake.value, low_rate: A.adu_uptake.low, share_new: A.adu_share_new_homes.value, ...est}};
   }
@@ -84,7 +89,9 @@ const DIALS = (function(){
     let money = null;
     if (key === "fee") {
       // The public forgoes the whole cut; builders get what land prices do not absorb.
-      const saving = s.fee * s.cut, builder = saving * (1 - s.absorbed), R = A.supply_response_to_cost;
+      // The cut, as a share of all fees: each category's cut weighted by its share of the fees (D-151), or the single cut.
+      const cut = feeCut(ST, s);
+      const saving = s.fee * cut, builder = saving * (1 - s.absorbed), R = A.supply_response_to_cost;
       let baseline = 0, central = 0, taxes = 0;
       for (const [f, c] of places(ST)) {
         // The saving is set against a new house's price, never below its cost (D-144).
@@ -119,6 +126,6 @@ const DIALS = (function(){
     return {years, total: {p10: sum("p10"), p50: sum("p50"), p90: sum("p90")}, counties, countyYears, pays: paysBy, money};
   }
 
-  return {KEYS, NO_CAP, defaults, compute, ramp, room, pays, aduEligible, homesThatFit};
+  return {KEYS, NO_CAP, defaults, compute, ramp, room, pays, aduEligible, homesThatFit, feeCut};
 })();
 if (typeof module !== "undefined") module.exports = DIALS;
