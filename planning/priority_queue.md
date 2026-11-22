@@ -13,11 +13,16 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**E2, step 1, with the other questions for Mark Stapp in one message.** Ask which Arizona cities covered by
-HB 2720 already allowed ADUs before it (E2 step 1), whether Arizona has any state environmental review like
-California's CEQA (E1 step 2), whether Arizona's adopted building codes move buildings of 5 or more homes to the
+**E2, step 0: leave one precedent out.** The first test of a reform estimate on data the model was not built
+from, which needs no new data. The uptake rates come from out-of-state reforms (Portland, Minneapolis, Seattle,
+California; notebooks 3, 4 and 6). Rebuild the rates without one of them, predict its homes permitted after its
+reform, and compare with what happened; repeat for each; report every miss, whichever way it comes out. Done when a
+notebook gives each held-out precedent's predicted against actual, with the rule for a pass written before the
+run. *Claude.* In parallel, Jacob sends Mark Stapp one message (Claude drafts it): which Arizona cities covered
+by HB 2720 already allowed ADUs before it (E2 step 1), whether Arizona has any state environmental review like
+California's CEQA (E1 step 2), whether Arizona's building codes move buildings of 5 or more homes to the
 commercial code (E5 step 4), and whether the duplex-to-triplex cost jump should shrink where HB 2721 applies (E6
-step 1). *Jacob sends; Claude drafts the message.* Meanwhile Claude starts E3 step 1 (the supply-response brief).
+step 1).
 
 ## Essentials (Jacob, 2026-11-21)
 
@@ -39,7 +44,14 @@ tightened so they are more reliable**, with evidence, not by narrowing ranges by
    robustness check (Arizona's fee cut 11,900 instead of 15,530 homes, still the most); a cut dial for each fee
    category on the fee card; "How we calculated" and the paper's section 7.3 updated.
 
-**E2. Test the model on data it was not built from: the ADU blind test** (L5, D2). *Jacob, Claude.*
+**E2. Test the model on data it was not built from** (L5, D2; Jacob's top priority). The baseline is already
+tested out of sample (148,464 past five-year forecasts across every county); **no reform estimate is yet**.
+*Jacob, Claude.*
+0. **Leave one precedent out (now, no new data):** rebuild the uptake rates without Portland, Minneapolis,
+   Seattle or California in turn, predict the one left out, and compare with what happened (see Next).
+   Census permits undercount ADUs and middle housing (Portland's 2-4 home permits fell to 34 in 2025 while the
+   city reported over 1,400 middle housing and ADU homes), so compare against each city's own counts where the
+   notebooks have them.
 1. Ask Mark Stapp which Arizona cities covered by HB 2720 already allowed ADUs before it.
 2. Choose three or four covered cities whose permit data no one has opened (candidates: Chandler, Gilbert,
    Scottsdale, Glendale) and the years to test.
@@ -123,7 +135,18 @@ steps may widen a range, and that is reported. *Claude, Jacob.*
 5. Calibrate the baseline's statewide ranges to their stated coverage (they held 64-75% against 80%).
 6. Report each range before and after in the paper (Section 7), with what moved it.
 
-**E8. Better estimates for New Mexico and other thin-data states.** *Claude.*
+**E8. Arizona's cost engine, layered on top of the national one** (Jacob). Fees are now Arizona's own (D-150);
+construction costs (permit-declared values), lot values (FHFA), soft costs and 2-6 home values (lenders' records,
+scaled from the state in many counties) still run on national formulas. Replace each with Arizona evidence where
+it exists, keeping the national formula as the fallback for every other state. *Claude, Jacob.*
+1. Construction: check the Census declared values against Arizona sources (Maricopa's assessor file, city
+   permit valuation tables such as Phoenix's and Tucson's), and use Arizona's where they differ.
+2. Land: Maricopa's assessor file for lot values against FHFA's county estimates.
+3. Soft costs: an Arizona source for small builders (Mark Stapp; builders' associations).
+4. 2-6 home values: Arizona sales (the assessor file) in more counties (with E7 step 4).
+5. Notebook first (one per input), then the state pack and `assemble.py`; report what each change moves.
+
+**E9. Better estimates for New Mexico and other thin-data states.** *Claude.*
 1. Partial pooling: county inputs with little data (land, values, costs, rents) pulled toward their state's and
    Census division's figures in proportion to how little data they have (empirical Bayes), with the pull shown.
 2. Uptake from the nearest comparable precedents (Mountain and West) instead of one national set, with a range.
