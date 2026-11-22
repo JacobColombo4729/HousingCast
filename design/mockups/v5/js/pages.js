@@ -100,7 +100,7 @@ RENDER.home = function(){
 </div>`;
   // The full results, as the Research tab first showed them (results.js), drawn with their own ids ("hrx-")
   // so the paper's copy (prefix "rx-") is untouched: one drawing code, one set of numbers.
-  drawResults(document.getElementById("hp-results"), "hrx");
+  drawResults(document.getElementById("hp-results"), "hrx", ["04"]);   // Arizona only on Home; Research keeps every state
 };
 
 // --- Audit tab ---

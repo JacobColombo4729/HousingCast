@@ -154,7 +154,21 @@ it exists, keeping the national formula as the fallback for every other state. *
 2. Land: Maricopa's assessor file for lot values against FHFA's county estimates.
 3. Soft costs: an Arizona source for small builders (Mark Stapp; builders' associations).
 4. 2-6 home values: Arizona sales (the assessor file) in more counties (with E7 step 4).
-5. Notebook first (one per input), then the state pack and `assemble.py`; report what each change moves.
+5. Notebook first, in the notebook that already owns each input, under a section "Arizona's own evidence"
+   (construction and new-home value: 05; small buildings: 07; rents: 08, 09; apartment values: 16); a new
+   notebook only for a question none of them asks. Then the state pack and `assemble.py`; report what each
+   change moves.
+6. **Data downloaded (2026-11-22, `scripts/get_data.sh` section 12, `data/raw/az_cost_layer/`):** Maricopa
+   sales affidavits (897,491 sales; names, addresses and deed numbers dropped; parcels keyed to join the
+   Residential Master), Pima affidavits of sales 2023-2026 and its residential sales summaries 2022-2027, HUD
+   Small Area Fair Market Rents FY2026, Zillow's rent index (AZ and NM), BLS QCEW construction pay 2024-2025,
+   ICC Building Valuation Data (Feb 2023, the latest free) and NAHB's cost shares (2024). Not yet used.
+   Added the same day (section 12g): Maricopa's Land Components (1,761,117 parcels: lot size, zoning,
+   location, utilities; no values) and Pima's land values by parcel (122,013) and residential cost tables
+   (29,062 buildings with the Assessor's replacement cost new, living area, units and grade; 63,592
+   components). Pima's are tax-year 2027 notice files, so their coverage of all parcels is to check.
+   Not available free: other counties' bulk sales (Pinal, Yavapai, Coconino: records requests or paid) and
+   ADOR's screened affidavits (records request only). Paid sources are out (Jacob, 2026-11-22).
 
 **E9. Better estimates for New Mexico and other thin-data states.** *Claude.*
 1. Partial pooling: county inputs with little data (land, values, costs, rents) pulled toward their state's and
@@ -164,6 +178,36 @@ it exists, keeping the national formula as the fallback for every other state. *
    verified before entry.
 4. Test: the baseline's out-of-sample coverage by state type (full model against limited sample), reported.
 5. Mark on the dashboard what improved, so "Limited sample" stays honest.
+
+**E10. The Evidence tab, filled out and current** (Jacob, 2026-11-22). It still shows the precedents as of
+notebook 6. *Claude, Jacob reviews.*
+1. Add Seattle to the uptake table (3.28 a year per 1,000 single-family homes, 2020-2025, notebook 20) and say
+   which rates are gross totals and which are rises over a pre-reform level.
+2. A card for the leave-one-out test (notebook 20, LOO-PRECEDENT): each held-out place's predicted against
+   actual, the pass and its limits, and the context finding that the model's own rates run 0.31-0.58 of what
+   each place measured. Later versions (E2 0b, 0c) add rows.
+3. Mesa's and Tempe's rise measured both ways (0.35 combined, notebook 20; 0.44, D-133) until D-133's review
+   settles it; Seattle's findings-card wording (small task 20).
+4. The low-end precedents when sourced: California's SB 9 (E5 step 1), Chicago and New York (E5 step 5); and
+   Auckland as the high end.
+5. Every number read from data or a notebook, none typed by hand where data exists (as on Research).
+
+**E11. Revenue to the state and cities, against the public cost** (Jacob, 2026-11-22). For each reform over
+2026-2030: what the added homes pay (city fees, from `fees.py`, and under the fee cut the half that remains),
+construction sales tax (Arizona's prime contracting tax: 65% of the contract at the state's 5.6% plus county and
+city rates, ADOR rate tables), and property taxes (already counted, D-129), set against the public cost (fees
+forgone) for a net figure. Counted only on added homes. Service costs for new residents are left out at first and
+the result is labelled gross of them; state shared revenue (population-based) is left out because it moves money
+between cities. *Claude; Jacob confirms the rates.*
+1. Notebook: the three revenue streams per added home, by county (Arizona; national states get property taxes and
+   a state sales-tax rate where one applies, flagged).
+2. `scenarios.py` function with tests; `assemble.py` and the export carry revenue and net by reform.
+3. Dashboard: Home cards and Results ("Revenue to the state and cities" and "Net to the public"), the Simulator's
+   card, Research 4.5 and 6.1; the legislator description becomes "...and what each added home costs or returns
+   to the public".
+4. Decide with the team whether to add service costs later (Census of Governments, per resident) for a net of
+   services figure (estimate 2-3 more days).
+5. Update `docs/guide/CORE_QUESTION.md` if the team adopts the reworded question (proposed 2026-11-22).
 
 Not essential, if time: public sentiment analysis (`planning/future_work.md`).
 
@@ -405,8 +449,9 @@ Decisions only the team can make. Several tasks wait on them.
     remove. *Jacob.*
 28. **The v4 page** is still served by the local server (`scripts/serve_dashboard.py`) with placeholder
     numbers: keep or stop serving. *Jacob.*
-29. **Confirm data terms** for 6 of 16 datasets (League, Mesa, Tempe, FHFA, California HCD, Maricopa
-    Assessor) and Freddie Mac's full terms (`config/datasets.yaml`). *Jacob.*
+29. **Confirm data terms** for 13 of 25 datasets (League, Mesa, Tempe, FHFA, California HCD, Maricopa
+    Assessor's three files, Pima Assessor's two, Zillow, ICC, NAHB) and Freddie Mac's full terms (`config/datasets.yaml`).
+    *Jacob.*
 30. **Fill the missing links** in `docs/references/references.yaml` and write notes for the key references,
     including the papers from Paavo Monkkonen's office hours: save Rollet's PDF (R54), find a citable version
     of Gabriel and Kung (R51, marked preliminary) and have a person check R34 and R35. Get R56 (car-free survey)

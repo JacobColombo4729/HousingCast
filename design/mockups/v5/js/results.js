@@ -6,7 +6,7 @@
    range, the public's cost per added home permitted, the property taxes added back and the developer's dollars
    per home; a county map of where the typical ADU or 2-6 home building pays for itself; and which
    inputs move each result most. Why it matters: these are the numbers the core question asks for. */
-function drawResults(el, IDP="rx"){   // P prefixes every element id, so the Home tab and the paper can both draw it
+function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element id, so the Home tab and the paper can both draw it; ONLY limits the states offered
   const S = window.SCENARIOS;
   if(!S){ el.innerHTML = `<section><p>No scenario results yet: run <code>python3 design/export_scenarios.py</code>.</p></section>`; return; }
   const money = n => n == null ? "n/a" : (n < 0 ? "-$" : "$") + fmt0(Math.abs(n));
@@ -241,7 +241,9 @@ function drawResults(el, IDP="rx"){   // P prefixes every element id, so the Hom
     const [fee, mid] = [st.scenarios.find(s => s.key === "fee"), st.scenarios.find(s => s.key === "mid")];
     document.getElementById(IDP+"-rank").innerHTML = `Baseline under current law: ${fmt0(r50(st.baseline))} homes permitted over five years. ` +
       (fee.low < mid.central || mid.high > fee.high ? "<b>The ranking of the fee cut and 2-6 homes is not robust:</b> their ranges overlap. Per dollar of public cost, the zoning reforms come first." : "The fee cut brings the most homes across the ranges.");
-    subnav(document.getElementById(IDP+"-state"), Object.keys(S.states).sort().map(f => [f, window.STATE_DATA[f] ? window.STATE_DATA[f].name : S.states[f].abbr]), fips, k => { fips = k; draw(); });
+    const shown = Object.keys(S.states).sort().filter(f => !ONLY || ONLY.includes(f));
+    document.getElementById(IDP+"-state").style.display = shown.length < 2 ? "none" : "";   // one state: no picker
+    subnav(document.getElementById(IDP+"-state"), shown.map(f => [f, window.STATE_DATA[f] ? window.STATE_DATA[f].name : S.states[f].abbr]), fips, k => { fips = k; draw(); });
     subnav(document.getElementById(IDP+"-layer"), [["mid", "2-6 home buildings"], ["adu", "ADUs"]], layer, k => { layer = k; draw(); });
     const withSizes = Object.entries(st.counties).filter(([f, c]) => c.sizes && c.sizes["2"] && c.sizes["3"] && c.house && c.house.value != null && c.adu && c.adu.value != null).sort((a, b) => b[1].single_family - a[1].single_family);
     const sel = document.getElementById(IDP+"-county");

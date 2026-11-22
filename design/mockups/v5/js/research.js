@@ -90,6 +90,20 @@ function buildPaper(){
 
   const ev = A.events.map(e=>`<tr><td>${esc(e.id.replace(/^AZ-/,"").replace(/-/g," "))}</td><td>${{adu:"ADUs",middle_housing:"Middle housing",fees:"Development fees",approvals:"Approval deadlines"}[e.policy]||esc(e.policy)}</td><td>${esc(e.city||"Statewide")}</td><td>${esc(e.date)}</td><td class="sub" style="margin:0">${esc(e.citation||"")}</td></tr>`).join("");
   const paramRows = Object.entries(P).map(([key,p])=>`<tr><td><code>${key}</code></td><td class="n">${p.value==null?"—":p.value}</td><td class="n">${p.low==null?"":p.low+" to "+p.high}</td><td>${esc(p.unit||"")}</td><td><span class="lbl lbl-${(p.label||"").toLowerCase().replace(/\s+/g,"-")}">${esc(p.label||"")}</span></td><td class="sub" style="margin:0">${esc(p.source||"")}</td></tr>`).join("");
+  // Table 4: only the inputs that move Arizona's results, ranked by how far each moves its result (the
+  // sensitivity rows from notebook 12); every input is in Appendix F.
+  const INPUT_OF = [["supply response","supply_response_to_cost"],["share into land prices","fee_cut_land_absorption"],
+    ["uptake rate","ADU","adu_uptake"],["uptake rate","2-6","middle_housing_uptake"],["ramp's first-year share","uptake_ramp_first_year_share"],
+    ["soft costs","soft_cost_share"],["value of new homes","new_home_value_share_of_premium"],["ADU cost ratio","adu_cost_ratio"],["ADU size","adu_size_square_feet"]];
+  const SCN_SHORT = {"fee cut":"Fee cut","2-6":"2-6 homes","ADU":"ADUs"};
+  const shortSrc = t => [...new Set((String(t||"").match(/\b(R\d+|D-\d+|W\d+)\b|notebooks?\/?\s?\d{2}|notebook \d+/g)||[]).map(x=>x.replace(/notebooks?\/?\s?/,"notebook ")))].join("; ").replace(/(^|; )D-\d+(?=;|$)/g,"").replace(/^; |; $/g,"") || (plain(String(t||"")).replace(/^[\s:;,.·-]+/,"").split(/(?<=\.)\s/)[0].slice(0,90) || "—");
+  const keyInputs = (Z ? Z.sensitivity : []).map(r=>{
+      const k = INPUT_OF.find(m=>r.input.startsWith(m[0]) && (m.length===2 || m[1]===r.scenario));
+      return k && P[k[k.length-1]] ? {key:k[k.length-1], scn:r.scenario, lo:Math.min(r.low,r.high), hi:Math.max(r.low,r.high), c:r.central, swing:(Math.max(r.low,r.high)-Math.min(r.low,r.high))/(r.central||1)} : null; })
+    .filter(Boolean).sort((a,b)=>b.swing-a.swing)
+    .filter((r,i,a)=>a.findIndex(q=>q.key===r.key)===i);
+  const r10 = v => fmt0(Math.round(v/10)*10);
+  const keyRows = keyInputs.map(r=>{ const p=P[r.key]; return `<tr><td>${esc(r.key.replace(/_/g," "))}<br><code class="sub" style="margin:0">${r.key}</code></td><td class="n">${p.value==null?"—":p.value}</td><td class="n">${p.low==null?"":p.low+" to "+p.high}</td><td><span class="lbl lbl-${(p.label||"").toLowerCase().replace(/\s+/g,"-")}">${esc(p.label||"")}</span></td><td>${SCN_SHORT[r.scn]||r.scn}: ${r10(r.lo)} to ${r10(r.hi)} homes</td><td class="sub" style="margin:0">${esc(shortSrc(p.source))}</td></tr>`; }).join("");
   const btName = r => (r.method==="trend"?"Growth trend":r.method==="damped"?"Fading trend":"Flat average")+`, last ${r.years} years`;
   const natBT = SITE.national_backtest || [];
   const resultRow = x => { const s=R[x]; return `<tr><td>${LABEL[x]}</td><td class="n">${k(s.central)}</td><td class="n">${k(s.low)} to ${k(s.high)}</td><td class="n">${pct(s.central/Z.baseline)}</td><td class="n">${x==="fee"?big(s.public_cost):"Little direct cost"}</td><td class="n">${x==="fee"?money(Math.round(s.cost_per_extra_home/1000)*1000):"—"}</td><td class="n">${big(s.taxes_a_year)}</td><td class="n">${x==="fee"?money(s.developer_per_home)+" saved":s.developer_per_home>=0?money(Math.round(s.developer_per_home))+" room":money(Math.round(-s.developer_per_home))+" short"}</td></tr>`; };
@@ -216,15 +230,16 @@ function buildPaper(){
     <p class="tnote">Arizona's results existed before these rules were written, which is why the out-of-sample test is fixed in advance (Section 7.6).</p></section>
 
   <section id="sec-estimation"><h2>5 Estimation and Calibration ${status("part")}</h2>
-    <p>Table 4 lists every input, its central value and range, and whether it is estimated from data, assumed or still to be sourced. Inputs marked "To source" are not yet used in the results.</p>
-    <div class="tablewrap"><table class="ptable small"><caption><b>Table 4.</b> Model inputs (config/parameters.yaml)</caption><thead><tr><th>Input</th><th class="n">Central</th><th class="n">Range</th><th>Unit</th><th>Status</th><th>Source</th></tr></thead><tbody>${paramRows}</tbody></table></div>
+    <p>The model has ${Object.keys(P).length} inputs; Table 4 shows the ${keyInputs.length} that move Arizona's results, ranked by how far each moves its result when set from its low to its high value with everything else at central settings (Section 7.3). Every input, with its unit and full source, is in <a href="#research/app-inputs">Appendix F</a>. Inputs marked "To source" are not yet used in the results.</p>
+    <div class="tablewrap"><table class="ptable small"><caption><b>Table 4.</b> The inputs that move Arizona's results most</caption><thead><tr><th>Input</th><th class="n">Central</th><th class="n">Range</th><th>Status</th><th>Moves (Arizona, five years)</th><th>Source</th></tr></thead><tbody>${keyRows}</tbody></table>
+      <p class="tnote">Moves: the reform's added homes with this input at its low and its high value. Source: references (R) and notebooks, or the start of the source when it names neither; the full text is in Appendix F.</p></div>
     <h3>5.1 Choosing the baseline method</h3>
     <p>Five methods were fixed in advance and scored by standing in each year from 2009 to 2020 and forecasting five years ahead (Table 5). The three-year flat average missed least across every county in the country and is used for every state; Arizona's own history favours a fading trend, a choice tested in Section 7.2.</p>
     <div class="tablewrap"><table class="ptable"><caption><b>Table 5.</b> Baseline methods: typical miss of five-year forecasts (lower is better)</caption><thead><tr><th>Method</th><th class="n">Arizona</th><th class="n">Forecasts</th><th class="n">All U.S. counties</th><th class="n">Forecasts</th></tr></thead><tbody>
       ${A.baseline.backtest.map((r,i)=>`<tr><td>${btName(r)}</td><td class="n">${r.typical_miss.toFixed(2)}</td><td class="n">${fmt0(r.forecasts_scored)}</td><td class="n">${natBT[i]?natBT[i].typical_miss.toFixed(2):""}</td><td class="n">${natBT[i]?fmt0(natBT[i].forecasts_scored):""}</td></tr>`).join("")}</tbody></table>
       <p class="tnote">Typical miss: the median absolute log error of a county's five-year total (notebooks 01 and 14).</p></div>
     <h3>5.2 Uptake of newly legal home types</h3>
-    <p>ADU uptake comes from Arizona's own first year under HB 2720: Mesa's and Tempe's ADU permits rose over their 2019-2024 levels by about 0.44 a year per 1,000 single-family homes, scaled up by the first-year share to the built-up rate; California's rise sets the high end. Middle-housing uptake comes from Minneapolis (central) and Portland (high).</p>
+    <p>ADU uptake comes from Arizona's own first year under HB 2720: Mesa's and Tempe's ADU permits rose over their 2019-2024 levels by about 0.44 a year per 1,000 single-family homes, scaled up by the first-year share to the built-up rate; California's rise sets the high end. Middle-housing uptake comes from Minneapolis (central) and Portland (high). Seattle's ADUs rose about 3.3 a year per 1,000 single-family homes after its 2019 reform, above every rate the model uses. Leaving each precedent out in turn and predicting it from the others passes the test fixed in advance, narrowly, and suggests the model's rates are on the low side (Section 7.6).</p>
     ${gap("G7")}
     <h3>5.3 The supply response</h3>
     <p>The response of permits to a cost cut is set at ${P.supply_response_to_cost.value} (range ${P.supply_response_to_cost.low} to ${P.supply_response_to_cost.high}), bracketing metro-level estimates for Phoenix and Tucson (Saiz 2010) and neighbourhood-level estimates (Baum-Snow and Han 2024). These describe the housing stock over decades; applying them to five years of permits is the model's largest stretch, and it sets most of the fee cut's range.</p>
@@ -280,6 +295,7 @@ function buildPaper(){
     ${gap("G3")}
     ${figPh(9, "Event study: ADU permits per 1,000 single-family homes in cities covered by HB 2720 against cities not covered, by year relative to 2025, with 95% confidence intervals.", "[To come: G3.]")}
     <h3>7.6 Out-of-sample test, fixed in advance</h3>
+    <p><b>Leaving one precedent out</b> (notebook 20; rule LOO-PRECEDENT, committed before the run). Each of Portland, Minneapolis, California and Seattle was predicted from the others: California at 1.03 times what it measured, Seattle 0.59, Minneapolis 1.98 and Portland 0.43. Three of four fall within a factor of two and three of four inside the rebuilt range, so it passes, narrowly. Four places measuring different things make this weak evidence. Carried onto each place's own years, the model's rates give 0.31 to 0.58 of what each measured, so the ADU and middle-housing estimates are probably low. The blind test in Arizona's cities is still to come:</p>
     ${gap("G8")}
     <h3>7.7 External benchmarks</h3>
     <p>Terner Labs' Housing Policy Simulator forecasts for the city of Tucson that halving fees adds about 7% more multifamily homes and allowing up to six homes a lot about 51% (Hawke et al. 2026); the comparison with our Pima County results is set out on the <a href="#audit/terner">Audit tab</a>. Broad upzonings elsewhere bracket our middle-housing uptake: Auckland permitted about 21,800 more homes in five years after upzoning about three quarters of its residential land (Greenaway-McGrevy and Phillips 2023), while in Chicago (Freemark 2020) and New York (Rollet 2025) little was built where prices were low.</p>
@@ -316,7 +332,11 @@ function buildPaper(){
     <h3 id="app-sources">E. Every source</h3>
     <p>The References above are the works this paper cites. Behind the model sit more: state laws and city fee documents, the data, and the research we drew on. They are the same lists as the Simulator's "Show all sources".</p>
     <div id="srcapp"></div>
-    <h3>F. Version</h3><p>This paper is rebuilt with the model. Version of ${esc(SITE.built)}, commit ${esc(SITE.commit||"")}.</p></section>`;
+    <h3 id="app-inputs">F. Every model input</h3>
+    <p>All ${Object.keys(P).length} inputs from <code>config/parameters.yaml</code>, with their units, labels and full sources. The ones that move Arizona's results are in Table 4.</p>
+    <details class="estdrop"><summary>Show all ${Object.keys(P).length} inputs</summary>
+    <div class="tablewrap"><table class="ptable small"><caption><b>Table F1.</b> Model inputs (config/parameters.yaml)</caption><thead><tr><th>Input</th><th class="n">Central</th><th class="n">Range</th><th>Unit</th><th>Status</th><th>Source</th></tr></thead><tbody>${paramRows}</tbody></table></div></details>
+    <h3>G. Version</h3><p>This paper is rebuilt with the model. Version of ${esc(SITE.built)}, commit ${esc(SITE.commit||"")}.</p></section>`;
 
   drawPermits(A, baseYear, bLo, bHi);
   drawForest(keys.map(x=>({...R[x], label:LABEL[x]})));
