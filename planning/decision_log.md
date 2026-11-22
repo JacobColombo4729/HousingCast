@@ -1234,6 +1234,38 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy (one setting).
 - **Where:** `notebooks/12_scenarios.ipynb` section 7 and `src/housing_model/assemble.py`; `config/states/AZ.yaml` (`category_shares`, `land_share_by_category`); `design/mockups/v5/js/dials.js` (`feeCut`), `policy.js` (category dials), `research.js` (section 7.3), `how.js`; `tests/test_dials.py`.
 
+
+### D-152 · The legislator's ROI is the net public cost per added home, counting what added homes return
+- **Date:** 2026-11-22 · **Decided by:** Jacob · **Amends:** D-126 (the legislator's line only)
+- **Decision:** "ROI for the legislator" in `docs/guide/CORE_QUESTION.md` keeps its wording ("how many more homes the reform brings over five years against current law, and at what net public cost per added home") and defines the net cost as what the reform costs the state and its cities (fees forgone) minus what the added homes return over the same five years: the city fees they pay, construction sales tax (Arizona's prime contracting tax) and property taxes. A negative net cost is a net return. Service costs for new residents are left out at first and the figure is labelled gross of them.
+- **Why:** a legislator weighs what a reform returns as well as what it costs; the zoning reforms cost the public little but their added homes pay fees and taxes, which the old definition (public cost minus property taxes) left out.
+- **Timing:** Arizona's results existed before this change. Judging rule 3 (value for money) uses the net figure once E11 builds it; until then results show public cost less property taxes, as before.
+- **Reversibility:** easy.
+- **Where:** `docs/guide/CORE_QUESTION.md`; queue E11 (the revenue work); later `scenarios.py`, `assemble.py`, the export and the dashboard.
+
+### D-153 · Research and Home show scenario results for Arizona only
+- **Date:** 2026-11-22 · **Decided by:** Jacob
+- **Decision:** The Research paper and the Home tab's results show Arizona only; the paper's source appendix lists Arizona's sources only. The Simulator still covers every state.
+- **Why:** the project answers its question for Arizona; other states run from national data and are a demonstration that the tool carries over, not results to judge.
+- **Reversibility:** easy (one argument to `drawResults`).
+- **Where:** `design/mockups/v5/js/pages.js`, `research.js`, `results.js` (`drawResults(el, prefix, states)`).
+
+### D-154 · Arizona's own evidence layered on the national cost engine, starting with Maricopa's land
+- **Date:** 2026-11-22 · **Decided by:** Jacob (the layer); Claude's recommendation for the Maricopa value (sensitivity, not central), Jacob to confirm · **Amends:** D-119 (land)
+- **Decision:** A state pack may record county values from local evidence (`cost_layer` in `config/states/<abbr>.yaml`); `assemble.py` uses them in place of the national formula, and every other county and state keeps the national one (`housing_model.local_layer`). First entry: Maricopa's land, $14.16 a square foot (quartiles $10.78 to $24.26) from 147 arm's-length sales of one empty residential lot within a quarter of FHFA's typical lot size, 2023-2025, against FHFA's $7.02 (notebook 05). A county is listed only with at least 100 sales; Pima (11) keeps FHFA.
+- **Use:** a pack entry is `use: central` (replaces FHFA) or `use: sensitivity` (kept beside it and reported as its own row in "Which inputs move each result most"). Maricopa's land is `use: sensitivity` until a second source agrees (Pima's sales once more can be matched to lot sizes, or a check on the land under existing homes), because single lots that sell may be better placed than average and one input flips Maricopa's 2-6 result.
+- **Effect if used as central (Arizona, five years):** middle housing 5,240 to 2,919 added homes (Maricopa's typical 2-6 home project goes from paying for itself to about $22,300 short, so it takes the low uptake rate); fee cut 15,530 to 15,490; ADUs unchanged (an ADU uses no land).
+- **Why:** the challenge asks for Arizona's estimates to rest on Arizona's evidence where it exists; FHFA's land values are national estimates of the land under existing homes.
+- **Caveats:** single empty lots that sell may be better placed than the land under the average home, so the sales value may overstate; the pays-or-not rule (D-132) turns this one input into a large swing.
+- **Reversibility:** easy (remove the pack entry).
+- **Where:** `notebooks/05_building_costs.ipynb` (Arizona's own evidence: land), `config/states/AZ.yaml`, `src/housing_model/local_layer.py` (tests in `tests/test_local_layer.py`), `notebooks/12_scenarios.ipynb` cell 9 and `assemble.py`, `design/export_scenarios.py` (`lot_source`), `design/mockups/v5/js/policy.js` (hover note) and `how.js` (Land row).
+
+### D-155 · Scenario results only where a state's current law is encoded; every other state is a portability demo
+- **Date:** 2026-11-22 · **Decided by:** Jacob (a teammate's proposal, with Claude's amendment for New Mexico)
+- **Decision:** The Simulator shows scenario results (the reform cards, Net and Change vs. Baseline, Drivers, added homes) only for a state whose pack encodes its current housing law (state events); today that is Arizona. Every other state, New Mexico included (its pack has no current-law events yet), shows the baseline forecast and "Does it pencil?" / "Gap to break-even", with a note that scenario results need the state's current law. New Mexico gets scenario results once its laws are verified (queue E9 step 3).
+- **Why:** without the state's law the ADU and 2-6 home results count homes for reforms the state may already allow (California, Oregon, Washington already allow ADUs), and the fee cut assumes the Handbook's $50,000, not the state's fees.
+- **Reversibility:** easy (`LAW` in `design/mockups/v5/js/policy.js`).
+- **Where:** `design/mockups/v5/js/policy.js` (`LAW`, `NO_LAW_NOTE`, `loadReforms`, the unit controls).
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

@@ -149,11 +149,21 @@ steps may widen a range, and that is reported. *Claude, Jacob.*
 construction costs (permit-declared values), lot values (FHFA), soft costs and 2-6 home values (lenders' records,
 scaled from the state in many counties) still run on national formulas. Replace each with Arizona evidence where
 it exists, keeping the national formula as the fallback for every other state. *Claude, Jacob.*
-1. Construction: check the Census declared values against Arizona sources (Maricopa's assessor file, city
-   permit valuation tables such as Phoenix's and Tucson's), and use Arizona's where they differ.
-2. Land: Maricopa's assessor file for lot values against FHFA's county estimates.
+0. **The layer itself, done (2026-11-22, D-154):** `cost_layer` in the state pack, `housing_model.local_layer`,
+   the override in notebook 12 and `assemble.py`, `lot_source` in the export, a hover note, and the Land row of
+   "How we calculated" (Research Appendix A and Home). First entry: Maricopa's land (step 2), kept as a sensitivity
+   row (middle housing 2,919 with sales land against 5,240 with FHFA's) until a second source agrees; FHFA stays central.
+1. Construction: Pima's replacement cost per square foot by number of units (29,062 buildings), ICC's ratio
+   between houses and small apartments, and QCEW's Arizona-to-U.S. construction pay, against the Census declared
+   values and the 0.44 and 0.63 small-building ratios (notebooks 05, 07). Estimate 1.5 days.
+2. Land: **Maricopa done** (D-154); Pima needs more sales matched to lot sizes (11 kept of 16,150 empty-land sales).
 3. Soft costs: an Arizona source for small builders (Mark Stapp; builders' associations).
-4. 2-6 home values: Arizona sales (the assessor file) in more counties (with E7 step 4).
+4. 2-6 home values: Maricopa's 2,904 and Pima's 801 sales of 2-4 home buildings, per home, in place of lenders'
+   values scaled from the state (notebooks 16, 11; with E7 step 4). Estimate 1.5 days.
+4b. Rents: HUD's rents by ZIP and Zillow's rent index, for the ZIP codes where newly allowed lots are, and
+   1-bedroom rents for ADUs (notebooks 08, 09). Estimate 1.5 days.
+4c. New-home value: Maricopa and Pima sales joined to year built, extending notebook 05's Maricopa check.
+4d. Soft costs and margin: NAHB's shares of a new home's price to bound the soft-cost share (notebook 05).
 5. Notebook first, in the notebook that already owns each input, under a section "Arizona's own evidence"
    (construction and new-home value: 05; small buildings: 07; rents: 08, 09; apartment values: 16); a new
    notebook only for a question none of them asks. Then the state pack and `assemble.py`; report what each
@@ -175,7 +185,7 @@ it exists, keeping the national formula as the fallback for every other state. *
    Census division's figures in proportion to how little data they have (empirical Bayes), with the pull shown.
 2. Uptake from the nearest comparable precedents (Mountain and West) instead of one national set, with a range.
 3. New Mexico's own laws for its state pack (state ADU or zoning laws, Albuquerque's recent reforms), each
-   verified before entry.
+   verified before entry. Until then New Mexico shows no scenario results (D-155).
 4. Test: the baseline's out-of-sample coverage by state type (full model against limited sample), reported.
 5. Mark on the dashboard what improved, so "Limited sample" stays honest.
 

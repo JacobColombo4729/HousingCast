@@ -355,7 +355,7 @@ from housing_model.ingest.census_geography import STATES as ALL_STATES
 
 
 def card_sources():
-    """The sources the Simulator's Five-years card lists: references and datasets tagged with a card section.
+    """The sources the Simulator's Five-years card lists: references tagged with a card section, and every dataset.
 
     Only public fields go out (no local file paths). An AI-found reference no person has checked is marked
     so the card can say "not yet checked: do not cite" (D-112).
@@ -370,10 +370,11 @@ def card_sources():
                             "unchecked": r.get("found_by") == "ai" and not r.get("checked_by")})
     with open(os.path.join(ROOT, "config", "datasets.yaml"), encoding="utf-8") as f:
         for i, d in enumerate(yaml.safe_load(f)["datasets"]):
-            if d.get("card"):
-                out.append({"id": f"data-{i + 1}", "card": d["card"], "title": d["name"], "publisher": d["publisher"],
-                            "year": None, "link": d.get("url") or "", "az": d.get("place") == "arizona",
-                            "to_get": False, "note": f"Data we use: {d.get('vintage', '')}", "unchecked": False})
+            # Every dataset is listed (the Data section); one without a card was downloaded for the Arizona
+            # cost layer and is entering the model (queue E8).
+            out.append({"id": f"data-{i + 1}", "card": d.get("card") or "data-layer", "title": d["name"], "publisher": d["publisher"],
+                        "year": None, "link": d.get("url") or "", "az": d.get("place") == "arizona",
+                        "to_get": False, "note": f"{d.get('vintage', '')}. Licence: {d.get('license', 'not stated')}.", "unchecked": False})
     return out
 
 

@@ -6,7 +6,7 @@ This is a required deliverable. It is the single most important document for the
 
 **The question it answers.** Policymakers are struggling to determine their ROI for a given housing reform: whether a change is worth their time and investment. HousingCast asks: what is the real cash value of a given housing policy? (`docs/guide/CORE_QUESTION.md`, D-126.)
 
-- **For a legislator:** how many more homes a reform brings over five years, what it costs the public, and what the new homes add back in property taxes.
+- **For a legislator:** how many more homes a reform brings over five years against current law, and at what net public cost per added home: what the reform costs the state and its cities (fees forgone) less what the added homes return over the same five years (the city fees they pay, construction sales tax and property taxes). Until the revenue work is built (queue E11), results net property taxes only.
 - **For a developer or homeowner:** how much the reform changes whether a typical project pays for itself, in dollars per home.
 
 **Geography.** Built to run for any state from free national data, with Arizona as the worked example and a stronger Arizona layer (Maricopa County sales and permits) used to check the national method. New Mexico is the thin-data state, run on the same code (D-121, D-122). Results are by county and add up to the state (D-136).

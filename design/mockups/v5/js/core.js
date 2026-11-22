@@ -69,13 +69,16 @@ function subnav(el, items, current, onPick){
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>onPick(b.dataset.k));
 }
 
-// --- Sources: State law, Economics and References (Simulator card and Research Appendix E) ---
+// --- Sources: State law, Economics, References and Data (Simulator card and Research Appendix E) ---
 // Each section's groups, in order: [card code, label]. The codes are set in docs/references/references.yaml
 // and config/datasets.yaml ("card"); the builder exports them as SITE.sources.
 const SRC_SECTIONS = [
   ["State law",  [["law-state","State laws and bills"], ["law-local","City and county codes"]]],
-  ["Economics",  [["econ-fees","Development fees"], ["econ-market","Market and costs"], ["econ-data","Data we use"]]],
-  ["References", [["ref-research","Research"], ["ref-tools","Tools and examples"], ["ref-evidence","Evidence data"], ["ref-maps","Maps and geography"]]]];
+  ["Economics",  [["econ-fees","Development fees"], ["econ-market","Market and costs"]]],
+  ["References", [["ref-research","Research"], ["ref-tools","Tools and examples"]]],
+  // Every dataset, with its years and licence (config/datasets.yaml).
+  ["Data",       [["econ-data","Data in the model"], ["ref-evidence","Evidence from past reforms"], ["ref-maps","Maps and geography"],
+                  ["data-layer","Arizona cost layer: downloaded, entering the model"]]]];
 const SRC_LAW_NAMES = {adu:"ADUs", middle_housing:"Middle housing", fees:"Development fees", approvals:"Approval deadlines"};
 /** The sources grouped by section: with az, Arizona's own documents and its state laws (events) too. */
 function groupSources(az, events){
@@ -104,5 +107,5 @@ function srcPreview(secs, shown){
     return `<div><div class="kicker" style="margin-top:14px">${sec.name}</div>`+(top.length?`<ul class="evlist">${top.map(r=>srcItem(r,false)).join("")}</ul>`:`<p class="foot">None yet.</p>`)+
       (items.length>top.length?`<p class="foot" style="margin-top:4px">and ${items.length-top.length} more</p>`:"")+`</div>`; }).join("");
 }
-/** The full list in three columns: State law, Economics, References. */
+/** The full list in columns: State law, Economics, References and Data. */
 const srcColumns = secs => `<div class="srccols">${secs.map(sec=>`<div><div class="kicker">${sec.name}</div>${sec.groups.map(g=>`<h4 class="srcgroup">${g.label} <span style="opacity:.6">${g.items.length}</span></h4><ul class="evlist">${g.items.map(r=>srcItem(r,true)).join("")}</ul>`).join("") || `<p class="foot">None yet.</p>`}</div>`).join("")}</div>`;

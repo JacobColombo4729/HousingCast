@@ -220,7 +220,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
       </tbody></table><p class="dek">Every assumption, with its source and range, is in the project's assumptions file; the bars above show which move the results most.</p></div>
       <div><h3>What these numbers cannot tell you</h3><ul>
       <li><b>Rents, prices and who benefits.</b> The model counts homes permitted, not whether rents fall or who moves in.</li>
-      <li><b>Net public cost.</b> Property taxes are gross and a floor; the cost of services new homes need is not counted.</li>
+      <li><b>Net public cost.</b> Only property taxes are netted so far (gross, a floor); the city fees and construction sales tax the added homes pay are still to be counted, and the cost of services new homes need is not counted.</li>
       <li><b>Exact numbers.</b> The zoning reforms' ranges are wide: uptake rests on a few places' experience.</li>
       <li><b>Rural counties.</b> Where a county has little data, state figures stand in, and its result is less certain.</li>
       <li><b>5 and 6 home buildings</b> are estimated from the trend across 2 to 4, not measured.</li>

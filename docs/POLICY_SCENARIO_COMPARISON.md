@@ -48,7 +48,7 @@ Added homes permitted over five years against the baseline, central (low to high
 # What the Tool Cannot Say
 
 - **Rents, prices and who benefits.** The tool counts homes permitted; it does not say whether rents fall or who moves in.
-- **Net public cost.** Property taxes are gross revenue at owner-occupied rates, a floor; the cost of services new homes need is not counted; the fee cut's forgone revenue may be replaced by other taxes.
+- **Net public cost.** The core question nets everything the added homes return over five years (city fees, construction sales tax and property taxes) against the fees forgone; so far only property taxes are netted (gross revenue at owner-occupied rates, a floor), and the fees and sales tax are still to be built (queue E11); the cost of services new homes need is not counted; the fee cut's forgone revenue may be replaced by other taxes.
 - **Exact numbers.** Results are ranges; the zoning reforms' ranges are wide because uptake rests on few precedents.
 - **Places and parcels.** County results are only as good as county data; rural counties use state figures and are less certain. It does not predict permits on a particular lot.
 - **Timing within the five years**, and what happens after them, as uptake keeps building.

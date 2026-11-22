@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from housing_model import baseline, fees, projects, scenarios, settings
+from housing_model import baseline, fees, local_layer, projects, scenarios, settings
 from housing_model.ingest import fhfa_land, soc
 from housing_model.ingest.census_permits import read_county_files, read_place_files
 
@@ -153,6 +153,14 @@ def build(raw=None):
     exposure['lot value'] = exposure['lot value'].fillna(exposure['state'].map(exposure.groupby('state')['lot value'].median()))
     exposure['lot square feet'] = land['lot_square_feet'].reindex(exposure.index)
     exposure['lot square feet'] = exposure['lot square feet'].fillna(exposure['state'].map(exposure.groupby('state')['lot square feet'].median()))
+    exposure['lot source'] = np.where(exposure['lot from state'], 'state median (FHFA)', 'FHFA')
+    exposure['local lot value'] = np.nan
+    for (fips, entry) in local_layer.lot_overrides(packs).items():
+        if fips in exposure.index:
+            exposure.loc[fips, 'local lot value'] = entry['value'] * exposure.loc[fips, 'lot square feet']
+            if entry.get('use', 'central') == 'central':
+                exposure.loc[fips, 'lot value'] = exposure.loc[fips, 'local lot value']
+                exposure.loc[fips, 'lot source'] = 'assessor sales'
     county_rate = num(counties, 'B25103_E001') / num(counties, 'B25077_E001')
     state_rate = pd.to_numeric(state_rows['B25103_E001'], errors='coerce') / state_rows['B25077_E001']
     rate_ok = (cv('B25103_E001', 'B25103_M001') <= MAX_CV) & (county_rate <= TAX_FLAG * counties['STUSAB'].map(state_rate))
@@ -200,6 +208,8 @@ def build(raw=None):
             all_sizes = {**measured, **({h: lo for (h, (lo, hi)) in projects.extend_by_trend(measured).items()} if len(measured) >= 2 else {})}
             row['HMDA from'] = 'county' if all((v['from'] == 'county' for v in values.values())) else 'state, scaled (less certain)'
             row['2-6 value per home (duplex)'] = all_sizes.get(2, np.nan) * lift['midpoint']
+            if pd.notna(c['local lot value']):
+                row['2-6 room, local land'] = max(projects.small_building_rooms(all_sizes, c['local lot value'], c['construction per house'], SMALL_BUILDING_RATIO[c['state']], SOFT, lift['midpoint']).values())
             for (case, factor) in lift.items():
                 for soft in SOFT_CASES:
                     rooms = projects.small_building_rooms(all_sizes, c['lot value'], c['construction per house'], SMALL_BUILDING_RATIO[c['state']], soft, factor)
@@ -328,6 +338,11 @@ def build(raw=None):
             share = [fees.county_fee(local, f[2:], lambda city: fees.absorbed_share(fees.house_fees(city, k), local['land_share_by_category'])) for (f, k) in zip(e.index, cost)]
             fee_by_type = sum((scenarios.cost_cut_homes(x, SAVING[abbr] * (1 - sh), v, response['value']) for (x, v, sh) in zip(b, e['fee price, all types'], share)))
             rows.append({'state': abbr, 'scenario': 'fee cut', 'input': 'land share by fee type (by type / single 20%)', 'low': min(fee_by_type, fee('value')), 'central': fee('value'), 'high': max(fee_by_type, fee('value'))})
+        if '2-6 room, local land' in e and e['2-6 room, local land'].notna().any():
+            pays_local = [r >= 0 if pd.notna(r) else None if pd.isna(p) else bool(p) for (r, p) in zip(e['2-6 room, local land'], e['2-6 pays'])]
+            mid_local = sum((scenarios.scenario_homes(el, pl, mid, shares['central']) for (el, pl) in zip(e['eligible, 2-6 homes'], pays_local)))
+            mid_central = res.loc[e.index, '2-6 homes, central'].sum()
+            rows.append({'state': abbr, 'scenario': '2-6', 'input': 'land (local lot sales / FHFA)', 'low': min(mid_local, mid_central), 'central': mid_central, 'high': max(mid_local, mid_central)})
     sensitivity = pd.DataFrame(rows)
     sensitivity['spread'] = sensitivity['high'] - sensitivity['low']
     found = locals()

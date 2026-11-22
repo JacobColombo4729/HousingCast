@@ -126,7 +126,7 @@ def main():
                            # The price the fee cut's saving is set against: each building type's value, never below
                            # its cost (D-144), blended by the county's baseline mix (D-145); and what the hover box flags.
                            "fee_price": clean(c["fee price, all types"]), "house_price": clean(c["fee-cut price"]),
-                           "value_below_cost": bool(c["value below cost"]), "lot_from_state": bool(c["lot from state"]), "lot_sqft": clean(c.get("lot square feet")), "cost_from_state": bool(c["cost from state"]),
+                           "value_below_cost": bool(c["value below cost"]), "lot_from_state": bool(c["lot from state"]), "lot_source": c.get("lot source") if isinstance(c.get("lot source"), str) else None, "lot_sqft": clean(c.get("lot square feet")), "cost_from_state": bool(c["cost from state"]),
                            "apartment_share": clean(c["apartment share"]),
                            # Homes a year under current law, and whether each kind pays for itself (for the Policy tab's dials).
                            "path": [clean(v, 6) for v in ns["BASE_PATH"].get(f, [])],
