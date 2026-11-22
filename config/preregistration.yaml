@@ -30,3 +30,38 @@ hypotheses:
     pass: null
     rationale: The check is a check, not proof, because homeowners do not decide like developers (D-111).
     tier: Core
+
+  LOO-PRECEDENT:
+    claim: >-
+      The uptake rate rebuilt from the other precedents predicts each held-out precedent's homes permitted after
+      its reform within a factor of two.
+    written: 2026-11-22, by Claude, before the run (queue E2 step 0); not yet confirmed by Jacob.
+    test: >-
+      Precedents, each a rate in homes permitted a year per 1,000 single-family homes (ACS 2020-2024 places),
+      averaged over its window from the reform's first month: Portland, ADUs and middle housing, Aug 2021 to
+      Jun 2024, 35 months, 1,400 homes, gross (R9 p5); Minneapolis, homes in duplexes and triplexes, Jan 2020 to
+      Jun 2022, 30 months, 190 homes, gross (R2 p5); California cities, ADUs permitted 2020-2025, 72 months, rise
+      over the 2018-2019 average (HCD APR Table A2); Seattle, ADUs permitted (attached and detached) 2020-2025,
+      72 months, rise over the 2017-2018 average (Seattle permits). Mesa and Tempe together, ADUs in 2025,
+      12 months, rise over the 2019-2024 average, are in the pool but never held out (D-111). Ramp first-year
+      shares as notebook 6 measures them: California and Seattle, first full year's rise over the later
+      (2023-2025) rise. Hold out each of Portland, Minneapolis, California and Seattle in turn. Rebuild the
+      first-year share as the mean of the other ramp precedents (0.25 if none), turn every other precedent's
+      measured rate into its built-up rate by dividing by its window's average ramp share (four-year ramp,
+      scenarios.ramp), take their median as the rate, multiply by the held-out window's average ramp share, and
+      compare with the held-out place's measured rate (housing_model.holdout).
+    metric: >-
+      Ratio of predicted to measured rate over the held-out window; and whether the measured rate lies inside
+      the smallest-to-largest of the others' built-up rates carried onto that window.
+    pass: >-
+      At least 3 of the 4 held-out precedents predicted within a factor of two (ratio 0.5 to 2.0), and at least 3
+      of the 4 measured rates inside the rebuilt range. Every precedent's numbers are reported whichever way
+      they come out.
+    known_before: >-
+      Portland's (2.7), Minneapolis's (0.8) and California's 2021-2025 (2.6) rates, Mesa's and Tempe's 2025 rise
+      (about 0.44) and the two first-year shares (0.15, 0.35) were already in notebooks 3 and 6. Seattle's rate,
+      the rates on these exact windows and every held-out prediction were not computed before this entry.
+    rationale: >-
+      A first test of a reform estimate on data the rate was not built from. Weak, because only four places,
+      and because the precedents measure different things (gross against net, ADUs against middle housing).
+    tier: Core
