@@ -77,6 +77,8 @@ RENDER.home = function(){
     <div class="grid cols3">${tour.map(([h,t,d])=>`<a class="card tilelink" href="${h}"><h3 style="margin:0 0 4px">${t}</h3><p class="sub" style="margin:0">${d}</p></a>`).join("")}</div>
   </section>
 
+  <div id="hp-results"></div>
+
   <section>
     <h2>How it works</h2>
     <div class="grid cols3 steps">
@@ -96,6 +98,9 @@ RENDER.home = function(){
     <p class="foot">Inspired by the Terner Housing Policy Simulator, built to determine the real cash value of each housing reform: Terner Labs' <a href="https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/" target="_blank" rel="noopener">Housing Policy Simulator</a> · <a href="#audit/terner">how HousingCast differs</a>. Built for the Housing Data and Technology Innovation Challenge.</p>
   </section>
 </div>`;
+  // The full results, as the Research tab first showed them (results.js), drawn with their own ids ("hrx-")
+  // so the paper's copy (prefix "rx-") is untouched: one drawing code, one set of numbers.
+  drawResults(document.getElementById("hp-results"), "hrx");
 };
 
 // --- Audit tab ---
