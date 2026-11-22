@@ -23,7 +23,7 @@ numpy==2.2.6
 # Runs the notebooks: ipykernel is the Python kernel any notebook editor (VS Code, Jupyter) uses
 # (notebooks/README.md). Not used by the model. BSD-3-Clause. The browser app `notebook` is not
 # listed: it brings in two MPL-2.0 packages (certifi, fqdn), a licence the challenge does not allow.
-ipykernel==7.3.0
+ipykernel==7.4.0
 
 # Checks Python docstrings against PEP 257 in the Google style (ruff.toml,
 # docs/standards/CODE_STYLE.md, D-103); a development tool, run by scripts/test.sh. MIT.
