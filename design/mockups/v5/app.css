@@ -405,3 +405,18 @@ a.tile{text-decoration:none;color:var(--ink)} a.tile:hover{box-shadow:0 0 0 2px 
   /* The Simulator's control bar scrolls with the page on phones, so the map has room. */
   .xbar{position:static}
 }
+
+/* Home page */
+.hp-hero h1{font-size:44px;line-height:1.08;max-width:900px}
+.hp-reform{display:flex;flex-direction:column;text-decoration:none;color:var(--ink)}
+.hp-reform:hover{border-color:var(--ink-2)}
+.hp-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:13.5px}
+.hp-dl dt{color:var(--ink-2)} .hp-dl dd{margin:0;font-weight:600}
+.hp-verdict{margin-top:16px;border-left:4px solid var(--accent)}
+.hp-facts{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.hp-fact{padding:14px 0;border-top:2px solid var(--ink)}
+.hp-fact .bignum{font-size:30px}
+.hp-fact-l{font-weight:600;margin-top:2px}
+.hp-foot{border-top:1px solid var(--rule);padding-top:12px}
+@media (max-width:900px){.hp-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.hp-hero h1{font-size:32px}.hp-facts{grid-template-columns:1fr}}

@@ -7,46 +7,93 @@
    what a first-time reader or judge sees before trying the numbers. */
 
 // --- Home tab ---
+/** The front page: the core question, Arizona's answer from the model, what is behind it and where to go next.
+ *  Every figure is read from the model's output (SCENARIOS, STATE_DATA, SITE) or cites the notebook it comes from. */
 RENDER.home = function(){
-  const M=MODEL, D=M.st, O=M.S.origin, base=M.stateBaseLevel(), [lo,hi]=M.stateBaseRange();
-  // The model's own results (window.SCENARIOS, from notebook 12) for the state shown, one tile per reform.
+  const M=MODEL, D=M.st, O=M.S.origin, END=O+4, base=M.stateBaseLevel(), [lo,hi]=M.stateBaseRange();
   const R = window.SCENARIOS && window.SCENARIOS.states[D.fips], COLORS = {fee:"--c-fees", mid:"--c-mmh", adu:"--c-adu"};
-  const tiles = R ? R.scenarios.map(s=>`<a class="card tile" href="#research/results" style="border-top:4px solid var(${COLORS[s.key]})"><div class="kicker">${esc(s.label)}</div><div class="bignum" style="color:var(${COLORS[s.key]})">+${fmt0(r50(s.central))}</div><p class="sub" style="margin:2px 0 0">added homes permitted ${O}-${O+4} · range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</p><p class="sub" style="margin:4px 0 0">${s.key==="fee" ? "about $"+fmt0(Math.round(s.cost_per_extra_home/1000)*1000)+" of fees forgone per added home permitted" : "little direct cost to the public"}</p></a>`).join("") : "";
+  const SHORT = {fee:"Fee cut", mid:"2 to 6 homes per lot", adu:"ADUs"}, NOUN = {fee:"fee cut", mid:"2-6 home reform", adu:"ADU reform"};
+  const money = v => v>=1e9 ? "$"+(v/1e9).toFixed(1)+" billion" : "$"+fmt0(Math.round(v/1000)*1000);
+  const S = R ? Object.fromEntries(R.scenarios.map(s=>[s.key,s])) : {}, keys = R ? R.scenarios.map(s=>s.key) : [];
+  // The judging rules (docs/guide/CORE_QUESTION.md): a reform leads only if its low estimate beats every other's central.
+  const leader = keys.find(k => keys.every(j => j===k || S[k].low > S[j].central));
+  const byHomes = [...keys].sort((a,b)=>S[b].central-S[a].central);
+  const verdict = !R ? "" : leader
+    ? `<b>The ${NOUN[leader]} leads:</b> even its low estimate adds more homes than any other reform's central one.`
+    : `<b>No reform is a clear winner on homes alone.</b> At central settings the ${NOUN[byHomes[0]]} adds the most, but its low estimate is below the ${NOUN[byHomes[1]]}'s central one; and it costs the public ${money(S.fee.cost_per_extra_home)} per added home, while the zoning reforms cost little.`;
+  const card = s => `<a class="card tile hp-reform" href="#policy" style="border-top:4px solid var(${COLORS[s.key]})">
+      <div class="kicker">${esc(SHORT[s.key])}</div>
+      <div class="bignum" style="color:var(${COLORS[s.key]})">+${fmt0(r50(s.central))}</div>
+      <p class="sub" style="margin:2px 0 10px">added homes, ${O}-${END} · range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</p>
+      <dl class="hp-dl"><dt>For the legislator</dt><dd>${s.key==="fee" ? `${money(s.cost_per_extra_home)} of public cost per added home` : "Little direct public cost"}</dd>
+        <dt>For the developer</dt><dd>${s.key==="fee" ? `${money(s.developer_per_home)} less cost a home` : s.developer_per_home!=null ? (s.developer_per_home>=0 ? `${money(s.developer_per_home)} a home left in the typical ${s.key==="adu"?"ADU":"building"}` : `the typical ${s.key==="adu"?"ADU":"building"} falls ${money(-s.developer_per_home)} a home short`) : "—"}</dd></dl>
+      <p class="foot" style="margin:8px 0 0">${esc(s.applied||"")}</p></a>`;
+  const scored = d3.max((SITE.national_backtest||[]).map(r=>r.forecasts_scored||0)) || 0;
+  const states = (SITE.states||[]).length + Object.keys(SITE.rough_states||{}).length;
+  const srcAZ = ((SITE.sources)||[]).length ? groupSources(true, D.events).reduce((n,sec)=>n+sec.groups.reduce((m,g)=>m+g.items.length,0),0) : 0;
+  const laws = (D.events||[]).filter(e=>e.scope==="state").length;
+  const facts = [
+    [states>=51 ? "All 50" : fmt0(states), "states and DC", "Every state runs from free national data; Arizona in full, with its own laws, fees and sources."],
+    [fmt0(scored), "past forecasts scored", "The baseline method was chosen by testing five methods on every county in the country."],
+    ["$10,600-$16,300", "fees on a new infill house", "What Phoenix, Tucson and Mesa charge today, against the challenge's $50,000 (notebook 19)."],
+    [fmt0(srcAZ), "sources behind Arizona", `${laws} state laws, city fee schedules, data and research, each listed with what it is used for.`]];
+  const tour = [
+    ["#policy", "Simulator", "Pick a state and a reform: the county map, change against current law, the 80% range, and a dial for every assumption."],
+    ["#project", "Pro Forma", "The typical project behind any county's number, line by line, before and after the fees cities charge today."],
+    ["#research", "Research", "The working paper: question, data, method, results, robustness and every source, written like a research article."],
+    ["#evidence", "Evidence", "The reforms other states and cities passed, and what happened to building after them."],
+    ["#audit", "Audit", "How to check the numbers, and how HousingCast compares with the Terner Housing Policy Simulator."],
+    ["#about", "About", "What is real and what is modelled, how to rerun everything, and the data's licences."]];
   const principles = [
-    ["One cost engine, three views","A policy view for any state's baseline and where a reform's homes would be permitted, an evidence view for the reforms behind each estimate, and a project view for the typical project behind any county number.","D-111"],
-    ["General by design, Arizona by example","The state is an input: laws and local data live in state packs, assumptions in one file, and the model code names no state. New Mexico shows the thin-data case.","D-122"],
-    ["Proposals are statewide","Each result estimates a state law applied across the state, with a central estimate and a range from the uncertain inputs.","D-121"],
-    ["The baseline is tested, not assumed","Five methods were tested on every county in the country; the recent three-year average forecast best and is used for every state.","D-116, D-143"],
-    ["Ranges that hold","Ranges were checked out of sample and rebuilt when they failed: pooled by building type for counties, from every state's forecasts for the state.","D-120"],
-    ["Assumptions checked against reality","Building costs were checked against new homes actually sold; when the first assumptions said nothing could be built, they were changed and the reason recorded.","D-119"],
-    ["Compare reforms; never add them","Reforms compete for the same lots and builders, so a rough bracket replaces a sum.","D-032"],
-    ["Statistics, not machine learning","The data are small and the questions causal, so the analysis uses trends, backtests and before-and-after comparisons, in notebooks anyone can rerun.","D-113"]];
+    ["Tested, not assumed","The baseline is the method that forecast best across every county in the country; its range was checked out of sample and rebuilt when it failed."],
+    ["One engine, any state","The state is an input: laws, fees and local data live in state packs, assumptions in one file, and the model code names no state."],
+    ["Real costs, real laws","Arizona's fees come from Phoenix's, Tucson's and Mesa's own schedules; its current law includes HB 2720, HB 2721, HB 2928, SB 1162 and the 2026 fee law."],
+    ["Ranges, and the input behind them","Every result has a range and the input that moves it most; the fee cut's land-price share is also tested fee type by fee type."],
+    ["Compare reforms; never add them","Reforms compete for the same lots and builders, so they are compared one at a time, with a rough bracket instead of a sum."],
+    ["Open and rerunnable","Statistics in notebooks anyone can rerun from public data, with every number cited and every choice recorded in a decision log."]];
   document.getElementById("tab-home").innerHTML = `
 <div class="wrap">
-  <section class="hero">
-    <div class="kicker">Statewide housing reform estimates · built for any state, Arizona by example</div>
-    <h1>What is the real cash value of a housing reform?</h1>
-    <p class="dek">HousingCast estimates how many more homes would be permitted over five years if a state allowed accessory dwelling units, allowed 2 to 6 homes on single-family lots or cut development fees, and what each reform is worth: what it costs the public, what the new homes add back in property taxes, and whether a typical project pays for itself. It starts from a baseline tested on the state's own history, gives a range, and shows the evidence and the typical project behind every number.</p>
-    <div class="row"><a class="btn" href="#research/results">See the results</a><a class="btn ghost" href="#evidence">See the evidence</a><a class="btn ghost" href="#policy">Explore a state</a></div>
+  <section class="hero hp-hero">
+    <div class="kicker">HousingCast · statewide housing reform, priced for any state · Arizona in full</div>
+    <h1>What is the real cash value of each housing reform, and which delivers the most?</h1>
+    <p class="dek">HousingCast answers it two ways. <b>For the legislator:</b> the homes a reform adds over five years against current law, and what each added home costs the public. <b>For the developer:</b> how much the reform changes whether a typical project pays for itself, in dollars per home.</p>
+    <div class="row" style="gap:10px;flex-wrap:wrap"><a class="btn" href="#policy">Open the Simulator</a><a class="btn ghost" href="#research">Read the paper</a><a class="btn ghost" href="#project">See a project's numbers</a></div>
   </section>
+
+  ${R ? `<section>
+    <div class="kicker">The answer for ${esc(D.name)}, ${O}-${END}</div>
+    <h2 style="margin:4px 0 6px">Three reforms, each against current law ${REAL}</h2>
+    <p class="sub" style="max-width:820px">Under current law ${esc(D.name)} permits about ${fmt0(r50(base))} homes a year (a typical year's range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}). Each reform is the challenge's scenario as written; they are compared, not added together.</p>
+    <div class="grid cols3" style="margin-top:14px">${byHomes.map(k=>card(S[k])).join("")}</div>
+    <div class="card hp-verdict"><div class="kicker">Which delivers the most?</div><p style="margin:6px 0 0">${verdict} <a href="#research/results">How the reforms are judged</a></p></div>
+  </section>` : ""}
+
   <section>
-    <div class="row between"><h2 style="margin:0">${esc(D.name)}, ${O}-${O+4}: three of the challenge's reforms ${REAL}</h2><span class="foot" style="margin:0">Each compared with current law; not to be added together. <a href="#research/results">Full results</a>.</span></div>
-    <p class="sub">Under current law ${esc(D.name)} permits about ${fmt0(r50(base))} homes a year (range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}, ${REAL}).</p>
-    <div class="grid cols3">${tiles}</div>
+    <div class="grid hp-facts">${facts.map(([n,l,d])=>`<div class="hp-fact"><div class="bignum">${n}</div><div class="hp-fact-l">${l}</div><p class="foot" style="margin:4px 0 0">${d}</p></div>`).join("")}</div>
   </section>
+
+  <section>
+    <h2>Find your way around</h2>
+    <div class="grid cols3">${tour.map(([h,t,d])=>`<a class="card tilelink" href="${h}"><h3 style="margin:0 0 4px">${t}</h3><p class="sub" style="margin:0">${d}</p></a>`).join("")}</div>
+  </section>
+
   <section>
     <h2>How it works</h2>
     <div class="grid cols3 steps">
-      <div class="step"><h3>Baseline</h3><p>Census permits for every county since 2000. Two simple methods are tested on history, and the better one projects five years of current law, with a range checked out of sample.</p></div>
-      <div class="step"><h3>Costs</h3><p>A typical project for each county: construction, land, parking, fees and soft costs against what new homes sell for. A policy's saving per home moves the margin.</p></div>
-      <div class="step"><h3>Response</h3><p>A saving becomes added homes permitted through published supply responses; a newly legal home type through uptake rates seen after real reforms, built up over the first years.</p></div>
+      <div class="step"><h3>Baseline</h3><p>Census permits for every county since 2010. The method that forecast best across every county in the country projects five years of current law, with a range checked out of sample.</p></div>
+      <div class="step"><h3>Costs</h3><p>A typical project for each county: land, construction, soft costs and the fees cities charge, against what new homes are worth. A reform's saving moves the margin.</p></div>
+      <div class="step"><h3>Response</h3><p>A saving becomes added homes through published supply responses; a newly legal home type through uptake rates seen after real reforms, built up over the first years.</p></div>
     </div>
-    <div class="card" style="margin-top:18px;text-align:center;font-family:var(--serif);font-size:19px">added homes permitted = <span style="color:var(--data)">homes permitted under current law</span> × <span style="color:var(--accent)">response</span> × <span style="color:var(--checked)">saving ÷ price</span> &nbsp;·&nbsp; or &nbsp;<span style="color:var(--data)">newly eligible lots</span> × <span style="color:var(--accent)">uptake</span> × <span style="color:var(--checked)">ramp</span></div>
+    <div class="card" style="margin-top:18px;text-align:center;font-family:var(--serif);font-size:19px">added homes = <span style="color:var(--data)">homes under current law</span> × <span style="color:var(--accent)">response</span> × <span style="color:var(--checked)">saving ÷ price</span> &nbsp;·&nbsp; or &nbsp;<span style="color:var(--data)">newly eligible lots</span> × <span style="color:var(--accent)">uptake</span></div>
   </section>
+
   <section>
-    <h2>Design decisions</h2>
-    <p class="dek">The choices that make the numbers trustworthy.</p>
-    <div class="grid cols2">${principles.map(([t,d,id])=>`<div class="card principle"><h3>${t}</h3><p style="margin:4px 0 6px">${d}</p></div>`).join("")}</div>
+    <h2>Why the numbers can be trusted</h2>
+    <div class="grid cols3">${principles.map(([t,d])=>`<div class="card principle"><h3>${t}</h3><p style="margin:4px 0 0">${d}</p></div>`).join("")}</div>
+  </section>
+
+  <section class="hp-foot">
+    <p class="foot">Inspired by the Terner Housing Policy Simulator, built to determine the real cash value of each housing reform: Terner Labs' <a href="https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/" target="_blank" rel="noopener">Housing Policy Simulator</a> · <a href="#audit/terner">how HousingCast differs</a>. Built for the Housing Data and Technology Innovation Challenge.</p>
   </section>
 </div>`;
 };
@@ -73,7 +120,7 @@ RENDER.audit = function(){
   <section><div class="kicker">Audit</div><h1>Audit</h1>
     <p class="dek">How to check HousingCast's numbers. The judges' check is being built; this page starts with the tool that was the foundation for our simulator's design, and how the two compare.</p></section>
   <section id="audit-terner"><h2>Our foundation: the Terner Housing Policy Simulator</h2>
-    <p>Our simulator was inspired by Terner Labs' <a href="${T}" target="_blank" rel="noopener">Housing Policy Simulator</a>, which was the foundation for its design. We took its kind of engine, whether a project pencils, and its map design as that foundation, then built our own model, open source and statewide, around a different question: <b>what is the real cash value of each housing reform, and which delivers the most?</b> Terner forecasts how a city's parcels respond to policy; HousingCast prices each reform for the legislator and the developer. Where both cover a reform, the results are compared here, gaps included.</p>
+    <p>Our simulator was inspired by Terner Labs' <a href="https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/" target="_blank" rel="noopener">Housing Policy Simulator</a>, which was the foundation for its design. We took its kind of engine, whether a project pencils, and its map design as that foundation, then built our own model, open source and statewide, around a different question: <b>what is the real cash value of each housing reform, and which delivers the most?</b> Terner forecasts how a city's parcels respond to policy; HousingCast prices each reform for the legislator and the developer. Where both cover a reform, the results are compared here, gaps included.</p>
     <div class="tablewrap"><table style="table-layout:fixed;width:100%"><colgroup><col style="width:16%"><col style="width:42%"><col style="width:42%"></colgroup>
       <thead><tr><th></th><th>Terner Housing Policy Simulator</th><th>HousingCast</th></tr></thead>
       <tbody>${pair.map(([k,a,b])=>`<tr><td><b>${k}</b></td><td>${a}</td><td>${b}</td></tr>`).join("")}</tbody></table></div>
