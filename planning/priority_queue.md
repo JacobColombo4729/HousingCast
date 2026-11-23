@@ -185,7 +185,7 @@ it exists, keeping the national formula as the fallback for every other state. *
    Census division's figures in proportion to how little data they have (empirical Bayes), with the pull shown.
 2. Uptake from the nearest comparable precedents (Mountain and West) instead of one national set, with a range.
 3. New Mexico's own laws for its state pack (state ADU or zoning laws, Albuquerque's recent reforms), each
-   verified before entry. Until then New Mexico shows no scenario results (D-155).
+   verified before entry. Until then New Mexico is shaded "thin data" on the map (D-155).
 4. Test: the baseline's out-of-sample coverage by state type (full model against limited sample), reported.
 5. Mark on the dashboard what improved, so "Limited sample" stays honest.
 

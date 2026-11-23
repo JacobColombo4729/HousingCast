@@ -1260,12 +1260,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy (remove the pack entry).
 - **Where:** `notebooks/05_building_costs.ipynb` (Arizona's own evidence: land), `config/states/AZ.yaml`, `src/housing_model/local_layer.py` (tests in `tests/test_local_layer.py`), `notebooks/12_scenarios.ipynb` cell 9 and `assemble.py`, `design/export_scenarios.py` (`lot_source`), `design/mockups/v5/js/policy.js` (hover note) and `how.js` (Land row).
 
-### D-155 · Scenario results only where a state's current law is encoded; every other state is a portability demo
-- **Date:** 2026-11-22 · **Decided by:** Jacob (a teammate's proposal, with Claude's amendment for New Mexico)
-- **Decision:** The Simulator shows scenario results (the reform cards, Net and Change vs. Baseline, Drivers, added homes) only for a state whose pack encodes its current housing law (state events); today that is Arizona. Every other state, New Mexico included (its pack has no current-law events yet), shows the baseline forecast and "Does it pencil?" / "Gap to break-even", with a note that scenario results need the state's current law. New Mexico gets scenario results once its laws are verified (queue E9 step 3).
-- **Why:** without the state's law the ADU and 2-6 home results count homes for reforms the state may already allow (California, Oregon, Washington already allow ADUs), and the fee cut assumes the Handbook's $50,000, not the state's fees.
-- **Reversibility:** easy (`LAW` in `design/mockups/v5/js/policy.js`).
-- **Where:** `design/mockups/v5/js/policy.js` (`LAW`, `NO_LAW_NOTE`, `loadReforms`, the unit controls).
+### D-155 · Other states keep their scenario results, labelled as before (two trials reverted)
+- **Date:** 2026-11-22 to 2026-11-23 · **Decided by:** Jacob
+- **Decision:** Every state but Arizona keeps showing its scenario results with the labels it already had ("Limited sample: national data only", "Forecast, limited sample", and the note that, without the state's housing laws, a result is likely too high where the state already allows the reform). New Mexico gets its own shade and legend entry on the U.S. map ("Thin data: national data only, state laws and local data not yet added"). Research and Home stay Arizona only (D-153).
+- **Tried and reverted:** hiding other states' scenario results (2026-11-22), then showing them marked "illustrative" with a banner and dashed cards (2026-11-23). Jacob: the original labelling was sufficient.
+- **Why:** those states run on national data alone (no state housing laws, local fees or local data), and the existing labels already say so; they show the tool runs anywhere.
+- **Where:** `design/mockups/v5/js/policy.js` (`STATUS.thin`, `shade`).
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

@@ -24,15 +24,14 @@ const POLICY = (function(){
   const loaded = f => !!(window.STATE_DATA && window.STATE_DATA[f] && window.SCENARIOS && window.SCENARIOS.states[f]);
   const kind = f => READY.has(f) ? "ready" : ROUGH[f] ? "rough" : "none";
   const usable = f => READY.has(f) || (!!ROUGH[f] && loaded(f));
-  // Scenario results are shown only where the state's current housing law is encoded: elsewhere the ADU and 2-6
-  // home results would count homes for reforms the state may already have, and the fee cut assumes the Handbook's
-  // fees, not the state's (D-155). Those states show the baseline and "Does it pencil?" as a portability demo.
+  // A built-in state whose current housing law is not yet encoded (New Mexico) is shaded "thin" on the map.
   const LAW = f => !!(window.STATE_DATA && window.STATE_DATA[f] && (window.STATE_DATA[f].events||[]).some(e=>e.scope==="state"));
-  const NO_LAW_NOTE = `<b>Scenario results need the state's current housing law, not yet added here.</b> Without it, the ADU and 2-6 home results would count homes for reforms the state may already allow, and the fee cut would assume the challenge's fees, not the state's. Shown here: the baseline forecast and whether a typical project pays for itself ("Does it pencil?"), a demonstration that the tool runs anywhere. Scenario results: Arizona.`;
   const STATUS = {ready: ["Full model", "var(--accent)", ""],
+                  thin: ["Thin data: national data only, state laws and local data not yet added", "color-mix(in srgb, var(--accent) 50%, var(--surface))", "color:var(--ink)"],
                   rough: ["Limited sample: national data only",  "color-mix(in srgb, var(--accent) 22%, var(--surface))", "color:var(--ink)"],
                   none: ["Forecast only", "var(--role-none)", "color:var(--ink-2)"]};
-  const pill = (f, short) => { const [t, bg, extra] = STATUS[kind(f)]; return `<span class="pill" style="background:${bg};${extra}">${short ? t.split(":")[0] : t}</span>`; };
+  const shade = f => READY.has(f) && !LAW(f) ? "thin" : kind(f);
+  const pill = (f, short) => { const [t, bg, extra] = STATUS[shade(f)]; return `<span class="pill" style="background:${bg};${extra}">${short ? t.split(":")[0] : t}</span>`; };
   /** Load a rough state's two files (its map and baseline, its scenario results), then call done(ok). */
   function loadRough(f, done){
     if(loaded(f)) return done(true);
@@ -230,9 +229,7 @@ const POLICY = (function(){
   }
   /** Load the reforms for the state shown: settings at the challenge's scenario, cards, dials and chart. */
   function loadReforms(){
-    const ST = LAW(st().fips) ? stateResults() : null;
-    ["reforms","reforms-chart"].forEach(id=>document.getElementById(id).classList.toggle("hidden", !ST)); RES={};
-    const nl=document.getElementById("reforms-nolaw"); nl.classList.toggle("hidden", !!ST || !stateResults()); nl.innerHTML = `<div class="card" style="padding:14px 18px"><p class="sub" style="margin:0">${NO_LAW_NOTE}</p></div>`;
+    const ST=stateResults(); ["reforms","reforms-chart"].forEach(id=>document.getElementById(id).classList.toggle("hidden", !ST)); RES={};
     if(!ST) return;
     defaultsNow = DIALS.defaults(ST, A_()); settings = JSON.parse(JSON.stringify(defaultsNow));
     DIALS.KEYS.forEach(compute); if(!selected.includes(active)) active=selected[0];
@@ -246,7 +243,8 @@ const POLICY = (function(){
   function shell(){
     // Arizona and New Mexico first, highlighted; every other state is a limited sample (national data only).
     const opt = s => `<option value="${s.fips}"${READY.has(s.fips)?' style="background:color-mix(in srgb, var(--accent) 14%, var(--surface));font-weight:600"':""}>${s.name}${READY.has(s.fips)?(s.fips==="35"?" · thin data":" · full model"):ROUGH[s.fips]?" · limited sample":""}</option>`;
-    const stateOpts = `<optgroup label="Full model: state law and local data">${US_LIST.filter(s=>READY.has(s.fips)).map(opt).join("")}</optgroup>`+
+    const stateOpts = `<optgroup label="Full model: state law and local data">${US_LIST.filter(s=>shade(s.fips)==="ready").map(opt).join("")}</optgroup>`+
+      `<optgroup label="Thin data: national data only, state laws and local data not yet added">${US_LIST.filter(s=>shade(s.fips)==="thin").map(opt).join("")}</optgroup>`+
       `<optgroup label="Limited sample: national data only">${US_LIST.filter(s=>!READY.has(s.fips)).map(opt).join("")}</optgroup>`;
     document.getElementById("tab-policy").innerHTML = `
 <div class="wrap" style="padding-top:22px">
@@ -288,7 +286,6 @@ const POLICY = (function(){
       <div class="card hidden" id="allsources" style="margin-top:20px;scroll-margin-top:150px"></div>
       <div class="card" id="countyinfo" style="margin-top:20px"></div>
     </section>
-    <section id="reforms-nolaw" class="hidden"></section>
     <section id="reforms" class="hidden">
       <div class="kicker">Propose a state law</div>
       <h2>Three reforms, each compared with current law <span id="reforms-tag"></span></h2>
@@ -425,7 +422,7 @@ const POLICY = (function(){
   /** Tooltip text for a county in the year shown. */
   function countyTip(c){ const C=st().counties[c]; if(!C) return ""; const y=year, inF=isF(y), v=countyVals(c,y);
     let html = `<b>${C.name} County</b>, ${yLab(y)}<br>${fmt0(r50(v.base))} homes permitted under current law${inF?" (forecast)":" (Census)"}`;
-    if(mapScn!=="status" && LAW(st().fips)) html += inF ? `<br>+${fmt0(r50(v.added))} added homes permitted by ${esc(SCN_NAME[mapScn])} (${v.base>0?(v.added/v.base*100).toFixed(1):"–"}%)` : `<br>${esc(SCN_NAME[mapScn])} starts in ${O}`;
+    if(mapScn!=="status") html += inF ? `<br>+${fmt0(r50(v.added))} added homes permitted by ${esc(SCN_NAME[mapScn])} (${v.base>0?(v.added/v.base*100).toFixed(1):"–"}%)` : `<br>${esc(SCN_NAME[mapScn])} starts in ${O}`;
     if(mapUnit==="percent" && inF && mapScn!=="status") html += `<br><b>Change vs. Baseline:</b> ${fmt0(r50(v.base))} → ${fmt0(r50(v.total))} homes permitted (${v.base>0?"+"+(v.added/v.base*100).toFixed(1)+"%":"–"})`;
     { const notes=countyNotes(c);
       if(notes.length) html += `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.2)"><b>Note${notes.length>1?"s":""}:</b> ${notes.join(" ")}</div>`; }
@@ -564,19 +561,16 @@ const POLICY = (function(){
   /** The legend's line on hatched counties, when any are. */
   const smallNote = () => M.COUNTY_IDS.some(isSmall) ? `<div style="display:flex;gap:6px;align-items:center;margin-top:6px;color:var(--ink-2)"><svg width="14" height="14" aria-hidden="true"><rect width="14" height="14" fill="url(#small-hatch)" stroke="var(--rule)"/></svg><span>Fewer than ${SMALL} homes permitted in ${LAST_HIST}: too few for a percentage to mean much. Hover for the counts.</span></div>` : "";
   /** Wire the map's policy scenario and unit controls (Net and Percent need a reform). */
-  let syncUnits = () => {};
   function wireMapControls(){
     const sel=document.getElementById("map-scn"), units=document.querySelectorAll("#map-unit button");
     sel.value = mapScn;
     // A greyed-out view says why: these views describe a reform, so they need one.
     units.forEach(b=>{ b.dataset.title = b.title; });
-    const sync = () => { units.forEach(b=>{ const noLaw = !LAW(st().fips) && (b.dataset.u==="net" || b.dataset.u==="percent" || b.dataset.u==="why");
-      const off = noLaw || (mapScn==="status" && (b.dataset.u==="net" || b.dataset.u==="percent" || ECON.has(b.dataset.u))); b.disabled=off;
-      b.title = noLaw ? "Scenario results need the state's current housing law (Arizona only for now)" : off ? "Pick a reform under Policy scenario to see this view" : b.dataset.title; b.setAttribute("aria-pressed", b.dataset.u===mapUnit); }); };
+    const sync = () => { units.forEach(b=>{ const off = mapScn==="status" && (b.dataset.u==="net" || b.dataset.u==="percent" || ECON.has(b.dataset.u)); b.disabled=off; b.title = off ? "Pick a reform under Policy scenario to see this view" : b.dataset.title; b.setAttribute("aria-pressed", b.dataset.u===mapUnit); }); };
     sel.onchange = () => { const was=mapScn; mapScn=sel.value; if(mapScn==="status") mapUnit="total";
       else if(was==="status" && mapUnit==="total") mapUnit="pencil"; sync(); scales(); drawMap(); };
     units.forEach(b=>b.onclick=()=>{ mapUnit=b.dataset.u; if((mapUnit==="net" || mapUnit==="percent") && !isF(year)) setYear(FIVE); sync(); scales(); drawMap(); });
-    sync(); syncUnits = sync;
+    sync();
   }
 
   // --- This-year panel and year buttons ---
@@ -603,7 +597,6 @@ const POLICY = (function(){
   function addedLines(base, added){
     const y=year, pct = base>0 ? added/base*100 : null;
     if(mapScn==="status") return "";
-    if(!LAW(st().fips)) return `<p class="foot" style="margin-top:6px">${NO_LAW_NOTE.split("</b>")[0]}</b></p>`;
     if(!isF(y)) return `<p class="foot">${esc(SCN_NAME[mapScn])} starts in ${O}: pick a forecast year to see what it adds.</p>`;
     return `<p class="sumbig" style="color:var(${INFO[mapScn].color})">+${fmt0(r50(added))}</p><p class="sumlead">added homes permitted by ${esc(SCN_NAME[mapScn])}, ${yLab(y)} (${pct==null?"–":"+"+pct.toFixed(1)+"%"})</p>
       <p class="foot" style="margin-top:2px"><b>Change vs. Baseline:</b> ${fmt0(r50(base))} → ${fmt0(r50(base+added))} homes permitted</p>`;
@@ -798,10 +791,10 @@ const POLICY = (function(){
     const geo = topojson.feature(window.US_STATES, window.US_STATES.objects.states);
     const path = d3.geoPath(d3.geoAlbersUsa().fitSize([975,610], geo));
     usPaths = d3.select("#ex-usmap").append("g").selectAll("path").data(geo.features.filter(f=>+f.id<60)).join("path")
-      .attr("class","state").attr("d",path).attr("fill",d=>STATUS[kind(d.id)][1])
-      .attr("tabindex",0).attr("role","button").attr("aria-label",d=>`${d.properties.name}: ${STATUS[kind(d.id)][0]}`)
+      .attr("class","state").attr("d",path).attr("fill",d=>STATUS[shade(d.id)][1])
+      .attr("tabindex",0).attr("role","button").attr("aria-label",d=>`${d.properties.name}: ${STATUS[shade(d.id)][0]}`)
       .on("click",(e,d)=>pick(d.id)).on("keydown",(e,d)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(d.id); } });
-    usPaths.append("title").text(d=>`${d.properties.name} · ${STATUS[kind(d.id)][0]}${PRECEDENTS[d.id]?` · reform precedent: ${PRECEDENTS[d.id]}`:""}`);
+    usPaths.append("title").text(d=>`${d.properties.name} · ${STATUS[shade(d.id)][0]}${PRECEDENTS[d.id]?` · reform precedent: ${PRECEDENTS[d.id]}`:""}`);
     // States whose past reforms we analysed: their results set the uptake rates and the first-year ramp
     // (Research, "How we calculated these numbers"). Hatched over their usual colour.
     const svg=d3.select("#ex-usmap");
@@ -809,7 +802,7 @@ const POLICY = (function(){
       .append("line").attr("x1",0).attr("y1",0).attr("x2",0).attr("y2",8).attr("stroke","var(--ink)").attr("stroke-width",2).attr("opacity",.55);
     svg.append("g").attr("pointer-events","none").selectAll("path").data(geo.features.filter(f=>PRECEDENTS[f.id])).join("path")
       .attr("d",path).attr("fill","url(#prechatch)").attr("stroke","var(--ink)").attr("stroke-width",1.2);
-    document.getElementById("ex-uslegend").innerHTML = ["ready","rough"].map(k=>`<span><i style="background:${STATUS[k][1]}"></i>${STATUS[k][0]}</span>`).join("")+
+    document.getElementById("ex-uslegend").innerHTML = ["ready","thin","rough"].map(k=>`<span><i style="background:${STATUS[k][1]}"></i>${STATUS[k][0]}</span>`).join("")+
       `<span><i style="background:repeating-linear-gradient(45deg,var(--ink) 0 2px,transparent 2px 6px);opacity:.7"></i>Reform precedent we analysed (${Object.keys(PRECEDENTS).map(f=>nameOf(f)).join(", ")})</span>`;
   }
   let collapsed=false;   // the full U.S. map stays open after a state is picked (Jacob, 2026-11-22); scroll up to pick another
@@ -851,9 +844,7 @@ const POLICY = (function(){
   }
   /** Load state f into every part of the page. */
   function loadState(f){
-    fips=f; M.setState(f); selCounty=null; year=FIVE;
-    if(!LAW(f) && ["net","percent","why"].includes(mapUnit)) mapUnit = "total";   // those views need encoded law (D-155)
-    syncUnits(); buildMap(); refresh(); loadReforms();
+    fips=f; M.setState(f); selCounty=null; year=FIVE; buildMap(); refresh(); loadReforms();
     if(!document.getElementById("history").classList.contains("hidden")) drawHistory();
     if(!document.getElementById("allsources").classList.contains("hidden")) drawAllSources();
   }

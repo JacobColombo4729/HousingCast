@@ -12,13 +12,14 @@ most?**
 HousingCast answers from two sides, and says how sure it is:
 
 - **ROI for the legislator:** how many more homes the reform brings over five years against current law,
-  and at what net public cost per added home: what the reform costs the state and its cities (fees forgone)
-  minus what the added homes return to them over the same five years (the city fees they pay, construction
-  sales tax and property taxes). A negative net cost is a net return. *Until the revenue work is built (queue
-  E11), results show the public cost less property taxes only.* (Reworded 2026-11-22, Jacob.)
+  and at what net public cost per added home.
 - **ROI for the developer:** how much the reform changes whether a typical project pays for itself, in
   dollars per home.
 - **How sure:** every figure with its range, and the assumptions that drive it.
+
+*Net public cost* counts the fees forgone less the city fees, construction sales tax and property taxes the
+added homes pay over the five years (D-152); until the revenue work is built (queue E11), results net property
+taxes only.
 
 Built for any state; answered for Arizona.
 
