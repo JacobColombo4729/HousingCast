@@ -27,7 +27,7 @@ const POLICY = (function(){
   // A built-in state whose current housing law is not yet encoded (New Mexico) is shaded "thin" on the map.
   const LAW = f => !!(window.STATE_DATA && window.STATE_DATA[f] && (window.STATE_DATA[f].events||[]).some(e=>e.scope==="state"));
   const STATUS = {ready: ["Full model", "var(--accent)", ""],
-                  thin: ["Thin data: national data only, state laws and local data not yet added", "color-mix(in srgb, var(--accent) 50%, var(--surface))", "color:var(--ink)"],
+                  thin: ["Thin data example", "color-mix(in srgb, var(--accent) 50%, var(--surface))", "color:var(--ink)"],
                   rough: ["Limited sample: national data only",  "color-mix(in srgb, var(--accent) 22%, var(--surface))", "color:var(--ink)"],
                   none: ["Forecast only", "var(--role-none)", "color:var(--ink-2)"]};
   const shade = f => READY.has(f) && !LAW(f) ? "thin" : kind(f);
@@ -244,7 +244,7 @@ const POLICY = (function(){
     // Arizona and New Mexico first, highlighted; every other state is a limited sample (national data only).
     const opt = s => `<option value="${s.fips}"${READY.has(s.fips)?' style="background:color-mix(in srgb, var(--accent) 14%, var(--surface));font-weight:600"':""}>${s.name}${READY.has(s.fips)?(s.fips==="35"?" · thin data":" · full model"):ROUGH[s.fips]?" · limited sample":""}</option>`;
     const stateOpts = `<optgroup label="Full model: state law and local data">${US_LIST.filter(s=>shade(s.fips)==="ready").map(opt).join("")}</optgroup>`+
-      `<optgroup label="Thin data: national data only, state laws and local data not yet added">${US_LIST.filter(s=>shade(s.fips)==="thin").map(opt).join("")}</optgroup>`+
+      `<optgroup label="Thin data example">${US_LIST.filter(s=>shade(s.fips)==="thin").map(opt).join("")}</optgroup>`+
       `<optgroup label="Limited sample: national data only">${US_LIST.filter(s=>!READY.has(s.fips)).map(opt).join("")}</optgroup>`;
     document.getElementById("tab-policy").innerHTML = `
 <div class="wrap" style="padding-top:22px">

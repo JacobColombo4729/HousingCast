@@ -1262,7 +1262,7 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ### D-155 · Other states keep their scenario results, labelled as before (two trials reverted)
 - **Date:** 2026-11-22 to 2026-11-23 · **Decided by:** Jacob
-- **Decision:** Every state but Arizona keeps showing its scenario results with the labels it already had ("Limited sample: national data only", "Forecast, limited sample", and the note that, without the state's housing laws, a result is likely too high where the state already allows the reform). New Mexico gets its own shade and legend entry on the U.S. map ("Thin data: national data only, state laws and local data not yet added"). Research and Home stay Arizona only (D-153).
+- **Decision:** Every state but Arizona keeps showing its scenario results with the labels it already had ("Limited sample: national data only", "Forecast, limited sample", and the note that, without the state's housing laws, a result is likely too high where the state already allows the reform). New Mexico gets its own shade and legend entry on the U.S. map ("Thin data example"). Research and Home stay Arizona only (D-153).
 - **Tried and reverted:** hiding other states' scenario results (2026-11-22), then showing them marked "illustrative" with a banner and dashed cards (2026-11-23). Jacob: the original labelling was sufficient.
 - **Why:** those states run on national data alone (no state housing laws, local fees or local data), and the existing labels already say so; they show the tool runs anywhere.
 - **Where:** `design/mockups/v5/js/policy.js` (`STATUS.thin`, `shade`).
