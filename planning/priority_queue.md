@@ -8,17 +8,53 @@ D-149). Finished tasks are removed; the decision log keeps the record.
 **What's next.** The task under **Next** is the answer to "What's next?": exactly one task, the first step
 of the most important work that can start now. When it is done, the following step takes its place.
 
+**Review actions.** The actions after the November 22 audit (`docs/reviews/ACTIONS_2026-11-22.md`) live here as
+queue items tagged `[review B1]` and so on (see "Review actions" below); the file keeps the review, its "done when" tests and the team's
+Status for each. Work on a tagged item only once the team marks it Agreed or Changed there; a Rejected one is
+struck out here with the reason.
+
 **Deadlines:** Dec 1 full requirements review · Dec 7 repository public · Dec 10 feature freeze ·
 Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**E2, step 2: choose the blind-test cities.** Pick three or four Arizona cities covered by HB 2720 whose permit
+`[review B1]` **E2, step 2: choose the blind-test cities.** Pick three or four Arizona cities covered by HB 2720 whose permit
 data no one has opened (candidates: Chandler, Gilbert, Scottsdale, Glendale) and the years to test, checking each
 city's own code for an ADU rule before HB 2720 (step 1's question, while Mark Stapp cannot be reached). Then
 write ADU-CHECK's test and pass mark (step 3) and commit the predictions before anyone downloads the permits
 (step 4). *Jacob decides the cities; Claude drafts.* The questions for Mark Stapp (E2 step 1, E1 step 2, E5
 step 4, E6 step 1) wait in `planning/expert_questions.md` (his questions 11-15).
+
+## Review actions (a queue of their own)
+
+The actions after the November 22 audit, in the order their checkpoints set (`docs/reviews/ACTIONS_2026-11-22.md`).
+**"What's next in actions?"** is answered from this list: the first item not done whose Status is Agreed or
+Changed; if none is agreed yet, the first item not done, with its Status. Status comes from the actions file;
+each line points to where the work sits in this queue.
+
+| Order | Action | Status | Where in this queue |
+| --- | --- | --- | --- |
+| 1 | `[review B1]` Lock blind-test predictions (before any new city records arrive) | Open | Next (E2 step 2); D2 |
+| 2 | `[review B2]` Pre-register a check that can run now | Done (2026-11-22) | E2 step 0 |
+| 3 | `[review S1]` Scenario results only for reviewed states | Open; conflicts with D-155 | D5; task 14 |
+| 4 | `[review F1]` Real fees beside the benchmark | Open | E12 step 1 |
+| 5 | `[review F2]` Cost per added home as a range | Open | E12 step 2 |
+| 6 | `[review F3]` One headline baseline | Open | E12 step 3 |
+| 7 | `[review F4]` Disclose changes made after results were seen | Open | E12 step 4 |
+| 8 | `[review K1]` Disclosure about the pre-commit tests | Open | Small task 24 |
+| 9 | `[review K2]` SBOM, and its check in the test script | Open | Small task 25 |
+| 10 | `[review K3]` Sponsor's name | Open | Before December 1 |
+| 11 | `[review K4]` Email address in the records-request note | Open | Small task 27 |
+| 12 | `[review K5]` Terms of the six "to confirm" sources | Open | Small task 29 |
+| 13 | `[review K6]` Typed page numbers from data | Open | Before December 1 |
+| 14 | `[review K7]` Unused seed; ranges called "bounds" | Open | Small task 26 |
+| 15 | `[review K8]` County permit years | Open | Small task 21 |
+| 16 | `[review K9]` README team, provenance placeholders, deployment note | Open | Small task 34 |
+| 17 | `[review K10]` Requirement statuses | Open | Before December 1 |
+| 18 | `[review C1]` Model run with the code cost jump removed (by the freeze) | Open | E6 step 1b |
+| 19 | `[review P1]` Parking scenario (only after B1) | Open | D4; task 12 |
+
+When the team sets a Status in the actions file, change it here in the same commit.
 
 ## Essentials (Jacob, 2026-11-21)
 
@@ -43,7 +79,7 @@ tightened so they are more reliable**, with evidence, not by narrowing ranges by
 **E2. Test the model on data it was not built from** (L5, D2; Jacob's top priority). The baseline is already
 tested out of sample (148,464 past five-year forecasts across every county); **no reform estimate is yet**.
 *Jacob, Claude.*
-0. **Done (2026-11-22, notebook 20, rule LOO-PRECEDENT committed before the run):** passes, narrowly. Held
+0. `[review B2]` **Done (2026-11-22, notebook 20, rule LOO-PRECEDENT committed before the run):** passes, narrowly. Held
    out in turn, California is predicted at 1.03 times what it measured, Seattle 0.59, Minneapolis 1.98 (just
    inside a factor of two), Portland 0.43 (missed); 3 of 4 inside the rebuilt range. For context, the model's
    own rates carried onto each window give 0.31-0.58 of what each place measured: the ADU and middle housing
@@ -116,6 +152,11 @@ Jacob checks each law.*
    and session law (R30, G3); decide with Mark Stapp whether the duplex-to-triplex cost jump should shrink where
    HB 2721 applies (the model's cost ratio comes from permits before it), and record its parking cap in the
    baseline for the parking scenario.
+1b. `[review C1]` **Run the model with the cost jump removed where HB 2721 applies** (by the freeze). A sensitivity,
+   labelled as a test and not a forecast: drop the jump in cost per home at three or more homes, only in places
+   A.R.S. 9-462.13 covers (cities of 75,000 or more), and report by county whether triplexes to sixplexes then pay
+   for themselves. If they do, the possible headline is that building codes matter more than zoning in Arizona.
+   *Claude; the team decides whether it becomes a headline and its wording.* Mark Stapp's questions 13 and 14.
 2. **Laws 2026, chapter 121 (HB 2946, R76):** Arizona's new development fee law: fees deferred to the certificate
    of occupancy, ADU fees capped at 25% of a house's (non-water) and incremental water and sewer demand, no fee
    differences by home size, water and sewer growth fees after 2026 under the impact fee statute. Saved, effective
@@ -219,6 +260,23 @@ between cities. *Claude; Jacob confirms the rates.*
    services figure (estimate 2-3 more days).
 5. Update `docs/guide/CORE_QUESTION.md` if the team adopts the reworded question (proposed 2026-11-22).
 
+**E12. Framing fixes from the review** (`[review F1]` to `[review F4]`; by December 1; each pending the team's decision). *Claude;
+the team decides each item's wording.*
+1. `[review F1]` **Real fees beside the benchmark.** Keep the challenge's run ($50,000 cut by half) and add one that halves
+   Arizona's actual fees (Phoenix, Tucson and Mesa schedules in `config/states/AZ.yaml`), side by side on Results
+   and in Table 8, with the ranking under both. The fee cut leads mostly because of the $50,000; Arizona's infill
+   houses pay $10,600-$16,300 (notebook 19). Team: how to fill counties with no schedule; the headline.
+2. `[review F2]` **Cost per added home as a range, with its reason.** About home price ÷ (supply response × the share
+   builders keep): $430,000 at a response of 1.0, roughly $270,000 to $1.4 million across 0.3 to 1.6. Show the
+   range and the derivation; give each supply-response source (R31, R32) a basis field (stock or flow) and a page.
+   Folds in M3 of the November 18 actions.
+3. `[review F3]` **One headline baseline.** Table 8 shows 282,600 (national method) and 236,500 (Arizona's best fit); one
+   leads, the other gets a sentence. State the ranges' target coverage against the tests (37-55%, 70-87%,
+   64-75%). Team: which leads, and whether to widen.
+4. `[review F4]` **Disclose changes made after results were seen.** Plain text for the write-up on the baseline method
+   changes (D-142, D-143) and the "leads" rule written after Arizona's results (`docs/guide/CORE_QUESTION.md`).
+   Team: the final wording.
+
 Not essential, if time: public sentiment analysis (`planning/future_work.md`).
 
 ## Team decisions
@@ -227,14 +285,20 @@ Decisions only the team can make. Several tasks wait on them.
 
 - **D1. Confirm the core question and its judging rules** (`docs/guide/CORE_QUESTION.md`, D-147); then
   task 23 follows. *Team.*
-- **D2. The ADU blind test:** which cities, what pass mark, by when (E2). *Jacob, team.*
+- `[review B1]` **D2. The ADU blind test:** which cities, what pass mark, by when (E2). Jack confirms the predictions
+  file before any of that data exists on disk. *Jacob, team.*
 - **D3. The fee cut's two key inputs:** whether we stand behind the supply response (0.3 to 1.6) and the
   land-price share (0 to 0.8), and which experts to ask (E3, E4). *Team.*
-- **D4. A fourth scenario: parking.** Jacob's direction (2026-11-21): implement it (build task 12). Team to
+- `[review P1]` **D4. A fourth scenario: parking** (only after B1, reusing `homes_that_fit` with sourced lot and
+  space sizes). Jacob's direction (2026-11-21): implement it (build task 12). Team to
   confirm. Terner (R55) supplies how much parking builders provide without minimums (about 0.75 spaces a home,
   0.5 near transit) and finds Tucson's largest gain after middle housing comes from removing minimums (35%).
   *Team.*
-- **D5. The other 49 states:** keep, move or drop, after the demo (task 14). *Jacob, team.*
+- `[review S1]` **D5. The other 49 states.** The review asks for scenario results in Arizona and New Mexico only,
+  the rest a labelled portability demo; Jacob reverted that on 2026-11-23 and kept their results with their labels
+  (D-155); New Mexico has no current-law events encoded yet. For this week's call (Jack). *Jacob, team.*
+- **D7. Set each review action's Status** in `docs/reviews/ACTIONS_2026-11-22.md` (Agreed, Changed or Rejected).
+  *Team.*
 - **D6. How we present HousingCast beside the Terner Simulator** (R55, W3). The challenge's scenarios mirror
   Terner's Tucson brief. Jacob's direction (2026-11-21): the Terner Simulator as the foundation, our
   simulator "inspired by" it. Applied in the Audit tab ("Our foundation: the Terner Housing Policy
@@ -384,7 +448,7 @@ Decisions only the team can make. Several tasks wait on them.
    4. The Evidence tab: one card per precedent with the reform, the years, an outcome chart, the effect with
       its interval, and which model input it informs.
    5. The paper's Section 7 and the implementation map updated.
-12. **Parking scenario** (D4: Jacob's direction to implement; `planning/future_work.md`). The challenge's
+12. `[review P1]` **Parking scenario** (D4: Jacob's direction to implement; `planning/future_work.md`). The challenge's
    scenario 4: reduce or remove parking minimums, stating what parking builders provide anyway. *Claude, Jacob.*
    1. Inputs: where minimums bind (`parking_binding_share`), the cost saved per home (surface and structured,
       notebook 05), `surface_parking_paving_cost_per_space` (still to source); builders still provide about
@@ -407,7 +471,7 @@ Decisions only the team can make. Several tasks wait on them.
    4. Fees as one lump sum, and the cost of delay in approvals.
    5. Broad against targeted upzoning, and land prices.
    6. Demand: most Americans aspire to a single-family home, and there is a stigma against middle housing.
-14. **Demo of the other 49 states (D5).** The labels are in ("Limited sample", "Forecast, limited sample").
+14. `[review S1]` **Demo of the other 49 states (D5).** The labels are in ("Limited sample", "Forecast, limited sample").
    *Claude, Jacob.*
    1. List which inputs are Arizona-only and which results they feed, for the hover text.
    2. Show the team, ending with: is the label enough?
@@ -442,24 +506,25 @@ Decisions only the team can make. Several tasks wait on them.
    the 5+ home building code (E5). *Claude.*
 20. **Seattle on the findings card:** "roughly tripled" (`design/mockups/v5/js/pages.js`, card 04) against
     notebook 4's 250 to 900 a year (about 3.6 times). *Claude.*
-21. **County permit years:** `config/datasets.yaml` and `docs/DATA_PROVENANCE.md` say 2010-2025; the files
+21. `[review K8]` **County permit years:** `config/datasets.yaml` and `docs/DATA_PROVENANCE.md` say 2010-2025; the files
     are 2000-2025 (`scripts/get_data.sh:70`). *Claude.*
 22. **The builder-margin figure** "about 2%" (`docs/MODEL_AND_ASSUMPTIONS.md:78`) has no notebook behind it:
     compute it in a notebook or remove it. *Claude.*
 23. **The core question's judging rules (D-147)** applied in `docs/POLICY_SCENARIO_COMPARISON.md` and
     `docs/MODEL_AND_ASSUMPTIONS.md`, and the Home tab's heading brought in line, once D1 is confirmed.
     *Claude.*
-24. **Make `docs/DISCLOSURES.md:18` true.** It says the full test suite runs before every commit; recent
+24. `[review K1]` **Make `docs/DISCLOSURES.md:18` true.** It says the full test suite runs before every commit; recent
     commits were tested in parts with the hook skipped. Reword it, or always run the full suite. *Team.*
-25. **Export a fresh SBOM from GitHub** and run `scripts/checks/check_sbom.py`; the Nov 14 export lacks four
+25. `[review K2]` **Export a fresh SBOM from GitHub** (also add `check_sbom.py` to `scripts/test.sh` and note the
+    ISC, PSF-2.0 and Unlicense dependencies in the disclosures) and run `scripts/checks/check_sbom.py`; the Nov 14 export lacks four
     Python packages and lists two removed JavaScript ones. *Jacob.*
-26. **Leftovers:** the unused `typical_homes` in `design/build_dashboard_data.py` and the unused seed in
-    `config/preregistration.yaml`. *Claude.*
-27. **The email address** at `planning/plan_v4/notes/2026-11-09_D17_records_requests.md:48`: keep or
+26. `[review K7]` **Leftovers** (the seed is K7): the unused `typical_homes` in `design/build_dashboard_data.py` and the
+    unused seed in `config/preregistration.yaml`; where ranges come from low and high corners, call them "bounds". *Claude.*
+27. `[review K4]` **The email address** (never clean git history without Jack's approval) at `planning/plan_v4/notes/2026-11-09_D17_records_requests.md:48`: keep or
     remove. *Jacob.*
 28. **The v4 page** is still served by the local server (`scripts/serve_dashboard.py`) with placeholder
     numbers: keep or stop serving. *Jacob.*
-29. **Confirm data terms** for 13 of 25 datasets (League, Mesa, Tempe, FHFA, California HCD, Maricopa
+29. `[review K5]` **Confirm data terms** for 13 of 25 datasets (League, Mesa, Tempe, FHFA, California HCD, Maricopa
     Assessor's three files, Pima Assessor's two, Zillow, ICC, NAHB) and Freddie Mac's full terms (`config/datasets.yaml`).
     *Jacob.*
 30. **Fill the missing links** in `docs/references/references.yaml` and write notes for the key references,
@@ -475,7 +540,7 @@ Decisions only the team can make. Several tasks wait on them.
 
 ## Write-up and deliverables
 
-34. **Template documents:** Data Provenance's cleaning, limitations and sensitive-data sections (they fail
+34. `[review K9]` **Template documents** (with a short note on the deployment setup): Data Provenance's cleaning, limitations and sensitive-data sections (they fail
     the template check from Dec 10); the README's Team section; keep the two write-ups in step with the
     model; one page on adding a new state; a 50-state baseline table. *Jacob, Claude.*
 35. **Slide deck (DEL-2) and demo video (DEL-3).** *Jacob, Claude.*
@@ -490,6 +555,12 @@ Decisions only the team can make. Several tasks wait on them.
     (overlaps F1); a data scout; a rules watcher. *Claude.*
 
 ## Before December 1
+
+- `[review K3]` **Remove the sponsor's name** from `design/mockups/v5/js/pages.js` (Official Rules 14c). *Claude.*
+- `[review K6]` **Generate the numbers typed into page text from data,** with a test that compares page figures
+  with the data (see E10 step 5). *Claude.*
+- `[review K10]` **Update the 11 requirement checks** that now pass but show an old status (DATA-2, DEL-4 to DEL-6,
+  DISC-1 to DISC-4, LIC-5, TG-17, TG-44). *Claude.*
 
 38. **Full requirements review:** run `/run-agent all` and review every requirement's status. *Jacob, Claude.*
 
