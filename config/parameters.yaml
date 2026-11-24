@@ -210,13 +210,13 @@ parameters:
     why: "Added to the land under a space for small buildings, whose parking is on the surface (D-119)."
 
   supply_response_to_cost:
-    value: 1.0
-    low: 0.3
-    high: 1.6
+    value: 0.43
+    low: 0.32
+    high: 0.54
     unit: percent change in permits per percent change in what a builder can earn over cost
     label: Estimated
-    source: "Candidates, checked by Jacob (2026-11-22): R31 Saiz (2010) Table VI p.1283, Phoenix 1.61, Tucson 1.42, Albuquerque 2.11; R32 Baum-Snow and Han (2024), about 0.3 for housing units at neighbourhood level"
-    why: "Turns a cost change (fees) into a change in yearly permits, applied for the five years (D-132). Range 0.3 to 1.6 (D-119); central 1.0, the short-run response of new construction to price in R43 (Topel and Rosen). The published elasticities describe the housing stock over decades; applying them to yearly permits for five years is a short-run translation, and the range brackets what R44's stock response (a 10% price rise adds 0.8% to the stock) implies. R31, R32, R43 and R44 checked by Jacob (2026-11-22). Analysis: notebooks/06_supply_response_and_uptake.ipynb, notebooks/12_scenarios.ipynb."
+    source: "Notebook 21 (SUPPLY-CURVE, pre-registered before the run): every U.S. county FHFA covers, permits 2013-2023 against the previous year's builder margin (FHFA standardized property value less land value less declared cost per 1-unit permit, as a share of value), Poisson with county and year fixed effects, errors clustered by county: 0.43, 90% interval 0.32 to 0.54 (1,053 counties). Arizona's own counties: -0.11 (-0.87 to 0.65), not significantly different, so Arizona uses the national slope (notebook 21, 'Why Arizona uses the national slope')."
+    why: "Turns a cost change (fees) into a change in yearly permits, applied for the five years (D-132). Measured from recent public data, in the units the fee cut uses: a saving worth 1% of a home's value raises permits by about 0.43% (D-156). It replaces 1.0 (0.3 to 1.6, D-119), which rested on Topel and Rosen's short-run national response (R43) and stock elasticities from decades ago (R31, R32, R44). Older and simulated estimates run higher (Topel and Rosen about 1.0; Terner's Tucson apartments 1.6 to 4.4, W3), and errors in measuring the margin pull a fitted slope toward zero, so the true response may be somewhat higher. Analysis: notebooks/21_supply_curve.ipynb; notebooks/06_supply_response_and_uptake.ipynb for the published studies."
 
   adu_uptake:
     value: 1.7

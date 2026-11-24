@@ -11,7 +11,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
   if(!S){ el.innerHTML = `<section><p>No scenario results yet: run <code>python3 design/export_scenarios.py</code>.</p></section>`; return; }
   const money = n => n == null ? "n/a" : (n < 0 ? "-$" : "$") + fmt0(Math.abs(n));
   const big = n => n >= 1e9 ? "$" + (n/1e9).toFixed(1) + " billion" : n >= 1e6 ? "$" + (n/1e6).toFixed(1) + " million" : money(n);
-  const NOTES = {fee: "Most homes at central settings, but the highest cost to the public per added home permitted: every home permitted under current law gets the cut.",
+  const NOTES = {fee: "Adds homes wherever new homes are built, but the highest cost to the public per added home permitted: every home permitted under current law gets the cut.",
                  mid: "Duplexes do the work; 3 to 6 home buildings fall short in most places (land is cheap, and cost per home jumps at three homes).",
                  adu: "Arizona's large cities already allow ADUs; the typical ADU pays for itself by renting only where rents are high relative to building costs."};
   let fips = "04", layer = "mid";
@@ -200,7 +200,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
       ${r("State law not yet added", "States other than Arizona and New Mexico.", "Labelled \"National data only\" (\"limited example\" in the state list): public data available for every state, without the state's housing laws or Arizona's local data. Not finished estimates; where a state already allows ADUs or middle housing, those results are likely too high.", "D-140")}
       ${r("Rules the model does not test", "Parking minimums, city fees on ADUs and small buildings, height and setback limits, transit-oriented density, design review and permitting time.", "Listed in \"Drivers\"; where they bind, a county shown as \"the economics\" may be held back by them instead. Parking is next.", "O-18")}
       ${r("Fees that help approvals", "In Florida suburbs, impact fees for schools, roads and parks raised home building, apparently by easing approvals (R47).", "Listed as a limit of the fee cut: where fees fund what approval depends on, a cut may add fewer homes than the model says.", "R47 · D-146")}
-      ${r("A long-run response over five years", "Published supply responses describe the housing stock over decades.", "Applied to five years of permits with a wide range (low to high), which drives the fee cut's range.", "D-119")}
+      ${r("A response measured from price-driven margins", "The supply response is fitted from every county's permits and builder margins since 2012, and margins moved mostly with prices.", "Used as the response to a fee cut; errors in the margin pull it toward zero, and older and simulated estimates run higher, so the fee cut may be understated.", "D-156")}
       ${r("Uptake borrowed from other places", "ADU and middle-housing rates come from Arizona cities, California, Seattle, Minneapolis and Portland.", "The same rates in every state, central where the typical project pays and low where not; an open question for experts.", "D-133")}
       ${r("Census counts miss ADUs and middle housing", "Building-type counts in permit files undercount both.", "Their outcomes come from city records and reports, not Census building types.", "D-111")}
       </tbody></table></div>`;
@@ -213,7 +213,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
       <div class="grid cols2"><div><h3>The assumptions that matter most</h3><table><thead><tr><th>Assumption</th><th>Central (range)</th><th>From</th></tr></thead><tbody>
       <tr><td>ADUs built a year per 1,000 newly eligible houses</td><td>${rng(A.adu_uptake)}</td><td>Arizona's first year under its ADU law (Mesa, Tempe); California</td></tr>
       <tr><td>Homes in 2-6 home buildings a year per 1,000</td><td>${rng(A.middle_housing_uptake)}</td><td>Minneapolis; Portland</td></tr>
-      <tr><td>Response of building to a cost cut</td><td>${rng(A.supply_response_to_cost)}</td><td>Published studies of housing supply</td></tr>
+      <tr><td>Response of building to a cost cut</td><td>${rng(A.supply_response_to_cost)}</td><td>Measured from every U.S. county's permits and margins (notebook 21)</td></tr>
       <tr><td>Soft costs, small buildings and ADUs</td><td>${Math.round(A.soft_cost_share.value*100)}% (${Math.round(A.soft_cost_share.low*100)}% to ${Math.round(A.soft_cost_share.high*100)}%)</td><td>Infill case studies</td></tr>
       <tr><td>Share of the new-home rent premium given to new small homes</td><td>Half (none to all)</td><td>An assumption: between an old building and a new complex</td></tr>
       <tr><td>Horizon</td><td>${A.horizon_years.value} years</td><td>The challenge</td></tr>

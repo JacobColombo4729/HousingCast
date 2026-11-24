@@ -1267,6 +1267,15 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Why:** those states run on national data alone (no state housing laws, local fees or local data), and the existing labels already say so; they show the tool runs anywhere.
 - **Where:** `design/mockups/v5/js/policy.js` (`STATUS.thin`, `shade`).
 
+### D-156 · The supply response is measured: 0.43 from every U.S. county, for every state; Arizona uses it
+- **Date:** 2026-11-24 · **Decided by:** Jacob · **Supersedes:** D-119's supply response (1.0, range 0.3 to 1.6)
+- **Decision:** `supply_response_to_cost` becomes 0.43 (90% interval 0.32 to 0.54), the slope of next year's permits on a county's builder margin, fitted from every U.S. county FHFA covers (permits 2013-2023; notebook 21), for every state. Arizona uses the national slope: its own counties give -0.11 (-0.87 to 0.65), not significantly different. The method was pre-registered as SUPPLY-CURVE (`fcd9661`, revised `b97e3b1` to one national slope with Arizona beside it) before any margin was computed.
+- **Why:** a measured, recent and replicable figure from public data, in the units the fee cut uses, in place of a 1980s national figure and decades-long stock elasticities (E3 brief). Arizona cannot measure its own slope: 12 counties, two thirds of permits in Maricopa so the statewide year effects are mostly Maricopa's own movement, margins that moved together (leftover variation 0.045 against 0.121 nationally), uncertainty 6.9 times the national figure (notebook 21, "Why Arizona uses the national slope").
+- **What it changes:** every state's fee-cut result, by about 0.43 times; Arizona's central fee cut falls from 15,530 homes to the rerun's figure, still above middle housing. The paper and dashboard say that older and simulated estimates run higher (Topel and Rosen about 1.0; Terner's Tucson apartments 1.6 to 4.4) and that measurement error in the margin pulls the slope toward zero.
+- **Alternatives considered:** keeping 1.0 with 0.43 as a sensitivity row; a wider range from 0.32 to 1.6; state-by-state slopes with a quality rule (too complex to explain, and most states' own slopes would be noise).
+- **Reversibility:** easy (one parameter).
+- **Where:** `config/parameters.yaml`, `notebooks/21_supply_curve.ipynb`, `src/housing_model/supply_curve.py`, `tests/test_supply_curve.py`, `config/preregistration.yaml` (SUPPLY-CURVE), `planning/plan_v5/notes/2026-11-24_E3_supply_response_brief.md`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

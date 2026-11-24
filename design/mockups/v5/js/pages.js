@@ -84,7 +84,7 @@ RENDER.home = function(){
     <div class="grid cols3 steps">
       <div class="step"><h3>Baseline</h3><p>Census permits for every county since 2010. The method that forecast best across every county in the country projects five years of current law, with a range checked out of sample.</p></div>
       <div class="step"><h3>Costs</h3><p>A typical project for each county: land, construction, soft costs and the fees cities charge, against what new homes are worth. A reform's saving moves the margin.</p></div>
-      <div class="step"><h3>Response</h3><p>A saving becomes added homes through published supply responses; a newly legal home type through uptake rates seen after real reforms, built up over the first years.</p></div>
+      <div class="step"><h3>Response</h3><p>A saving becomes added homes through a supply response measured from every U.S. county's permits and builder margins; a newly legal home type through uptake rates seen after real reforms, built up over the first years.</p></div>
     </div>
     <div class="card" style="margin-top:18px;text-align:center;font-family:var(--serif);font-size:19px">added homes = <span style="color:var(--data)">homes under current law</span> × <span style="color:var(--accent)">response</span> × <span style="color:var(--checked)">saving ÷ price</span> &nbsp;·&nbsp; or &nbsp;<span style="color:var(--data)">newly eligible lots</span> × <span style="color:var(--accent)">uptake</span></div>
   </section>

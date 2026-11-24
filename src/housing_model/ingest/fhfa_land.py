@@ -51,3 +51,43 @@ def read_counties(path, state_fips):
         rows.append(row)
     book.close()
     return rows
+
+
+PANEL_SHEET = "Panel Counties"
+# The county panel's columns, in order: one row per county and year.
+PANEL_COLUMNS = ("state", "county", "fips", "year", "land_value_quarter_acre", "land_value_per_acre", "land_share",
+                 "property_value_standardized", "property_value")
+
+
+def read_county_panel(path, state_fips=None):
+    """Read the county panel: land and property values for each county and year.
+
+    Args:
+        path: The FHFA land price spreadsheet (.xlsx).
+        state_fips: A set of two-digit state codes to keep; every state when None.
+
+    Returns:
+        A list of dicts, one per county and year, with the keys in PANEL_COLUMNS (fips as a five-digit
+        string, year as an int). Rows with no standardized land or property value are left out.
+
+    Raises:
+        ValueError: If the spreadsheet has no county panel sheet.
+    """
+    book = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    sheet = next((s for s in book.worksheets if s.title.strip() == PANEL_SHEET), None)
+    if sheet is None:
+        raise ValueError(f"{path} has no sheet named {PANEL_SHEET!r}")
+    rows = []
+    for values in sheet.iter_rows(values_only=True):
+        if not values or not isinstance(values[2], (int, float)) or not isinstance(values[3], (int, float)):
+            continue  # title and header lines
+        row = dict(zip(PANEL_COLUMNS, values[: len(PANEL_COLUMNS)]))
+        fips = f"{int(row['fips']):05d}"
+        if state_fips is not None and fips[:2] not in state_fips:
+            continue
+        if not isinstance(row["land_value_quarter_acre"], (int, float)) or not isinstance(row["property_value_standardized"], (int, float)):
+            continue
+        row.update(fips=fips, year=int(row["year"]))
+        rows.append(row)
+    book.close()
+    return rows

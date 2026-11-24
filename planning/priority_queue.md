@@ -120,8 +120,9 @@ tested out of sample (148,464 past five-year forecasts across every county); **n
    TERNER-FEE).
 1c. **Our own supply curve, every state (pre-registered as SUPPLY-CURVE, 2026-11-24).** County-year permits against
    last year's builder margin (FHFA value less land less declared cost), 2012-2024: one slope from every U.S. county
-   for every state, and Arizona's own slope as a layer beside it. New notebook first, then notebook 06 and the dashboard; Jacob
-   decides central or sensitivity (D-156). *Claude.*
+   for every state, and Arizona's own slope as a layer beside it. **Done (2026-11-24, notebook 21, D-156):** every
+   U.S. county 0.43 (0.32-0.54), now the model's value for every state; Arizona's own counties too uncertain
+   (-0.11, -0.87 to 0.65), so Arizona uses it. Next: an Arizona fit by ZIP code (Maricopa, Pima), pre-registered first.
 2. **Done (2026-11-22):** Jacob checked R29-R32, R34 and R35. Still to check: R33 and R36 (not on the dashboard).
 3. Ask Leah Brooks or Paavo Monkkonen the sharper question: is a metro-level, long-run response like Saiz's
    Phoenix 1.61 more fitting than a neighbourhood-level, short-run 0.3? (Expert question 4, task 19.)
