@@ -141,7 +141,10 @@ public finance, infrastructure costs, land assembly ([profile](https://tspppa.gw
    California (0.8 to 2.7 new homes a year per 1,000 single-family homes) to other states? What would you look
    at to adjust them?
 2. *(list #4)* **A cost cut against a price rise.** Is it defensible to treat a cut in cost (fees, parking)
-   like an equal rise in price, using published supply elasticities, over five years?
+   like an equal rise in price, using published supply elasticities, over five years? Sharper: should we use a
+   short-run response of yearly building (Topel and Rosen, about 1.0) rather than decades-long stock
+   elasticities (Saiz, Baum-Snow and Han), and should the response be front-loaded (Mayer and Somerville)?
+   *(The best person for this one: an urban economist.)*
 3. *(list #9)* **Land and lot assembly.** On small infill sites, how much does a reform's gain end up in land
    prices? Do 2-6 home projects on single lots face assembly problems that limit uptake?
 4. *(list #16)* **Property taxes added back.** We count new homes' property taxes as gross revenue at the
@@ -167,6 +170,10 @@ read). Confirm this is the same person before the meeting.
    they actually bind? Any measured examples?
 4. *(list #13)* **Implementation.** How should a model treat cities that implement a state law slowly or
    partly?
+5. *(list #4, practitioner version; added 2026-11-24)* **Did cutting fees or parking actually raise building?**
+   In Vermont or other states you know, when fees, parking minimums or other costs on building were cut, did
+   permits measurably rise, how fast, and was anyone tracking it? Do you know an economist or study that
+   measured it? *(Not the elasticity itself, which is outside her field; Leah Brooks is better for that.)*
 
 ### Greg Miller (office hours; land economics and assessment, not Arizona-specific)
 
@@ -218,6 +225,14 @@ property assessment); formerly a program analyst in HUD's Office of Policy Devel
    to a rise in price. Is it fair to treat a cut in cost (fees, parking) like an equal rise in price over five
    years? Which range would you use for Phoenix, Tucson and Albuquerque? *Ledger: supply response to cost, 0.3
    to 1.6, Published (not yet checked).*
+   **Sharper version (added 2026-11-24, from the E3 brief, `planning/plan_v5/notes/2026-11-24_E3_supply_response_brief.md`):**
+   (a) Our model needs the response of *yearly building* (a flow) over five years. Most published estimates
+   (Saiz; Baum-Snow and Han) are the response of the *housing stock* over decades. Is a short-run flow estimate
+   like Topel and Rosen's (about 1.0) the right kind, and is it fair that our range's ends (0.3 and 1.6) come from
+   stock estimates? (b) Mayer and Somerville find the extra building comes as a surge within a year and then
+   fades; should a five-year forecast front-load the response rather than hold it constant? (c) Terner's Tucson
+   simulation implies a response several times ours: is 1.6 too low a top? (d) How much weight should we give
+   Louie, Mondragon and Wieland (2026), who find measured elasticities do not predict cities' building?
 
 5. **How much more new small homes are worth.** *(lender, appraiser)* Notebook 11 values 2-6 home buildings
    from what lenders relied on (HMDA, buildings of every age) and brackets new ones between that value and that
