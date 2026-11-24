@@ -116,6 +116,12 @@ tested out of sample (148,464 past five-year forecasts across every county); **n
    using our builder room. **Drafted (2026-11-24):** `planning/plan_v5/notes/2026-11-24_E3_supply_response_brief.md`.
    A short-run flow response like R43's fits best; the range's ends borrow stock elasticities; the flow evidence
    fits the central 1.0 but says the response is front-loaded, and one simulation (R55) is far higher. No change to the model; follow-ups listed in the note. A person checks it.
+1b. **Terner's fee scenario, Arizona (done 2026-11-24):** only Tucson is public; apartments, implied 1.6-4.4 (W3.md,
+   TERNER-FEE).
+1c. **Our own supply curve, every state (pre-registered as SUPPLY-CURVE, 2026-11-24).** County-year permits against
+   last year's builder margin (FHFA value less land less declared cost), 2012-2024, fitted state by state; a state
+   that fails the quality rule keeps 1.0 (0.3-1.6). New notebook first, then notebook 06 and the dashboard; Jacob
+   decides central or sensitivity (D-156). *Claude.*
 2. **Done (2026-11-22):** Jacob checked R29-R32, R34 and R35. Still to check: R33 and R36 (not on the dashboard).
 3. Ask Leah Brooks or Paavo Monkkonen the sharper question: is a metro-level, long-run response like Saiz's
    Phoenix 1.61 more fitting than a neighbourhood-level, short-run 0.3? (Expert question 4, task 19.)

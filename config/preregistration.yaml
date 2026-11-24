@@ -93,3 +93,43 @@ hypotheses:
       model fitted to 2010-2020 building (R57 Appendix A), covering apartments only, while the fee cut applies to
       all new homes, mostly single-family.
     tier: Supporting
+  SUPPLY-CURVE:
+    claim: >-
+      Within a state, counties permit more homes in years when building is more profitable; the slope of that
+      relationship, fitted from each state's own counties, measures how yearly building responds to a builder's
+      margin, in the units the fee cut's supply response uses.
+    written: 2026-11-24, by Claude, before any margin was computed or any curve fitted (queue E3 step 1c); not yet
+      confirmed by Jacob.
+    test: >-
+      County-year panel, 2012 to 2024. Outcome: new homes permitted (all structure types; Census Building Permits
+      Survey, county annual files). Margin: (property value - land value - construction cost) / property value, where
+      property and land values are FHFA's standardized values for the county and year (quarter-acre lot; FHFA
+      residential land prices, county panel, config/datasets.yaml) and construction cost is the county-year value per unit of 1-unit
+      permits (the same Census file; declared values). The margin enters with a one-year lag (last year's margin,
+      this year's permits). Model: Poisson regression of permits on the lagged margin with county and year fixed
+      effects (each county compared with itself; each year with the same year statewide), standard errors clustered
+      by county. Fitted state by state; the slope (beta) is the supply response: a fee saving s raises the margin by
+      s / property value, and permits change by about beta times that, the same form as the engine's
+      response x saving / price (D-132). The land absorption share (fee_cut_land_absorption) applies as now.
+      Sensitivity, reported beside it: the margin in the same year (no lag); an S-shaped (logistic) version.
+    metric: >-
+      Each state's beta and its 90% confidence interval. Range for the engine: low and high = the interval's ends,
+      central = beta.
+    pass: >-
+      Quality rule, fixed before fitting: a state's own curve is used only if it has at least 10 counties with
+      permits in at least 10 of the 13 years, and its beta is positive with a 90% interval that excludes zero.
+      Otherwise the state keeps the current supply response (1.0, range 0.3 to 1.6). Not a pass or fail of the model.
+      Arizona's beta is reported against 0.3, 1.0 and 1.6; Terner's Tucson apartments (1.6 to 4.4, W3); and Phoenix's
+      and Tucson's published figures, with their years (R31, R95, R96). Whether Arizona's or any state's curve becomes
+      central or a sensitivity row is Jacob's logged decision; no value is changed to match another source (hard rule 7).
+      Every state's numbers are reported whichever way they come out.
+    known_before: >-
+      The permit counts are the baseline's data (notebook 1) and FHFA's land values are used in notebooks 5, 11 and 12,
+      but no margin series had been computed and no relationship between margin and permits had been looked at.
+    rationale: >-
+      Puts Terner's idea (the more profitable building is somewhere, the more likely homes get built there) into a form
+      every state's public data can fit, so the supply response rests on recent, local evidence instead of decades-old
+      national figures. Limits: the margin moves mostly with prices, since costs vary only by county and year, so beta
+      is a response to price-driven margins, not to a cost cut alone; FHFA values are for existing homes, not new ones;
+      declared permit values understate construction cost; county-level fitting hides differences within a county.
+    tier: Core
