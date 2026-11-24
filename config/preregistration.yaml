@@ -65,3 +65,31 @@ hypotheses:
       A first test of a reform estimate on data the rate was not built from. Weak, because only four places,
       and because the precedents measure different things (gross against net, ADUs against middle housing).
     tier: Core
+  TERNER-FEE:
+    claim: >-
+      The Terner Housing Policy Simulator's fee-cut results for Arizona cities, converted to HousingCast's units, fall
+      inside the supply response range (0.3 to 1.6) that the fee cut uses.
+    written: 2026-11-24, by Claude, before any Phoenix or Flagstaff run (queue E3 step 1b); not yet confirmed by Jacob.
+    test: >-
+      In the public Simulator Visualization (W3), for each Arizona city it covers (expected: Phoenix, Tucson,
+      Flagstaff), record the status-quo homes a year and the homes a year under its fee-reduction scenario, with the
+      scenario's settings, the fees' share of development cost, development cost and rent where shown, the date, and
+      the housing types covered (multi-unit market-rate rentals only, R57 p. 3). Implied response = percent change in
+      homes a year / the fee saving as a percent of development cost. Where the Simulator does not show the cost
+      share, use the city's figure from R55 if it gives one, and otherwise report the city as not convertible.
+      Record everything in docs/references/notes/W3.md; the comparison and conversion go in notebook 06.
+    metric: The implied response for each city, set against 0.3, 1.0 and 1.6.
+    pass: >-
+      Not a pass or fail of the model: a benchmark for the apartment segment only. If every converted city is above
+      1.6, report that the range may be too low for apartments; if every one is inside 0.3 to 1.6, report support
+      for the range; if they are split or not convertible, report no conclusion. No parameter changes because of
+      this result without a logged decision by Jacob (hard rule 7, docs/reviews/ACTIONS_2026-11-22.md). Every city's
+      numbers are reported whichever way they come out.
+    known_before: >-
+      Tucson from R55: fees 3.1% of a $320,000 development cost; halving them adds about 7% more homes a year (about
+      4.5 in these units, Claude's arithmetic). No Phoenix or Flagstaff result had been seen.
+    rationale: >-
+      The only current, Arizona-specific estimate of how building responds to a fee cut, but from a profitability
+      model fitted to 2010-2020 building (R57 Appendix A), covering apartments only, while the fee cut applies to
+      all new homes, mostly single-family.
+    tier: Supporting
