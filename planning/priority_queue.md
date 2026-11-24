@@ -119,8 +119,8 @@ tested out of sample (148,464 past five-year forecasts across every county); **n
 1b. **Terner's fee scenario, Arizona (done 2026-11-24):** only Tucson is public; apartments, implied 1.6-4.4 (W3.md,
    TERNER-FEE).
 1c. **Our own supply curve, every state (pre-registered as SUPPLY-CURVE, 2026-11-24).** County-year permits against
-   last year's builder margin (FHFA value less land less declared cost), 2012-2024, fitted state by state; a state
-   that fails the quality rule keeps 1.0 (0.3-1.6). New notebook first, then notebook 06 and the dashboard; Jacob
+   last year's builder margin (FHFA value less land less declared cost), 2012-2024: one slope from every U.S. county
+   for every state, and Arizona's own slope as a layer beside it. New notebook first, then notebook 06 and the dashboard; Jacob
    decides central or sensitivity (D-156). *Claude.*
 2. **Done (2026-11-22):** Jacob checked R29-R32, R34 and R35. Still to check: R33 and R36 (not on the dashboard).
 3. Ask Leah Brooks or Paavo Monkkonen the sharper question: is a metro-level, long-run response like Saiz's
