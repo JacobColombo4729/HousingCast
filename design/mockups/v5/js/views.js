@@ -51,15 +51,15 @@ RENDER.evidence = function(){
     <div class="card"><h3>Arizona's own ADUs: Mesa and Tempe</h3><svg id="ev-az"></svg>${legend([{label:"Mesa",color:"--c-adu"},{label:"Tempe",color:"--data"}])}<p class="foot">ADUs a year per 1,000 single-family homes, from city open-data permits cleaned by tested rules (<code>adu_permits.py</code>). Both rose in 2025, the first year after HB 2720's compliance date; 2026 is partial. Still well below the precedents. Mesa and Tempe may tune the model, never test it.</p></div>
   </div></section>
   <section><div class="grid cols2">
-    <div class="card"><h3>Why official counts miss middle housing</h3><svg id="ev-census"></svg>${legend([{label:"Portland",color:"--c-mmh"},{label:"Minneapolis",color:"--c-parking"}])}<p class="foot">Homes in 2- to 4-unit buildings in the Census permit files. Portland's fell after its 2021 reform, while the city reports over 1,400 ADU and middle housing homes from August 2021 to June 2024 (R9 p5): the Census counts townhouses, and many plexes built as separate structures, as one-unit buildings. So middle housing outcomes come from city records and reports.</p></div>
+    <div class="card"><h3>Why official counts miss middle housing</h3><svg id="ev-census"></svg>${legend([{label:"Portland",color:"--c-mmh"},{label:"Minneapolis",color:"--c-parking"}])}<p class="foot">Homes in 2- to 4-unit buildings in the Census permit files. Portland's fell after its 2021 reform, while the city reports over 1,400 ADU and middle housing homes from August 2021 to June 2024 (City of Portland 2025, p. 5): the Census counts townhouses, and many plexes built as separate structures, as one-unit buildings. So middle housing outcomes come from city records and reports.</p></div>
     <div class="card"><h3>How much building responds to cost</h3><div class="tablewrap"><table><thead><tr><th>Source</th><th>Where</th><th>Years</th><th class="n">Response</th></tr></thead><tbody>
       <tr><td><b>HousingCast, notebook 21 (used)</b></td><td>Every U.S. county</td><td>2012-2023</td><td class="n"><b>${P.supply_response_to_cost.value}</b> (${P.supply_response_to_cost.low}-${P.supply_response_to_cost.high})</td></tr>
       <tr><td>HousingCast, notebook 21</td><td>Arizona's counties</td><td>2012-2023</td><td class="n">too uncertain to use</td></tr>
-      <tr><td>Terner simulator (W3)</td><td>Tucson, apartments only</td><td>today</td><td class="n">1.6-4.4</td></tr>
-      <tr><td>Wheaton and others (R95)</td><td>Phoenix; Tucson (10-year)</td><td>1980-2014</td><td class="n">1.01; 0.44</td></tr>
-      <tr><td>Saks (R96)</td><td>Phoenix-Mesa; Tucson</td><td>1980-2000</td><td class="n">0.69; 0.59</td></tr>
-      <tr><td>Saiz (2010), Table VI (R31)</td><td>Phoenix-Mesa; Tucson; Albuquerque</td><td>1970-2000</td><td class="n">1.61; 1.42; 2.11</td></tr>
-      <tr><td>Baum-Snow and Han (R32)</td><td>Neighbourhoods, housing units</td><td>2000-2010</td><td class="n">0.2-0.9</td></tr></tbody></table></div>
+      <tr><td>Terner simulator (Hawke et al. 2026)</td><td>Tucson, apartments only</td><td>today</td><td class="n">1.6-4.4</td></tr>
+      <tr><td>Wheaton et al. (2014)</td><td>Phoenix; Tucson (10-year)</td><td>1980-2014</td><td class="n">1.01; 0.44</td></tr>
+      <tr><td>Saks (2004)</td><td>Phoenix-Mesa; Tucson</td><td>1980-2000</td><td class="n">0.69; 0.59</td></tr>
+      <tr><td>Saiz (2010), Table VI</td><td>Phoenix-Mesa; Tucson; Albuquerque</td><td>1970-2000</td><td class="n">1.61; 1.42; 2.11</td></tr>
+      <tr><td>Baum-Snow and Han (2024)</td><td>Neighbourhoods, housing units</td><td>2000-2010</td><td class="n">0.2-0.9</td></tr></tbody></table></div>
       <p class="sub">The percent change in homes built for a 1% change in what building earns. The model's value is measured from every county's permits and builder margins (notebook 21, D-156); Arizona's own counties are too few, and too dominated by Maricopa, to measure their own. The older studies mostly measure the housing stock over decades, and Terner's simulates apartments near the profitability line; both run higher.</p></div>
   </div></section></div>`;
   lineChart(d3.select("#ev-ca"), [{label:"ADUs",color:"--c-adu",points:caY.map(y=>[y,adu(y)])},{label:"Detached single-family",color:"--ink-2",points:caY.map(y=>[y,ca[y].SFD||0])}], {mark:[2020,"AB 68"]});
