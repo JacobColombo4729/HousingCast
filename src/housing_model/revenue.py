@@ -79,3 +79,22 @@ def tax_years(yearly_homes):
     """
     n = len(yearly_homes)
     return sum(h * (n - 1 - t) for t, h in enumerate(yearly_homes))
+
+
+def per_unit(construction_tax_per_unit, property_tax_a_year, fees_paid, shares):
+    """What one added unit pays back within the horizon, on average over when the units are permitted.
+
+    Args:
+        construction_tax_per_unit: Construction sales tax on one unit, paid when it is built (0 where none).
+        property_tax_a_year: Property tax on one unit for a year, paid from the year after it is permitted.
+        fees_paid: City fees one added unit pays.
+        shares: How the added units spread over the horizon's years (any scale: a ramp or a baseline path).
+
+    Returns:
+        {"construction tax", "property tax", "fees paid", "total"}: dollars per added unit within the horizon;
+        "property tax a year": the yearly tax once built.
+    """
+    total = sum(shares)
+    prop = property_tax_a_year * tax_years(shares) / total if total else 0.0
+    return {"construction tax": construction_tax_per_unit, "property tax": prop, "fees paid": fees_paid,
+            "total": construction_tax_per_unit + prop + fees_paid, "property tax a year": property_tax_a_year}

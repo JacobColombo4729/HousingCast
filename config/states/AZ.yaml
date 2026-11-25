@@ -89,6 +89,7 @@ revenue:
   # from ADOR's rate table effective 2026-11-01 (business code 015, county rows; R98). City rates come from the same
   # table (data/raw/az_revenue/, scripts/get_data.sh), weighted by each county's permits.
   contracting_taxable_share: 0.65
+  city_rates: {file: az_revenue/tpt_rates_2026-11-01.csv, business_code: "015"}
   # Homes, owned (class 3) or rented (class 4), are assessed at 10% of limited property value (R99, page V).
   assessment_ratio: 0.10
   rates_as_of: "Tax rates: 2025 average primary and secondary rates per $100 of assessed value (R99, page VII). Limited-to-full: tax year 2026 county totals of limited property value over full cash value (R99, pages VIII and X)."

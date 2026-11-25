@@ -18,9 +18,9 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**E11, step 2 (Arizona calculation A2): revenue in the engine.** `assemble.py` and the export carry each reform's
-revenue within five years and its net public cost per added home for Arizona (`housing_model.revenue`, the state
-pack's `revenue`); then the dashboard (step 3). *Claude; Jacob confirms the rates in notebook 22 first.*
+**E11, step 3b: context for the net public cost per added unit.** Set the fee cut's about $998,000 net per added
+unit beside what Arizona already spends per unit it helps build (ADOH figures researched 2026-11-25, R100-R102;
+Jacob checks them and saves the two ADOH PDFs). *Claude; Jacob checks.*
 `[review B1]` (the blind-test cities, E2 step 2) waits on Jack's and Luke's reply to the 2026-11-24 proposal.
 
 ## Review actions (a queue of their own)
@@ -279,10 +279,18 @@ between cities. *Claude; Jacob confirms the rates.*
    and fees still paid, by county, in `housing_model.revenue` with tests and the state pack's `revenue`. Fee cut
    about $998,000 net per added home (gross $1.02 million); 2-6 homes return about $20,000 a home, ADUs $8,600.
    Jacob confirms the rates. Other states keep the national property tax (no construction tax).
-2. `scenarios.py` function with tests; `assemble.py` and the export carry revenue and net by reform.
-3. Dashboard: Home cards and Results ("Revenue to the state and cities" and "Net to the public"), the Simulator's
-   card, Research 4.5 and 6.1; the legislator description becomes "...and what each added home costs or returns
-   to the public".
+2. **Done (2026-11-25):** `revenue.per_unit` and `ingest/ador_rates.py` with tests; notebook 12 (and so `assemble.py`)
+   computes each county's revenue per added unit and each reform's revenue and net public cost; the export carries
+   them, per county too, so the Simulator's dials recompute them at any setting (they match the engine at the
+   defaults). Arizona uses its pack's `revenue` (city rates file named in the pack); other states keep fees and the
+   national property tax. Arizona: fee cut about $998,000 net per added unit ($102 million back); 2-6 units pay back
+   about $20,300 an added unit ($106 million), ADUs $8,700 ($9.5 million). The engine times each county's units as
+   the scenarios build them (flat where projects do not pay), so the zoning figures are slightly above notebook 22's.
+   Rates still to be confirmed by Jacob.
+3. **Done (2026-11-25):** Home cards, Results cards ("Paid back within five years", "Net to the public") and
+   limitation, the Simulator's headline, Research (abstract, preview, 4.5 with equation 4, Table 6, Rule 3, 7, 8.3,
+   G12) and "How we calculated" (two rows, with the Arizona line); docs and notebook findings. The legislator
+   description's rewording stays with step 5 (the team's decision).
 3b. **Context for the cost per added home (Jacob, 2026-11-25: important).** The fee cut's net public cost, about
    $1 million per added home, is huge and means little alone. Set it beside what Arizona already spends per home
    it helps build or buy: the State Housing Trust Fund (a record $150 million one-time deposit in 2023, otherwise
@@ -574,11 +582,13 @@ Decisions only the team can make. Several tasks wait on them.
 33. **County map label:** say on the Simulator's county map that counties sum to the statewide total shown above
     (the Handbook asks for statewide impacts; smaller geography may be shown if it aggregates to the state). *Claude.*
 
-33b. **"Home" wording pass** (Jacob, 2026-11-25). "A home" can read as "a house". Define it once ("one place to
-    live of any kind: a house, an ADU, or one apartment in a larger building"), then clarify only where the type
-    matters, in natural words ("per new home of any kind", "per home in the building", "per ADU"); keep "added
-    homes" and "net public cost per added home" as they are. Examples agreed in principle on 2026-11-25 (five to
-    change, five to keep). Show Jacob the full list of changes before committing. *Claude.*
+33b. **Done 2026-11-25: Census wording pass** (Jacob). "Home" replaced with the Census Bureau's wording across the
+    dashboard, docs, README, notebook README and the current findings of notebooks 12, 21 and 22: "housing unit"
+    on first mention or where "unit" alone could be unclear, "unit" / "per unit" after that and in tight spaces;
+    "ADU" stays "ADU"; "single-family homes" stays (a building type); "2-6 homes" became "2-6 units". The separate
+    "We define a home as..." lines were dropped, since the Census term needs no definition. Unchanged: old decision-log
+    entries, dated findings, quotes, reference titles, data-source descriptions (e.g. "owner-occupied homes") and
+    code names (e.g. `developer_per_home`).
 
 ## Write-up and deliverables
 

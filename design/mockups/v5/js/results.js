@@ -2,28 +2,28 @@
 /** @file Draw the Research tab's Results section: the model's own scenario results for each state (D-132, D-138).
 
    Reads window.SCENARIOS, written by design/export_scenarios.py from notebook 12, and the county
-   maps in window.STATE_DATA. For each scenario it shows the added homes permitted over five years with their
-   range, the public's cost per added home permitted, the property taxes added back and the developer's dollars
-   per home; a county map of where the typical ADU or 2-6 home building pays for itself; and which
+   maps in window.STATE_DATA. For each scenario it shows the added units permitted over five years with their
+   range, the public's cost per added unit permitted, the property taxes added back and the developer's dollars
+   per unit; a county map of where the typical ADU or 2-6 unit building pays for itself; and which
    inputs move each result most. Why it matters: these are the numbers the core question asks for. */
 function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element id, so the Home tab and the paper can both draw it; ONLY limits the states offered
   const S = window.SCENARIOS;
   if(!S){ el.innerHTML = `<section><p>No scenario results yet: run <code>python3 design/export_scenarios.py</code>.</p></section>`; return; }
   const money = n => n == null ? "n/a" : (n < 0 ? "-$" : "$") + fmt0(Math.abs(n));
   const big = n => n >= 1e9 ? "$" + (n/1e9).toFixed(1) + " billion" : n >= 1e6 ? "$" + (n/1e6).toFixed(1) + " million" : money(n);
-  const NOTES = {fee: "Adds homes wherever new homes are built, but the highest cost to the public per added home permitted: every home permitted under current law gets the cut.",
-                 mid: "Duplexes do the work; 3 to 6 home buildings fall short in most places (land is cheap, and cost per home jumps at three homes).",
+  const NOTES = {fee: "Adds units wherever new housing is built, but the highest cost to the public per added unit permitted: every unit permitted under current law gets the cut.",
+                 mid: "Duplexes do the work; 3 to 6 unit buildings fall short in most places (land is cheap, and cost per unit jumps at three units).",
                  adu: "Arizona's large cities already allow ADUs; the typical ADU pays for itself by renting only where rents are high relative to building costs."};
   let fips = "04", layer = "mid";
   el.innerHTML = `<section>
     <h2>Results: the cash value of three reforms ${REAL}</h2>
     <p class="dek">Three of the challenge’s five benchmark reforms, applied to each state’s current law.</p>
-    <p class="dek">Added homes permitted over five years (2026-2030) against current law, by the model (notebook 12). The ranges run from the low to the high setting of every assumption at once. Built ${esc(S.built)} from commit ${esc(S.commit)}.</p>
+    <p class="dek">Added units permitted over five years (2026-2030) against current law, by the model (notebook 12). The ranges run from the low to the high setting of every assumption at once. Built ${esc(S.built)} from commit ${esc(S.commit)}.</p>
     <div class="subnav" id="${IDP}-state"></div>
     <div class="grid cols3" id="${IDP}-cards" style="margin-top:16px"></div>
     <p class="dek" id="${IDP}-rank" style="margin-top:12px"></p>
     <div class="card" style="margin-top:16px;border-style:dashed"><h3 style="margin-top:0">Compared with bond yields <span class="pill" style="background:var(--rule);color:var(--ink-2)">Coming</span></h3>
-      <p class="sub" style="margin:0">Would the same money do better somewhere safer? For the legislator: the fees given up for each added home against what that money would earn, or cost to borrow, in Treasury or municipal bonds. For the developer: the typical project's return against a bond yield.</p></div>
+      <p class="sub" style="margin:0">Would the same money do better somewhere safer? For the legislator: the fees given up for each added unit against what that money would earn, or cost to borrow, in Treasury or municipal bonds. For the developer: the typical project's return against a bond yield.</p></div>
   </section>
   <section><div class="grid cols2">
     <div><h2>Where the typical project pays for itself</h2><div class="subnav" id="${IDP}-layer"></div>
@@ -34,19 +34,19 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
   </div></section>
   <section>
     <h2>Does it pencil?</h2>
-    <p class="dek">What one home leaves, in dollars, after its land, construction and soft costs, before fees: positive means the typical project pays for itself in this county, negative how far it falls short (notebook 12, section 4b).</p>
+    <p class="dek">What one unit leaves, in dollars, after its land, construction and soft costs, before fees: positive means the typical project pays for itself in this county, negative how far it falls short (notebook 12, section 4b).</p>
     <div class="grid cols2">
       <div><label for="${IDP}-county" class="dek">County </label><select id="${IDP}-county"></select>
-        <svg id="${IDP}-pencil" viewBox="0 0 620 300" style="width:100%" role="img" aria-label="Room per home by kind of project"></svg></div>
+        <svg id="${IDP}-pencil" viewBox="0 0 620 300" style="width:100%" role="img" aria-label="Room per unit by kind of project"></svg></div>
       <div id="${IDP}-pencil-note" class="dek"></div>
     </div>
   </section>
   <section>
-    <h2>Inside 2-6 homes: the jump from duplexes to triplexes</h2>
-    <p class="dek">The results above treat 2 to 6 homes as one reform, as the challenge does. Inside it, what a typical project leaves changes sharply between 2 and 3 homes. Each bar is what one home costs, before fees; the dot is what it is worth (same county as above).</p>
+    <h2>Inside 2-6 units: the jump from duplexes to triplexes</h2>
+    <p class="dek">The results above treat 2 to 6 units as one reform, as the challenge does. Inside it, what a typical project leaves changes sharply between 2 and 3 units. Each bar is what one unit costs, before fees; the dot is what it is worth (same county as above).</p>
     <div class="grid cols2">
-      <div><svg id="${IDP}-jump" viewBox="0 0 620 340" style="width:100%" role="img" aria-label="Cost and value per home by building size"></svg>
-        <div class="legend"><span><i style="background:#9bb7d4"></i>Land</span><span><i style="background:#4f6d8f"></i>Construction</span><span><i style="background:#c9b18a"></i>Soft costs (30%)</span><span><i style="background:var(--ink);border-radius:50%"></i>Value per home</span></div></div>
+      <div><svg id="${IDP}-jump" viewBox="0 0 620 340" style="width:100%" role="img" aria-label="Cost and value per unit by building size"></svg>
+        <div class="legend"><span><i style="background:#9bb7d4"></i>Land</span><span><i style="background:#4f6d8f"></i>Construction</span><span><i style="background:#c9b18a"></i>Soft costs (30%)</span><span><i style="background:var(--ink);border-radius:50%"></i>Value per unit</span></div></div>
       <div id="${IDP}-why"></div>
     </div>
   </section>
@@ -54,21 +54,28 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
   <section id="${IDP}-limits"></section>
   <section id="${IDP}-conf"></section>`;
 
-  /** Draw one scenario card: central homes, a range bar, and the cash value lines. */
+  /** Draw one scenario card: central added units, a range bar, and the cash value lines. */
   function card(s, max, stateName){
     const W = 260, x = v => 10 + (W - 20) * v / max;
-    const cost = s.key === "fee" ? `${money(Math.round(s.cost_per_extra_home / 1000) * 1000)} of fees forgone per added home permitted (net; ${big(s.public_cost)} over five years)` : "Little direct cost to the public";
+    const cost = s.key === "fee" ? `${money(Math.round(s.cost_per_extra_home / 1000) * 1000)} of fees forgone per added unit permitted (${big(s.public_cost)} over five years)` : "Little direct cost to the public";
+    // What the added units pay back within the five years (E11), by the streams the state has.
+    const parts = [s.construction_tax > 0 && "construction sales tax", "property tax", s.fees_paid > 0 && "city fees"].filter(Boolean).join(", ");
+    const net = s.net_per_extra_home == null ? "" : s.net_per_extra_home > 0
+      ? `${money(Math.round(s.net_per_extra_home / 1000) * 1000)} per added unit (${big(s.net_cost)})`
+      : `pays back about ${money(Math.round(-s.net_per_extra_home / 100) * 100)} per added unit`;
     return `<div class="card" style="position:relative"><h3>${esc(s.label)}</h3>
       <button class="scopebtn" aria-expanded="false" aria-label="Where this reform applies in ${esc(stateName)}">Where it applies ▾</button>
       <div class="scopepop" role="dialog" hidden><b>In ${esc(stateName)}:</b> ${esc(s.applied)}</div>
-      <div style="font-size:32px;font-weight:700">+${fmt0(r50(s.central))} <span style="font-size:14px;font-weight:400">homes permitted</span></div>
+      <div style="font-size:32px;font-weight:700">+${fmt0(r50(s.central))} <span style="font-size:14px;font-weight:400">housing units permitted</span></div>
       <svg viewBox="0 0 ${W} 28" style="width:100%" aria-label="Range ${fmt0(s.low)} to ${fmt0(s.high)}">
         <line x1="${x(s.low)}" x2="${x(s.high)}" y1="14" y2="14" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" opacity=".35"/>
         <circle cx="${x(s.central)}" cy="14" r="6" fill="var(--accent)"/></svg>
       <div class="dek">Range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</div>
       <p><b>Public cost:</b> ${cost}</p>
+      <p><b>Paid back within five years:</b> ${big(s.revenue)} (${parts})</p>
+      <p><b>Net to the public:</b> ${net}</p>
       <p><b>Property taxes added back:</b> at least ${big(s.taxes_a_year)} a year once built</p>
-      <p><b>Developer:</b> ${s.key === "fee" ? money(s.developer_per_home) + " saved per home permitted" : (s.developer_per_home >= 0 ? money(s.developer_per_home) + " of room per home" : money(-s.developer_per_home) + " short per home") + " (typical county, after soft costs)"}</p>
+      <p><b>Developer:</b> ${s.key === "fee" ? money(s.developer_per_home) + " saved per unit permitted" : (s.developer_per_home >= 0 ? money(s.developer_per_home) + " of room per unit" : money(-s.developer_per_home) + " short per unit") + " (typical county, after soft costs)"}</p>
       <p class="dek">${NOTES[s.key]}</p></div>`;
   }
 
@@ -83,16 +90,16 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
       .attr("stroke", "var(--surface)").attr("stroke-width", 1)
       .attr("fill", f => { const c = R[f.id]; return !c || c[key] == null ? "var(--rule)" : c[key] >= 0 ? "var(--checked)" : "#c0504d"; })
       .append("title").text(f => { const c = R[f.id]; if(!c) return "No data";
-        const room = c[key] == null ? "no data" : (c[key] >= 0 ? money(c[key]) + " of room" : money(-c[key]) + " short") + " per home after soft costs";
+        const room = c[key] == null ? "no data" : (c[key] >= 0 ? money(c[key]) + " of room" : money(-c[key]) + " short") + " per unit after soft costs";
         const homes = layer === "mid" ? c.mid_homes : c.adu_homes;
-        return `${c.name}: ${room}; about ${fmt0(homes)} added homes permitted over five years` + (layer === "mid" && c.values_from && c.values_from !== "county" ? " (state lenders' values, scaled: less certain)" : ""); });
+        return `${c.name}: ${room}; about ${fmt0(homes)} added units permitted over five years` + (layer === "mid" && c.values_from && c.values_from !== "county" ? " (state lenders' values, scaled: less certain)" : ""); });
     const counts = Object.values(R).filter(c => c[key] != null), pays = counts.filter(c => c[key] >= 0).length;
-    document.getElementById(IDP+"-mapnote").textContent = `${pays} of ${counts.length} counties pay for themselves at central settings (midpoint value of new homes, 30% soft costs). Hover a county for its room per home.`;
+    document.getElementById(IDP+"-mapnote").textContent = `${pays} of ${counts.length} counties pay for themselves at central settings (midpoint value of new housing, 30% soft costs). Hover a county for its room per unit.`;
   }
 
   /** Draw horizontal low-to-high bars for each input, largest spread first, one block per scenario. */
   function drawSensitivity(){
-    const rows = S.states[fips].sensitivity, names = {"2-6": "2-6 homes", "ADU": "ADUs", "fee cut": "Fee cut"};
+    const rows = S.states[fips].sensitivity, names = {"2-6": "2-6 units", "ADU": "ADUs", "fee cut": "Fee cut"};
     document.getElementById(IDP+"-sens").innerHTML = ["fee cut", "2-6", "ADU"].map(sc => {
       const r = rows.filter(x => x.scenario === sc).sort((a, b) => (b.high - b.low) - (a.high - a.low));
       if(!r.length) return "";
@@ -105,7 +112,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
     }).join("");
   }
 
-  /** Draw cost per home (stacked) against value per home for 2 to 6 homes in one county, and explain the jump. */
+  /** Draw cost per unit (stacked) against value per unit for 2 to 6 units in one county, and explain the jump. */
   function drawJump(county){
     const st = S.states[fips], c = st.counties[county], svg = d3.select("#"+IDP+"-jump");
     svg.selectAll("*").remove();
@@ -117,15 +124,15 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
     const x = d3.scaleBand().domain(sizes).range([m.l, W - m.r]).padding(0.32);
     const y = d3.scaleLinear().domain([0, d3.max(sizes, h => Math.max(cost(h), P(h).value)) * 1.12]).nice().range([H - m.b, m.t]);
     svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(v => "$" + v / 1000 + "k")).call(g => g.select(".domain").remove());
-    svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickFormat(h => label[h] || `${h} homes`)).call(g => g.select(".domain").remove());
+    svg.append("g").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickFormat(h => label[h] || `${h} units`)).call(g => g.select(".domain").remove());
     const colors = {land: "#9bb7d4", construction: "#4f6d8f", "soft costs": "#c9b18a"};
     sizes.forEach(h => {
       let y0 = 0; const g = svg.append("g").attr("opacity", P(h).measured ? 1 : 0.5);
       ["land", "construction", "soft costs"].forEach(k => { g.append("rect").attr("x", x(h)).attr("width", x.bandwidth())
         .attr("y", y(y0 + P(h)[k])).attr("height", y(y0) - y(y0 + P(h)[k])).attr("fill", colors[k])
-        .append("title").text(`${k}: ${money(P(h)[k])} a home`); y0 += P(h)[k]; });
+        .append("title").text(`${k}: ${money(P(h)[k])} a unit`); y0 += P(h)[k]; });
       const room = P(h).value - cost(h);
-      g.append("circle").attr("cx", x(h) + x.bandwidth() / 2).attr("cy", y(P(h).value)).attr("r", 6).attr("fill", "var(--ink)").append("title").text(`Value: ${money(P(h).value)} a home`);
+      g.append("circle").attr("cx", x(h) + x.bandwidth() / 2).attr("cy", y(P(h).value)).attr("r", 6).attr("fill", "var(--ink)").append("title").text(`Value: ${money(P(h).value)} a unit`);
       g.append("text").attr("x", x(h) + x.bandwidth() / 2).attr("y", y(Math.max(cost(h), P(h).value)) - 12).attr("text-anchor", "middle")
         .attr("font-size", 12).attr("font-weight", 700).attr("fill", room >= 0 ? "var(--checked)" : "#c0504d")
         .text((room >= 0 ? "+" : "-") + "$" + fmt0(Math.abs(room) / 1000) + "k");
@@ -135,27 +142,27 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
     const pct = (a, b) => Math.round((b / a - 1) * 100);
     const reversed = ratio["2"] >= ratio["3"];
     const maxP = Math.max(pm["1"], pm["2"], pm["3-4"]), bar = (label, v) => `<div style="display:grid;grid-template-columns:150px 1fr 60px;gap:8px;align-items:center;font-size:13px"><span>${label}</span><span style="background:var(--accent);opacity:.5;height:10px;width:${Math.max(1, 100 * v / maxP)}%"></span><span>${fmt0(v)}</span></div>`;
-    document.getElementById(IDP+"-why").innerHTML = `<h3>${esc(c.name)}: room per home ${money(r2)} for a duplex, ${money(r3)} for a triplex</h3>
+    document.getElementById(IDP+"-why").innerHTML = `<h3>${esc(c.name)}: room per unit ${money(r2)} for a duplex, ${money(r3)} for a triplex</h3>
 
-      ${reversed ? `<p>In ${esc(window.STATE_DATA[fips].name)} the jump runs the other way: the state's duplex cost ratio (${ratio["2"].toFixed(2)}, from few homes) is above the 3-4 unit ratio it uses (${ratio["3"].toFixed(2)}, national), so a triplex comes out less short than a duplex. Every size falls short, because lenders' values are low against building costs.</p>` :
+      ${reversed ? `<p>In ${esc(window.STATE_DATA[fips].name)} the jump runs the other way: the state's duplex cost ratio (${ratio["2"].toFixed(2)}, from few units) is above the 3-4 unit ratio it uses (${ratio["3"].toFixed(2)}, national), so a triplex comes out less short than a duplex. Every size falls short, because lenders' values are low against building costs.</p>` :
       `<ul>
-        <li><b>Construction per home jumps ${pct(two.construction, three.construction)}%</b> (${money(two.construction)} to ${money(three.construction)}): builders declare a home in a 3-4 unit building at ${ratio["3"].toFixed(2)} of a new house's cost, a duplex home at ${ratio["2"].toFixed(2)} (Census permits, median year). A likely reason, not yet checked: three or more homes usually fall under the commercial building code (fire separation, sprinklers).</li>
-        <li><b>Sharing the lot saves little:</b> land per home falls only from ${money(two.land)} to ${money(three.land)}, because land is cheap here.</li>
-        <li><b>Value per home falls</b> from ${money(two.value)} to ${money(three.value)}: homes in bigger buildings are smaller (lenders' values, HMDA).</li>
-        <li><b>Beyond three homes</b> cost per home stays flat while value keeps falling, so 4 to 6 home buildings do slightly worse (5 and 6 are bracketed, not measured).</li>
+        <li><b>Construction per unit jumps ${pct(two.construction, three.construction)}%</b> (${money(two.construction)} to ${money(three.construction)}): builders declare a unit in a 3-4 unit building at ${ratio["3"].toFixed(2)} of a new house's cost, a duplex unit at ${ratio["2"].toFixed(2)} (Census permits, median year). A likely reason, not yet checked: three or more housing units usually fall under the commercial building code (fire separation, sprinklers).</li>
+        <li><b>Sharing the lot saves little:</b> land per unit falls only from ${money(two.land)} to ${money(three.land)}, because land is cheap here.</li>
+        <li><b>Value per unit falls</b> from ${money(two.value)} to ${money(three.value)}: units in bigger buildings are smaller (lenders' values, HMDA).</li>
+        <li><b>Beyond three units</b> cost per unit stays flat while value keeps falling, so 4 to 6 unit buildings do slightly worse (5 and 6 are bracketed, not measured).</li>
         <li><b>HB 2721</b> bars cities from requiring the commercial code or sprinklers for middle housing, which could narrow the jump where it applies; the ratio comes from permits before it.</li>
       </ul>`}
-      <p><b>Builders' choices agree.</b> Homes permitted a year in ${esc(window.STATE_DATA[fips].name)}, 2021-2025:</p>
-      ${bar("Houses", pm["1"])}${bar("Duplex homes", pm["2"])}${bar("Homes in 3-4 unit buildings", pm["3-4"])}`;
+      <p><b>Builders' choices agree.</b> Housing units permitted a year in ${esc(window.STATE_DATA[fips].name)}, 2021-2025:</p>
+      ${bar("Houses", pm["1"])}${bar("Duplex units", pm["2"])}${bar("Units in 3-4 unit buildings", pm["3-4"])}`;
   }
 
-  /** Room per home for a new house, an ADU and each 2-6 home building size, as diverging bars. */
+  /** Room per unit for a new house, an ADU and each 2-6 unit building size, as diverging bars. */
   function drawPencil(county){
     const c = S.states[fips].counties[county], svg = d3.select("#"+IDP+"-pencil");
     svg.selectAll("*").remove();
     const room = p => p.value - p.land - p.construction - p["soft costs"];
     const rows = [["New house", room(c.house), true], ["ADU", room(c.adu), true],
-      ...Object.keys(c.sizes).sort().map(h => [`${h} homes`, room(c.sizes[h]), !!c.sizes[h].measured])];
+      ...Object.keys(c.sizes).sort().map(h => [`${h} units`, room(c.sizes[h]), !!c.sizes[h].measured])];
     const W = 620, H = 300, m = {l: 150, r: 70, t: 10, b: 20};
     const ext = d3.max(rows, r => Math.abs(r[1])) * 1.05;
     const x = d3.scaleLinear().domain([-ext, ext]).range([m.l, W - m.r]), y = d3.scaleBand().domain(rows.map(r => r[0])).range([m.t, H - m.b]).padding(0.28);
@@ -168,9 +175,9 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
       g.append("text").attr("x", v >= 0 ? x(v) + 6 : x(v) - 6).attr("y", y(name) + y.bandwidth() / 2 + 4).attr("text-anchor", v >= 0 ? "start" : "end")
         .attr("font-size", 12).attr("font-weight", 700).text((v >= 0 ? "+" : "-") + "$" + fmt0(Math.abs(v) / 1000) + "k");
     });
-    document.getElementById(IDP+"-pencil-note").innerHTML = `<p><b>${esc(c.name)}.</b> A new house leaves ${money(room(c.house))} a home and a duplex ${money(room(c.sizes["2"]))}; an ADU ${money(room(c.adu))}; a triplex ${money(room(c.sizes["3"]))}.</p>
-      <p>Each kind is judged by who builds it. A <b>new house</b> is a production builder's (soft costs 10%), valued at what new houses sell for. An <b>ADU</b> is a homeowner's, on land they already own; its "value" is the loan its rent can carry. <b>2-6 home buildings</b> are a small builder's (soft costs 30%), valued from lenders' values.</p>
-      <p>Fees and the builder's or owner's return come out of this room (the challenge's benchmark fee is $50,000 a home, $25,000 after its fee cut). * 5 and 6 homes are estimated from the trend, not measured.</p>`;
+    document.getElementById(IDP+"-pencil-note").innerHTML = `<p><b>${esc(c.name)}.</b> A new house leaves ${money(room(c.house))} a unit and a duplex ${money(room(c.sizes["2"]))}; an ADU ${money(room(c.adu))}; a triplex ${money(room(c.sizes["3"]))}.</p>
+      <p>Each kind is judged by who builds it. A <b>new house</b> is a production builder's (soft costs 10%), valued at what new houses sell for. An <b>ADU</b> is a homeowner's, on land they already own; its "value" is the loan its rent can carry. <b>2-6 unit buildings</b> are a small builder's (soft costs 30%), valued from lenders' values.</p>
+      <p>Fees and the builder's or owner's return come out of this room (the challenge's benchmark fee is $50,000 a unit, $25,000 after its fee cut). * 5 and 6 units are estimated from the trend, not measured.</p>`;
   }
 
   /** The formulas and sources behind every number: the same section the Simulator shows (js/how.js). */
@@ -191,15 +198,15 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
       <div class="tablewrap"><table style="table-layout:fixed;width:100%"><colgroup><col style="width:17%"><col style="width:27%"><col style="width:41%"><col style="width:15%"></colgroup>
       <thead><tr><th>What we found</th><th>Where it shows</th><th>How we handle it</th><th>Source</th></tr></thead><tbody>
       ${r("The 2021-2022 permit spike", "A trend through recent years carries the pandemic-era peak and the decline after it.", "The 3-year average for every state, chosen because it forecast best across every county in the country; Arizona uses the fading trend that forecast its own history best, which follows the decline since 2022 without carrying the spike.", "Notebook 14 · D-143, D-157")}
-      ${r("Small counties", "A county permitting a few dozen homes swings by large percentages.", "In percent views, counties under 100 homes permitted in 2025 are hatched, kept out of the colour scale and shown by their counts.", "Simulator map")}
+      ${r("Small counties", "A county permitting a few dozen housing units swings by large percentages.", "In percent views, counties under 100 housing units permitted in 2025 are hatched, kept out of the colour scale and shown by their counts.", "Simulator map")}
       ${r("Rural home values run low", "The estimated value of a new house (owners' own estimates, scaled) is below its cost to build in 65% of U.S. counties (81% of the smaller half); manufactured homes and homes on tribal land likely pull it down.", "The fee cut never measures its saving against less than the cost to build. \"Does it pencil?\" and \"Why not here?\" keep the estimate, so they may look too pessimistic there; the hover box flags those counties. Open: a better rural value.", "D-144")}
-      ${r("Apartments in the fee cut", "The cut saves the same dollars on every home, but a home in a big building is worth less than a house, so the saving is a larger share of it.", "Each building type gets its own price: a house its value; a home in a 2-4 unit building its lenders' value; a home in a building of 5 or more its cost to build plus a builder's 15% margin (still a floor: the land under it is not measured), blended by the county's mix. Valuing apartments from their rents instead moves Arizona's fee cut by 4% at most (cap rates 4.5% to 6.5%).", "D-145 · notebook 16")}
+      ${r("Apartments in the fee cut", "The cut saves the same dollars on every unit, but a unit in a big building is worth less than a house, so the saving is a larger share of it.", "Each building type gets its own price: a house its value; a unit in a 2-4 unit building its lenders' value; a unit in a building of 5 or more its cost to build plus a builder's 15% margin (still a floor: the land under it is not measured), blended by the county's mix. Valuing apartments from their rents instead moves Arizona's fee cut by 4% at most (cap rates 4.5% to 6.5%).", "D-145 · notebook 16")}
       ${r("Counties without land prices", "FHFA's land estimates skip some counties, which then had no cost and no price floor.", "The state's median lot is used; the hover box says so.", "D-145")}
       ${r("Declared costs far below a house's", "Some places declare far less than a house costs on their permits (Montgomery County, MS: $39,400 a house).", "Below half the state's figure, the state's construction value is used (390 counties, with those that declare none); the hover box says so.", "D-145")}
       ${r("Thin lenders' records", "Counties with fewer than 100 loans on small buildings.", "The state's values scaled to the county's home values, marked less certain.", "D-130")}
       ${r("State law not yet added", "States other than Arizona and New Mexico.", "Labelled \"National data only\" (\"limited example\" in the state list): public data available for every state, without the state's housing laws or Arizona's local data. Not finished estimates; where a state already allows ADUs or middle housing, those results are likely too high.", "D-140")}
       ${r("Rules the model does not test", "Parking minimums, city fees on ADUs and small buildings, height and setback limits, transit-oriented density, design review and permitting time.", "Listed in \"Drivers\"; where they bind, a county shown as \"the economics\" may be held back by them instead. Parking is next.", "O-18")}
-      ${r("Fees that help approvals", "In Florida suburbs, impact fees for schools, roads and parks raised home building, apparently by easing approvals (Burge and Ihlanfeldt 2006).", "Listed as a limit of the fee cut: where fees fund what approval depends on, a cut may add fewer homes than the model says.", "Burge and Ihlanfeldt 2006 · D-146")}
+      ${r("Fees that help approvals", "In Florida suburbs, impact fees for schools, roads and parks raised housing construction, apparently by easing approvals (Burge and Ihlanfeldt 2006).", "Listed as a limit of the fee cut: where fees fund what approval depends on, a cut may add fewer housing units than the model says.", "Burge and Ihlanfeldt 2006 · D-146")}
       ${r("A response measured from price-driven margins", "The supply response is fitted from every county's permits and builder margins since 2012, and margins moved mostly with prices.", "Used as the response to a fee cut; errors in the margin pull it toward zero, and older and simulated estimates run higher, so the fee cut may be understated.", "D-156")}
       ${r("Uptake borrowed from other places", "ADU and middle-housing rates come from Arizona cities, California, Seattle, Minneapolis and Portland.", "The same rates in every state, central where the typical project pays and low where not; an open question for experts.", "D-133")}
       ${r("Census counts miss ADUs and middle housing", "Building-type counts in permit files undercount both.", "Their outcomes come from city records and reports, not Census building types.", "D-111")}
@@ -212,20 +219,20 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
     document.getElementById(IDP+"-limits").innerHTML = `<h2>Assumptions and limitations</h2>
       <div class="grid cols2"><div><h3>The assumptions that matter most</h3><table><thead><tr><th>Assumption</th><th>Central (range)</th><th>From</th></tr></thead><tbody>
       <tr><td>ADUs built a year per 1,000 newly eligible houses</td><td>${rng(A.adu_uptake)}</td><td>Arizona's first year under its ADU law (Mesa, Tempe); California</td></tr>
-      <tr><td>Homes in 2-6 home buildings a year per 1,000</td><td>${rng(A.middle_housing_uptake)}</td><td>Minneapolis; Portland</td></tr>
+      <tr><td>Homes in 2-6 unit buildings a year per 1,000</td><td>${rng(A.middle_housing_uptake)}</td><td>Minneapolis; Portland</td></tr>
       <tr><td>Response of building to a cost cut</td><td>${rng(A.supply_response_to_cost)}</td><td>Measured from every U.S. county's permits and margins (notebook 21)</td></tr>
       <tr><td>Soft costs, small buildings and ADUs</td><td>${Math.round(A.soft_cost_share.value*100)}% (${Math.round(A.soft_cost_share.low*100)}% to ${Math.round(A.soft_cost_share.high*100)}%)</td><td>Infill case studies</td></tr>
       <tr><td>Share of the new-home rent premium given to new small homes</td><td>Half (none to all)</td><td>An assumption: between an old building and a new complex</td></tr>
       <tr><td>Horizon</td><td>${A.horizon_years.value} years</td><td>The challenge</td></tr>
       </tbody></table><p class="dek">Every assumption, with its source and range, is in the project's assumptions file; the bars above show which move the results most.</p></div>
       <div><h3>What these numbers cannot tell you</h3><ul>
-      <li><b>Rents, prices and who benefits.</b> The model counts homes permitted, not whether rents fall or who moves in.</li>
-      <li><b>Net public cost.</b> Only property taxes are netted so far (gross, a floor); the city fees and construction sales tax the added homes pay are still to be counted, and the cost of services new homes need is not counted.</li>
+      <li><b>Rents, prices and who benefits.</b> The model counts housing units permitted, not whether rents fall or who moves in.</li>
+      <li><b>Net public cost.</b> What the added units pay within the five years is netted: city fees, property tax and, where the state has one (Arizona), construction sales tax. It is gross of the cost of services new housing needs (schools, roads, water), which is not counted.</li>
       <li><b>Exact numbers.</b> The zoning reforms' ranges are wide: uptake rests on a few places' experience.</li>
       <li><b>Rural counties.</b> Where a county has little data, state figures stand in, and its result is less certain.</li>
-      <li><b>5 and 6 home buildings</b> are estimated from the trend across 2 to 4, not measured.</li>
-      <li><b>How cities carry out state laws.</b> The scenarios assume full adoption; New Mexico's permits not tied to a county get no zoning homes.</li>
-      <li><b>Gross homes.</b> Some added homes permitted would have been permitted in another form anyway.</li>
+      <li><b>5 and 6 unit buildings</b> are estimated from the trend across 2 to 4, not measured.</li>
+      <li><b>How cities carry out state laws.</b> The scenarios assume full adoption; New Mexico's permits not tied to a county get no added units from zoning.</li>
+      <li><b>Gross units.</b> Some added units permitted would have been permitted in another form anyway.</li>
       <li><b>Places and years.</b> It does not predict a particular lot, or which year within the five.</li></ul></div></div>`;
   }
 
@@ -239,12 +246,12 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
     document.addEventListener("click", () => closeAll(null));
     document.addEventListener("keydown", e => { if(e.key === "Escape") closeAll(null); });
     const [fee, mid] = [st.scenarios.find(s => s.key === "fee"), st.scenarios.find(s => s.key === "mid")];
-    document.getElementById(IDP+"-rank").innerHTML = `Baseline under current law: ${fmt0(r50(st.baseline))} homes permitted over five years. ` +
-      (fee.low < mid.central || mid.high > fee.high ? "<b>The ranking of the fee cut and 2-6 homes is not robust:</b> their ranges overlap. Per dollar of public cost, the zoning reforms come first." : "The fee cut brings the most homes across the ranges.");
+    document.getElementById(IDP+"-rank").innerHTML = `Baseline under current law: ${fmt0(r50(st.baseline))} housing units permitted over five years. ` +
+      (fee.low < mid.central || mid.high > fee.high ? "<b>The ranking of the fee cut and 2-6 units is not robust:</b> their ranges overlap. Per dollar of public cost, the zoning reforms come first." : "The fee cut brings the most units across the ranges.");
     const shown = Object.keys(S.states).sort().filter(f => !ONLY || ONLY.includes(f));
     document.getElementById(IDP+"-state").style.display = shown.length < 2 ? "none" : "";   // one state: no picker
     subnav(document.getElementById(IDP+"-state"), shown.map(f => [f, window.STATE_DATA[f] ? window.STATE_DATA[f].name : S.states[f].abbr]), fips, k => { fips = k; draw(); });
-    subnav(document.getElementById(IDP+"-layer"), [["mid", "2-6 home buildings"], ["adu", "ADUs"]], layer, k => { layer = k; draw(); });
+    subnav(document.getElementById(IDP+"-layer"), [["mid", "2-6 unit buildings"], ["adu", "ADUs"]], layer, k => { layer = k; draw(); });
     const withSizes = Object.entries(st.counties).filter(([f, c]) => c.sizes && c.sizes["2"] && c.sizes["3"] && c.house && c.house.value != null && c.adu && c.adu.value != null).sort((a, b) => b[1].single_family - a[1].single_family);
     const sel = document.getElementById(IDP+"-county");
     sel.innerHTML = withSizes.map(([f, c]) => `<option value="${f}">${esc(c.name)}${c.values_from && c.values_from !== "county" ? " (state values, less certain)" : ""}</option>`).join("");

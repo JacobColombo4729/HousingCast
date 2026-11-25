@@ -2,9 +2,9 @@
 /** @file The Simulator tab's dials: the model's own formulas, recomputed in the page for a proposed law.
 
    The model (src/housing_model/scenarios.py and projects.py, run by assemble.py) writes each
-   county's pieces to data/scenarios.js: homes a year under current law, single-family homes each
+   county's pieces to data/scenarios.js: housing units a year under current law, single-family homes each
    reform newly reaches, and the land, construction, soft costs and value of a typical ADU and of
-   2 to 6 home buildings. These functions apply the model's formulas to those pieces with the
+   2 to 6 unit buildings. These functions apply the model's formulas to those pieces with the
    settings a reader chooses, so a version of a law that differs from the challenge's scenario can be
    estimated on the spot, year by year. At the challenge's settings they give exactly the model's
    numbers: tests/test_dials.py runs this file against scenarios.js and fails if any county or total
@@ -24,7 +24,7 @@ const DIALS = (function(){
   }
   /** Soft costs on land and construction at a share of total cost: projects.soft_costs. */
   const softCosts = (hard, share) => hard * share / (1 - share);
-  /** What one home leaves after land, construction and soft costs, before fees (D-128). */
+  /** What one unit leaves after land, construction and soft costs, before fees (D-128). */
   const room = (p, share, constructionScale = 1) => {
     if (!p || p.value == null || p.construction == null) return null;
     const construction = p.construction * constructionScale, land = p.land || 0;
@@ -57,8 +57,8 @@ const DIALS = (function(){
   }
 
   /**
-   * The most homes a 2-6 home building can have on a county's typical lot: the law's limit, or fewer
-   * under a floor area ratio cap (lot area x ratio / floor area per home): projects.homes_that_fit.
+   * The most units a 2-6 unit building can have on a county's typical lot: the law's limit, or fewer
+   * under a floor area ratio cap (lot area x ratio / floor area per unit): projects.homes_that_fit.
    */
   function homesThatFit(c, s, A){
     if (s.far == null || s.far >= NO_CAP || !c.lot_sqft) return s.perlot;
@@ -74,7 +74,7 @@ const DIALS = (function(){
   }
 
   /**
-   * One reform for one state at the chosen settings: added homes permitted a year and in total, low,
+   * One reform for one state at the chosen settings: added units permitted a year and in total, low,
    * central and high, by county; and for the fee cut, its money.
    * @param {object} ST - window.SCENARIOS.states[fips].
    * @param {string} key - "fee", "mid" or "adu".
@@ -83,6 +83,19 @@ const DIALS = (function(){
    * @returns {{years: Array<{p10:number,p50:number,p90:number}>, total: {p10:number,p50:number,p90:number},
    *   counties: Object<string,number>, pays: Object<string,?boolean>, money: ?object}}
    */
+  /**
+   * What the added units pay back within the horizon (E11): each county's added units in year t pay, per unit,
+   * the construction tax and city fees once (rev[key][0]) and property tax a year (rev[key][1]) for the years left.
+   */
+  function revenue(ST, key, countyYears, H){
+    let total = 0;
+    for (const [f, ys] of Object.entries(countyYears)) {
+      const r = ((ST.counties[f] || {}).rev || {})[key];
+      if (r) ys.forEach((u, t) => { total += u * (r[0] + r[1] * (H - 1 - t)); });
+    }
+    return total;
+  }
+
   function compute(ST, key, s, A){
     const H = A.horizon_years.value, years = Array.from({length: H}, () => ({p10: 0, p50: 0, p90: 0}));
     const counties = {}, paysBy = {}, countyYears = {};
@@ -92,7 +105,7 @@ const DIALS = (function(){
       // The cut, as a share of all fees: each category's cut weighted by its share of the fees (D-151), or the single cut.
       const cut = feeCut(ST, s);
       const saving = s.fee * cut, builder = saving * (1 - s.absorbed), R = A.supply_response_to_cost;
-      let baseline = 0, central = 0, taxes = 0;
+      let baseline = 0, central = 0, taxes = 0, back = 0;
       for (const [f, c] of places(ST)) {
         // The saving is set against a new house's price, never below its cost (D-144).
         const price = c.fee_price != null ? c.fee_price : c.new_home_value;
@@ -101,16 +114,19 @@ const DIALS = (function(){
         per.forEach((v, t) => { years[t].p10 += v * R.low; years[t].p50 += v * s.response; years[t].p90 += v * R.high; });
         const extra = per.reduce((a, b) => a + b, 0) * s.response;
         if (f !== "unattributed") counties[f] = extra;
-        baseline += c.baseline; central += extra; taxes += extra * price * c.tax_rate;
+        baseline += c.baseline; central += extra; taxes += extra * (c.rev ? c.rev.fee[1] : price * c.tax_rate);
+        // What these units pay back within the horizon (E11): construction tax once, property tax for the years left.
+        if (c.rev) per.forEach((v, t) => { back += v * s.response * (c.rev.fee[0] + c.rev.fee[1] * (H - 1 - t)); });
       }
       const cost = saving * baseline - (s.fee - saving) * central;
-      money = {saving, builder_saving: builder, public_cost: cost, cost_per_extra_home: central > 0 ? cost / central : null, taxes_a_year: taxes};
+      money = {saving, builder_saving: builder, public_cost: cost, cost_per_extra_home: central > 0 ? cost / central : null, taxes_a_year: taxes,
+               revenue: back, net_cost: cost - back, net_per_extra_home: central > 0 ? (cost - back) / central : null};
     } else {
       const U = key === "adu" ? A.adu_uptake : A.middle_housing_uptake, R = A.uptake_ramp_first_year_share;
       const central = ramp(s.first, H, s.fullby), high = ramp(R.high, H, s.fullby);
       for (const [f, c] of Object.entries(ST.counties)) {
-        // ADUs count only those that add a home (share_new); 2-6 home buildings all do.
-        // 2-6 homes: none where not even a duplex fits under the floor area ratio cap.
+        // ADUs count only those that add a housing unit (share_new); 2-6 unit buildings all do.
+        // 2-6 units: none where not even a duplex fits under the floor area ratio cap.
         const fits = key === "adu" || homesThatFit(c, s, A) >= 2;
         const eligible = fits ? (key === "adu" ? aduEligible(ST, c, s.cities_over) * s.share_new : c.eligible_mid * s.reach) / 1000 : 0, p = fits ? pays(key, c, s, A) : null;
         paysBy[f] = p;
@@ -121,6 +137,9 @@ const DIALS = (function(){
         }
         counties[f] = total;
       }
+      const added = Object.values(counties).reduce((x, y) => x + y, 0), back = revenue(ST, key, countyYears, H);
+      money = {public_cost: 0, revenue: back, net_cost: -back, net_per_extra_home: added > 0 ? -back / added : null,
+               taxes_a_year: Object.entries(counties).reduce((x, [f, v]) => x + v * ((ST.counties[f].rev || {})[key] || [0, 0])[1], 0)};
     }
     const sum = k => years.reduce((a, y) => a + y[k], 0);
     return {years, total: {p10: sum("p10"), p50: sum("p50"), p90: sum("p90")}, counties, countyYears, pays: paysBy, money};
