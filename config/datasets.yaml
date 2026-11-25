@@ -241,3 +241,13 @@ datasets:
     vintage: Survey of fall 2024, published January 2025; national shares of a new home's price (no regional breakdown)
     license: No licence stated; NAHB's copyright, posted free; used for cost shares only, not redistributed; to confirm
     category: third-party
+
+  - name: Arizona transaction privilege tax rate table (state, county and city rates)
+    publisher: Arizona Department of Revenue
+    url: https://azdor.gov/transaction-privilege-tax-tpt/tax-rate-table
+    files: data/raw/az_revenue/
+    vintage: Rates effective November 1, 2026 (CSV)
+    license: Public record of the State of Arizona, published for taxpayers; to confirm
+    category: state-provided
+    card: econ-data
+    place: arizona

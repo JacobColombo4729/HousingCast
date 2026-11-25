@@ -737,4 +737,18 @@ PY
   fi
 done
 
+# --- 13. Arizona revenue (queue E11): the state's transaction privilege tax rates, every city ---
+# ADOR's rate table as a CSV: state, county and city rates by business code. The model uses Contracting - Prime
+# (015) to tax the construction of added homes (housing_model.revenue). Public, no key.
+echo "== ADOR transaction privilege tax rate table"
+mkdir -p "$DATA_DIR/az_revenue"
+tpt="$DATA_DIR/az_revenue/tpt_rates_2026-11-01.csv"
+tpt_url="https://azdor.gov/sites/default/files/document/TPT_RATETABLE_ALL_11012026.csv"
+if need "$tpt"; then
+  echo "  $(relpath "$tpt")"
+  curl -fsSL --retry 3 --retry-delay 2 -A "$UA" -o "$tpt.part" "$tpt_url"
+  mv "$tpt.part" "$tpt"
+  log "$tpt" "$tpt_url"
+fi
+
 echo "Done. Download log: $(relpath "$LOG")"

@@ -83,6 +83,32 @@ cost_layer:
   lot_value_per_square_foot:
     "04013": {use: sensitivity, value: 14.16, low: 10.78, high: 24.26, sales: 147, source: "Maricopa County Assessor sales affidavits and Land Components: arm's-length sales of one empty residential lot within a quarter of FHFA's typical lot size, 2023-2025 (notebook 05). FHFA's estimate is $7.02."}
 
+# Arizona's own revenue rules (queue E11, Arizona calculation A2; housing_model.revenue). Not yet confirmed by Jacob.
+revenue:
+  # Prime contracting tax: 65% of a contract is taxable (A.R.S. 42-5075). State 5.6% plus county excise, by county,
+  # from ADOR's rate table effective 2026-11-01 (business code 015, county rows; R98). City rates come from the same
+  # table (data/raw/az_revenue/, scripts/get_data.sh), weighted by each county's permits.
+  contracting_taxable_share: 0.65
+  # Homes, owned (class 3) or rented (class 4), are assessed at 10% of limited property value (R99, page V).
+  assessment_ratio: 0.10
+  rates_as_of: "Tax rates: 2025 average primary and secondary rates per $100 of assessed value (R99, page VII). Limited-to-full: tax year 2026 county totals of limited property value over full cash value (R99, pages VIII and X)."
+  counties:
+    "04001": {name: "Apache", rate_per_100: 7.31, limited_to_full: 0.772, state_county_contracting: 6.1}
+    "04003": {name: "Cochise", rate_per_100: 11.58, limited_to_full: 0.828, state_county_contracting: 6.6}
+    "04005": {name: "Coconino", rate_per_100: 8.54, limited_to_full: 0.652, state_county_contracting: 6.9}
+    "04007": {name: "Gila", rate_per_100: 12.85, limited_to_full: 0.588, state_county_contracting: 6.6}
+    "04009": {name: "Graham", rate_per_100: 9.2, limited_to_full: 0.811, state_county_contracting: 6.6}
+    "04011": {name: "Greenlee", rate_per_100: 3.82, limited_to_full: 0.976, state_county_contracting: 6.1}
+    "04012": {name: "La Paz", rate_per_100: 11.28, limited_to_full: 0.710, state_county_contracting: 6.6}
+    "04013": {name: "Maricopa", rate_per_100: 10.12, limited_to_full: 0.556, state_county_contracting: 6.3}
+    "04015": {name: "Mohave", rate_per_100: 9.19, limited_to_full: 0.607, state_county_contracting: 5.6}
+    "04017": {name: "Navajo", rate_per_100: 9.83, limited_to_full: 0.521, state_county_contracting: 6.43}
+    "04019": {name: "Pima", rate_per_100: 13.63, limited_to_full: 0.735, state_county_contracting: 6.1}
+    "04021": {name: "Pinal", rate_per_100: 12.32, limited_to_full: 0.603, state_county_contracting: 6.7}
+    "04023": {name: "Santa Cruz", rate_per_100: 13.49, limited_to_full: 0.812, state_county_contracting: 6.6}
+    "04025": {name: "Yavapai", rate_per_100: 8.58, limited_to_full: 0.608, state_county_contracting: 6.35}
+    "04027": {name: "Yuma", rate_per_100: 11.46, limited_to_full: 0.697, state_county_contracting: 6.712}
+
 # Arizona's own baseline (D-157): the method that forecast Arizona's own history best, in place of the national
 # 3-year average (D-143). Every other state keeps the national method. The national forecast is still computed and
 # shown beside it as a check (notebook 14).

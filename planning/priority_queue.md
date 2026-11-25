@@ -18,10 +18,10 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**E11, step 1 (Arizona calculation A2): revenue to the state and cities.** A notebook: what each added home pays
-back in Arizona (construction sales tax; property tax under Arizona's own formula; city fees still paid), by
-county, against the public cost, for a net figure. *Claude; Jacob confirms the rates.* `[review B1]` (the
-blind-test cities, E2 step 2) waits on Jack's and Luke's reply to the 2026-11-24 proposal.
+**E11, step 2 (Arizona calculation A2): revenue in the engine.** `assemble.py` and the export carry each reform's
+revenue within five years and its net public cost per added home for Arizona (`housing_model.revenue`, the state
+pack's `revenue`); then the dashboard (step 3). *Claude; Jacob confirms the rates in notebook 22 first.*
+`[review B1]` (the blind-test cities, E2 step 2) waits on Jack's and Luke's reply to the 2026-11-24 proposal.
 
 ## Review actions (a queue of their own)
 
@@ -275,12 +275,23 @@ ratio x published rates, rentals as class 4; moved here from `planning/future_wo
 forgone) for a net figure. Counted only on added homes. Service costs for new residents are left out at first and
 the result is labelled gross of them; state shared revenue (population-based) is left out because it moves money
 between cities. *Claude; Jacob confirms the rates.*
-1. Notebook: the three revenue streams per added home, by county (Arizona; national states get property taxes and
-   a state sales-tax rate where one applies, flagged).
+1. **Done (2026-11-25, notebook 22):** Arizona's construction sales tax (R98), property tax by Arizona's formula (R99)
+   and fees still paid, by county, in `housing_model.revenue` with tests and the state pack's `revenue`. Fee cut
+   about $998,000 net per added home (gross $1.02 million); 2-6 homes return about $20,000 a home, ADUs $8,600.
+   Jacob confirms the rates. Other states keep the national property tax (no construction tax).
 2. `scenarios.py` function with tests; `assemble.py` and the export carry revenue and net by reform.
 3. Dashboard: Home cards and Results ("Revenue to the state and cities" and "Net to the public"), the Simulator's
    card, Research 4.5 and 6.1; the legislator description becomes "...and what each added home costs or returns
    to the public".
+3b. **Context for the cost per added home (Jacob, 2026-11-25: important).** The fee cut's net public cost, about
+   $1 million per added home, is huge and means little alone. Set it beside what Arizona already spends per home
+   it helps build or buy: the State Housing Trust Fund (a record $150 million one-time deposit in 2023, otherwise
+   capped at $2.5 million a year), the state and federal low-income housing tax credits, and "Arizona Is Home"
+   (down payment and rate help for middle-income first-time buyers). Find each programme's dollars and homes from
+   ADOH's reports and allocation lists, compute dollars per home, and show the comparison wherever the net cost
+   per added home appears (Home, Results, Research, the fee card). Pairs with `[review F1]` (real fees beside the
+   $50,000 benchmark, which is why the number is so large) and `[review F2]` (the cost per added home as a range).
+   Each figure sourced and checked by a person (D-112). *Claude researches; Jacob checks.*
 4. Decide with the team whether to add service costs later (Census of Governments, per resident) for a net of
    services figure (estimate 2-3 more days).
 5. Update `docs/guide/CORE_QUESTION.md` if the team adopts the reworded question (proposed 2026-11-22).
@@ -563,6 +574,12 @@ Decisions only the team can make. Several tasks wait on them.
 33. **County map label:** say on the Simulator's county map that counties sum to the statewide total shown above
     (the Handbook asks for statewide impacts; smaller geography may be shown if it aggregates to the state). *Claude.*
 
+33b. **"Home" wording pass** (Jacob, 2026-11-25). "A home" can read as "a house". Define it once ("one place to
+    live of any kind: a house, an ADU, or one apartment in a larger building"), then clarify only where the type
+    matters, in natural words ("per new home of any kind", "per home in the building", "per ADU"); keep "added
+    homes" and "net public cost per added home" as they are. Examples agreed in principle on 2026-11-25 (five to
+    change, five to keep). Show Jacob the full list of changes before committing. *Claude.*
+
 ## Write-up and deliverables
 
 34. `[review K9]` **Template documents** (with a short note on the deployment setup): Data Provenance's cleaning, limitations and sensitive-data sections (they fail
@@ -578,6 +595,11 @@ Decisions only the team can make. Several tasks wait on them.
 37. **Agents not yet written:** drift guard (checks changes against the core question, TG-45, TG-46);
     reviewers for a policymaker reader, data and legal/disclosure; a mock judging panel; a figure checker
     (overlaps F1); a data scout; a rules watcher. *Claude.*
+37b. **A public-funding scenario (nice to have; Jacob, 2026-11-25).** A fourth kind of reform beside the challenge's:
+    public money set aside for middle housing, as in Oregon (R12, the LIFT programme) or through Arizona's State
+    Housing Trust Fund and tax credits, and Phoenix's free pre-approved plans for middle housing. Homes added per
+    dollar, compared with the zoning reforms and the fee cut. Needs a source for how many homes a dollar of
+    subsidy adds (not only funds). After E11 step 3b, which gathers the per-home spending it would use. *Claude.*
 
 ## Before December 1
 
