@@ -18,8 +18,7 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**E11, step 4: service costs.** Decide with the team whether to net out the cost of services new residents need
-(Census of Governments, per resident; about 2-3 days). *The team decides; Claude builds.*
+**E8, A3: the cost of waiting** (after E11; the queue's Arizona layer). See A3 under E8. *Claude.*
 `[review B1]` (the blind-test cities, E2 step 2) waits on Jack's and Luke's reply to the 2026-11-24 proposal.
 
 ## Review actions (a queue of their own)
@@ -302,8 +301,10 @@ between cities. *Claude; Jacob confirms the rates.*
    per added home appears (Home, Results, Research, the fee card). Pairs with `[review F1]` (real fees beside the
    $50,000 benchmark, which is why the number is so large) and `[review F2]` (the cost per added home as a range).
    Each figure sourced and checked by a person (D-112). *Claude researches; Jacob checks.*
-4. Decide with the team whether to add service costs later (Census of Governments, per resident) for a net of
-   services figure (estimate 2-3 more days).
+4. **Left out for now (Jacob, 2026-11-25).** Service costs for new residents: a rough check (about $7,500 a unit a
+   year, unsourced) moves the fee cut's net cost about 1.5% but could roughly halve the zoning reforms' returns; done
+   fairly it also needs what residents pay (sales and income tax, state shared revenue), and most residents of new
+   units move from elsewhere in the state. The dashboard keeps saying the net figure is gross of services.
 5. Update `docs/guide/CORE_QUESTION.md` if the team adopts the reworded question (proposed 2026-11-22).
 
 **E12. Framing fixes from the review** (`[review F1]` to `[review F4]`; by December 1; each pending the team's decision). *Claude;
