@@ -83,6 +83,14 @@ cost_layer:
   lot_value_per_square_foot:
     "04013": {use: sensitivity, value: 14.16, low: 10.78, high: 24.26, sales: 147, source: "Maricopa County Assessor sales affidavits and Land Components: arm's-length sales of one empty residential lot within a quarter of FHFA's typical lot size, 2023-2025 (notebook 05). FHFA's estimate is $7.02."}
 
+# What Arizona already spends per new unit it helps build (queue E11 step 3b), shown beside the fee cut's net
+# public cost per added unit for scale. Their units are income-restricted and the dollars are mostly federal tax
+# credits; the fee cut's cost is fees cities forgo. Checked by Jacob 2026-11-25 (R100, R101).
+spending_context:
+  - {program: "Rental Development Program (tax credits and gap financing)", dollars: 941000000, units: 4084, year: "FY2024", source: "R100 p. 6", cite: "Arizona Department of Housing 2024"}
+  - {program: "9% low-income housing tax credits", dollars: 227000000, units: 679, year: "FY2024", source: "R100 pp. 3, 5", cite: "Arizona Department of Housing 2024"}
+  - {program: "Timber Sky starter homes (State Housing Trust Fund)", dollars: 2160000, units: 10, year: "2025", source: "R101", cite: "Office of the Arizona Governor 2025"}
+
 # Arizona's own revenue rules (queue E11, Arizona calculation A2; housing_model.revenue). Not yet confirmed by Jacob.
 revenue:
   # Prime contracting tax: 65% of a contract is taxable (A.R.S. 42-5075). State 5.6% plus county excise, by county,

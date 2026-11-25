@@ -55,7 +55,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
   <section id="${IDP}-conf"></section>`;
 
   /** Draw one scenario card: central added units, a range bar, and the cash value lines. */
-  function card(s, max, stateName){
+  function card(s, max, stateName, st){
     const W = 260, x = v => 10 + (W - 20) * v / max;
     const cost = s.key === "fee" ? `${money(Math.round(s.cost_per_extra_home / 1000) * 1000)} of fees forgone per added unit permitted (${big(s.public_cost)} over five years)` : "Little direct cost to the public";
     // What the added units pay back within the five years (E11), by the streams the state has.
@@ -74,6 +74,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
       <p><b>Public cost:</b> ${cost}</p>
       <p><b>Paid back within five years:</b> ${big(s.revenue)} (${parts})</p>
       <p><b>Net to the public:</b> ${net}</p>
+      ${s.key === "fee" && spendingScale(st, s.net_per_extra_home, stateName) ? `<p class="dek"><b>For scale:</b> ${spendingScale(st, s.net_per_extra_home, stateName)}</p>` : ""}
       <p><b>Property taxes added back:</b> at least ${big(s.taxes_a_year)} a year once built</p>
       <p><b>Developer:</b> ${s.key === "fee" ? money(s.developer_per_home) + " saved per unit permitted" : (s.developer_per_home >= 0 ? money(s.developer_per_home) + " of room per unit" : money(-s.developer_per_home) + " short per unit") + " (typical county, after soft costs)"}</p>
       <p class="dek">${NOTES[s.key]}</p></div>`;
@@ -238,7 +239,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
 
   function draw(){
     const st = S.states[fips], max = Math.max(...st.scenarios.map(s => s.high));
-    document.getElementById(IDP+"-cards").innerHTML = st.scenarios.map(s => card(s, max, window.STATE_DATA[fips].name)).join("");
+    document.getElementById(IDP+"-cards").innerHTML = st.scenarios.map(s => card(s, max, window.STATE_DATA[fips].name, st)).join("");
     // "Where it applies" opens a small panel over the card, so the cards stay the same height.
     const closeAll = except => document.querySelectorAll("#"+IDP+"-cards .scopepop").forEach(p => { if(p !== except){ p.hidden = true; p.previousElementSibling.setAttribute("aria-expanded", "false"); } });
     document.querySelectorAll("#"+IDP+"-cards .scopebtn").forEach(b => b.onclick = e => { e.stopPropagation(); const p = b.nextElementSibling;

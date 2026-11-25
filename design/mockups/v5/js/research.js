@@ -100,7 +100,7 @@ function buildPaper(){
   const REF_NAMES = {R1:"Harvard Graduate School of Design 2024", R2:"Terner Center 2022", R3:"Terner Center and Mapcraft 2024", R5:"UCLA 2026",
     R9:"City of Portland 2025", R31:"Saiz 2010", R32:"Baum-Snow and Han 2024", R38:"Esri", R43:"Topel and Rosen 1986", R44:"Goodman and Thibodeau 2005",
     R45:"Burge 2012", R46:"Burge 2014", R47:"Burge and Ihlanfeldt 2006", R48:"Ihlanfeldt and Shaughnessy 2004", R49:"Evans-Cowley et al. 2005",
-    R50:"U.S. Census Bureau", R98:"Arizona Department of Revenue 2026a", R99:"Arizona Department of Revenue 2026b", W3:"Terner Labs simulator"};
+    R50:"U.S. Census Bureau", R100:"Arizona Department of Housing 2024", R101:"Office of the Arizona Governor 2025", R98:"Arizona Department of Revenue 2026a", R99:"Arizona Department of Revenue 2026b", W3:"Terner Labs simulator"};
   const shortSrc = t => [...new Set((String(t||"").match(/\b(R\d+|D-\d+|W\d+)\b|notebooks?\/?\s?\d{2}|notebook \d+/g)||[]).map(x=>REF_NAMES[x] || x.replace(/notebooks?\/?\s?/,"notebook ")))].join("; ").replace(/(^|; )D-\d+(?=;|$)/g,"").replace(/^; |; $/g,"") || (plain(String(t||"")).replace(/^[\s:;,.·-]+/,"").split(/(?<=\.)\s/)[0].slice(0,90) || "—");
   const keyInputs = (Z ? Z.sensitivity : []).map(r=>{
       const k = INPUT_OF.find(m=>r.input.startsWith(m[0]) && (m.length===2 || m[1]===r.scenario));
@@ -116,6 +116,7 @@ function buildPaper(){
   const resultRow = x => { const s=R[x]; return `<tr><td>${LABEL[x]}</td><td class="n">${k(s.central)}</td><td class="n">${k(s.low)} to ${k(s.high)}</td><td class="n">${pct(s.central/Z.baseline)}</td><td class="n">${x==="fee"?big(s.public_cost):"Little direct cost"}</td><td class="n">${big(s.revenue)}</td><td class="n">${netUnit(s)}</td><td class="n">${x==="fee"?money(s.developer_per_home)+" saved":s.developer_per_home>=0?money(Math.round(s.developer_per_home))+" room":money(Math.round(-s.developer_per_home))+" short"}</td></tr>`; };
 
   const REFS = [
+    ["Arizona Department of Housing (2024).","Fiscal Year 2024 Annual Report.","https://housing.az.gov/sites/default/files/2024-12/ADOH-2024-Annual-Report.pdf",""],
     ["Arizona Department of Revenue (2026a).","Arizona State, County and City Transaction Privilege and Other Tax Rate Tables.","https://azdor.gov/sites/default/files/document/TPT_RATETABLE_12012026.pdf",""],
     ["Arizona Department of Revenue (2026b).","2026 State and County Abstract of the Assessment Roll.","https://azdor.gov/sites/default/files/document/PROPERTY_AbstractAssessmentRoll.pdf",""],
     ["Barrall, A. and P. Monkkonen (2024).","The Fair Housing Land Use Score in California: An Evaluation of 199 Municipal Plans. UCLA Lewis Center for Regional Policy Studies.","https://escholarship.org/uc/item/6fn5g105",""],
@@ -129,6 +130,7 @@ function buildPaper(){
     ["Freemark, Y. (2020).","Upzoning Chicago: Impacts of a Zoning Reform on Property Values and Housing Construction. <i>Urban Affairs Review</i>.","https://yonahfreemark.com/wp-content/uploads/2019/01/Freemark-Upzoning-Chicago.pdf",""],
     ["Gabriel, S. and E. Kung (2023).","Development Approval Timelines, Approval Uncertainty, and New Housing Supply: Evidence from Los Angeles. Preliminary working paper, UCLA Anderson (marked do not cite).","","prelim"],
     ["Greenaway-McGrevy, R. and P. C. B. Phillips (2023).","The Impact of Upzoning on Housing Construction in Auckland. <i>Journal of Urban Economics</i>; University of Auckland Economic Policy Centre working paper 006.","",""],
+    ["Office of the Arizona Governor (2025).","Governor Katie Hobbs Celebrates First Single-Family, Affordable Homes Funded and Completed During Administration (16 June).","https://azgovernor.gov/node/6552",""],
     ["Casey, A., B. Metcalf, D. Garcia, H. R. Tiu and I. Romem (2022).","Modeling New Housing Supply in Los Angeles: Simulations from the Terner Housing Policy Dashboard. Terner Center and Terner Labs.","https://ternercenter.berkeley.edu/wp-content/uploads/2022/10/Dashboard-Brief-Final.pdf",""],
     ["Harvard Graduate School of Design (2024).","Missing Middle Housing: Keys to Unlock the Missing Middle.","https://www.gsd.harvard.edu/project/missing-middle-housing-keys-to-unlock-the-missing-middle/",""],
     ["Hawke, S., A. Casey, A. Dehnow, M. Moore and B. Metcalf (2026).","How Local Market Conditions Shape Housing Policy Outcomes: Comparing Denver, San Diego, and Tucson. Terner Center for Housing Innovation and Terner Labs.","https://ternercenter.berkeley.edu/wp-content/uploads/2026/05/HowLocalMarketConditionsShapePolicyOutcomes2026.pdf",""],
@@ -318,7 +320,7 @@ function buildPaper(){
 
   <section id="sec-discussion"><h2>8 Discussion ${status("part")}</h2>
     <h3>8.1 Interpreting the results</h3>
-    <p>The fee cut's high cost per added unit follows from its design: it reaches every unit the baseline expects, most of which would have been built anyway. Rollet (2025) finds the same for property tax breaks on new buildings in New York, which mostly subsidise projects that would have gone ahead. The zoning reforms cost the public little and pay back taxes and fees, but they add units only where a typical project pays for itself, and in most Arizona counties a building of three or more housing units does not (Section 6.4). Cutting fees and allowing more housing units act on different constraints, so a combined reform may matter more than either alone (Hawke et al. 2026); we do not add them.</p>
+    <p>The fee cut's high cost per added unit follows from its design: it reaches every unit the baseline expects, most of which would have been built anyway. ${spendingScale(Z, R.fee.net_per_extra_home, "Arizona")} Rollet (2025) finds the same for property tax breaks on new buildings in New York, which mostly subsidise projects that would have gone ahead. The zoning reforms cost the public little and pay back taxes and fees, but they add units only where a typical project pays for itself, and in most Arizona counties a building of three or more housing units does not (Section 6.4). Cutting fees and allowing more housing units act on different constraints, so a combined reform may matter more than either alone (Hawke et al. 2026); we do not add them.</p>
     <h3>8.2 Implications for Arizona's legislators</h3>
     <div class="ph"><div class="ph-h"><span class="ph-tag">Writing</span> To complete: policy implications</div><p>What the results mean for the next reforms, once the gaps in Sections 5 and 7 are filled; with the cash value against bond yields (G13) and the cost of services new housing needs, to net out too (G12).</p></div>
     ${gap("G12")}${gap("G13")}

@@ -18,9 +18,10 @@ RENDER.home = function(){
   // The judging rules (docs/guide/CORE_QUESTION.md): a reform leads only if its low estimate beats every other's central.
   const leader = keys.find(k => keys.every(j => j===k || S[k].low > S[j].central));
   const byHomes = [...keys].sort((a,b)=>S[b].central-S[a].central);
-  const verdict = !R ? "" : leader
+  const scale = R && S.fee ? " "+spendingScale(R, S.fee.net_per_extra_home, D.name, true) : "";
+  const verdict = !R ? "" : (leader
     ? `<b>The ${NOUN[leader]} leads:</b> even its low estimate adds more housing units than any other reform's central one.`
-    : `<b>No reform is a clear winner on units alone.</b> At central settings the ${NOUN[byHomes[0]]} adds the most, but its low estimate is below the ${NOUN[byHomes[1]]}'s central one; and it costs the public about ${money(Math.round(S.fee.net_per_extra_home/1000)*1000)} per added unit, net of the taxes and fees the added units pay back, while the zoning reforms pay the public back.`;
+    : `<b>No reform is a clear winner on units alone.</b> At central settings the ${NOUN[byHomes[0]]} adds the most, but its low estimate is below the ${NOUN[byHomes[1]]}'s central one; and it costs the public about ${money(Math.round(S.fee.net_per_extra_home/1000)*1000)} per added unit, net of the taxes and fees the added units pay back, while the zoning reforms pay the public back.${scale}`);
   const card = s => `<a class="card tile hp-reform" href="#policy" style="border-top:4px solid var(${COLORS[s.key]})">
       <div class="kicker">${esc(SHORT[s.key])}</div>
       <div class="bignum" style="color:var(${COLORS[s.key]})">+${fmt0(r50(s.central))}</div>

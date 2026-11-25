@@ -109,3 +109,22 @@ function srcPreview(secs, shown){
 }
 /** The full list in columns: State law, Economics, References and Data. */
 const srcColumns = secs => `<div class="srccols">${secs.map(sec=>`<div><div class="kicker">${sec.name}</div>${sec.groups.map(g=>`<h4 class="srcgroup">${g.label} <span style="opacity:.6">${g.items.length}</span></h4><ul class="evlist">${g.items.map(r=>srcItem(r,true)).join("")}</ul>`).join("") || `<p class="foot">None yet.</p>`}</div>`).join("")}</div>`;
+/**
+ * For scale beside the fee cut's net public cost per added unit: what the state's own housing programs spend per
+ * new unit they help build (the pack's spending_context; queue E11 step 3b). "" where the pack lists none.
+ * @param {object} ST - the state's results (window.SCENARIOS.states[fips]).
+ * @param {number} net - the fee cut's net public cost per added unit.
+ * @param {string} name - the state's name.
+ * @param {boolean} short - one clause, for tight spaces.
+ */
+function spendingScale(ST, net, name, short){
+  const C = (ST && ST.spending_context) || [];
+  if (!C.length || !(net > 0)) return "";
+  const k = v => "$" + fmt0(Math.round(v / 1000) * 1000), per = C.map(c => c.per_unit);
+  const range = `${k(Math.min(...per))} to ${k(Math.max(...per))}`, main = C.reduce((a, c) => c.units > a.units ? c : a);
+  if (short) return `For scale, ${name}'s own housing programs spend about ${range} per new unit they help build.`;
+  const cites = [...new Set(C.map(c => c.cite).filter(Boolean))].join("; ");
+  return `${name}'s own housing programs put about ${range} of public money into each new unit they help build, mostly federal tax credits for income-restricted units${cites ? ` (${cites})` : ""}. ` +
+    `The fee cut's net cost per added unit is about ${Math.round(net / main.per_unit)} times the ${k(main.per_unit)} a unit of the largest, the ${main.program.replace(/ \(.*\)$/, "")}; ` +
+    `its money is fees cities forgo on every new unit, most of which would be built anyway.`;
+}

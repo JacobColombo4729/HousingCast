@@ -157,7 +157,9 @@ def main():
         fee = ns["fee_setting"][abbr]
         out["states"][fips] = {"abbr": abbr, "rough": bool(ns["packs"][abbr].get("rough")),
                                # Whether the state pack adds its own revenue rules (a construction sales tax, its own property tax formula).
-                               "own_revenue": bool(ns["packs"][abbr].get("revenue")), "baseline": clean(totals["baseline, 5 years"]), "scenarios": scenarios, "counties": counties,
+                               "own_revenue": bool(ns["packs"][abbr].get("revenue")),
+                               # What the state already spends per new unit it helps build, for scale beside the fee cut (E11 step 3b).
+                               "spending_context": [{**c, "per_unit": clean(c["dollars"] / c["units"])} for c in ns["packs"][abbr].get("spending_context", [])], "baseline": clean(totals["baseline, 5 years"]), "scenarios": scenarios, "counties": counties,
                                # The challenge's fee per home and the share cut, from the state pack (Project tab).
                                "fee": {"benchmark": clean(fee["benchmark_fee"]), "cut": clean(fee["benchmark_cut"]), "shares": fee.get("category_shares")},
                                "unattributed": unattributed,

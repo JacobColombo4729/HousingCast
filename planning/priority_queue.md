@@ -18,9 +18,8 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**E11, step 3b: context for the net public cost per added unit.** Set the fee cut's about $998,000 net per added
-unit beside what Arizona already spends per unit it helps build (ADOH figures researched 2026-11-25, R100-R102;
-Jacob checks them and saves the two ADOH PDFs). *Claude; Jacob checks.*
+**E11, step 4: service costs.** Decide with the team whether to net out the cost of services new residents need
+(Census of Governments, per resident; about 2-3 days). *The team decides; Claude builds.*
 `[review B1]` (the blind-test cities, E2 step 2) waits on Jack's and Luke's reply to the 2026-11-24 proposal.
 
 ## Review actions (a queue of their own)
@@ -291,7 +290,10 @@ between cities. *Claude; Jacob confirms the rates.*
    limitation, the Simulator's headline, Research (abstract, preview, 4.5 with equation 4, Table 6, Rule 3, 7, 8.3,
    G12) and "How we calculated" (two rows, with the Arizona line); docs and notebook findings. The legislator
    description's rewording stays with step 5 (the team's decision).
-3b. **Context for the cost per added home (Jacob, 2026-11-25: important).** The fee cut's net public cost, about
+3b. **Done 2026-11-25:** beside the fee cut's net cost per added unit (Home, Results fee card, Research section 7,
+   How we calculated, the comparison doc): Arizona's programs at about $216,000 to $334,000 per new unit they help
+   build (R100, R101, checked by Jacob), from the pack's `spending_context`. Arizona Is Home is left out: it helps
+   buyers, not new units. Original plan: **Context for the cost per added home (Jacob, 2026-11-25: important).** The fee cut's net public cost, about
    $1 million per added home, is huge and means little alone. Set it beside what Arizona already spends per home
    it helps build or buy: the State Housing Trust Fund (a record $150 million one-time deposit in 2023, otherwise
    capped at $2.5 million a year), the state and federal low-income housing tax credits, and "Arizona Is Home"
