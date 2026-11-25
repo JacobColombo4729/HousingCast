@@ -91,8 +91,9 @@ level, and Census county files give a tested baseline for every state.
 
 **The baseline is tested, not assumed.** Two ways of projecting current law, a flat recent average and a
 capped recent trend, each in a few versions fixed in advance, are tested on history: from each year since
-2009, each forecasts five years ahead, and the one that missed least leads in that state. In Arizona that
-is the five-year trend; in New Mexico, the three-year average. *Why:* "the current trend" depends on which
+2009, each forecasts five years ahead. The one that missed least across every county in the country, the
+three-year average, is used for every state; Arizona uses its own best fit, the five-year trend fading
+each year ahead (D-157), with the national method shown beside it as a check. *Why:* "the current trend" depends on which
 years you look at, so we let the record decide.
 
 **The baseline is current law.** Arizona already requires some ADUs and middle housing in its larger

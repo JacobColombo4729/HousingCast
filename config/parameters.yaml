@@ -18,7 +18,7 @@ version: 1
 updated: 2026-11-18
 
 # How the baseline is projected (D-116, D-143). One method for every state: each county's average over the
-# last three years, held steady. It forecast best across every county in the country (notebooks/14_baseline_window.ipynb).
+# last three years, held steady. A state pack may set its own (baseline_method; Arizona, D-157). It forecast best across every county in the country (notebooks/14_baseline_window.ipynb).
 # The candidates below are the versions tested on history; every state's scores are shown beside the
 # method used, as evidence, but they no longer choose it.
 methods:

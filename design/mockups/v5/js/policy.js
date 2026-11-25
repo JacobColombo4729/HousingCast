@@ -179,7 +179,7 @@ const POLICY = (function(){
     let rescale=false, bottom=0;
     // Total homes: the reforms add a few percent to current law, so the axis spans only the lines' own range
     // (current law and each reform's low to high), not from zero; current law's wider range is clipped.
-    if(total){ const vals=[st().state_permits[M.yi(O-1)], ...M.fut().map(yy=>M.stateBaseline(yy))];
+    if(total){ const vals=[st().state_permits[M.yi(O-1)], ...M.fut().map(yy=>M.stateBaseline(yy)), ...((st().baseline.national||{}).path||[])];
       selected.forEach(k=>RES[k].years.forEach((d,t)=>vals.push(d.p10+add(t), d.p90+add(t))));
       const lo=d3.min(vals), hi=d3.max(vals), pad=(hi-lo)*0.15||hi*0.05; bottom=Math.max(0,lo-pad); CH.top=hi+pad; rescale=true; }
     else if(keyChanged||CH.top===null){ CH.top=Math.max(total?1000:300,need*1.2); rescale=true; }
@@ -195,7 +195,11 @@ const POLICY = (function(){
     const area=(lo,hi)=>d3.area().curve(d3.curveMonotoneX).x(d=>xs(d[0])).y0(d=>y(d[1][lo])).y1(d=>y(d[1][hi]));
     CH.base.selectAll("*").remove();
     if(total){ CH.base.append("path").attr("fill","var(--data)").attr("opacity",.10).attr("d",d3.area().x(d=>xs(d)).y0(y(blo)).y1(y(bhi))(M.fut()));
-      CH.base.append("path").attr("class","base").attr("d",d3.line()([[xs(O-1),y(last)],...M.fut().map(yy=>[xs(yy),y(M.stateBaseline(yy))])])); }
+      CH.base.append("path").attr("class","base").attr("d",d3.line()([[xs(O-1),y(last)],...M.fut().map(yy=>[xs(yy),y(M.stateBaseline(yy))])]));
+      // Arizona uses its own baseline method (D-157); the national method's path is drawn dotted, as a check.
+      const nat = st().baseline.national;
+      if(nat) CH.base.append("path").attr("fill","none").attr("stroke","var(--data)").attr("stroke-width",1.6).attr("stroke-dasharray","2 4")
+        .attr("d",d3.line()([[xs(O-1),y(last)],...M.fut().map((yy,i)=>[xs(yy),y(nat.path[i])])])); }
     T(CH.bands.selectAll("path").data(selected,k=>k).join("path").attr("fill",k=>`var(${INFO[k].color})`).attr("opacity",k=>k===active?0.22:0.13)).attr("d",k=>area("p10","p90")(pts(k)));
     T(CH.meds.selectAll("path").data(selected,k=>k).join("path").attr("fill","none").attr("stroke",k=>`var(${INFO[k].color})`).attr("stroke-width",k=>k===active?2.8:2)).attr("d",k=>d3.line().curve(d3.curveMonotoneX).x(d=>xs(d[0])).y(d=>y(d[1].p50))(pts(k)));
     const b=[[O-1,{lo:0,hi:0}],...M.fut().map((yy,i)=>[yy,bracketYears()[i]])];
@@ -203,7 +207,7 @@ const POLICY = (function(){
     if(brk) T(CH.bracket).attr("d",d3.area().curve(d3.curveMonotoneX).x(d=>xs(d[0])).y0(d=>y(d[1].lo)).y1(d=>y(d[1].hi))(b));
     if(keyChanged) buildOverlay();
     document.getElementById("chartkicker").textContent = `${total?"Total homes permitted":"Added homes permitted"}, ${st().name}, ${O}-${END}`;
-    document.getElementById("chartlegend").innerHTML = (total?`<span><i style="border-top:2px dashed var(--ink-2);height:0;border-radius:0"></i>Current law, with its range</span>`:"")+(y.domain()[0]>0?`<span>Axis starts at ${fmt0(y.domain()[0])}, not zero</span>`:"")+selected.map(k=>`<span><i style="background:var(${INFO[k].color})"></i>${INFO[k].name}${total?" added":""}</span>`).join("")+
+    document.getElementById("chartlegend").innerHTML = (total?`<span><i style="border-top:2px dashed var(--ink-2);height:0;border-radius:0"></i>Current law${st().baseline.national?", Arizona's own forecast":""}, with its range</span>`+(st().baseline.national?`<span><i style="border-top:2px dotted var(--data);height:0;border-radius:0"></i>National method (check)</span>`:""):"")+(y.domain()[0]>0?`<span>Axis starts at ${fmt0(y.domain()[0])}, not zero</span>`:"")+selected.map(k=>`<span><i style="background:var(${INFO[k].color})"></i>${INFO[k].name}${total?" added":""}</span>`).join("")+
       `<span><i style="background:var(--rule)"></i>Shaded: low to high</span>`+(brk?`<span><i style="border:1px dashed var(--ink-2)"></i>Package bracket</span>`:"");
   }
   function buildOverlay(){
@@ -716,7 +720,7 @@ const POLICY = (function(){
   }
   function drawNote(){
     const m=st().baseline.method;
-    document.getElementById("ex-originnote").innerHTML = `${LAST_HIST}: Census permits. ${O}-${END}: current law, the tested baseline ${REAL}. The same method for every state, the one that forecast best across every county in the country: ${m.method==="trend"?`the trend of the last ${m.years} years`:m.method==="damped"?`the trend of the last ${m.years} years, fading each year ahead`:`the average of the last ${m.years} years`}.`;
+    document.getElementById("ex-originnote").innerHTML = `${LAST_HIST}: Census permits. ${O}-${END}: current law, the tested baseline ${REAL}. ${st().baseline.national ? `Arizona's own method, the one that forecast its own counties best (the national method is shown dotted as a check)` : `The same method for every state, the one that forecast best across every county in the country`}: ${m.method==="trend"?`the trend of the last ${m.years} years`:m.method==="damped"?`the trend of the last ${m.years} years, fading each year ahead`:`the average of the last ${m.years} years`}.`;
   }
 
   // --- History check ---
@@ -728,10 +732,10 @@ const POLICY = (function(){
     // The method was chosen nationally (D-143); the table shows how each method did in this state.
     const used = B.method, same = r => r.method===used.method && r.years===used.years;
     const best = B.backtest.find(same) || B.backtest[0];
-    el.innerHTML = `<button class="btn ghost small histclose" style="float:right">Close</button><div class="grid cols"><div><h3>Each forecast against what happened ${REAL}</h3><p class="sub">The national method's past forecasts for ${esc(D.name)}: standing in each year from 2009 to 2020, it forecast the next five years' total from the years before.</p><svg id="histchart" viewBox="0 0 520 240"></svg><div class="legend"><span><i style="background:var(--ink)"></i>Actual five-year total</span><span><i style="background:var(--data)"></i>Forecast</span></div></div>
-      <div><h3>How each method did in ${esc(D.name)}</h3><p class="sub">We tested five methods on every county in the country and chose the one that missed least. The method selected below is applied to every state, this one included. Below, each method's typical miss on ${esc(D.name)}'s ${fmt0(B.backtest[0].forecasts_scored)} county forecasts, lower is better:</p>
-      <div class="tablewrap"><table><thead><tr><th>Method</th><th class="n">Typical miss, ${esc(D.name)}</th></tr></thead><tbody>${B.backtest.map(r=>`<tr${r===best?' style="font-weight:700"':""}><td>${r.method==="trend"?"Trend":r.method==="damped"?"Fading trend":"Average"}, last ${r.years} years${r===best?" ✓ used everywhere":""}</td><td class="n">${r.typical_miss.toFixed(2)}</td></tr>`).join("")}</tbody></table></div>
-      <p class="foot">A flat average misses lasting growth or decline, as the chart shows. Why one method serves every state, and what Arizona's own best fit would change: notebook 14.</p></div></div>`;
+    el.innerHTML = `<button class="btn ghost small histclose" style="float:right">Close</button><div class="grid cols"><div><h3>Each forecast against what happened ${REAL}</h3><p class="sub">${B.national?"Arizona's own method's":"The national method's"} past forecasts for ${esc(D.name)}: standing in each year from 2009 to 2020, it forecast the next five years' total from the years before.</p><svg id="histchart" viewBox="0 0 520 240"></svg><div class="legend"><span><i style="background:var(--ink)"></i>Actual five-year total</span><span><i style="background:var(--data)"></i>Forecast</span></div></div>
+      <div><h3>How each method did in ${esc(D.name)}</h3><p class="sub">We tested five methods on every county in the country and chose the one that missed least for every state${B.national?"; Arizona uses the one that missed least on its own counties, marked below":", this one included"}. Below, each method's typical miss on ${esc(D.name)}'s ${fmt0(B.backtest[0].forecasts_scored)} county forecasts, lower is better:</p>
+      <div class="tablewrap"><table><thead><tr><th>Method</th><th class="n">Typical miss, ${esc(D.name)}</th></tr></thead><tbody>${B.backtest.map(r=>`<tr${r===best?' style="font-weight:700"':""}><td>${r.method==="trend"?"Trend":r.method==="damped"?"Fading trend":"Average"}, last ${r.years} years${r===best?(B.national?" ✓ used in Arizona":" ✓ used everywhere"):""}</td><td class="n">${r.typical_miss.toFixed(2)}</td></tr>`).join("")}</tbody></table></div>
+      <p class="foot">A flat average misses lasting growth or decline, as the chart shows. Why one method serves every state, and why Arizona uses its own: notebook 14.</p></div></div>`;
     const svg=d3.select("#histchart"), x=d3.scaleBand(B.checks.map(c=>c.origin),[44,510]).padding(0.25), y=d3.scaleLinear([0,d3.max(B.checks,c=>Math.max(c.actual,c.forecast))*1.1],[210,10]).nice();
     svg.append("g").attr("class","axis").attr("transform","translate(0,210)").call(d3.axisBottom(x).tickValues(B.checks.map(c=>c.origin).filter((o,i)=>i%2===0)));
     svg.append("g").attr("class","axis").attr("transform","translate(44,0)").call(d3.axisLeft(y).ticks(4).tickFormat(d3.format("~s")));
@@ -780,7 +784,7 @@ const POLICY = (function(){
     el.innerHTML = `<section style="padding-top:4px"><div class="kicker">${esc(name)} · forecast only</div>
       <h2>${esc(name)}'s forecast comes from national data; its reform results need its current housing laws</h2>
       ${missing ? `<p class="limits">This state's rough results haven't been built on this computer yet: run <code>scripts/build_rough_states.sh</code> (after <code>scripts/get_data.sh</code>).</p>` : ""}
-      <p class="dek">The baseline runs for every state from the Census county files, with the same method everywhere: each county held at its average of the last three years. The reform results also need the state's current housing laws: what state law already allows for ADUs and 2 to 6 homes, and when each law took effect. Everything else comes from national data.</p>
+      <p class="dek">The baseline runs for every state from the Census county files, with one method everywhere but Arizona: each county held at its average of the last three years (Arizona uses its own best-fitting method). The reform results also need the state's current housing laws: what state law already allows for ADUs and 2 to 6 homes, and when each law took effect. Everything else comes from national data.</p>
       <div class="grid cols"><div class="card"><h3>What is needed to add a state</h3><ul class="check">${SITE.contract.map(c=>`<li><span class="no">○</span>${esc(c.label)}${c.required?"":" (recommended)"}</li>`).join("")}</ul><p class="foot">Format: <code>config/states/TEMPLATE.yaml</code>. Arizona and New Mexico are built; New Mexico shows the thin-data case.</p></div>
       <div class="card"><h3>Try a state that is ready</h3>${SITE.states.map(s=>`<p><a class="btn" href="#policy/${s}">${esc(window.STATE_DATA[s].name)}</a></p>`).join("")}</div></div></section>`;
   }

@@ -281,7 +281,12 @@ def build_state(pack, acs, geo_counties, land, premium_inputs):
         "topology": county_topology(geo_counties, fips),
         "counties": counties, "balance_of_state": balance, "places": places,
         "state_by_type": by_type, "state_permits": [sum(by_type[t][i] for t in TYPES) for i in range(len(YEARS))],
-        "baseline": {"method": result["choice"], "types": state_baseline, "backtest": result["backtest"], "checks": checks},
+        "baseline": {"method": result["choice"], "types": state_baseline, "backtest": result["backtest"], "checks": checks,
+                     # A state with its own method (Arizona, D-157) also carries the national method's path, as a check.
+                     "national": ({"method": result["national_choice"],
+                                   "path": [round(sum(p[i] for p in result["national_check"].values()), 1)
+                                            for i in range(len(next(iter(result["national_check"].values()))))]}
+                                  if result.get("national_check") else None)},
         "events": events(abbr),
         "current_law": {"adu_cities_over": adu.get("current_threshold"), "adu_unincorporated": bool(adu.get("current_unincorporated"))},
         "fee_benchmark": next(r["settings"]["benchmark_fee"] for r in pack["reforms"] if r["type"] == "fee_cut"),

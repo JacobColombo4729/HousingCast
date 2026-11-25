@@ -192,7 +192,8 @@ class StateTests(unittest.TestCase):
                 for row in result["state"]:
                     total = sum(c["horizon"] for c in result["counties"] if c["type"] == row["type"])
                     self.assertAlmostEqual(row["horizon"], total, places=6)
-                self.assertEqual(result["choice"], settings.load_methods()["baseline"]["method"])
+                own = (settings.load_pack(abbr).get("baseline_method") or {}).get("method")
+                self.assertEqual(result["choice"], own or settings.load_methods()["baseline"]["method"])   # D-157
                 self.assertEqual(len(result["backtest"]), len(settings.load_methods()["baseline"]["candidates"]))
 
 
@@ -209,3 +210,18 @@ class RangeFallbackTests(unittest.TestCase):
         self.assertEqual(sorted(baseline.ratios_or_pooled(ratios, "5+")), [0.5, 0.8, 1.0, 1.2])
         self.assertEqual(baseline.ratios_or_pooled(ratios, "1"), [0.8, 1.0, 1.2])
 
+
+
+class StateMethodTests(unittest.TestCase):
+    """A state pack's own baseline method replaces the national one, which is kept as a check (D-157)."""
+
+    def test_arizona_uses_its_own_method_and_keeps_the_national_check(self):
+        if not os.path.isdir(COUNTY_FILES):
+            self.skipTest("needs data/raw/census_bps_county; run scripts/get_data.sh")
+        result = baseline.for_state("AZ", COUNTY_FILES)
+        self.assertEqual(result["choice"], settings.load_pack("AZ")["baseline_method"]["method"])
+        self.assertEqual(result["national_choice"], settings.load_methods()["baseline"]["method"])
+        self.assertIsNotNone(result["national_check"])
+        nm = baseline.for_state("NM", COUNTY_FILES)
+        self.assertEqual(nm["choice"], nm["national_choice"])
+        self.assertIsNone(nm["national_check"])

@@ -24,7 +24,7 @@ Every assumed number is named in `config/parameters.yaml` or a state pack (`conf
 | Assumption | Value / choice | Rationale | Source |
 | ---------- | -------------- | --------- | ------ |
 | Horizon | 5 years (2026-2030) | The challenge's horizon | SCOPE-4 |
-| Baseline | Each county's average over its last three years, held steady: the same method for every state, the one of five tested that forecast best across every county in the country (D-143); the state is the sum of its counties; range from past forecast misses | Simple rules beat complex ones on 2009-2020 backtests | Notebook 1; D-116, D-118, D-120, D-136 |
+| Baseline | Each county's average over its last three years, held steady: the method for every state, the one of five tested that forecast best across every county in the country (D-143); **Arizona:** its own best-fitting method, each county's five-year growth fading by a fifth a year (D-157), with the national method as a check; the state is the sum of its counties; range from past forecast misses | Simple rules beat complex ones on 2009-2020 backtests | Notebook 1; D-116, D-118, D-120, D-136 |
 | ADU uptake | 1.7 new ADUs a year per 1,000 newly eligible single-family homes (0.44 to 2.6) | Arizona's own first year under HB 2720 (Mesa, Tempe), scaled for the ramp; California as the high end | Notebooks 3, 6; D-133 |
 | 2-6 home uptake | 0.8 homes a year per 1,000 newly eligible single-family homes (0.2 to 2.7) | Minneapolis after its 2020 reform; Portland as the high end | R2, R9; D-133 |
 | Ramp | 25% of the full rate in year one (15% to 35%), full by year four | Projects in design used the old rules | California, Seattle; notebooks 4, 6 |
@@ -49,7 +49,7 @@ Cleaning, each shown in a notebook: ACS figures are used only where Esri's relia
 
 For each county, then summed to the state:
 
-1. **Baseline.** Homes permitted a year under current law, projected from each county's history (its last three years' average, held steady), with a range from how far past forecasts missed.
+1. **Baseline.** Homes permitted a year under current law, projected from each county's history (its last three years' average, held steady; in Arizona, its five-year growth, fading), with a range from how far past forecasts missed.
 2. **Typical projects.** For a new house, an ADU and a home in a 2-6 home building: land, construction, fees and soft costs against what the home is worth (or, for an ADU, the loan its rent can carry). The difference is the **room** the project leaves, in dollars per home.
 3. **Newly allowed homes (ADUs, 2-6 homes).** Single-family homes the reform newly reaches (in Arizona, outside what HB 2720, HB 2928 and HB 2721 already cover) × the uptake rate, over five years. Where the typical project leaves room, the central rate builds up along the ramp; where it does not, the low rate, an early-year level, is held flat. A county without its own construction value uses its state's, so every county is judged.
 4. **Cost cuts (fees).** The baseline's permits × the supply response × the builder's saving (the cut, less any share absorbed by land prices) as a share of each building type's price, never below its cost to build, by building type. The published elasticities describe the housing stock over decades; applying them to yearly permits for five years is a short-run translation, supported by new construction's short-run response in R43 and bracketing R44's stock response.
@@ -75,7 +75,7 @@ Code: `src/housing_model/` (`baseline.py`, `projects.py`, `proforma.py`, `scenar
 # Sensitivity Notes
 
 - **Zoning reforms:** the uptake rate matters most: low to high everywhere moves Arizona's ADUs from 833 to 3,642 and 2-6 homes from 2,184 to 21,822 over five years. Next come the value of new small homes, soft costs and, for ADUs, their cost and size, which decide whether a county gets the central or low rate; the ramp matters least (notebook 12, section 7).
-- **Fee cut:** the supply response sets the result in proportion: 0.32 to 0.54 gives 4,970 to 8,390 added homes in Arizona (central 6,680). Older and simulated estimates run higher (notebook 21). The share absorbed by land prices scales it the same way: 0 gives about 8,350, 0.2 (central) 6,680, 0.8 about 1,670. The builder's margin on apartments (10% to 20%) moves it about 2%; valuing apartments from rents (cap rates 4.5% to 6.5%) at most 4% (notebook 16). The ranges of the fee cut and 2-6 homes overlap, so their ranking depends on these inputs.
+- **Fee cut:** the supply response sets the result in proportion: 0.32 to 0.54 gives 4,230 to 7,130 added homes in Arizona (central 5,680). Older and simulated estimates run higher (notebook 21). The share absorbed by land prices scales it the same way: 0 gives about 7,100, 0.2 (central) 5,680, 0.8 about 1,420. The builder's margin on apartments (10% to 20%) moves it about 2%; valuing apartments from rents (cap rates 4.5% to 6.5%) at most 4% (notebook 16). The ranges of the fee cut and 2-6 homes overlap, so their ranking depends on these inputs.
 - **The new-house benchmark:** pairing 2025 sales with 2025 costs leaves 17% of the price before fees (D-134); costs have risen faster than prices since 2021.
 - Notebook 11 shows each project's room at 20%, 30% and 35% soft costs and with and without the new-home premium; notebook 12 shows every scenario at low, central and high settings.
 

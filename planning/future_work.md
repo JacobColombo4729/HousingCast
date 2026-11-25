@@ -82,8 +82,14 @@ snapshot went stale within days. The time is better spent on the cost engine and
 - **Valuing ADUs by what they add at resale** (Brueckner and Thomaz 2023 estimate 7-9% in Los
   Angeles; not checked by a person) and **2 to 6 home buildings sold as townhomes or condos**, as
   sensitivities beside the rent-based values.
-- **Property taxes by state law** (D-129): for Arizona and New Mexico, a new rental's tax as value ×
-  assessment ratio × published county rate (Arizona Department of Revenue; New Mexico Department of
-  Finance and Administration), rentals as rentals (Arizona class 4, no homeowner rebate; New Mexico new
-  construction at full value), compared with the Census rate to measure how low it runs. Needs the
-  official rebate figure and Arizona's valuation rule for new construction confirmed by a person.
+- **Property taxes by state law:** for Arizona, moved into the queue as part of E11 (Arizona calculation A2,
+  2026-11-25); New Mexico's (new construction at full value, Department of Finance and Administration rates)
+  remains here.
+- **Arizona's water rules** (Arizona calculation A4, set aside 2026-11-25): where new subdivisions can rely on
+  groundwater under the assured water supply rules (tightened around Phoenix in 2023), and the replenishment
+  cost where they join the state's groundwater replenishment district, as a cost line and a limit on where
+  new homes go. Needs the Department of Water Resources' active management area boundaries and the
+  district's published fees; each rule checked by a person first.
+- **City-level results for Arizona** (Arizona calculation A5, set aside 2026-11-25): results for each city the
+  laws cover (75,000 or more), with each city's fees, since Arizona's ADU and middle-housing laws apply by city
+  size. A change to the model's geography: two to three days.

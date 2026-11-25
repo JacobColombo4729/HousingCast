@@ -83,6 +83,13 @@ cost_layer:
   lot_value_per_square_foot:
     "04013": {use: sensitivity, value: 14.16, low: 10.78, high: 24.26, sales: 147, source: "Maricopa County Assessor sales affidavits and Land Components: arm's-length sales of one empty residential lot within a quarter of FHFA's typical lot size, 2023-2025 (notebook 05). FHFA's estimate is $7.02."}
 
+# Arizona's own baseline (D-157): the method that forecast Arizona's own history best, in place of the national
+# 3-year average (D-143). Every other state keeps the national method. The national forecast is still computed and
+# shown beside it as a check (notebook 14).
+baseline_method:
+  method: {method: damped, years: 5, damping: 0.8}
+  source: "notebooks/14_baseline_window.ipynb, finding 3: on Arizona's own counties, forecasting five years ahead from every year 2009-2020, the fading trend missed least (0.34)"
+
 status:
   boundaries:   {status: complete, sources: [us-atlas 3.0.1 counties]}
   permits:      {status: complete, sources: [Census BPS place files 2010-2025, Census BPS county files 2010-2025]}

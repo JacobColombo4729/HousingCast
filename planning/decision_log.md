@@ -1276,6 +1276,15 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy (one parameter).
 - **Where:** `config/parameters.yaml`, `notebooks/21_supply_curve.ipynb`, `src/housing_model/supply_curve.py`, `tests/test_supply_curve.py`, `config/preregistration.yaml` (SUPPLY-CURVE), `planning/plan_v5/notes/2026-11-24_E3_supply_response_brief.md`.
 
+### D-157 · Arizona uses its own baseline method; the national one is kept as a check
+- **Date:** 2026-11-25 · **Decided by:** Jacob · **Revises:** D-143 (one method for every state), for Arizona only
+- **Decision:** Arizona's baseline is each county's growth over its last five years, continued but fading by a fifth each year ahead (capped at 15% a year), the method that missed least on Arizona's own counties (0.34; notebook 14, finding 3). Every other state keeps the national 3-year average. The national forecast for Arizona is still computed and shown beside it: a dotted line on the Simulator's chart and a column in Research Table 8. Set in Arizona's state pack (`baseline_method`), read by `baseline.for_state`, so turning it off returns Arizona to the national method.
+- **Why:** the first of the Arizona layer's own calculations (queue E8, A1): Arizona's own history is the better guide to its forecast, and the evidence for it was measured before this decision (notebook 14).
+- **What it changes:** only the fee cut and the forecast. Arizona's five-year baseline 236,474 homes instead of 282,635; fee cut 5,680 (4,227 to 7,134) instead of 6,678; public cost about $5.8 billion instead of $6.9 billion; cost per added home about $1.02 million. ADUs and 2-6 homes unchanged; the ranking is unchanged.
+- **Alternatives considered:** keeping the national method for Arizona with its own as a check (D-143's rule, and the supply response's in D-156); the difference is inside the fee cut's reported range either way.
+- **Reversibility:** easy (one entry in the state pack).
+- **Where:** `config/states/AZ.yaml` (`baseline_method`), `src/housing_model/baseline.py`, `tests/test_baseline.py`, `design/build_dashboard_data.py`, `design/mockups/v5/js/policy.js`, `how.js`, `research.js`, `results.js`, docs, notebook 12's findings.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

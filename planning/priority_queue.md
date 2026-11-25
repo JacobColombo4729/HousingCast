@@ -18,12 +18,10 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-`[review B1]` **E2, step 2: choose the blind-test cities.** Pick three or four Arizona cities covered by HB 2720 whose permit
-data no one has opened (candidates: Chandler, Gilbert, Scottsdale, Glendale) and the years to test, checking each
-city's own code for an ADU rule before HB 2720 (step 1's question, while Mark Stapp cannot be reached). Then
-write ADU-CHECK's test and pass mark (step 3) and commit the predictions before anyone downloads the permits
-(step 4). *Jacob decides the cities; Claude drafts.* The questions for Mark Stapp (E2 step 1, E1 step 2, E5
-step 4, E6 step 1) wait in `planning/expert_questions.md` (his questions 11-15).
+**E11, step 1 (Arizona calculation A2): revenue to the state and cities.** A notebook: what each added home pays
+back in Arizona (construction sales tax; property tax under Arizona's own formula; city fees still paid), by
+county, against the public cost, for a net figure. *Claude; Jacob confirms the rates.* `[review B1]` (the
+blind-test cities, E2 step 2) waits on Jack's and Luke's reply to the 2026-11-24 proposal.
 
 ## Review actions (a queue of their own)
 
@@ -195,7 +193,24 @@ steps may widen a range, and that is reported. *Claude, Jacob.*
 5. Calibrate the baseline's statewide ranges to their stated coverage (they held 64-75% against 80%).
 6. Report each range before and after in the paper (Section 7), with what moved it.
 
-**E8. Arizona's cost engine, layered on top of the national one** (Jacob). Fees are now Arizona's own (D-150);
+**E8. Arizona's layer on the national engine: its own calculations and its own inputs** (Jacob). The national
+engine runs for every state; Arizona adds calculations the national engine does not have, and replaces national
+inputs with Arizona evidence. Each is a switch on top of the engine (off, Arizona runs like any state), one
+formula a sentence long, shown as an "Arizona:" line in "How we calculated", with a notebook first (Jacob,
+2026-11-25: keep it from getting overly complex).
+
+*Arizona calculations (Jacob, 2026-11-25; trimmed to two before the freeze):*
+- A1. **Arizona's own baseline: done (2026-11-25, D-157).** The fading trend that forecast Arizona's counties
+  best; the national 3-year average shown dotted as a check. Fee cut 5,680 (4,227-7,134).
+- A2. **Revenue to the state and cities:** E11, next.
+- A3. **The cost of waiting** (if time allows, after E11): interest carried during SB 1162's review clock and saved
+  by Laws 2026 ch. 121's fee deferral, as a cost line in each pro forma (valued in notebook 19, $2,000-$2,800
+  and $240-$410 a home; not yet in the engine).
+- A4. Water (assured water supply, replenishment costs) and A5. city-level geography: future work
+  (`planning/future_work.md`), too large before the freeze.
+- A6. The building-code jump removed where HB 2721 applies: E6 step 1b (`[review C1]`, Open).
+
+*Arizona inputs:* Fees are now Arizona's own (D-150);
 construction costs (permit-declared values), lot values (FHFA), soft costs and 2-6 home values (lenders' records,
 scaled from the state in many counties) still run on national formulas. Replace each with Arizona evidence where
 it exists, keeping the national formula as the fallback for every other state. *Claude, Jacob.*
@@ -252,10 +267,11 @@ notebook 6. *Claude, Jacob reviews.*
    Auckland as the high end.
 5. Every number read from data or a notebook, none typed by hand where data exists (as on Research).
 
-**E11. Revenue to the state and cities, against the public cost** (Jacob, 2026-11-22). For each reform over
+**E11. Revenue to the state and cities, against the public cost** (Jacob, 2026-11-22; Arizona calculation A2, E8). For each reform over
 2026-2030: what the added homes pay (city fees, from `fees.py`, and under the fee cut the half that remains),
 construction sales tax (Arizona's prime contracting tax: 65% of the contract at the state's 5.6% plus county and
-city rates, ADOR rate tables), and property taxes (already counted, D-129), set against the public cost (fees
+city rates, ADOR rate tables), and property taxes under Arizona's own formula (limited property value x assessment
+ratio x published rates, rentals as class 4; moved here from `planning/future_work.md`, D-129), set against the public cost (fees
 forgone) for a net figure. Counted only on added homes. Service costs for new residents are left out at first and
 the result is labelled gross of them; state shared revenue (population-based) is left out because it moves money
 between cities. *Claude; Jacob confirms the rates.*

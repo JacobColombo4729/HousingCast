@@ -220,7 +220,7 @@ function buildPaper(){
   <section id="sec-framework"><h2>4 Empirical Framework ${status("done")}</h2>
     <p>The model is a calibrated pricing model, not a causal estimate: it applies causal responses estimated elsewhere to Arizona's measured costs and prices. Section 7 tests how far that can be trusted.</p>
     <h3>4.1 The baseline</h3>
-    <p>Each county keeps permitting at its average of the last three years, by building type. This method was chosen from five fixed in advance because it forecast best across every county in the country (Section 5.1).</p>
+    <p>Each county keeps permitting at its average of the last three years, by building type. This method was chosen from five fixed in advance because it forecast best across every county in the country (Section 5.1). <b>Arizona:</b> each county follows the growth of its last five years, fading by a fifth each year ahead, the method that forecast Arizona's own history best; the national method is kept as a check (Section 7.2).</p>
     <h3>4.2 The typical project</h3>
     <p>For a project of kind <i>j</i> (a new house, an ADU, a building of 2 to 6 homes) in county <i>c</i>, the room per home is</p>
     <div class="eq">room<sub>jc</sub> = V<sub>jc</sub> − L<sub>jc</sub> − C<sub>jc</sub> − s<sub>j</sub>(L<sub>jc</sub> + C<sub>jc</sub>)<span class="eqn">(1)</span></div>
@@ -245,7 +245,7 @@ function buildPaper(){
     <div class="tablewrap"><table class="ptable small"><caption><b>Table 4.</b> The inputs that move Arizona's results most</caption><thead><tr><th>Input</th><th class="n">Central</th><th class="n">Range</th><th>Status</th><th>Moves (Arizona, five years)</th><th>Source</th></tr></thead><tbody>${keyRows}</tbody></table>
       <p class="tnote">Moves: the reform's added homes with this input at its low and its high value. Source: references (R) and notebooks, or the start of the source when it names neither; the full text is in Appendix F.</p></div>
     <h3>5.1 Choosing the baseline method</h3>
-    <p>Five methods were fixed in advance and scored by standing in each year from 2009 to 2020 and forecasting five years ahead (Table 5). The three-year flat average missed least across every county in the country and is used for every state; Arizona's own history favours a fading trend, a choice tested in Section 7.2.</p>
+    <p>Five methods were fixed in advance and scored by standing in each year from 2009 to 2020 and forecasting five years ahead (Table 5). The three-year flat average missed least across every county in the country and is used for every state but Arizona. Arizona's own history favours a fading trend (it missed least on Arizona's counties), so Arizona uses it; Section 7.2 compares the two.</p>
     <div class="tablewrap"><table class="ptable"><caption><b>Table 5.</b> Baseline methods: typical miss of five-year forecasts (lower is better)</caption><thead><tr><th>Method</th><th class="n">Arizona</th><th class="n">Forecasts</th><th class="n">All U.S. counties</th><th class="n">Forecasts</th></tr></thead><tbody>
       ${A.baseline.backtest.map((r,i)=>`<tr><td>${btName(r)}</td><td class="n">${r.typical_miss.toFixed(2)}</td><td class="n">${fmt0(r.forecasts_scored)}</td><td class="n">${natBT[i]?natBT[i].typical_miss.toFixed(2):""}</td><td class="n">${natBT[i]?fmt0(natBT[i].forecasts_scored):""}</td></tr>`).join("")}</tbody></table>
       <p class="tnote">Typical miss: the median absolute log error of a county's five-year total (notebooks 01 and 14).</p></div>
@@ -283,15 +283,15 @@ function buildPaper(){
     <p>Standing in each year from 2009 to 2020, the chosen method's five-year forecast for Arizona is compared with what was actually permitted (Figure 6). Across counties, a county's own past forecasts gave ranges that held the actual only 37-55% of the time; pooled by building type, 70-87%. For the state, ranges built from every state's statewide forecasts held 64-75% of the time against an 80% target: slightly narrow, which we report rather than widen by hand. In Arizona's decade of growth the flat average forecast fewer homes than were permitted in every year from 2010 to 2020, the pattern behind Arizona's preference for a trend (Section 7.2).</p>
     <figure class="fig"><svg id="pf-backtest" viewBox="0 0 720 300" role="img" aria-label="Five-year baseline forecasts against actual permits, Arizona"></svg>
       <figcaption><b>Figure 6.</b> Arizona: the baseline method's five-year forecast made in each year from 2009 to 2020 (dashed) against the homes actually permitted in the following five years (solid).</figcaption></figure>
-    <h3>7.2 An alternative baseline</h3>
-    <div class="tablewrap"><table class="ptable"><caption><b>Table 8.</b> Every result for Arizona under the national baseline method and under Arizona's best fit (notebook 14)</caption><thead><tr><th></th><th class="n">National method (used)</th><th class="n">Arizona's best fit</th><th class="n">Difference</th></tr></thead><tbody>
-      <tr><td>Baseline, homes over five years</td><td class="n">282,600</td><td class="n">236,500</td><td class="n">−16%</td></tr>
-      <tr><td>Fee cut: added homes (range)</td><td class="n">6,680 (4,970 to 8,390)</td><td class="n">5,620 (4,190 to 7,060)</td><td class="n">−16%</td></tr>
-      <tr><td>Fee cut: public cost</td><td class="n">$6.9 billion</td><td class="n">$5.8 billion</td><td class="n">−16%</td></tr>
-      <tr><td>Fee cut: cost per added home</td><td class="n">$1.03 million</td><td class="n">$1.03 million</td><td class="n">−1%</td></tr>
+    <h3>7.2 The national baseline, as a check</h3>
+    <div class="tablewrap"><table class="ptable"><caption><b>Table 8.</b> Every result for Arizona under its own baseline method and under the national method (notebook 14)</caption><thead><tr><th></th><th class="n">Arizona's own method (used)</th><th class="n">National method (check)</th><th class="n">Difference</th></tr></thead><tbody>
+      <tr><td>Baseline, homes over five years</td><td class="n">236,500</td><td class="n">282,600</td><td class="n">+20%</td></tr>
+      <tr><td>Fee cut: added homes (range)</td><td class="n">5,680 (4,230 to 7,130)</td><td class="n">6,680 (4,970 to 8,390)</td><td class="n">+18%</td></tr>
+      <tr><td>Fee cut: public cost</td><td class="n">$5.8 billion</td><td class="n">$6.9 billion</td><td class="n">+20%</td></tr>
+      <tr><td>Fee cut: cost per added home</td><td class="n">$1.02 million</td><td class="n">$1.03 million</td><td class="n">+2%</td></tr>
       <tr><td>ADUs: added homes</td><td class="n">1,080</td><td class="n">1,080</td><td class="n">none</td></tr>
       <tr><td>Middle housing: added homes</td><td class="n">5,240</td><td class="n">5,240</td><td class="n">none</td></tr></tbody></table>
-      <p class="tnote">Only the fee cut uses the baseline. Arizona's best-fit column is notebook 14's ratio applied to the current fee-cut results (supply response ${P.supply_response_to_cost.value}, D-156). The change is about a third of the width of the range the model reports for the fee cut, and the central ranking of the reforms does not change.</p></div>
+      <p class="tnote">Only the fee cut uses the baseline. Both columns come from the model run of 2026-11-25 (D-157). The national method's fee cut sits inside the range the model reports for Arizona's, and the central ranking of the reforms does not change.</p></div>
     <h3>7.3 Sensitivity to each input</h3>
     <div id="slot-sens"></div>
     ${(()=>{ const r = Z && Z.sensitivity.find(q=>q.input.startsWith("land share by fee type")); if(!r) return "";

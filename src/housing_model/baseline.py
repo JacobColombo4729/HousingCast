@@ -400,11 +400,12 @@ def ratios_or_pooled(ratios_by_type, kind):
 
 
 def for_state(abbr, folder, parameters=None, setup=None):
-    """Build the baseline for one state: project with the common method, and score every version on its history.
+    """Build the baseline for one state: project with its method, and score every version on its history.
 
     The state's two-digit code comes from its state pack (config/states/), so the same code serves
-    every state. Every state uses the same method (D-143); the other versions' scores are reported beside
-    it as evidence.
+    every state. Every state uses the national method (D-143) unless its state pack sets its own
+    (baseline_method; Arizona, D-157), in which case the national method's path is kept as a check. The
+    other versions' scores are reported beside it as evidence.
 
     Args:
         abbr: The state's abbreviation, such as "NM".
@@ -413,7 +414,9 @@ def for_state(abbr, folder, parameters=None, setup=None):
         setup: The baseline method and the versions to score; read from config/parameters.yaml when None.
 
     Returns:
-        A dict with "backtest" (every version's score, the method used among them), "choice" (the method used), "counties"
+        A dict with "backtest" (every version's score, the method used among them), "choice" (the method used),
+        "national_choice", "national_check" (the national method's statewide path by type, or None when the state
+        uses it), "counties"
         (one row per county and building type) and "state" (one row per building type, projected
         from the state's own yearly totals, with a range from every state's past statewide forecasts).
     """
@@ -427,7 +430,10 @@ def for_state(abbr, folder, parameters=None, setup=None):
         raise settings.SettingsError(f"no county permit files for {abbr} in {folder}; run scripts/get_data.sh")
 
     counties_series = yearly_series(rows)
-    choice = dict(setup["method"])
+    national_choice = dict(setup["method"])
+    # A state pack may set its own method (Arizona, D-157); the national method is then kept as a check.
+    own = (settings.load_pack(abbr).get("baseline_method") or {}).get("method")
+    choice = dict(own) if own else national_choice
     versions = setup["candidates"] + ([] if choice in setup["candidates"] else [choice])
     tested = backtest(counties_series, versions, horizon, cap, first_origin)
     best = next(r for r in tested if {k: r[k] for k in ("method", "years", "damping") if k in r} == choice)
@@ -463,4 +469,13 @@ def for_state(abbr, folder, parameters=None, setup=None):
         row["level"] = sum(c["level"] for c in counties if c["type"] == row["type"])
     scores = [{k: r[k] for k in ("method", "years", "damping", "typical_miss", "forecasts_scored") if k in r}
               for r in tested]
-    return {"backtest": scores, "choice": choice, "counties": counties, "state": state}
+    check = None
+    if choice != national_choice:
+        # The national method's statewide path, by building type, scaled the same way: the check line on the chart.
+        check = {}
+        for kind in TYPES:
+            paths = [project(s, national_choice, [], horizon, cap)["path"] for (c, k), s in counties_series.items() if k == kind]
+            if paths:
+                check[kind] = [sum(p[i] for p in paths) for i in range(horizon)]
+    return {"backtest": scores, "choice": choice, "national_choice": national_choice, "national_check": check,
+            "counties": counties, "state": state}
