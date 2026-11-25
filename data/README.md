@@ -26,8 +26,8 @@ Requires bash, curl, python3 (standard library only) and `shasum` or `sha256sum`
 | `data/raw/census_soc/` | Survey of Construction public-use microdata: new single-family homes' prices, sizes and construction costs | Automatic |
 | `data/raw/fhfa_land/` | FHFA residential land prices by county, ZIP code and tract | Automatic |
 | `data/raw/freddie_pmms/` | Freddie Mac Primary Mortgage Market Survey (weekly mortgage rates) | Automatic |
-| `data/raw/ca_hcd_apr/` | California Annual Progress Reports, Table A2 (homes permitted by jurisdiction, year and kind, 2018 onward), selected columns | Automatic |
-| `data/raw/seattle_permits/` | Seattle permits that create or demolish homes, since 1990, selected columns | Automatic |
+| `data/raw/ca_hcd_apr/` | California Annual Progress Reports, Table A2 (housing units permitted by jurisdiction, year and kind, 2018 onward), selected columns | Automatic |
+| `data/raw/seattle_permits/` | Seattle permits that create or demolish housing units, since 1990, selected columns | Automatic |
 
 Sources, licences and checksums for each are in `config/datasets.yaml` and `docs/DATA_PROVENANCE.md`.
 

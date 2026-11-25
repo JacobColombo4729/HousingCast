@@ -346,7 +346,7 @@ def evidence(acs):
             {"place": "Portland, Oregon", "reform": "Residential Infill Project (2021)", "homes": 1400, "months": 35,
              "what": "ADUs and middle housing, Aug 2021 to Jun 2024", "source": "R9 p5", "sf_homes": sf.get("Portland city, Oregon")},
             {"place": "Minneapolis, Minnesota", "reform": "Minneapolis 2040 (2020)", "homes": 190, "months": 30,
-             "what": "homes in 65 duplexes and 20 triplexes, Jan 2020 to Jun 2022", "source": "R2 p5", "sf_homes": sf.get("Minneapolis city, Minnesota")},
+             "what": "units in 65 duplexes and 20 triplexes, Jan 2020 to Jun 2022", "source": "R2 p5", "sf_homes": sf.get("Minneapolis city, Minnesota")},
         ],
         "california": {y: dict(v) for y, v in sorted(california.items())}, "california_sf_homes": ca_homes,
         "seattle": {y: dict(v) for y, v in sorted(seattle.items())},

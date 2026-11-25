@@ -13,10 +13,10 @@ for now. When picked up, it runs through every part, like the other reforms:
   costs (expert questions 11-12; notebook 5 already has surface vs structured space costs). Today
   `parking_binding_share` and `parking_cost_saved_per_home` in `config/parameters.yaml` are unsourced
   placeholders (Assumed), and `config/states/AZ.yaml` keeps an empty `parking_reduction` reform.
-- **Model:** a parking scenario in notebook 12 and `src/housing_model/` (saving per home x supply
+- **Model:** a parking scenario in notebook 12 and `src/housing_model/` (saving per unit x supply
   response, as for the fee cut), with tests.
 - **Dashboard:** a fourth reform card in the Simulator (with "Adjust the reform" and v4's parking
-  sliders: "Projects where the minimum binds", "Parking cost saved per home"), the Pro Forma, the
+  sliders: "Projects where the minimum binds", "Parking cost saved per unit"), the Pro Forma, the
   Research results and the Home tiles.
 
 ## To do: public sentiment analysis (Jacob, 2026-11-20)
@@ -80,7 +80,7 @@ snapshot went stale within days. The time is better spent on the cost engine and
   the files. Needs the Arizona Department of Revenue's property use code definitions and a match of
   sales to rents. Set aside on 2026-11-18 for time.
 - **Valuing ADUs by what they add at resale** (Brueckner and Thomaz 2023 estimate 7-9% in Los
-  Angeles; not checked by a person) and **2 to 6 home buildings sold as townhomes or condos**, as
+  Angeles; not checked by a person) and **2 to 6 unit buildings sold as townhomes or condos**, as
   sensitivities beside the rent-based values.
 - **Property taxes by state law:** for Arizona, moved into the queue as part of E11 (Arizona calculation A2,
   2026-11-25); New Mexico's (new construction at full value, Department of Finance and Administration rates)
@@ -88,7 +88,7 @@ snapshot went stale within days. The time is better spent on the cost engine and
 - **Arizona's water rules** (Arizona calculation A4, set aside 2026-11-25): where new subdivisions can rely on
   groundwater under the assured water supply rules (tightened around Phoenix in 2023), and the replenishment
   cost where they join the state's groundwater replenishment district, as a cost line and a limit on where
-  new homes go. Needs the Department of Water Resources' active management area boundaries and the
+  new housing goes. Needs the Department of Water Resources' active management area boundaries and the
   district's published fees; each rule checked by a person first.
 - **City-level results for Arizona** (Arizona calculation A5, set aside 2026-11-25): results for each city the
   laws cover (75,000 or more), with each city's fees, since Arizona's ADU and middle-housing laws apply by city

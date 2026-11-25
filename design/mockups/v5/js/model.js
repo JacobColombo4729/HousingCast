@@ -1,5 +1,5 @@
 "use strict";
-/** @file The baseline for the state shown: homes permitted a year under current law, by county and year.
+/** @file The baseline for the state shown: housing units permitted a year under current law, by county and year.
 
    The baseline is the tested model's output (src/housing_model/baseline.py, D-116), built into
    data/state_<ab>.js: Census permits since 2010, and five forecast years from the method that
@@ -18,9 +18,9 @@ const MODEL = (function(){
   const yi = y => YEARS.indexOf(y);
   const fut = () => d3.range(ORIGIN, ORIGIN+H);
   const TYPES = ["1","2","3-4","5+"];
-  /** County c's baseline homes in forecast year y. */
+  /** County c's baseline housing units in forecast year y. */
   const baselineYear = (c,y) => ((st.counties[c]||{}).baseline||[])[y-ORIGIN] || 0;
-  /** County c's average baseline homes a year over the five years. */
+  /** County c's average baseline housing units a year over the five years. */
   const baseLevel = c => d3.mean((st.counties[c]||{}).baseline||[0]);
   /** The state's baseline in forecast year y (forecast from its own totals, D-120). */
   const stateBaseline = y => d3.sum(TYPES, t=>st.baseline.types[t].path[y-ORIGIN]);

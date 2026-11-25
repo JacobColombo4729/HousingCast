@@ -118,7 +118,7 @@ datasets:
     category: state-provided
     card: ref-evidence
 
-  - name: Seattle permits that create or demolish homes, since 1990
+  - name: Seattle permits that create or demolish housing units, since 1990
     publisher: City of Seattle (via data.gov)
     url: https://catalog.data.gov/dataset/residential-building-permits-issued-and-final-since-1990
     files: data/raw/seattle_permits/
@@ -159,7 +159,7 @@ datasets:
     publisher: Federal Financial Institutions Examination Council and Consumer Financial Protection Bureau
     url: https://ffiec.cfpb.gov/data-browser/
     files: data/raw/hmda/
-    vintage: 2022 to 2025 loan records, originated loans on 2 to 24 home buildings in the configured states; applicants' demographic fields dropped at download
+    vintage: 2022 to 2025 loan records, originated loans on 2 to 24 unit buildings in the configured states; applicants' demographic fields dropped at download
     license: Public domain (U.S. federal government work)
     category: public
     card: econ-data
@@ -238,7 +238,7 @@ datasets:
     publisher: National Association of Home Builders
     url: https://www.nahb.org/blog/2025/01/cost-to-construct-a-home-rose-significantly-over-last-two-years
     files: data/raw/az_cost_layer/nahb_cost/
-    vintage: Survey of fall 2024, published January 2025; national shares of a new home's price (no regional breakdown)
+    vintage: Survey of fall 2024, published January 2025; national shares of a new unit's price (no regional breakdown)
     license: No licence stated; NAHB's copyright, posted free; used for cost shares only, not redistributed; to confirm
     category: third-party
 

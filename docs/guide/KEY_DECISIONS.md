@@ -32,8 +32,8 @@ stops results from being judged by rules chosen after seeing them.
 *Why:* the inputs are uncertain, and a single number would claim more precision than we have.
 
 **Reforms are compared, never added up.** Each policy is shown against the baseline on its own. *Why:*
-reforms overlap (an ADU and a parking change can enable the same home), so adding their effects would
-count some homes twice.
+reforms overlap (an ADU and a parking change can enable the same unit), so adding their effects would
+count some units twice.
 
 **Users can change assumptions; only evidence changes the model.** The tool lets a reader try their own
 assumptions, but the model's fitted relationships change only when the data does. *Why:* exploring
@@ -70,7 +70,7 @@ publishing the reviews lets anyone see how its work was checked.
 
 **One cost engine, shown three ways.** For each building type and county, a simplified pro forma asks
 whether a typical project covers its costs at local rents and prices; each policy changes named costs or
-makes a home type legal. A policy view gives the extra permits over five years, by county and statewide,
+makes a housing type legal. A policy view gives the extra permits over five years, by county and statewide,
 with a range; an evidence view names the past reforms behind each estimate and why they were chosen; a
 project view opens the typical project behind any number, line by line. *Why:* a judge or policymaker
 can follow every estimate back to its inputs, and see what it rests on.
@@ -98,10 +98,10 @@ years you look at, so we let the record decide.
 
 **The baseline is current law.** Arizona already requires some ADUs and middle housing in its larger
 cities, so each scenario is measured against the law as it stands. *Why:* otherwise a scenario would be
-credited with homes that are already legal.
+credited with housing that is already legal.
 
 **Statistics, not machine learning, with the analysis in view.** The numbers the model rests on (the
-baseline's range, how permits relate to costs and prices, how fast newly allowed homes get built) come
+baseline's range, how permits relate to costs and prices, how fast newly allowed housing types get built) come
 from analysis in notebooks anyone can rerun, using simple methods with their uncertainty. *Why:* there
 are too few counties and past reforms for machine learning to be reliable, and a simple method can be
 explained and checked.

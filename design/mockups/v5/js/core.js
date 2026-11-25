@@ -1,7 +1,7 @@
 "use strict";
 /** @file Provide the helpers, the tab router and the plain-language explanations that every tab shares.
 
-   HousingCast estimates how many more homes a statewide housing reform would bring over five years,
+   HousingCast estimates how many more housing units a statewide housing reform would bring over five years,
    for any state, with a range. The dashboard is one page with tabs (Home, Research,
    Simulator, Pro Forma, Evidence, About); each tab's code lives in its own file and registers a render
    function here. This file is loaded first. Why it matters: every other tab relies on it. */
