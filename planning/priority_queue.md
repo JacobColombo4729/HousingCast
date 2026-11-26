@@ -18,7 +18,21 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**E8, A3: the cost of waiting** (after E11; the queue's Arizona layer). See A3 under E8. *Claude.*
+**1. The December 1 decision sheet** (`[review F1]`-`[review F4]` and the K items due before December 1, all Open).
+Refresh what has moved since November 22 (F2 was built on a supply response of 1.0, now 0.43; F3's question of
+which baseline leads is answered by D-157), then one page for Jack and Luke: each item, a recommendation, and the
+decision needed. Claude acts on an item only once it is Agreed or Changed. *Claude drafts; the team decides.*
+
+*Then, in order (Jacob, 2026-11-25):*
+2. **The missing middle range: E5** (Jacob: "unacceptable"; the fee cut's range is now tight and the ADU range
+   reasonable). Arizona 5,240 (2,184 to 21,822). Almost all of the width is the uptake rate: low 0.2 and high 2.7
+   a year per 1,000 newly eligible lots, applied everywhere; every other input moves it only 4,969 to 5,818. The
+   high, 2.7, is Portland's ADUs and middle housing together (R9), so it counts ADUs in a middle-housing rate.
+   First: Portland's middle housing alone (its report breaks units down by type), then the other precedents in E5.
+3. **Tighter ranges by simulation: E7 step 1** (Jacob: a must). Inputs drawn together instead of all-low and
+   all-high corners, with a probability to state.
+4. **Arizona's own values for 2-6 unit buildings: E8 input 4** (Maricopa's and Pima's sales; about 1.5 days).
+
 `[review B1]` (the blind-test cities, E2 step 2) waits on Jack's and Luke's reply to the 2026-11-24 proposal.
 
 ## Review actions (a queue of their own)
@@ -130,6 +144,9 @@ tested out of sample (148,464 past five-year forecasts across every county); **n
 3. Ask a land economist (expert question 18).
 
 **E5. Middle-housing uptake, which comes from out-of-state cities** (L3). *Claude, Jacob.*
+0. **First (Jacob, 2026-11-25: the range is unacceptable).** The high rate, 2.7 (Portland, R9 p5), counts ADUs and
+   middle housing together. Count Portland's middle housing alone from its report's breakdown by type, express it
+   per 1,000 newly eligible lots a year, and set the high from middle-housing precedents only (with step 5's).
 1. Source Paavo's SB 9 evidence (about 20 projects in its first year, with an owner-occupancy rule) as
    support for the low end.
 2. In a notebook, consider tying uptake to whether the typical project pays for itself in each county.
@@ -201,7 +218,8 @@ formula a sentence long, shown as an "Arizona:" line in "How we calculated", wit
 - A1. **Arizona's own baseline: done (2026-11-25, D-157).** The fading trend that forecast Arizona's counties
   best; the national 3-year average shown dotted as a check. Fee cut 5,680 (4,227-7,134).
 - A2. **Revenue to the state and cities:** E11, next.
-- A3. **The cost of waiting** (if time allows, after E11): interest carried during SB 1162's review clock and saved
+- A3. **The cost of waiting: moved to future work (Jacob, 2026-11-25),** a sentence in the paper instead (small: the
+  zoning reforms skip the rezoning clock, and $2,000-$2,800 changes no county's verdict). Was: interest carried during SB 1162's review clock and saved
   by Laws 2026 ch. 121's fee deferral, as a cost line in each pro forma (valued in notebook 19, $2,000-$2,800
   and $240-$410 a home; not yet in the engine).
 - A4. Water (assured water supply, replenishment costs) and A5. city-level geography: future work

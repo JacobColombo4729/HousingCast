@@ -67,6 +67,14 @@ snapshot went stale within days. The time is better spent on the cost engine and
 `design/mockups/v4/js/ai.js`, `llm.js`, `chat.js`, `scripts/get_ai_model.py` and the model routes of
 `scripts/serve_dashboard.py`.
 
+## The cost of waiting (Arizona calculation A3; moved here 2026-11-25)
+
+Interest a builder carries while a rezoning waits on SB 1162's clock (30 days to completeness, 180 to a decision:
+about $2,760 a unit on a Maricopa lot, $1,990 in Pima) and saved by Laws 2026, ch. 121's fee deferral ($240-$410
+over six months), as a cost line in each pro forma. Valued in notebook 19, not in the engine. Small for this
+project: ADUs and middle housing under state law need no rezoning, and the amounts change no county's verdict.
+For the paper, one sentence: by-right reforms also spare builders the rezoning clock.
+
 ## Other ideas
 
 - **A second full thin-data state from another region** (Kentucky was the best candidate), after
