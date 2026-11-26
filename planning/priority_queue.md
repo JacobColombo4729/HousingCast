@@ -18,19 +18,13 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**1. The December 1 decision sheet** (`[review F1]`-`[review F4]` and the K items due before December 1, all Open).
-Refresh what has moved since November 22 (F2 was built on a supply response of 1.0, now 0.43; F3's question of
-which baseline leads is answered by D-157), then one page for Jack and Luke: each item, a recommendation, and the
-decision needed. Claude acts on an item only once it is Agreed or Changed. *Claude drafts; the team decides.*
-
-*Then, in order (Jacob, 2026-11-25):*
-2. **Done 2026-11-25 (D-158): the missing middle range.** The high uptake is Portland's middle housing alone (1.6;
-   its ADUs were in the old 2.7), applied where projects pay at the favorable value and soft costs. Arizona 5,240
-   (2,184 to 12,310), was 2,184 to 21,822; New Mexico 654 (654 to 1,291). The leave-one-out rule's Portland figure
-   waits on `[review B2]`.
-3. **Tighter ranges by simulation: E7 step 1** (Jacob: a must). Inputs drawn together instead of all-low and
-   all-high corners, with a probability to state.
-4. **Arizona's own values for 2-6 unit buildings: E8 input 4** (Maricopa's and Pima's sales; about 1.5 days).
+**The meeting with Jack, then the plan's order of work.** Every review action is gone through and Ready in
+`planning/plan_v5/notes/2026-11-25_actions_plan_for_jack.md` (Jacob, 2026-11-25 and 26). After the meeting, the
+actions file's Status column is set from what Jack agrees; then, in order: 1. cleanup K1-K10 (for December 1 and the
+public repository on December 7); 2. the Monte Carlo simulation (E7 step 1; 80% ranges, D-159); 3. the blind-test lock
+with the simulated range (December 4 fallback), then the test; 4. the real-fee run (F1) and the building-code test
+(C1); 5. the parking forecast (P1); 6. the paper with all four reforms and the appendix of changes made after results
+(F4). The missing middle range is done (D-158).
 
 `[review B1]` (the blind-test cities, E2 step 2) waits on Jack's and Luke's reply to the 2026-11-24 proposal.
 
