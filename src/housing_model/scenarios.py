@@ -144,6 +144,23 @@ def scenario_homes(eligible_homes, pays_for_itself, setting, shares):
     return newly_allowed_homes(eligible_homes, setting["low"], [1.0] * len(shares))
 
 
+def scenario_homes_high(eligible_homes, pays_for_itself, setting, shares):
+    """The high case of scenario_homes (D-158): the high rate where the typical project pays, the low rate elsewhere.
+
+    The same rule as the central case, so the range moves only the rate, not which counties build.
+
+    Args:
+        eligible_homes: Single-family homes the reform newly reaches.
+        pays_for_itself: True, False or None.
+        setting: The uptake parameter ({"value", "low", "high"}).
+        shares: The high case's ramp (ramp()).
+
+    Returns:
+        Homes over the horizon.
+    """
+    return scenario_homes(eligible_homes, pays_for_itself, {"value": setting["high"], "low": setting["low"]}, shares)
+
+
 def net_public_cost_of_fee_cut(baseline_homes, extra_homes, saving, fee_still_paid=None):
     """Fees the public forgoes over the horizon, net (D-132).
 

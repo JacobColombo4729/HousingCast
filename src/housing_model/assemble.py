@@ -298,7 +298,11 @@ def build(raw=None):
     for (label, eligible, setting, pays) in (('ADUs', 'eligible, ADUs', adu, 'ADU pays'), ('2-6 homes', 'eligible, 2-6 homes', mid, '2-6 pays')):
         res[f'{label}, central'] = [scenarios.scenario_homes(e, None if pd.isna(p) else bool(p), setting, shares['central']) for (e, p) in zip(exposure[eligible], exposure[pays])]
         res[f'{label}, low'] = scenarios.scenario_homes(exposure[eligible], False, setting, shares['low'])
-        res[f'{label}, high'] = scenarios.newly_allowed_homes(exposure[eligible], setting['high'], shares['high'])
+        if label == '2-6 homes':
+            best = exposure[f'2-6 room|premium|{SOFT_CASES[0]}']
+            res[f'{label}, high'] = [scenarios.scenario_homes_high(e, None if pd.isna(r) else bool(r >= 0), setting, shares['high']) for (e, r) in zip(exposure[eligible], best)]
+        else:
+            res[f'{label}, high'] = scenarios.newly_allowed_homes(exposure[eligible], setting['high'], shares['high'])
     for case in ('central', 'low', 'high'):
         res[f'ADUs, {case}'] *= ADU_NEW
     base_h = base['horizon'].reindex(res.index).fillna(0)
@@ -366,9 +370,9 @@ def build(raw=None):
         b = base['horizon'].reindex(e.index).fillna(0)
         def_central = {'ADU': ('eligible, ADUs', adu, 'ADU room'), '2-6': ('eligible, 2-6 homes', mid, '2-6 room')}
         for (label, (eligible, setting, room)) in def_central.items():
-            homes = lambda rate_key=None, value='midpoint', soft=SOFT, ramp_key='value', column=None: (ADU_NEW if label == 'ADU' else 1) * sum((scenarios.newly_allowed_homes(el, setting['high'], scenarios.ramp(ramp_p['high'], HORIZON, FULL_BY)) if rate_key == 'high' else scenarios.scenario_homes(el, False, setting, scenarios.ramp(ramp_p[ramp_key], HORIZON, FULL_BY)) if rate_key == 'low' else scenarios.scenario_homes(el, None if pd.isna(r) else bool(r >= 0), setting, scenarios.ramp(ramp_p[ramp_key], HORIZON, FULL_BY)) for (el, r) in zip(e[eligible], e.get(column or f'{room}|{value}|{soft}', pd.Series(np.nan, index=e.index)))))
+            homes = lambda rate_key=None, value='midpoint', soft=SOFT, ramp_key='value', column=None: (ADU_NEW if label == 'ADU' else 1) * sum((scenarios.scenario_homes_high(el, None if pd.isna(r) else bool(r >= 0), setting, scenarios.ramp(ramp_p['high'], HORIZON, FULL_BY)) if rate_key == 'high' and label == '2-6' else scenarios.newly_allowed_homes(el, setting['high'], scenarios.ramp(ramp_p['high'], HORIZON, FULL_BY)) if rate_key == 'high' else scenarios.scenario_homes(el, False, setting, scenarios.ramp(ramp_p[ramp_key], HORIZON, FULL_BY)) if rate_key == 'low' else scenarios.scenario_homes(el, None if pd.isna(r) else bool(r >= 0), setting, scenarios.ramp(ramp_p[ramp_key], HORIZON, FULL_BY)) for (el, r) in zip(e[eligible], e.get(column or f'{room}|{value}|{soft}', pd.Series(np.nan, index=e.index)))))
             central = homes()
-            for (name, low, high) in (('uptake rate (low / high everywhere)', homes(rate_key='low'), homes(rate_key='high')), (f'soft costs ({SOFT_CASES[2]:.0%} / {SOFT_CASES[0]:.0%})', homes(soft=SOFT_CASES[2]), homes(soft=SOFT_CASES[0])), ("value of new housing (today's / with the premium)", homes(value='today'), homes(value='premium')), (f"ramp's first-year share ({ramp_p['low']} / {ramp_p['high']})", homes(ramp_key='low'), homes(ramp_key='high'))) + ((('ADU cost ratio (1.32 / 0.95)', homes(column='ADU room|cost high'), homes(column='ADU room|cost low')), ('ADU size (875 / 600 sq ft)', homes(column='ADU room|size high'), central)) if label == 'ADU' else ()):
+            for (name, low, high) in (('uptake rate (low everywhere / high, with the favorable value and soft costs)' if label == '2-6' else 'uptake rate (low / high everywhere)', homes(rate_key='low'), homes(rate_key='high', value='premium', soft=SOFT_CASES[0]) if label == '2-6' else homes(rate_key='high')), (f'soft costs ({SOFT_CASES[2]:.0%} / {SOFT_CASES[0]:.0%})', homes(soft=SOFT_CASES[2]), homes(soft=SOFT_CASES[0])), ("value of new housing (today's / with the premium)", homes(value='today'), homes(value='premium')), (f"ramp's first-year share ({ramp_p['low']} / {ramp_p['high']})", homes(ramp_key='low'), homes(ramp_key='high'))) + ((('ADU cost ratio (1.32 / 0.95)', homes(column='ADU room|cost high'), homes(column='ADU room|cost low')), ('ADU size (875 / 600 sq ft)', homes(column='ADU room|size high'), central)) if label == 'ADU' else ()):
                 rows.append({'state': abbr, 'scenario': label, 'input': name, 'low': low, 'central': central, 'high': high})
         fee = lambda key: sum((scenarios.cost_cut_homes(x, BUILDER_SAVING[abbr], v, response[key]) for (x, v) in zip(b, e['fee price, all types'])))
         rows.append({'state': abbr, 'scenario': 'fee cut', 'input': f"supply response ({response['low']} / {response['high']})", 'low': fee('low'), 'central': fee('value'), 'high': fee('high')})

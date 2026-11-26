@@ -24,11 +24,10 @@ which baseline leads is answered by D-157), then one page for Jack and Luke: eac
 decision needed. Claude acts on an item only once it is Agreed or Changed. *Claude drafts; the team decides.*
 
 *Then, in order (Jacob, 2026-11-25):*
-2. **The missing middle range: E5** (Jacob: "unacceptable"; the fee cut's range is now tight and the ADU range
-   reasonable). Arizona 5,240 (2,184 to 21,822). Almost all of the width is the uptake rate: low 0.2 and high 2.7
-   a year per 1,000 newly eligible lots, applied everywhere; every other input moves it only 4,969 to 5,818. The
-   high, 2.7, is Portland's ADUs and middle housing together (R9), so it counts ADUs in a middle-housing rate.
-   First: Portland's middle housing alone (its report breaks units down by type), then the other precedents in E5.
+2. **Done 2026-11-25 (D-158): the missing middle range.** The high uptake is Portland's middle housing alone (1.6;
+   its ADUs were in the old 2.7), applied where projects pay at the favorable value and soft costs. Arizona 5,240
+   (2,184 to 12,310), was 2,184 to 21,822; New Mexico 654 (654 to 1,291). The leave-one-out rule's Portland figure
+   waits on `[review B2]`.
 3. **Tighter ranges by simulation: E7 step 1** (Jacob: a must). Inputs drawn together instead of all-low and
    all-high corners, with a probability to state.
 4. **Arizona's own values for 2-6 unit buildings: E8 input 4** (Maricopa's and Pima's sales; about 1.5 days).

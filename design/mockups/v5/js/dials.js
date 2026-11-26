@@ -66,10 +66,10 @@ const DIALS = (function(){
   }
 
   /** Whether a county's typical project pays for itself at these settings (true, false, or null if it cannot be judged). */
-  function pays(key, c, s, A){
+  function pays(key, c, s, A, valueLift = 1){
     if (key === "adu") { const r = room(c.adu, s.soft, s.size / A.adu_size_square_feet.value); return r == null ? null : r >= 0; }
     const most = homesThatFit(c, s, A);
-    const rooms = Object.entries(c.sizes || {}).filter(([h]) => +h <= most).map(([, p]) => room(p, s.soft)).filter(r => r != null);
+    const rooms = Object.entries(c.sizes || {}).filter(([h]) => +h <= most).map(([, p]) => room(p && p.value != null ? {...p, value: p.value * valueLift} : p, s.soft)).filter(r => r != null);
     return rooms.length ? Math.max(...rooms) >= 0 : null;
   }
 
@@ -130,10 +130,13 @@ const DIALS = (function(){
         const fits = key === "adu" || homesThatFit(c, s, A) >= 2;
         const eligible = fits ? (key === "adu" ? aduEligible(ST, c, s.cities_over) * s.share_new : c.eligible_mid * s.reach) / 1000 : 0, p = fits ? pays(key, c, s, A) : null;
         paysBy[f] = p;
+        const pBest = key === "mid" && fits ? pays(key, c, {...s, soft: Math.min(s.soft, A.soft_cost_share.low)}, A, c.value_lift_high || 1) : null;
         let total = 0; countyYears[f] = [];
         for (let t = 0; t < H; t++) {
           const mid = p === true ? eligible * s.rate * central[t] : eligible * s.low_rate;
-          years[t].p10 += eligible * U.low; years[t].p50 += mid; years[t].p90 += eligible * U.high * high[t]; total += mid; countyYears[f].push(mid);
+          // The best case for 2-6 units (D-158): the high rate where the project pays at the favorable value and soft costs.
+          const top = key === "adu" || pBest === true ? eligible * U.high * high[t] : eligible * s.low_rate;
+          years[t].p10 += eligible * U.low; years[t].p50 += mid; years[t].p90 += top; total += mid; countyYears[f].push(mid);
         }
         counties[f] = total;
       }

@@ -1285,6 +1285,16 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy (one entry in the state pack).
 - **Where:** `config/states/AZ.yaml` (`baseline_method`), `src/housing_model/baseline.py`, `tests/test_baseline.py`, `design/build_dashboard_data.py`, `design/mockups/v5/js/policy.js`, `how.js`, `research.js`, `results.js`, docs, notebook 12's findings.
 
+
+### D-158 · The 2-6 unit high uptake: Portland's middle housing alone, as a consistent best case
+- **Date:** 2026-11-25 · **Decided by:** Jacob · **Revises:** D-133 (the high rate), D-132 (the high case's rule)
+- **Decision:** `middle_housing_uptake` high is 1.6 a year per 1,000 newly eligible single-family homes, Portland's middle housing alone (about 840 of its 1,400 units, August 2021 to June 2024; read from R9 p13's chart, checked against p16; notebook 6). It was 2.7, Portland's ADUs and middle housing together. The high case now keeps the central case's rule: the high rate where the typical project pays for itself, judged at the favorable value (the new-unit premium) and soft costs (20%), and the low rate elsewhere (`scenarios.scenario_homes_high`). ADUs are unchanged.
+- **Why:** Jacob judged the 2-6 range (2,184 to 21,822) unacceptable. Almost all of its width was the uptake rate, and its high end had two faults: it counted ADUs in a middle-housing rate, and it applied that rate to every lot, including where the model says projects do not pay. Judging which projects pay at central settings in the high case (first tried) left New Mexico at 654 to 654, a range that claimed certainty; the best case uses the favorable settings throughout.
+- **What it changes:** Arizona's 2-6 units 5,240 (2,184 to 12,310), was 2,184 to 21,822; New Mexico 654 (654 to 1,291), was 654 to 6,529. Central results, the fee cut and ADUs unchanged; the ranking is unchanged.
+- **Alternatives considered:** 1.2 (also leaving out cottage clusters, which can exceed six units); Portland's built-up level in 2023 and early 2024 (about 2.5), which would match a "built-up" reading of the rate but not how the central rate (Minneapolis, a window average) was set; the high rate everywhere (as before).
+- **Reversibility:** easy (one parameter and one line in notebook 12).
+- **Not changed:** the leave-one-out rule (LOO-PRECEDENT) still uses Portland's combined rate; changing it waits on the team's decision on `[review B2]`.
+- **Where:** `config/parameters.yaml`, `src/housing_model/scenarios.py`, `tests/test_scenarios.py`, notebooks 6 and 12, `assemble.py`, `design/export_scenarios.py`, `design/mockups/v5/js/dials.js`, `how.js`, `research.js`, `policy.js`, docs.
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

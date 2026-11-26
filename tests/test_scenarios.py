@@ -65,6 +65,13 @@ class ScenarioHomesTests(unittest.TestCase):
         self.assertAlmostEqual(scenarios.scenario_homes(10_000, False, SETTING, shares), 10 * 0.44 * 5)
         self.assertAlmostEqual(scenarios.scenario_homes(10_000, None, SETTING, shares), 10 * 0.44 * 5)
 
+    def test_high_case_keeps_the_pays_rule(self):
+        shares = [0.25, 0.5, 0.75, 1.0, 1.0]
+        setting = {"value": 0.8, "low": 0.2, "high": 1.6}
+        self.assertAlmostEqual(scenarios.scenario_homes_high(10_000, True, setting, shares), 10 * 1.6 * 3.5)
+        self.assertAlmostEqual(scenarios.scenario_homes_high(10_000, False, setting, shares), 10 * 0.2 * 5)
+        self.assertAlmostEqual(scenarios.scenario_homes_high(10_000, None, setting, shares), 10 * 0.2 * 5)
+
     def test_net_public_cost(self):
         # $25,000 off 1,000 baseline homes, 50 added homes that pay the other $25,000.
         self.assertEqual(scenarios.net_public_cost_of_fee_cut(1_000, 50, 25_000), 23_750_000)

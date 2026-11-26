@@ -230,10 +230,10 @@ parameters:
   middle_housing_uptake:
     value: 0.8
     low: 0.2
-    high: 2.7
+    high: 1.6
     unit: new homes in 2-6 home buildings a year per 1,000 newly eligible single-family homes, once uptake has built up
     label: Estimated
-    source: "D-133. Central: Minneapolis, homes in duplexes and triplexes after its 2020 reform (R2 p5, notebook 6). High: Portland, ADUs and middle housing together (R9 p5). Low: the central rate times the first-year share (0.25), the early level, kept where projects do not pay for themselves (D-132)."
+    source: "D-133, D-158. Central: Minneapolis, homes in duplexes and triplexes after its 2020 reform (R2 p5, notebook 6). High: Portland, middle housing alone (about 840 of its 1,400 units, Aug 2021 to Jun 2024; R9 p13, checked against p16; notebook 6), applied, like the central, only where projects pay for themselves (D-158). Was 2.7, Portland's ADUs and middle housing together. Low: the central rate times the first-year share (0.25), the early level, kept where projects do not pay for themselves (D-132)."
     why: "How fast small builders use newly legal 2-6 home buildings. Where they do not pay for themselves (notebook 11), a county gets the low rate."
 
   uptake_ramp_first_year_share:
