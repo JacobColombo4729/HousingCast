@@ -1,5 +1,8 @@
 # Decisions needed before December 1 (review actions, November 22)
 
+**Superseded (2026-11-25) by `2026-11-25_actions_plan_for_jack.md`.** Two rows below are wrong: B2's check was already
+run (notebook 20, passed narrowly) and S1 was already decided by D-155.
+
 For Jack and Luke, from Jacob. Drafted by Claude on 2026-11-25. Every item below is still **Open** in
 `docs/reviews/ACTIONS_2026-11-22.md`; Claude acts on an item only once its Status there is Agreed, Changed or
 Rejected. Each row gives what has moved since November 22, a recommendation, and the decision needed. Reply with
