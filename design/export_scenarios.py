@@ -52,6 +52,19 @@ def fee_cities(abbr, fips):
     return [c["name"] for c in fees.county_cities(local, fips[2:])] if local else None
 
 
+def house_fee_range(abbr, exposure):
+    """The lowest and highest central fees a new house pays among the state's own cities (notebook 19), or None."""
+    from housing_model import fees, settings
+    local = settings.load_pack(abbr).get("local_fees")
+    if not local:
+        return None
+    home = {name: county for county, names in local.get("counties", {}).items() for name in names}
+    fips = settings.load_pack(abbr)["state"]["fips"]
+    totals = [fees.house_fees(city, exposure.loc[fips + home[key], "construction per house"])["total"]
+              for key, city in local["cities"].items() if key in home]
+    return [clean(min(totals), 0), clean(max(totals), 0)] if totals else None
+
+
 def clean(value, digits=3):
     """A JSON-safe number: None for missing values, floats rounded to digits places."""
     if value is None:
@@ -101,6 +114,7 @@ def main():
         rev = ns["rev"]
         revenue_per_unit = lambda f: {key: [clean(rev.loc[f, f"{label}, construction tax"] + rev.loc[f, f"{label}, fees paid"]), clean(rev.loc[f, f"{label}, property tax a year"])]
                                       for key, label in (("fee", "Fee cut"), ("mid", "2-6 homes"), ("adu", "ADUs"))}
+        params_value = lambda key: ns["params"]["new_home_value_share_of_premium"][key]
         counties, unattributed = {}, None
         pl = ns["places"]
         pl = pl[(pl["fips"].notna()) & pl["population"].notna() & pl["single-family homes"].notna()]
@@ -126,6 +140,8 @@ def main():
                            "mid_best_size_after_fees": clean(c.get("2-6 best size after fees")),
                            "fee_cities": fee_cities(abbr, f),
                            "mid_fees": {str(h): clean(c.get(f"fees, {h} homes")) for h in range(2, 7) if c.get(f"fees, {h} homes") == c.get(f"fees, {h} homes")},
+                           # The favorable value as a multiple of the central one, for the best case's test of which projects pay (D-158).
+                           "value_lift_high": clean((1 + params_value("high") * (c["new-unit premium"] - 1)) / (1 + params_value("value") * (c["new-unit premium"] - 1)), 6),
                            "mid_best_size": clean(c.get("2-6 best size")), "values_from": c.get("HMDA from") if isinstance(c.get("HMDA from"), str) else None,
                            "adu_homes": clean(res.loc[f, "ADUs, central"]), "mid_homes": clean(res.loc[f, "2-6 homes, central"]),
                            "fee_homes": clean(res.loc[f, "Fee cut, central"]), "baseline": clean(res.loc[f, "baseline, 5 years"]),
@@ -158,6 +174,9 @@ def main():
         out["states"][fips] = {"abbr": abbr, "rough": bool(ns["packs"][abbr].get("rough")),
                                # Whether the state pack adds its own revenue rules (a construction sales tax, its own property tax formula).
                                "own_revenue": bool(ns["packs"][abbr].get("revenue")),
+                               # What a new house pays in fees in the state's own cities (lowest and highest city, central case),
+                               # beside the challenge's $50,000 benchmark (notebook 19); None without local fees.
+                               "house_fees": house_fee_range(abbr, exposure),
                                # What the state already spends per new unit it helps build, for scale beside the fee cut (E11 step 3b).
                                "spending_context": [{**c, "per_unit": clean(c["dollars"] / c["units"])} for c in ns["packs"][abbr].get("spending_context", [])], "baseline": clean(totals["baseline, 5 years"]), "scenarios": scenarios, "counties": counties,
                                # The challenge's fee per home and the share cut, from the state pack (Project tab).

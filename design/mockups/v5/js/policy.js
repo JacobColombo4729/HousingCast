@@ -16,7 +16,7 @@ const POLICY = (function(){
   // Past reforms the model's uptake rates and ramp come from (Research, "How we calculated these numbers"; notebooks 3, 4 and 6).
   const PRECEDENTS = {"06": "California's ADUs after its 2020 law (the high ADU uptake rate; the first-year ramp)",
     "27": "Minneapolis after its 2020 reform (the central 2-6 unit uptake rate)",
-    "41": "Portland after its 2021 reform (the high 2-6 unit uptake rate)",
+    "41": "Portland after its 2021 reform (its middle housing alone sets the high 2-6 unit uptake rate)",
     "53": "Seattle's ADUs after its 2019 reform (the first-year ramp)"};
   // Every other state runs rough from national data (data/rough/, built by scripts/build_rough_states.sh):
   // its files load only when it is picked.
@@ -221,7 +221,7 @@ const POLICY = (function(){
   }
   /** The net public cost per added unit at these settings, after what the added units pay back in five years (E11). */
   const netLine = m => !m || m.net_per_extra_home==null ? "" : m.net_per_extra_home>0
-    ? ` · net public cost about $${fmt0(Math.round(m.net_per_extra_home/1000)*1000)} per added unit`
+    ? ` · net public cost about $${fmt0(Math.round(m.net_per_extra_home/1000)*1000)} per added unit (most of the cut goes to units that would be built anyway)`
     : ` · pays the public back about $${fmt0(Math.round(-m.net_per_extra_home/100)*100)} per added unit`;
   function drawHeadline(){
     const base=M.stateBaseLevel(), [lo,hi]=M.stateBaseRange(), money=v=>(v<0?"−$":"$")+fmt0(Math.abs(v));

@@ -57,11 +57,15 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
   /** Draw one scenario card: central added units, a range bar, and the cash value lines. */
   function card(s, max, stateName, st){
     const W = 260, x = v => 10 + (W - 20) * v / max;
-    const cost = s.key === "fee" ? `${money(Math.round(s.cost_per_extra_home / 1000) * 1000)} of fees forgone per added unit permitted (${big(s.public_cost)} over five years)` : "Little direct cost to the public";
+    const cost = "Little direct cost to the public";
+    // The fee cut leads with its cost per added unit; its total is labelled as what it is: fees cities forgo under the
+    // challenge's benchmark, an upper bound (every unit permitted anyway gets the cut, each charged a house's full fee).
+    const real = st && st.house_fees ? ` ${esc(stateName)}'s own cities charge a new house ${money(Math.round(st.house_fees[0] / 100) * 100)} to ${money(Math.round(st.house_fees[1] / 100) * 100)}.` : "";
+    const forgone = s.key === "fee" ? `${big(s.public_cost)} over five years at the challenge's ${money(st ? st.fee.benchmark : 50000)} benchmark. An upper bound: every unit permitted anyway gets the cut, each charged a house's full fee, and it is mostly city revenue moving to builders, landowners and buyers, not money lost.${real}` : "";
     // What the added units pay back within the five years (E11), by the streams the state has.
     const parts = [s.construction_tax > 0 && "construction sales tax", "property tax", s.fees_paid > 0 && "city fees"].filter(Boolean).join(", ");
     const net = s.net_per_extra_home == null ? "" : s.net_per_extra_home > 0
-      ? `${money(Math.round(s.net_per_extra_home / 1000) * 1000)} per added unit (${big(s.net_cost)})`
+      ? `about ${money(Math.round(s.net_per_extra_home / 1000) * 1000)} per added unit`
       : `pays back about ${money(Math.round(-s.net_per_extra_home / 100) * 100)} per added unit`;
     return `<div class="card" style="position:relative"><h3>${esc(s.label)}</h3>
       <button class="scopebtn" aria-expanded="false" aria-label="Where this reform applies in ${esc(stateName)}">Where it applies ▾</button>
@@ -71,9 +75,13 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
         <line x1="${x(s.low)}" x2="${x(s.high)}" y1="14" y2="14" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" opacity=".35"/>
         <circle cx="${x(s.central)}" cy="14" r="6" fill="var(--accent)"/></svg>
       <div class="dek">Range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</div>
-      <p><b>Public cost:</b> ${cost}</p>
+      ${s.key === "fee"
+        ? `<p><b>Net cost to the public:</b> ${net}, after what the added units pay back within five years. It is large because most of the cut goes to units that would be built anyway, and it does not depend on the fee level. Like the total, it is city revenue moving to builders, landowners and buyers, not money lost.</p>
+      <p><b>Fees cities forgo:</b> ${forgone}</p>
+      <p><b>Paid back within five years:</b> ${big(s.revenue)} (${parts})</p>`
+        : `<p><b>Public cost:</b> ${cost}</p>
       <p><b>Paid back within five years:</b> ${big(s.revenue)} (${parts})</p>
-      <p><b>Net to the public:</b> ${net}</p>
+      <p><b>Net to the public:</b> ${net}</p>`}
       ${s.key === "fee" && spendingScale(st, s.net_per_extra_home, stateName) ? `<p class="dek"><b>For scale:</b> ${spendingScale(st, s.net_per_extra_home, stateName)}</p>` : ""}
       <p><b>Property taxes added back:</b> at least ${big(s.taxes_a_year)} a year once built</p>
       <p><b>Developer:</b> ${s.key === "fee" ? money(s.developer_per_home) + " saved per unit permitted" : (s.developer_per_home >= 0 ? money(s.developer_per_home) + " of room per unit" : money(-s.developer_per_home) + " short per unit") + " (typical county, after soft costs)"}</p>
@@ -228,7 +236,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
       </tbody></table><p class="dek">Every assumption, with its source and range, is in the project's assumptions file; the bars above show which move the results most.</p></div>
       <div><h3>What these numbers cannot tell you</h3><ul>
       <li><b>Rents, prices and who benefits.</b> The model counts housing units permitted, not whether rents fall or who moves in.</li>
-      <li><b>Net public cost.</b> What the added units pay within the five years is netted: city fees, property tax and, where the state has one (Arizona), construction sales tax. It is gross of the cost of services new housing needs (schools, roads, water), which is not counted.</li>
+      <li><b>Net public cost.</b> What the added units pay within the five years is netted: city fees, property tax and, where the state has one (Arizona), construction sales tax. It is gross of the cost of services new housing needs (schools, roads, water), which is not counted. The fee cut's total of fees forgone is an upper bound: it charges every unit the challenge's benchmark fee, above what Arizona's cities charge, and it is mostly city revenue that moves to builders, landowners and buyers.</li>
       <li><b>Exact numbers.</b> The zoning reforms' ranges are wide: uptake rests on a few places' experience.</li>
       <li><b>Rural counties.</b> Where a county has little data, state figures stand in, and its result is less certain.</li>
       <li><b>5 and 6 unit buildings</b> are estimated from the trend across 2 to 4, not measured.</li>
