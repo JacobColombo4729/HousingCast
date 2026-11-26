@@ -1295,6 +1295,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Reversibility:** easy (one parameter and one line in notebook 12).
 - **Not changed:** the leave-one-out rule (LOO-PRECEDENT) still uses Portland's combined rate; changing it waits on the team's decision on `[review B2]`.
 - **Where:** `config/parameters.yaml`, `src/housing_model/scenarios.py`, `tests/test_scenarios.py`, notebooks 6 and 12, `assemble.py`, `design/export_scenarios.py`, `design/mockups/v5/js/dials.js`, `how.js`, `research.js`, `policy.js`, docs.
+
+### D-159 · Forecast ranges stay at 80%, with the reason stated
+- **Date:** 2026-11-26 · **Decided by:** Jacob · **Confirms:** D-025 (the pre-registered 80% range)
+- **Decision:** every forecast range (the baseline's and the reforms', from the Monte Carlo simulation once it is built: its 10th to 90th percentile) stays an 80% range, one band only. The reason is stated wherever ranges are explained (Research, How we calculated). Estimated parameters keep the interval their rules registered (the supply response's 90% interval, D-156).
+- **Why (the defence):** these are forecast ranges, not tests of whether an effect exists. 95% is the convention for confidence intervals, where the aim is to rule out chance before claiming an effect; for forecasts, 80% is a standard level (with 95%, one of the two that widely used forecasting software, such as R's forecast package, shows by default), because it gives the band a planner can act on, where a 95% range is about 1.5 times as wide. It was fixed before any result was seen (pre-registration v1.0, 2026-11-11). And it can be checked: with about a dozen past forecasts per place, the backtests can tell whether a range holds about 80% of the time, which they could not do at 95%, where a good range should miss less than once.
+- **Alternatives considered:** 95% across the board (chosen first the same day, then reversed by Jacob: harder to verify, wider, and a change after results); 90%; a 95% band with an 80% band inside it (too complicated).
+- **Reversibility:** easy (one setting in the simulation and the baseline).
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

@@ -23,6 +23,11 @@ Jacob's decisions (2026-11-25), from the November 24 proposal
 | Lock | **Public lock, then tell the team.** Claude writes the predictions file and fills ADU-CHECK in `config/preregistration.yaml`; it is committed; Jacob pushes it to GitHub (a public timestamp) and emails Jack and Luke the commit link. Only then are Scottsdale's permit data downloaded or opened. Recorded as a decision and disclosed (F4). | Replaces "Jack confirms the file" with a timestamp anyone can check, so the test does not wait on a reply. Choices cannot change after the data are seen; a teammate's alternative can only be added as a second, labelled check. |
 | Sources | Jacob checks R85-R92 (Scottsdale's code, the ARCHES brief, the data-portal pages) before the lock. | They are still marked "not yet checked: do not cite" (D-112). |
 
+**When (Jacob, 2026-11-26):** after the simulation, so the predicted range for Scottsdale is the simulated 80% range,
+the range the model actually publishes, not today's all-low and all-high corners. Until the lock, nobody downloads or
+opens Scottsdale's permit records (hard rule 4, extended to Scottsdale). Fallback: if the simulation is not done by
+December 4, lock with today's ranges and say so.
+
 **For Jack:** agree to the public lock in place of his confirmation, or confirm the file himself at the meeting.
 
 ## B2. A check that can run now: Ready (done)
@@ -63,8 +68,9 @@ mostly on infill and small multifamily); cost per space (UCLA R5 p11, $29,000 st
 surface space $1,100-$1,800, notebook 5; paving still to find). Outside check: Terner's Tucson result, compared,
 never tuned to.
 
-**Order (sequential, Jacob 2026-11-25):** 1. the blind-test lock (the review's condition); 2. the simulation, for
-the three current reforms; 3. parking, start to finish (evidence, forecast, added to the simulation, dashboard and
+**Order (sequential, Jacob 2026-11-25; the simulation first after the proposals are finished, Jacob 2026-11-26):**
+1. the simulation, for the three current reforms; 2. the blind-test lock, with the simulated range (the review's
+condition for parking); 3. parking, start to finish (evidence, forecast, added to the simulation, dashboard and
 Research); 4. the paper with all four reforms. Jacob may note easy sources (cities' current minimums) during step 2.
 
 ## The simulation (queue E7 step 1; settles K7, feeds F3): Ready
@@ -79,7 +85,7 @@ before parking (P1's order).
 | Draws per run | **One draw per input per run for the whole state**, not one per county: the uncertainty is about the parameter, which applies everywhere; county-by-county draws would cancel out and make ranges falsely tight. |
 | Forecast error | **The baseline's own error is added**, drawn from its measured backtest misses (Arizona's method typically misses by about 0.34 on its counties; the statewide misses measured the same way). The fee cut's added units scale with the baseline, so it belongs in its range. |
 | Inputs moving together | Independent, except value and rent, which one value setting already drives together. Stated as a simplification. |
-| Range reported | The middle 80% of runs, the target the backtests measure against (F3), so the claim can be checked. |
+| Range reported | **80%, one band** (Jacob, 2026-11-26; D-159): the 10th to 90th percentile of runs, the pre-registered level, with the reason stated (below). |
 | Comparing reforms | One line such as "the fee cut adds more units than 2-6 buildings in X% of runs". |
 | Draws and seed | 10,000, with the seed already in `config/preregistration.yaml` (20261216). K7: keep the seed. |
 | Simulator | The same draws in the page (about 2,000, instant), so its range matches the engine; the existing test checks they agree. |
@@ -87,6 +93,26 @@ before parking (P1's order).
 
 **Expected effect:** the zoning ranges narrow (all inputs at their extremes together is rare). The fee cut's range
 likely **widens**, because the land share and the baseline's error come in; that is the honest range.
+
+**Why 80% and not 95% (D-159), to state in Research and How we calculated:** these are forecast ranges, not tests of
+whether an effect exists. 95% is the convention for confidence intervals, where the aim is to rule out chance before
+claiming an effect; for forecasts, 80% is a standard level (with 95%, one of the two that widely used forecasting
+software, such as R's forecast package, shows by default), because it gives the band a planner can act on; a 95%
+range is about 1.5 times as wide. It was fixed before any result was seen (pre-registration, November 11), and it can
+be checked: with about a dozen past forecasts per place, the backtests can tell whether a range holds about 80% of the
+time, which they could not at 95%. The supply response keeps its registered 90% interval (an estimate, not a
+forecast).
+
+**Where it appears (with the simulation):**
+- *Full defence:* Research, where the ranges are first explained (section 4.6, beside the judging rules) and in 7.1
+  with the backtest coverage; How we calculated, a new "Ranges" row (how the simulation builds them, the 80% level and
+  why); `docs/MODEL_AND_ASSUMPTIONS.md`.
+- *One line:* "80% range: the actual should land inside about four times in five. 80% is the usual level for
+  forecasts; 95% is for testing whether an effect exists." In the Simulator's chart legend (now "Shaded: 80% range")
+  and its baseline panel; as a hover note on "range" in the Home and Results cards and the Simulator's headline;
+  `docs/POLICY_SCENARIO_COMPARISON.md` and the README.
+- *Label only:* every place a range is shown says "80% range", not "range" (Home and Results cards, the Simulator's
+  headline and context line).
 
 **To disclose (F4):** the ranges' method changes after results were seen; if the ranking rule uses "leads in X% of
 runs", that is a change too.
@@ -129,11 +155,85 @@ Wherever the net cost per added unit appears (Results fee card, the Home summary
 Rule 3, How we calculated), one short line now says why it is large: most of the cut goes to units that would be
 built anyway, it does not depend on the fee level, and it is city revenue moving to builders, landowners and buyers.
 
-## Items to go through
+## F3. One headline baseline: Ready
 
-| Item | Status |
+**Which baseline leads: settled (D-157).** Arizona's own method (the fading trend, 236,474 units over five years)
+is the headline; the national method (282,635) is shown dotted with one sentence (Research Table 8).
+
+**Range coverage (Jacob, 2026-11-26): the simulation replaces today's ranges; no separate shortfall edits.** Each
+range aims to hold what happens 80% of the time (D-159).
+In past tests the current ranges fell short: a county's own past forecasts 37-55%, pooled across counties 70-87%, the
+statewide range we report 64-75%, all on the national method. Research section 7.1 already states this, which meets
+the review's "coverage stated against its target" for now. The plan:
+1. No interim edits: the simulation replaces today's ranges within days, so wording about the old ranges' shortfall
+   would be rewritten at once.
+2. The simulation draws the baseline's error from its measured misses, sizing the range to past errors.
+3. Then test how often the simulated ranges, including Arizona's own method's, hold the actual in the backtest, and
+   state that coverage beside the 80% target wherever a range is shown (Research 7.1, the Simulator's baseline
+   panel, How we calculated). If it falls short, say so.
+
+## F4. Disclose changes made after results were seen: Ready
+
+**Plan (Jacob, 2026-11-26):** list every change that seeing a result prompted, not only the three the review names,
+in a short appendix table in Research, with one sentence in Methods pointing to it ("Some modelling choices were
+revised after we saw results; Appendix X lists each, what prompted it, and how it moved the results"). Claude drafts;
+Jacob edits.
+
+**Rule for what goes in:** was the change prompted by seeing a result? If yes, it is listed. Changes from new
+evidence or a planned step are not, though two are named as done right: the measured supply response (its rule was
+committed before the run) and the simulation (planned in the first pre-registration).
+
+**Written in plain words, never decision numbers** (Jacob: a judge will not look them up). Each row says what changed,
+what prompted it and how it moved the results. Draft rows (effects to be filled from the notebooks when written):
+
+| What changed | What prompted it | Effect |
+| --- | --- | --- |
+| The baseline: a fading-trend method was added, then one method was chosen for every state (each county's average over its last three years, held steady) | How each method's past forecasts did against what actually happened, across every county | The national baseline used for every state |
+| Arizona uses its own baseline method (the fading trend) instead of the national one | Its past forecasts missed least on Arizona's own counties | Arizona's five-year baseline 282,635 to 236,474 units; the fee cut 6,678 to 5,680 |
+| The rule for calling a reform "the leader" (its low estimate must beat every other reform's central estimate) | Written after Arizona's results were known | Arizona has no clear leader under the rule; the ranking at central settings is given |
+| The fee cut's saving is measured against each building type's price, never below its cost to build | Counties where the estimated value fell below the cost to build, which made the saving look too large (Apache's read as a 33% cut) | To fill from notebook 12 |
+| The high uptake for 2-6 unit buildings uses Portland's middle housing alone, applied only where projects pay in the best case | The range looked too wide; checking it showed Portland's figure also counted ADUs, and the high rate was applied even where projects do not pay | Arizona's 2-6 high end 21,822 to 12,310 units |
+
+## C1. Building codes, not zoning, as the block on middle housing: Ready
+
+**Plan (Jacob, 2026-11-26):** agree, as a **sensitivity test regardless of what it shows** (the cost ratio without the
+code is our assumption, not measured). The model's building cost per unit jumps at three units (0.44 of a new house
+for a duplex, 0.63 for 3-4 units), measured from permits before HB 2721; part of the jump is likely the building code
+(commercial code and fire sprinklers at three or more units), which A.R.S. 9-462.13 now bars for middle housing in
+cities of 75,000 or more. The test sets the 3-4 unit cost ratio to the duplex's only where the law applies (the
+covered cities' lots, from the shares the 2-6 scenario already computes), reruns whether projects pay, and reports
+which counties flip. A notebook and a short results note, labelled a test, not a forecast. About half a day to a day,
+after the simulation and before the paper.
+
+**Where it shows (Jacob):** the Home tab and Research, possibly elsewhere (Results, the Pro Forma). If triplexes start
+to pay, the finding is that the barrier is partly the building code, which Arizona has begun to remove; if not, an
+obvious objection is ruled out.
+
+## K1-K10. Cleanup before the repository is public: Ready (Jacob, 2026-11-26)
+
+| Item | Plan |
 | --- | --- |
-| F3. One headline baseline | To discuss |
-| F4. Disclose changes made after results were seen | To discuss |
-| C1. Building codes, not zoning, as the block on middle housing | To discuss |
-| K1-K10. Cleanup before the repository is public | To discuss |
+| K1 | Reword the disclosure to match practice: "The full test suite runs before every commit, by the pre-commit hook or, where the hook was skipped, by hand in parts, and again on every push." (Many commits skipped the hook because the full suite exceeds the AI tool's time limit; the tests were run by hand in parts.) |
+| K2 | Regenerate the software bill of materials and add its check to the test script. |
+| K3 | Remove the sponsor's name from the About page (the Official Rules bar its use). |
+| K4 | Remove the email line from the records-request note. It is a city's public records address, so git history is left alone (cleaning history would need Jack's approval). |
+| K5 | Claude reads each of the seven terms pages (League of Arizona Cities and Towns, Mesa, Tempe, FHFA land prices, California HCD, the Maricopa Assessor, Freddie Mac) and drafts the table: the page, what it allows, the quoted clause. A person confirms each row against the page (a few minutes each), as for any AI-found source. |
+| K6 | Generate the hand-typed figures in the page code from the data, with a test comparing them. |
+| K7 | Keep the seed (the simulation uses it); no interim relabelling, since the simulation replaces today's ranges. |
+| K8 | State the county permit years as 2000-2025 everywhere. |
+| K9 | Claude drafts the README team section, the data provenance placeholders and a deployment note; Jacob, Jack and Luke each edit their own line. |
+| K10 | Update the 11 requirement checks that now pass but show an old status. |
+
+## The order of work, once agreed
+
+Every item above is Ready (gone through by Jacob, 2026-11-25 and 26). After the meeting, the actions file's Status
+column is set from what Jack agrees, and the work goes in this order:
+
+1. **Cleanup for December 1 and the public repository (December 7):** K1-K10 (K5 needs a person to confirm Claude's
+   readings; K9 needs each person's own line).
+2. **The Monte Carlo simulation** (80% ranges, the reason stated; the fee cut's cost per added unit as a range, F2;
+   the backtest coverage of the new ranges, F3).
+3. **The blind-test lock** with the simulated range (B1; fallback December 4 with today's ranges), then the test.
+4. **The fee analysis finished:** the real-fee run beside the benchmark (F1); the building-code test (C1).
+5. **The parking forecast** (P1), start to finish.
+6. **The paper** with all four reforms, including the appendix of changes made after results were seen (F4).
