@@ -228,7 +228,7 @@ const POLICY = (function(){
     document.getElementById("headline").innerHTML = selected.map(k=>{ const t=RES[k].total;
       return `<div class="hl-row"><div class="hl-num" style="color:var(${INFO[k].color})">+${fmt0(r50(t.p50))}</div><div class="hl-txt"><b>${esc(longName(k))}</b> · range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}${netLine(RES[k].money)}</div></div>`; }).join("");
     const a=RES[active].total.p50/H;
-    document.getElementById("context").innerHTML = `Under current law ${esc(st().name)} permits about <b>${fmt0(r50(base))}</b> housing units a year in ${O}-${END} (range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}, ${REAL}). ${esc(longName(active))} adds about <b>${fmt0(r50(a))}</b> a year (<b>+${(a/base*100).toFixed(1)}%</b>).`;
+    document.getElementById("context").innerHTML = `Under current law ${esc(st().name)} permits about <b>${fmt0(r50(base))}</b> housing units a year in ${O}-${END} (range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}, ${REAL}). ${esc(M.recordNote())} ${esc(longName(active))} adds about <b>${fmt0(r50(a))}</b> a year (<b>+${(a/base*100).toFixed(1)}%</b>).`;
     const brk=selected.length>1 && showBracket && chartMode!=="total", bb=document.getElementById("bracketbox");
     document.getElementById("bracketctl").classList.toggle("hidden", selected.length<2 || chartMode==="total");
     if(brk){ const l=d3.max(selected,k=>RES[k].total.p50), h=d3.sum(selected,k=>RES[k].total.p50);

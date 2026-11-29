@@ -26,8 +26,13 @@ const MODEL = (function(){
   const stateBaseline = y => d3.sum(TYPES, t=>st.baseline.types[t].path[y-ORIGIN]);
   /** The state's average baseline a year. */
   const stateBaseLevel = () => d3.mean(fut(), stateBaseline);
-  /** The state's baseline range a year (10th to 90th percentile, D-120). */
-  const stateBaseRange = () => [d3.sum(TYPES,t=>st.baseline.types[t].low), d3.sum(TYPES,t=>st.baseline.types[t].high)];
+  /** The state's record year beside its range; the sentence on why the range's top is above it when it is (review M1). */
+  const recordNote = () => { const r=st.baseline.record; if(!r) return "";
+    return st.baseline.above_record || `${st.name}'s record is ${fmt0(r.homes)} housing units (${r.year}).`; };
+  /** The state's baseline range a year (10th to 90th percentile, D-120), from the statewide total's past misses (review M1);
+   *  states built before that fall back to adding the types' ranges. */
+  const stateBaseRange = () => st.baseline.total ? [st.baseline.total.low, st.baseline.total.high]
+    : [d3.sum(TYPES,t=>st.baseline.types[t].low), d3.sum(TYPES,t=>st.baseline.types[t].high)];
   /** A place's share of its county's permits in 2021-2025, to split county numbers among places. */
   function placeShare(pl){ const c=st.counties[pl.county]; if(!c) return 0; const tot=d3.sum(c.permits.slice(-5)); return tot ? d3.sum(pl.permits.slice(-5))/tot : 0; }
   const placeBaselineYear = (pl,y) => baselineYear(pl.county,y)*placeShare(pl);
@@ -43,5 +48,5 @@ const MODEL = (function(){
 
   return {S, H, YEARS, setState,
     get st(){ return st; }, get COUNTY_IDS(){ return COUNTY_IDS; }, get PLACES(){ return PLACES; },
-    fut, yi, baseLevel, baselineYear, stateBaseline, stateBaseLevel, stateBaseRange, placeBaselineYear, placeBaseLevel};
+    fut, yi, baseLevel, baselineYear, stateBaseline, stateBaseLevel, stateBaseRange, recordNote, placeBaselineYear, placeBaseLevel};
 })();

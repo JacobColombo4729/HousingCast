@@ -64,7 +64,7 @@ RENDER.home = function(){
   ${R ? `<section>
     <div class="kicker">The answer for ${esc(D.name)}, ${O}-${END}</div>
     <h2 style="margin:4px 0 6px">Three reforms, each against current law ${REAL}</h2>
-    <p class="sub" style="max-width:820px">Under current law ${esc(D.name)} permits about ${fmt0(r50(base))} housing units a year (a typical year's range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}). Each reform is the challenge's scenario as written; they are compared, not added together.</p>
+    <p class="sub" style="max-width:820px">Under current law ${esc(D.name)} permits about ${fmt0(r50(base))} housing units a year (a typical year's range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}). ${esc(M.recordNote())} Each reform is the challenge's scenario as written; they are compared, not added together.</p>
     <div class="grid cols3" style="margin-top:14px">${byHomes.map(k=>card(S[k])).join("")}</div>
     <div class="card hp-verdict"><div class="kicker">Which delivers the most?</div><p style="margin:6px 0 0">${verdict} <a href="#research/results">How the reforms are judged</a></p></div>
   </section>` : ""}

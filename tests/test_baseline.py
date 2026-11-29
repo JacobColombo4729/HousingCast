@@ -7,6 +7,8 @@ scoring prefers the trend for a steadily growing county and the flat average for
 the same code runs for Arizona and New Mexico from their state packs (skipped without the downloaded data).
 """
 
+import glob
+import json
 import math
 import os
 import tempfile
@@ -136,6 +138,31 @@ class StatewideTests(unittest.TestCase):
                 {"state_fips": "35", "type": "1", "year": 2020, "units": 3}]
         self.assertEqual(baseline.statewide_series(rows), {("04", "1"): {2020: 12}, ("35", "1"): {2020: 3}})
 
+    def test_state_totals_add_every_type(self):
+        rows = [{"state_fips": "04", "type": "1", "year": 2020, "units": 5},
+                {"state_fips": "04", "type": "5+", "year": 2020, "units": 7},
+                {"state_fips": "35", "type": "1", "year": 2021, "units": 3}]
+        self.assertEqual(baseline.state_totals(rows), {("04", "all"): {2020: 12}, ("35", "all"): {2021: 3}})
+
+    def test_record_year(self):
+        self.assertEqual(baseline.record_year({2004: 80, 2005: 90, 2006: 85}), (2005, 90))
+        self.assertEqual(baseline.record_year({2004: 90, 2006: 90}), (2006, 90))
+        self.assertIsNone(baseline.record_year({}))
+
+
+class RecordTests(unittest.TestCase):
+    """A yearly range above the state's record year needs a stated reason (review M1)."""
+
+    def test_refuses_a_top_above_the_record_with_no_reason(self):
+        with self.assertRaises(ValueError):
+            baseline.check_range_against_record(99_000, 90_851, None)
+        with self.assertRaises(ValueError):
+            baseline.check_range_against_record(99_000, 90_851, "  ")
+
+    def test_accepts_a_reason_or_a_top_below_the_record(self):
+        baseline.check_range_against_record(99_000, 90_851, "Past forecasts missed the rebound after 2009.")
+        baseline.check_range_against_record(80_000, 90_851, None)
+
 
 class CoverageTests(unittest.TestCase):
     """Check the out-of-sample test of the range."""
@@ -180,6 +207,11 @@ class StateTests(unittest.TestCase):
         for row in result["state"]:
             self.assertLessEqual(row["per_year_low"], row["per_year"])
             self.assertLessEqual(row["per_year"], row["per_year_high"])
+        total = result["total"]
+        self.assertLessEqual(total["per_year_low"], total["per_year"])
+        self.assertLessEqual(total["per_year"], total["per_year_high"])
+        self.assertAlmostEqual(total["horizon"], sum(c["horizon"] for c in result["counties"]))
+        self.assertEqual(result["record"]["year"], 2014)  # the series grows every year
 
     # The same code runs for Arizona and New Mexico on the downloaded Census county files.
     def test_arizona_and_new_mexico(self):
@@ -225,3 +257,23 @@ class StateMethodTests(unittest.TestCase):
         nm = baseline.for_state("NM", COUNTY_FILES)
         self.assertEqual(nm["choice"], nm["national_choice"])
         self.assertIsNone(nm["national_check"])
+
+
+class SiteRangeTests(unittest.TestCase):
+    """Every state the site shows keeps its yearly range at or below its record, or says why not (review M1)."""
+
+    def test_site_ranges_against_the_record(self):
+        data = os.path.join(ROOT, "design", "mockups", "v5", "data")
+        files = glob.glob(os.path.join(data, "state_*.js")) + glob.glob(os.path.join(data, "rough", "state_*.js"))
+        self.assertTrue(files)
+        for path in files:
+            with open(path) as f:
+                text = f.read()
+            state = json.loads(text[text.index("] = ") + 4:].rstrip().rstrip(";"))
+            with self.subTest(state=state["abbr"]):
+                base = state["baseline"]
+                self.assertIn("total", base)
+                self.assertLessEqual(base["total"]["low"], base["total"]["central"])
+                self.assertLessEqual(base["total"]["central"], base["total"]["high"])
+                if base["record"] and base["total"]["high"] > base["record"]["homes"]:
+                    self.assertTrue((base.get("above_record") or "").strip())

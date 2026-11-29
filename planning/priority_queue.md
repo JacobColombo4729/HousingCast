@@ -18,12 +18,13 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**M1: the baseline range must be possible** (`docs/reviews/ACTIONS_2026-11-28.md`, Priority 1; Agreed by Jacob,
-2026-11-28, Jack to review). The yearly range tops Arizona's record (107,165 against 90,851 in 2005) because each
-building type's high end is added up and the pooled misses include the post-2009 rebound. Build the range from the
-statewide total's past misses; show the record beside it; a test refuses a range above the record with no reason.
-Then M2-M4 and W1-W5 (by December 1), then the simulation (G4). The plan for Jack:
-`planning/plan_v5/notes/2026-11-28_actions_plan_for_jack.md`. Working rule D-160: one item per branch and pull request.
+**M2: cost per added home as a range** (`docs/reviews/ACTIONS_2026-11-28.md`, Priority 1), then M3 (one model run
+for every number), M4 (the typical county weighted by where homes are built) and W1-W5, by December 1; then the
+simulation (G4). The plan for Jack: `planning/plan_v5/notes/2026-11-28_actions_plan_for_jack.md`. Working rule D-160:
+one item per branch and pull request.
+
+Done 2026-11-28: M1, the baseline range from the statewide total's past misses, with the record year shown beside
+it (notebook 1; Arizona 38,100 to 98,600 a year against its record of 90,851 in 2005, the reason shown on the site).
 
 `[review B1]` (the blind-test cities, E2 step 2) waits on Jack's and Luke's reply to the 2026-11-24 proposal.
 
