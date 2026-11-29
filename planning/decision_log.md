@@ -1302,6 +1302,13 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Why (the defence):** these are forecast ranges, not tests of whether an effect exists. 95% is the convention for confidence intervals, where the aim is to rule out chance before claiming an effect; for forecasts, 80% is a standard level (with 95%, one of the two that widely used forecasting software, such as R's forecast package, shows by default), because it gives the band a planner can act on, where a 95% range is about 1.5 times as wide. It was fixed before any result was seen (pre-registration v1.0, 2026-11-11). And it can be checked: with about a dozen past forecasts per place, the backtests can tell whether a range holds about 80% of the time, which they could not do at 95%, where a good range should miss less than once.
 - **Alternatives considered:** 95% across the board (chosen first the same day, then reversed by Jacob: harder to verify, wider, and a change after results); 90%; a 95% band with an 80% band inside it (too complicated).
 - **Reversibility:** easy (one setting in the simulation and the baseline).
+
+### D-160 · One item per branch and pull request; the pre-commit hook is never skipped
+- **Date:** 2026-11-28 · **Decided by:** Jacob · **Replaces:** D-100 (work directly on main)
+- **Decision:** Adam's hard rule from the November 28 actions file: each item gets its own branch from `main` and is merged by pull request; nothing is committed to `main` directly; the pre-commit hook, which runs the full test suite (`scripts/test.sh`), is never skipped. The suite takes longer than the AI tool's time limit (it did not finish in 175 seconds), so Claude prepares each branch and runs the tests in parts, and Jacob commits (the hook runs), pushes and merges once CI is green. Branch protection on `main` (pull request required, CI check required, no force pushes) is recommended.
+- **Why:** each item is traceable to one pull request, and nothing reaches `main` without the full tests. Since D-100 many commits were made on `main` with the hook skipped and the tests run by hand in parts; the first branch under this rule (pull request #12) fixed two tests those commits had broken (`test_assemble`, notebook 14), which the hook caught.
+- **Alternatives considered:** a shortened hook with the full suite in CI (dropped: CI never runs the notebooks, because the data are not downloaded there, so notebook runs would be checked nowhere); keeping D-100.
+- **Disclosed:** K1 rewords the disclosure to describe the earlier commits and this rule.
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

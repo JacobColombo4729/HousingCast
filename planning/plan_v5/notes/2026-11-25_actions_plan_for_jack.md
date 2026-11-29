@@ -23,6 +23,50 @@ Jacob's decisions (2026-11-25), from the November 24 proposal
 | Lock | **Public lock, then tell the team.** Claude writes the predictions file and fills ADU-CHECK in `config/preregistration.yaml`; it is committed; Jacob pushes it to GitHub (a public timestamp) and emails Jack and Luke the commit link. Only then are Scottsdale's permit data downloaded or opened. Recorded as a decision and disclosed (F4). | Replaces "Jack confirms the file" with a timestamp anyone can check, so the test does not wait on a reply. Choices cannot change after the data are seen; a teammate's alternative can only be added as a second, labelled check. |
 | Sources | Jacob checks R85-R92 (Scottsdale's code, the ARCHES brief, the data-portal pages) before the lock. | They are still marked "not yet checked: do not cite" (D-112). |
 
+**Widened since (Jacob, 2026-11-28): more cities, in two blind tests (the table above is Scottsdale's part).** One city alone is thin. Every city,
+year and rule below is decided and committed before any of its permit records are opened; screening uses each city's
+code and its permit-type or field names only.
+
+*Blind test 1, reforms that newly allowed ADUs (the main test; Jacob, 2026-11-28):* after a reform newly allows ADUs,
+does the model predict the permits that follow? The model treats any such reform the same way (the lots it opens x the
+uptake rate x the ramp from the reform's start), so HB 2720's cities and the local rules of Tucson and Phoenix answer
+the same question.
+
+| City | Reform | Baseline years (before the reform) | Test years |
+| --- | --- | --- | --- |
+| Scottsdale | HB 2720 (2025) | 2022-2024 | 2025 (2026 so far as a labelled check) |
+| Tucson | Its own ADU rule (2022) | 2019-2021 | 2022 and 2024 (2023 is known: 28, the city's 2023 Year in Review) |
+| Phoenix | Its own ADU rule (2023) | 2020-2022 | 2023 (from 2024 on is known: 398 certificates of occupancy, Arizona Republic) |
+
+- Tucson and Phoenix: only if each city's data reach back to their baseline and test years (Tucson's older permit
+  system; a complete Phoenix source), checked from field names only; otherwise that city drops out. Their local rules
+  had their own conditions, which the model does not distinguish, so state-law cities and local-rule cities are also
+  reported separately.
+- Each city: inside its predicted 80% range or not, with actual / middle reported. **The three together:** a correct
+  80% range would put about 2.4 of 3 inside; the test fails only if none lands inside (a correct range would do that
+  less than 1% of the time). With three cities this overall rule is weak, so each city's result is reported on its own
+  and the paper says so.
+- **Cities screened and left out (Jacob, 2026-11-28):** of the HB 2720 cities never checked before, Flagstaff and
+  Yuma allowed rentable ADUs before the law, Surprise and Buckeye allowed ADUs (renting not confirmed), and Peoria
+  (guest houses only) has no confirmed permit data that identifies ADUs. Goodyear is out (free-text descriptions
+  only).
+
+*Blind test 2, where ADUs are built in Phoenix and Tucson (optional, about a day; dropped first if time runs short):*
+in each city, ZIP codes with at least 500 single-family homes and most of their homes inside the city; the model's
+"does an ADU pay here?" score from HUD's small-area rents against the county's building costs (within a city it ranks
+ZIPs by rent), against ADU permits per 1,000 single-family homes in the years ADUs were legal (Tucson 2022-2025,
+Phoenix 2023-2025; 2026 so far as a check). Passes if the scores and permit rates rank together positively at the 5%
+level (one-sided) in both cities; one city is partial. The top third against the bottom third is reported too. Blind
+because only totals were ever recorded; the 61 Phoenix matches in a partial city layer may have shown a few
+addresses, stated in the write-up.
+
+*Not planned:* Goodyear (dropped, Jacob 2026-11-28: no ADU permit type, so a miss could be the word matching rather than the model); Phoenix's and Tucson's 2025 totals (seen, so at most an out-of-sample check, not blind); Queen Creek's
+own 2015 rule (its total since 2015 is known).
+
+**What has been seen, for the record (D17 note, 2026-11-09):** Tucson's 76 casita permits (almost all 2025-2026) and
+28 in 2023; Phoenix's 398 certificates of occupancy since 2024 and 61 matches in a partial layer; Queen Creek's
+"more than 800 since 2015". None of it was used in the model, whose ADU uptake comes from Mesa and Tempe.
+
 **When (Jacob, 2026-11-26):** after the simulation, so the predicted range for Scottsdale is the simulated 80% range,
 the range the model actually publishes, not today's all-low and all-high corners. Until the lock, nobody downloads or
 opens Scottsdale's permit records (hard rule 4, extended to Scottsdale). Fallback: if the simulation is not done by

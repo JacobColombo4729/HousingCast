@@ -18,13 +18,12 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**The meeting with Jack, then the plan's order of work.** Every review action is gone through and Ready in
-`planning/plan_v5/notes/2026-11-25_actions_plan_for_jack.md` (Jacob, 2026-11-25 and 26). After the meeting, the
-actions file's Status column is set from what Jack agrees; then, in order: 1. cleanup K1-K10 (for December 1 and the
-public repository on December 7); 2. the Monte Carlo simulation (E7 step 1; 80% ranges, D-159); 3. the blind-test lock
-with the simulated range (December 4 fallback), then the test; 4. the real-fee run (F1) and the building-code test
-(C1); 5. the parking forecast (P1); 6. the paper with all four reforms and the appendix of changes made after results
-(F4). The missing middle range is done (D-158).
+**M1: the baseline range must be possible** (`docs/reviews/ACTIONS_2026-11-28.md`, Priority 1; Agreed by Jacob,
+2026-11-28, Jack to review). The yearly range tops Arizona's record (107,165 against 90,851 in 2005) because each
+building type's high end is added up and the pooled misses include the post-2009 rebound. Build the range from the
+statewide total's past misses; show the record beside it; a test refuses a range above the record with no reason.
+Then M2-M4 and W1-W5 (by December 1), then the simulation (G4). The plan for Jack:
+`planning/plan_v5/notes/2026-11-28_actions_plan_for_jack.md`. Working rule D-160: one item per branch and pull request.
 
 `[review B1]` (the blind-test cities, E2 step 2) waits on Jack's and Luke's reply to the 2026-11-24 proposal.
 
