@@ -39,7 +39,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from housing_model import baseline, fees, local_layer, projects, revenue, scenarios, settings
+from housing_model import baseline, fees, local_layer, projects, revenue, scenarios, settings, simulation
 from housing_model.ingest import ador_rates, fhfa_land, soc
 from housing_model.ingest.census_permits import read_county_files, read_place_files
 
@@ -47,7 +47,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 # The results build() returns, by the notebook's names for them.
 RESULTS = ("res", "state", "roi", "exposure", "sensitivity", "STATES", "params", "MORTGAGE", "division_sale",
-           "division_acs", "by_type", "SMALL_BUILDING_RATIO", "base", "fee_setting", "BASE_PATH", "BASE_LEVEL", "places", "packs", "DIVISION", "rev")
+           "division_acs", "by_type", "SMALL_BUILDING_RATIO", "base", "fee_setting", "BASE_PATH", "BASE_LEVEL", "places", "packs", "DIVISION", "rev",
+           "sim", "LARGEST")
 
 
 def build(raw=None):
@@ -59,7 +60,8 @@ def build(raw=None):
     Returns:
         A dict of the notebook's results, by the names in RESULTS: "res" (added homes by county and
         scenario), "state" (state totals), "roi" (the cash value by state and scenario), "exposure"
-        (each county's inputs and whether projects pay), "sensitivity" (one input at a time), and the
+        (each county's inputs and whether projects pay), "sensitivity" (one input at a time), "sim"
+        (each reform's simulation percentiles, D-161), "LARGEST" (how often each reform adds the most), and the
         inputs the dashboard shows.
     """
     RAW = Path(raw) if raw else ROOT / "data" / "raw"

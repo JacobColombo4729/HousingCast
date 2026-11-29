@@ -82,6 +82,7 @@ def clean(value, digits=3):
 
 def main():
     """Run the model and write the dashboard's scenario files."""
+    from housing_model import simulation
     ns = run_model()
     res, roi, exposure, sensitivity, state = ns["res"], ns["roi"], ns["exposure"], ns["sensitivity"], ns["state"]
     out = {"built": datetime.date.today().isoformat(),
@@ -104,7 +105,14 @@ def main():
         for key, label, column in (("fee", "Fee cut (SCN-5)", "Fee cut"), ("mid", "2-6 homes (SCN-2)", "2-6 homes"), ("adu", "ADUs (SCN-1)", "ADUs")):
             row = rows[rows["scenario"] == label].iloc[0]
             scenarios.append({"key": key, "label": TITLES[key], "challenge": CHALLENGE[key], "applied": applied[key],
+                              # The simulation's middle and 10th to 90th percentiles (G4, D-161), and the result with every input
+                              # central with each percentile as a multiple of it, which the Simulator applies to its dials' result.
                               "central": clean(totals[f"{column}, central"]), "low": clean(totals[f"{column}, low"]), "high": clean(totals[f"{column}, high"]),
+                              "inputs_central": clean(totals[f"{column}, inputs central"]),
+                              "sim": {k: clean(v, 6) for k, v in simulation.ratios(
+                                  {"p10": totals[f"{column}, low"], "p50": totals[f"{column}, central"], "p90": totals[f"{column}, high"]},
+                                  totals[f"{column}, inputs central"]).items()},
+                              "share_largest": clean(ns["LARGEST"][abbr][column], 4),
                               "public_cost": clean(row["public cost, 5 years"]), "cost_per_extra_home": clean(row["public cost per added home"]),
                               "taxes_a_year": clean(row["property taxes a year, at least"]), "developer_per_home": clean(row["developer, $ per home"]),
                               # What the added units pay back within the five years (E11), and the public cost net of it.

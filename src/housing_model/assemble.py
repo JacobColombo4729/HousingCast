@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from housing_model import baseline, fees, local_layer, projects, revenue, scenarios, settings
+from housing_model import baseline, fees, local_layer, projects, revenue, scenarios, settings, simulation
 from housing_model.ingest import ador_rates, fhfa_land, soc
 from housing_model.ingest.census_permits import read_county_files, read_place_files
 
@@ -26,7 +26,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 # The results build() returns, by the notebook's names for them.
 RESULTS = ("res", "state", "roi", "exposure", "sensitivity", "STATES", "params", "MORTGAGE", "division_sale",
-           "division_acs", "by_type", "SMALL_BUILDING_RATIO", "base", "fee_setting", "BASE_PATH", "BASE_LEVEL", "places", "packs", "DIVISION", "rev")
+           "division_acs", "by_type", "SMALL_BUILDING_RATIO", "base", "fee_setting", "BASE_PATH", "BASE_LEVEL", "places", "packs", "DIVISION", "rev",
+           "sim", "LARGEST")
 
 
 def build(raw=None):
@@ -38,7 +39,8 @@ def build(raw=None):
     Returns:
         A dict of the notebook's results, by the names in RESULTS: "res" (added homes by county and
         scenario), "state" (state totals), "roi" (the cash value by state and scenario), "exposure"
-        (each county's inputs and whether projects pay), "sensitivity" (one input at a time), and the
+        (each county's inputs and whether projects pay), "sensitivity" (one input at a time), "sim"
+        (each reform's simulation percentiles, D-161), "LARGEST" (how often each reform adds the most), and the
         inputs the dashboard shows.
     """
     RAW = Path(raw) if raw else ROOT / "data" / "raw"
@@ -66,9 +68,10 @@ def build(raw=None):
         SMALL_BUILDING_RATIO[abbr] = {2: r['2'], **{h: r['3-4'] for h in (3, 4, 5, 6)}}
         print(abbr, 'small-building ratios:', round(r['2'], 2), round(r['3-4'], 2), r['from'])
     # --- 1. Baseline: housing units permitted over five years under current law, by county (D-136) ---
-    (base_rows, BASE_PATH, BASE_LEVEL, BASE_TYPE) = ([], {}, {}, {})
+    (base_rows, BASE_PATH, BASE_LEVEL, BASE_TYPE, TOTAL_RATIOS) = ([], {}, {}, {}, {})
     for abbr in STATES:
         result = baseline.for_state(abbr, RAW / 'census_bps_county')
+        TOTAL_RATIOS[abbr] = result['total_ratios']
         county = pd.DataFrame(result['counties']).groupby('county_fips')[['horizon_low', 'horizon', 'horizon_high']].sum()
         county['state'] = abbr
         base_rows.append(county)
@@ -279,7 +282,7 @@ def build(raw=None):
         print(table.round(0).to_string())
         print()
     by_type = permits.assign(state=permits['state_fips'].map({v: k for (k, v) in STATES.items()})).groupby(['state', 'type'])['units'].sum().unstack() / 5
-    # --- 5. Added units over five years, by scenario (central, with low and high) ---
+    # --- 5. Added units over five years, by scenario, with every input at its central value ---
     for (abbr, sfips) in STATES.items():
         key = sfips + '000'
         if key in base.index:
@@ -309,6 +312,41 @@ def build(raw=None):
     for (case, key) in (('low', 'low'), ('central', 'value'), ('high', 'high')):
         res[f'Fee cut, {case}'] = [scenarios.cost_cut_homes(b, BUILDER_SAVING[s], v, response[key]) for (b, s, v) in zip(base_h, res['state'], exposure['fee price, all types'])]
     res['baseline, 5 years'] = base_h
+    cols = [c for c in res.columns if c not in ('state', 'county')]
+    state = res.groupby('state')[cols].sum()
+    # --- 5a. The simulation: every uncertain input drawn at once (G4, D-161) ---
+    SIM = settings.load_methods()['simulation']
+    (rng, N) = (np.random.default_rng(SIM['seed']), SIM['draws'])
+    draw = {**{name: simulation.normal(rng, params[name], level, N) for (name, level) in SIM['measured'].items()}, **{name: simulation.triangle(rng, params[name], N) for name in SIM['judgment']}}
+    SOFT_LABELS = {f'{s}': s for s in SOFT_CASES}
+    case = np.char.add(np.char.add(simulation.nearest(draw['new_home_value_share_of_premium'], VALUE_CASES).astype(str), '|'), simulation.nearest(draw['soft_cost_share'], SOFT_LABELS).astype(str))
+    ramp_sum = simulation.ramp_sums(draw['uptake_ramp_first_year_share'], draw['uptake_years_to_full_effect'], HORIZON)
+    central_ramp = simulation.ramp_sums([ramp_p['value']], [FULL_BY], HORIZON)
+    (sim_rows, check_rows, LARGEST) = ([], [], {})
+    for abbr in STATES:
+        (e, c) = (exposure[exposure['state'] == abbr], res[res['state'] == abbr])
+        runs = {}
+        for (label, eligible, setting, column, rate) in (('ADUs', 'eligible, ADUs', adu, 'ADU', 'adu_uptake'), ('2-6 homes', 'eligible, 2-6 homes', mid, '2-6', 'middle_housing_uptake')):
+            rooms = {f'{v}|{s}': e[f'{column} room|{v}|{s}'] for v in VALUE_CASES for s in SOFT_LABELS}
+            runs[label] = simulation.uptake_runs(e[eligible], rooms, case, draw[rate], setting['low'], ramp_sum, HORIZON)
+            at_central = simulation.uptake_runs(e[eligible], rooms, np.array([CENTRAL]), np.array([setting['value']]), setting['low'], central_ramp, HORIZON)[0]
+            check_rows.append({'state': abbr, 'scenario': label, 'section 5': c[f'{label}, central'].sum() / (ADU_NEW if label == 'ADUs' else 1), "simulation's code, inputs central": at_central})
+        runs['ADUs'] = runs['ADUs'] * draw['adu_share_new_homes']
+        misses = np.asarray(TOTAL_RATIOS[abbr], dtype=float)
+        runs['Fee cut'] = simulation.fee_cut_runs(c['Fee cut, central'].sum(), draw['supply_response_to_cost'], response['value'], draw['fee_cut_land_absorption'], ABSORBED, rng.choice(misses / np.median(misses), N))
+        LARGEST[abbr] = simulation.share_largest(runs)
+        for (label, r) in runs.items():
+            sim_rows.append({'state': abbr, 'scenario': label, 'inputs central': c[f'{label}, central'].sum(), **simulation.percentiles(r)})
+    check = pd.DataFrame(check_rows)
+    assert np.allclose(check['section 5'], check["simulation's code, inputs central"], rtol=1e-09), check
+    sim = pd.DataFrame(sim_rows)
+    sim['middle against inputs central'] = sim['p50'] / sim['inputs central'] - 1
+    for (_, r) in sim.iterrows():
+        rows = res['state'] == r['state']
+        res.loc[rows, f"{r['scenario']}, inputs central"] = res.loc[rows, f"{r['scenario']}, central"]
+        for (case_name, share) in (('low', 'p10'), ('central', 'p50'), ('high', 'p90')):
+            scale = simulation.ratios({share: r[share]}, r['inputs central'])[share]
+            res.loc[rows, f"{r['scenario']}, {case_name}"] = res.loc[rows, f"{r['scenario']}, inputs central"] * scale
     cols = [c for c in res.columns if c not in ('state', 'county')]
     state = res.groupby('state')[cols].sum()
     # --- 6. The cash value: the legislator's and the developer's returns (D-126) ---

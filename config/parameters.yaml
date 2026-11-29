@@ -40,6 +40,26 @@ methods:
     # Forecasts are scored from every year from 2009 to 2020 (each needs five later years to check):
     # the first year that every version has enough history for, given county files from 2000.
     first_origin: 2009
+  # Uncertainty by simulation (G4, D-161): every uncertain input drawn at once in each run, and each
+  # reform's 10th, 50th and 90th percentiles over the runs give its range and middle (80%, D-159).
+  # Measured inputs: a normal curve from the estimate and its interval (here a 90% interval). Judgment
+  # inputs: a triangle from low, central (the peak) and high. The baseline: every state's past misses
+  # for its total (review M1), divided by their median so the baseline's central forecast is kept and
+  # its misses widen the range. The seed is fixed so every run of the model gives the same numbers.
+  simulation:
+    draws: 10000
+    seed: 20261216
+    measured:
+      supply_response_to_cost: 0.90
+    judgment:
+      - fee_cut_land_absorption
+      - adu_uptake
+      - middle_housing_uptake
+      - uptake_ramp_first_year_share
+      - uptake_years_to_full_effect
+      - adu_share_new_homes
+      - new_home_value_share_of_premium
+      - soft_cost_share
 
 parameters:
 
