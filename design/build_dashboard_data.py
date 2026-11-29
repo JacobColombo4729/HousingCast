@@ -275,6 +275,13 @@ def build_state(pack, acs, geo_counties, land, premium_inputs):
     state_baseline = {row["type"]: {"path": [round(v, 1) for v in row["path"]], "low": round(row["per_year_low"]),
                                     "central": round(row["per_year"]), "high": round(row["per_year_high"])}
                       for row in result["state"]}
+    # The range shown is the statewide total's (review M1), beside the state's record year; a top above the record
+    # carries a reason, and the build refuses one without (baseline.check_range_against_record).
+    total_row, record = result["total"], result["record"]
+    above = (f"{name}'s record is {record['homes']:,.0f} housing units ({record['year']}). The top of the range is "
+             "above it because the range comes from how far every state's past five-year forecasts missed, including "
+             "the large undershoots after the 2008 crash.") if record and total_row["per_year_high"] > record["homes"] else None
+    baseline.check_range_against_record(total_row["per_year_high"], record["homes"] if record else None, above)
     adu = next((r["settings"] for r in pack.get("reforms", []) if r["type"] == "adu_extension"), {}) or {}
     return {
         "fips": fips, "abbr": abbr, "name": name, "years": YEARS,
@@ -282,6 +289,10 @@ def build_state(pack, acs, geo_counties, land, premium_inputs):
         "counties": counties, "balance_of_state": balance, "places": places,
         "state_by_type": by_type, "state_permits": [sum(by_type[t][i] for t in TYPES) for i in range(len(YEARS))],
         "baseline": {"method": result["choice"], "types": state_baseline, "backtest": result["backtest"], "checks": checks,
+                     "total": {"low": round(total_row["per_year_low"]), "central": round(total_row["per_year"]),
+                               "high": round(total_row["per_year_high"])},
+                     "record": {"year": record["year"], "homes": round(record["homes"])} if record else None,
+                     "above_record": above,
                      # A state with its own method (Arizona, D-157) also carries the national method's path, as a check.
                      "national": ({"method": result["national_choice"],
                                    "path": [round(sum(p[i] for p in result["national_check"].values()), 1)

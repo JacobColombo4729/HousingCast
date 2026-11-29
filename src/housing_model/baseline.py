@@ -286,6 +286,43 @@ def national_scores(folder, setup, horizon):
     return [{k: r[k] for k in ("method", "years", "damping", "typical_miss", "forecasts_scored") if k in r} for r in rows]
 
 
+def state_totals(rows):
+    """Add up county permit rows into each state's total homes per year, every building type together.
+
+    Returns:
+        A dict from (state_fips, "all") to {year: homes}; the "all" type lets pooled_ratios() pool every
+        state's totals together.
+    """
+    totals = defaultdict(lambda: defaultdict(int))
+    for r in rows:
+        totals[(r["state_fips"], "all")][r["year"]] += r["units"]
+    return {key: dict(yearly) for key, yearly in totals.items()}
+
+
+def record_year(yearly):
+    """The most homes a series has permitted in one year, and the year (the latest, if tied).
+
+    Returns:
+        (year, homes), or None for an empty series.
+    """
+    return max(yearly.items(), key=lambda item: (item[1], item[0])) if yearly else None
+
+
+def check_range_against_record(high_per_year, record_homes, reason):
+    """Refuse a yearly range whose top is above the state's record year unless a reason is given (review M1).
+
+    Args:
+        high_per_year: The top of the yearly range.
+        record_homes: The most homes the state has permitted in one year.
+        reason: The sentence shown beside the range when its top is above the record; empty or None if none.
+
+    Raises:
+        ValueError: The top is above the record and no reason is given.
+    """
+    if record_homes is not None and high_per_year > record_homes and not (reason or "").strip():
+        raise ValueError(f"yearly range top {high_per_year:,.0f} is above the record {record_homes:,.0f} with no reason")
+
+
 def building_type(key):
     """Return the building type of a series key: (county, type) for counties, or the type itself."""
     return key[1] if isinstance(key, tuple) else key
@@ -417,8 +454,10 @@ def for_state(abbr, folder, parameters=None, setup=None):
         A dict with "backtest" (every version's score, the method used among them), "choice" (the method used),
         "national_choice", "national_check" (the national method's statewide path by type, or None when the state
         uses it), "counties"
-        (one row per county and building type) and "state" (one row per building type, projected
-        from the state's own yearly totals, with a range from every state's past statewide forecasts).
+        (one row per county and building type), "state" (one row per building type, projected
+        from the state's own yearly totals, with a range from every state's past statewide forecasts), "total"
+        (the state's total, every type together, with its range from every state's past misses for its total;
+        the range to show) and "record" (the state's record year and homes).
     """
     parameters = parameters or settings.load_parameters()
     setup = setup or settings.load_methods()["baseline"]
@@ -453,7 +492,8 @@ def for_state(abbr, folder, parameters=None, setup=None):
     # times the forecast, and one state's own dozen forecasts are too few. Out of sample, every
     # state's pooled ranges held Arizona's and New Mexico's statewide actuals 64-75% of the time
     # (notebooks/01_permits_baseline.ipynb, D-120).
-    every_state = statewide_series(read_county_files(folder, None))
+    every_rows = read_county_files(folder, None)
+    every_state = statewide_series(every_rows)
     national = pooled_ratios(backtest(every_state, [choice], horizon, cap, first_origin)[0]["ratios"])
     state_series = {kind: every_state.get((fips, kind), {}) for kind in TYPES}
     state = [{"type": kind, **project(state_series[kind], choice, ratios_or_pooled(national, kind), horizon, cap)}
@@ -467,6 +507,18 @@ def for_state(abbr, folder, parameters=None, setup=None):
             row[key] *= scale
         row["path"] = [v * scale for v in row["path"]]
         row["level"] = sum(c["level"] for c in counties if c["type"] == row["type"])
+    # The statewide total's range (review M1): from every state's past misses for its total, all building types
+    # together, not by adding each type's range, which assumes every type booms at once and put Arizona's yearly
+    # top above its record. Scaled, like the types, to the sum of the counties.
+    totals = state_totals(every_rows)
+    total_ratios = pooled_ratios(backtest(totals, [choice], horizon, cap, first_origin)[0]["ratios"]).get("all", [])
+    total = project(totals[(fips, "all")], choice, total_ratios, horizon, cap)
+    county_total = sum(c["horizon"] for c in counties)
+    scale = county_total / total["horizon"] if total["horizon"] else 1.0
+    for key in ("per_year_low", "per_year", "per_year_high", "horizon_low", "horizon", "horizon_high"):
+        total[key] *= scale
+    total["path"] = [v * scale for v in total["path"]]
+    record = record_year(totals[(fips, "all")])
     scores = [{k: r[k] for k in ("method", "years", "damping", "typical_miss", "forecasts_scored") if k in r}
               for r in tested]
     check = None
@@ -478,4 +530,5 @@ def for_state(abbr, folder, parameters=None, setup=None):
             if paths:
                 check[kind] = [sum(p[i] for p in paths) for i in range(horizon)]
     return {"backtest": scores, "choice": choice, "national_choice": national_choice, "national_check": check,
-            "counties": counties, "state": state}
+            "counties": counties, "state": state, "total": total,
+            "record": {"year": record[0], "homes": record[1]} if record else None}
