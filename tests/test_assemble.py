@@ -7,6 +7,7 @@ no scenario adds a negative number of homes, the low-central-high ranges are in 
 cut's public cost matches its formula. The data run is skipped on a fresh clone without data.
 """
 
+import ast
 import contextlib
 import importlib.util
 import io
@@ -35,7 +36,11 @@ class MatchesNotebookTests(unittest.TestCase):
     def test_module_matches_notebook(self):
         with open(os.path.join(ROOT, "src", "housing_model", "assemble.py"), encoding="utf-8") as source:
             saved = source.read()
-        self.assertEqual(saved, load_generator().generate(),
+        # Compared as parsed code: Python versions print the same code slightly differently (ast.unparse writes
+        # "for (a, b) in" on 3.10 and "for a, b in" on 3.13), which is not a change to the notebook.
+        def code(text):
+            return ast.dump(ast.parse(text))
+        self.assertEqual(code(saved), code(load_generator().generate()),
                          "Rerun python3 scripts/explore/gen_assemble.py after changing notebook 12.")
 
 
