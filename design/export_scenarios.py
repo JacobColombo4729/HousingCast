@@ -80,9 +80,23 @@ def clean(value, digits=3):
     return round(number, digits)
 
 
+# The simulation's inputs in plain words, for the Simulator's state card (G4, D-161).
+INPUT_WORDS = {"supply_response_to_cost": "how much building responds to a lower cost",
+               "fee_cut_land_absorption": "how much of the cut land prices absorb",
+               "adu_uptake": "how fast homeowners build ADUs",
+               "middle_housing_uptake": "how fast builders use 2-6 unit lots",
+               "uptake_ramp_first_year_share": "how much uptake reaches in its first year",
+               "uptake_years_to_full_effect": "how many years uptake takes to build up",
+               "adu_share_new_homes": "how many ADU permits are new housing units",
+               "new_home_value_share_of_premium": "what new units are worth",
+               "soft_cost_share": "soft costs",
+               "baseline miss": "how far the baseline forecast misses"}
+
+
 def main():
     """Run the model and write the dashboard's scenario files."""
-    from housing_model import simulation
+    from housing_model import settings, simulation
+    runs = settings.load_methods()["simulation"]["draws"]
     ns = run_model()
     res, roi, exposure, sensitivity, state = ns["res"], ns["roi"], ns["exposure"], ns["sensitivity"], ns["state"]
     out = {"built": datetime.date.today().isoformat(),
@@ -187,6 +201,13 @@ def main():
                                "house_fees": house_fee_range(abbr, exposure),
                                # What the state already spends per new unit it helps build, for scale beside the fee cut (E11 step 3b).
                                "spending_context": [{**c, "per_unit": clean(c["dollars"] / c["units"])} for c in ns["packs"][abbr].get("spending_context", [])], "baseline": clean(totals["baseline, 5 years"]), "scenarios": scenarios, "counties": counties,
+                               # What the simulation adds (notebook 12, section 6a): its runs, the fee cut's net cost per added
+                               # unit across them, and for each reform the inputs that move it most, in plain words.
+                               "simulation": {"runs": runs,
+                                              "fee_net_per_unit": {k: clean(v) for k, v in ns["INSIGHTS"][abbr]["fee_net_per_unit"].items()},
+                                              "fee_net_over_1m": clean(ns["INSIGHTS"][abbr]["fee_net_over_1m"], 4),
+                                              "drivers": {key: [[INPUT_WORDS.get(n, n), clean(r, 3)] for n, r in ns["INSIGHTS"][abbr]["drivers"][column]]
+                                                          for key, column in (("fee", "Fee cut"), ("mid", "2-6 homes"), ("adu", "ADUs"))}},
                                # The challenge's fee per home and the share cut, from the state pack (Project tab).
                                "fee": {"benchmark": clean(fee["benchmark_fee"]), "cut": clean(fee["benchmark_cut"]), "shares": fee.get("category_shares")},
                                "unattributed": unattributed,

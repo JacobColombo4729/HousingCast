@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # The results build() returns, by the notebook's names for them.
 RESULTS = ("res", "state", "roi", "exposure", "sensitivity", "STATES", "params", "MORTGAGE", "division_sale",
            "division_acs", "by_type", "SMALL_BUILDING_RATIO", "base", "fee_setting", "BASE_PATH", "BASE_LEVEL", "places", "packs", "DIVISION", "rev",
-           "sim", "LARGEST")
+           "sim", "LARGEST", "INSIGHTS")
 
 
 def build(raw=None):
@@ -40,7 +40,8 @@ def build(raw=None):
         A dict of the notebook's results, by the names in RESULTS: "res" (added homes by county and
         scenario), "state" (state totals), "roi" (the cash value by state and scenario), "exposure"
         (each county's inputs and whether projects pay), "sensitivity" (one input at a time), "sim"
-        (each reform's simulation percentiles, D-161), "LARGEST" (how often each reform adds the most), and the
+        (each reform's simulation percentiles, D-161), "LARGEST" (how often each reform adds the most), "INSIGHTS" (the fee cut's cost per
+        added unit across the runs and what moves each result, section 6a), and the
         inputs the dashboard shows.
     """
     RAW = Path(raw) if raw else ROOT / "data" / "raw"
@@ -322,7 +323,7 @@ def build(raw=None):
     case = np.char.add(np.char.add(simulation.nearest(draw['new_home_value_share_of_premium'], VALUE_CASES).astype(str), '|'), simulation.nearest(draw['soft_cost_share'], SOFT_LABELS).astype(str))
     ramp_sum = simulation.ramp_sums(draw['uptake_ramp_first_year_share'], draw['uptake_years_to_full_effect'], HORIZON)
     central_ramp = simulation.ramp_sums([ramp_p['value']], [FULL_BY], HORIZON)
-    (sim_rows, check_rows, LARGEST) = ([], [], {})
+    (sim_rows, check_rows, LARGEST, RUNS, INPUTS) = ([], [], {}, {}, {})
     for abbr in STATES:
         (e, c) = (exposure[exposure['state'] == abbr], res[res['state'] == abbr])
         runs = {}
@@ -333,7 +334,9 @@ def build(raw=None):
             check_rows.append({'state': abbr, 'scenario': label, 'section 5': c[f'{label}, central'].sum() / (ADU_NEW if label == 'ADUs' else 1), "simulation's code, inputs central": at_central})
         runs['ADUs'] = runs['ADUs'] * draw['adu_share_new_homes']
         misses = np.asarray(TOTAL_RATIOS[abbr], dtype=float)
-        runs['Fee cut'] = simulation.fee_cut_runs(c['Fee cut, central'].sum(), draw['supply_response_to_cost'], response['value'], draw['fee_cut_land_absorption'], ABSORBED, rng.choice(misses / np.median(misses), N))
+        miss = rng.choice(misses / np.median(misses), N)
+        runs['Fee cut'] = simulation.fee_cut_runs(c['Fee cut, central'].sum(), draw['supply_response_to_cost'], response['value'], draw['fee_cut_land_absorption'], ABSORBED, miss)
+        (RUNS[abbr], INPUTS[abbr]) = (runs, {**draw, 'baseline miss': miss})
         LARGEST[abbr] = simulation.share_largest(runs)
         for (label, r) in runs.items():
             sim_rows.append({'state': abbr, 'scenario': label, 'inputs central': c[f'{label}, central'].sum(), **simulation.percentiles(r)})
@@ -401,6 +404,17 @@ def build(raw=None):
             roi.loc[i, name] = (homes * rev.loc[homes.index, f'{label}, {part}'].fillna(0)).sum()
     roi['net public cost, 5 years'] = roi['public cost, 5 years'] - roi['revenue, 5 years']
     roi['net public cost per added home'] = roi['net public cost, 5 years'] / roi['added homes, 5 years']
+    # --- 6a. What the simulation adds: the fee cut's cost per added unit across the runs, and what moves each result ---
+    (insight_rows, INSIGHTS) = ([], {})
+    for abbr in STATES:
+        c = res[res['state'] == abbr]
+        fee_row = roi[(roi['state'] == abbr) & (roi['scenario'] == 'Fee cut (SCN-5)')].iloc[0]
+        paid_back = fee_row['revenue, 5 years'] / fee_row['added homes, 5 years'] if fee_row['added homes, 5 years'] else 0.0
+        baseline_runs = c['baseline, 5 years'].sum() * INPUTS[abbr]['baseline miss']
+        per_unit = simulation.fee_cut_cost_runs(baseline_runs, RUNS[abbr]['Fee cut'], SAVING[abbr], fee_setting[abbr]['benchmark_fee'] - SAVING[abbr], paid_back)
+        INSIGHTS[abbr] = {'fee_net_per_unit': simulation.percentiles(per_unit[~np.isnan(per_unit)]), 'fee_net_over_1m': float(np.mean(per_unit > 1000000.0)), 'drivers': {label: simulation.drivers(INPUTS[abbr], runs, top=3) for (label, runs) in RUNS[abbr].items()}}
+        for (label, found) in INSIGHTS[abbr]['drivers'].items():
+            insight_rows.append({'state': abbr, 'scenario': label, **{f'input {i + 1}': f'{n} ({r:+.2f})' for (i, (n, r)) in enumerate(found)}})
     # --- 7. Which inputs move the results most (one at a time) ---
     rows = []
     for abbr in STATES:

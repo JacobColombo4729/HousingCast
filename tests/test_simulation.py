@@ -79,5 +79,27 @@ class RunTests(unittest.TestCase):
         self.assertEqual(shares, {"a": 0.25, "b": 0.75})
 
 
+
+class InsightTests(unittest.TestCase):
+    """What the runs say: which input moves a result most, and the fee cut's cost per added unit."""
+
+    def test_rank_correlation(self):
+        self.assertAlmostEqual(simulation.rank_correlation([1, 2, 3, 4], [10, 20, 30, 45]), 1.0)
+        self.assertAlmostEqual(simulation.rank_correlation([1, 2, 3, 4], [4, 3, 2, 1]), -1.0)
+        self.assertEqual(simulation.rank_correlation([1, 1, 1], [1, 2, 3]), 0.0)
+
+    def test_drivers_finds_the_input_that_moves_the_result(self):
+        rng = np.random.default_rng(5)
+        a, b = rng.random(5000), rng.random(5000)
+        top = simulation.drivers({"a": a, "b": b}, 10 * a + b, top=2)
+        self.assertEqual(top[0][0], "a")
+        self.assertGreater(abs(top[0][1]), abs(top[1][1]))
+
+    def test_fee_cut_cost_runs_match_the_model(self):
+        per = simulation.fee_cut_cost_runs(np.array([1000.0]), np.array([10.0]), 25000, 25000, paid_back_per_unit=500)
+        expected = (scenarios.net_public_cost_of_fee_cut(1000, 10, 25000, 25000)) / 10 - 500
+        self.assertAlmostEqual(per[0], expected)
+        self.assertTrue(np.isnan(simulation.fee_cut_cost_runs(np.array([1.0]), np.array([0.0]), 1, 1)[0]))
+
 if __name__ == "__main__":
     unittest.main()
