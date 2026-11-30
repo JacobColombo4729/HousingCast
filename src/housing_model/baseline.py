@@ -457,7 +457,8 @@ def for_state(abbr, folder, parameters=None, setup=None):
         (one row per county and building type), "state" (one row per building type, projected
         from the state's own yearly totals, with a range from every state's past statewide forecasts), "total"
         (the state's total, every type together, with its range from every state's past misses for its total;
-        the range to show) and "record" (the state's record year and homes).
+        the range to show), "total_ratios" (those past actual-over-forecast ratios, for the simulation, D-161)
+        and "record" (the state's record year and homes).
     """
     parameters = parameters or settings.load_parameters()
     setup = setup or settings.load_methods()["baseline"]
@@ -530,5 +531,5 @@ def for_state(abbr, folder, parameters=None, setup=None):
             if paths:
                 check[kind] = [sum(p[i] for p in paths) for i in range(horizon)]
     return {"backtest": scores, "choice": choice, "national_choice": national_choice, "national_check": check,
-            "counties": counties, "state": state, "total": total,
+            "counties": counties, "state": state, "total": total, "total_ratios": total_ratios,
             "record": {"year": record[0], "homes": record[1]} if record else None}

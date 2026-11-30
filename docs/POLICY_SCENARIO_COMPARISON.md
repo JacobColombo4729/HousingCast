@@ -21,15 +21,15 @@ You must model a baseline (housing production under current rules, with no polic
 
 # Ranking of Results
 
-Added units permitted over five years against the baseline, central (low to high).
+Added units permitted over five years against the baseline, the simulation's middle (10th to 90th percentile of 10,000 runs, each drawing every uncertain input at once; D-161).
 
 | Scenario | Modeled effect vs. baseline | Confidence | Notes |
 | -------- | --------------------------- | ---------- | ----- |
-| Development Fee Reduction | Arizona +5,680 (4,230 to 7,130), about +2.4%; New Mexico +1,073 (799 to 1,348) | Medium | Most units at central settings in Arizona, but forgoes about $1.02 million (Arizona) and $900,000 (New Mexico) of fees per added unit, because every unit the baseline expects gets the cut; after what the added units pay back within five years, about $998,000 and $896,000 net |
-| Missing Middle (2-6 units) | Arizona +5,240 (2,184 to 12,310); New Mexico +654 (654 to 1,291) | Low | Reaches 2.18 million Arizona single-family homes; duplexes do the work (they pay for themselves in 6 of Arizona's 15 counties, Maricopa by about $31,000 a unit); 3-6 unit buildings and New Mexico's fall short; pays the public back about $20,300 an added unit in Arizona ($106 million within five years) and $2,200 in New Mexico |
-| Accessory Dwelling Units | Arizona +1,082 (833 to 3,642); New Mexico +1,461 (1,438 to 6,287) | Low | The typical ADU pays for itself only in Maricopa (about $14,000 a unit), where state law already allows ADUs in the large cities, and in New Mexico only in Los Alamos (about $15,500); pays the public back about $8,700 an added unit in Arizona and $1,100 in New Mexico |
+| Development Fee Reduction | Arizona +4,840 (2,630 to 9,370), about +2.0%; New Mexico +890 (490 to 1,410) | Medium | Adds the most units in 42% of simulated runs in Arizona (2-6 units in 58%), and forgoes about $1.20 million (Arizona) and $1.09 million (New Mexico) of fees per added unit, because every unit the baseline expects gets the cut; after what the added units pay back within five years, about $1.18 million and $1.09 million net |
+| Missing Middle (2-6 units) | Arizona +5,580 (3,300 to 8,270); New Mexico +654 (654 to 665) | Low | Reaches 2.18 million Arizona single-family homes; duplexes do the work (they pay for themselves in 6 of Arizona's 15 counties, Maricopa by about $31,000 a unit); 3-6 unit buildings and New Mexico's fall short; pays the public back about $20,300 an added unit in Arizona ($113 million within five years) and $2,200 in New Mexico |
+| Accessory Dwelling Units | Arizona +870 (650 to 1,120); New Mexico +1,290 (990 to 1,620) | Low | The typical ADU pays for itself only in Maricopa (about $14,000 a unit), where state law already allows ADUs in the large cities, and in New Mexico only in Los Alamos (about $15,500); pays the public back about $8,700 an added unit in Arizona and $1,100 in New Mexico |
 
-**The ranking of the first two is not robust in Arizona.** Their ranges overlap: the fee cut's low end (4,230) is below the 2-6 scenario's central result (5,240), and the 2-6 scenario's high end (12,310) is above the fee cut's central (5,680). Per dollar of public cost, the zoning reforms rank first.
+**The ranking of the first two is not robust in Arizona.** Their ranges overlap: the 2-6 scenario's middle (5,580) is a little above the fee cut's (4,840), each sits well inside the other's range, and the 2-6 scenario adds more in 58% of simulated runs, the fee cut in 42%. Per dollar of public cost, the zoning reforms rank first.
 
 # What Drives the Differences
 
@@ -40,9 +40,9 @@ Added units permitted over five years against the baseline, central (low to high
 
 # Which Assumptions Matter Most
 
-- **Uptake rates for ADUs and 2-6 units.** Low to high moves Arizona's 2-6 units from 2,184 to 12,310 and its ADUs from 833 to 3,642 (notebook 12, section 7). The 2-6 high is Portland's middle housing alone, applied where projects pay at the favorable value and soft costs (D-158). With the supply response, they decide the ranking of the fee cut against 2-6 units. These rest on a few precedents. The ranking of the two zoning reforms against each other could flip with them.
+- **Uptake rates for ADUs and 2-6 units.** One at a time, with every other input central, low to high moves Arizona's 2-6 units from 2,184 to 12,310 and its ADUs from 833 to 3,642 (notebook 12, section 7). The 2-6 high is Portland's middle housing alone, applied where projects pay at the favorable value and soft costs (D-158). With the supply response, they decide the ranking of the fee cut against 2-6 units. These rest on a few precedents. The ranking of the two zoning reforms against each other could flip with them.
 - **Soft costs (30%) for homeowners and small builders**, **the value of new small units** (today's buildings against the new-home premium) and, for ADUs, **the ADU's cost and size**: together they decide which counties' projects pay for themselves and so get the central rate (Arizona's 2-6 units 4,999 to 5,818 across the value cases).
-- **The supply response** sets the fee cut's result in proportion: measured at 0.43 (0.32 to 0.54) from every U.S. county (notebook 21, D-156), 4,230 to 7,130 added units in Arizona. Older and simulated estimates run higher.
+- **The supply response** sets the fee cut's result in proportion: measured at 0.43 (0.32 to 0.54) from every U.S. county (notebook 21, D-156), 4,230 to 7,130 added units in Arizona, one at a time with every other input central. Older and simulated estimates run higher.
 - **The share of the fee cut absorbed by land prices** scales it the same way. Central 20%, from studies of fees and land prices: about a tenth in 43 Texas cities, a sixth (school fees) to a half (water and sewer fees) in Florida, all of it in one Florida county, none in others (R45-R49; D-146). With none, Arizona's fee cut would add about 19,400 units; with 80%, about 3,880.
 
 # What the Tool Cannot Say

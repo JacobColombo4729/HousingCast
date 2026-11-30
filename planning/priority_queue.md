@@ -19,12 +19,13 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 ## Next
 
 **M2: cost per added home as a range** (`docs/reviews/ACTIONS_2026-11-28.md`, Priority 1), then M3 (one model run
-for every number), M4 (the typical county weighted by where homes are built) and W1-W5, by December 1; then the
-simulation (G4). The plan for Jack: `planning/plan_v5/notes/2026-11-28_actions_plan_for_jack.md`. Working rule D-160:
+for every number), M4 (the typical county weighted by where homes are built) and W1-W5, by December 1. The plan for Jack: `planning/plan_v5/notes/2026-11-28_actions_plan_for_jack.md`. Working rule D-160:
 one item per branch and pull request.
 
 Done 2026-11-28: M1, the baseline range from the statewide total's past misses, with the record year shown beside
 it (notebook 1; Arizona 38,100 to 98,600 a year against its record of 90,851 in 2005, the reason shown on the site).
+Done 2026-11-28: G4, the simulation (D-161): 10,000 runs drawing every uncertain input at once; every result leads
+with the middle and shows the 10th to 90th percentile. Arizona: 2-6 units 5,580, fee cut 4,840, ADUs 870.
 
 `[review B1]` (the blind-test cities, E2 step 2) waits on Jack's and Luke's reply to the 2026-11-24 proposal.
 
@@ -466,7 +467,7 @@ Decisions only the team can make. Several tasks wait on them.
       does not cover; difference-in-differences with an event-study plot, 95% confidence intervals, a
       pre-trend test and placebo dates, in a notebook. Only data already opened; the blind-test cities stay
       closed.
-   2. **Uncertainty by simulation (G4):** draw every uncertain input from a stated distribution over its range;
+   2. **Done 2026-11-28 (D-161), as 10th/50th/90th percentiles (D-159).** **Uncertainty by simulation (G4):** draw every uncertain input from a stated distribution over its range;
       report 5th, 50th and 95th percentiles and the probability each reform leads (judging rule 1) and is
       cheapest per added home, in notebook 12 or a new notebook; replaces the all-low and all-high corners in
       the paper's figures.

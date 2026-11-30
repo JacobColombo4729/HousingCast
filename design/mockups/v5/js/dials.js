@@ -98,6 +98,9 @@ const DIALS = (function(){
 
   function compute(ST, key, s, A){
     const H = A.horizon_years.value, years = Array.from({length: H}, () => ({p10: 0, p50: 0, p90: 0}));
+    // The simulation's percentiles as multiples of the result with every input central (G4, D-161): applied to the dials'
+    // result, so the middle and the 10th to 90th range follow the dials. Data built before it fall back to the old low and high.
+    const r = ((ST.scenarios || []).find(x => x.key === key) || {}).sim || null, k = r ? r.p50 : 1;
     const counties = {}, paysBy = {}, countyYears = {};
     let money = null;
     if (key === "fee") {
@@ -110,13 +113,15 @@ const DIALS = (function(){
         // The saving is set against a new house's price, never below its cost (D-144).
         const price = c.fee_price != null ? c.fee_price : c.new_home_value;
         const per = (c.path || []).map(b => price > 0 ? b * builder / price : 0);
-        if (f !== "unattributed") countyYears[f] = per.map(v => v * s.response);
-        per.forEach((v, t) => { years[t].p10 += v * R.low; years[t].p50 += v * s.response; years[t].p90 += v * R.high; });
-        const extra = per.reduce((a, b) => a + b, 0) * s.response;
+        if (f !== "unattributed") countyYears[f] = per.map(v => v * s.response * k);
+        per.forEach((v, t) => { const m = v * s.response;
+          if (r) { years[t].p10 += m * r.p10; years[t].p50 += m * k; years[t].p90 += m * r.p90; }
+          else { years[t].p10 += v * R.low; years[t].p50 += m; years[t].p90 += v * R.high; } });
+        const extra = per.reduce((a, b) => a + b, 0) * s.response * k;
         if (f !== "unattributed") counties[f] = extra;
         baseline += c.baseline; central += extra; taxes += extra * (c.rev ? c.rev.fee[1] : price * c.tax_rate);
         // What these units pay back within the horizon (E11): construction tax once, property tax for the years left.
-        if (c.rev) per.forEach((v, t) => { back += v * s.response * (c.rev.fee[0] + c.rev.fee[1] * (H - 1 - t)); });
+        if (c.rev) per.forEach((v, t) => { back += v * s.response * k * (c.rev.fee[0] + c.rev.fee[1] * (H - 1 - t)); });
       }
       const cost = saving * baseline - (s.fee - saving) * central;
       money = {saving, builder_saving: builder, public_cost: cost, cost_per_extra_home: central > 0 ? cost / central : null, taxes_a_year: taxes,
@@ -136,7 +141,9 @@ const DIALS = (function(){
           const mid = p === true ? eligible * s.rate * central[t] : eligible * s.low_rate;
           // The best case for 2-6 units (D-158): the high rate where the project pays at the favorable value and soft costs.
           const top = key === "adu" || pBest === true ? eligible * U.high * high[t] : eligible * s.low_rate;
-          years[t].p10 += eligible * U.low; years[t].p50 += mid; years[t].p90 += top; total += mid; countyYears[f].push(mid);
+          if (r) { years[t].p10 += mid * r.p10; years[t].p50 += mid * k; years[t].p90 += mid * r.p90; }
+          else { years[t].p10 += eligible * U.low; years[t].p50 += mid; years[t].p90 += top; }
+          total += mid * k; countyYears[f].push(mid * k);
         }
         counties[f] = total;
       }
