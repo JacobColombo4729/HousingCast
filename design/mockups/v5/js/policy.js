@@ -820,6 +820,33 @@ const POLICY = (function(){
     document.getElementById("ex-expand").onclick=()=>{ collapsed=false; setCollapsed(); };
   }
   function setCollapsed(){ document.getElementById("ex-natfull").classList.toggle("hidden",collapsed); document.getElementById("ex-natstrip").classList.toggle("hidden",!collapsed); }
+  /** What the simulation finds for state f, in plain words, for the state card (G4, D-161; notebook 12, sections 5a and 6a). */
+  function simFindings(f){
+    const S = window.SCENARIOS && window.SCENARIOS.states[f];
+    if(!S || !S.simulation) return "";
+    const sim = S.simulation, by = Object.fromEntries(S.scenarios.map(x=>[x.key,x]));
+    const NAME = {fee:"cutting fees by half", mid:"allowing 2 to 6 units per lot", adu:"an ADU on every lot"}, SHORT = {fee:"the fee cut", mid:"2-6 units", adu:"ADUs"};
+    const cap = t => t[0].toUpperCase()+t.slice(1), pct = v => v<0.01 ? "under 1%" : v>0.99 ? "over 99%" : Math.round(v*100)+"%";
+    const usd = v => v>=1e6 ? "$"+(v/1e6).toFixed(2)+" million" : "$"+fmt0(Math.round(v/1000)*1000);
+    const order = ["fee","mid","adu"].filter(k=>by[k] && by[k].share_largest!=null).sort((a,b)=>by[b].share_largest-by[a].share_largest);
+    if(!order.length) return "";
+    const lead = by[order[0]].share_largest>=0.8
+      ? `<b>${cap(NAME[order[0]])} adds the most units</b> in ${pct(by[order[0]].share_largest)} of runs.`
+      : `<b>No reform clearly leads.</b> ${order.map((k,i)=>i ? `${NAME[k]} in ${pct(by[k].share_largest)}` : `${cap(NAME[k])} adds the most units in ${pct(by[k].share_largest)} of runs`).join(", ")}.`;
+    // The middle is the figure the page shows (at the middle number of added units); the range and the share come from the runs.
+    const fn = sim.fee_net_per_unit, mid = by.fee && by.fee.net_per_extra_home!=null ? by.fee.net_per_extra_home : fn && fn.p50;
+    const fee = fn && mid!=null ? `<li><b>The fee cut costs the public ${usd(mid)} per added unit</b> at the middle (80% range ${usd(fn.p10)} to ${usd(fn.p90)}), after what the added units pay back, and more than $1 million in ${pct(sim.fee_net_over_1m)} of runs, because every unit built anyway also gets the cut.</li>` : "";
+    const moves = ["fee","mid","adu"].filter(k=>sim.drivers && sim.drivers[k] && sim.drivers[k].length).map(k=>{ const [name, r] = sim.drivers[k][0];
+      return Math.abs(r)>=0.3 ? `for ${SHORT[k]}, ${name}` : `for ${SHORT[k]}, no single input`; });
+    return `<div style="border-top:1px solid var(--rule);margin-top:14px;padding-top:12px">
+      <div class="kicker">What ${fmt0(sim.runs)} simulated runs find</div>
+      <p class="sub" style="margin:4px 0 6px">A Monte Carlo simulation of ${fmt0(sim.runs)} runs, each drawing every uncertain input from its range at once, finds:</p>
+      <ul style="margin:0 0 8px 18px;padding:0;line-height:1.45">
+        <li>${lead}</li>${fee}
+        ${moves.length ? `<li><b>What moves each result most:</b> ${moves.join("; ")}.</li>` : ""}
+      </ul>
+      <p class="sub" style="margin:0 0 12px">Each figure on this page is the middle of these runs, with the 10th to 90th percentile as its range. <a href="#research/sec-robust">How the simulation works</a></p></div>`;
+  }
   function drawStateInfo(f){
     usPaths.classed("sel",d=>d.id===f).filter(d=>d.id===f).raise();
     const k=kind(f), D=usable(f)?window.STATE_DATA[f]:null;
@@ -827,7 +854,7 @@ const POLICY = (function(){
       : k==="rough" ? "<b>National data only.</b> This state uses public data available for every state. It does not include the state's housing laws or the local data used for Arizona and New Mexico. Its results show the method can run here; they are not finished estimates." : "";
     document.getElementById("ex-stateinfo").innerHTML = `<h3 style="margin-top:0;font-size:24px">${esc(nameOf(f))}</h3>`+
       (k==="none" ? `<p>The forecast runs here from national data; the reform results need the state's current housing laws.</p>`
-       : `<p>${about}</p>`+(D?`<p class="sub">Under current law about ${fmt0(r50(d3.sum(Object.values(D.baseline.types),t=>t.central)))} housing units permitted a year in ${O}-${END}.</p>`:"")+`<button class="btn" data-scroll-xbar>See ${esc(nameOf(f))} ↓</button>`);
+       : `<p>${about}</p>`+(D?`<p class="sub">Under current law about ${fmt0(r50(d3.sum(Object.values(D.baseline.types),t=>t.central)))} housing units permitted a year in ${O}-${END}.</p>`:"")+simFindings(f)+`<button class="btn" data-scroll-xbar>See ${esc(nameOf(f))} ↓</button>`);
   }
   document.addEventListener("click",e=>{ if(e.target.closest("[data-scroll-xbar]")) document.getElementById("xbar").scrollIntoView({behavior:"smooth"}); });
 

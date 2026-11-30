@@ -161,3 +161,52 @@ def ratios(summary, central):
     if not central or math.isnan(central):
         return {k: 1.0 for k in summary}
     return {k: v / central for k, v in summary.items()}
+
+
+def rank_correlation(x, y):
+    """How closely two sets of runs move together, by rank (Spearman): +1 together, -1 opposite, 0 unrelated.
+
+    Used to say which input moves a result most when every input varies at once.
+
+    Returns:
+        A float; 0.0 when either set does not vary.
+    """
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    if x.std() == 0 or y.std() == 0:
+        return 0.0
+    rx, ry = np.argsort(np.argsort(x)).astype(float), np.argsort(np.argsort(y)).astype(float)
+    return float(np.corrcoef(rx, ry)[0, 1])
+
+
+def drivers(inputs, runs, top=3):
+    """The inputs whose draws move a result most, by the size of their rank correlation with it.
+
+    Args:
+        inputs: {input name: array of draws}, from the same runs.
+        runs: The result's array of runs.
+        top: How many to return.
+
+    Returns:
+        [(input name, rank correlation)], the largest in size first.
+    """
+    found = [(name, rank_correlation(draws, runs)) for name, draws in inputs.items()]
+    return sorted(found, key=lambda item: -abs(item[1]))[:top]
+
+
+def fee_cut_cost_runs(baseline_homes, added_homes, saving, fee_still_paid, paid_back_per_unit=0.0):
+    """The fee cut's net public cost per added unit in each run (scenarios.net_public_cost_of_fee_cut()).
+
+    Args:
+        baseline_homes: Each run's baseline over the horizon (array).
+        added_homes: Each run's added homes (array).
+        saving: Dollars cut per home.
+        fee_still_paid: Dollars each added home still pays.
+        paid_back_per_unit: What each added unit pays back within the horizon (taxes and fees).
+
+    Returns:
+        An array of dollars per added unit, NaN where a run adds none.
+    """
+    added = np.asarray(added_homes, dtype=float)
+    cost = saving * np.asarray(baseline_homes, dtype=float) - fee_still_paid * added
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where(added > 0, cost / added - paid_back_per_unit, np.nan)
