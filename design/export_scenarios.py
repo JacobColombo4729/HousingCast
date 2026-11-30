@@ -80,6 +80,7 @@ def clean(value, digits=3):
     return round(number, digits)
 
 
+KEY_OF = {"Fee cut": "fee", "2-6 homes": "mid", "ADUs": "adu"}
 # The simulation's inputs in plain words, for the Simulator's state card (G4, D-161).
 INPUT_WORDS = {"supply_response_to_cost": "how much building responds to a lower cost",
                "fee_cut_land_absorption": "how much of the cut land prices absorb",
@@ -207,7 +208,13 @@ def main():
                                               "fee_net_per_unit": {k: clean(v) for k, v in ns["INSIGHTS"][abbr]["fee_net_per_unit"].items()},
                                               "fee_net_over_1m": clean(ns["INSIGHTS"][abbr]["fee_net_over_1m"], 4),
                                               "drivers": {key: [[INPUT_WORDS.get(n, n), clean(r, 3)] for n, r in ns["INSIGHTS"][abbr]["drivers"][column]]
-                                                          for key, column in (("fee", "Fee cut"), ("mid", "2-6 homes"), ("adu", "ADUs"))}},
+                                                          for key, column in (("fee", "Fee cut"), ("mid", "2-6 homes"), ("adu", "ADUs"))},
+                                              # The fee cut at fixed supply responses, every other input drawn, with the leader rule at each (review M2).
+                                              "supply_checks": [{"label": c["label"], "value": clean(c["value"], 3), "reference": c["reference"],
+                                                                 "added": {k: clean(v) for k, v in c["added"].items()},
+                                                                 "net_per_unit": {k: clean(v) for k, v in c["net_per_unit"].items()},
+                                                                 "leader": KEY_OF.get(c["leader"]), "most_by_middle": KEY_OF.get(c["most_by_middle"])}
+                                                                for c in ns["INSIGHTS"][abbr]["supply_checks"]]},
                                # The challenge's fee per home and the share cut, from the state pack (Project tab).
                                "fee": {"benchmark": clean(fee["benchmark_fee"]), "cut": clean(fee["benchmark_cut"]), "shares": fee.get("category_shares")},
                                "unattributed": unattributed,

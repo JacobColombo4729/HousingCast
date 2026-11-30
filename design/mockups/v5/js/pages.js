@@ -18,17 +18,37 @@ RENDER.home = function(){
   // The judging rules (docs/guide/CORE_QUESTION.md): a reform leads only if its low estimate beats every other's central.
   const leader = keys.find(k => keys.every(j => j===k || S[k].low > S[j].central));
   const byHomes = [...keys].sort((a,b)=>S[b].central-S[a].central);
-  const scale = R && S.fee ? " "+spendingScale(R, S.fee.net_per_extra_home, D.name, true) : "";
-  const verdict = !R ? "" : (leader
-    ? `<b>The ${NOUN[leader]} leads:</b> even its low estimate adds more housing units than any other reform's central one.`
-    : `<b>No reform is a clear winner on units alone.</b> At central settings the ${NOUN[byHomes[0]]} adds the most, but its low estimate is below the ${NOUN[byHomes[1]]}'s central one; and it costs the public about ${money(Math.round(S.fee.net_per_extra_home/1000)*1000)} per added unit, net of the taxes and fees the added units pay back, because most of the cut goes to units that would be built anyway, while the zoning reforms pay the public back.${scale}`);
-  const card = s => `<a class="card tile hp-reform" href="#policy" style="border-top:4px solid var(${COLORS[s.key]})">
+  // The fee cut's money (review M2): every new unit gets the cut and few are added, so its cost per added unit is large;
+  // shown with its 80% range from the simulation, and at published supply responses where the state lists them.
+  const cut = R && R.fee ? R.fee.benchmark * R.fee.cut : null, oneIn = S.fee && S.fee.central > 0 ? Math.round(R.baseline / S.fee.central) : null;
+  const sim = R && R.simulation, feeRange = sim && sim.fee_net_per_unit ? sim.fee_net_per_unit : null;
+  const r3 = v => money(Math.round(v/1000)*1000);
+  const published = sim && sim.supply_checks ? sim.supply_checks.filter(c=>c.reference) : [];
+  // What each added unit pays back within five years, the same way for every reform: taxes, plus the fees it pays
+  // (for the fee cut, the half of the fee left after the cut, which its public cost already nets out).
+  const paysBack = s => s.central > 0 ? (s.revenue + (s.key==="fee" && cut!=null ? (R.fee.benchmark - cut) * s.central : 0)) / s.central : 0;
+  // "Which delivers the most?" in three short points: units, cost to the public, and what could change the answer.
+  const mil = v => v>=1e6 ? "$"+(v/1e6).toFixed(2)+" million" : r3(v);
+  const pays = keys.filter(x=>S[x].net_per_extra_home!=null && S[x].net_per_extra_home<0);
+  const verdict = !R ? "" : `<ul class="hp-points">
+      <li><b>Most added units:</b> ${leader
+        ? `the ${NOUN[leader]}. Even its low estimate is above every other reform's middle.`
+        : `no clear winner. The ${NOUN[byHomes[0]]} adds the most at the middle, but its range overlaps the ${NOUN[byHomes[1]]}'s too much to call it.`}</li>` +
+    (S.fee && S.fee.net_per_extra_home > 0 ? `
+
+      <li><b>Cost to the public:</b> ${pays.length ? `the ${pays.map(x=>NOUN[x]).join(" and the ")} pay${pays.length>1?"":"s"} the public back. ` : ""}The fee cut gives ${money(cut)} to every new unit, but only about 1 in ${oneIn} is a unit that would not be built otherwise. So cities forgo about ${mil(S.fee.net_per_extra_home)} in fees for each added unit${feeRange ? ` (80% range ${mil(feeRange.p10)} to ${mil(feeRange.p90)})` : ""}: money that moves to builders, landowners and buyers, which city budgets must replace.</li>` : "") +
+    (published.length ? `
+
+      <li><b>What could change this:</b> the fee cut rests on how strongly building responds to cost. At published estimates for Phoenix, it would cost ${published.map(c=>c.net_per_unit.p50).sort((a,b)=>a-b).map(mil).join(" to ")} per added unit${published.every(c=>c.leader==="fee") ? " and would add the most units" : ""}. Those estimates describe the housing stock over years, not yearly permits.</li>` : "") +
+    `</ul>`;
+  const card = s => `<div class="card tile hp-reform" style="border-top:4px solid var(${COLORS[s.key]})">
       <div class="kicker">${esc(SHORT[s.key])}</div>
       <div class="bignum" style="color:var(${COLORS[s.key]})">+${fmt0(r50(s.central))}</div>
       <p class="sub" style="margin:2px 0 10px">added units, ${O}-${END} · range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</p>
-      <dl class="hp-dl"><dt>For the legislator</dt><dd>${s.net_per_extra_home==null ? "—" : s.net_per_extra_home>0 ? `${money(Math.round(s.net_per_extra_home/1000)*1000)} net public cost per added unit` : `Pays back about $${fmt0(Math.round(-s.net_per_extra_home/100)*100)} per added unit`}</dd>
+      <dl class="hp-dl"><dt>For the legislator</dt><dd>${s.net_per_extra_home==null ? "—" : `Pays back about $${fmt0(Math.round(paysBack(s)/100)*100)} per added unit` +
+        (s.net_per_extra_home>0 ? `<span class="hp-sub">Net: about ${r3(s.net_per_extra_home)} of city fees forgone per added unit${s.key==="fee" && feeRange ? ` · 80% range ${r3(feeRange.p10)}–${mil(feeRange.p90)}` : ""}</span>` : "")}</dd>
         <dt>For the developer</dt><dd>${s.key==="fee" ? `${money(s.developer_per_home)} less cost a unit` : s.developer_per_home!=null ? (s.developer_per_home>=0 ? `${money(s.developer_per_home)} a unit left in the typical ${s.key==="adu"?"ADU":"building"}` : `the typical ${s.key==="adu"?"ADU":"building"} falls ${money(-s.developer_per_home)} a unit short`) : "—"}</dd></dl>
-      <p class="foot" style="margin:8px 0 0">${esc(s.applied||"")}</p></a>`;
+      <p class="foot" style="margin:8px 0 0">${esc(s.applied||"")}</p></div>`;
   const scored = d3.max((SITE.national_backtest||[]).map(r=>r.forecasts_scored||0)) || 0;
   const states = (SITE.states||[]).length + Object.keys(SITE.rough_states||{}).length;
   const srcAZ = ((SITE.sources)||[]).length ? groupSources(true, D.events).reduce((n,sec)=>n+sec.groups.reduce((m,g)=>m+g.items.length,0),0) : 0;
@@ -66,7 +86,7 @@ RENDER.home = function(){
     <h2 style="margin:4px 0 6px">Three reforms, each against current law ${REAL}</h2>
     <p class="sub" style="max-width:820px">Under current law ${esc(D.name)} permits about ${fmt0(r50(base))} housing units a year (a typical year's range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}). ${esc(M.recordNote())} Each reform is the challenge's scenario as written; they are compared, not added together.</p>
     <div class="grid cols3" style="margin-top:14px">${byHomes.map(k=>card(S[k])).join("")}</div>
-    <div class="card hp-verdict"><div class="kicker">Which delivers the most?</div><p style="margin:6px 0 0">${verdict} <a href="#research/results">How the reforms are judged</a></p></div>
+    <div class="card hp-verdict"><div class="kicker">Which delivers the most?</div>${verdict}<p class="foot" style="margin:6px 0 0"><a href="#research/results">How the reforms are judged</a></p></div>
   </section>` : ""}
 
   <section>
@@ -88,6 +108,7 @@ RENDER.home = function(){
       <div class="step"><h3>Response</h3><p>A saving becomes added units through a supply response measured from every U.S. county's permits and builder margins; a newly legal housing type through uptake rates seen after real reforms, built up over the first years.</p></div>
     </div>
     <div class="card" style="margin-top:18px;text-align:center;font-family:var(--serif);font-size:19px">added units = <span style="color:var(--data)">units under current law</span> × <span style="color:var(--accent)">response</span> × <span style="color:var(--checked)">saving ÷ price</span> &nbsp;·&nbsp; or &nbsp;<span style="color:var(--data)">newly eligible lots</span> × <span style="color:var(--accent)">uptake</span></div>
+    <p class="foot" style="margin:12px 0 0">The details, in the Research paper's appendix: <a href="#research/how">how each number is calculated</a> (Appendix A) and <a href="#research/outliers">how we handled outliers and data problems</a> (Appendix B).</p>
   </section>
 
   <section>

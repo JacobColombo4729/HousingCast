@@ -220,8 +220,14 @@ const POLICY = (function(){
       .on("mouseleave",()=>tip.style.opacity=0);
   }
   /** The net public cost per added unit at these settings, after what the added units pay back in five years (E11). */
+  /** The fee cut's cost per added unit as an 80% range (review M2): the simulation's 10th and 90th percentiles as multiples
+   *  of the model's figure, applied to whatever the dials give. */
+  const feeRange = net => { const ST = stateResults(), r = ST && ST.simulation && ST.simulation.fee_net_per_unit, f = ST && (ST.scenarios||[]).find(x=>x.key==="fee");
+    if(!r || !f || !(f.net_per_extra_home > 0) || !(net > 0)) return "";
+    const k = v => "$"+fmt0(Math.round(v/1000)*1000);
+    return ` (80% range ${k(net * r.p10 / f.net_per_extra_home)} to ${k(net * r.p90 / f.net_per_extra_home)})`; };
   const netLine = m => !m || m.net_per_extra_home==null ? "" : m.net_per_extra_home>0
-    ? ` · net public cost about $${fmt0(Math.round(m.net_per_extra_home/1000)*1000)} per added unit (most of the cut goes to units that would be built anyway)`
+    ? ` · gives $${fmt0(Math.round(m.saving/100)*100)} to every new unit, most of which would be built anyway; about $${fmt0(Math.round(m.net_per_extra_home/1000)*1000)} of city fees forgone per added unit${feeRange(m.net_per_extra_home)}`
     : ` · pays the public back about $${fmt0(Math.round(-m.net_per_extra_home/100)*100)} per added unit`;
   function drawHeadline(){
     const base=M.stateBaseLevel(), [lo,hi]=M.stateBaseRange(), money=v=>(v<0?"−$":"$")+fmt0(Math.abs(v));

@@ -413,6 +413,15 @@ def build(raw=None):
         baseline_runs = c['baseline, 5 years'].sum() * INPUTS[abbr]['baseline miss']
         per_unit = simulation.fee_cut_cost_runs(baseline_runs, RUNS[abbr]['Fee cut'], SAVING[abbr], fee_setting[abbr]['benchmark_fee'] - SAVING[abbr], paid_back)
         INSIGHTS[abbr] = {'fee_net_per_unit': simulation.percentiles(per_unit[~np.isnan(per_unit)]), 'fee_net_over_1m': float(np.mean(per_unit > 1000000.0)), 'drivers': {label: simulation.drivers(INPUTS[abbr], runs, top=3) for (label, runs) in RUNS[abbr].items()}}
+        fixed = [('measured, 90% interval low', response['low'], None), ('measured', response['value'], None), ('measured, 90% interval high', response['high'], None)]
+        fixed += [(p['label'], p['value'], p['reference']) for p in packs[abbr].get('published_supply_responses', [])]
+        INSIGHTS[abbr]['supply_checks'] = []
+        for (label, value, reference) in fixed:
+            fee_runs = simulation.fee_cut_runs(c['Fee cut, inputs central'].sum(), np.full(N, float(value)), response['value'], INPUTS[abbr]['fee_cut_land_absorption'], ABSORBED, INPUTS[abbr]['baseline miss'])
+            per = simulation.fee_cut_cost_runs(baseline_runs, fee_runs, SAVING[abbr], fee_setting[abbr]['benchmark_fee'] - SAVING[abbr], paid_back)
+            added = {'Fee cut': simulation.percentiles(fee_runs), **{k: simulation.percentiles(v) for (k, v) in RUNS[abbr].items() if k != 'Fee cut'}}
+            leader = next((k for k in added if all((added[k]['p10'] > added[j]['p50'] for j in added if j != k))), None)
+            INSIGHTS[abbr]['supply_checks'].append({'label': label, 'value': float(value), 'reference': reference, 'added': added['Fee cut'], 'net_per_unit': simulation.percentiles(per[~np.isnan(per)]), 'leader': leader, 'most_by_middle': max(added, key=lambda k: added[k]['p50'])})
         for (label, found) in INSIGHTS[abbr]['drivers'].items():
             insight_rows.append({'state': abbr, 'scenario': label, **{f'input {i + 1}': f'{n} ({r:+.2f})' for (i, (n, r)) in enumerate(found)}})
     # --- 7. Which inputs move the results most (one at a time) ---

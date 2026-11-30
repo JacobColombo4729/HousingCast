@@ -122,9 +122,11 @@ function spendingScale(ST, net, name, short){
   if (!C.length || !(net > 0)) return "";
   const k = v => "$" + fmt0(Math.round(v / 1000) * 1000), per = C.map(c => c.per_unit);
   const range = `${k(Math.min(...per))} to ${k(Math.max(...per))}`, main = C.reduce((a, c) => c.units > a.units ? c : a);
-  if (short) return `For scale, ${name}'s own housing programs spend about ${range} per new unit they help build.`;
+  if (short) return `For scale, ${name}'s own housing programs spend about ${range} per new income-restricted unit they help build.`;
   const cites = [...new Set(C.map(c => c.cite).filter(Boolean))].join("; ");
-  return `${name}'s own housing programs put about ${range} of public money into each new unit they help build, mostly federal tax credits for income-restricted units${cites ? ` (${cites})` : ""}. ` +
-    `The fee cut's net cost per added unit is about ${Math.round(net / main.per_unit)} times the ${k(main.per_unit)} a unit of the largest, the ${main.program.replace(/ \(.*\)$/, "")}; ` +
-    `its money is fees cities forgo on every new unit, most of which would be built anyway.`;
+  // Review M2: no multiple ("about four times"), which does not survive the published supply responses, and the
+  // difference in what is bought is said: those programs fund income-restricted units.
+  return `${name}'s own housing programs put about ${range} of public money into each new unit they help build${cites ? ` (${cites})` : ""}. ` +
+    `Those are mostly federal tax credits for income-restricted units, a different thing from the market-rate units a fee cut adds, so the comparison is for scale only; ` +
+    `the fee cut's money is fees cities forgo on every new unit, most of which would be built anyway.`;
 }

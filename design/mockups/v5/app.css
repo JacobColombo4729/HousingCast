@@ -410,7 +410,6 @@ a.tile{text-decoration:none;color:var(--ink)} a.tile:hover{box-shadow:0 0 0 2px 
 /* Home page */
 .hp-hero h1{font-size:44px;line-height:1.08;max-width:900px}
 .hp-reform{display:flex;flex-direction:column;text-decoration:none;color:var(--ink)}
-.hp-reform:hover{border-color:var(--ink-2)}
 .hp-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;font-size:13.5px}
 .hp-dl dt{color:var(--ink-2)} .hp-dl dd{margin:0;font-weight:600}
 .hp-verdict{margin-top:16px;border-left:4px solid var(--accent)}
@@ -421,3 +420,8 @@ a.tile{text-decoration:none;color:var(--ink)} a.tile:hover{box-shadow:0 0 0 2px 
 .hp-foot{border-top:1px solid var(--rule);padding-top:12px}
 @media (max-width:900px){.hp-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){.hp-hero h1{font-size:32px}.hp-facts{grid-template-columns:1fr}}
+
+.hp-sub{display:block;font-size:12.5px;color:var(--ink-2);margin-top:2px;font-weight:400}
+
+.hp-points{margin:6px 0 0 18px;padding:0;line-height:1.5}
+.hp-points li{margin:0 0 6px}

@@ -16,6 +16,14 @@ geography:
 current_law: [AZ-2024-HB2720, AZ-2024-HB2721, AZ-2025-HB2928, AZ-2024-SB1162, AZ-2026-HB2946, AZ-QC-2015-ADU, AZ-TUC-2022-ADU, AZ-PHX-2023-ADU]
 future_law: []                          # HB 2928's county compliance date (2026-01-01) has passed; it is current law
 
+# Published supply responses for Phoenix, shown beside the measured one (review M2): what the fee cut would add and
+# cost at each. Both describe how the housing stock responds over years, not yearly permits, so they are checks,
+# not inputs. Wheaton, Chervachidze and Nechayev (2014, R95): Phoenix short run 1.007; Saiz (2010, R31, Table VI):
+# Phoenix-Mesa 1.61 (notebook 6).
+published_supply_responses:
+  - {label: "Wheaton et al. 2014, Phoenix, short run", value: 1.007, reference: R95}
+  - {label: "Saiz 2010, Phoenix-Mesa", value: 1.61, reference: R31}
+
 reforms:
   - type: adu_extension
     settings: {current_threshold: 75000, current_unincorporated: true, default_threshold: 0}   # HB 2720 (cities over 75,000); HB 2928 (unincorporated land, from 2026)
