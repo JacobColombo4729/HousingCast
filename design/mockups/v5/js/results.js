@@ -63,9 +63,16 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
     const real = st && st.house_fees ? ` ${esc(stateName)}'s own cities charge a new house ${money(Math.round(st.house_fees[0] / 100) * 100)} to ${money(Math.round(st.house_fees[1] / 100) * 100)}.` : "";
     const forgone = s.key === "fee" ? `${big(s.public_cost)} over five years at the challenge's ${money(st ? st.fee.benchmark : 50000)} benchmark. An upper bound: every unit permitted anyway gets the cut, each charged a house's full fee, and it is mostly city revenue moving to builders, landowners and buyers, not money lost.${real}` : "";
     // What the added units pay back within the five years (E11), by the streams the state has.
-    const parts = [s.construction_tax > 0 && "construction sales tax", "property tax", s.fees_paid > 0 && "city fees"].filter(Boolean).join(", ");
+    // The fee cut's added units also pay the half of the fee left after the cut (netted in its public cost), counted here as
+    // the zoning reforms' fees are, so every card's "paid back" means the same thing (review M2).
+    const stillPaid = s.key === "fee" && st && st.fee ? (st.fee.benchmark - st.fee.benchmark * st.fee.cut) * s.central : 0;
+    const paidBack = s.revenue + stillPaid;
+    const parts = [s.construction_tax > 0 && "construction sales tax", "property tax", (s.fees_paid > 0 || stillPaid > 0) && (stillPaid > 0 ? "the fees still paid" : "city fees")].filter(Boolean).join(", ");
     const net = s.net_per_extra_home == null ? "" : s.net_per_extra_home > 0
-      ? `about ${money(Math.round(s.net_per_extra_home / 1000) * 1000)} per added unit`
+      ? `about ${money(Math.round(s.net_per_extra_home / 1000) * 1000)} per added unit` +
+        // Its 80% range from the simulation (review M2).
+        (s.key === "fee" && st && st.simulation && st.simulation.fee_net_per_unit
+          ? ` (80% range ${money(Math.round(st.simulation.fee_net_per_unit.p10 / 1000) * 1000)} to ${money(Math.round(st.simulation.fee_net_per_unit.p90 / 1000) * 1000)})` : "")
       : `pays back about ${money(Math.round(-s.net_per_extra_home / 100) * 100)} per added unit`;
     return `<div class="card" style="position:relative"><h3>${esc(s.label)}</h3>
       <button class="scopebtn" aria-expanded="false" aria-label="Where this reform applies in ${esc(stateName)}">Where it applies ▾</button>
@@ -76,9 +83,9 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
         <circle cx="${x(s.central)}" cy="14" r="6" fill="var(--accent)"/></svg>
       <div class="dek">Range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</div>
       ${s.key === "fee"
-        ? `<p><b>Net cost to the public:</b> ${net}, after what the added units pay back within five years. It is large because most of the cut goes to units that would be built anyway, and it does not depend on the fee level. Like the total, it is city revenue moving to builders, landowners and buyers, not money lost.</p>
-      <p><b>Fees cities forgo:</b> ${forgone}</p>
-      <p><b>Paid back within five years:</b> ${big(s.revenue)} (${parts})</p>`
+        ? `<p><b>Public cost:</b> fees cities forgo, ${forgone}</p>
+      <p><b>Paid back within five years:</b> ${big(paidBack)} (${parts}), about ${money(Math.round(paidBack / s.central / 100) * 100)} per added unit</p>
+      <p><b>Net to the public:</b> city fees forgone, ${net}. It is large because most of the cut goes to units that would be built anyway, and it does not depend on the fee level.</p>`
         : `<p><b>Public cost:</b> ${cost}</p>
       <p><b>Paid back within five years:</b> ${big(s.revenue)} (${parts})</p>
       <p><b>Net to the public:</b> ${net}</p>`}
@@ -192,6 +199,8 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
   /** The formulas and sources behind every number: the same section the Simulator shows (js/how.js). */
   function drawHow(){
     const el = document.getElementById(IDP+"-how");
+    // Home links to it instead (Research, Appendix A), so the formulas appear once.
+    if(IDP !== "rx"){ el.remove(); return; }
     el.style.scrollMarginTop = "90px";
     el.innerHTML = `<h2>How we calculated these numbers</h2>${HOW.html()}`;
   }
@@ -201,6 +210,8 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
   function drawConfounders(){
     const r = (what, where, how, ref) => `<tr><td><b>${what}</b></td><td>${where}</td><td>${how}</td><td class="sub" style="margin:0">${ref}</td></tr>`;
     const el = document.getElementById(IDP+"-conf");
+    // Home links to it instead (Research, Appendix B), so it appears once.
+    if(IDP !== "rx"){ el.remove(); return; }
     el.style.scrollMarginTop = "90px";
     el.innerHTML = `<h2>How we handled outliers</h2>
       <p class="dek" style="max-width:none">Things in the data that could make a county's number look higher or lower than it is, found by checking unusually high and low counties across all 51 states (notebook 15). Where one applies to a county, the Simulator's hover box says so.</p>
