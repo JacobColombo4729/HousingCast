@@ -11,7 +11,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
   if(!S){ el.innerHTML = `<section><p>No scenario results yet: run <code>python3 design/export_scenarios.py</code>.</p></section>`; return; }
   const money = n => n == null ? "n/a" : (n < 0 ? "-$" : "$") + fmt0(Math.abs(n));
   const big = n => n >= 1e9 ? "$" + (n/1e9).toFixed(1) + " billion" : n >= 1e6 ? "$" + (n/1e6).toFixed(1) + " million" : money(n);
-  const NOTES = {fee: "Adds units wherever new housing is built, but the highest cost to the public per added unit permitted: every unit permitted under current law gets the cut.",
+  const NOTES = {fee: "Adds units wherever new housing is built, but forgoes the most city revenue per added unit: every unit permitted under current law gets the cut, and that money mostly moves to builders, landowners and buyers.",
                  mid: "Duplexes do the work; 3 to 6 unit buildings fall short in most places (land is cheap, and cost per unit jumps at three units).",
                  adu: "Arizona's large cities already allow ADUs; the typical ADU pays for itself by renting only where rents are high relative to building costs."};
   let fips = "04", layer = "mid";

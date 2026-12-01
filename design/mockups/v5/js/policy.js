@@ -963,7 +963,7 @@ const POLICY = (function(){
       : `<b>No reform clearly leads.</b> ${order.map((k,i)=>i ? `${NAME[k]} in ${pct(by[k].share_largest)}` : `${cap(NAME[k])} adds the most units in ${pct(by[k].share_largest)} of runs`).join(", ")}.`;
     // The middle is the figure the page shows (at the middle number of added units); the range and the share come from the runs.
     const fn = sim.fee_net_per_unit, mid = by.fee && by.fee.net_per_extra_home!=null ? by.fee.net_per_extra_home : fn && fn.p50;
-    const fee = fn && mid!=null ? `<li><b>The fee cut costs the public ${usd(mid)} per added unit</b> at the middle (80% range ${usd(fn.p10)} to ${usd(fn.p90)}), after what the added units pay back, and more than $1 million in ${pct(sim.fee_net_over_1m)} of runs, because every unit built anyway also gets the cut.</li>` : "";
+    const fee = fn && mid!=null ? `<li><b>The fee cut forgoes about ${usd(mid)} of city fees per added unit</b> at the middle (80% range ${usd(fn.p10)} to ${usd(fn.p90)}), after what the added units pay back, and more than $1 million in ${pct(sim.fee_net_over_1m)} of runs. Every new unit gets the cut and most would be built anyway, so the money mostly moves to builders, landowners and buyers.</li>` : "";
     const moves = ["fee","mid","adu"].filter(k=>sim.drivers && sim.drivers[k] && sim.drivers[k].length).map(k=>{ const [name, r] = sim.drivers[k][0];
       return Math.abs(r)>=0.3 ? `for ${SHORT[k]}, ${name}` : `for ${SHORT[k]}, no single input`; });
     return `<div style="border-top:1px solid var(--rule);margin-top:14px;padding-top:12px">
