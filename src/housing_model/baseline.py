@@ -30,6 +30,8 @@ import math
 import statistics
 from collections import defaultdict
 
+import numpy as np
+
 from housing_model import settings
 from housing_model.ingest.census_permits import TYPES, read_county_files
 
@@ -182,6 +184,60 @@ def past_forecasts(yearly, candidate, horizon, cap, first_origin):
         actual = sum(yearly[y] for y in years[i + 1: i + 1 + horizon])
         out.append((origin, predicted, actual))
     return out
+
+
+def past_yearly_forecasts(yearly, candidate, horizon, cap, first_origin):
+    """List one series' past forecasts year by year: for each starting year, each year's forecast and actual.
+
+    The same forecasts as past_forecasts(), kept for each year ahead instead of added up, so a range can
+    widen with the years ahead as the misses do (the cone on the Simulator's chart).
+
+    Returns:
+        A list of (starting year, [forecast for each year ahead], [actual for each year ahead]).
+    """
+    years = sorted(yearly)
+    out = []
+    for i, origin in enumerate(years):
+        if origin < first_origin or i + 1 < candidate["years"] or i + horizon >= len(years):
+            continue
+        history = [yearly[y] for y in years[: i + 1]]
+        path = forecast(history, candidate["method"], candidate["years"], horizon, cap, candidate.get("damping"))
+        out.append((origin, path, [yearly[y] for y in years[i + 1: i + 1 + horizon]]))
+    return out
+
+
+def yearly_ratios(series, candidate, horizon, cap, first_origin):
+    """Past actual-over-forecast ratios for each year ahead, pooled over every series (every state's total).
+
+    Returns:
+        A list with one list of ratios per year ahead (first year first).
+    """
+    out = [[] for _ in range(horizon)]
+    for yearly in series.values():
+        for _, path, actual in past_yearly_forecasts(yearly, candidate, horizon, cap, first_origin):
+            for i, (p, a) in enumerate(zip(path, actual)):
+                if p > 0:
+                    out[i].append(a / p)
+    return out
+
+
+def chance_below(central, ratios, threshold, draws, seed):
+    """How often a forecast total, scaled by a past miss drawn at random, falls below a threshold (Monte Carlo).
+
+    Args:
+        central: The forecast total.
+        ratios: Past actual-over-forecast ratios to draw from.
+        threshold: The total to compare with (for example the last five years' permits).
+        draws: How many draws.
+        seed: The random seed, so every run gives the same answer.
+
+    Returns:
+        The number of draws below the threshold.
+    """
+    if not ratios:
+        return 0
+    picks = np.random.default_rng(seed).choice(np.asarray(ratios, dtype=float), draws)
+    return int((central * picks < threshold).sum())
 
 
 def backtest(series, candidates, horizon, cap, first_origin, weighted=True):
@@ -457,7 +513,8 @@ def for_state(abbr, folder, parameters=None, setup=None):
         (one row per county and building type), "state" (one row per building type, projected
         from the state's own yearly totals, with a range from every state's past statewide forecasts), "total"
         (the state's total, every type together, with its range from every state's past misses for its total;
-        the range to show), "total_ratios" (those past actual-over-forecast ratios, for the simulation, D-161)
+        the range to show, with "years", its band year by year), "brief" (the last five years, the last year and how many of
+        the simulated totals fall below the last five years), "total_ratios" (those past actual-over-forecast ratios, for the simulation, D-161)
         and "record" (the state's record year and homes).
     """
     parameters = parameters or settings.load_parameters()
@@ -520,6 +577,19 @@ def for_state(abbr, folder, parameters=None, setup=None):
         total[key] *= scale
     total["path"] = [v * scale for v in total["path"]]
     record = record_year(totals[(fips, "all")])
+    # The range year by year (the cone): each year's band from every state's past misses that many years ahead,
+    # around the year's forecast; the five-year range above stays the total's.
+    total["years"] = [{"low": total["path"][i] * min(percentile(r, 0.1), 1.0), "high": total["path"][i] * max(percentile(r, 0.9), 1.0)}
+                      if len(r) >= 3 else {"low": total["path"][i], "high": total["path"][i]}
+                      for i, r in enumerate(yearly_ratios(totals, choice, horizon, cap, first_origin))]
+    # The brief: how the five years compare with the last five, and how often a past miss would put them lower.
+    own_total = totals[(fips, "all")]
+    last = max(own_total)
+    last5 = sum(own_total.get(y, 0) for y in range(last - horizon + 1, last + 1))
+    sim = settings.load_methods().get("simulation", {"draws": 10000, "seed": 20261216})
+    brief = {"runs": sim["draws"], "below": chance_below(total["horizon"], total_ratios, last5, sim["draws"], sim["seed"]),
+             "last5": {"from": last - horizon + 1, "to": last, "homes": last5},
+             "last_year": {"year": last, "homes": own_total[last], "previous": own_total.get(last - 1)}}
     scores = [{k: r[k] for k in ("method", "years", "damping", "typical_miss", "forecasts_scored") if k in r}
               for r in tested]
     check = None
@@ -531,5 +601,5 @@ def for_state(abbr, folder, parameters=None, setup=None):
             if paths:
                 check[kind] = [sum(p[i] for p in paths) for i in range(horizon)]
     return {"backtest": scores, "choice": choice, "national_choice": national_choice, "national_check": check,
-            "counties": counties, "state": state, "total": total, "total_ratios": total_ratios,
+            "counties": counties, "state": state, "total": total, "total_ratios": total_ratios, "brief": brief,
             "record": {"year": record[0], "homes": record[1]} if record else None}

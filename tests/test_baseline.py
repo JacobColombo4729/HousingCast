@@ -212,6 +212,15 @@ class StateTests(unittest.TestCase):
         self.assertLessEqual(total["per_year"], total["per_year_high"])
         self.assertAlmostEqual(total["horizon"], sum(c["horizon"] for c in result["counties"]))
         self.assertEqual(result["record"]["year"], 2014)  # the series grows every year
+        # The cone: one band per forecast year, each around that year's forecast; and the brief's last five years.
+        self.assertEqual(len(total["years"]), len(total["path"]))
+        for band, middle in zip(total["years"], total["path"]):
+            self.assertLessEqual(band["low"], middle + 1e-9)
+            self.assertLessEqual(middle, band["high"] + 1e-9)
+        brief = result["brief"]
+        self.assertEqual(brief["last5"]["to"], 2014)
+        self.assertEqual(brief["last5"]["from"], 2010)
+        self.assertTrue(0 <= brief["below"] <= brief["runs"])
 
     # The same code runs for Arizona and New Mexico on the downloaded Census county files.
     def test_arizona_and_new_mexico(self):
@@ -259,6 +268,23 @@ class StateMethodTests(unittest.TestCase):
         self.assertIsNone(nm["national_check"])
 
 
+class ConeTests(unittest.TestCase):
+    """The range year by year comes from past misses that many years ahead (the Simulator's cone)."""
+
+    def test_yearly_ratios_keep_each_year_ahead_apart(self):
+        series = {("01", "all"): {2000 + t: 100 for t in range(8)} | {2008: 110, 2009: 120}}
+        ratios = baseline.yearly_ratios(series, {"method": "flat", "years": 3}, 2, 0.15, 2003)
+        self.assertEqual(len(ratios), 2)
+        self.assertTrue(all(r > 0 for year in ratios for r in year))
+        self.assertGreaterEqual(max(ratios[1]), max(ratios[0]))   # misses grow further ahead here
+
+    def test_chance_below(self):
+        self.assertEqual(baseline.chance_below(100, [0.5, 0.5], 80, 1000, 1), 1000)
+        self.assertEqual(baseline.chance_below(100, [2.0], 80, 1000, 1), 0)
+        self.assertEqual(baseline.chance_below(100, [], 80, 1000, 1), 0)
+        self.assertEqual(baseline.chance_below(100, [0.5, 2.0], 150, 2000, 7), baseline.chance_below(100, [0.5, 2.0], 150, 2000, 7))
+
+
 class SiteRangeTests(unittest.TestCase):
     """Every state the site shows keeps its yearly range at or below its record, or says why not (review M1)."""
 
@@ -277,3 +303,9 @@ class SiteRangeTests(unittest.TestCase):
                 self.assertLessEqual(base["total"]["central"], base["total"]["high"])
                 if base["record"] and base["total"]["high"] > base["record"]["homes"]:
                     self.assertTrue((base.get("above_record") or "").strip())
+                # The cone and the brief the Simulator's enlarged chart shows.
+                years = base["total"].get("years") or []
+                self.assertEqual(len(years), 5)
+                self.assertTrue(all(lo <= hi for lo, hi in years))
+                brief = base.get("brief") or {}
+                self.assertTrue(0 <= brief.get("below", -1) <= brief.get("runs", 0))
