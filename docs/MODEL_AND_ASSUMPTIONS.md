@@ -60,6 +60,8 @@ For each county, then summed to the state:
 
 Code: `src/housing_model/` (`baseline.py`, `projects.py`, `proforma.py`, `scenarios.py`, `revenue.py`, `simulation.py`), tested in `tests/`. Every step is shown with its numbers in `notebooks/` (12 shows the scenarios).
 
+Every model result in this document is filled in from the model run of 2026-12-01, commit 58e90a9 by `scripts/build_docs.py` (template: `docs/templates/MODEL_AND_ASSUMPTIONS.md`); edit the template, not this file.
+
 # Limitations and Known Edge Cases
 
 - **Uptake rests on a few precedents.** Arizona's own first ADU year, Minneapolis and Portland. Arizona and New Mexico may differ.
@@ -77,8 +79,8 @@ Code: `src/housing_model/` (`baseline.py`, `projects.py`, `proforma.py`, `scenar
 
 # Sensitivity Notes
 
-- **Zoning reforms:** the uptake rate matters most: one at a time, with every other input central, low to high moves Arizona's ADUs from 833 to 3,642 and 2-6 units from 2,184 to 12,310 over five years. Next come the value of new small units, soft costs and, for ADUs, their cost and size, which decide whether a county gets the central or low rate; the ramp matters least (notebook 12, section 7).
-- **Fee cut:** the supply response sets the result in proportion: one at a time, 0.32 to 0.54 gives 4,230 to 7,130 added units in Arizona (5,680 with every input central; the simulation's middle, every input drawn at once, is 4,670). Older and simulated estimates run higher (notebook 21). The share absorbed by land prices scales it the same way: 0 gives about 7,100, 0.2 (central) 5,680, 0.8 about 1,420. The builder's margin on apartments (10% to 20%) moves it about 2%; valuing apartments from rents (cap rates 4.5% to 6.5%) at most 4% (notebook 16). The ranges of the fee cut and 2-6 units overlap, so their ranking depends on these inputs.
+- **Zoning reforms:** the uptake rate matters most: one at a time, with every other input central, low to high moves Arizona's ADUs from 830 to 3,650 and 2-6 units from 2,200 to 12,300 over five years. Next come the value of new small units, soft costs and, for ADUs, their cost and size, which decide whether a county gets the central or low rate; the ramp matters least (notebook 12, section 7).
+- **Fee cut:** the supply response sets the result in proportion: one at a time, 0.32 to 0.54 gives 4,250 to 7,150 added units in Arizona (5,700 with every input central; the simulation's middle, every input drawn at once, is 4,650). Older and simulated estimates run higher (notebook 21). The share absorbed by land prices scales it the same way: 0 gives about 7,100, 0.2 (central) 5,700, 0.8 about 1,400. The builder's margin on apartments (10% to 20%) moves it about 2%; valuing apartments from rents (cap rates 4.5% to 6.5%) at most 4% (notebook 16). The ranges of the fee cut and 2-6 units overlap, so their ranking depends on these inputs.
 - **The new-house benchmark:** pairing 2025 sales with 2025 costs leaves 17% of the price before fees (D-134); costs have risen faster than prices since 2021.
 - Notebook 11 shows each project's room at 20%, 30% and 35% soft costs and with and without the new-home premium; notebook 12 shows every scenario with every input central and the simulation's middle and 10th to 90th percentile (section 5a).
 

@@ -221,6 +221,53 @@ def yearly_ratios(series, candidate, horizon, cap, first_origin):
     return out
 
 
+def range_coverage(totals, candidate, horizon, cap, first_origin, start, checked_from):
+    """Check the five-year range out of sample against every state's total (review M1, D-164).
+
+    For each total and each starting year from checked_from, the range is built only from forecasts made from
+    start on whose outcome was already known in that year (10th to 90th percentile of their misses), and the
+    actual five-year total is compared with it. An 80% range should hold about 80% of the time.
+
+    Returns:
+        A dict with "checked" and "held".
+    """
+    history = {key: past_forecasts(yearly, candidate, horizon, cap, first_origin) for key, yearly in totals.items()}
+    checked = held = 0
+    for key in totals:
+        for origin, predicted, actual in history[key]:
+            if origin < checked_from or predicted <= 0:
+                continue
+            known = [a / p for runs in history.values() for o, p, a in runs if start <= o and o + horizon <= origin and p > 0]
+            if len(known) < 3:
+                continue
+            checked += 1
+            held += predicted * min(percentile(known, 0.1), 1.0) <= actual <= predicted * max(percentile(known, 0.9), 1.0)
+    return {"checked": checked, "held": held}
+
+
+def yearly_coverage(totals, key, candidate, horizon, cap, first_origin, start, checked_from):
+    """Check one total's yearly bands (the cone) out of sample: for each year ahead, how often the actual fell inside.
+
+    Each band is built only from forecasts made from start on whose outcome that many years ahead was already
+    known in the starting year (D-163, D-164).
+
+    Returns:
+        A list, one dict per year ahead, with "checked" and "held".
+    """
+    history = {k: past_yearly_forecasts(yearly, candidate, horizon, cap, first_origin) for k, yearly in totals.items()}
+    out = [{"checked": 0, "held": 0} for _ in range(horizon)]
+    for origin, path, actual in history[key]:
+        if origin < checked_from:
+            continue
+        for i in range(horizon):
+            known = [a[i] / p[i] for runs in history.values() for o, p, a in runs if start <= o and o + i + 1 <= origin and p[i] > 0]
+            if len(known) < 3 or path[i] <= 0:
+                continue
+            out[i]["checked"] += 1
+            out[i]["held"] += path[i] * min(percentile(known, 0.1), 1.0) <= actual[i] <= path[i] * max(percentile(known, 0.9), 1.0)
+    return out
+
+
 def chance_below(central, ratios, threshold, draws, seed):
     """How often a forecast total, scaled by a past miss drawn at random, falls below a threshold (Monte Carlo).
 
@@ -509,7 +556,7 @@ def for_state(abbr, folder, parameters=None, setup=None):
     Returns:
         A dict with "backtest" (every version's score, the method used among them), "choice" (the method used),
         "national_choice", "national_check" (the national method's statewide path by type, or None when the state
-        uses it), "counties"
+        uses it), "national_check_counties" (each county's five-year total under the national method, or None), "counties"
         (one row per county and building type), "state" (one row per building type, projected
         from the state's own yearly totals, with a range from every state's past statewide forecasts), "total"
         (the state's total, every type together, with its range from every state's past misses for its total;
@@ -595,8 +642,12 @@ def for_state(abbr, folder, parameters=None, setup=None):
              "last_year": {"year": last, "homes": own_total[last], "previous": own_total.get(last - 1)}}
     scores = [{k: r[k] for k in ("method", "years", "damping", "typical_miss", "forecasts_scored") if k in r}
               for r in tested]
-    check = None
+    check, check_counties = None, None
     if choice != national_choice:
+        # Each county's five-year total under the national method, for the check table (Research Table 8, notebook 14).
+        check_counties = {}
+        for (c, k), s in counties_series.items():
+            check_counties[c] = check_counties.get(c, 0.0) + project(s, national_choice, [], horizon, cap)["horizon"]
         # The national method's statewide path, by building type, scaled the same way: the check line on the chart.
         check = {}
         for kind in TYPES:
@@ -604,5 +655,6 @@ def for_state(abbr, folder, parameters=None, setup=None):
             if paths:
                 check[kind] = [sum(p[i] for p in paths) for i in range(horizon)]
     return {"backtest": scores, "choice": choice, "national_choice": national_choice, "national_check": check,
+            "national_check_counties": check_counties,
             "counties": counties, "state": state, "total": total, "total_ratios": total_ratios, "brief": brief,
             "record": {"year": record[0], "homes": record[1]} if record else None}

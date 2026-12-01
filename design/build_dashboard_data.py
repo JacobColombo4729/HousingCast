@@ -202,6 +202,26 @@ def events(abbr):
 
 # --- One state ---
 
+def baseline_range_checks(fips, result, total_row, folder, setup):
+    """The checks Research 7.1 quotes for a state's baseline range, computed from the data (review M3; D-164).
+
+    Returns:
+        A dict: "start" and "first" (the years ranges and scores start from), "every_year" (the five-year range a year if
+        every past forecast counted), "coverage" ({"since", "every"}: every state's five-year totals held, checked from
+        2017) and "yearly" (this state's yearly bands held, year by year ahead, checked from 2013).
+    """
+    cap, first, start = setup["trend_cap"], setup["first_origin"], setup.get("range_first_origin", setup["first_origin"])
+    totals = baseline.state_totals(read_county_files(folder, None))
+    every = [a / p for yearly in totals.values() for o, p, a in baseline.past_forecasts(yearly, result["choice"], 5, cap, first) if p > 0]
+    central = total_row["per_year"]
+    return {"start": start, "first": first,
+            "every_year": {"low": round(central * min(baseline.percentile(every, 0.1), 1.0)),
+                           "high": round(central * max(baseline.percentile(every, 0.9), 1.0))},
+            "coverage": {"since": baseline.range_coverage(totals, result["choice"], 5, cap, first, start, 2017),
+                         "every": baseline.range_coverage(totals, result["choice"], 5, cap, first, first, 2017)},
+            "yearly": baseline.yearly_coverage(totals, (fips, "all"), result["choice"], 5, cap, first, start, 2013)}
+
+
 def build_state(pack, acs, geo_counties, land, premium_inputs):
     """Assemble one state's data: outlines, counties, places, permits, baseline, events and typical homes.
 
@@ -286,6 +306,7 @@ def build_state(pack, acs, geo_counties, land, premium_inputs):
              ) if record and total_row["per_year_high"] > record["homes"] else None
     baseline.check_range_against_record(total_row["per_year_high"], record["homes"] if record else None, above)
     adu = next((r["settings"] for r in pack.get("reforms", []) if r["type"] == "adu_extension"), {}) or {}
+    range_checks = None if pack.get("rough") else baseline_range_checks(fips, result, total_row, folder, setup)
     return {
         "fips": fips, "abbr": abbr, "name": name, "years": YEARS,
         "topology": county_topology(geo_counties, fips),
@@ -296,6 +317,9 @@ def build_state(pack, acs, geo_counties, land, premium_inputs):
                                "high": round(total_row["per_year_high"]),
                                # The band year by year (the cone): each year's 10th and 90th percentile from past misses that many years ahead.
                                "years": [[round(y["low"]), round(y["high"])] for y in total_row.get("years", [])]},
+                     # The range's checks for Research 7.1 (review M3: computed, not typed): the five-year range a year with every
+                     # past year, and how often ranges from each start held out of sample.
+                     "range_checks": range_checks,
                      # For the state brief (the Simulator chart's enlarged view): the last five years, the last year, and how
                      # many of the simulated five-year totals fall below the last five years.
                      "brief": result.get("brief"),

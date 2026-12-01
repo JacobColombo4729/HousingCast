@@ -94,6 +94,12 @@ INPUT_WORDS = {"supply_response_to_cost": "how much building responds to a lower
                "baseline miss": "how far the baseline forecast misses"}
 
 
+def fee_setting_of(ns, abbr):
+    """The fee cut's saving per home and the fee each added home still pays, from the state pack."""
+    f = ns["fee_setting"][abbr]
+    return f["benchmark_fee"] * f["benchmark_cut"], f["benchmark_fee"] - f["benchmark_fee"] * f["benchmark_cut"]
+
+
 def main():
     """Run the model and write the dashboard's scenario files."""
     from housing_model import settings, simulation
@@ -194,6 +200,22 @@ def main():
         sens = sensitivity[sensitivity["state"] == abbr]
         permits_a_year = ns["by_type"].loc[abbr]
         fee = ns["fee_setting"][abbr]
+        # The fee cut under the national baseline method, beside the state's own, where they differ (Research Table 8;
+        # notebook 14; review M3): every county's added units rescaled by its baseline under each method.
+        other = {f: v for f, v in ns["OTHER_BASE"].items() if f.startswith(fips)}
+        baseline_check = None
+        if other:
+            from housing_model import scenarios as engine
+            own = {f: (res.loc[f, "baseline, 5 years"], res.loc[f, "Fee cut, central"]) for f in res.index[res["state"] == abbr]}
+            saving = fee_setting_of(ns, abbr)
+            low_share, high_share = totals["Fee cut, low"] / totals["Fee cut, central"], totals["Fee cut, high"] / totals["Fee cut, central"]
+            check = {}
+            for label, base_of in (("used", {f: b for f, (b, _) in own.items()}), ("national", other)):
+                r = engine.fee_cut_under_other_baseline(own, base_of, saving[0], saving[1])
+                check[label] = {"baseline": clean(r["baseline"]), "fee_added": clean(r["added"]), "fee_low": clean(r["added"] * low_share),
+                                "fee_high": clean(r["added"] * high_share), "public_cost": clean(r["public_cost"]),
+                                "cost_per_added": clean(r["cost_per_added"])}
+            baseline_check = check
         out["states"][fips] = {"abbr": abbr, "rough": bool(ns["packs"][abbr].get("rough")),
                                # Whether the state pack adds its own revenue rules (a construction sales tax, its own property tax formula).
                                "own_revenue": bool(ns["packs"][abbr].get("revenue")),
@@ -201,7 +223,7 @@ def main():
                                # beside the challenge's $50,000 benchmark (notebook 19); None without local fees.
                                "house_fees": house_fee_range(abbr, exposure),
                                # What the state already spends per new unit it helps build, for scale beside the fee cut (E11 step 3b).
-                               "spending_context": [{**c, "per_unit": clean(c["dollars"] / c["units"])} for c in ns["packs"][abbr].get("spending_context", [])], "baseline": clean(totals["baseline, 5 years"]), "scenarios": scenarios, "counties": counties,
+                               "spending_context": [{**c, "per_unit": clean(c["dollars"] / c["units"])} for c in ns["packs"][abbr].get("spending_context", [])], "baseline": clean(totals["baseline, 5 years"]), "scenarios": scenarios, "counties": counties, "baseline_check": baseline_check,
                                # What the simulation adds (notebook 12, section 6a): its runs, the fee cut's net cost per added
                                # unit across them, and for each reform the inputs that move it most, in plain words.
                                "simulation": {"runs": runs,

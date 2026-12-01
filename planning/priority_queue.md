@@ -18,9 +18,11 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**M3: one model run for every number** (`docs/reviews/ACTIONS_2026-11-28.md`, Priority 1), M4 (the typical county weighted by where homes are built) and W1-W5, by December 1. The plan for Jack: `planning/plan_v5/notes/2026-11-28_actions_plan_for_jack.md`. Working rule D-160:
+**M4: the typical county weighted by where homes are built** (`docs/reviews/ACTIONS_2026-11-28.md`, Priority 1), then W1-W5, by December 1. The plan for Jack: `planning/plan_v5/notes/2026-11-28_actions_plan_for_jack.md`. Working rule D-160:
 one item per branch and pull request.
 
+Done 2026-12-01: M3, one model run for every number (D-165): `scripts/rebuild.sh` after any model change; a test
+fails on a typed result, a stale document or two run stamps.
 Done 2026-11-30: ranges from forecasts made since 2013 (D-164; reverses M1's "keep every past year": tell Jack and
 Adam). Arizona's range 180,100 to 290,400, under its record.
 Done 2026-11-30: the cone and the state brief (D-163): each year's band from past misses that many years ahead; the
