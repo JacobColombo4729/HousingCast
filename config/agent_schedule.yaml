@@ -25,6 +25,7 @@ agents:
       - notebooks/
       - docs/MODEL_AND_ASSUMPTIONS.md
       - docs/POLICY_SCENARIO_COMPARISON.md
+      - docs/templates/
       - tests/test_adu_permits.py
     max_age_days: 7
     milestones: ["2026-12-01", "2026-12-10"]

@@ -180,3 +180,24 @@ def net_public_cost_of_fee_cut(baseline_homes, extra_homes, saving, fee_still_pa
     still = saving if fee_still_paid is None else fee_still_paid
     return saving * baseline_homes - still * extra_homes
 
+
+
+def fee_cut_under_other_baseline(counties, other_baseline, saving, fee_still_paid):
+    """The fee cut's results if the baseline came from another method (Research Table 8, notebook 14; review M3).
+
+    The fee cut's added units scale with each county's baseline (cost_cut_homes() is linear in it), so each county's
+    added units are rescaled by its baseline under the other method over its baseline under the one used.
+
+    Args:
+        counties: {county: (baseline over the horizon, the fee cut's added units)} under the method used.
+        other_baseline: {county: baseline over the horizon} under the other method (missing counties count as 0).
+        saving: Dollars cut per home.
+        fee_still_paid: Dollars each added home still pays.
+
+    Returns:
+        A dict with "baseline", "added", "public_cost" and "cost_per_added" (gross of what is paid back).
+    """
+    base = sum(other_baseline.get(c, 0.0) for c in counties)
+    added = sum(homes * other_baseline.get(c, 0.0) / b for c, (b, homes) in counties.items() if b)
+    public = net_public_cost_of_fee_cut(base, added, saving, fee_still_paid)
+    return {"baseline": base, "added": added, "public_cost": public, "cost_per_added": public / added if added else None}

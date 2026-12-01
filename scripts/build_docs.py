@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Fill the model's results into the written deliverables (review M3: one model run for every number).
+
+docs/templates/ holds each document with its model results as {placeholders}; this script fills them from the same
+generated data the dashboard reads (design/mockups/v5/data/), so a rebuild updates the documents too, and
+tests/test_one_run.py fails if a committed document differs from what this script would write.
+
+Run: python3 scripts/build_docs.py  (scripts/rebuild.sh runs it after the model and the site data).
+"""
+import json
+import math
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, "design", "mockups", "v5", "data")
+TEMPLATES = os.path.join(ROOT, "docs", "templates")
+OUT = os.path.join(ROOT, "docs")
+
+
+def load(name):
+    """Read one generated data file (window.X = {...};) as a dict."""
+    with open(os.path.join(DATA, name), encoding="utf-8") as f:
+        text = f.read()
+    if name == "scenarios.js":
+        return json.loads(text[text.index("=", text.index("window")) + 1:].strip().rstrip(";"))
+    return json.loads(text[text.index("] = ") + 4:].strip().rstrip(";"))
+
+
+def r50(v):
+    """Housing units exactly as the site writes them (core.js r50): the nearest 50 from 1,000, else the nearest 10."""
+    step = 50 if abs(v) >= 1000 else 10
+    return f"{math.floor(v / step + 0.5) * step:,}"
+
+
+def r100(v):
+    """Dollars per unit as the site writes them: to the nearest 100, with thousands separators."""
+    return f"{int(v / 100 + 0.5) * 100:,}"
+
+
+def usd(v):
+    """Dollars: millions to two decimals, else to the nearest thousand."""
+    return f"${v / 1e6:.2f} million" if v >= 1e6 else f"${int(v / 1000 + 0.5) * 1000:,}"
+
+
+def usd_big(v):
+    """Large totals: billions to one decimal, else millions to the nearest million."""
+    return f"${v / 1e9:.1f} billion" if v >= 1e9 else f"${v / 1e6:.0f} million"
+
+
+def values():
+    """Every model result the documents quote, by placeholder name, from the generated data."""
+    S = load("scenarios.js")
+    out = {"run": f"{S['built']}, commit {S['commit']}"}
+    for fips, ab in (("04", "az"), ("35", "nm")):
+        st = S["states"][fips]
+        sc = {x["key"]: x for x in st["scenarios"]}
+        sim = st.get("simulation") or {}
+        out[f"base_{ab}"] = r50(st["baseline"])
+        out[f"base_year_{ab}"] = r50(st["baseline"] / 5)
+        for key in ("fee", "mid", "adu"):
+            x = sc[key]
+            out[f"{key}_{ab}"], out[f"{key}_lo_{ab}"], out[f"{key}_hi_{ab}"] = r50(x["central"]), r50(x["low"]), r50(x["high"])
+            out[f"{key}_share_{ab}"] = f"{x['share_largest'] * 100:.0f}%"
+            if x["net_per_extra_home"] is not None and x["net_per_extra_home"] < 0:
+                out[f"{key}_back_{ab}"] = f"${r100(-x['net_per_extra_home'])}"
+                out[f"{key}_back_total_{ab}"] = usd_big(x["revenue"])
+        for key in ("fee", "adu", "mid"):
+            x = sc[key]
+            out[f"{key}_inputs_central_{ab}"] = r50(x["inputs_central"])
+            out[f"{key}_gap_{ab}"] = f"{abs(x['central'] / x['inputs_central'] - 1) * 100:.0f}%" if x.get("inputs_central") else "n/a"
+        fee = sc["fee"]
+        out[f"fee_pct_{ab}"] = f"{fee['central'] / st['baseline'] * 100:.1f}%"
+        out[f"fee_one_in_{ab}"] = f"{st['baseline'] / fee['central']:.0f}"
+        out[f"fee_net_{ab}"] = usd(fee["net_per_extra_home"])
+        out[f"fee_forgone_{ab}"] = usd_big(fee["public_cost"])
+        r = sim.get("fee_net_per_unit") or {}
+        out[f"fee_net_lo_{ab}"], out[f"fee_net_hi_{ab}"] = usd(r.get("p10", 0)), usd(r.get("p90", 0))
+        published = {c["reference"]: c for c in sim.get("supply_checks", []) if c.get("reference")}
+        for ref, name in (("R95", "wheaton"), ("R31", "saiz")):
+            if ref in published:
+                out[f"{name}_net_{ab}"] = usd(published[ref]["net_per_unit"]["p50"])
+                out[f"{name}_added_{ab}"] = r50(published[ref]["added"]["p50"])
+        sens = {(row["scenario"], row["input"].split(" (")[0]): row for row in st.get("sensitivity", [])}
+        for (scn, name), key in ((("2-6", "uptake rate"), "uptake_mid"), (("ADU", "uptake rate"), "uptake_adu"),
+                                 (("2-6", "value of new housing"), "value_mid"), (("fee cut", "supply response"), "response_fee"),
+                                 (("fee cut", "share into land prices"), "land_fee")):
+            row = sens.get((scn, name))
+            if row:
+                out[f"{key}_lo_{ab}"], out[f"{key}_hi_{ab}"] = r50(row["low"]), r50(row["high"])
+    return out
+
+
+def render(name, vals=None):
+    """One document, filled from the data."""
+    with open(os.path.join(TEMPLATES, name), encoding="utf-8") as f:
+        return f.read().format_map(vals or values())
+
+
+def main():
+    """Write every document in docs/templates/ to docs/, filled from the data."""
+    vals = values()
+    for name in sorted(os.listdir(TEMPLATES)):
+        if name.endswith(".md"):
+            with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
+                f.write(render(name, vals))
+            print(f"wrote docs/{name}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
