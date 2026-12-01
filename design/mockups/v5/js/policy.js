@@ -596,7 +596,9 @@ const POLICY = (function(){
   function lawAndHow(){
     const D=st(), secs=stateSources(), nat=D.abbr!=="AZ";
     const n = srcCounts(secs), total = d3.sum(Object.values(n));
-    return `<div class="srcfoot"><div class="kicker" style="margin-top:14px">Sources${nat?` <span class="srcflag">national</span>`:""}</div>
+    // The state's full five-year forecast, just above the sources (D-163).
+    return (D.baseline && D.baseline.brief ? `<div style="display:flex;justify-content:center;margin-top:10px"><button class="btn ghost small" data-brief>See the full five-year forecast →</button></div>` : "") +
+      `<div class="srcfoot"><div class="kicker" style="margin-top:14px">Sources${nat?` <span class="srcflag">national</span>`:""}</div>
       <p class="foot" style="margin-top:4px">${nat?`Every source listed for ${esc(D.name)} is national: no ${esc(D.name)}-specific laws, fee documents or data have been added yet. `:""}${fmt0(total)} sources behind these numbers: ${n["State law"]} state law, ${n["Economics"]} economics, ${n["References"]} references, ${n["Data"]} datasets.</p>
       <p class="foot" style="margin-top:6px"><a href="#" class="srclink" aria-controls="allsources">Show all ${fmt0(total)} sources</a> · <a href="#" class="srclink" data-only="Data" aria-controls="allsources">Show all ${fmt0(n["Data"])} data sources</a></p></div>`;
   }
@@ -635,13 +637,20 @@ const POLICY = (function(){
     if(notes.length) html += `<p class="foot" style="margin-top:6px"><b>Note${notes.length>1?"s":""}:</b> ${notes.join(" ")}</p>`;
     const [lo,hi]=M.stateBaseRange(), withR = mapScn!=="status" && RES[mapScn];
     const sf=d3.sum(ids, c=>D.counties[c].sf_homes||0);
-    return html + bigChart({name:D.name,
-      hist: M.YEARS.map(yy=>[yy, D.state_permits[M.yi(yy)]]),
-      fut: M.fut().map(yy=>[yy, M.stateBaseline(yy), ...M.stateBaseYear(yy)]),
-      withR: withR ? M.fut().map((yy,t)=>{ const b=M.stateBaseline(yy), r=RES[mapScn].years[t]; return [yy, b+d3.sum(ids, c=>countyVals(c,yy).added), b+r.p10, b+r.p90]; }) : null,
-      scaled:false}) +
+    return html + bigChart(stateChartArgs()) +
       `<p class="foot" style="margin-top:2px">${fmt0(sf)} single-family homes across ${ids.length} counties. Hover or click a county for its own numbers.</p>`;
   }
+  /** The state's chart: Census permits, current law with its band year by year, and the reform shown, if any. */
+  function stateChartArgs(){
+    const D=st(), ids=M.COUNTY_IDS.filter(c=>D.counties[c]), withR = mapScn!=="status" && RES[mapScn];
+    return {name:D.name, hist: M.YEARS.map(yy=>[yy, D.state_permits[M.yi(yy)]]),
+      fut: M.fut().map(yy=>[yy, M.stateBaseline(yy), ...M.stateBaseYear(yy)]),
+      withR: withR ? M.fut().map((yy,t)=>{ const b=M.stateBaseline(yy), r=RES[mapScn].years[t]; return [yy, b+d3.sum(ids, c=>countyVals(c,yy).added), b+r.p10, b+r.p90]; }) : null,
+      scaled:false};
+  }
+  /** Open the state's full five-year forecast (the brief), from the button, whatever the sidebar shows. */
+  function openStateBrief(){ const m = /data-zoom="([^"]+)"/.exec(bigChart(stateChartArgs())); if(m) openZoom(m[1]); }
+  document.addEventListener("click", e => { if(e.target.closest("[data-brief]")) openStateBrief(); });
   /** The selected county: its hover, enlarged. The card's numbers above stay the state's. */
   function countySummary(c){
     const D=st(), C=D.counties[c], y=year, inF=isF(y), v=countyVals(c,y);
@@ -699,8 +708,8 @@ const POLICY = (function(){
       <details class="brief-how"><summary>How we got there</summary><ul>
         <li><b>Data:</b> Census building permits by county, 2000-${LAST_HIST}.</li>
         <li><b>Rule:</b> ${rule}. Of five methods tested on every five-year forecast from 2009 to 2020, it missed least${b.abbr==="AZ" ? " on Arizona's own counties" : " across every county in the country"}.</li>
-        <li><b>Range:</b> from every state's past forecasts of its total, 2009-2020, made with this method: the 10th and 90th percentiles of how far they missed, that many years ahead for each year and over five years for the total. The chance of a lower five years: ${fmt0(B.runs)} Monte Carlo simulations, each multiplying the five-year forecast by one of those past misses drawn at random.</li>
-        <li><b>Limits:</b> the forecast follows past permits only; it does not model interest rates, prices, jobs or migration. The misses include the recovery after the 2008 crash, which widens the top of the range.</li></ul></details>`;
+        <li><b>Range:</b> from every state's past forecasts of its total made with this method from 2013 to 2020 (forecasts made at the bottom of the 2008 crash, 2009-2012, are left out: the recovery beat them two to three times over): the 10th and 90th percentiles of how far they missed, that many years ahead for each year and over five years for the total. The chance of a lower five years: ${fmt0(B.runs)} Monte Carlo simulations, each multiplying the five-year forecast by one of those past misses drawn at random.</li>
+        <li><b>Limits:</b> the forecast follows past permits only; it does not model interest rates, prices, jobs or migration.</li></ul></details>`;
     return {top, bottom};
   }
   /** The enlarged chart: the small chart's data with axes, points, the 80% band, the last five years' average,
@@ -719,7 +728,8 @@ const POLICY = (function(){
     let labels = [[last[3], `High (90th pct): ${fmt0(r50(last[3]))}`, "var(--ink-2)"], [last[1], `Middle: ${fmt0(r50(last[1]))}`, "var(--ink)"],
                   [last[2], `Low (10th pct): ${fmt0(r50(last[2]))}`, "var(--ink-2)"]];
     if(lastR) labels.push([lastR[1], `With ${z.short}: ${fmt0(r50(lastR[1]))}`, z.col]);
-    labels = labels.map(([v,t,c])=>({py:y(v), t, c})).sort((a,b)=>a.py-b.py);
+    if(avg) labels.push([avg, `${avgYears[0]}-${LAST_HIST} avg: ${fmt0(r50(avg))}`, "var(--ink-2)", 400]);
+    labels = labels.map(([v,t,c,w])=>({py:y(v), t, c, w: w || 600})).sort((a,b)=>a.py-b.py);
     labels.forEach((l,i)=>{ if(i && l.py-labels[i-1].py<15) l.py = labels[i-1].py+15; });
     const dot = (pts, c, hollow) => pts.map(d=>`<circle cx="${x(d[0])}" cy="${y(d[1])}" r="3" fill="${hollow?"var(--surface)":c}" stroke="${c}" stroke-width="1.5"/>`).join("");
     return `<svg viewBox="0 0 ${W} ${H}" class="zoomsvg" role="img" aria-label="${esc(z.name)}: housing units permitted a year, ${years[0]} to ${END}, enlarged">
@@ -734,13 +744,13 @@ const POLICY = (function(){
       <path d="${band(start.concat(z.fut))}" fill="var(--data)" opacity=".16"/>
       ${z.withR?`<path d="${band(start.concat(z.withR))}" fill="${z.col}" opacity=".18"/>`:""}
       ${avg?`<line x1="${x(avgYears[0])}" x2="${x(END)}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--ink-2)" stroke-dasharray="1.5 3" stroke-width="1.5"/>
-        <text x="${W-R+8}" y="${y(avg)+4}" font-size="11" fill="var(--ink-2)">${avgYears[0]}-${LAST_HIST} avg: ${fmt0(r50(avg))}</text>`:""}
+`:""}
       ${z.record?`<line x1="${L}" x2="${x(END)}" y1="${y(z.record.homes)}" y2="${y(z.record.homes)}" stroke="var(--warn)" stroke-dasharray="6 4" opacity=".7"/>
         <text x="${L+6}" y="${y(z.record.homes)-5}" font-size="11" fill="var(--warn)">Record: ${fmt0(z.record.homes)} (${z.record.year})</text>`:""}
       <path d="${line(z.hist)}" fill="none" stroke="var(--ink)" stroke-width="2.2"/>${dot(z.hist, "var(--ink)")}
       <path d="${line([join].concat(z.fut))}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="6 4"/>${dot(z.fut, "var(--ink)", true)}
       ${z.withR?`<path d="${line([join].concat(z.withR))}" fill="none" stroke="${z.col}" stroke-width="2.5"/>${dot(z.withR, z.col)}`:""}
-      ${labels.map(l=>`<text x="${x(END)+8}" y="${l.py+4}" font-size="11.5" font-weight="600" fill="${l.c}">${l.t}</text>`).join("")}
+      ${labels.map(l=>`<text x="${x(END)+8}" y="${l.py+4}" font-size="11.5" font-weight="${l.w}" fill="${l.c}">${l.t}</text>`).join("")}
       <g class="zhover"><line class="zx" y1="${T}" y2="${H-B}" stroke="var(--ink)" opacity="0"/></g>
       ${years.map(v=>`<rect class="zcol" data-y="${v}" x="${x(v-0.5)}" y="${T}" width="${x(v+0.5)-x(v-0.5)}" height="${H-B-T}" fill="transparent"/>`).join("")}
     </svg>`;
@@ -972,7 +982,7 @@ const POLICY = (function(){
       : k==="rough" ? "<b>National data only.</b> This state uses public data available for every state. It does not include the state's housing laws or the local data used for Arizona and New Mexico. Its results show the method can run here; they are not finished estimates." : "";
     document.getElementById("ex-stateinfo").innerHTML = `<h3 style="margin-top:0;font-size:24px">${esc(nameOf(f))}</h3>`+
       (k==="none" ? `<p>The forecast runs here from national data; the reform results need the state's current housing laws.</p>`
-       : `<p>${about}</p>`+(D?`<p class="sub">Under current law about ${fmt0(r50(d3.sum(Object.values(D.baseline.types),t=>t.central)))} housing units permitted a year in ${O}-${END}.</p>`:"")+simFindings(f)+`<button class="btn" data-scroll-xbar>See ${esc(nameOf(f))} ↓</button>`);
+       : (k==="rough" ? `<p>${about}</p>` : "")+simFindings(f)+`<button class="btn" data-scroll-xbar>See ${esc(nameOf(f))} ↓</button>`);
   }
   document.addEventListener("click",e=>{ if(e.target.closest("[data-scroll-xbar]")) document.getElementById("xbar").scrollIntoView({behavior:"smooth"}); });
 

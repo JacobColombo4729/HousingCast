@@ -521,6 +521,8 @@ def for_state(abbr, folder, parameters=None, setup=None):
     setup = setup or settings.load_methods()["baseline"]
     horizon = int(parameters["horizon_years"]["value"])
     cap, first_origin = setup["trend_cap"], setup["first_origin"]
+    # Methods are scored from first_origin; ranges come from forecasts made from range_first_origin on (D-164).
+    range_origin = setup.get("range_first_origin", first_origin)
     fips = settings.load_pack(abbr)["state"]["fips"]
     rows = read_county_files(folder, {fips})
     if not rows:
@@ -538,7 +540,8 @@ def for_state(abbr, folder, parameters=None, setup=None):
     # Ranges come from every county's past forecasts for the same building type, pooled: one county's
     # dozen forecasts gave ranges that held the actual only about half the time out of sample, pooled
     # ones about 70 to 90% (notebooks/01_permits_baseline.ipynb, D-118).
-    ranges = pooled_ratios(best["ratios"])
+    ranges = pooled_ratios(best["ratios"] if range_origin == first_origin
+                           else backtest(counties_series, [choice], horizon, cap, range_origin)[0]["ratios"])
     counties = []
     for key, yearly in sorted(counties_series.items()):
         counties.append({"county_fips": key[0], "type": key[1],
@@ -552,7 +555,7 @@ def for_state(abbr, folder, parameters=None, setup=None):
     # (notebooks/01_permits_baseline.ipynb, D-120).
     every_rows = read_county_files(folder, None)
     every_state = statewide_series(every_rows)
-    national = pooled_ratios(backtest(every_state, [choice], horizon, cap, first_origin)[0]["ratios"])
+    national = pooled_ratios(backtest(every_state, [choice], horizon, cap, range_origin)[0]["ratios"])
     state_series = {kind: every_state.get((fips, kind), {}) for kind in TYPES}
     state = [{"type": kind, **project(state_series[kind], choice, ratios_or_pooled(national, kind), horizon, cap)}
              for kind in TYPES if state_series[kind]]
@@ -569,7 +572,7 @@ def for_state(abbr, folder, parameters=None, setup=None):
     # together, not by adding each type's range, which assumes every type booms at once and put Arizona's yearly
     # top above its record. Scaled, like the types, to the sum of the counties.
     totals = state_totals(every_rows)
-    total_ratios = pooled_ratios(backtest(totals, [choice], horizon, cap, first_origin)[0]["ratios"]).get("all", [])
+    total_ratios = pooled_ratios(backtest(totals, [choice], horizon, cap, range_origin)[0]["ratios"]).get("all", [])
     total = project(totals[(fips, "all")], choice, total_ratios, horizon, cap)
     county_total = sum(c["horizon"] for c in counties)
     scale = county_total / total["horizon"] if total["horizon"] else 1.0
@@ -581,7 +584,7 @@ def for_state(abbr, folder, parameters=None, setup=None):
     # around the year's forecast; the five-year range above stays the total's.
     total["years"] = [{"low": total["path"][i] * min(percentile(r, 0.1), 1.0), "high": total["path"][i] * max(percentile(r, 0.9), 1.0)}
                       if len(r) >= 3 else {"low": total["path"][i], "high": total["path"][i]}
-                      for i, r in enumerate(yearly_ratios(totals, choice, horizon, cap, first_origin))]
+                      for i, r in enumerate(yearly_ratios(totals, choice, horizon, cap, range_origin))]
     # The brief: how the five years compare with the last five, and how often a past miss would put them lower.
     own_total = totals[(fips, "all")]
     last = max(own_total)
