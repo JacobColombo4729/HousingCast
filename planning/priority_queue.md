@@ -21,6 +21,8 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 **M3: one model run for every number** (`docs/reviews/ACTIONS_2026-11-28.md`, Priority 1), M4 (the typical county weighted by where homes are built) and W1-W5, by December 1. The plan for Jack: `planning/plan_v5/notes/2026-11-28_actions_plan_for_jack.md`. Working rule D-160:
 one item per branch and pull request.
 
+Done 2026-11-30: the cone and the state brief (D-163): each year's band from past misses that many years ahead; the
+Simulator's sidebar chart opens the state's full five-year forecast.
 Done 2026-11-30: M2, the fee cut's cost with its 80% range, as a transfer, and at published supply responses
 (D-162; at Saiz's and Wheaton's Phoenix values the fee cut leads).
 Done 2026-11-28: M1, the baseline range from the statewide total's past misses, with the record year shown beside

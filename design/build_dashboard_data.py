@@ -290,7 +290,12 @@ def build_state(pack, acs, geo_counties, land, premium_inputs):
         "state_by_type": by_type, "state_permits": [sum(by_type[t][i] for t in TYPES) for i in range(len(YEARS))],
         "baseline": {"method": result["choice"], "types": state_baseline, "backtest": result["backtest"], "checks": checks,
                      "total": {"low": round(total_row["per_year_low"]), "central": round(total_row["per_year"]),
-                               "high": round(total_row["per_year_high"])},
+                               "high": round(total_row["per_year_high"]),
+                               # The band year by year (the cone): each year's 10th and 90th percentile from past misses that many years ahead.
+                               "years": [[round(y["low"]), round(y["high"])] for y in total_row.get("years", [])]},
+                     # For the state brief (the Simulator chart's enlarged view): the last five years, the last year, and how
+                     # many of the simulated five-year totals fall below the last five years.
+                     "brief": result.get("brief"),
                      "record": {"year": record["year"], "homes": round(record["homes"])} if record else None,
                      "above_record": above,
                      # A state with its own method (Arizona, D-157) also carries the national method's path, as a check.

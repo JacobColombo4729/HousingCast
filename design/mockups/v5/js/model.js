@@ -26,6 +26,9 @@ const MODEL = (function(){
   const stateBaseline = y => d3.sum(TYPES, t=>st.baseline.types[t].path[y-ORIGIN]);
   /** The state's average baseline a year. */
   const stateBaseLevel = () => d3.mean(fut(), stateBaseline);
+  /** The state's range for one forecast year (the cone): from past misses that many years ahead; the typical year's range
+   *  where the data predate it. */
+  const stateBaseYear = y => { const t=st.baseline.total, i=y-ORIGIN; return t && t.years && t.years[i] ? t.years[i] : stateBaseRange(); };
   /** The state's record year beside its range; the sentence on why the range's top is above it when it is (review M1). */
   const recordNote = () => { const r=st.baseline.record; if(!r) return "";
     return st.baseline.above_record || `${st.name}'s record is ${fmt0(r.homes)} housing units (${r.year}).`; };
@@ -48,5 +51,5 @@ const MODEL = (function(){
 
   return {S, H, YEARS, setState,
     get st(){ return st; }, get COUNTY_IDS(){ return COUNTY_IDS; }, get PLACES(){ return PLACES; },
-    fut, yi, baseLevel, baselineYear, stateBaseline, stateBaseLevel, stateBaseRange, recordNote, placeBaselineYear, placeBaseLevel};
+    fut, yi, baseLevel, baselineYear, stateBaseline, stateBaseLevel, stateBaseRange, stateBaseYear, recordNote, placeBaselineYear, placeBaseLevel};
 })();

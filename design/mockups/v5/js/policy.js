@@ -194,7 +194,7 @@ const POLICY = (function(){
     const pts = k => [[O-1,{p10:total?last:0,p50:total?last:0,p90:total?last:0}],...M.fut().map((yy,i)=>[yy,{p10:RES[k].years[i].p10+add(i),p50:RES[k].years[i].p50+add(i),p90:RES[k].years[i].p90+add(i)}])];
     const area=(lo,hi)=>d3.area().curve(d3.curveMonotoneX).x(d=>xs(d[0])).y0(d=>y(d[1][lo])).y1(d=>y(d[1][hi]));
     CH.base.selectAll("*").remove();
-    if(total){ CH.base.append("path").attr("fill","var(--data)").attr("opacity",.10).attr("d",d3.area().x(d=>xs(d)).y0(y(blo)).y1(y(bhi))(M.fut()));
+    if(total){ CH.base.append("path").attr("fill","var(--data)").attr("opacity",.10).attr("d",d3.area().x(d=>xs(d)).y0(d=>y(M.stateBaseYear(d)[0])).y1(d=>y(Math.min(M.stateBaseYear(d)[1], CH.top)))(M.fut()));
       CH.base.append("path").attr("class","base").attr("d",d3.line()([[xs(O-1),y(last)],...M.fut().map(yy=>[xs(yy),y(M.stateBaseline(yy))])]));
       // Arizona uses its own baseline method (D-157); the national method's path is drawn dotted, as a check.
       const nat = st().baseline.national;
@@ -637,7 +637,7 @@ const POLICY = (function(){
     const sf=d3.sum(ids, c=>D.counties[c].sf_homes||0);
     return html + bigChart({name:D.name,
       hist: M.YEARS.map(yy=>[yy, D.state_permits[M.yi(yy)]]),
-      fut: M.fut().map(yy=>[yy, M.stateBaseline(yy), lo, hi]),
+      fut: M.fut().map(yy=>[yy, M.stateBaseline(yy), ...M.stateBaseYear(yy)]),
       withR: withR ? M.fut().map((yy,t)=>{ const b=M.stateBaseline(yy), r=RES[mapScn].years[t]; return [yy, b+d3.sum(ids, c=>countyVals(c,yy).added), b+r.p10, b+r.p90]; }) : null,
       scaled:false}) +
       `<p class="foot" style="margin-top:2px">${fmt0(sf)} single-family homes across ${ids.length} counties. Hover or click a county for its own numbers.</p>`;
@@ -654,7 +654,7 @@ const POLICY = (function(){
     if(notes.length) html += `<p class="foot" style="margin-top:6px"><b>Note${notes.length>1?"s":""}:</b> ${notes.join(" ")}</p>`;
     // A county has no range of its own: the state's 80% ranges, scaled to the county, are shaded instead.
     const sb=M.stateBaseLevel(), [lo,hi]=M.stateBaseRange(), withR = mapScn!=="status" && RES[mapScn];
-    const fut = M.fut().map(yy=>{ const b=countyVals(c,yy).base; return [yy, b, sb>0?b*lo/sb:b, sb>0?b*hi/sb:b]; });
+    const fut = M.fut().map(yy=>{ const b=countyVals(c,yy).base, s0=M.stateBaseline(yy), [ylo,yhi]=M.stateBaseYear(yy); return [yy, b, s0>0?b*ylo/s0:b, s0>0?b*yhi/s0:b]; });
     return html + bigChart({name:C.name+" County", hist: M.YEARS.map(yy=>[yy, C.permits[M.yi(yy)]]), fut,
       withR: withR ? M.fut().map((yy,t)=>{ const v1=countyVals(c,yy), r=RES[mapScn].years[t], k=r.p50>0?v1.added/r.p50:0; return [yy, v1.total, v1.base+r.p10*k, v1.base+r.p90*k]; }) : null,
       scaled:true}) +
@@ -665,6 +665,117 @@ const POLICY = (function(){
    *  reform's line with its own 80% range, as in "Three reforms, each compared with current law".
    *  Points are [year, central, low, high]. Current law's range is wide, so the axis follows the lines and
    *  the reform's range, and current law's band is cut off at the top where it runs higher. */
+  const ZOOM = {};   // what each small chart drew, by its id, for the enlarged view
+  /** The state's baseline, as the brief needs it: the five-year forecast and range, the last five years, the chance of a
+   *  lower five years (Monte Carlo, from past misses), the national method's total where the state uses its own method. */
+  function briefData(){
+    const D = st(), b = D.baseline || {}, t = b.total, B = b.brief; if(!t || !B) return null;
+    return {name: D.name, abbr: D.abbr, method: b.method, five: d3.sum(M.fut(), M.stateBaseline), low5: t.low * H, high5: t.high * H,
+            brief: B, national: b.national ? d3.sum(b.national.path) : null, record: b.record, recordNote: M.recordNote()};
+  }
+  /** The brief's text around the enlarged chart: a headline, the findings, and after the chart a table and how we got there. */
+  function briefParts(z){
+    const b = z.brief, B = b.brief, k = v => fmt0(Math.round(v/100)*100), pct = v => Math.round(v*100)+"%";
+    const P = `${B.last5.from}-${B.last5.to}`, diff = b.five / B.last5.homes - 1, near = Math.abs(diff) < 0.02;
+    const ly = B.last_year, ch = ly.previous ? ly.homes / ly.previous - 1 : null, m = b.method || {};
+    const why = m.method === "flat" ? `because it holds the ${ly.year - m.years + 1}-${ly.year} average steady`
+      : `because it starts from ${ly.year}${ch!=null ? `, when permits ${ch<0?"fell":"rose"} ${pct(Math.abs(ch))} to ${fmt0(ly.homes)},` : ""} and continues the last ${m.years} years' trend, fading each year`;
+    const items = [
+      `<li><b>${near ? "About the same as" : diff<0 ? "Lower than" : "Higher than"} recent years.</b> The projection is ${near ? "within 2% of" : pct(Math.abs(diff))+" "+(diff<0?"below":"above")} the ${fmt0(B.last5.homes)} housing units permitted in ${P}, ${why}.</li>`,
+      `<li><b>${pct(B.below / B.runs)} chance of a lower five years.</b> In ${fmt0(B.below)} of ${fmt0(B.runs)} Monte Carlo simulations, ${O}-${END} permits fall below ${P}.${(diff < 0) === (B.below / B.runs < 0.5) && !near ? (diff < 0
+        ? " Past forecasts fell short of what was built more often than they overshot, so the simulations lean higher than the forecast itself."
+        : " Past forecasts overshot more often than they fell short, so the simulations lean lower than the forecast itself.") : ""}</li>`,
+      b.national ? `<li><b>Sensitive to the method.</b> With the national method (each county's last three years held steady) the middle is about ${k(b.national)}; ${esc(b.name)}'s own method forecast its counties best of the five tested.</li>` : "",
+      b.recordNote ? `<li><b>Against the record.</b> ${esc(b.recordNote)}</li>` : "",
+      `<li><b>A yardstick for policy.</b> Any reform can be judged by how many units it adds on top of this baseline.</li>`];
+    const top = `<h3 class="brief-title">${esc(b.name)} housing permits: five-year baseline, ${O}-${END}</h3>
+      <div class="brief-lead">If ${esc(b.name)}'s housing rules stay as they are, we project about <b>${k(b.five)}</b> housing units permitted in ${O}-${END}, with a likely range of <b>${k(b.low5)} to ${k(b.high5)}</b>.</div>
+      <ul class="brief-list">${items.join("")}</ul>`;
+    const rows = z.fut.map(d=>`<tr><td>${d[0]}</td><td class="n">${k(d[2])}</td><td class="n">${k(d[1])}</td><td class="n">${k(d[3])}</td></tr>`).join("");
+    const rule = m.method === "flat" ? `each county's average over its last ${m.years} years, held steady` : `each county's growth over its last ${m.years} years, continued but fading by a fifth each year`;
+    const bottom = `<table class="brief-table"><thead><tr><th>Projected permits</th><th class="n">Low (10th pct)</th><th class="n">Middle (forecast)</th><th class="n">High (90th pct)</th></tr></thead>
+        <tbody>${rows}<tr class="tot"><td>Five-year total</td><td class="n">${k(b.low5)}</td><td class="n">${k(b.five)}</td><td class="n">${k(b.high5)}</td></tr></tbody></table>
+      <p class="foot">Each year's range comes from how far past forecasts missed that many years ahead; the five-year total's from how far past five-year totals missed, so it is not the sum of the rows.</p>
+      <details class="brief-how"><summary>How we got there</summary><ul>
+        <li><b>Data:</b> Census building permits by county, 2000-${LAST_HIST}.</li>
+        <li><b>Rule:</b> ${rule}. Of five methods tested on every five-year forecast from 2009 to 2020, it missed least${b.abbr==="AZ" ? " on Arizona's own counties" : " across every county in the country"}.</li>
+        <li><b>Range:</b> from every state's past forecasts of its total, 2009-2020, made with this method: the 10th and 90th percentiles of how far they missed, that many years ahead for each year and over five years for the total. The chance of a lower five years: ${fmt0(B.runs)} Monte Carlo simulations, each multiplying the five-year forecast by one of those past misses drawn at random.</li>
+        <li><b>Limits:</b> the forecast follows past permits only; it does not model interest rates, prices, jobs or migration. The misses include the recovery after the 2008 crash, which widens the top of the range.</li></ul></details>`;
+    return {top, bottom};
+  }
+  /** The enlarged chart: the small chart's data with axes, points, the 80% band, the last five years' average,
+   *  the state's record year, and the 2030 low, middle and high labelled; hover for each year's numbers. */
+  function zoomChart(z){
+    const W=900, H=470, L=70, R=175, T=34, B=46, years=M.YEARS.concat(M.fut());
+    const avgYears = d3.range(LAST_HIST-4, LAST_HIST+1), avg = d3.mean(z.hist.filter(d=>avgYears.includes(d[0])), d=>d[1]);
+    const top = d3.max([...z.hist.map(d=>d[1]), ...z.fut.map(d=>d[3]), ...(z.withR?z.withR.map(d=>d[3]):[]), z.record?z.record.homes:0]) * 1.06 || 1;
+    const x = d3.scaleLinear([years[0], END], [L, W-R]), y = d3.scaleLinear([0, top], [H-B, T]).nice();
+    const join = z.hist[z.hist.length-1], start = [[join[0], join[1], join[1], join[1]]];
+    const line = pts => d3.line().x(d=>x(d[0])).y(d=>y(d[1]))(pts);
+    const band = pts => d3.area().x(d=>x(d[0])).y0(d=>y(d[2])).y1(d=>y(d[3]))(pts);
+    const last = z.fut[z.fut.length-1], lastR = z.withR ? z.withR[z.withR.length-1] : null;
+    const xt = years.filter(v=>v%2===0), yt = y.ticks(6);
+    // End labels, nudged apart so they do not overlap.
+    let labels = [[last[3], `High (90th pct): ${fmt0(r50(last[3]))}`, "var(--ink-2)"], [last[1], `Middle: ${fmt0(r50(last[1]))}`, "var(--ink)"],
+                  [last[2], `Low (10th pct): ${fmt0(r50(last[2]))}`, "var(--ink-2)"]];
+    if(lastR) labels.push([lastR[1], `With ${z.short}: ${fmt0(r50(lastR[1]))}`, z.col]);
+    labels = labels.map(([v,t,c])=>({py:y(v), t, c})).sort((a,b)=>a.py-b.py);
+    labels.forEach((l,i)=>{ if(i && l.py-labels[i-1].py<15) l.py = labels[i-1].py+15; });
+    const dot = (pts, c, hollow) => pts.map(d=>`<circle cx="${x(d[0])}" cy="${y(d[1])}" r="3" fill="${hollow?"var(--surface)":c}" stroke="${c}" stroke-width="1.5"/>`).join("");
+    return `<svg viewBox="0 0 ${W} ${H}" class="zoomsvg" role="img" aria-label="${esc(z.name)}: housing units permitted a year, ${years[0]} to ${END}, enlarged">
+      <text x="${L}" y="18" font-size="14" font-weight="600" fill="var(--ink)">${esc(z.name)}: housing units permitted a year, ${years[0]}-${LAST_HIST}, and current law to ${END}</text>
+      ${yt.map(t=>`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${L-8}" y="${y(t)+4}" font-size="11" text-anchor="end" fill="var(--ink-2)">${fmt0(t)}</text>`).join("")}
+      ${xt.map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${H-B}" y2="${H-B+5}" stroke="var(--ink-2)"/><text x="${x(t)}" y="${H-B+19}" font-size="11" text-anchor="middle" fill="var(--ink-2)">${t}</text>`).join("")}
+      <line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--ink-2)"/>
+      <text transform="translate(16,${(T+H-B)/2}) rotate(-90)" font-size="11" text-anchor="middle" fill="var(--ink-2)">Housing units permitted a year</text>
+      <rect x="${x(LAST_HIST+0.5)}" y="${T}" width="${W-R-x(LAST_HIST+0.5)}" height="${H-B-T}" fill="var(--ink)" opacity=".03"/>
+      <line x1="${x(LAST_HIST+0.5)}" x2="${x(LAST_HIST+0.5)}" y1="${T}" y2="${H-B}" stroke="var(--ink)" opacity=".3"/>
+      <text x="${x(LAST_HIST+0.5)+6}" y="${T+12}" font-size="11" fill="var(--ink-2)">Forecast</text>
+      <path d="${band(start.concat(z.fut))}" fill="var(--data)" opacity=".16"/>
+      ${z.withR?`<path d="${band(start.concat(z.withR))}" fill="${z.col}" opacity=".18"/>`:""}
+      ${avg?`<line x1="${x(avgYears[0])}" x2="${x(END)}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--ink-2)" stroke-dasharray="1.5 3" stroke-width="1.5"/>
+        <text x="${W-R+8}" y="${y(avg)+4}" font-size="11" fill="var(--ink-2)">${avgYears[0]}-${LAST_HIST} avg: ${fmt0(r50(avg))}</text>`:""}
+      ${z.record?`<line x1="${L}" x2="${x(END)}" y1="${y(z.record.homes)}" y2="${y(z.record.homes)}" stroke="var(--warn)" stroke-dasharray="6 4" opacity=".7"/>
+        <text x="${L+6}" y="${y(z.record.homes)-5}" font-size="11" fill="var(--warn)">Record: ${fmt0(z.record.homes)} (${z.record.year})</text>`:""}
+      <path d="${line(z.hist)}" fill="none" stroke="var(--ink)" stroke-width="2.2"/>${dot(z.hist, "var(--ink)")}
+      <path d="${line([join].concat(z.fut))}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="6 4"/>${dot(z.fut, "var(--ink)", true)}
+      ${z.withR?`<path d="${line([join].concat(z.withR))}" fill="none" stroke="${z.col}" stroke-width="2.5"/>${dot(z.withR, z.col)}`:""}
+      ${labels.map(l=>`<text x="${x(END)+8}" y="${l.py+4}" font-size="11.5" font-weight="600" fill="${l.c}">${l.t}</text>`).join("")}
+      <g class="zhover"><line class="zx" y1="${T}" y2="${H-B}" stroke="var(--ink)" opacity="0"/></g>
+      ${years.map(v=>`<rect class="zcol" data-y="${v}" x="${x(v-0.5)}" y="${T}" width="${x(v+0.5)-x(v-0.5)}" height="${H-B-T}" fill="transparent"/>`).join("")}
+    </svg>`;
+  }
+  /** Open the enlarged chart in a pop-up; Escape, the close button or a click outside closes it. */
+  function openZoom(id){
+    const z = ZOOM[id]; if(!z) return;
+    const box = document.createElement("div"); box.className = "zoomback";
+    const rows = {}; z.hist.forEach(d=>rows[d[0]] = `Census permits: <b>${fmt0(d[1])}</b>`);
+    z.fut.forEach((d,i)=>rows[d[0]] = `Current law: <b>${fmt0(r50(d[1]))}</b> (80% range ${fmt0(r50(d[2]))} to ${fmt0(r50(d[3]))})` +
+      (z.withR ? `<br>With ${esc(z.reform)}: <b>${fmt0(r50(z.withR[i][1]))}</b>` : ""));
+    box.innerHTML = `<div class="zoombox" role="dialog" aria-modal="true" aria-label="${esc(z.name)}, ${z.brief ? "five-year baseline" : "enlarged chart"}">
+      <button class="btn ghost small zoomclose" aria-label="Close">Close ✕</button>${z.brief ? briefParts(z).top : ""}${zoomChart(z)}
+      <div class="zoomtip" hidden></div>
+      <p class="foot">Solid: Census building permits. Dashed: current law, the middle of the forecast. Shaded: 80% range (8 in 10), widening with each year ahead${z.withR?`; colored: with ${esc(z.reform)}`:""}. Dotted: the ${LAST_HIST-4}-${LAST_HIST} average.${z.record?" Long dashes: the state's record year.":""}${z.scaled?" The range is the state's, scaled to this county.":""} Hover a year for its numbers.</p>
+      ${z.brief ? briefParts(z).bottom : ""}
+      <p class="foot">Source: U.S. Census Bureau, Building Permits Survey, county files; forecast and range: HousingCast (notebooks 1 and 12).</p></div>`;
+    document.body.appendChild(box);
+    const close = () => { box.remove(); document.removeEventListener("keydown", esc_); };
+    const esc_ = e => { if(e.key==="Escape") close(); };
+    document.addEventListener("keydown", esc_);
+    box.addEventListener("click", e => { if(e.target===box || e.target.closest(".zoomclose")) close(); });
+    const svg = box.querySelector(".zoomsvg"), tip = box.querySelector(".zoomtip"), xl = box.querySelector(".zx");
+    svg.querySelectorAll(".zcol").forEach(r => {
+      r.addEventListener("mouseenter", () => { const v=+r.dataset.y, cx=+r.getAttribute("x")+ +r.getAttribute("width")/2;
+        xl.setAttribute("x1", cx); xl.setAttribute("x2", cx); xl.setAttribute("opacity", ".35");
+        tip.innerHTML = `<b>${v}</b><br>${rows[v] || ""}`; tip.hidden = false;
+        // Beside the hovered year, on whichever side has room.
+        const sb = svg.getBoundingClientRect(), bb = box.querySelector(".zoombox").getBoundingClientRect(), px = sb.left - bb.left + cx / 900 * sb.width;
+        const right = px < sb.width * 0.55; tip.style.left = right ? (px + 14) + "px" : ""; tip.style.right = right ? "" : (bb.width - px + 14) + "px";
+        tip.style.top = (sb.top - bb.top + sb.height * 0.62) + "px"; });
+      r.addEventListener("mouseleave", () => { tip.hidden = true; xl.setAttribute("opacity", "0"); }); });
+    box.querySelector(".zoomclose").focus();
+  }
+  document.addEventListener("click", e => { const b = e.target.closest("[data-zoom]"); if(b) openZoom(b.dataset.zoom); });
   function bigChart({name, hist, fut, withR, scaled}){
     const W=360, H=160, L=8, R=8, T=18, B=20, years=M.YEARS.concat(M.fut()), col = withR ? `var(${INFO[mapScn].color})` : null;
     const join=[LAST_HIST, hist[hist.length-1][1]];
@@ -675,7 +786,8 @@ const POLICY = (function(){
     const band = pts => d3.area().x(d=>x(d[0])).y0(d=>yS(Math.min(d[2],top))).y1(d=>yS(Math.min(d[3],top)))(pts);
     const start = [[join[0], join[1], join[1], join[1]]], id = "bc"+Math.random().toString(36).slice(2,7);
     const ticks = yS.ticks(3).filter(t=>t>0);
-    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin:10px 0 4px" role="img" aria-label="${esc(name)}: housing units permitted a year, ${M.YEARS[0]} to ${END}">
+    ZOOM[id] = {name, hist, fut, withR, scaled, brief: scaled ? null : briefData(), record: scaled ? null : (st().baseline || {}).record || null, reform: withR ? SCN_NAME[mapScn] : null, short: withR ? ({adu:"ADUs", mid:"2-6 units", fee:"fee cut"}[mapScn] || SCN_NAME[mapScn]) : null, col};
+    return `<button class="zoomable" data-zoom="${id}" title="Click to see this chart larger" aria-label="Enlarge the chart"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin:10px 0 4px" role="img" aria-label="${esc(name)}: housing units permitted a year, ${M.YEARS[0]} to ${END}">
       <defs><clipPath id="${id}"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-B-T}"/></clipPath></defs>
       ${ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${yS(t)}" y2="${yS(t)}" stroke="var(--rule)"/><text x="${L}" y="${yS(t)-3}" font-size="10" fill="var(--ink-2)">${fmt0(t)}</text>`).join("")}
       <g clip-path="url(#${id})">
@@ -687,7 +799,7 @@ const POLICY = (function(){
       <path d="${line(hist)}" fill="none" stroke="var(--ink)" stroke-width="2"/>
       <path d="${line([join].concat(fut))}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/>
       ${withR?`<path d="${line([join].concat(withR))}" fill="none" stroke="${col}" stroke-width="2.5"/>`:""}
-      <text x="${L}" y="${H-5}" font-size="10" fill="var(--ink-2)">${M.YEARS[0]}</text><text x="${x(LAST_HIST+0.5)}" y="${H-5}" font-size="10" text-anchor="middle" fill="var(--ink-2)">${LAST_HIST}</text><text x="${W-R}" y="${H-5}" font-size="10" text-anchor="end" fill="var(--ink-2)">${END}</text></svg>
+      <text x="${L}" y="${H-5}" font-size="10" fill="var(--ink-2)">${M.YEARS[0]}</text><text x="${x(LAST_HIST+0.5)}" y="${H-5}" font-size="10" text-anchor="middle" fill="var(--ink-2)">${LAST_HIST}</text><text x="${W-R}" y="${H-5}" font-size="10" text-anchor="end" fill="var(--ink-2)">${END}</text></svg><span class="zoomhint">⤢ Click for the full forecast</span></button>
       <div class="legend" style="font-size:12px;margin-bottom:6px"><span><i style="background:var(--ink)"></i>Census permits, then current law (dashed)</span>${withR?`<span><i style="background:${col}"></i>With ${esc(SCN_NAME[mapScn])}</span>`:""}<span><i style="background:var(--data);opacity:.25"></i>Shaded: 80% range, low to high${scaled?" (the state's, scaled to this county)":""}${clipped?"; current law's runs above the chart":""}</span></div>`;
   }
   function drawStateSummary(){ const el=document.getElementById("statesum"); if(el) el.innerHTML=stateSummary(); }
@@ -717,7 +829,7 @@ const POLICY = (function(){
     const sofar = d3.sum(M.fut().filter(f=>f<=y), M.stateBaseline);
     el.innerHTML = `<div class="kicker">This year</div><div class="yr">${y}</div>
       <span class="chap" style="background:${inF?"rgba(44,123,182,.12)":"var(--ch-base)"};color:${inF?"#2c6fa3":"var(--warn)"}">${inF?"Forecast, current law":"Last Census year"}</span>
-      <dl>${inF ? `<dt>${esc(D.name)}, housing units permitted</dt><dd>${fmt0(r50(M.stateBaseline(y)))}</dd><dt>Range for a typical year</dt><dd>${fmt0(r50(lo))} to ${fmt0(r50(hi))}</dd>`
+      <dl>${inF ? `<dt>${esc(D.name)}, housing units permitted</dt><dd>${fmt0(r50(M.stateBaseline(y)))}</dd><dt>80% range for ${y}</dt><dd>${fmt0(r50(M.stateBaseYear(y)[0]))} to ${fmt0(r50(M.stateBaseYear(y)[1]))}</dd>`
         : `<dt>${esc(D.name)}, housing units permitted (Census)</dt><dd>${fmt0(D.state_permits[M.yi(y)])}</dd>`}</dl>
       ${inF?`<div class="kicker">Permitted ${y===O?"in "+O:O+"-"+y}</div><div class="counter">${fmt0(r50(sofar))}</div>`:`<p class="foot">Pick a forecast year to see the current-law forecast.</p>`}
       ${evs.length?`<ul class="evlist">${evs.map(e=>`<li><b>${e.city||D.name}</b>: ${esc(e.id)}${e.verify?" <i>(to verify)</i>":""}</li>`).join("")}</ul>`:""}

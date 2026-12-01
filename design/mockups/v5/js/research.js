@@ -65,7 +65,8 @@ function buildPaper(){
   const counties = Z ? Object.values(Z.counties) : [];
   const nCounties = counties.length, baseYear = Z ? Z.baseline/5 : null;
   const TYPES = ["1","2","3-4","5+"];
-  const [bLo, bHi] = [d3.sum(TYPES,t=>A.baseline.types[t].low), d3.sum(TYPES,t=>A.baseline.types[t].high)];
+  // The statewide total's range (review M1); data built before it fall back to adding the types' ranges.
+  const [bLo, bHi] = A.baseline.total ? [A.baseline.total.low, A.baseline.total.high] : [d3.sum(TYPES,t=>A.baseline.types[t].low), d3.sum(TYPES,t=>A.baseline.types[t].high)];
 
   // Judging rules (CORE_QUESTION.md): a leader only if its low estimate is above every other reform's central.
   const keys = ["fee","mid","adu"].filter(x=>R[x]);
@@ -212,7 +213,7 @@ function buildPaper(){
       <tr><td>State laws</td><td>Arizona Legislature</td><td>Current law in the baseline</td></tr></tbody></table></div>
     <p>Figure 1 shows Arizona's permits since 2010 and the baseline. Table 3 summarises the typical project the model builds for each county.</p>
     <figure class="fig"><svg id="pf-permits" viewBox="0 0 720 320" role="img" aria-label="Arizona housing units permitted a year by building type, 2010-2025, and the baseline"></svg>
-      <figcaption><b>Figure 1.</b> Housing units permitted a year in Arizona by building type, 2010-2025 (Census Building Permits Survey), and the current-law baseline for 2026-2030: about ${k(baseYear)} a year, with its range shaded.</figcaption></figure>
+      <figcaption><b>Figure 1.</b> Housing units permitted a year in Arizona by building type, 2010-2025 (Census Building Permits Survey), and the current-law baseline for 2026-2030: about ${k(baseYear)} a year, with each year's 80% range shaded, widening with the years ahead.</figcaption></figure>
     <div class="tablewrap"><table class="ptable"><caption><b>Table 3.</b> Arizona's counties: the typical project and its setting (model's data)</caption><thead><tr><th>Variable</th><th>Unit</th><th class="n">Counties</th><th class="n">Mean</th><th class="n">Median</th><th class="n">Min</th><th class="n">Max</th></tr></thead><tbody>
       ${stat("Single-family homes","homes",c=>c.single_family)}
       ${stat("Baseline permits, five years","units",c=>c.baseline*5)}
@@ -296,7 +297,7 @@ function buildPaper(){
 
   <section id="sec-robust"><h2>7 Validation and Robustness ${status("part")}</h2>
     <h3>7.1 The baseline out of sample</h3>
-    <p>Standing in each year from 2009 to 2020, the chosen method's five-year forecast for Arizona is compared with what was actually permitted (Figure 6). Across counties, a county's own past forecasts gave ranges that held the actual only 37-55% of the time; pooled by building type, 70-87%. For the state, ranges built type by type from every state's statewide forecasts held 64-75% of the time against an 80% target. Adding those types' ranges together, though, assumed every building type booms in the same year and put Arizona's yearly top (107,200 housing units) above its record of 90,851 (2005). The state's range now comes from every state's past misses for its total, all types together, with every past year kept: about 38,100 to 98,600 a year for Arizona. Out of sample it held Arizona's actual 6 of 7 times checked from 2013 and 3 of 4 from 2017, and New Mexico's 7 of 7 and 4 of 4. Its top is still above Arizona's record, because the misses include the large undershoots after the 2008 crash; we report that beside the range rather than drop those years. In Arizona's decade of growth the flat average forecast fewer housing units than were permitted in every year from 2010 to 2020, the pattern behind Arizona's preference for a trend (Section 7.2).</p>
+    <p>Standing in each year from 2009 to 2020, the chosen method's five-year forecast for Arizona is compared with what was actually permitted (Figure 6). Across counties, a county's own past forecasts gave ranges that held the actual only 37-55% of the time; pooled by building type, 70-87%. For the state, ranges built type by type from every state's statewide forecasts held 64-75% of the time against an 80% target. Adding those types' ranges together, though, assumed every building type booms in the same year and put Arizona's yearly top (107,200 housing units) above its record of 90,851 (2005). The state's range now comes from every state's past misses for its total, all types together, with every past year kept: about 38,100 to 98,600 a year for Arizona. Out of sample it held Arizona's actual 6 of 7 times checked from 2013 and 3 of 4 from 2017, and New Mexico's 7 of 7 and 4 of 4. Its top is still above Arizona's record, because the misses include the large undershoots after the 2008 crash; we report that beside the range rather than drop those years. Year by year, each forecast year's band comes from the same forecasts' misses that many years ahead, so it widens from about ${A.baseline.total && A.baseline.total.years ? k(A.baseline.total.years[0][0])+' to '+k(A.baseline.total.years[0][1]) : ''} in 2026 to ${A.baseline.total && A.baseline.total.years ? k(A.baseline.total.years[4][0])+' to '+k(A.baseline.total.years[4][1]) : ''} in 2030; out of sample, Arizona's yearly bands held the actual 8 of 8 times one to four years ahead and 5 of 7 five years ahead (notebook 1). In Arizona's decade of growth the flat average forecast fewer housing units than were permitted in every year from 2010 to 2020, the pattern behind Arizona's preference for a trend (Section 7.2).</p>
     <figure class="fig"><svg id="pf-backtest" viewBox="0 0 720 300" role="img" aria-label="Five-year baseline forecasts against actual permits, Arizona"></svg>
       <figcaption><b>Figure 6.</b> Arizona: the baseline method's five-year forecast made in each year from 2009 to 2020 (dashed) against the housing units actually permitted in the following five years (solid).</figcaption></figure>
     <h3>7.2 The national baseline, as a check</h3>
@@ -402,14 +403,18 @@ function drawPermits(A, base, lo, hi){
   const rows = A.years.map((y,i)=>Object.assign({year:y}, ...types.map(t=>({[t]:A.state_by_type[t][i]||0}))));
   const stack = d3.stack().keys(types)(rows);
   const x = d3.scaleLinear().domain([A.years[0], 2030]).range([m.l, W-m.r]);
-  const y = d3.scaleLinear().domain([0, Math.max(d3.max(stack[stack.length-1], d=>d[1]), hi)*1.08]).nice().range([H-m.b, m.t]);
+  // Each year's forecast and its band from past misses that many years ahead (the cone); a flat band where the data predate it.
+  const yrs = d3.range(2026, 2031), cone = (A.baseline.total || {}).years;
+  const mid = yrs.map((yy,i)=>d3.sum(Object.keys(A.baseline.types), t=>(A.baseline.types[t].path||[])[i]||0) || base);
+  const band = yrs.map((yy,i)=>cone && cone[i] ? cone[i] : [lo, hi]);
+  const y = d3.scaleLinear().domain([0, Math.max(d3.max(stack[stack.length-1], d=>d[1]), d3.max(band, b=>b[1]))*1.08]).nice().range([H-m.b, m.t]);
   svg.append("g").attr("transform",`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(10).tickFormat(d3.format("d")));
   svg.append("g").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(v=>fmt0(v)));
   svg.append("g").selectAll("path").data(stack).join("path").attr("fill",d=>colors[d.key]).attr("opacity",.85)
     .attr("d", d3.area().x(d=>x(d.data.year)).y0(d=>y(d[0])).y1(d=>y(d[1])));
-  svg.append("rect").attr("x",x(2026)).attr("width",x(2030)-x(2026)).attr("y",y(hi)).attr("height",y(lo)-y(hi)).attr("fill","var(--accent)").attr("opacity",.15);
-  svg.append("line").attr("x1",x(2026)).attr("x2",x(2030)).attr("y1",y(base)).attr("y2",y(base)).attr("stroke","var(--accent)").attr("stroke-width",2.5).attr("stroke-dasharray","6 4");
-  svg.append("text").attr("x",x(2026)).attr("y",y(hi)-6).attr("font-size",11).attr("fill","var(--ink-2)").text("Baseline, 2026-2030");
+  svg.append("path").attr("fill","var(--accent)").attr("opacity",.15).attr("d", d3.area().x((d,i)=>x(yrs[i])).y0(d=>y(d[0])).y1(d=>y(d[1]))(band));
+  svg.append("path").attr("fill","none").attr("stroke","var(--accent)").attr("stroke-width",2.5).attr("stroke-dasharray","6 4").attr("d", d3.line().x((d,i)=>x(yrs[i])).y(d=>y(d))(mid));
+  svg.append("text").attr("x",x(2026)).attr("y",y(band[0][1])-6).attr("font-size",11).attr("fill","var(--ink-2)").text("Baseline, 2026-2030");
   const lg = svg.append("g").attr("transform",`translate(${m.l+8},${m.t+4})`);
   types.forEach((t,i)=>{ lg.append("rect").attr("x",i*110).attr("width",10).attr("height",10).attr("fill",colors[t]); lg.append("text").attr("x",i*110+14).attr("y",9).attr("font-size",11).text(names[t]); });
 }

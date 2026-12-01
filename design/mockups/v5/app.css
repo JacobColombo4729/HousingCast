@@ -425,3 +425,27 @@ a.tile{text-decoration:none;color:var(--ink)} a.tile:hover{box-shadow:0 0 0 2px 
 
 .hp-points{margin:6px 0 0 18px;padding:0;line-height:1.5}
 .hp-points li{margin:0 0 6px}
+
+/* The Simulator's sidebar chart, click to enlarge (policy.js, zoomChart). */
+.zoomable{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;text-align:left;color:inherit;font:inherit}
+.zoomable:hover svg,.zoomable:focus-visible svg{outline:1px solid var(--rule);outline-offset:4px;border-radius:4px}
+.zoomhint{display:block;font-size:11.5px;color:var(--ink-2);margin:0 0 6px}
+.zoomback{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px}
+.zoombox{position:relative;background:var(--surface);color:var(--ink);border-radius:10px;padding:18px 20px 12px;width:min(980px,100%);max-height:100%;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.zoombox .zoomclose{position:absolute;top:12px;right:14px}
+.zoomsvg{width:100%;height:auto;display:block}
+.zoomtip{position:absolute;max-width:320px;background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:6px 9px;font-size:12.5px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.12);pointer-events:none}
+
+/* The state brief in the enlarged chart (policy.js, briefParts). */
+.brief-title{margin:0 90px 8px 0;font-size:20px}
+.brief-lead{background:rgba(44,123,182,.08);border-left:3px solid #2c6fa3;padding:10px 12px;margin:8px 0 10px;font-size:15px;line-height:1.45}
+.brief-list{margin:0 0 10px 18px;padding:0;font-size:14px;line-height:1.45}
+.brief-list li{margin:0 0 5px}
+.brief-table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0 4px}
+.brief-table th{text-align:left;font-weight:600;border-bottom:1.5px solid var(--ink);padding:4px 6px}
+.brief-table td{border-bottom:1px solid var(--rule);padding:4px 6px}
+.brief-table .n{text-align:right;font-variant-numeric:tabular-nums}
+.brief-table tr.tot td{font-weight:700}
+.brief-how{margin:8px 0 10px;font-size:13.5px}
+.brief-how summary{cursor:pointer;font-weight:600}
+.brief-how ul{margin:6px 0 0 18px;padding:0;line-height:1.45}
