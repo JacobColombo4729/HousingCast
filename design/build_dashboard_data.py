@@ -278,9 +278,12 @@ def build_state(pack, acs, geo_counties, land, premium_inputs):
     # The range shown is the statewide total's (review M1), beside the state's record year; a top above the record
     # carries a reason, and the build refuses one without (baseline.check_range_against_record).
     total_row, record = result["total"], result["record"]
-    above = (f"{name}'s record is {record['homes']:,.0f} housing units ({record['year']}). The top of the range is "
-             "above it because the range comes from how far every state's past five-year forecasts missed, including "
-             "the large undershoots after the 2008 crash.") if record and total_row["per_year_high"] > record["homes"] else None
+    # Why the top is above the record (D-164): the forecast already sits close to it, and past forecasts made since 2013
+    # fell short by up to this much at the 90th percentile.
+    above = (f"{name}'s record is {record['homes']:,.0f} housing units ({record['year']}). The top of the range is above it: "
+             f"the forecast is already {total_row['per_year'] / record['homes']:.0%} of the record, and past five-year forecasts "
+             f"made since 2013 fell short by up to {total_row['per_year_high'] / total_row['per_year'] - 1:.0%} (90th percentile)."
+             ) if record and total_row["per_year_high"] > record["homes"] else None
     baseline.check_range_against_record(total_row["per_year_high"], record["homes"] if record else None, above)
     adu = next((r["settings"] for r in pack.get("reforms", []) if r["type"] == "adu_extension"), {}) or {}
     return {

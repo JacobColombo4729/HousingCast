@@ -40,6 +40,12 @@ methods:
     # Forecasts are scored from every year from 2009 to 2020 (each needs five later years to check):
     # the first year that every version has enough history for, given county files from 2000.
     first_origin: 2009
+    # Ranges come only from forecasts made from this year on (D-164): forecasts made in 2009-2012, at the bottom
+    # of the 2008 crash, were beaten two to three times over by the recovery and set every one of the largest
+    # misses, a one-off break rather than ordinary forecasting error. Decided after seeing the numbers; out of sample
+    # the ranges from 2013 held 76-81% of every state's five-year totals against an 80% target (65% and 97% for
+    # the two methods with every year). Methods are still scored from first_origin (notebook 1).
+    range_first_origin: 2013
   # Uncertainty by simulation (G4, D-161): every uncertain input drawn at once in each run, and each
   # reform's 10th, 50th and 90th percentiles over the runs give its range and middle (80%, D-159).
   # Measured inputs: a normal curve from the estimate and its interval (here a 90% interval). Judgment
