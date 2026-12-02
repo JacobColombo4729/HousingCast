@@ -13,7 +13,7 @@ tab only), **presentation** (how we present the work).
 
 | Ref | What we take from it | Use | Where | Queue | Status |
 | --- | --- | --- | --- | --- | --- |
-| R51 Gabriel and Kung | 25% shorter approval time raises building 11-26% (Los Angeles); a full CEQA review adds about 504 days; lighter reviews none | model | Value review time in the fee cut's planning and environmental review categories | E1 step 2 | Planned; needs Arizona review times and a citable version |
+| R51 Gabriel and Kung (2024) | 25% shorter, less variable approval time raises housing production 11.9-33.0% (Los Angeles); a full CEQA review adds about 504 days; lighter reviews none | model | Value review time in the fee cut's planning and environmental review categories | E1 step 2 | Planned; needs Arizona review times and a citable version |
 | R52 Kouchekinia | Inclusionary zoning, a cost on building, cut new construction 28% (California) | check | Supply-response brief | E3 step 1 | Planned |
 | R53 Barrall and Monkkonen | About 80% of 199 California cities plan new homes in their least affluent areas | context | Research: design considerations | Task 13 | Planned |
 | R54 Rollet | The cost of replacing an existing building is the main brake; 9% of new capacity built in ten years (3% if uniform); little where prices are low; 20% lower costs, 15% more floor area added (about 0.75 per 1%) | model, check | The house already on the lot in the 2-6 home pro forma (notebook 11, then `projects.py`); supply-response and uptake checks | E5 step 3; E3 step 1; E5 step 5 | Planned; PDF still to save |

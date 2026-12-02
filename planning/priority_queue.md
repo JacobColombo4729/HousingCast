@@ -18,8 +18,22 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**W2-W5** (`docs/reviews/ACTIONS_2026-11-28.md`, Priority 1): W2-W3 on one branch, W4-W5 on another. Then, each on its own branch: the Simulator's "Metro size" filter (D-166; branch review/metro-filter, done 2026-12-02); later the brief per county and a stronger Evidence tab (more figures from the sources already gathered, without overwhelming). The plan for Jack: `planning/plan_v5/notes/2026-11-28_actions_plan_for_jack.md`. Working rule D-160:
+**W4-W5** (`docs/reviews/ACTIONS_2026-11-28.md`, Priority 1), on one branch. Then, each on its own branch: the Simulator's "Metro size" filter (D-166; branch review/metro-filter, done 2026-12-02); later the brief per county and a stronger Evidence tab (more figures from the sources already gathered, without overwhelming). The plan for Jack: `planning/plan_v5/notes/2026-11-28_actions_plan_for_jack.md`. Working rule D-160:
 one item per branch and pull request.
+
+Done 2026-12-02: W2-W3 (D-168): one story about public cost ("what the public gives up or gets back per added unit"; "city fees forgone" for the fee cut; "That money moves to builders, landowners and buyers", never "not money lost"); Permavia removed for A.R.S. 9-835 (R103); Gabriel and Kung's citable June 2024 version (R51, 11.9% to 33.0%) and Manville et al. 2023 (R104) on approval time; `tests/test_wording.py` refuses the old citations.
+
+### Added 2026-12-02 (Jacob's requests and what this session's checks found)
+
+1. **Rewrite the Research tab in Jacob's own words (Jacob).** The tab is AI-drafted; after the Research sweep fills its gaps, Jacob rewrites it section by section. Keep every figure read from the data (D-165) and every claim cited; Claude can check each rewritten section against the numbers and sources.
+2. **README polish before submission.** The starter template's instructions are still in it ("Fill in the exact commands a stranger would run..."); the Team section is a placeholder; "held at its average of the last three years" is out of date for Arizona (fading trend, D-157); it says 26 public datasets (now 27).
+3. **The Simulator's "Economic scenario" buttons** (Unfavorable / Baseline / Favorable) are disabled and marked "coming". Build them before the freeze, or take them out so judges do not see an unfinished control.
+4. **New Mexico's label** ("Thin data example", "Forecast, thin data"): consider "State law, national data", to match "Full model" and "National data". Suggested, not decided.
+5. **Notebook findings and wording:** kept as they were (Jacob, 2026-12-01), so some still give older figures and say "room". Decide before submission whether to refresh them; the site and documents are current (D-165).
+6. **Branch protection on main:** require a pull request and the CI "test" check before merging (D-160 recommends it).
+7. **Dependabot's five open pull requests** (ipykernel, numpy, pandas, pyyaml, ruff): close them, or decide on each; no dependency changes are planned.
+8. **The one-page PDF for stakeholders** (made 2026-12-02, not in the repository): fill in the link, contact and team, and regenerate it from the final model run.
+9. **Still open from earlier:** tell Jack and Adam that D-164 reverses M1's rule; Jack's confirmation for the Scottsdale blind test (E1a; city, years, pass mark) is overdue; review item R0 (read-only check of the November 22 items).
 
 Done 2026-12-02: W1, "margin per unit" replaces "room" everywhere readers see it (D-167); `tests/test_wording.py`.
 

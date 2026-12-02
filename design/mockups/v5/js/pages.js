@@ -77,7 +77,7 @@ RENDER.home = function(){
   <section class="hero hp-hero">
     <div class="kicker">HousingCast · statewide housing reform, priced for any state · Arizona in full</div>
     <h1>What is the real cash value of each housing reform, and which delivers the most?</h1>
-    <p class="dek">HousingCast answers it two ways. <b>For the legislator:</b> how many more housing units the reform brings over five years against current law, and at what net public cost per added unit. <b>For the developer:</b> how much the reform changes whether a typical project pays for itself, in dollars per unit.</p>
+    <p class="dek">HousingCast answers it two ways. <b>For the legislator:</b> how many more housing units the reform brings over five years against current law, and what the public gives up or gets back per added unit. <b>For the developer:</b> how much the reform changes whether a typical project pays for itself, in dollars per unit.</p>
     <div class="row" style="gap:10px;flex-wrap:wrap"><a class="btn" href="#policy">Open the Simulator</a><a class="btn ghost" href="#research">Read the paper</a><a class="btn ghost" href="#project">See a project's numbers</a></div>
   </section>
 
@@ -132,7 +132,7 @@ RENDER.audit = function(){
   const T = "https://ternercenter.berkeley.edu/wp-content/uploads/2026/05/HowLocalMarketConditionsShapePolicyOutcomes2026.pdf";
   const pair = [
     ["The question", "How likely each parcel in a city is to be developed, and how a policy changes the housing units a city can expect.", "What is the real cash value of each housing reform, and which delivers the most?"],
-    ["For the legislator", "More housing units a year in the city.", "Added units over five years against current law, and the net public cost per added unit."],
+    ["For the legislator", "More housing units a year in the city.", "Added units over five years against current law, and what the public gives up or gets back per added unit."],
     ["For the developer", "The likelihood that a project pencils, parcel by parcel.", "How much the reform changes whether a typical project pays for itself, in dollars per unit: the pro forma behind <i>Does it pencil?</i>, the <i>Gap to break-even</i> and the <i>Drivers</i> (the law, the fees or the economics)."],
     ["Where", "City profiles built with local research partners (more than 20 jurisdictions; Tucson in Arizona).", "Any state from free public data, aggregated to the state as the challenge asks; answered in full for Arizona."],
     ["What gets built", "Multifamily market-rate units (two-bedroom apartments).", "ADUs and 2-6 unit buildings by homeowners and small builders, and the fee cut across building types."],
