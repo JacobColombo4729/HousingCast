@@ -44,7 +44,12 @@ RENDER.project_sub = function(sub){
   const c = ids.includes(f+c0) ? f+c0 : ids.includes(c0) ? c0 : ids[0];
   const kind = PJ_PROJECTS.some(([k])=>k===k0) ? k0 : "status", units = PJ_SIZES[u0] ? u0 : "all";
   document.getElementById("pj-state").value = f;
-  document.getElementById("pj-county").innerHTML = ids.map(i=>`<option value="${i.slice(2)}" ${i===c?"selected":""}>${esc(ST.counties[i].name)}</option>`).join("");
+  // Grouped by metro size (D-166) when the model has it; counties with none stay in a plain list after the groups.
+  const optOf = i => `<option value="${i.slice(2)}" ${i===c?"selected":""}>${esc(ST.counties[i].name)}</option>`;
+  const groups = ["large","smaller","rural"].map(g=>[g, ids.filter(i=>ST.counties[i].metro===g)]).filter(([,l])=>l.length);
+  document.getElementById("pj-county").innerHTML = groups.length
+    ? groups.map(([g,l])=>`<optgroup label="${METRO[g]}">${l.map(optOf).join("")}</optgroup>`).join("") + ids.filter(i=>!ST.counties[i].metro).map(optOf).join("")
+    : ids.map(optOf).join("");
   document.getElementById("pj-kind").value = kind;
   document.getElementById("pj-units").value = units;
   document.getElementById("pj-units-l").classList.toggle("hidden", kind!=="mid");

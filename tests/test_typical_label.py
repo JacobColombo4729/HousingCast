@@ -47,6 +47,12 @@ class TypicalLabelTests(unittest.TestCase):
         self.assertIn("Weighted instead by the lots each reform newly allows", research)
         self.assertIn("the middle county weighted by the lots the reform newly allows", research)
 
+    def test_simulator_names_the_county_that_sets_the_typical_figure(self):
+        """The Simulator outlines the typical county and says what it is weighted by (D-166)."""
+        policy = read("policy.js")
+        self.assertIn("function typicalCounty", policy)
+        self.assertIn("lots the reform newly allows", policy)
+
     def test_no_unlabelled_typical_county(self):
         """The bare phrase "typical county" (no weighting said) appears nowhere on the site."""
         for name in os.listdir(JS):
