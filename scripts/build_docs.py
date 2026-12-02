@@ -48,6 +48,20 @@ def usd_big(v):
     return f"${v / 1e9:.1f} billion" if v >= 1e9 else f"${v / 1e6:.0f} million"
 
 
+def pays_in(counties, room, lots):
+    """Counties where the typical project pays, with the share of lots and units they hold (review M4; core.js paysIn)."""
+    every = list(counties.values())
+    priced = [c for c in every if c.get(room) is not None]
+    paying = [c for c in priced if c[room] >= 0]
+
+    def share(part, whole, key):
+        total = sum(c.get(key) or 0 for c in whole)
+        return f"{math.floor(100 * sum(c.get(key) or 0 for c in part) / total + 0.5):.0f}%" if total else "n/a"
+
+    return (f"{len(paying)} of {len(priced)} counties, which hold {share(paying, priced, lots)} of the newly allowed lots "
+            f"and {share(paying, every, 'baseline')} of the units permitted")
+
+
 def values():
     """Every model result the documents quote, by placeholder name, from the generated data."""
     S = load("scenarios.js")
@@ -69,6 +83,8 @@ def values():
             x = sc[key]
             out[f"{key}_inputs_central_{ab}"] = r50(x["inputs_central"])
             out[f"{key}_gap_{ab}"] = f"{abs(x['central'] / x['inputs_central'] - 1) * 100:.0f}%" if x.get("inputs_central") else "n/a"
+        for kind, room, lots in (("mid", "mid_room", "eligible_mid"), ("adu", "adu_room", "eligible_adu")):
+            out[f"{kind}_pays_{ab}"] = pays_in(st["counties"], room, lots)
         fee = sc["fee"]
         out[f"fee_pct_{ab}"] = f"{fee['central'] / st['baseline'] * 100:.1f}%"
         out[f"fee_one_in_{ab}"] = f"{st['baseline'] / fee['central']:.0f}"

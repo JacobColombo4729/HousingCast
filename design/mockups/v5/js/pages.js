@@ -47,7 +47,7 @@ RENDER.home = function(){
       <p class="sub" style="margin:2px 0 10px">added units, ${O}-${END} · range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</p>
       <dl class="hp-dl"><dt>For the legislator</dt><dd>${s.net_per_extra_home==null ? "—" : `Pays back about $${fmt0(Math.round(paysBack(s)/100)*100)} per added unit` +
         (s.net_per_extra_home>0 ? `<span class="hp-sub">Net: about ${r3(s.net_per_extra_home)} of city fees forgone per added unit${s.key==="fee" && feeRange ? ` · 80% range ${r3(feeRange.p10)}–${mil(feeRange.p90)}` : ""}</span>` : "")}</dd>
-        <dt>For the developer</dt><dd>${s.key==="fee" ? `${money(s.developer_per_home)} less cost a unit` : s.developer_per_home!=null ? (s.developer_per_home>=0 ? `${money(s.developer_per_home)} a unit left in the typical ${s.key==="adu"?"ADU":"building"}` : `the typical ${s.key==="adu"?"ADU":"building"} falls ${money(-s.developer_per_home)} a unit short`) : "—"}</dd></dl>
+        <dt>For the developer</dt><dd>${s.key==="fee" ? `${money(s.developer_per_home)} less cost a unit` : typicalRoom(s, R) ? `${typicalRoom(s, R).typical}${typicalRoom(s, R).metros ? `<span class="hp-sub">${typicalRoom(s, R).metros}</span>` : ""}` : "—"}</dd></dl>
       <p class="foot" style="margin:8px 0 0">${esc(s.applied||"")}</p></div>`;
   const scored = d3.max((SITE.national_backtest||[]).map(r=>r.forecasts_scored||0)) || 0;
   const states = (SITE.states||[]).length + Object.keys(SITE.rough_states||{}).length;
