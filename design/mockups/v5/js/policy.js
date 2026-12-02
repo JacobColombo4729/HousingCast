@@ -377,7 +377,7 @@ const POLICY = (function(){
   // These views are today's costs and values (not a forecast year), at the reform's dials as set below.
   const ECON = new Set(["pencil","why","gap"]);
   const money = v => (v<0?"−$":"$")+fmt0(Math.abs(Math.round(v/100)*100));
-  /** County c's typical project under the map's reform: room per unit, its value and pieces, and the share of single-family lots the reform newly reaches. */
+  /** County c's typical project under the map's reform: margin per unit, its value and pieces, and the share of single-family lots the reform newly reaches. */
   function econ(c){
     const k=mapScn, S=stateResults(), mc=S && S.counties[st().fips+c];
     if(!mc || k==="status" || !settings[k]) return null;
@@ -409,8 +409,8 @@ const POLICY = (function(){
     na:["Not enough data","url(#na-hatch)"]};
   // Other rules that can stand between a reform and new housing, which the model does not test yet (parking: O-18).
   const OTHER_RULES = {
-    adu: ["parking minimums for the ADU", "city fees on ADUs (not in the ADU's room, which is before fees)", "owner-occupancy and size or setback rules beyond state law", "HOA covenants", "permitting time"],
-    mid: ["parking minimums", "city fees (not in the building's room, which is before fees)", "height, lot coverage and setback limits", "transit-oriented density limits", "design review and permitting time"],
+    adu: ["parking minimums for the ADU", "city fees on ADUs (not in the ADU's margin, which is before fees)", "owner-occupancy and size or setback rules beyond state law", "HOA covenants", "permitting time"],
+    mid: ["parking minimums", "city fees (not in the building's margin, which is before fees)", "height, lot coverage and setback limits", "transit-oriented density limits", "design review and permitting time"],
     fee: ["parking minimums", "zoning that limits what can be built", "design review and permitting time"]};
   // The full key, the same in every view; categories a reform cannot have are shown faded.
   const WHY_ALL = ["econ","fees","law","both","neither","na"];
