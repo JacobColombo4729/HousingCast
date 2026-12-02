@@ -43,6 +43,15 @@ datasets:
     category: public
     card: econ-data
 
+  - name: Rural-Urban Continuum Codes 2023 (metro size of every county)
+    publisher: U.S. Department of Agriculture, Economic Research Service
+    url: https://ers.usda.gov/data-products/rural-urban-continuum-codes
+    files: data/raw/usda_rucc/
+    vintage: 2023 (2020 Census; OMB metro areas of June 2023)
+    license: Public domain (U.S. federal government work)
+    category: public
+    card: ref-maps
+
   - name: Gazetteer place files (city locations), every state and DC
     publisher: U.S. Census Bureau
     url: https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/

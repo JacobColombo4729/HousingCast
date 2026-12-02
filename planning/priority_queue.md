@@ -18,8 +18,10 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**M4: the typical county weighted by where homes are built** (`docs/reviews/ACTIONS_2026-11-28.md`, Priority 1), then W1-W5, by December 1. The plan for Jack: `planning/plan_v5/notes/2026-11-28_actions_plan_for_jack.md`. Working rule D-160:
+**W1-W5** (`docs/reviews/ACTIONS_2026-11-28.md`, Priority 1). Then, each on its own branch: the Simulator's "Metro size" filter (D-166); later the brief per county and a stronger Evidence tab (more figures from the sources already gathered, without overwhelming). The plan for Jack: `planning/plan_v5/notes/2026-11-28_actions_plan_for_jack.md`. Working rule D-160:
 one item per branch and pull request.
+
+Done 2026-12-02: M4, the typical project labelled with its weighting and given by metro size (D-166): large metros, smaller metros and rural, from the USDA's 2023 Rural-Urban Continuum Codes; Research 6.5 and Table 11 discuss the groups and Pima; every count of counties says the lots and units they hold; `tests/test_typical_label.py` and `tests/test_metro.py`.
 
 Done 2026-12-01: M3, one model run for every number (D-165): `scripts/rebuild.sh` after any model change; a test
 fails on a typed result, a stale document or two run stamps.

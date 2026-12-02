@@ -46,6 +46,13 @@ methods:
     # the ranges from 2013 held 76-81% of every state's five-year totals against an 80% target (65% and 97% for
     # the two methods with every year). Methods are still scored from first_origin (notebook 1).
     range_first_origin: 2013
+  # Metro size (review M4, D-166): counties grouped by the size of their metro area, from the USDA ERS 2023
+  # Rural-Urban Continuum Codes (scripts/get_data.sh, section 14). Large metros: metro areas of 1 million people
+  # or more (code 1); smaller metros: under 1 million (2 and 3); rural: every nonmetro county (4 to 9).
+  # A grouping for reporting only: no model input depends on it.
+  metro_size:
+    file: data/raw/usda_rucc/2023-rural-urban-continuum-codes.csv
+    groups: {large: [1], smaller: [2, 3], rural: [4, 5, 6, 7, 8, 9]}
   # Uncertainty by simulation (G4, D-161): every uncertain input drawn at once in each run, and each
   # reform's 10th, 50th and 90th percentiles over the runs give its range and middle (80%, D-159).
   # Measured inputs: a normal curve from the estimate and its interval (here a 90% interval). Judgment

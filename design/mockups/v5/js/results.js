@@ -91,7 +91,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
       <p><b>Net to the public:</b> ${net}</p>`}
       ${s.key === "fee" && spendingScale(st, s.net_per_extra_home, stateName) ? `<p class="dek"><b>For scale:</b> ${spendingScale(st, s.net_per_extra_home, stateName)}</p>` : ""}
       <p><b>Property taxes added back:</b> at least ${big(s.taxes_a_year)} a year once built</p>
-      <p><b>Developer:</b> ${s.key === "fee" ? money(s.developer_per_home) + " saved per unit permitted" : (s.developer_per_home >= 0 ? money(s.developer_per_home) + " of room per unit" : money(-s.developer_per_home) + " short per unit") + " (typical county, after soft costs)"}</p>
+      <p><b>Developer:</b> ${s.key === "fee" ? money(s.developer_per_home) + " saved per unit permitted" : (typicalRoom(s, st) ? `${typicalRoom(s, st).typical}${typicalRoom(s, st).metros ? ` By metro size: ${typicalRoom(s, st).metros}.` : ""} (After land, construction and soft costs, before fees.)` : "n/a")}</p>
       <p class="dek">${NOTES[s.key]}</p></div>`;
   }
 
@@ -109,8 +109,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
         const room = c[key] == null ? "no data" : (c[key] >= 0 ? money(c[key]) + " of room" : money(-c[key]) + " short") + " per unit after soft costs";
         const homes = layer === "mid" ? c.mid_homes : c.adu_homes;
         return `${c.name}: ${room}; about ${fmt0(homes)} added units permitted over five years` + (layer === "mid" && c.values_from && c.values_from !== "county" ? " (state lenders' values, scaled: less certain)" : ""); });
-    const counts = Object.values(R).filter(c => c[key] != null), pays = counts.filter(c => c[key] >= 0).length;
-    document.getElementById(IDP+"-mapnote").textContent = `${pays} of ${counts.length} counties pay for themselves at central settings (midpoint value of new housing, 30% soft costs). Hover a county for its room per unit.`;
+    document.getElementById(IDP+"-mapnote").textContent = `At central settings (midpoint value of new housing, 30% soft costs), the typical ${layer === "mid" ? "2-6 unit building" : "ADU"} pays for itself in ${paysIn(S.states[fips], layer === "mid" ? "mid" : "adu").text}. Hover a county for its room per unit.`;
   }
 
   /** Draw horizontal low-to-high bars for each input, largest spread first, one block per scenario. */

@@ -109,6 +109,42 @@ function srcPreview(secs, shown){
 }
 /** The full list in columns: State law, Economics, References and Data. */
 const srcColumns = secs => `<div class="srccols">${secs.map(sec=>`<div><div class="kicker">${sec.name}</div>${sec.groups.map(g=>`<h4 class="srcgroup">${g.label} <span style="opacity:.6">${g.items.length}</span></h4><ul class="evlist">${g.items.map(r=>srcItem(r,true)).join("")}</ul>`).join("") || `<p class="foot">None yet.</p>`}</div>`).join("")}</div>`;
+/** Metro size (review M4, D-166): each county's group from the USDA's 2023 Rural-Urban Continuum Codes. */
+const METRO = {large: "Large metros", smaller: "Smaller metros", rural: "Rural"};
+/** What one unit leaves after land, construction and soft costs, in words: "leaves $X a unit" or "falls $X a unit short", to the nearest $100. */
+const roomWords = v => v >= 0 ? `leaves $${fmt0(Math.round(v / 100) * 100)} a unit` : `falls $${fmt0(Math.round(-v / 100) * 100)} a unit short`;
+/** The names of a state's counties in one metro-size group, without "County". */
+const metroCounties = (ST, g) => Object.values((ST && ST.counties) || {}).filter(c => c.metro === g)
+  .sort((a, b) => (b.baseline || 0) - (a.baseline || 0)).map(c => c.name.replace(/ (County|Parish|Borough|Census Area|City and Borough|Municipality)$/, ""));
+
+/** How many counties a zoning reform's typical project pays in, and how much of the state those counties hold
+    (review M4): a bare count treats a rural county like Maricopa, so it always comes with the share of the lots
+    the reform newly allows and of the units permitted under current law. kind: "adu" or "mid". Returns
+    {pays, of, text}, text like "N of M counties, which hold X% of the newly allowed lots and Y% of the units
+    permitted", or null without county results. */
+function paysIn(ST, kind){
+  if (!ST || !ST.counties) return null;
+  const roomKey = kind === "adu" ? "adu_room" : "mid_room", lotKey = kind === "adu" ? "eligible_adu" : "eligible_mid";
+  const C = Object.values(ST.counties), W = C.filter(c => c[roomKey] != null), P = W.filter(c => c[roomKey] >= 0);
+  const pct = (part, all, key) => { const t = d3.sum(all, c => c[key] || 0); return t > 0 ? Math.round(100 * d3.sum(part, c => c[key] || 0) / t) + "%" : "n/a"; };
+  return {pays: P.length, of: W.length,
+    text: `${P.length} of ${W.length} counties, which hold ${pct(P, W, lotKey)} of the newly allowed lots and ${pct(P, C, "baseline")} of the units permitted`};
+}
+
+/** The typical ADU or 2-6 unit building in a state, in words, with its weighting said (review M4, D-166).
+    "Typical" is the middle county weighted by the single-family lots the reform newly allows (the model's
+    developer_per_home), which can sit far from where most units are built: Arizona's large cities already allow
+    ADUs, so most lots the ADU reform newly reaches are outside them. So the same figure is given for each metro
+    size (large metros, smaller metros, rural; the model's metro_size rows). Works for any state.
+    Returns {typical, metros} as sentences, or null for the fee cut or when there is no figure. */
+function typicalRoom(s, ST){
+  if (!s || s.key === "fee" || s.developer_per_home == null || !ST) return null;
+  const kind = s.key === "adu" ? "ADU" : "2-6 unit building";
+  const rows = (ST.metro_size || []).filter(r => r[`${s.key}_typical`] != null);
+  return {typical: `The typical ${kind} on a newly allowed lot ${roomWords(s.developer_per_home)}.`,
+    metros: rows.length ? rows.map(r => `${METRO[r.group]}: ${roomWords(r[`${s.key}_typical`])}`).join(" · ") : ""};
+}
+
 /**
  * For scale beside the fee cut's net public cost per added unit: what the state's own housing programs spend per
  * new unit they help build (the pack's spending_context; queue E11 step 3b). "" where the pack lists none.

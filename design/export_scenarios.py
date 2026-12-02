@@ -102,8 +102,14 @@ def fee_setting_of(ns, abbr):
 
 def main():
     """Run the model and write the dashboard's scenario files."""
-    from housing_model import settings, simulation
-    runs = settings.load_methods()["simulation"]["draws"]
+    from housing_model import metro, settings, simulation
+    methods = settings.load_methods()
+    runs = methods["simulation"]["draws"]
+    # Metro size by county (review M4, D-166): for reporting only, so the model's numbers do not depend on it.
+    rucc_file = os.path.join(ROOT, methods["metro_size"]["file"])
+    if not os.path.exists(rucc_file):
+        sys.exit(f"missing {methods['metro_size']['file']}: run scripts/get_data.sh")
+    codes, groups = metro.read_codes(rucc_file), methods["metro_size"]["groups"]
     ns = run_model()
     res, roi, exposure, sensitivity, state = ns["res"], ns["roi"], ns["exposure"], ns["sensitivity"], ns["state"]
     out = {"built": datetime.date.today().isoformat(),
@@ -159,7 +165,9 @@ def main():
                                 "tax_rate": clean(c["tax rate"], 9), "new_home_value": clean(c["new-home value"]),
                                 "fee_price": clean(c["fee price, all types"]), "rev": revenue_per_unit(f)}
                 continue
-            counties[f] = {"name": c["county"], "single_family": clean(c["single-family homes"]),
+            counties[f] = {"name": c["county"], "metro": metro.group_of(codes.get(f), groups), "single_family": clean(c["single-family homes"]),
+                           # A 1-bedroom's monthly rent, utilities out: what an ADU earns (Research 6.5 compares counties).
+                           "rent_1br": clean(c.get("rent, 1 bedroom")),
                            "eligible_adu": clean(c["eligible, ADUs"]), "eligible_mid": clean(c["eligible, 2-6 homes"]),
                            "adu_room": clean(c["ADU room after soft costs"]), "mid_room": clean(c["2-6 best room after soft costs"]),
                            # After fees (D-150), beside the before-fees results: what each project would pay in its
@@ -224,6 +232,8 @@ def main():
                                "house_fees": house_fee_range(abbr, exposure),
                                # What the state already spends per new unit it helps build, for scale beside the fee cut (E11 step 3b).
                                "spending_context": [{**c, "per_unit": clean(c["dollars"] / c["units"])} for c in ns["packs"][abbr].get("spending_context", [])], "baseline": clean(totals["baseline, 5 years"]), "scenarios": scenarios, "counties": counties, "baseline_check": baseline_check,
+                               # Each metro-size group's part of the state's results (review M4, D-166).
+                               "metro_size": [{k: (clean(v, 4) if isinstance(v, float) else v) for k, v in r.items()} for r in metro.summarize(counties)],
                                # What the simulation adds (notebook 12, section 6a): its runs, the fee cut's net cost per added
                                # unit across them, and for each reform the inputs that move it most, in plain words.
                                "simulation": {"runs": runs,

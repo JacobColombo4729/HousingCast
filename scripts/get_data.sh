@@ -751,4 +751,19 @@ if need "$tpt"; then
   log "$tpt" "$tpt_url"
 fi
 
+# --- 14. USDA ERS Rural-Urban Continuum Codes, 2023 (review M4: "Metro size") ---
+# One code per county (1-9): 1-3 metro counties by their metro area's population (1: 1 million or more;
+# 2: 250,000 to 1 million; 3: under 250,000), 4-9 nonmetro. Based on the 2020 Census and OMB's 2023 metro
+# areas. HousingCast groups counties as large metros (1), smaller metros (2-3) and rural (4-9). Public domain.
+echo "== USDA ERS Rural-Urban Continuum Codes 2023"
+mkdir -p "$DATA_DIR/usda_rucc"
+rucc="$DATA_DIR/usda_rucc/2023-rural-urban-continuum-codes.csv"
+rucc_url="https://ers.usda.gov/media/5768/2023-rural-urban-continuum-codes.csv?v=67081"
+if need "$rucc"; then
+  echo "  $(relpath "$rucc")"
+  curl -fsSL --retry 3 --retry-delay 2 -A "$UA" -o "$rucc.part" "$rucc_url"
+  mv "$rucc.part" "$rucc"
+  log "$rucc" "$rucc_url"
+fi
+
 echo "Done. Download log: $(relpath "$LOG")"
