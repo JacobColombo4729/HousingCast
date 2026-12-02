@@ -1,5 +1,5 @@
 :root{
-  --bg:#f7f5f0; --surface:#ffffff; --ink:#1b1a17; --ink-2:#4a4740; --muted:#7a766c; --rule:#e2ddd2;
+  --bg:#f7f5f0; --surface:#ffffff; --ink:#1b1a17; --ink-2:#4a4740; --muted:#7a766c; --rule:#e2ddd2; --metro-out:#d6d6d6;
   --accent:#c2410c; --data:#1d4ed8; --checked:#0f766e; --warn:#a16207; --bad:#b91c1c;
   --c-adu:#c2410c; --c-mmh:#15803d; --c-parking:#7c3aed; --c-fees:#0e7490;
   --role-target:#c2410c; --role-training:#1d4ed8; --role-control:#64748b; --role-test:#7c3aed; --role-forward:#0f766e;
@@ -12,7 +12,7 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#14130f; --surface:#1d1c18; --ink:#f3f1ea; --ink-2:#cfcabd; --muted:#9a958a; --rule:#34312a;
+    --bg:#14130f; --surface:#1d1c18; --ink:#f3f1ea; --ink-2:#cfcabd; --muted:#9a958a; --rule:#34312a; --metro-out:#46464a;
     --accent:#fb923c; --data:#60a5fa; --checked:#2dd4bf; --warn:#facc15; --bad:#f87171;
     --c-adu:#fb923c; --c-mmh:#4ade80; --c-parking:#a78bfa; --c-fees:#22d3ee;
     --role-target:#fb923c; --role-training:#60a5fa; --role-control:#94a3b8; --role-test:#a78bfa; --role-forward:#2dd4bf;
@@ -23,7 +23,7 @@
   }
 }
 :root[data-theme="dark"]{
-  --bg:#14130f; --surface:#1d1c18; --ink:#f3f1ea; --ink-2:#cfcabd; --muted:#9a958a; --rule:#34312a;
+  --bg:#14130f; --surface:#1d1c18; --ink:#f3f1ea; --ink-2:#cfcabd; --muted:#9a958a; --rule:#34312a; --metro-out:#46464a;
   --accent:#fb923c; --data:#60a5fa; --checked:#2dd4bf; --warn:#facc15; --bad:#f87171;
   --c-adu:#fb923c; --c-mmh:#4ade80; --c-parking:#a78bfa; --c-fees:#22d3ee;
   --role-target:#fb923c; --role-training:#60a5fa; --role-control:#94a3b8; --role-test:#a78bfa; --role-forward:#2dd4bf;
@@ -106,6 +106,11 @@ svg text{fill:var(--ink-2);font-family:var(--sans)}
 .state.sel{stroke:var(--ink);stroke-width:2.2}
 .county{stroke:var(--surface);stroke-width:1;cursor:pointer}
 .county.sel{stroke:var(--ink);stroke-width:2.5}
+/* Metro size (D-166): the county that sets the typical figure, and the selected group's row */
+.county.typ{stroke:var(--ink-2);stroke-width:1.3;stroke-dasharray:3 2;stroke-opacity:.75}
+.metrotab tr[data-m]:hover td{background:color-mix(in srgb, var(--accent) 6%, transparent)}
+.metrotab tr.on td{background:color-mix(in srgb, var(--accent) 12%, transparent)}
+.policy .pm{font-weight:600;color:var(--ink)}
 .state:focus,.county:focus,.state:focus-visible,.county:focus-visible{outline:none}
 .state:focus-visible,.county:focus-visible{stroke:var(--ink);stroke-width:2.5}
 .clabel{fill:var(--muted)!important;font-size:10px;letter-spacing:.06em;text-transform:uppercase;stroke:var(--halo);stroke-width:3px;paint-order:stroke;stroke-linejoin:round}

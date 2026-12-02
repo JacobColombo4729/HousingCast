@@ -48,7 +48,8 @@ const POLICY = (function(){
   const nameOf = f => (US_LIST.find(s=>s.fips===f)||{name:f}).name;
   // year FIVE (0) shows the five forecast years together; the default, since one year differs little from the next.
   const FIVE = 0;
-  let year=FIVE, selCounty=null, mapScn="adu", mapUnit="percent";   // opens on ADUs, "Change vs. Baseline" (Jacob, 2026-11-22); later picks persist
+  let year=FIVE, selCounty=null, mapScn="adu", mapUnit="percent";
+  let metroSel="all";   // the metro-size filter (D-166): "all", "large", "smaller" or "rural"   // opens on ADUs, "Change vs. Baseline" (Jacob, 2026-11-22); later picks persist
   const yLab = y => y===FIVE ? `${O}-${END}` : String(y);
   const isF = y => y===FIVE || y>=O;
   const st = () => M.st;
@@ -97,6 +98,17 @@ const POLICY = (function(){
   const allDials = k => reformDials(k).concat(EST_DIALS(k));
   /** Recompute reform k for the state shown. */
   const compute = k => { RES[k] = DIALS.compute(stateResults(), k, settings[k], A_()); };
+  /** Reform k's results for the counties shown: the state's as the dials set them, or, with a metro size selected, the
+      sum of the group's counties, year by year. A group has no range of its own (D-166), so its low and high equal its
+      middle and the chart draws no band for it; "money" (the public's net cost) stays the state's. */
+  const RV = k => { const R0=RES[k]; if(!R0 || metroSel==="all") return R0;
+    const fs=M.COUNTY_IDS.filter(c=>st().counties[c] && inMetro(c)).map(c=>st().fips+c);
+    const years=d3.range(H).map(t=>{ const v=d3.sum(fs,f=>(R0.countyYears[f]||[])[t]||0); return {p10:v,p50:v,p90:v}; });
+    const tot=d3.sum(years,y=>y.p50); return {years, total:{p10:tot,p50:tot,p90:tot}, group:true, state:R0}; };
+  /** Current law for the counties shown in year yy: the state's forecast, or the sum of the group's counties. */
+  const baseFor = yy => metroSel==="all" ? M.stateBaseline(yy) : d3.sum(M.COUNTY_IDS.filter(c=>st().counties[c] && inMetro(c)), c=>countyVals(c,yy).base);
+  /** Where the numbers are for, in words: the state, or "the large metros of Arizona". */
+  const shownName = () => metroSel==="all" ? st().name : `the ${METRO[metroSel].toLowerCase()} of ${st().name}`;
   /** Whether reform k is at the challenge's scenario and our estimates. */
   const atDefaults = k => !settings[k] || allDials(k).every(d=>Math.abs(settings[k][d.k]-defaultsNow[k][d.k])<1e-9);
   /** Added units for county c under reform k as the dials set it. */
@@ -121,7 +133,7 @@ const POLICY = (function(){
     const el=document.getElementById("policies");
     el.innerHTML = DIALS.KEYS.map(k=>`<div class="policy" role="button" tabindex="0" style="--pc:var(${INFO[k].color});cursor:default" aria-pressed="${selected.includes(k)}" data-p="${k}">
       <span class="tick" style="cursor:pointer" title="Show on the chart">${selected.includes(k)?"✓":""}</span><div class="pn">${esc(longName(k))}</div><div class="pd">${INFO[k].desc}</div>
-      <div class="pv" id="pv-${k}"></div><div class="pr" id="prr-${k}"></div><div class="pr" id="pdef-${k}"></div>
+      <div class="pv" id="pv-${k}"></div><div class="pr" id="prr-${k}"></div><div class="pr" id="pdef-${k}"></div><div class="pr pm" id="pm-${k}"></div>
       <details class="estdrop" data-k="${k}"><summary>Adjust the reform</summary><div class="sliders" style="margin-top:10px">${reformDials(k).map(d=>dial(k,d,false)).join("")}</div>
         <button class="btn ghost small" data-reset-law="${k}" style="margin-top:10px">Reset to the challenge's scenario</button></details></div>`).join("");
     wireDials(el);
@@ -148,11 +160,13 @@ const POLICY = (function(){
   }
   /** Update every number the dials move: cards, headline, chart and the county table. */
   function updateNumbers(animate){
-    for(const k of DIALS.KEYS){ const t=RES[k].total, model=stateResults().scenarios.find(x=>x.key===k);
+    for(const k of DIALS.KEYS){ const v=RV(k), t=v.total, model=stateResults().scenarios.find(x=>x.key===k);
       document.getElementById("pv-"+k).textContent = "+"+fmt0(r50(t.p50));
-      document.getElementById("prr-"+k).textContent = `added units permitted ${O}-${END} · range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}`;
+      document.getElementById("prr-"+k).textContent = v.group ? `added units permitted ${O}-${END} in ${METRO[metroSel].toLowerCase()} · no range for a group`
+        : `added units permitted ${O}-${END} · range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}`;
       document.getElementById("pdef-"+k).textContent = atDefaults(k) ? "The challenge's scenario" : `The challenge's scenario: +${fmt0(r50(model.central))}`; }
     drawHeadline(); updateChart(animate); drawCountyInfo(); if(cpaths && mapScn!=="status"){ scales(); drawMap(); }
+    updateMetroCards(); drawMetroTable();
   }
 
   // --- Chart and headline (from mockup v4's Explore) ---
@@ -167,20 +181,21 @@ const POLICY = (function(){
     defs.append("pattern").attr("id","hatch").attr("patternUnits","userSpaceOnUse").attr("width",7).attr("height",7).attr("patternTransform","rotate(45)")
       .append("line").attr("x1",0).attr("y1",0).attr("x2",0).attr("y2",7).attr("stroke","var(--ink-2)").attr("stroke-width",1.4).attr("opacity",.45);
   }
-  const bracketYears = () => d3.range(H).map(t=>({lo:d3.max(selected,k=>RES[k].years[t].p50), hi:d3.sum(selected,k=>RES[k].years[t].p50)}));
+  const bracketYears = () => d3.range(H).map(t=>({lo:d3.max(selected,k=>RV(k).years[t].p50), hi:d3.sum(selected,k=>RV(k).years[t].p50)}));
   /** Redraw the chart: added units a year for each reform shown (middle line and range), or total housing units with current law. */
   function updateChart(animate){
-    const total = chartMode==="total", add = t => total ? M.stateBaseline(O+t) : 0;
-    const key=selected.join(",")+"|"+showBracket+"|"+chartMode+"|"+fips, keyChanged=key!==CH.key; CH.key=key;
+    const total = chartMode==="total", add = t => total ? baseFor(O+t) : 0, grp = metroSel!=="all";
+    const key=selected.join(",")+"|"+showBracket+"|"+chartMode+"|"+fips+"|"+metroSel, keyChanged=key!==CH.key; CH.key=key;
     xs=d3.scaleLinear([O-1.4,END+0.3],[Mg.l,W-Mg.r]);
     CH.xAxis.call(d3.axisBottom(xs).tickValues(d3.range(O-1,END+1)).tickFormat(d3.format("d")));
     const brk = !total && selected.length>1 && showBracket, [blo,bhi]=M.stateBaseRange();
-    const need = total ? Math.max(bhi, d3.max(selected,k=>d3.max(RES[k].years,(d,t)=>d.p90+add(t)))) : d3.max([d3.max(selected,k=>d3.max(RES[k].years,d=>d.p90)), brk?d3.max(bracketYears(),d=>d.hi):0]);
+    const need = total ? Math.max(grp ? 0 : bhi, d3.max(selected,k=>d3.max(RV(k).years,(d,t)=>d.p90+add(t)))) : d3.max([d3.max(selected,k=>d3.max(RV(k).years,d=>d.p90)), brk?d3.max(bracketYears(),d=>d.hi):0]);
     let rescale=false, bottom=0;
     // Total housing units: the reforms add a few percent to current law, so the axis spans only the lines' own range
     // (current law and each reform's low to high), not from zero; current law's wider range is clipped.
-    if(total){ const vals=[st().state_permits[M.yi(O-1)], ...M.fut().map(yy=>M.stateBaseline(yy)), ...((st().baseline.national||{}).path||[])];
-      selected.forEach(k=>RES[k].years.forEach((d,t)=>vals.push(d.p10+add(t), d.p90+add(t))));
+    const lastFor = () => grp ? d3.sum(M.COUNTY_IDS.filter(c=>st().counties[c] && inMetro(c)), c=>st().counties[c].permits[M.yi(O-1)]||0) : st().state_permits[M.yi(O-1)];
+    if(total){ const vals=[lastFor(), ...M.fut().map(yy=>baseFor(yy)), ...(grp ? [] : ((st().baseline.national||{}).path||[]))];
+      selected.forEach(k=>RV(k).years.forEach((d,t)=>vals.push(d.p10+add(t), d.p90+add(t))));
       const lo=d3.min(vals), hi=d3.max(vals), pad=(hi-lo)*0.15||hi*0.05; bottom=Math.max(0,lo-pad); CH.top=hi+pad; rescale=true; }
     else if(keyChanged||CH.top===null){ CH.top=Math.max(total?1000:300,need*1.2); rescale=true; }
     else if(need>CH.top*0.97){ CH.top=need*1.4; rescale=true; }
@@ -190,14 +205,14 @@ const POLICY = (function(){
     T(CH.yAxis).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(",")));
     CH.grid.selectAll("line").data(y.ticks(5)).join("line").attr("class","gridline").attr("x1",Mg.l).attr("x2",W-Mg.r); T(CH.grid.selectAll("line")).attr("y1",y).attr("y2",y);
     CH.zero.attr("display", y.domain()[0]>0 ? "none" : null).attr("x1",xs(O-1)).attr("x2",xs(END+0.3)).attr("y1",y(0)).attr("y2",y(0));
-    const last = st().state_permits[M.yi(O-1)];
-    const pts = k => [[O-1,{p10:total?last:0,p50:total?last:0,p90:total?last:0}],...M.fut().map((yy,i)=>[yy,{p10:RES[k].years[i].p10+add(i),p50:RES[k].years[i].p50+add(i),p90:RES[k].years[i].p90+add(i)}])];
+    const last = lastFor();
+    const pts = k => { const v=RV(k); return [[O-1,{p10:total?last:0,p50:total?last:0,p90:total?last:0}],...M.fut().map((yy,i)=>[yy,{p10:v.years[i].p10+add(i),p50:v.years[i].p50+add(i),p90:v.years[i].p90+add(i)}])]; };
     const area=(lo,hi)=>d3.area().curve(d3.curveMonotoneX).x(d=>xs(d[0])).y0(d=>y(d[1][lo])).y1(d=>y(d[1][hi]));
     CH.base.selectAll("*").remove();
-    if(total){ CH.base.append("path").attr("fill","var(--data)").attr("opacity",.10).attr("d",d3.area().x(d=>xs(d)).y0(d=>y(M.stateBaseYear(d)[0])).y1(d=>y(Math.min(M.stateBaseYear(d)[1], CH.top)))(M.fut()));
-      CH.base.append("path").attr("class","base").attr("d",d3.line()([[xs(O-1),y(last)],...M.fut().map(yy=>[xs(yy),y(M.stateBaseline(yy))])]));
+    if(total){ if(!grp) CH.base.append("path").attr("fill","var(--data)").attr("opacity",.10).attr("d",d3.area().x(d=>xs(d)).y0(d=>y(M.stateBaseYear(d)[0])).y1(d=>y(Math.min(M.stateBaseYear(d)[1], CH.top)))(M.fut()));
+      CH.base.append("path").attr("class","base").attr("d",d3.line()([[xs(O-1),y(last)],...M.fut().map(yy=>[xs(yy),y(baseFor(yy))])]));
       // Arizona uses its own baseline method (D-157); the national method's path is drawn dotted, as a check.
-      const nat = st().baseline.national;
+      const nat = grp ? null : st().baseline.national;
       if(nat) CH.base.append("path").attr("fill","none").attr("stroke","var(--data)").attr("stroke-width",1.6).attr("stroke-dasharray","2 4")
         .attr("d",d3.line()([[xs(O-1),y(last)],...M.fut().map((yy,i)=>[xs(yy),y(nat.path[i])])])); }
     T(CH.bands.selectAll("path").data(selected,k=>k).join("path").attr("fill",k=>`var(${INFO[k].color})`).attr("opacity",k=>k===active?0.22:0.13)).attr("d",k=>area("p10","p90")(pts(k)));
@@ -206,16 +221,16 @@ const POLICY = (function(){
     CH.bracket.attr("fill","url(#hatch)").attr("stroke","var(--ink-2)").attr("stroke-dasharray","3 3").attr("stroke-width",1).attr("display",brk?null:"none");
     if(brk) T(CH.bracket).attr("d",d3.area().curve(d3.curveMonotoneX).x(d=>xs(d[0])).y0(d=>y(d[1].lo)).y1(d=>y(d[1].hi))(b));
     if(keyChanged) buildOverlay();
-    document.getElementById("chartkicker").textContent = `${total?"Total housing units permitted":"Added units permitted"}, ${st().name}, ${O}-${END}`;
-    document.getElementById("chartlegend").innerHTML = (total?`<span><i style="border-top:2px dashed var(--ink-2);height:0;border-radius:0"></i>Current law${st().baseline.national?", Arizona's own forecast":""}, with its range</span>`+(st().baseline.national?`<span><i style="border-top:2px dotted var(--data);height:0;border-radius:0"></i>National method (check)</span>`:""):"")+(y.domain()[0]>0?`<span>Axis starts at ${fmt0(y.domain()[0])}, not zero</span>`:"")+selected.map(k=>`<span><i style="background:var(${INFO[k].color})"></i>${INFO[k].name}${total?" added":""}</span>`).join("")+
-      `<span><i style="background:var(--rule)"></i>Shaded: low to high</span>`+(brk?`<span><i style="border:1px dashed var(--ink-2)"></i>Package bracket</span>`:"");
+    document.getElementById("chartkicker").textContent = `${total?"Total housing units permitted":"Added units permitted"}, ${grp ? METRO[metroSel]+" of "+st().name : st().name}, ${O}-${END}`;
+    document.getElementById("chartlegend").innerHTML = (total?`<span><i style="border-top:2px dashed var(--ink-2);height:0;border-radius:0"></i>${grp ? `Current law, the ${METRO[metroSel].toLowerCase()}' counties` : `Current law${st().baseline.national?", Arizona's own forecast":""}, with its range`}</span>`+(!grp && st().baseline.national?`<span><i style="border-top:2px dotted var(--data);height:0;border-radius:0"></i>National method (check)</span>`:""):"")+(y.domain()[0]>0?`<span>Axis starts at ${fmt0(y.domain()[0])}, not zero</span>`:"")+selected.map(k=>`<span><i style="background:var(${INFO[k].color})"></i>${INFO[k].name}${total?" added":""}</span>`).join("")+
+      (grp ? `<span>No range for a metro size: ranges are the state's</span>` : `<span><i style="background:var(--rule)"></i>Shaded: low to high</span>`)+(brk?`<span><i style="border:1px dashed var(--ink-2)"></i>Package bracket</span>`:"");
   }
   function buildOverlay(){
     const tip=document.getElementById("tip");
     CH.overlay.selectAll("rect").data(d3.range(O-1,END+1)).join("rect").attr("x",d=>xs(d-0.5)).attr("width",d=>xs(d+0.5)-xs(d-0.5)).attr("y",Mg.t).attr("height",Hh-Mg.t-Mg.b).attr("fill","transparent")
       .on("mousemove",(e,d)=>{ const t=d-O; let s;
         if(t<0) s=`${d}: no reform yet`;
-        else { s=`${d}: `+(chartMode==="total"?`current law ${fmt0(r50(M.stateBaseline(d)))} · `:"")+selected.map(k=>`${INFO[k].name} +${fmt0(r50(RES[k].years[t].p50))}`).join(" · "); if(chartMode!=="total"&&selected.length>1&&showBracket){ const bb=bracketYears()[t]; s+=` · package ${fmt0(r50(bb.lo))} to ${fmt0(r50(bb.hi))}`; } }
+        else { s=`${d}: `+(chartMode==="total"?`current law ${fmt0(r50(baseFor(d)))} · `:"")+selected.map(k=>`${INFO[k].name} +${fmt0(r50(RV(k).years[t].p50))}`).join(" · "); if(chartMode!=="total"&&selected.length>1&&showBracket){ const bb=bracketYears()[t]; s+=` · package ${fmt0(r50(bb.lo))} to ${fmt0(r50(bb.hi))}`; } }
         tip.textContent=s; const r=CH.chart.node().getBoundingClientRect(); tip.style.left=Math.min(e.clientX-r.left+12, r.width-260)+"px"; tip.style.top=(e.clientY-r.top-10)+"px"; tip.style.opacity=1; })
       .on("mouseleave",()=>tip.style.opacity=0);
   }
@@ -231,13 +246,16 @@ const POLICY = (function(){
     : ` · pays the public back about $${fmt0(Math.round(-m.net_per_extra_home/100)*100)} per added unit`;
   function drawHeadline(){
     const base=M.stateBaseLevel(), [lo,hi]=M.stateBaseRange(), money=v=>(v<0?"−$":"$")+fmt0(Math.abs(v));
-    document.getElementById("headline").innerHTML = selected.map(k=>{ const t=RES[k].total;
-      return `<div class="hl-row"><div class="hl-num" style="color:var(${INFO[k].color})">+${fmt0(r50(t.p50))}</div><div class="hl-txt"><b>${esc(longName(k))}</b> · range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}${netLine(RES[k].money)}</div></div>`; }).join("");
-    const a=RES[active].total.p50/H;
-    document.getElementById("context").innerHTML = `Under current law ${esc(st().name)} permits about <b>${fmt0(r50(base))}</b> housing units a year in ${O}-${END} (range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}, ${REAL}). ${esc(M.recordNote())} ${esc(longName(active))} adds about <b>${fmt0(r50(a))}</b> a year (<b>+${(a/base*100).toFixed(1)}%</b>).`;
+    const grp = metroSel!=="all";
+    document.getElementById("headline").innerHTML = selected.map(k=>{ const v=RV(k), t=v.total, S0=RES[k].total;
+      return `<div class="hl-row"><div class="hl-num" style="color:var(${INFO[k].color})">+${fmt0(r50(t.p50))}</div><div class="hl-txt"><b>${esc(longName(k))}</b> · ${grp ? `in ${METRO[metroSel].toLowerCase()}, ${Math.round(S0.p50>0?t.p50/S0.p50*100:0)}% of ${esc(st().name)}'s +${fmt0(r50(S0.p50))} (range ${fmt0(r50(S0.p10))} to ${fmt0(r50(S0.p90))})` : `range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}${netLine(RES[k].money)}`}</div></div>`; }).join("");
+    const a=RV(active).total.p50/H;
+    if(grp){ const gb=d3.mean(M.fut(), yy=>baseFor(yy));
+      document.getElementById("context").innerHTML = `Under current law the ${METRO[metroSel].toLowerCase()} of ${esc(st().name)} (${esc(M.COUNTY_IDS.filter(c=>st().counties[c] && inMetro(c)).map(c=>st().counties[c].name).join(", "))}) permit about <b>${fmt0(r50(gb))}</b> housing units a year in ${O}-${END}, of the state's ${fmt0(r50(base))}. ${esc(longName(active))} adds about <b>${fmt0(r50(a))}</b> a year there (<b>+${gb>0?(a/gb*100).toFixed(1):"–"}%</b>). Ranges and the public's cost are the state's.`; }
+    else document.getElementById("context").innerHTML = `Under current law ${esc(st().name)} permits about <b>${fmt0(r50(base))}</b> housing units a year in ${O}-${END} (range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}, ${REAL}). ${esc(M.recordNote())} ${esc(longName(active))} adds about <b>${fmt0(r50(a))}</b> a year (<b>+${(a/base*100).toFixed(1)}%</b>).`;
     const brk=selected.length>1 && showBracket && chartMode!=="total", bb=document.getElementById("bracketbox");
     document.getElementById("bracketctl").classList.toggle("hidden", selected.length<2 || chartMode==="total");
-    if(brk){ const l=d3.max(selected,k=>RES[k].total.p50), h=d3.sum(selected,k=>RES[k].total.p50);
+    if(brk){ const l=d3.max(selected,k=>RV(k).total.p50), h=d3.sum(selected,k=>RV(k).total.p50);
       bb.innerHTML = `<div class="bracket-box"><b>Package bracket (rough, not an estimate):</b> a package of these ${selected.length} reforms would likely add somewhere between <b>${fmt0(r50(l))}</b> (the largest single reform) and <b>${fmt0(r50(h))}</b> (their sum, which ignores competition between them) over ${O}-${END}.</div>`; }
     else bb.innerHTML="";
   }
@@ -279,6 +297,7 @@ const POLICY = (function(){
     <label class="xb-l">Policy scenario <select id="map-scn"><option value="status">Status quo</option><option value="adu">Accessory dwelling units</option><option value="mid">Missing middle: 2 to 6 units per lot</option><option value="fee">Development fee reduction</option></select></label>
     <span class="row" style="gap:6px"><span class="xb-l">Economic scenario</span><span class="seg" role="group" aria-label="Economic scenario (coming)" title="Coming soon"><button disabled>Unfavorable</button><button disabled aria-pressed="true">Baseline</button><button disabled>Favorable</button></span><span class="foot" style="margin:0">coming</span></span>
     <span class="row" style="gap:6px"><span class="xb-l">Unit</span><span class="seg" role="group" aria-label="Map unit" id="map-unit"><button data-u="total" aria-pressed="true">Total</button><button data-u="net" aria-pressed="false">Net</button><button data-u="percent" aria-pressed="false" title="Housing units permitted under the reform against the baseline (each county's average of its last three Census years, held steady), as a percent">Change vs. Baseline</button><button data-u="pencil" aria-pressed="false" title="What the typical project leaves (or falls short) per unit, for the chosen reform">Does it pencil?</button><button data-u="gap" aria-pressed="false" title="How much per unit the typical project is short of paying for itself">Gap to break-even</button><button data-u="why" aria-pressed="false" title="What holds new housing back in each county: the law, the fees or the economics">Drivers</button></span></span>
+    ${metroSeg("metro-seg")}
   </div>
   <div id="ex-other" class="hidden"></div>
   <div id="ex-state-page">
@@ -292,6 +311,7 @@ const POLICY = (function(){
           <div id="maplegend" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:12px;line-height:1.4"></div>
           <svg id="azmap" viewBox="0 0 520 560" role="img" aria-label="State map: counties shaded by housing units permitted, under the policy scenario and unit chosen above"></svg>
           <div class="tip" id="maptip"></div>
+          <p class="foot" id="maptypical" style="margin:10px 0 0"></p>
           <p class="foot" id="mapsource" style="margin:10px 0 0">Sources: Census Building Permits Survey; American Community Survey; Survey of Construction; FHFA land prices; Home Mortgage Disclosure Act records. <a href="#research/how">How we calculated these numbers</a> · <a href="#research/outliers">How we handled outliers</a> · <a href="#" class="histlink" aria-controls="history">How well does this baseline forecast?</a></p>
         </div>
         <div class="card ty" id="thisyear" aria-live="polite"></div>
@@ -304,6 +324,7 @@ const POLICY = (function(){
       <div class="kicker">Propose a state law</div>
       <h2>Three reforms, each compared with current law <span id="reforms-tag"></span></h2>
       <p class="dek" style="margin-bottom:12px">Each starts at the challenge's scenario. Pick which to show on the chart; open "Adjust the reform" in a card to change what the law does, and "Adjust the assumptions" beside the chart to change our estimates. The numbers use the model's own formulas: at the challenge's settings they match the Research tab exactly.</p>
+      <div style="margin:0 0 12px">${metroSeg("metro-seg2")}</div>
       <div class="policies" id="policies" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
       <div class="note-add"><b>Why they aren't added together:</b> the reforms compete for the same lots, builders and lenders. Adding the estimates would count some units twice. With two or more shown, the chart shows a rough <b>package bracket</b> instead.</div>
     </section>
@@ -324,6 +345,7 @@ const POLICY = (function(){
           <div class="limits"><b>What this can't tell you:</b> which lots get built on; effects beyond five years; the effect of a package of reforms (the bracket is rough, not an estimate); how many permitted units are finished.</div>
         </div>
       </div>
+      <div id="metrotable"></div>
     </section>
   </div>
 </div>`;
@@ -395,6 +417,57 @@ const POLICY = (function(){
   const WHY_FOR = () => mapScn==="fee" ? ["fees","econ","neither","na"] : ["law","both","econ","neither","na"];
   /** The legend's words for category k: the fee cut's are about the cut itself. */
   const whyLabel = k => mapScn!=="fee" ? WHY[k][0] : ({econ:"The economics: short even with the fee cut", neither:"Neither: pays with today's fees"})[k] || WHY[k][0];
+  // --- Metro size (D-166): a filter over counties, from the USDA's 2023 Rural-Urban Continuum Codes. ---
+  // The state's numbers, ranges and brief stay statewide; the selected group's part of them is shown beside
+  // them, and the map greys out the other counties.
+  const METRO_TIP = {large:"Counties in metro areas of 1 million people or more (USDA's 2023 Rural-Urban Continuum Codes)",
+    smaller:"Counties in metro areas under 1 million people", rural:"Counties outside any metro area"};
+  /** County c's metro-size group, from the model's results ("large", "smaller", "rural"), or null. */
+  const metroOf = c => { const S=stateResults(), mc=S && S.counties[st().fips+c]; return mc ? mc.metro : null; };
+  /** Whether county c is in the selected group (every county when the filter is off). */
+  const inMetro = c => metroSel==="all" || metroOf(c)===metroSel;
+  /** Whether any county of the state shown is in group g. */
+  const metroHas = g => M.COUNTY_IDS.some(c=>metroOf(c)===g);
+  /** The selected group's share of reform k's added units over five years, as the dials set them (of every county's). */
+  function metroShare(k){ if(!RES[k]) return null; const ids=M.COUNTY_IDS.filter(c=>st().counties[c]), v=c=>RES[k].counties[st().fips+c]||0, tot=d3.sum(ids,v);
+    return tot>0 ? d3.sum(ids.filter(inMetro),v)/tot : null; }
+  /** The county among ids whose typical project is their typical one under the map's reform: the middle county
+      weighted by the lots the reform newly allows (by current-law units for the fee cut), as on the Home cards. */
+  function typicalCounty(ids){
+    const S=stateResults(); if(!S || mapScn==="status") return null;
+    const rows = ids.map(c=>{ const e=econ(c), mc=S.counties[st().fips+c]; if(!e || e.room==null || !mc) return null;
+      return {c, room:e.room, w: mapScn==="fee" ? countyVals(c,FIVE).base : e.share*(mc.single_family||0)}; }).filter(r=>r && r.w>0).sort((a,b)=>a.room-b.room);
+    const tot=d3.sum(rows,r=>r.w); let run=0;
+    for(const r of rows){ run+=r.w; if(run>=tot/2) return {...r, weight:r.w/tot}; }
+    return null; }
+  /** The metro-size buttons; two sets (the bar and above the reform cards) share one state. */
+  const metroSeg = id => `<span class="row" style="gap:6px"><span class="xb-l">Metro size</span><span class="seg" role="group" aria-label="Metro size" id="${id}">${[["all","All counties"],["large","Large metros"],["smaller","Smaller metros"],["rural","Rural"]].map(([g,n])=>`<button data-m="${g}" aria-pressed="${g===metroSel}">${n}</button>`).join("")}</span></span>`;
+  /** Press the selected group's buttons; grey out a group the state has no county in. */
+  function syncMetro(){ document.querySelectorAll("#tab-policy [data-m]").forEach(b=>{ const g=b.dataset.m, off = g!=="all" && !metroHas(g);
+    b.disabled=off; b.title = off ? "No county in this state is in this group" : (METRO_TIP[g]||""); if(b.tagName==="BUTTON") b.setAttribute("aria-pressed", g===metroSel); });
+    document.querySelectorAll("#metrotable tr[data-m]").forEach(r=>r.classList.toggle("on", r.dataset.m===metroSel)); }
+  /** Select group g (or "all") everywhere it shows. */
+  function setMetro(g){ if(g!=="all" && !metroHas(g)) return; metroSel=g; if(selCounty && !inMetro(selCounty)) selCounty=null;
+    syncMetro(); drawMap(); drawCountyInfo(); if(stateResults() && DIALS.KEYS.every(k=>RES[k])) updateNumbers(true); }
+  /** Each reform card's line for the selected group: its part of the card's middle. */
+  function updateMetroCards(){ for(const k of DIALS.KEYS){ const el=document.getElementById("pm-"+k); if(!el) continue;
+    const sh = metroSel==="all" ? null : metroShare(k);
+    const T0=RES[k] && RES[k].total;
+    el.textContent = sh==null || !T0 ? "" : `${Math.round(sh*100)}% of ${st().name}'s +${fmt0(r50(T0.p50))} (range ${fmt0(r50(T0.p10))} to ${fmt0(r50(T0.p90))})`; } }
+  /** The Simulator's Table 11: each group's share of current-law units and of each reform's added units as the
+      dials set them, and the typical projects at our estimates (the model's metro_size rows). A row selects its group. */
+  function drawMetroTable(){
+    const el=document.getElementById("metrotable"), S=stateResults(); if(!el) return;
+    const rows=(S && S.metro_size)||[]; if(!rows.length || !DIALS.KEYS.every(k=>RES[k])){ el.innerHTML=""; return; }
+    const ids=M.COUNTY_IDS.filter(c=>st().counties[c]);
+    const share=(k,g)=>{ const v=c=>RES[k].counties[st().fips+c]||0, tot=d3.sum(ids,v); return tot>0 ? Math.round(100*d3.sum(ids.filter(c=>metroOf(c)===g),v)/tot)+"%" : "–"; };
+    const names=g=>{ const n=ids.filter(c=>metroOf(c)===g).sort((a,b)=>M.baseLevel(b)-M.baseLevel(a)).map(c=>st().counties[c].name); return n.length>5 ? `${n.length} counties` : n.join(", "); };
+    el.innerHTML = `<h3 style="margin-top:18px">By metro size</h3><p class="sub">Where each reform adds units, as set above, and whether the typical project pays. Click a row to show that group on the map.</p>
+      <div class="tablewrap"><table class="metrotab"><thead><tr><th>Metro size</th><th>Counties</th><th class="n">Units permitted today</th>${DIALS.KEYS.map(k=>`<th class="n" style="color:var(${INFO[k].color})">${INFO[k].name}: added units</th>`).join("")}<th class="n">Typical 2-6 unit building</th><th class="n">Typical ADU</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr data-m="${r.group}" tabindex="0" style="cursor:pointer"><td><b>${METRO[r.group]}</b></td><td>${esc(names(r.group))}</td><td class="n">${Math.round(r.units_share*100)}%</td>${DIALS.KEYS.map(k=>`<td class="n">${share(k,r.group)}</td>`).join("")}<td class="n">${r.mid_typical==null?"–":roomWords(r.mid_typical)}</td><td class="n">${r.adu_typical==null?"–":roomWords(r.adu_typical)}</td></tr>`).join("")}</tbody></table></div>
+      <p class="foot">Shares of every county's total. Typical: the middle county of the group, weighted by the lots the reform newly allows, at our estimates (the dials do not move these two columns). Metro size: USDA's 2023 Rural-Urban Continuum Codes.</p>`;
+    syncMetro(); }
+
   function countyYear(c,y){
     if(mapUnit==="pencil"){ const e=econ(c); return e && e.room!=null ? e.room : NaN; }
     if(mapUnit==="gap"){ const e=econ(c); return e && e.room!=null ? Math.max(0, -e.room) : NaN; }
@@ -435,7 +508,7 @@ const POLICY = (function(){
   function hideTip(){ const el=document.getElementById("maptip"); if(el) el.style.opacity=0; }
   /** Tooltip text for a county in the year shown. */
   function countyTip(c){ const C=st().counties[c]; if(!C) return ""; const y=year, inF=isF(y), v=countyVals(c,y);
-    let html = `<b>${C.name} County</b>, ${yLab(y)}<br>${fmt0(r50(v.base))} housing units permitted under current law${inF?" (forecast)":" (Census)"}`;
+    let html = `<b>${C.name} County</b>, ${yLab(y)}${metroOf(c) ? ` · ${METRO[metroOf(c)].replace(/s$/,"").toLowerCase().replace("rural","rural county")}` : ""}<br>${fmt0(r50(v.base))} housing units permitted under current law${inF?" (forecast)":" (Census)"}`;
     if(mapScn!=="status") html += inF ? `<br>+${fmt0(r50(v.added))} added units permitted by ${esc(SCN_NAME[mapScn])} (${v.base>0?(v.added/v.base*100).toFixed(1):"–"}%)` : `<br>${esc(SCN_NAME[mapScn])} starts in ${O}`;
     if(mapUnit==="percent" && inF && mapScn!=="status") html += `<br><b>Change vs. Baseline:</b> ${fmt0(r50(v.base))} → ${fmt0(r50(v.total))} housing units permitted (${v.base>0?"+"+(v.added/v.base*100).toFixed(1)+"%":"–"})`;
     { const notes=countyNotes(c);
@@ -515,10 +588,20 @@ const POLICY = (function(){
     const fill = c => { if(mapUnit==="why") return WHY[whyCat(c)][1];
       if(mapUnit==="gap" && countyYear(c,year)===0) return "#2c7bb6";
       const v=countyYear(c,year); return isNaN(v) ? "var(--rule)" : CSCALE(v); };
-    cpaths.attr("fill",d=>!st().counties[cid(d)] ? "var(--rule)" : isSmall(cid(d)) ? "url(#small-hatch)" : fill(cid(d))).classed("sel",d=>cid(d)===selCounty);
+    // Counties outside the selected metro size are plain grey, not a faded colour, so they cannot be read as part of
+    // the group with a smaller effect (Jacob, 2026-12-02).
+    cpaths.attr("fill",d=>!st().counties[cid(d)] ? "var(--rule)" : !inMetro(cid(d)) ? "var(--metro-out)" : isSmall(cid(d)) ? "url(#small-hatch)" : fill(cid(d))).classed("sel",d=>cid(d)===selCounty);
+    azmap.selectAll("text.clabel").attr("opacity", d=>inMetro(cid(d)) ? 1 : 0.45);
+    // In "Does it pencil?" and the gap view, outline the county whose typical project is the typical one for the
+    // counties shown (the state, or the metro-size group), so a reader sees which county sets that figure (D-166).
+    const T = (mapUnit==="pencil" || mapUnit==="gap") ? typicalCounty(M.COUNTY_IDS.filter(c=>st().counties[c] && inMetro(c))) : null;
+    cpaths.classed("typ", d=>!!T && cid(d)===T.c); if(T) cpaths.filter(d=>cid(d)===T.c).raise();
     document.getElementById("maptitle").textContent = (kind(st().fips)==="rough"?"Limited sample · ":"") + (ECON.has(mapUnit) ? `${st().name}: ${SCN_NAME[mapScn]}, today's costs and values`
       : `${st().name}, ${yLab(year)}: ${isF(year) ? (year===FIVE ? "five-year forecast" : "forecast") : "Census"}`);
     drawMapLegend(); drawStateSummary();
+    if(metroSel!=="all") document.getElementById("maplegend").insertAdjacentHTML("beforeend", `<div style="flex-basis:100%;display:flex;gap:6px;align-items:center;color:var(--ink-2)"><i style="width:12px;height:12px;border-radius:3px;background:var(--metro-out)"></i><span>Grey: not in ${METRO[metroSel].toLowerCase()} (not shaded)</span></div>`);
+    { const where = metroSel==="all" ? st().name : METRO[metroSel].toLowerCase();
+      document.getElementById("maptypical").innerHTML = T ? `<b>Typical for ${esc(where)}:</b> ${esc(st().counties[T.c].name)}, outlined (${Math.round(T.weight*100)}% of the ${mapScn==="fee" ? "units permitted under current law" : "lots the reform newly allows"}${metroSel==="all"?"":" in the group"}). Its typical project ${roomWords(T.room)}.` : ""; }
   }
   /** The legend card on the map: exactly what is shaded, and the colour scale. */
   /** Lay the key out in a row: what is shaded, then its colour scale, then any note, left to right. */
@@ -623,11 +706,15 @@ const POLICY = (function(){
     const base = y===FIVE ? d3.sum(M.fut(), M.stateBaseline) : inF ? M.stateBaseline(y) : D.state_permits[M.yi(y)];
     const added = mapScn!=="status" && inF ? d3.sum(ids, c=>countyVals(c,y).added) : 0;
     let html = `<div class="kicker" style="margin-top:16px">${esc(D.name)} as a whole</div>` + addedLines(base, added);
+    const pool = ids.filter(inMetro);
+    if(metroSel!=="all" && pool.length){
+      const bG=d3.sum(pool,c=>countyVals(c,FIVE).base), bA=d3.sum(ids,c=>countyVals(c,FIVE).base), sh=mapScn!=="status" ? metroShare(mapScn) : null;
+      html += `<p class="foot" style="margin-top:6px"><b>${METRO[metroSel]}</b> (${esc(pool.map(c=>D.counties[c].name).join(", "))}): ${bA>0?Math.round(bG/bA*100):0}% of the housing units permitted under current law${sh!=null && inF ? `; about +${fmt0(r50(sh*added))} of the added units above (${Math.round(sh*100)}%)` : ""}. The state's numbers and range stay statewide.</p>`; }
     if(ECON.has(mapUnit) && mapScn!=="status"){
-      const rows = ids.map(c=>({c, e:econ(c), w:countyVals(c,FIVE).base})).filter(r=>r.e && r.e.room!=null);
+      const rows = pool.map(c=>({c, e:econ(c), w:countyVals(c,FIVE).base})).filter(r=>r.e && r.e.room!=null);
       if(rows.length){ const pays=rows.filter(r=>r.e.room>=0), wAll=d3.sum(rows,r=>r.w), wPay=d3.sum(pays,r=>r.w);
         const short=rows.filter(r=>r.e.room<0).map(r=>-r.e.room), what=rows[0].e.what.replace(/ \(per unit\)/,"");
-        html += `<p class="foot" style="margin-top:6px"><b>Typical ${esc(what)}</b> pays${mapScn==="fee"?" after the cut":""} in ${pays.length} of ${rows.length} counties, which hold ${wAll>0?Math.round(wPay/wAll*100):0}% of current-law units.`+
+        html += `<p class="foot" style="margin-top:6px">${metroSel==="all"?"":`In ${METRO[metroSel].toLowerCase()}, the `}<b>${metroSel==="all"?"T":"t"}ypical ${esc(what)}</b> pays${mapScn==="fee"?" after the cut":""} in ${pays.length} of ${rows.length} counties, which hold ${wAll>0?Math.round(wPay/wAll*100):0}% of ${metroSel==="all"?"":"the group's "}current-law units.`+
           (short.length ? ` Where it falls short, the median gap is ${money(d3.median(short))} a unit.` : "")+`</p>`; }
       else html += `<p class="foot"><i>Not enough data to price the typical project.</i></p>`;
     }
@@ -885,8 +972,8 @@ const POLICY = (function(){
     const D=st(), el=document.getElementById("countyinfo"), yrs=`${O}-${END}`, has=!!(window.SCENARIOS && window.SCENARIOS.states[D.fips]);
     const head = `<th class="n">Current law, a year</th>`+(has?REFORMS.map(([,n,col])=>`<th class="n" style="color:var(${col})">${n}, 5 yrs</th>`).join(""):"");
     if(!selCounty){
-      const all = M.COUNTY_IDS.slice().sort((a,b)=>M.baseLevel(b)-M.baseLevel(a)), open = countiesOpen===D.fips, rows = open ? all : all.slice(0,5);
-      el.innerHTML = `<h3>All counties</h3><p class="sub">Housing units permitted a year under current law, ${yrs} ${REAL}${has?`, and the added units permitted over five years under each of the challenge's reforms (the simulation's middle; the model's results, compared one at a time and not to be added; they follow the dials below)`:""}. Click a county on the map for detail.</p>
+      const all = M.COUNTY_IDS.filter(inMetro).sort((a,b)=>M.baseLevel(b)-M.baseLevel(a)), open = countiesOpen===D.fips, rows = open ? all : all.slice(0,5);
+      el.innerHTML = `<h3>${metroSel==="all" ? "All counties" : METRO[metroSel]}</h3><p class="sub">Housing units permitted a year under current law, ${yrs} ${REAL}${has?`, and the added units permitted over five years under each of the challenge's reforms (the simulation's middle; the model's results, compared one at a time and not to be added; they follow the dials below)`:""}. Click a county on the map for detail.</p>
         <div class="tablewrap"><table><thead><tr><th>County</th>${head}</tr></thead><tbody>${rows.map(c=>`<tr><td>${D.counties[c].name}</td><td class="n">${fmt0(r50(M.baseLevel(c)))}</td>${has?reformCells(c):""}</tr>`).join("")}</tbody></table></div>`+
         (all.length>5 ? `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost small" id="countiesmore">${open ? "Show the top five" : `Show all ${all.length} counties`}</button></div>` : "")+
         (D.balance_of_state.some(v=>v>0) ? `<p class="foot">Some counties do not report to the Census; their permits are in its "balance of state" estimate, included in the statewide figures but not in this table.</p>` : "");
@@ -993,6 +1080,9 @@ const POLICY = (function(){
     document.getElementById("bracket").onchange=e=>{ showBracket=e.target.checked; updateNumbers(true); };
     document.getElementById("resetadj").onclick=()=>{ EST_DIALS(active).forEach(d=>settings[active][d.k]=defaultsNow[active][d.k]); compute(active); syncDials(active); updateNumbers(true); };
     document.getElementById("ex-state").onchange=e=>{ location.hash = "policy/"+e.target.value; };
+    // Metro size: both sets of buttons and the table's rows select a group.
+    document.getElementById("tab-policy").addEventListener("click", e=>{ const b=e.target.closest("[data-m]"); if(b && !b.disabled) setMetro(b.dataset.m); });
+    document.getElementById("tab-policy").addEventListener("keydown", e=>{ const r=e.target.closest("tr[data-m]"); if(r && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); setMetro(r.dataset.m); } });
     // The side panel is redrawn with the year, so its "How well does this baseline forecast?" link is caught here:
     // it opens the forecast check below the map and scrolls to it.
     document.getElementById("history").addEventListener("click", e=>{ if(e.target.closest(".histclose")) document.getElementById("history").classList.add("hidden"); });
@@ -1007,7 +1097,9 @@ const POLICY = (function(){
   }
   /** Load state f into every part of the page. */
   function loadState(f){
-    fips=f; M.setState(f); selCounty=null; year=FIVE; buildMap(); refresh(); loadReforms();
+    fips=f; M.setState(f); selCounty=null; year=FIVE; buildMap();
+    if(metroSel!=="all" && !metroHas(metroSel)) metroSel="all";
+    syncMetro(); refresh(); loadReforms();
     if(!document.getElementById("history").classList.contains("hidden")) drawHistory();
     if(!document.getElementById("allsources").classList.contains("hidden")) drawAllSources();
   }
