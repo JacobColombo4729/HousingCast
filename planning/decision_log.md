@@ -1367,6 +1367,12 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Later (separate branches):** the brief per county, and a stronger Evidence tab.
 - **Where:** `src/housing_model/metro.py`, `config/parameters.yaml` (methods.metro_size), `config/datasets.yaml`, `scripts/get_data.sh` (section 14), `design/export_scenarios.py` (metro, rent_1br, metro_size), `core.js` (typicalRoom, paysIn, METRO), `policy.js` (metro filter, typicalCounty, By metro size), `project.js` (grouped county list), `app.css`, `pages.js`, `results.js`, `research.js` (6.5 and Table 11, 8.1, notes to Tables 3 and 6, introduction, conclusion), `scripts/build_docs.py` and `docs/templates/POLICY_SCENARIO_COMPARISON.md` (pays_in), `tests/test_metro.py`, `tests/test_typical_label.py`.
 
+### D-167 · "Margin per unit", not "room" (review W1)
+- **Date:** 2026-12-02 · **Decided by:** Jacob · **Carries:** W1
+- **Decision:** what a project leaves after land, construction and soft costs is called its **margin per unit** on every page and in every written deliverable; "room" is gone from what readers see, since housing readers may take it for a bedroom. Code names (adu_room, mid_room, DIALS.room) stay, as readers never see them. The notebooks are left as they are (Jacob, 2026-12-01).
+- **Check:** `tests/test_wording.py` refuses reader-facing phrases built on "room" in the site's scripts and the word in the documents and their templates.
+- **Where:** `how.js`, `policy.js`, `research.js` (Table 3, equations 1-2, 7.4, Figure 4, the gap list), `results.js`, `docs/templates/` (both documents, rebuilt).
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

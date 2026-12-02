@@ -37,7 +37,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
     <p class="dek">What one unit leaves, in dollars, after its land, construction and soft costs, before fees: positive means the typical project pays for itself in this county, negative how far it falls short (notebook 12, section 4b).</p>
     <div class="grid cols2">
       <div><label for="${IDP}-county" class="dek">County </label><select id="${IDP}-county"></select>
-        <svg id="${IDP}-pencil" viewBox="0 0 620 300" style="width:100%" role="img" aria-label="Room per unit by kind of project"></svg></div>
+        <svg id="${IDP}-pencil" viewBox="0 0 620 300" style="width:100%" role="img" aria-label="Margin per unit by kind of project"></svg></div>
       <div id="${IDP}-pencil-note" class="dek"></div>
     </div>
   </section>
@@ -106,10 +106,10 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
       .attr("stroke", "var(--surface)").attr("stroke-width", 1)
       .attr("fill", f => { const c = R[f.id]; return !c || c[key] == null ? "var(--rule)" : c[key] >= 0 ? "var(--checked)" : "#c0504d"; })
       .append("title").text(f => { const c = R[f.id]; if(!c) return "No data";
-        const room = c[key] == null ? "no data" : (c[key] >= 0 ? money(c[key]) + " of room" : money(-c[key]) + " short") + " per unit after soft costs";
+        const room = c[key] == null ? "no data" : (c[key] >= 0 ? money(c[key]) + " margin" : money(-c[key]) + " short") + " per unit after soft costs";
         const homes = layer === "mid" ? c.mid_homes : c.adu_homes;
         return `${c.name}: ${room}; about ${fmt0(homes)} added units permitted over five years` + (layer === "mid" && c.values_from && c.values_from !== "county" ? " (state lenders' values, scaled: less certain)" : ""); });
-    document.getElementById(IDP+"-mapnote").textContent = `At central settings (midpoint value of new housing, 30% soft costs), the typical ${layer === "mid" ? "2-6 unit building" : "ADU"} pays for itself in ${paysIn(S.states[fips], layer === "mid" ? "mid" : "adu").text}. Hover a county for its room per unit.`;
+    document.getElementById(IDP+"-mapnote").textContent = `At central settings (midpoint value of new housing, 30% soft costs), the typical ${layer === "mid" ? "2-6 unit building" : "ADU"} pays for itself in ${paysIn(S.states[fips], layer === "mid" ? "mid" : "adu").text}. Hover a county for its margin per unit.`;
   }
 
   /** Draw horizontal low-to-high bars for each input, largest spread first, one block per scenario. */
@@ -157,7 +157,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
     const pct = (a, b) => Math.round((b / a - 1) * 100);
     const reversed = ratio["2"] >= ratio["3"];
     const maxP = Math.max(pm["1"], pm["2"], pm["3-4"]), bar = (label, v) => `<div style="display:grid;grid-template-columns:150px 1fr 60px;gap:8px;align-items:center;font-size:13px"><span>${label}</span><span style="background:var(--accent);opacity:.5;height:10px;width:${Math.max(1, 100 * v / maxP)}%"></span><span>${fmt0(v)}</span></div>`;
-    document.getElementById(IDP+"-why").innerHTML = `<h3>${esc(c.name)}: room per unit ${money(r2)} for a duplex, ${money(r3)} for a triplex</h3>
+    document.getElementById(IDP+"-why").innerHTML = `<h3>${esc(c.name)}: margin per unit ${money(r2)} for a duplex, ${money(r3)} for a triplex</h3>
 
       ${reversed ? `<p>In ${esc(window.STATE_DATA[fips].name)} the jump runs the other way: the state's duplex cost ratio (${ratio["2"].toFixed(2)}, from few units) is above the 3-4 unit ratio it uses (${ratio["3"].toFixed(2)}, national), so a triplex comes out less short than a duplex. Every size falls short, because lenders' values are low against building costs.</p>` :
       `<ul>
@@ -171,7 +171,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
       ${bar("Houses", pm["1"])}${bar("Duplex units", pm["2"])}${bar("Units in 3-4 unit buildings", pm["3-4"])}`;
   }
 
-  /** Room per unit for a new house, an ADU and each 2-6 unit building size, as diverging bars. */
+  /** Margin per unit for a new house, an ADU and each 2-6 unit building size, as diverging bars. */
   function drawPencil(county){
     const c = S.states[fips].counties[county], svg = d3.select("#"+IDP+"-pencil");
     svg.selectAll("*").remove();
@@ -192,7 +192,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
     });
     document.getElementById(IDP+"-pencil-note").innerHTML = `<p><b>${esc(c.name)}.</b> A new house leaves ${money(room(c.house))} a unit and a duplex ${money(room(c.sizes["2"]))}; an ADU ${money(room(c.adu))}; a triplex ${money(room(c.sizes["3"]))}.</p>
       <p>Each kind is judged by who builds it. A <b>new house</b> is a production builder's (soft costs 10%), valued at what new houses sell for. An <b>ADU</b> is a homeowner's, on land they already own; its "value" is the loan its rent can carry. <b>2-6 unit buildings</b> are a small builder's (soft costs 30%), valued from lenders' values.</p>
-      <p>Fees and the builder's or owner's return come out of this room (the challenge's benchmark fee is $50,000 a unit, $25,000 after its fee cut). * 5 and 6 units are estimated from the trend, not measured.</p>`;
+      <p>Fees and the builder's or owner's return come out of this margin (the challenge's benchmark fee is $50,000 a unit, $25,000 after its fee cut). * 5 and 6 units are estimated from the trend, not measured.</p>`;
   }
 
   /** The formulas and sources behind every number: the same section the Simulator shows (js/how.js). */
