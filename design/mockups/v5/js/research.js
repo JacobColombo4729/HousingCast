@@ -417,14 +417,14 @@ function buildPaper(){
   PAPER_NAV.forEach(([id])=>{ const e=document.getElementById(id); if(e) io.observe(e); });
 }
 
-/** Appendix E: every source, for Arizona (full model) or the limited-sample states (national data only),
+/** Appendix E: every source, for Arizona (full model) or the national-data states,
  *  as a short summary that opens to the full grouped list. view is "az" or "national". */
 function drawSourcesAppendix(view, open){
   const el=document.getElementById("srcapp"); if(!el) return;
   const az = view==="az", AZ = Object.values(window.STATE_DATA||{}).find(d=>d.abbr==="AZ");
   const secs = groupSources(az, az && AZ ? AZ.events : []), n = srcCounts(secs), total = d3.sum(Object.values(n));
   el.innerHTML = `${open ? `<p class="tnote">Documents marked "not yet checked" were found with AI and no person has yet confirmed they say what we use them for: do not cite them until then.</p>${srcColumns(secs)}` : `<div class="srccols">${srcPreview(secs, 3)}</div>`}
-    <p style="margin-top:14px">${az ? "Arizona's state laws, city fee documents and research, with the national data every state uses." : `<span class="srcflag">national</span> Every source for the other states, New Mexico and the limited-sample states, is national: no state-specific laws, fee documents or data have been added for them yet.`}
+    <p style="margin-top:14px">${az ? "Arizona's state laws, city fee documents and research, with the national data every state uses." : `<span class="srcflag">national</span> Every source for the other states, New Mexico and the national-data states, is national: no state-specific laws, fee documents or data have been added for them yet.`}
       ${fmt0(total)} sources: ${n["State law"]} state law, ${n["Economics"]} economics, ${n["References"]} references and ${n["Data"]} datasets, each with its years and licence.
       <a href="#" class="srcapp-toggle">${open ? "Show the short list" : `Show all ${fmt0(total)} sources`}</a></p>`;
   el.querySelectorAll("button[data-v]").forEach(b=>b.onclick=()=>drawSourcesAppendix(b.dataset.v, open));

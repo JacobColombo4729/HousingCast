@@ -28,7 +28,7 @@ const POLICY = (function(){
   const LAW = f => !!(window.STATE_DATA && window.STATE_DATA[f] && (window.STATE_DATA[f].events||[]).some(e=>e.scope==="state"));
   const STATUS = {ready: ["Full model", "var(--accent)", ""],
                   thin: ["Thin data example", "color-mix(in srgb, var(--accent) 50%, var(--surface))", "color:var(--ink)"],
-                  rough: ["Limited sample: national data only",  "color-mix(in srgb, var(--accent) 22%, var(--surface))", "color:var(--ink)"],
+                  rough: ["National data",  "color-mix(in srgb, var(--accent) 22%, var(--surface))", "color:var(--ink)"],
                   none: ["Forecast only", "var(--role-none)", "color:var(--ink-2)"]};
   const shade = f => READY.has(f) && !LAW(f) ? "thin" : kind(f);
   const pill = (f, short) => { const [t, bg, extra] = STATUS[shade(f)]; return `<span class="pill" style="background:${bg};${extra}">${short ? t.split(":")[0] : t}</span>`; };
@@ -265,19 +265,19 @@ const POLICY = (function(){
     if(!ST) return;
     defaultsNow = DIALS.defaults(ST, A_()); settings = JSON.parse(JSON.stringify(defaultsNow));
     DIALS.KEYS.forEach(compute); if(!selected.includes(active)) active=selected[0];
-    // Limited-sample states carry the same tag as the five-year card, beside this section's heading.
-    document.getElementById("reforms-tag").innerHTML = kind(st().fips)==="rough" ? `<span style="display:inline-block;vertical-align:middle;margin-left:8px;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:rgba(44,123,182,.12);color:#2c6fa3">Forecast, limited sample</span>` : "";
+    // National-data states carry the same tag as the five-year card, beside this section's heading.
+    document.getElementById("reforms-tag").innerHTML = kind(st().fips)==="rough" ? `<span style="display:inline-block;vertical-align:middle;margin-left:8px;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:rgba(44,123,182,.12);color:#2c6fa3">Forecast, national data</span>` : "";
     drawCards(); drawAdjust(); CH.key=null; updateNumbers(false);
   }
 
   // --- Layout ---
   /** Write the tab's page structure (state picker, state bar, year buttons, map, this-year panel, county table). */
   function shell(){
-    // Arizona and New Mexico first, highlighted; every other state is a limited sample (national data only).
-    const opt = s => `<option value="${s.fips}"${READY.has(s.fips)?' style="background:color-mix(in srgb, var(--accent) 14%, var(--surface));font-weight:600"':""}>${s.name}${READY.has(s.fips)?(s.fips==="35"?" · thin data":" · full model"):ROUGH[s.fips]?" · limited sample":""}</option>`;
+    // Arizona and New Mexico first, highlighted; every other state runs from national data only.
+    const opt = s => `<option value="${s.fips}"${READY.has(s.fips)?' style="background:color-mix(in srgb, var(--accent) 14%, var(--surface));font-weight:600"':""}>${s.name}${READY.has(s.fips)?(s.fips==="35"?" · thin data":" · full model"):ROUGH[s.fips]?" · national data":""}</option>`;
     const stateOpts = `<optgroup label="Full model: state law and local data">${US_LIST.filter(s=>shade(s.fips)==="ready").map(opt).join("")}</optgroup>`+
       `<optgroup label="Thin data example">${US_LIST.filter(s=>shade(s.fips)==="thin").map(opt).join("")}</optgroup>`+
-      `<optgroup label="Limited sample: national data only">${US_LIST.filter(s=>!READY.has(s.fips)).map(opt).join("")}</optgroup>`;
+      `<optgroup label="National data">${US_LIST.filter(s=>!READY.has(s.fips)).map(opt).join("")}</optgroup>`;
     document.getElementById("tab-policy").innerHTML = `
 <div class="wrap" style="padding-top:22px">
   <section style="padding:6px 0 18px" id="ex-national">
@@ -596,7 +596,7 @@ const POLICY = (function(){
     // counties shown (the state, or the metro-size group), so a reader sees which county sets that figure (D-166).
     const T = (mapUnit==="pencil" || mapUnit==="gap") ? typicalCounty(M.COUNTY_IDS.filter(c=>st().counties[c] && inMetro(c))) : null;
     cpaths.classed("typ", d=>!!T && cid(d)===T.c); if(T) cpaths.filter(d=>cid(d)===T.c).raise();
-    document.getElementById("maptitle").textContent = (kind(st().fips)==="rough"?"Limited sample · ":"") + (ECON.has(mapUnit) ? `${st().name}: ${SCN_NAME[mapScn]}, today's costs and values`
+    document.getElementById("maptitle").textContent = (kind(st().fips)==="rough"?"National data · ":"") + (ECON.has(mapUnit) ? `${st().name}: ${SCN_NAME[mapScn]}, today's costs and values`
       : `${st().name}, ${yLab(year)}: ${isF(year) ? (year===FIVE ? "five-year forecast" : "forecast") : "Census"}`);
     drawMapLegend(); drawStateSummary();
     if(metroSel!=="all") document.getElementById("maplegend").insertAdjacentHTML("beforeend", `<div style="flex-basis:100%;display:flex;gap:6px;align-items:center;color:var(--ink-2)"><i style="width:12px;height:12px;border-radius:3px;background:var(--metro-out)"></i><span>Grey: not in ${METRO[metroSel].toLowerCase()} (not shaded)</span></div>`);
@@ -917,7 +917,7 @@ const POLICY = (function(){
   function drawThisYear(){
     if(year===FIVE){ const D=st(), [lo,hi]=M.stateBaseRange(), el=document.getElementById("thisyear");
       el.innerHTML = `<div class="kicker">Five years</div><div class="yr">${O}-${END}</div>
-        <span class="chap" style="background:rgba(44,123,182,.12);color:#2c6fa3">${kind(D.fips)==="rough"?"Forecast, limited sample":D.abbr==="NM"?"Forecast, thin data":"Forecast, full model"}</span>
+        <span class="chap" style="background:rgba(44,123,182,.12);color:#2c6fa3">${kind(D.fips)==="rough"?"Forecast, national data":D.abbr==="NM"?"Forecast, thin data":"Forecast, full model"}</span>
         <dl><dt>${esc(D.name)}, housing units permitted, five years</dt><dd>${fmt0(r50(d3.sum(M.fut(), M.stateBaseline)))}</dd><dt>A year, on average</dt><dd>${fmt0(r50(M.stateBaseLevel()))}</dd><dt>Range for a typical year</dt><dd>${fmt0(r50(lo))} to ${fmt0(r50(hi))}</dd></dl>
         <p class="foot">Pick a year above to see one year at a time. What each reform would add: the policy scenario menu, the <a href="#research/results">Research tab</a>, or click a county.</p><div id="statesum">${stateSummary()}</div>${lawAndHow()}`;
       return; }
