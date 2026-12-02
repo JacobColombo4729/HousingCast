@@ -1373,6 +1373,12 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Check:** `tests/test_wording.py` refuses reader-facing phrases built on "room" in the site's scripts and the word in the documents and their templates.
 - **Where:** `how.js`, `policy.js`, `research.js` (Table 3, equations 1-2, 7.4, Figure 4, the gap list), `results.js`, `docs/templates/` (both documents, rebuilt).
 
+### D-168 · One story about public cost; two weak citations replaced (reviews W2, W3)
+- **Date:** 2026-12-02 · **Decided by:** Jacob · **Carries:** W2, W3
+- **W2:** the measure is named by what it is: for the fee cut, "city fees forgone per added unit"; for the zoning reforms, "paid back per added unit"; together, "what the public gives up or gets back per added unit" (was "net public cost per added unit"). Where the money goes is said once, plainly: "That money moves to builders, landowners and buyers." "Not money lost" and "rather than money lost" are gone. Research equation 4 keeps its arithmetic, relabelled "Fees forgone" and "given up per added unit". Applied to Home, the explainers, Results, Research and both documents.
+- **W3:** Permavia's permit-timeline guide (R22, a commercial site, cited nowhere in the text) is removed; Arizona's permit-deadline statute, A.R.S. 9-835 (R103), is listed instead, beside SB 1162 (R21). Gabriel and Kung's December 2023 draft (marked do not cite) is replaced by their June 2024 version (R51): a 25% cut in the mean and volatility of approval time raises housing production by 11.9% to 33.0% (was 11% to 26%); the EIR finding (about 504 days) is unchanged; no model result depends on it. Manville, Monkkonen, Gray and Phillips (2023, JAPA; R104) is added beside it. Jacob read and approved each replacement (2026-12-02).
+- **Where:** `pages.js`, `how.js`, `results.js`, `research.js` (abstract, introduction, 4.5, related work, reference list, gap G12), `docs/templates/` (rebuilt), `docs/references/references.yaml` and `REFERENCES.md`, `docs/references/notes/IMPLEMENTATION_MAP.md`, notebook 19 (one sentence), `tests/test_wording.py`.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

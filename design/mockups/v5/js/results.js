@@ -61,7 +61,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
     // The fee cut leads with its cost per added unit; its total is labelled as what it is: fees cities forgo under the
     // challenge's benchmark, an upper bound (every unit permitted anyway gets the cut, each charged a house's full fee).
     const real = st && st.house_fees ? ` ${esc(stateName)}'s own cities charge a new house ${money(Math.round(st.house_fees[0] / 100) * 100)} to ${money(Math.round(st.house_fees[1] / 100) * 100)}.` : "";
-    const forgone = s.key === "fee" ? `${big(s.public_cost)} over five years at the challenge's ${money(st ? st.fee.benchmark : 50000)} benchmark. An upper bound: every unit permitted anyway gets the cut, each charged a house's full fee, and it is mostly city revenue moving to builders, landowners and buyers, not money lost.${real}` : "";
+    const forgone = s.key === "fee" ? `${big(s.public_cost)} over five years at the challenge's ${money(st ? st.fee.benchmark : 50000)} benchmark. An upper bound: every unit permitted anyway gets the cut, each charged a house's full fee. That money moves to builders, landowners and buyers.${real}` : "";
     // What the added units pay back within the five years (E11), by the streams the state has.
     // The fee cut's added units also pay the half of the fee left after the cut (netted in its public cost), counted here as
     // the zoning reforms' fees are, so every card's "paid back" means the same thing (review M2).
@@ -246,7 +246,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
       </tbody></table><p class="dek">Every assumption, with its source and range, is in the project's assumptions file; the bars above show which move the results most.</p></div>
       <div><h3>What these numbers cannot tell you</h3><ul>
       <li><b>Rents, prices and who benefits.</b> The model counts housing units permitted, not whether rents fall or who moves in.</li>
-      <li><b>Net public cost.</b> What the added units pay within the five years is netted: city fees, property tax and, where the state has one (Arizona), construction sales tax. It is gross of the cost of services new housing needs (schools, roads, water), which is not counted. The fee cut's total of fees forgone is an upper bound: it charges every unit the challenge's benchmark fee, above what Arizona's cities charge, and it is mostly city revenue that moves to builders, landowners and buyers.</li>
+      <li><b>What the public gives up or gets back.</b> What the added units pay within the five years is netted: city fees, property tax and, where the state has one (Arizona), construction sales tax. It is gross of the cost of services new housing needs (schools, roads, water), which is not counted. The fee cut's total of fees forgone is an upper bound: it charges every unit the challenge's benchmark fee, above what Arizona's cities charge, and it is mostly city revenue that moves to builders, landowners and buyers.</li>
       <li><b>Exact numbers.</b> The zoning reforms' ranges are wide: uptake rests on a few places' experience.</li>
       <li><b>Rural counties.</b> Where a county has little data, state figures stand in, and its result is less certain.</li>
       <li><b>5 and 6 unit buildings</b> are estimated from the trend across 2 to 4, not measured.</li>
