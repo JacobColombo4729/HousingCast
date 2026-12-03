@@ -208,7 +208,8 @@ def baseline_range_checks(fips, result, total_row, folder, setup):
     Returns:
         A dict: "start" and "first" (the years ranges and scores start from), "every_year" (the five-year range a year if
         every past forecast counted), "coverage" ({"since", "every"}: every state's five-year totals held, checked from
-        2017) and "yearly" (this state's yearly bands held, year by year ahead, checked from 2013).
+        2017), "yearly" (this state's yearly bands held, year by year ahead, checked from 2013) and "national" (the
+        same coverage for the national method, {"since", "every"}, when the state uses its own; D-169).
     """
     cap, first, start = setup["trend_cap"], setup["first_origin"], setup.get("range_first_origin", setup["first_origin"])
     totals = baseline.state_totals(read_county_files(folder, None))
@@ -219,7 +220,10 @@ def baseline_range_checks(fips, result, total_row, folder, setup):
                            "high": round(central * max(baseline.percentile(every, 0.9), 1.0))},
             "coverage": {"since": baseline.range_coverage(totals, result["choice"], 5, cap, first, start, 2017),
                          "every": baseline.range_coverage(totals, result["choice"], 5, cap, first, first, 2017)},
-            "yearly": baseline.yearly_coverage(totals, (fips, "all"), result["choice"], 5, cap, first, start, 2013)}
+            "yearly": baseline.yearly_coverage(totals, (fips, "all"), result["choice"], 5, cap, first, start, 2013),
+            "national": None if result["choice"] == setup["method"] else
+            {"since": baseline.range_coverage(totals, setup["method"], 5, cap, first, start, 2017),
+             "every": baseline.range_coverage(totals, setup["method"], 5, cap, first, first, 2017)}}
 
 
 def build_state(pack, acs, geo_counties, land, premium_inputs):

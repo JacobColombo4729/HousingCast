@@ -66,7 +66,7 @@ def values():
     """Every model result the documents quote, by placeholder name, from the generated data."""
     S = load("scenarios.js")
     out = {"run": f"{S['built']}, commit {S['commit']}"}
-    for fips, ab in (("04", "az"), ("35", "nm")):
+    for fips, ab in (("04", "az"),):
         st = S["states"][fips]
         sc = {x["key"]: x for x in st["scenarios"]}
         sim = st.get("simulation") or {}

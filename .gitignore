@@ -106,6 +106,9 @@ venv/
 .DS_Store
 node_modules/
 
-# Rough states (no current housing laws added): generated from data/raw/ by scripts/build_rough_states.sh,
+# National-data states (no state pack): generated from data/raw/ by scripts/build_rough_states.sh,
 # about 8 MB, so not committed; the Simulator loads a state's file only when it is picked.
-design/mockups/v5/data/rough/
+# New Mexico's two files are committed, so a fresh clone can open one national-data state (D-169).
+design/mockups/v5/data/rough/*
+!design/mockups/v5/data/rough/NM.js
+!design/mockups/v5/data/rough/state_nm.js

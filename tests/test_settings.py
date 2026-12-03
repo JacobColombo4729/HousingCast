@@ -20,11 +20,13 @@ MODEL = os.path.join(settings.ROOT, "src", "housing_model")
 
 
 class StatePackTests(unittest.TestCase):
-    """Check every state pack, and Arizona and New Mexico side by side."""
+    """Check every state pack: Arizona's, and the national-data pack every other state uses."""
 
-    # Arizona (the worked example) and New Mexico (the thin-data demonstration) both have packs.
-    def test_both_demonstration_states_exist(self):
-        self.assertTrue({"AZ", "NM"} <= set(settings.available_states()))
+    # Arizona (the worked example) has a pack; every other state, New Mexico included, uses the national-data
+    # pack (D-169).
+    def test_arizona_has_a_pack_and_new_mexico_is_national_data(self):
+        self.assertIn("AZ", settings.available_states())
+        self.assertTrue(settings.load_pack("NM").get("rough"))
 
     # Every pack loads: all sections present, the right state, and every law it names is in the events table.
     def test_every_pack_loads(self):
@@ -32,9 +34,9 @@ class StatePackTests(unittest.TestCase):
             with self.subTest(state=abbr):
                 settings.load_state(abbr)
 
-    # Arizona and New Mexico offer the same reforms, so the same scenarios can run in both.
-    def test_same_reforms_in_both_states(self):
-        types = {abbr: {r["type"] for r in settings.load_state(abbr)["reforms"]} for abbr in ("AZ", "NM")}
+    # Arizona and a national-data state offer the same reforms, so the same scenarios run in both.
+    def test_same_reforms_in_arizona_and_national_data_states(self):
+        types = {abbr: {r["type"] for r in settings.load_pack(abbr)["reforms"]} for abbr in ("AZ", "NM")}
         self.assertEqual(types["AZ"], types["NM"])
 
     # Arizona's baseline includes its current middle housing law, so the scenario counts only what it adds.

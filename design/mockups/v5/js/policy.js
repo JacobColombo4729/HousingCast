@@ -24,13 +24,11 @@ const POLICY = (function(){
   const loaded = f => !!(window.STATE_DATA && window.STATE_DATA[f] && window.SCENARIOS && window.SCENARIOS.states[f]);
   const kind = f => READY.has(f) ? "ready" : ROUGH[f] ? "rough" : "none";
   const usable = f => READY.has(f) || (!!ROUGH[f] && loaded(f));
-  // A built-in state whose current housing law is not yet encoded (New Mexico) is shaded "thin" on the map.
-  const LAW = f => !!(window.STATE_DATA && window.STATE_DATA[f] && (window.STATE_DATA[f].events||[]).some(e=>e.scope==="state"));
   const STATUS = {ready: ["Full model", "var(--accent)", ""],
-                  thin: ["Thin data example", "color-mix(in srgb, var(--accent) 50%, var(--surface))", "color:var(--ink)"],
                   rough: ["National data",  "color-mix(in srgb, var(--accent) 22%, var(--surface))", "color:var(--ink)"],
                   none: ["Forecast only", "var(--role-none)", "color:var(--ink-2)"]};
-  const shade = f => READY.has(f) && !LAW(f) ? "thin" : kind(f);
+  // Arizona has the full model; every other state runs on national data (New Mexico's files ship with the repository, D-169).
+  const shade = f => kind(f);
   const pill = (f, short) => { const [t, bg, extra] = STATUS[shade(f)]; return `<span class="pill" style="background:${bg};${extra}">${short ? t.split(":")[0] : t}</span>`; };
   /** Load a rough state's two files (its map and baseline, its scenario results), then call done(ok). */
   function loadRough(f, done){
@@ -273,10 +271,9 @@ const POLICY = (function(){
   // --- Layout ---
   /** Write the tab's page structure (state picker, state bar, year buttons, map, this-year panel, county table). */
   function shell(){
-    // Arizona and New Mexico first, highlighted; every other state runs from national data only.
-    const opt = s => `<option value="${s.fips}"${READY.has(s.fips)?' style="background:color-mix(in srgb, var(--accent) 14%, var(--surface));font-weight:600"':""}>${s.name}${READY.has(s.fips)?(s.fips==="35"?" · thin data":" · full model"):ROUGH[s.fips]?" · national data":""}</option>`;
+    // Arizona first, highlighted; every other state runs from national data only.
+    const opt = s => `<option value="${s.fips}"${READY.has(s.fips)?' style="background:color-mix(in srgb, var(--accent) 14%, var(--surface));font-weight:600"':""}>${s.name}${READY.has(s.fips)?" · full model":ROUGH[s.fips]?" · national data":""}</option>`;
     const stateOpts = `<optgroup label="Full model: state law and local data">${US_LIST.filter(s=>shade(s.fips)==="ready").map(opt).join("")}</optgroup>`+
-      `<optgroup label="Thin data example">${US_LIST.filter(s=>shade(s.fips)==="thin").map(opt).join("")}</optgroup>`+
       `<optgroup label="National data">${US_LIST.filter(s=>!READY.has(s.fips)).map(opt).join("")}</optgroup>`;
     document.getElementById("tab-policy").innerHTML = `
 <div class="wrap" style="padding-top:22px">
@@ -917,7 +914,7 @@ const POLICY = (function(){
   function drawThisYear(){
     if(year===FIVE){ const D=st(), [lo,hi]=M.stateBaseRange(), el=document.getElementById("thisyear");
       el.innerHTML = `<div class="kicker">Five years</div><div class="yr">${O}-${END}</div>
-        <span class="chap" style="background:rgba(44,123,182,.12);color:#2c6fa3">${kind(D.fips)==="rough"?"Forecast, national data":D.abbr==="NM"?"Forecast, thin data":"Forecast, full model"}</span>
+        <span class="chap" style="background:rgba(44,123,182,.12);color:#2c6fa3">${kind(D.fips)==="rough"?"Forecast, national data":"Forecast, full model"}</span>
         <dl><dt>${esc(D.name)}, housing units permitted, five years</dt><dd>${fmt0(r50(d3.sum(M.fut(), M.stateBaseline)))}</dd><dt>A year, on average</dt><dd>${fmt0(r50(M.stateBaseLevel()))}</dd><dt>Range for a typical year</dt><dd>${fmt0(r50(lo))} to ${fmt0(r50(hi))}</dd></dl>
         <p class="foot">Pick a year above to see one year at a time. What each reform would add: the policy scenario menu, the <a href="#research/results">Research tab</a>, or click a county.</p><div id="statesum">${stateSummary()}</div>${lawAndHow()}`;
       return; }
@@ -986,7 +983,7 @@ const POLICY = (function(){
     el.innerHTML = `<div class="kicker">County detail</div><h3 style="font-size:24px">${C0.name} County</h3>
       <p class="sub">${fmt0(C0.sf_homes)} single-family homes · median home value ${C0.median_value?"$"+fmt0(C0.median_value):"–"} · current law about ${fmt0(r50(M.baseLevel(selCounty)))} housing units permitted a year</p>
       ${m ? `<div class="grid cols3" style="margin:10px 0">${REFORMS.map(([k,n,col])=>`<div class="card" style="border-top:4px solid var(${col});padding:10px 14px"><div class="kicker">${n}</div><div style="font-family:var(--serif);font-size:26px;font-weight:700;color:var(${col})">+${fmt0(r50(countyValue(selCounty,k)))}</div><p class="sub" style="margin:0">added units permitted, ${yrs}${!atDefaults({fee_homes:"fee",mid_homes:"mid",adu_homes:"adu"}[k])?" (as proposed)":""}</p></div>`).join("")}</div>
-        <p><a class="btn ghost small" href="#project/${D.fips}/${selCounty}">Typical project, line by line</a></p>` : ""}
+        ${READY.has(D.fips) ? `<p><a class="btn ghost small" href="#project/${D.fips}/${selCounty}">Typical project, line by line</a></p>` : ""}` : ""}
       <div class="tablewrap"><table><thead><tr><th>Place</th><th class="n">Permits ${LAST_HIST}</th><th class="n">Current law, a year</th></tr></thead><tbody>${places.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${fmt0(p.permits[M.yi(LAST_HIST)])}</td><td class="n">${fmt0(r50(M.placeBaseLevel(p)))}</td></tr>`).join("")}</tbody></table></div>
       <button class="btn ghost" id="allc" style="margin-top:10px">All counties</button>`;
     document.getElementById("allc").onclick=()=>toggleCounty(selCounty);
@@ -1004,7 +1001,7 @@ const POLICY = (function(){
       <h2>${esc(name)}'s forecast comes from national data; its reform results need its current housing laws</h2>
       ${missing ? `<p class="limits">This state's rough results haven't been built on this computer yet: run <code>scripts/build_rough_states.sh</code> (after <code>scripts/get_data.sh</code>).</p>` : ""}
       <p class="dek">The baseline runs for every state from the Census county files, with one method everywhere but Arizona: each county held at its average of the last three years (Arizona uses its own best-fitting method). The reform results also need the state's current housing laws: what state law already allows for ADUs and 2 to 6 units, and when each law took effect. Everything else comes from national data.</p>
-      <div class="grid cols"><div class="card"><h3>What is needed to add a state</h3><ul class="check">${SITE.contract.map(c=>`<li><span class="no">○</span>${esc(c.label)}${c.required?"":" (recommended)"}</li>`).join("")}</ul><p class="foot">Format: <code>config/states/TEMPLATE.yaml</code>. Arizona and New Mexico are built; New Mexico shows the thin-data case.</p></div>
+      <div class="grid cols"><div class="card"><h3>What is needed to add a state</h3><ul class="check">${SITE.contract.map(c=>`<li><span class="no">○</span>${esc(c.label)}${c.required?"":" (recommended)"}</li>`).join("")}</ul><p class="foot">Format: <code>config/states/TEMPLATE.yaml</code>. Arizona has a state pack; every other state runs from national data.</p></div>
       <div class="card"><h3>Try a state that is ready</h3>${SITE.states.map(s=>`<p><a class="btn" href="#policy/${s}">${esc(window.STATE_DATA[s].name)}</a></p>`).join("")}</div></div></section>`;
   }
 
@@ -1025,7 +1022,7 @@ const POLICY = (function(){
       .append("line").attr("x1",0).attr("y1",0).attr("x2",0).attr("y2",8).attr("stroke","var(--ink)").attr("stroke-width",2).attr("opacity",.55);
     svg.append("g").attr("pointer-events","none").selectAll("path").data(geo.features.filter(f=>PRECEDENTS[f.id])).join("path")
       .attr("d",path).attr("fill","url(#prechatch)").attr("stroke","var(--ink)").attr("stroke-width",1.2);
-    document.getElementById("ex-uslegend").innerHTML = ["ready","thin","rough"].map(k=>`<span><i style="background:${STATUS[k][1]}"></i>${STATUS[k][0]}</span>`).join("")+
+    document.getElementById("ex-uslegend").innerHTML = ["ready","rough"].map(k=>`<span><i style="background:${STATUS[k][1]}"></i>${STATUS[k][0]}</span>`).join("")+
       `<span><i style="background:repeating-linear-gradient(45deg,var(--ink) 0 2px,transparent 2px 6px);opacity:.7"></i>Reform precedent we analysed (${Object.keys(PRECEDENTS).map(f=>nameOf(f)).join(", ")})</span>`;
   }
   let collapsed=false;   // the full U.S. map stays open after a state is picked (Jacob, 2026-11-22); scroll up to pick another
@@ -1065,8 +1062,8 @@ const POLICY = (function(){
   function drawStateInfo(f){
     usPaths.classed("sel",d=>d.id===f).filter(d=>d.id===f).raise();
     const k=kind(f), D=usable(f)?window.STATE_DATA[f]:null;
-    const about = k==="ready" ? (D.abbr==="AZ"?"The worked example: current law includes HB 2720 (ADUs in cities over 75,000), HB 2721 (middle housing near downtowns) and HB 2928 (ADUs on county land).":"The thin-data demonstration: national data only, and no statewide ADU or middle housing law yet.")
-      : k==="rough" ? "<b>National data only.</b> This state uses public data available for every state. It does not include the state's housing laws or the local data used for Arizona and New Mexico. Its results show the method can run here; they are not finished estimates." : "";
+    const about = k==="ready" ? "The worked example: current law includes HB 2720 (ADUs in cities over 75,000), HB 2721 (middle housing near downtowns) and HB 2928 (ADUs on county land)."
+      : k==="rough" ? "<b>National data only.</b> This state uses public data available for every state. It does not include the state's housing laws or the local data used for Arizona. Its results show the method can run here; they are not finished estimates." : "";
     document.getElementById("ex-stateinfo").innerHTML = `<h3 style="margin-top:0;font-size:24px">${esc(nameOf(f))}</h3>`+
       (k==="none" ? `<p>The forecast runs here from national data; the reform results need the state's current housing laws.</p>`
        : (k==="rough" ? `<p>${about}</p>` : "")+simFindings(f)+`<button class="btn" data-scroll-xbar>See ${esc(nameOf(f))} ↓</button>`);

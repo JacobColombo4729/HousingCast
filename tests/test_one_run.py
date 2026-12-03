@@ -38,10 +38,10 @@ def shown(value):
 
 
 def results():
-    """Every result figure in the data that a page might show, Arizona and New Mexico."""
+    """Every result figure in the data that a page might show, for Arizona."""
     S = data("scenarios.js")
     out = set()
-    for fips, ab in (("04", "az"), ("35", "nm")):
+    for fips, ab in (("04", "az"),):
         st, sd = S["states"][fips], data(f"state_{ab}.js")
         out |= shown(st["baseline"])
         for x in st["scenarios"]:

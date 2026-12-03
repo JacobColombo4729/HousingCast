@@ -837,9 +837,9 @@ status:
     status: "partial"
     check: ["agent", "human"]
     reviewer: "methods-reviewer"
-    evidence: ["config/states/NM.yaml"]
-    as_of: "2026-11-18"
-    notes: "New Mexico is the thin-data state (D-111): the same model on national data alone; the baseline already runs for it (D-116)."
+    evidence: ["config/states/DEFAULT.yaml", "design/mockups/v5/data/rough/NM.js"]
+    as_of: "2026-12-02"
+    notes: "Every state but Arizona runs the same model on national data alone (config/states/DEFAULT.yaml); New Mexico's files ship with the repository as the example a fresh clone can open, and the rest build with scripts/build_rough_states.sh (D-169). Open: how far off national data alone may be (queue, Arizona on national data alone)."
 
   - id: "JUDGE-W1"
     status: "not_applicable"

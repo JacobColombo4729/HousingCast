@@ -18,7 +18,7 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
-**W4-W5 stay open** (Jacob, 2026-12-02: Home's layout stays as it is for now). Next branches: `review/national-data-nm` (New Mexico becomes a national-data state like every other, item 1 below), then Priority 2. Then, each on its own branch: the Simulator's "Metro size" filter (D-166; branch review/metro-filter, done 2026-12-02); later the brief per county and a stronger Evidence tab (more figures from the sources already gathered, without overwhelming). The plan for Jack: `planning/plan_v5/notes/2026-11-28_actions_plan_for_jack.md`. Working rule D-160:
+**W4-W5 stay open** (Jacob, 2026-12-02: Home's layout stays as it is for now). Next: the notebook refresh (item 3 below), then Priority 2. Done 2026-12-02: New Mexico runs on national data like every state but Arizona (D-169; branch `review/national-data-nm`). Then, each on its own branch: the Simulator's "Metro size" filter (D-166; branch review/metro-filter, done 2026-12-02); later the brief per county and a stronger Evidence tab (more figures from the sources already gathered, without overwhelming). The plan for Jack: `planning/plan_v5/notes/2026-11-28_actions_plan_for_jack.md`. Working rule D-160:
 one item per branch and pull request.
 
 Done 2026-12-02: W2-W3 (D-168): one story about public cost ("what the public gives up or gets back per added unit"; "city fees forgone" for the fee cut; "That money moves to builders, landowners and buyers", never "not money lost"); Permavia removed for A.R.S. 9-835 (R103); Gabriel and Kung's citable June 2024 version (R51, 11.9% to 33.0%) and Manville et al. 2023 (R104) on approval time; `tests/test_wording.py` refuses the old citations.
