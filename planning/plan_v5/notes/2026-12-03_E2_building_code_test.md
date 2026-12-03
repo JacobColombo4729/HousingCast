@@ -21,6 +21,11 @@ duplexes, triplexes, fourplexes, townhouses); reading B to 3-6. Both give the sa
 - Maricopa's duplex-to-triplex gap shrinks from $116,391 to $31,685 a unit: the cost jump is most of the cliff;
   lower value per unit in bigger buildings is the rest.
 
+**What makes up the drop (added 2026-12-03).** Maricopa's margin per unit falls $116,391 from a duplex to a
+triplex: construction with its soft costs 73%, lower value per unit 42%, cheaper land per unit −15%. Across the 15
+counties construction is 60-120% of the drop (middle 84%), value 9-48% (middle 29%). The code can act only on the
+construction part.
+
 **Limits.** Assumes all of the 43% jump is the code; pre-law permits cannot separate it from larger units or other
 costs. Our reading that subsection B covers all middle housing in the municipality, not only the lots subsection A
 requires, is a plain reading of the text, not legal advice.
