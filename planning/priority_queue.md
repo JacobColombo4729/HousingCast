@@ -23,6 +23,10 @@ one item per branch and pull request.
 
 Done 2026-12-02: W2-W3 (D-168): one story about public cost ("what the public gives up or gets back per added unit"; "city fees forgone" for the fee cut; "That money moves to builders, landowners and buyers", never "not money lost"); Permavia removed for A.R.S. 9-835 (R103); Gabriel and Kung's citable June 2024 version (R51, 11.9% to 33.0%) and Manville et al. 2023 (R104) on approval time; `tests/test_wording.py` refuses the old citations.
 
+### Added 2026-12-03 (Jacob decides later; raise again soon)
+
+1. **E2 building-code test: headline and wording (Jacob).** Notebook 24 and `planning/plan_v5/notes/2026-12-03_E2_building_code_test.md`: where A.R.S. § 9-462.13 bars the commercial code, triplexes pay in Yuma (+$5,517 a unit) and about break even in Maricopa (−$265, from −$84,972); Pima and Coconino stay short; the duplex stays the best size, so the 2-6 units result does not change. To decide: whether it becomes a headline (paper, Results tab, policy document), and its wording. The Results tab line on HB 2721 ("could narrow the jump where it applies") is the natural place to update once decided.
+
 ### Added 2026-12-02 (Jacob's requests and what this session's checks found)
 
 1. **New Mexico becomes a national-data state like every other state but Arizona (Jacob, 2026-12-02; branch `review/national-data-nm`).** Remove its state pack (`config/states/NM.yaml`, its state laws) so it runs on the same national-data path as Texas or Kansas, labelled "National data"; take New Mexico out of Home, Research, Pro Forma (Arizona only, which also fixes national-data states appearing there once loaded in the Simulator, such as Texas) and the policy document; update the notebooks and tests that compare Arizona with New Mexico; a new decision reverses D-111. **Keep New Mexico's two data files committed** as the one national-data example that ships with the repository (the others are built locally by `scripts/build_rough_states.sh`, D-140), so a judge who clones the repo can open a state with less complete data (JUDGE-P4, Rules §8: methods applied to states with less complete data are judged more favorably).

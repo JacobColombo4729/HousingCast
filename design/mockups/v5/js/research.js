@@ -199,7 +199,8 @@ function buildPaper(){
     ["16","Apartment values","Valuing apartments from rents instead of costs moves Arizona's fee cut by 4% at most."],
     ["17","Floor area ratio","How a floor area cap limits the units that fit on a typical lot."],
     ["21","The supply response, measured","Across every U.S. county since 2012, a saving worth 1% of a unit's value raises next year's permits by about 0.43% (0.32-0.54); Arizona's own counties are too few to measure their own, and use it."],
-    ["23","Beside Terner's Tucson forecast","Halving fees and six units a lot, as percentage changes beside Terner's forecast for Tucson, and why they differ: the typical project falls short in Pima."]];
+    ["23","Beside Terner's Tucson forecast","Halving fees and six units a lot, as percentage changes beside Terner's forecast for Tucson, and why they differ: the typical project falls short in Pima."],
+    ["24","The building-code test","A test, not a forecast: triplexes to sixplexes priced at the duplex's cost per unit where Arizona's middle-housing law bars the commercial code."]];
 
   document.getElementById("paper").innerHTML = `
   <header class="paper-head">
