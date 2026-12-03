@@ -44,7 +44,10 @@ may be used only as a benchmark for the simple one.
 
 - **No model logic here.** Notebooks define no functions or classes; anything worth keeping becomes a
   tested function in `src/`, which the notebook then calls.
-- **Saved without outputs**, so the repository holds no copies of data and changes are easy to review.
+- **Saved with their outputs**, so tables and figures show on GitHub. Outputs may hold no personal data
+  (owner names, addresses, e-mails, phone numbers), and no notebook reads the blind test's closed records.
+- **Outputs from the current model.** Each notebook prints the model version in its first code cell. Outputs
+  from an older version are listed as a note until the freeze (December 10, 2026), then fail.
 - **Runs top to bottom from a fresh start.** The test runs every code cell in order (skipped when the data
   have not been downloaded).
 
@@ -56,8 +59,16 @@ From the repository root, after `scripts/get_data.sh` has downloaded the data:
 pip install -r requirements.txt   # includes ipykernel, the kernel the notebooks run on
 ```
 
-Then open them in VS Code (with its Jupyter extension), which uses ipykernel. The browser app
+To run every notebook top to bottom and save its outputs, tables and figures included:
+
+```
+bash scripts/run_notebooks.sh          # all of them, in order
+bash scripts/run_notebooks.sh 05 12    # only notebooks 05 and 12
+```
+
+Or open them in VS Code (with its Jupyter extension), which uses ipykernel. The browser app
 (`jupyter notebook`) is left out of `requirements.txt` on purpose: it brings in two packages under the
 MPL-2.0 licence, which the challenge does not allow. Install it outside the project if you prefer it.
 
-Before committing, clear all outputs (Jupyter: Edit, then Clear Outputs of All Cells).
+Figures share one look (`src/housing_model/figures.py`): each reform keeps one colour, and every figure has
+a plain-language title, its units and its source.

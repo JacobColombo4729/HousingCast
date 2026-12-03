@@ -3,7 +3,8 @@
 
 Background: notebook 12 explores and explains the scenario assembly (D-124); the dashboard and tests
 need the same code as an importable function. This script copies the notebook's code cells into
-assemble.build(), dropping only the setup cell's imports and paths and the displayed expressions, so
+assemble.build(), dropping only the setup cell's imports and paths, the displayed expressions, the
+model-version cell and figure cells (each opens with a "# Figure" comment), so
 the two cannot drift apart. tests/test_assemble.py checks the module matches what this script writes.
 
 Usage:
@@ -92,6 +93,8 @@ def generate():
             if match:
                 heading = match.group(1).strip()
             continue
+        if "settings.model_version()" in text or text.lstrip().startswith("# Figure"):
+            continue   # notebook-only cells: the model version stamp, and figures (each opens "# Figure")
         tree = ast.parse(text)
         if first:
             tree.body = [n for n in tree.body if not is_setup(n)]

@@ -1,0 +1,63 @@
+"""Tests for the shared figure look (src/housing_model/figures.py) and the model version stamp.
+
+Why it matters: every notebook figure draws its colours and layout from one place, so a reform keeps one
+colour across the notebooks, and the version printed at the top of each notebook tells a reader which
+model produced its saved outputs.
+"""
+
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
+
+try:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from housing_model import figures
+except ImportError:   # matplotlib not installed: the notebooks cannot draw, and these tests are skipped
+    figures = None
+
+from housing_model import settings
+
+
+@unittest.skipIf(figures is None, "needs matplotlib (requirements.txt)")
+class FigureTests(unittest.TestCase):
+    """The shared look."""
+
+    # Each reform has one colour, and the fixed series order starts with the reforms' colours.
+    def test_each_reform_has_one_colour(self):
+        self.assertEqual(set(figures.REFORM), {"fee", "mid", "adu"})
+        self.assertEqual(len(set(figures.REFORM.values())), 3)
+        self.assertTrue(set(figures.REFORM.values()) <= set(figures.SERIES))
+
+    # style() sets the project's defaults: no top or right frame, a light horizontal grid.
+    def test_style_sets_defaults(self):
+        figures.style()
+        self.assertFalse(matplotlib.rcParams["axes.spines.top"])
+        self.assertEqual(matplotlib.rcParams["grid.color"], figures.RULE)
+
+    # finish() adds the title, subtitle and source as text on the figure.
+    def test_finish_adds_title_and_source(self):
+        figures.style()
+        fig, ax = plt.subplots()
+        ax.plot([1, 2], [3, 4])
+        figures.finish(fig, "A title", "Units", "A source")
+        texts = [t.get_text() for t in fig.texts]
+        plt.close(fig)
+        self.assertEqual(texts, ["A title", "Units", "Source: A source"])
+
+
+class ModelVersionTests(unittest.TestCase):
+    """The model version stamp."""
+
+    # The same code gives the same version, twelve hexadecimal characters.
+    def test_version_is_stable(self):
+        first = settings.model_version()
+        self.assertEqual(first, settings.model_version())
+        self.assertRegex(first, r"^[0-9a-f]{12}$")
+
+
+if __name__ == "__main__":
+    unittest.main()
