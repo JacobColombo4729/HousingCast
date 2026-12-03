@@ -165,7 +165,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
         <li><b>Sharing the lot saves little:</b> land per unit falls only from ${money(two.land)} to ${money(three.land)}, because land is cheap here.</li>
         <li><b>Value per unit falls</b> from ${money(two.value)} to ${money(three.value)}: units in bigger buildings are smaller (lenders' values, HMDA).</li>
         <li><b>Beyond three units</b> cost per unit stays flat while value keeps falling, so 4 to 6 unit buildings do slightly worse (5 and 6 are bracketed, not measured).</li>
-        <li><b>HB 2721</b> bars cities from requiring the commercial code or sprinklers for middle housing, which could narrow the jump where it applies; the ratio comes from permits before it.</li>
+        ${fips === "04" ? `<li><b>HB 2721</b> bars cities of 75,000 or more from requiring the commercial code or sprinklers for middle housing. A test prices a triplex at a duplex's cost per unit where the law applies: it about breaks even in Maricopa and pays in Yuma, but the duplex stays the best size everywhere. The test assumes all of the jump is the code; lower value per unit in bigger buildings is part of the gap too (notebook 24).</li>` : ""}
       </ul>`}
       <p><b>Builders' choices agree.</b> Housing units permitted a year in ${esc(window.STATE_DATA[fips].name)}, 2021-2025:</p>
       ${bar("Houses", pm["1"])}${bar("Duplex units", pm["2"])}${bar("Units in 3-4 unit buildings", pm["3-4"])}`;

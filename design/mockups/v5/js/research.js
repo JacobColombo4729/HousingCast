@@ -330,6 +330,7 @@ function buildPaper(){
     ${gap("G11")}
     <h3>6.4 Inside 2-6 units: the jump from duplexes to triplexes</h3>
     <div id="slot-jump"></div>
+    <p><b>Is the jump the building code? A test, not a forecast.</b> A unit in a building of three or more usually falls under the commercial building code, with fire separation and sprinklers; that may explain the jump in construction per unit, but permits do not say. Arizona's middle-housing law bars cities of 75,000 or more from requiring the commercial code or fire sprinklers for middle housing (A.R.S. § 9-462.13). Notebook 24 prices 3-6 unit buildings at the duplex's cost per unit in the four counties with such a city, and leaves the other eleven unchanged. A triplex then about breaks even in Maricopa and pays in Yuma; Pima and Coconino still fall short. The duplex stays the best size in all four, so the 2-6 units result does not change. The drop from a duplex to a triplex has three parts: construction, lower value per unit, and cheaper land per unit, which offsets some of the others. Construction is most of the drop in every county, but lower value per unit is a real part of it, and no building code acts on value. The test assumes all of the construction jump is the code; permits from before the law, which took full effect on January 1, 2026, cannot separate it from larger units or other costs.</p>
     ${MS.length ? `<h3>6.5 By metro size: where the reforms work</h3>${metroText}${metroTable}` : ""}</section>
 
   <section id="sec-robust"><h2>7 Validation and Robustness ${status("part")}</h2>
