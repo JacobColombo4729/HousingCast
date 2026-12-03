@@ -53,6 +53,25 @@ class CleanNotebookTests(unittest.TestCase):
                 with self.subTest(notebook=name):
                     self.assertIsNone(re.search(r"^\s*(def|class)\s", source, re.M))
 
+    # Notebooks read as plain text: no decision-log numbers (D-123), which a reader would have to look up; the
+    # decision is said in words instead. The notebooks' README is held to the same rule.
+    def test_no_decision_numbers(self):
+        pattern = re.compile(r"\bD-\d+")
+        for name, nb in notebooks():
+            with self.subTest(notebook=name):
+                self.assertEqual(pattern.findall("".join("".join(c["source"]) for c in nb["cells"])), [])
+        with open(os.path.join(FOLDER, "README.md"), encoding="utf-8") as readme:
+            self.assertEqual(pattern.findall(readme.read()), [])
+
+    # Each notebook opens with one question in one sentence, the line Research's Appendix C shows.
+    def test_each_notebook_states_one_question(self):
+        for name, nb in notebooks():
+            with self.subTest(notebook=name):
+                found = re.findall(r"^\*\*Question\.\*\* (.+)$", "".join(nb["cells"][0]["source"]), re.M)
+                self.assertEqual(len(found), 1)
+                self.assertTrue(found[0].endswith("?"))
+                self.assertEqual(found[0].count("?"), 1)
+
     # Notebooks are saved with outputs cleared, so no data or results are copied into the repository.
     def test_saved_without_outputs(self):
         for name, nb in notebooks():
