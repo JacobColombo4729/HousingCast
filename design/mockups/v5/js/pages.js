@@ -137,10 +137,14 @@ RENDER.audit = function(){
     ["Where", "City profiles built with local research partners (more than 20 jurisdictions; Tucson in Arizona).", "Any state from free public data, aggregated to the state as the challenge asks; answered in full for Arizona."],
     ["What gets built", "Multifamily market-rate units (two-bedroom apartments).", "ADUs and 2-6 unit buildings by homeowners and small builders, and the fee cut across building types."],
     ["How sure", "A forecast under three economic conditions.", "A range for every figure with the input that moves it most, judged by written rules: a reform leads only if its low estimate beats every other's central one, and never on units alone."]];
+  // Review E3 (notebook 23): Pima County's results, every input central, from the model's county results.
+  const PC = window.SCENARIOS && window.SCENARIOS.states["04"] && window.SCENARIOS.states["04"].counties["04019"];
+  const pct = (v, b) => b > 0 ? (v / b * 100).toFixed(1) + "%" : "–";
+  const ours = (v) => PC ? `+${fmt0(r50(v))} over five years (+${pct(v, PC.baseline)}), about ${fmt0(r50(v / 5))} a year` : "–";
   const tucson = [
-    ["Current rules", "About 590 housing units a year", "Baseline: each county's last three Census years"],
-    ["Fees cut by half", "Fewer than 40 more (about 7%)", "Comparison in progress"],
-    ["Up to six units a lot", "About 300 more (51%)", "Comparison in progress"],
+    ["Current rules", "About 590 market-rate multifamily units a year", PC ? `About ${fmt0(r50(PC.baseline / 5))} housing units a year, every kind (Arizona's fading trend)` : "–"],
+    ["Fees cut by half", "Fewer than 40 more (about 7%)", PC ? ours(PC.fee_homes) : "–"],
+    ["Up to six units a lot", "About 300 more (51%)", PC ? ours(PC.mid_homes) : "–"],
     ["Denser near light rail", "About 177 more (30%)", "Not modelled"],
     ["No parking minimums", "About 210 more (35%)", "Not modelled"]];
   document.getElementById("tab-audit").innerHTML = `<div class="wrap">
@@ -152,11 +156,12 @@ RENDER.audit = function(){
       <thead><tr><th></th><th>Terner Housing Policy Simulator</th><th>HousingCast</th></tr></thead>
       <tbody>${pair.map(([k,a,b])=>`<tr><td><b>${k}</b></td><td>${a}</td><td>${b}</td></tr>`).join("")}</tbody></table></div>
     <h3>Tucson, side by side</h3>
-    <p class="sub">Terner's figures are its baseline-conditions forecast for the city of Tucson (Terner Center brief, May 2026). HousingCast counts every unit permitted in Pima County, so the two are compared as percentage changes, in a notebook, before any number appears here.</p>
+    <p class="sub">Terner's figures are its baseline-conditions forecast for the city of Tucson (Terner Center brief, May 2026). HousingCast counts every unit permitted in Pima County, so the two are compared as percentage changes (notebook 23; HousingCast with every input central).</p>
     <div class="tablewrap"><table style="table-layout:fixed;width:100%"><colgroup><col style="width:24%"><col style="width:38%"><col style="width:38%"></colgroup>
       <thead><tr><th>Reform</th><th>Terner, city of Tucson</th><th>HousingCast, Pima County</th></tr></thead>
       <tbody>${tucson.map(([k,a,b])=>`<tr><td>${k}</td><td>${a}</td><td>${b}</td></tr>`).join("")}</tbody></table></div>
-    <p class="foot">Source: Hawke et al., <i>How Local Market Conditions Shape Housing Policy Outcomes</i>, Terner Center, May 2026, pp. 4-5, 9-15 (reference R55).</p>
+    <p><b>Why they differ.</b> On the fee cut, Terner's response per dollar saved is more than ten times ours: it counts apartment projects near the edge of feasibility in one city, where a small saving tips many parcels, while HousingCast applies a supply response measured across every U.S. county to every unit permitted. On six units a lot, the gap is the typical project: in Pima the typical duplex and ADU fall short of paying for themselves${PC ? ` (by about $${fmt0(Math.round(-PC.mid_room/100)*100)} and $${fmt0(Math.round(-PC.adu_room/100)*100)} a unit)` : ""}, so HousingCast applies its low uptake rate everywhere, while Terner prices each parcel for denser apartments (three stories, 75% coverage, less parking) and finds many that pencil. The tools also differ in where (city against county), what (market-rate apartments against every unit) and how (each parcel's chance of development against one typical project per county).</p>
+    <p class="foot">Source: Hawke et al., <i>How Local Market Conditions Shape Housing Policy Outcomes</i>, Terner Center, May 2026, pp. 4-5, 9-15 (reference R55); notebook 23.</p>
   </section></div>`;
 };
 RENDER.audit_sub = function(sub){ if(sub==="terner") setTimeout(()=>{ const e=document.getElementById("audit-terner"); if(e) e.scrollIntoView(); },30); };
