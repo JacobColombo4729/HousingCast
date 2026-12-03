@@ -2,7 +2,7 @@
 
 HousingCast is built for any state (decision log D-111). Everything that differs between states, such
 as the state's housing law, which reforms to simulate and what local data exists, lives in a state pack
-in config/states/ (Arizona is AZ.yaml, New Mexico NM.yaml). Every number the model assumes, such as the
+in config/states/ (Arizona is AZ.yaml; every other state uses DEFAULT.yaml, national data alone). Every number the model assumes, such as the
 $50,000 fee per home or the cost of a parking space, lives once in config/parameters.yaml. The model
 code itself holds no state names and no assumed numbers, so adding a state means adding a file, not
 changing code.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build every state without a state pack, roughly, from national data (data/raw/), for the Simulator.
 #
-# Background: Arizona and New Mexico have state packs (config/states/), which add what state law
+# Background: Arizona has a state pack (config/states/), which adds what state law
 # already allows. Every other state runs from national data alone, assuming no current ADU or 2-6
 # home law (config/states/DEFAULT.yaml), so its ADU and 2-6 home results are an upper bound where
 # state law already allows some of either. This writes design/mockups/v5/data/rough/: each state's

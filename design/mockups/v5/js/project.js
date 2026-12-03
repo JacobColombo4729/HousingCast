@@ -15,9 +15,10 @@ const PJ_UNITS = [["2","2 units"],["3","3 units"],["4-6","4-6 units"],["all","Co
 const PJ_SIZES = {"2":["2"], "3":["3"], "4-6":["4","5","6"], "all":["2","3","4","5","6"]};
 
 RENDER.project = function(){
-  // Arizona first, then by name: rough states loaded later (D-140) must not become the default.
+  // Only states with the full model (Arizona): national-data states loaded in the Simulator are left out, since
+  // their typical projects rest on national data alone (D-169).
   const S = window.SCENARIOS, name = f => (window.STATE_DATA[f]||{}).name || f;
-  const states = Object.keys(S.states).sort((a,b) => (b==="04") - (a==="04") || name(a).localeCompare(name(b)));
+  const states = Object.keys(S.states).filter(f => !S.states[f].rough).sort((a,b) => (b==="04") - (a==="04") || name(a).localeCompare(name(b)));
   const opt = (list) => list.map(([k,n])=>`<option value="${k}">${n}</option>`).join("");
   document.getElementById("tab-project").innerHTML = `<div class="wrap"><section style="padding-bottom:10px"><div class="kicker">Pro Forma</div><h1>The typical project behind a county's number</h1>
     <p class="dek">What one new housing unit costs to build in a county, what it is worth and what is left, for each of the challenge's reforms, and how the model turns that into added units permitted. These are the model's own numbers; the Research tab explains each line's source.</p>
@@ -39,7 +40,7 @@ RENDER.project = function(){
 
 RENDER.project_sub = function(sub){
   const S = window.SCENARIOS, [f0,c0,k0,u0] = (sub||"").split("/");
-  const f = S.states[f0] ? f0 : S.states["04"] ? "04" : Object.keys(S.states)[0], ST = S.states[f], D = window.STATE_DATA[f];
+  const f = S.states[f0] && !S.states[f0].rough ? f0 : S.states["04"] ? "04" : Object.keys(S.states)[0], ST = S.states[f], D = window.STATE_DATA[f];
   const ids = Object.keys(ST.counties).filter(i=>ST.counties[i].house && ST.counties[i].house.value!=null).sort((a,b)=>ST.counties[b].single_family-ST.counties[a].single_family);
   const c = ids.includes(f+c0) ? f+c0 : ids.includes(c0) ? c0 : ids[0];
   const kind = PJ_PROJECTS.some(([k])=>k===k0) ? k0 : "status", units = PJ_SIZES[u0] ? u0 : "all";

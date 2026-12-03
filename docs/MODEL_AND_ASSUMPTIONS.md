@@ -9,7 +9,7 @@ This is a required deliverable. It is the single most important document for the
 - **For a legislator:** how many more housing units a reform brings over five years against current law, and what the public gives up or gets back per added unit.
 - **For a developer or homeowner:** how much the reform changes whether a typical project pays for itself, in dollars per unit.
 
-**Geography.** Built to run for any state from free national data, with Arizona as the worked example and a stronger Arizona layer (Maricopa County sales and permits) used to check the national method. New Mexico is the thin-data state, run on the same code (D-121, D-122). Results are by county and add up to the state (D-136).
+**Geography.** Built to run for any state from free national data, with Arizona as the worked example and a stronger Arizona layer (Maricopa County sales and permits) used to check the national method. Every other state, New Mexico included, runs on the same code from national data alone, without its own laws or local data (D-121, D-169). Results are by county and add up to the state (D-136).
 
 **Scenarios addressed.** A baseline (current law) and three of the five benchmark scenarios: Accessory Dwelling Units (SCN-1), Missing Middle / 2-6 units on single-family lots (SCN-2) and the Development Fee Reduction (SCN-5). Parking (SCN-4) is not modelled until its two inputs have a source; Transit-Oriented Density (SCN-3) is out of scope (D-132).
 
@@ -60,15 +60,14 @@ For each county, then summed to the state:
 
 Code: `src/housing_model/` (`baseline.py`, `projects.py`, `proforma.py`, `scenarios.py`, `revenue.py`, `simulation.py`), tested in `tests/`. Every step is shown with its numbers in `notebooks/` (12 shows the scenarios).
 
-Every model result in this document is filled in from the model run of 2026-12-02, commit 421d56e by `scripts/build_docs.py` (template: `docs/templates/MODEL_AND_ASSUMPTIONS.md`); edit the template, not this file.
+Every model result in this document is filled in from the model run of 2026-12-03, commit 8daf9d6 by `scripts/build_docs.py` (template: `docs/templates/MODEL_AND_ASSUMPTIONS.md`); edit the template, not this file.
 
 # Limitations and Known Edge Cases
 
-- **Uptake rests on a few precedents.** Arizona's own first ADU year, Minneapolis and Portland. Arizona and New Mexico may differ.
+- **Uptake rests on a few precedents.** Arizona's own first ADU year, Minneapolis and Portland. Other states may differ.
 - **Whether projects pay for itself turns on soft costs** (30%), which have no source for homeowners and small builders. Small changes flip the ADU and duplex results.
 - **Rural counties use state figures** where they have few loans or unreliable survey figures, scaled to their home values (D-137); their results are flagged as less certain.
 - **5 and 6 unit buildings are bracketed, not measured.**
-- **New Mexico:** a third of its baseline permits are not attributed to any county by Census; they stay in state totals but get no zoning scenario units.
 - **HB 2721's coverage is estimated, not mapped:** each large city's share within a mile of downtown is taken as at most a one-mile circle's share of its land.
 - **Revenue is gross:** what the added units pay back ignores the services new housing needs; outside Arizona, property taxes are at owner-occupied rates, a floor.
 - **Gross units:** some added units would have been built in another form anyway.

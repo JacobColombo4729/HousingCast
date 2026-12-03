@@ -262,7 +262,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | JUDGE-P1 | Drivers behind differences across scenarios. | rules §8 (Policy Insight & Interpretation, 10%) | scored | Not met | agent, human |  |
 | JUDGE-P2 | Which assumptions matter most, with evidence they are reasonable. | rules §8 (Policy Insight & Interpretation) | scored | Not met | agent, human |  |
 | JUDGE-P3 | What the model cannot say, and where it can be appropriately applied. | rules §8 (Policy Insight & Interpretation) | scored | Partly met | agent, human |  Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
-| JUDGE-P4 | participants demonstrating the ability to apply their methodology to states with less complete data will be judged more favorably than those who model only states with complete datasets. | rules §8 (Policy Insight & Interpretation) | scored | Partly met | agent, human | New Mexico is the thin-data state (D-111): the same model on national data alone; the baseline already runs for it (D-116). |
+| JUDGE-P4 | participants demonstrating the ability to apply their methodology to states with less complete data will be judged more favorably than those who model only states with complete datasets. | rules §8 (Policy Insight & Interpretation) | scored | Partly met | agent, human | Every state but Arizona runs the same model on national data alone (config/states/DEFAULT.yaml); New Mexico's files ship with the repository as the example a fresh clone can open, and the rest build with scripts/build_rough_states.sh (D-169). Open: how far off national data alone may be (queue, Arizona on national data alone). |
 
 ## Judging: weights
 

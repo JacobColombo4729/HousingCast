@@ -124,6 +124,6 @@ Updated: 2026-11-13
 | JUDGE-P1 | not_met | agent, human |  | 2026-11-13 |  |
 | JUDGE-P2 | not_met | agent, human |  | 2026-11-13 |  |
 | JUDGE-P3 | partial | agent, human |  | 2026-11-14 |  Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
-| JUDGE-P4 | partial | agent, human | `config/states/NM.yaml` | 2026-11-18 | New Mexico is the thin-data state (D-111): the same model on national data alone; the baseline already runs for it (D-116). |
+| JUDGE-P4 | partial | agent, human | `config/states/DEFAULT.yaml`, `design/mockups/v5/data/rough/NM.js` | 2026-12-02 | Every state but Arizona runs the same model on national data alone (config/states/DEFAULT.yaml); New Mexico's files ship with the repository as the example a fresh clone can open, and the rest build with scripts/build_rough_states.sh (D-169). Open: how far off national data alone may be (queue, Arizona on national data alone). |
 | JUDGE-W1 | not_applicable | human |  | 2026-11-13 | Reference: how the five criteria are weighted. Transparency carries the most weight and breaks ties (JUDGE-TIE). |
 | JUDGE-TIE | not_applicable | human |  | 2026-11-13 | One more reason Transparency comes first. |
