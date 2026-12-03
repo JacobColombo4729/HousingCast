@@ -122,6 +122,13 @@ const metroCounties = (ST, g) => Object.values((ST && ST.counties) || {}).filter
     the reform newly allows and of the units permitted under current law. kind: "adu" or "mid". Returns
     {pays, of, text}, text like "N of M counties, which hold X% of the newly allowed lots and Y% of the units
     permitted", or null without county results. */
+// The ranking rules (docs/guide/CORE_QUESTION.md, Research 4.6): one reform is clearly ahead of another when its low
+// estimate of added units is above the other's middle. The leading group is every reform no other is clearly ahead
+// of, largest middle first: one reform is a clear leader, two tie for the lead, all three means no clear leader.
+function leadGroup(S, keys){
+  return keys.filter(x => !keys.some(y => y !== x && S[y].low > S[x].central)).sort((a, b) => S[b].central - S[a].central);
+}
+
 function paysIn(ST, kind){
   if (!ST || !ST.counties) return null;
   const roomKey = kind === "adu" ? "adu_room" : "mid_room", lotKey = kind === "adu" ? "eligible_adu" : "eligible_mid";

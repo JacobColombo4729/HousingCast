@@ -37,7 +37,7 @@ def uptake_rate(pays_for_itself, setting):
     """The uptake rate a county gets: central where the typical project pays for itself, else low (D-132).
 
     Args:
-        pays_for_itself: True, False, or None when it could not be judged (low is used, the cautious
+        pays_for_itself: True, False, or None when there is no result (the county lacks the data to test it) (low is used, the cautious
             choice, and the caller flags the county).
         setting: The parameter entry ({"value", "low", "high"}).
 
@@ -127,7 +127,7 @@ def weighted_median(values, weights):
 def scenario_homes(eligible_homes, pays_for_itself, setting, shares):
     """Added homes where a reform newly allows a home type, by whether the typical project pays (D-132).
 
-    Where it pays, the central rate builds up along the ramp. Where it does not (or cannot be judged),
+    Where it pays, the central rate builds up along the ramp. Where it does not (or has no result),
     the low rate is already an early-year level, so it is held flat, not ramped again.
 
     Args:

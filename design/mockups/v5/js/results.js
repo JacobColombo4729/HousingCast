@@ -191,7 +191,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
         .attr("font-size", 12).attr("font-weight", 700).text((v >= 0 ? "+" : "-") + "$" + fmt0(Math.abs(v) / 1000) + "k");
     });
     document.getElementById(IDP+"-pencil-note").innerHTML = `<p><b>${esc(c.name)}.</b> A new house leaves ${money(room(c.house))} a unit and a duplex ${money(room(c.sizes["2"]))}; an ADU ${money(room(c.adu))}; a triplex ${money(room(c.sizes["3"]))}.</p>
-      <p>Each kind is judged by who builds it. A <b>new house</b> is a production builder's (soft costs 10%), valued at what new houses sell for. An <b>ADU</b> is a homeowner's, on land they already own; its "value" is the loan its rent can carry. <b>2-6 unit buildings</b> are a small builder's (soft costs 30%), valued from lenders' values.</p>
+      <p>Each project is tested with its builder's costs and the return that builder needs. A <b>new house</b> is a production builder's (soft costs 10%), valued at what new houses sell for. An <b>ADU</b> is a homeowner's, on land they already own; its "value" is the loan its rent can carry. <b>2-6 unit buildings</b> are a small builder's (soft costs 30%), valued from lenders' values.</p>
       <p>Fees and the builder's or owner's return come out of this margin (the challenge's benchmark fee is $50,000 a unit, $25,000 after its fee cut). * 5 and 6 units are estimated from the trend, not measured.</p>`;
   }
 

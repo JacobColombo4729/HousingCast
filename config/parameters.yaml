@@ -55,8 +55,8 @@ methods:
     groups: {large: [1], smaller: [2, 3], rural: [4, 5, 6, 7, 8, 9]}
   # Uncertainty by simulation (G4, D-161): every uncertain input drawn at once in each run, and each
   # reform's 10th, 50th and 90th percentiles over the runs give its range and middle (80%, D-159).
-  # Measured inputs: a normal curve from the estimate and its interval (here a 90% interval). Judgment
-  # inputs: a triangle from low, central (the peak) and high. The baseline: every state's past misses
+  # Measured inputs: a normal curve from the estimate and its interval (here a 90% interval). Inputs we
+  # set (listed under judgment): a triangle from low, central (the peak) and high. The baseline: every state's past misses
   # for its total (review M1), divided by their median so the baseline's central forecast is kept and
   # its misses widen the range. The seed is fixed so every run of the model gives the same numbers.
   simulation:

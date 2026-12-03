@@ -65,7 +65,7 @@ const DIALS = (function(){
     return Math.max(0, Math.min(s.perlot, Math.floor(c.lot_sqft * s.far / A.middle_housing_home_square_feet.value)));
   }
 
-  /** Whether a county's typical project pays for itself at these settings (true, false, or null if it cannot be judged). */
+  /** Whether a county's typical project pays for itself at these settings (true, false, or null when there is no result: the county lacks the data to test it). */
   function pays(key, c, s, A, valueLift = 1){
     if (key === "adu") { const r = room(c.adu, s.soft, s.size / A.adu_size_square_feet.value); return r == null ? null : r >= 0; }
     const most = homesThatFit(c, s, A);
