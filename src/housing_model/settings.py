@@ -11,6 +11,7 @@ This module loads those files and checks them, so a mistake in a setting stops t
 message instead of producing a wrong number.
 """
 
+import hashlib
 import os
 
 import yaml
@@ -152,3 +153,26 @@ def load_parameters(path=PARAMETERS):
     if problems:
         raise SettingsError("; ".join(problems))
     return parameters
+
+
+def model_version():
+    """A short fingerprint of the model's code and settings, printed at the top of every notebook.
+
+    It is a hash of every file in src/housing_model/ and config/, so it changes whenever the model or an
+    assumption changes and stays the same otherwise, on any machine. tests/test_notebooks.py compares the
+    version a notebook printed when it was last run with the current one, to list notebooks whose saved
+    outputs come from an older model.
+
+    Returns:
+        Twelve hexadecimal characters.
+    """
+    digest = hashlib.sha256()
+    for folder in (os.path.join(ROOT, "src", "housing_model"), os.path.join(ROOT, "config")):
+        for base, _, files in sorted(os.walk(folder)):
+            for name in sorted(files):
+                if name.endswith((".py", ".yaml")):
+                    path = os.path.join(base, name)
+                    digest.update(os.path.relpath(path, ROOT).replace(os.sep, "/").encode())
+                    with open(path, "rb") as f:
+                        digest.update(f.read().replace(b"\r\n", b"\n"))
+    return digest.hexdigest()[:12]

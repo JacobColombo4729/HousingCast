@@ -1,21 +1,37 @@
-"""Tests that the analysis notebooks stay clean: no model logic, no saved outputs, and they run top to bottom.
+"""Tests that the analysis notebooks stay clean: no model logic, safe outputs, and they run top to bottom.
 
 The notebooks in notebooks/ hold the analysis behind the model's numbers, such as the baseline's range
 and the uptake rates from past reforms (D-113). The model itself lives in src/, with tests, so a notebook
-only calls it. These tests check every notebook defines no functions or classes of its own, is saved
-without outputs (so no data is copied into the repository), and runs every code cell in order from a
-fresh start. The run is skipped when the downloaded data or pandas are not present, as on a fresh clone.
+only calls it. These tests check every notebook defines no functions or classes of its own, runs every
+code cell in order from a fresh start, and that its saved outputs (kept so readers see the tables and
+figures on GitHub) hold no personal data and nothing from the blind test's closed records. Outputs from an
+older model are listed as a note until the freeze, then fail. The run is skipped when the downloaded data or pandas are not present, as on a fresh clone.
 """
 
 import contextlib
+import datetime
 import io
 import json
 import os
 import re
+import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDER = os.path.join(ROOT, "notebooks")
+sys.path.insert(0, os.path.join(ROOT, "src"))
+from housing_model import settings  # noqa: E402
+
+# The submission freeze: from this day, outputs from an older model fail instead of being noted.
+FREEZE = datetime.date(2026, 12, 10)
+# Personal data in an output: owner or applicant columns, street addresses, e-mail addresses, phone numbers.
+PERSONAL = re.compile(
+    r"\b(owner|applicant|contractor)[ _]?(name|address)\b"
+    r"|\b\d{2,6} [NSEW]\.? [A-Z][a-z]+ (St|Ave|Rd|Dr|Ln|Blvd|Way|Ct|Pl|Pkwy|Cir|Trl)\b"
+    r"|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
+    r"|\(?\b\d{3}\)?[-. ]\d{3}-\d{4}\b", re.I)
+# The blind test's closed records: any file or folder named for a test city's ADU, casita or guest-house permits.
+BLIND = re.compile(r"(scottsdale|phoenix|tucson|glendale|avondale|goodyear|chandler|gilbert|peoria|surprise)[\w/ -]*(adu|casita|guest)", re.I)
 NEEDED = ["data/raw/census_bps", "data/raw/census_acs", "data/raw/az_city_permits"]
 NOTEBOOK_NEEDS = {"13_profit_and_permits.ipynb": ["design/mockups/v5/data/rough"],
                   "15_outliers.ipynb": ["design/mockups/v5/data/rough"]}
@@ -28,6 +44,18 @@ def notebooks():
         with open(os.path.join(FOLDER, name), encoding="utf-8") as source:
             found.append((name, json.load(source)))
     return found
+
+
+def output_text(notebook):
+    """Return every saved output's text (printed lines, tables, errors) in a notebook, joined."""
+    parts = []
+    for cell in notebook["cells"]:
+        for out in cell.get("outputs", []):
+            parts.append("".join(out.get("text", [])))
+            for kind in ("text/plain", "text/html"):
+                parts.append("".join(out.get("data", {}).get(kind, [])))
+            parts.append("\n".join(out.get("traceback", [])))
+    return "\n".join(p for p in parts if p)
 
 
 def code_cells(notebook):
@@ -72,14 +100,38 @@ class CleanNotebookTests(unittest.TestCase):
                 self.assertTrue(found[0].endswith("?"))
                 self.assertEqual(found[0].count("?"), 1)
 
-    # Notebooks are saved with outputs cleared, so no data or results are copied into the repository.
-    def test_saved_without_outputs(self):
+    # Saved outputs hold no personal data. Some public permit records name owners and addresses; a table
+    # printed from one would copy them into the repository for good.
+    def test_outputs_hold_no_personal_data(self):
         for name, nb in notebooks():
-            for cell in nb["cells"]:
-                if cell["cell_type"] == "code":
-                    with self.subTest(notebook=name):
-                        self.assertEqual(cell.get("outputs"), [])
-                        self.assertIsNone(cell.get("execution_count"))
+            with self.subTest(notebook=name):
+                text = output_text(nb)
+                self.assertIsNone(PERSONAL.search(text), f"{name}: an output looks like personal data")
+
+    # No notebook reads the blind test's closed records (ADU and guest-house permits in the test cities)
+    # before the predictions are committed and confirmed (config/preregistration.yaml).
+    def test_no_blind_test_records_read(self):
+        for name, nb in notebooks():
+            with self.subTest(notebook=name):
+                self.assertIsNone(BLIND.search("\n".join(code_cells(nb))), f"{name}: reads a blind-test record")
+
+    # Saved outputs come from the current model: each notebook prints the model version in its first code
+    # cell. Until the freeze an older version is a note (rerun with scripts/run_notebooks.sh); from the
+    # freeze it fails, so the submission's notebooks match its model.
+    def test_outputs_from_current_model(self):
+        current = settings.model_version()
+        stale = []
+        for name, nb in notebooks():
+            text = output_text(nb)
+            if not text:
+                continue
+            found = re.search(r"Model version: ([0-9a-f]{12})", text)
+            if not found or found.group(1) != current:
+                stale.append(name[:2])
+        if stale and datetime.date.today() >= FREEZE:
+            self.fail("notebook outputs from an older model: " + ", ".join(stale) + "; run scripts/run_notebooks.sh")
+        if stale:
+            print(f"note: notebook outputs from an older model ({', '.join(stale)}); run scripts/run_notebooks.sh")
 
 
 class RunTests(unittest.TestCase):
@@ -94,6 +146,9 @@ class RunTests(unittest.TestCase):
             missing.append("pandas")
         if missing:
             self.skipTest("needs downloaded data and pandas: " + ", ".join(missing))
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
         here = os.getcwd()
         try:
             os.chdir(FOLDER)
@@ -106,6 +161,7 @@ class RunTests(unittest.TestCase):
                     namespace = {"__name__": "__main__"}
                     for source in code_cells(nb):
                         exec(compile(source, name, "exec"), namespace)
+                    plt.close("all")
         finally:
             os.chdir(here)
 

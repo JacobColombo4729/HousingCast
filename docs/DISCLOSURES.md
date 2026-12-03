@@ -59,11 +59,14 @@ Building the data (`bash scripts/get_data.sh`) downloads free public files; no a
 | openpyxl 3.1.5 | MIT | runtime (data reading) | ok |
 | ipykernel 7.3.0 | BSD-3-Clause | dev (runs the notebooks) | ok |
 | ruff 0.17.5 | MIT | dev (style checks) | ok |
+| matplotlib 3.10.9 | Matplotlib licence (PSF-based) | dev (notebook figures) | flagged, resolved: see below |
 | d3 7.9.0 | ISC | runtime (dashboard, vendored) | ok |
 | topojson-client 3.1.0 | ISC | runtime (dashboard, vendored) | ok |
 | us-atlas 3.0.1 | ISC | runtime (map boundaries, downloaded) | ok |
 
 Every package `requirements.txt` installs, 40 with their own dependencies, is under MIT, BSD, ISC, Apache-2.0 or PSF terms; five (ptyprocess, setuptools, exceptiongroup, prompt_toolkit, wcwidth) leave the licence field blank or "UNKNOWN" but declare ISC, MIT or BSD in their classifiers.
+
+**Flagged and resolved: matplotlib (added December 3, 2026).** The notebooks' figures are drawn with matplotlib, which is used only in `notebooks/`, `src/housing_model/figures.py` and `scripts/run_notebooks.py`, never by the model or the dashboard. Its licence is matplotlib's own, based on the Python Software Foundation licence: permissive and BSD-compatible, though not listed by name by the OSI. Its dependencies (contourpy, cycler, kiwisolver: BSD; fonttools, pyparsing: MIT; pillow: MIT-CMU; packaging, python-dateutil: Apache-2.0 or BSD) are permissive. Matplotlib ships fonts under other terms, including STIX (SIL Open Font License 1.1) and Computer Modern; the figures set DejaVu Sans only (Bitstream Vera licence, permissive), and no font file is copied into this repository. The SBOM should be exported again to include it.
 
 **Resolved exception.** Until November 20, 2026, `requirements.txt` also listed `notebook` (Jupyter's browser app), which brought in two MPL-2.0 packages, `certifi` and `fqdn`. It was removed; the notebooks open in VS Code through ipykernel (`notebooks/README.md`). The GitHub SBOM (`SBOM.json`) predates this change and should be exported again.
 
