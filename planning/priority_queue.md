@@ -34,17 +34,17 @@ Jack's answers and Jacob's decisions, December 3. Jacob decided: the honesty lin
 
 **Tonight (small, decided):**
 
-1. **Honesty lines (W5).** Home and the paper's conclusion: each reform adds only 0.4-2.4% to what Arizona builds anyway, and our own tests say the estimates are probably low. Figures read from the data.
-2. **Fee card leads with the net figure** (about $1.2 million of city fees forgone per added unit); the payback moves into the detail.
-3. **S1: national-data states.** Every state but Arizona shows its baseline and whether a typical project pays, labelled "national data only"; reform verdicts (units added, rankings) hidden. One switch. Then check 2-3 states' baselines against their actual permits.
-4. **Payback, one definition.** Home ($200.9 million: taxes plus the $25,000 fee each added unit still pays) and Table 6 ($84.1 million: taxes only) use the same definition everywhere.
-5. **Home's range sentence:** "low to high setting of every assumption" becomes the 10,000-run simulation.
-6. **ADU card line:** the typical newly allowed lot (towns of 75,000 or fewer), weighted by those lots, so it does not seem to contradict Maricopa's +$14,000.
-7. **Record year source:** 90,851 (2005), the sum of Census's county permit files, named on the page (Adam had 88,759 for 2004 from another series).
-8. **About tab:** remove The Turnout and Arnold Ventures (K3); fix the cut-off "the repository is public;" sentence.
-9. **K4:** remove the e-mail address from `planning/plan_v4/notes/2026-11-09_D17_records_requests.md`; leave the git history alone.
-10. **E1b dropped, with the reason:** our notes already hold Phoenix ADU counts (Nov 9: 398 certificates of occupancy, 2024 to February 2026; Nov 24: 61 ADU-like matches). Update ACTIONS E1b.
-11. **The fee cut's cost per added unit from the simulation's middle** (about $1.20 million) wherever it sits beside the simulation's range (item 1 of the next section).
+1. **Honesty lines (W5).** *Done 2026-12-03.* Home and the paper's conclusion: each reform adds only 0.4-2.4% to what Arizona builds anyway, and our own tests say the estimates are probably low. Figures read from the data.
+2. **Fee card leads with the net figure** *Done 2026-12-03.* (about $1.2 million of city fees forgone per added unit); the payback moves into the detail.
+3. **S1: national-data states.** *Done 2026-12-03 (`review/s1-national-states`): the reform cards, chart, bracket and rankings are hidden outside Arizona; the map keeps every view, labelled national data (Jacob, for Jack to review); the county table drops the reform columns; sanity check found the yearly range runs mostly upward (low about 5% under the middle, high about 50% over) and in Texas tops its record (333,900 a year against 265,955 in 2021): to discuss with Jack.* Every state but Arizona shows its baseline and whether a typical project pays, labelled "national data only"; reform verdicts (units added, rankings) hidden. One switch. Then check 2-3 states' baselines against their actual permits.
+4. **Payback, one definition.** *Done 2026-12-03.* Home ($200.9 million: taxes plus the $25,000 fee each added unit still pays) and Table 6 ($84.1 million: taxes only) use the same definition everywhere.
+5. **Home's range sentence:** *Done 2026-12-03.* "low to high setting of every assumption" becomes the 10,000-run simulation.
+6. **ADU card line:** *Done 2026-12-03.* the typical newly allowed lot (towns of 75,000 or fewer), weighted by those lots, so it does not seem to contradict Maricopa's +$14,000.
+7. **Record year source:** *Done 2026-12-03.* 90,851 (2005), the sum of Census's county permit files, named on the page (Adam had 88,759 for 2004 from another series).
+8. **About tab:** *Done 2026-12-03.* remove The Turnout and Arnold Ventures (K3); fix the cut-off "the repository is public;" sentence.
+9. **K4:** *Done 2026-12-03.* remove the e-mail address from `planning/plan_v4/notes/2026-11-09_D17_records_requests.md`; leave the git history alone.
+10. **E1b dropped, with the reason:** *Done 2026-12-03.* our notes already hold Phoenix ADU counts (Nov 9: 398 certificates of occupancy, 2024 to February 2026; Nov 24: 61 ADU-like matches). Update ACTIONS E1b.
+11. **The fee cut's cost per added unit from the simulation's middle** *Held back: it must change on every page at once; see the next section.* (about $1.20 million) wherever it sits beside the simulation's range (item 1 of the next section).
 
 **Next (by December 4-6):**
 
