@@ -137,3 +137,47 @@ hypotheses:
       existing homes, not new ones; declared permit values understate construction cost; Arizona's fit is dominated by
       Maricopa, where most of its permits are; county-level fitting hides differences within a county.
     tier: Core
+
+  BAND-TEST:
+    claim: >-
+      Of three ways to draw the 80% band around the 3-year average's statewide forecast (the national method, every
+      state but Arizona), the one written below as the winner is the most accurate out of sample.
+    written: 2026-12-03, by Claude with Jacob, before any of the three bands is scored as below; to be confirmed by
+      the commit that adds it.
+    method: >-
+      The forecast is unchanged in every band: the 3-year average, county by county, summed to the state (D-143).
+      Every band uses past actual-over-forecast ratios of every state's statewide total under that method, from
+      forecasts made from 2013 on (D-164), each band built only from forecasts whose outcome was already known in
+      the year the checked forecast is made.
+    bands: >-
+      (1) Today's: the 10th and 90th percentile ratios, from forecasts whose full five years were known.
+      (2) Centred: band 1's ratios divided by their median, so the band sits around the forecast.
+      (3) With recent evidence: band 1's ratios plus those of forecasts made since, on each year ahead whose
+      outcome was known (so forecasts made 2020-2024 count on the years that have happened).
+      Each band keeps the forecast inside it (low at most the forecast, high at least), as the model does.
+    test: >-
+      Year by year: every state, every starting year from 2018 to 2024, every year ahead (1 to 5) whose actual
+      permits are known (to 2025). For each, band k is built for that year ahead from the ratios band k allows, and
+      the actual is compared with it. Band 3 differs from band 1 only where recent forecasts are known, so the test
+      is year by year; five-year totals (starting years 2018-2020) are reported for bands 1 and 2 as well, not used
+      to choose. Code: housing_model.baseline, called from notebooks/01_permits_baseline.ipynb.
+    metric: >-
+      Coverage: the share of checks whose actual falls inside the band (target 80%). Reported beside it, not used
+      to choose: how many actuals fell above and below, and the interval score (width plus ten times the distance
+      outside, Gneiting and Raftery 2007).
+    pass: >-
+      The band whose coverage is closest to 80% wins; a tie (within one check) goes to the band whose misses are
+      more evenly split above and below. The winner is used for every national-data state's yearly and five-year
+      bands. If band 1 wins, nothing in the model changes and the Simulator and paper say why the band runs upward.
+      Every band's numbers are reported whichever wins.
+    known_before: >-
+      Five-year totals checked from 2018: band 1 held 81% (124 of 153; 0 above, 29 below) and band 2 74% (113 of
+      153; 36 above, 4 below), from a dry run on 2026-12-03; notebook 1 reports band 1's five-year coverage (81%
+      from 2017) and its year-by-year coverage for Arizona and New Mexico. The year-by-year test over every state,
+      and anything for band 3, had not been computed.
+    rationale: >-
+      The national bands run mostly upward (California about 5% below the forecast and 50% above; Texas's top above
+      its record) because the 3-year average under-forecast statewide totals by about 21% in 2013-2020. Centring
+      would remove the lean but missed high a quarter of the time; recent forecasts, made as building fell after
+      2022, may balance it. A fair, written-down test decides instead of judgment.
+    tier: Core

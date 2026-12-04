@@ -45,7 +45,7 @@ def build(raw=None):
         inputs the dashboard shows.
     """
     RAW = Path(raw) if raw else ROOT / "data" / "raw"
-    # --- 12. The scenarios: added units over five years, and what they are worth (Arizona and New Mexico) ---
+    # --- 12. The scenarios: added units over five years, and what they are worth (Arizona) ---
     params = settings.load_parameters()
     packs = {abbr: settings.load_pack(abbr) for abbr in settings.states_in_scope()}
     STATES = {abbr: pack['state']['fips'] for (abbr, pack) in packs.items()}
@@ -68,7 +68,7 @@ def build(raw=None):
         APARTMENT_RATIO[abbr] = r['5+']
         SMALL_BUILDING_RATIO[abbr] = {2: r['2'], **{h: r['3-4'] for h in (3, 4, 5, 6)}}
         print(abbr, 'small-building ratios:', round(r['2'], 2), round(r['3-4'], 2), r['from'])
-    # --- 1. Baseline: housing units permitted over five years under current law, by county (D-136) ---
+    # --- 1. Baseline: housing units permitted over five years under current law, by county ---
     (base_rows, BASE_PATH, BASE_LEVEL, BASE_TYPE, TOTAL_RATIOS, OTHER_BASE) = ([], {}, {}, {}, {}, {})
     for abbr in STATES:
         result = baseline.for_state(abbr, RAW / 'census_bps_county')
@@ -120,7 +120,7 @@ def build(raw=None):
         middle_covered = packs[abbr]['reforms'][[r['type'] for r in packs[abbr]['reforms']].index('middle_housing')]['settings'].get('current_coverage')
         rows.append({'fips': fips, 'state': abbr, 'county': counties.loc[fips, 'NAME'].split(',')[0], 'single-family homes': homes, 'eligible, ADUs': small if threshold and adu.get('current_unincorporated') else homes - big if threshold else homes, 'eligible, 2-6 homes': homes - big_near_downtown if middle_covered else homes, 'covered by HB 2721 (at most)': big_near_downtown if middle_covered else 0})
     exposure = pd.DataFrame(rows).set_index('fips')
-    # --- 3. What a new unit is worth, by county (D-127) ---
+    # --- 3. What a new unit is worth, by county ---
     acs_all = acs.copy()
     state_rows = acs_all[acs_all['SUMLEVEL'] == '040'].set_index('STUSAB')
     for column in ('B25077_E001', 'B25107_E002', 'B25127_E003'):
@@ -140,7 +140,7 @@ def build(raw=None):
     county_division = counties['STUSAB'].map(DIVISION)
     exposure['new-home value'] = [projects.anchored_value(division_sale[county_division[f]], value_used[f], division_acs[county_division[f]]) for f in exposure.index]
     exposure['value from'] = own.reindex(exposure.index).map({True: 'county', False: 'state ratio'})
-    # --- 4. Does the typical ADU and 2-6 unit building pay for itself, by county? (D-128, D-130) ---
+    # --- 4. Does the typical ADU and 2-6 unit building pay for itself, by county? ---
     permits = pd.DataFrame(read_county_files(RAW / 'census_bps_county', set(STATES.values()), years=range(2021, 2026)))
     permits['fips'] = permits['state_fips'] + permits['county_fips']
     declared = permits[permits['type'] == '1'].groupby('fips')[['value', 'units']].sum()
@@ -234,7 +234,7 @@ def build(raw=None):
     exposure['2-6 best room after soft costs'] = exposure[f'2-6 room|{CENTRAL}']
     exposure['ADU pays'] = exposure['ADU room after soft costs'].ge(0).where(exposure['ADU room after soft costs'].notna())
     exposure['2-6 pays'] = exposure['2-6 best room after soft costs'].ge(0).where(exposure['2-6 best room after soft costs'].notna())
-    # --- 4a. After fees: what each project would pay in its county's cities today (D-150) ---
+    # --- 4a. After fees: what each project would pay in its county's cities today ---
     ADU_DEMAND = ADU_SQ_FT / NEW_HOME_SQ_FT
     for column in ['ADU fees, low', 'ADU fees, central', 'ADU fees, high', '2-6 best room after fees', '2-6 best size after fees'] + [f'fees, {h} homes' for h in range(2, 7)]:
         exposure[column] = np.nan
@@ -316,7 +316,7 @@ def build(raw=None):
     res['baseline, 5 years'] = base_h
     cols = [c for c in res.columns if c not in ('state', 'county')]
     state = res.groupby('state')[cols].sum()
-    # --- 5a. The simulation: every uncertain input drawn at once (G4, D-161) ---
+    # --- 5a. The simulation: every uncertain input drawn at once (G4) ---
     SIM = settings.load_methods()['simulation']
     (rng, N) = (np.random.default_rng(SIM['seed']), SIM['draws'])
     draw = {**{name: simulation.normal(rng, params[name], level, N) for (name, level) in SIM['measured'].items()}, **{name: simulation.triangle(rng, params[name], N) for name in SIM['judgment']}}
@@ -353,7 +353,7 @@ def build(raw=None):
             res.loc[rows, f"{r['scenario']}, {case_name}"] = res.loc[rows, f"{r['scenario']}, inputs central"] * scale
     cols = [c for c in res.columns if c not in ('state', 'county')]
     state = res.groupby('state')[cols].sum()
-    # --- 6. The cash value: the legislator's and the developer's returns (D-126) ---
+    # --- 6. The cash value: the legislator's and the developer's returns ---
     weighted_median = scenarios.weighted_median
     roi = []
     for abbr in STATES:

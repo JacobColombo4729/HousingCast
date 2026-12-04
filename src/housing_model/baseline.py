@@ -221,18 +221,19 @@ def yearly_ratios(series, candidate, horizon, cap, first_origin):
     return out
 
 
-def range_coverage(totals, candidate, horizon, cap, first_origin, start, checked_from):
+def range_coverage(totals, candidate, horizon, cap, first_origin, start, checked_from, centred=False):
     """Check the five-year range out of sample against every state's total (review M1, D-164).
 
     For each total and each starting year from checked_from, the range is built only from forecasts made from
     start on whose outcome was already known in that year (10th to 90th percentile of their misses), and the
-    actual five-year total is compared with it. An 80% range should hold about 80% of the time.
+    actual five-year total is compared with it. An 80% range should hold about 80% of the time. With centred, the
+    misses are divided by their median first, so the range sits around the forecast (BAND-TEST's band 2).
 
     Returns:
-        A dict with "checked" and "held".
+        A dict with "checked", "held", "above" and "below".
     """
     history = {key: past_forecasts(yearly, candidate, horizon, cap, first_origin) for key, yearly in totals.items()}
-    checked = held = 0
+    checked = held = above = below = 0
     for key in totals:
         for origin, predicted, actual in history[key]:
             if origin < checked_from or predicted <= 0:
@@ -240,9 +241,13 @@ def range_coverage(totals, candidate, horizon, cap, first_origin, start, checked
             known = [a / p for runs in history.values() for o, p, a in runs if start <= o and o + horizon <= origin and p > 0]
             if len(known) < 3:
                 continue
+            middle = percentile(known, 0.5) if centred else 1.0
+            low, high = predicted * min(percentile(known, 0.1) / middle, 1.0), predicted * max(percentile(known, 0.9) / middle, 1.0)
             checked += 1
-            held += predicted * min(percentile(known, 0.1), 1.0) <= actual <= predicted * max(percentile(known, 0.9), 1.0)
-    return {"checked": checked, "held": held}
+            held += low <= actual <= high
+            above += actual > high
+            below += actual < low
+    return {"checked": checked, "held": held, "above": above, "below": below}
 
 
 def yearly_coverage(totals, key, candidate, horizon, cap, first_origin, start, checked_from):
@@ -266,6 +271,84 @@ def yearly_coverage(totals, key, candidate, horizon, cap, first_origin, start, c
             out[i]["checked"] += 1
             out[i]["held"] += path[i] * min(percentile(known, 0.1), 1.0) <= actual[i] <= path[i] * max(percentile(known, 0.9), 1.0)
     return out
+
+
+def partial_yearly_forecasts(yearly, candidate, horizon, cap, first_origin):
+    """List one series' past forecasts year by year, keeping the years ahead that have happened.
+
+    Like past_yearly_forecasts(), but a forecast made in the last few years is kept with only the years ahead
+    whose actual permits are known (one to horizon), so recent forecasts can be checked on what has happened.
+
+    Returns:
+        A list of (starting year, [forecast for each known year ahead], [actual for each known year ahead]).
+    """
+    years = sorted(yearly)
+    out = []
+    for i, origin in enumerate(years):
+        if origin < first_origin or i + 1 < candidate["years"] or i + 1 >= len(years):
+            continue
+        history = [yearly[y] for y in years[: i + 1]]
+        path = forecast(history, candidate["method"], candidate["years"], horizon, cap, candidate.get("damping"))
+        known = years[i + 1: i + 1 + horizon]
+        out.append((origin, path[:len(known)], [yearly[y] for y in known]))
+    return out
+
+
+def band_test(totals, candidate, horizon, cap, first_origin, checked_from, last_origin, share=0.8):
+    """Score three ways to draw a forecast's band, year by year, out of sample (BAND-TEST, preregistration).
+
+    The forecast is the same in every band; only how its band is drawn from past misses differs:
+    "today" (the 10th and 90th percentile actual-over-forecast ratios of forecasts whose full horizon was known),
+    "centred" (the same ratios divided by their median) and "recent" (today's ratios plus those of forecasts made
+    since, on each year ahead whose outcome was known). Each check uses only forecasts whose outcome was known in
+    its starting year, and every band keeps the forecast inside it. A check is made only where every band has at
+    least three past ratios, so the three bands are scored on the same checks.
+
+    Args:
+        totals: {key: {year: homes}}, every state's total (state_totals()).
+        candidate: The method, such as {"method": "flat", "years": 3}.
+        horizon: Years ahead (5).
+        cap: The trend's yearly cap.
+        first_origin: The first starting year whose outcome may feed a band (2013).
+        checked_from: The first starting year checked.
+        last_origin: The last starting year checked.
+        share: The band's coverage (0.8 for an 80% band).
+
+    Returns:
+        {band: {"checked", "held", "above", "below", "interval_score"}}, the interval score as the mean of each
+        check's (width + 2 / (1 - share) times the distance outside) over its forecast, so states of every size count
+        alike.
+    """
+    tail = (1 - share) / 2
+    history = {key: partial_yearly_forecasts(yearly, candidate, horizon, cap, first_origin) for key, yearly in totals.items()}
+    stats = {band: {"checked": 0, "held": 0, "above": 0, "below": 0, "score": 0.0} for band in ("today", "centred", "recent")}
+    for runs in history.values():
+        for origin, path, actual in runs:
+            if origin < checked_from or origin > last_origin:
+                continue
+            for i, (p, a) in enumerate(zip(path, actual)):
+                if p <= 0:
+                    continue
+                full = [aa[i] / pp[i] for others in history.values() for o, pp, aa in others
+                        if o + horizon <= origin and len(aa) == horizon and pp[i] > 0]
+                recent = [aa[i] / pp[i] for others in history.values() for o, pp, aa in others
+                          if o + i + 1 <= origin and len(aa) > i and pp[i] > 0]
+                if len(full) < 3 or len(recent) < 3:
+                    continue
+                middle = percentile(full, 0.5)
+                ratios = {"today": (percentile(full, tail), percentile(full, 1 - tail)),
+                          "centred": (percentile(full, tail) / middle, percentile(full, 1 - tail) / middle),
+                          "recent": (percentile(recent, tail), percentile(recent, 1 - tail))}
+                for band, (low, high) in ratios.items():
+                    lo, hi = p * min(low, 1.0), p * max(high, 1.0)
+                    s = stats[band]
+                    s["checked"] += 1
+                    s["held"] += lo <= a <= hi
+                    s["above"] += a > hi
+                    s["below"] += a < lo
+                    s["score"] += ((hi - lo) + (2 / (1 - share)) * (max(0.0, lo - a) + max(0.0, a - hi))) / p
+    return {band: {"checked": s["checked"], "held": s["held"], "above": s["above"], "below": s["below"],
+                   "interval_score": s["score"] / s["checked"] if s["checked"] else None} for band, s in stats.items()}
 
 
 def chance_below(central, ratios, threshold, draws, seed):
@@ -620,7 +703,13 @@ def for_state(abbr, folder, parameters=None, setup=None):
     # top above its record. Scaled, like the types, to the sum of the counties.
     totals = state_totals(every_rows)
     total_ratios = pooled_ratios(backtest(totals, [choice], horizon, cap, range_origin)[0]["ratios"]).get("all", [])
-    total = project(totals[(fips, "all")], choice, total_ratios, horizon, cap)
+    # States on the national method have their statewide bands centred on the forecast: the misses divided by their
+    # median, as the simulation does. The pre-registered band test chose it (BAND-TEST, config/preregistration.yaml;
+    # notebook 1, D-170): year by year it held closest to 80% out of sample. A state on its own method keeps raw misses.
+    centre = not own
+    middle = percentile(total_ratios, 0.5) if centre and total_ratios else 1.0
+    band_ratios = [x / middle for x in total_ratios]
+    total = project(totals[(fips, "all")], choice, band_ratios, horizon, cap)
     county_total = sum(c["horizon"] for c in counties)
     scale = county_total / total["horizon"] if total["horizon"] else 1.0
     for key in ("per_year_low", "per_year", "per_year_high", "horizon_low", "horizon", "horizon_high"):
@@ -629,15 +718,17 @@ def for_state(abbr, folder, parameters=None, setup=None):
     record = record_year(totals[(fips, "all")])
     # The range year by year (the cone): each year's band from every state's past misses that many years ahead,
     # around the year's forecast; the five-year range above stays the total's.
+    yearly = [[x / (percentile(r, 0.5) if centre else 1.0) for x in r] if r else r
+              for r in yearly_ratios(totals, choice, horizon, cap, range_origin)]
     total["years"] = [{"low": total["path"][i] * min(percentile(r, 0.1), 1.0), "high": total["path"][i] * max(percentile(r, 0.9), 1.0)}
                       if len(r) >= 3 else {"low": total["path"][i], "high": total["path"][i]}
-                      for i, r in enumerate(yearly_ratios(totals, choice, horizon, cap, range_origin))]
+                      for i, r in enumerate(yearly)]
     # The brief: how the five years compare with the last five, and how often a past miss would put them lower.
     own_total = totals[(fips, "all")]
     last = max(own_total)
     last5 = sum(own_total.get(y, 0) for y in range(last - horizon + 1, last + 1))
     sim = settings.load_methods().get("simulation", {"draws": 10000, "seed": 20261216})
-    brief = {"runs": sim["draws"], "below": chance_below(total["horizon"], total_ratios, last5, sim["draws"], sim["seed"]),
+    brief = {"runs": sim["draws"], "below": chance_below(total["horizon"], band_ratios, last5, sim["draws"], sim["seed"]),
              "last5": {"from": last - horizon + 1, "to": last, "homes": last5},
              "last_year": {"year": last, "homes": own_total[last], "previous": own_total.get(last - 1)}}
     scores = [{k: r[k] for k in ("method", "years", "damping", "typical_miss", "forecasts_scored") if k in r}

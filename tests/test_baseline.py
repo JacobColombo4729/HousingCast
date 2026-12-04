@@ -187,6 +187,37 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(result["checked"], result["inside"] + result["below"] + result["above"])
 
 
+class BandTestTests(unittest.TestCase):
+    """The band test (BAND-TEST): three bands for one forecast, scored on the same checks."""
+
+    FLAT = {"method": "flat", "years": 3}
+
+    # A recent forecast keeps only the years ahead that have happened: from 2023 with data to 2025, two years.
+    def test_partial_forecasts_keep_known_years(self):
+        yearly = {y: 100 for y in range(2015, 2026)}
+        runs = baseline.partial_yearly_forecasts(yearly, self.FLAT, 5, 0.5, 2017)
+        last = {origin: (path, actual) for origin, path, actual in runs}
+        self.assertEqual(len(last[2023][1]), 2)
+        self.assertEqual(len(last[2019][1]), 5)
+        self.assertNotIn(2025, last)
+
+    # On flat histories every forecast is exact, so every band is the forecast itself and holds every check.
+    def test_exact_forecasts_hold_everywhere(self):
+        totals = {(f"{i:02d}", "all"): {y: 100 + i for y in range(2005, 2026)} for i in range(5)}
+        result = baseline.band_test(totals, self.FLAT, 5, 0.5, 2008, 2014, 2024)
+        for band in ("today", "centred", "recent"):
+            self.assertGreater(result[band]["checked"], 0)
+            self.assertEqual(result[band]["held"], result[band]["checked"])
+            self.assertEqual(result[band]["interval_score"], 0.0)
+        self.assertEqual(result["today"]["checked"], result["recent"]["checked"])
+
+    # Steady growth makes a flat forecast run low, so today's band leans up and centring moves misses above it.
+    def test_centring_moves_misses_above(self):
+        totals = {(f"{i:02d}", "all"): {y: 100 * (1.05 + 0.01 * i) ** (y - 2005) for y in range(2005, 2026)} for i in range(6)}
+        result = baseline.band_test(totals, self.FLAT, 5, 0.5, 2008, 2016, 2024)
+        self.assertGreaterEqual(result["centred"]["above"], result["today"]["above"])
+
+
 class StateTests(unittest.TestCase):
     """Check the baseline for whole states, read through their state packs."""
 

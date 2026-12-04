@@ -215,15 +215,18 @@ def baseline_range_checks(fips, result, total_row, folder, setup):
     totals = baseline.state_totals(read_county_files(folder, None))
     every = [a / p for yearly in totals.values() for o, p, a in baseline.past_forecasts(yearly, result["choice"], 5, cap, first) if p > 0]
     central = total_row["per_year"]
+    # The national method's statewide bands are centred on the forecast (BAND-TEST, D-170); a state's own method keeps raw misses.
+    national = result["choice"] == setup["method"]
+    mid = baseline.percentile(every, 0.5) if national and every else 1.0
     return {"start": start, "first": first,
-            "every_year": {"low": round(central * min(baseline.percentile(every, 0.1), 1.0)),
-                           "high": round(central * max(baseline.percentile(every, 0.9), 1.0))},
-            "coverage": {"since": baseline.range_coverage(totals, result["choice"], 5, cap, first, start, 2017),
-                         "every": baseline.range_coverage(totals, result["choice"], 5, cap, first, first, 2017)},
+            "every_year": {"low": round(central * min(baseline.percentile(every, 0.1) / mid, 1.0)),
+                           "high": round(central * max(baseline.percentile(every, 0.9) / mid, 1.0))},
+            "coverage": {"since": baseline.range_coverage(totals, result["choice"], 5, cap, first, start, 2017, centred=national),
+                         "every": baseline.range_coverage(totals, result["choice"], 5, cap, first, first, 2017, centred=national)},
             "yearly": baseline.yearly_coverage(totals, (fips, "all"), result["choice"], 5, cap, first, start, 2013),
             "national": None if result["choice"] == setup["method"] else
-            {"since": baseline.range_coverage(totals, setup["method"], 5, cap, first, start, 2017),
-             "every": baseline.range_coverage(totals, setup["method"], 5, cap, first, first, 2017)}}
+            {"since": baseline.range_coverage(totals, setup["method"], 5, cap, first, start, 2017, centred=True),
+             "every": baseline.range_coverage(totals, setup["method"], 5, cap, first, first, 2017, centred=True)}}
 
 
 def build_state(pack, acs, geo_counties, land, premium_inputs):
