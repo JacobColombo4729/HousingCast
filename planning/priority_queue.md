@@ -50,7 +50,7 @@ Jack's answers and Jacob's decisions, December 3. Jacob decided: the honesty lin
 
 0. **Rebuild every national-data state** with `bash scripts/build_rough_states.sh` (Jacob; their bands changed with D-170; only New Mexico's files are committed).
 
-12. **E1a: the Scottsdale predictions file** (due December 4): ADU and guest-house permits combined; baseline 2022-24, test year 2025, 2026 a labelled check; low, middle and high (80%) for the added count; the "law did nothing" prediction; the pass mark; county-to-Scottsdale steps (eligible lots, uptake, ramp) each sourced; Ordinance 4687; the exact rule for which permits count. Jack pulls Scottsdale's Building Permit Reports and holds back 2025 onward until he confirms.
+12. **E1a: the Scottsdale predictions file** (due December 4; drafted December 4 on `review/e1a-scottsdale-predictions`: BLIND-SCOTTSDALE in `config/preregistration.yaml`, notebook 25; waiting on Jacob's check of R87-R89, the commit and push, then Jack's confirmation): ADU and guest-house permits combined; baseline 2022-24, test year 2025, 2026 a labelled check; low, middle and high (80%) for the added count; the "law did nothing" prediction; the pass mark; county-to-Scottsdale steps (eligible lots, uptake, ramp) each sourced; Ordinance 4687; the exact rule for which permits count. Jack pulls Scottsdale's Building Permit Reports and holds back 2025 onward until he confirms.
 13. **E1c** (read-only re-screen of the other covered cities) and **E1d** (write the ZIP test's rules; build only if time allows).
 14. **Audit tab content:** rerun commands, the run stamp, which notebook makes which figure; replaces "Full audit coming soon".
 15. **F4 appendix:** list the changes made after seeing results, including the switch to the simulation, the range rebuild, and the national bands centred by the pre-registered band test (D-170).
@@ -76,11 +76,12 @@ Jack's answers and Jacob's decisions, December 3. Jacob decided: the honesty lin
 
 When the blind test (E1a-E1d) moves, update each of these together. Add a line whenever a new place mentions it.
 
-- **Rules:** `config/preregistration.yaml` (the ZIP test's rules, E1d; the predictions file, E1a, once Jack confirms).
+- **Rules:** `config/preregistration.yaml` (the ZIP test's rules, E1d; the predictions file, E1a: BLIND-SCOTTSDALE, and ADU-CHECK pointing to it).
 - **Queue and review:** `docs/reviews/ACTIONS_2026-11-28.md` E1a-E1d; this file's `[review B1]` lines; `planning/plan_v5/notes/2026-11-24_B1_blind_test_cities_proposal.md`.
 - **Research tab (`design/mockups/v5/js/research.js`):** the abstract's placeholder ("the out-of-sample ADU test"); gap G8 (the out-of-sample ADU test) and G3 (event study of HB 2720) with Figure 8's placeholder in section 7; the paragraph saying the blind test "is still to come"; the gaps note that "blind-test cities stay closed".
-- **Notebooks:** notebook 20 (leave one precedent out) calls itself evidence for the blind test; the results will get a notebook of their own.
+- **Notebooks:** notebook 20 (leave one precedent out) calls itself evidence for the blind test; notebook 25 (`25_scottsdale_blind_test.ipynb`) holds the prediction now and gets the results section once Jack has counted.
 - **Guides:** `docs/guide/CORE_QUESTION.md`, `docs/guide/KEY_DECISIONS.md`, `docs/guide/GLOSSARY.md`.
+- **Code:** `src/housing_model/blind.py` and `tests/test_blind.py`.
 - **Requirements:** `docs/challenge-requirements/status.yaml` (evidence for the validation requirement).
 - **Still to add when results exist:** the Audit tab, the policy document's limits section, the README.
 

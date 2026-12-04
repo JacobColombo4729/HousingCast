@@ -29,6 +29,7 @@ itself lives in `src/housing_model/`, with tests; the notebooks only call it.
 | [`22_revenue_arizona.ipynb`](22_revenue_arizona.ipynb) | Under Arizona's tax rules, how much do the added units pay back, to whom, and what does the public give up or get back per added unit? | What added units pay back under Arizona's tax rules |
 | [`23_terner_tucson.ipynb`](23_terner_tucson.ipynb) | How do HousingCast's Pima County results for halving fees and up to six units a lot compare with Terner's forecast for Tucson, and why do they differ? | A comparison for the paper and the Audit tab |
 | [`24_building_code_test.ipynb`](24_building_code_test.ipynb) | If Arizona's middle-housing law removes the commercial code's cost jump where it applies, do triplexes to sixplexes pay for themselves there? | A test of the triplex cost jump, not a forecast |
+| [`25_scottsdale_blind_test.ipynb`](25_scottsdale_blind_test.ipynb) | Does the model's ADU machinery, built only from Mesa and Tempe, predict how many ADUs Scottsdale added in its first year under Arizona's ADU law? | The blind test's prediction, fixed before anyone counts; results to come |
 
 **Every methodological choice is justified here.** When the model uses a method or setting, such as the
 baseline's window or cap, the notebook shows the data behind the choice, so a reader can check it.

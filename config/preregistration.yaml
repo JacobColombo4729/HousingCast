@@ -25,9 +25,9 @@ hypotheses:
 
   ADU-CHECK:
     claim: The cost engine, tuned only on Mesa and Tempe, predicts ADU permits in Arizona cities or years it has not seen.
-    test: To write before the check runs.
-    metric: To write before the check runs.
-    pass: null
+    test: Its first test is BLIND-SCOTTSDALE (below), Scottsdale's 2025 ADU and guest-house permits.
+    metric: As in BLIND-SCOTTSDALE.
+    pass: As in BLIND-SCOTTSDALE.
     rationale: The check is a check, not proof, because homeowners do not decide like developers (D-111).
     tier: Core
 
@@ -180,4 +180,60 @@ hypotheses:
       its record) because the 3-year average under-forecast statewide totals by about 21% in 2013-2020. Centring
       would remove the lean but missed high a quarter of the time; recent forecasts, made as building fell after
       2022, may balance it. A fair, written-down test decides instead of judgment.
+    tier: Core
+
+  BLIND-SCOTTSDALE:
+    claim: >-
+      The model's ADU machinery, tuned only on Mesa and Tempe, predicts how many ADU and guest-house permits Scottsdale
+      added in 2025, the first year Arizona's ADU law (HB 2720) covered it, over its 2022-2024 average.
+    written: 2026-12-04, by Claude for Jacob, before anyone on the team has opened a Scottsdale permit record; binding
+      once committed and confirmed in writing by Jack (review E1a). Scottsdale is the blind test; Phoenix (E1b) was
+      dropped because our notes had already seen its counts.
+    data: >-
+      City of Scottsdale, Building Permit Reports (eservices.scottsdaleaz.gov/bldgresources/BuildingPermit/Reports;
+      permits issued since 2022, at most three years per query). Jack pulls 2022-2024 now and holds back every row
+      dated 2025 or later until he has confirmed this committed entry. The reports name owners and addresses: the raw
+      file stays out of the repository, and only counts are recorded.
+    counting_rule: >-
+      Jack counts, without the model's prediction in front of him. A permit counts in the year of its issue date if
+      its permit type, work class or description names an accessory dwelling unit or a guest house, matched without
+      regard to case on "accessory dwelling", "ADU" as a whole word, "guest house", "guesthouse", "guest quarters" or
+      "casita", and it is for new construction or a conversion that creates one. Not counted: permits only for
+      trades (electrical, plumbing, mechanical, solar), pools, demolition, fences or walls; revisions, re-issues and
+      supplements of a permit already counted; and applied or withdrawn permits never issued. One permit counts once,
+      or as two if it states it creates both an attached and a detached unit. Records that cannot be decided are
+      listed apart and not counted; their number is reported, and the result is shown with them counted as well.
+    measure: >-
+      Added = the 2025 count minus the average of the 2022, 2023 and 2024 counts. ADUs and guest houses are counted
+      together because Scottsdale permitted guest houses before 2025 and ADUs from 2025 (R87), so some owners may
+      switch between them.
+    prediction: >-
+      Scottsdale's single-family homes, 89,425 (ACS 2020-2024, B25024: 72,886 detached and 16,539 attached), all
+      newly eligible under HB 2720 from January 1, 2025 (a city over 75,000; it permitted guest houses but not ADUs
+      before, R87). The uptake rate: adu_uptake, 1.7 a year per 1,000 newly eligible single-family homes once built up
+      (low 0.44, high 2.6; notebooks 3 and 6, from Mesa's and Tempe's first year), the central rate because Maricopa
+      County's typical ADU pays for itself in the model (+$13,977 a unit). The first year's share of that rate:
+      uptake_ramp_first_year_share, 0.25 (0.15 to 0.35; notebook 6). The two are drawn together 10,000 times (seed
+      20261216, triangles from low, central and high; housing_model.blind.predict_added_adus;
+      notebooks/25_scottsdale_blind_test.ipynb). 2025 (the test): middle 34.9 added permits, 80% range 20.3 to 50.8
+      (38.0 with every input central). 2026 (a labelled check only, at year two's share of the ramp): middle 71.5,
+      80% range 42.7 to 97.1, compared with 2026's pace to date.
+    law_did_nothing: >-
+      Zero added, with the baseline years' own spread: the 2022, 2023 and 2024 counts' lowest and highest minus their
+      average, and their standard deviation, reported beside the result once Jack has the 2022-2024 counts.
+    pass: >-
+      Pass if the actual added count is inside the 80% range, 20.3 to 50.8. Zero, the "law did nothing" value, is
+      below that range, so a pass also rules it out. The result is reported whichever way it comes out, beside the
+      baseline years' spread; a pass that also sits inside that spread is reported as such.
+    known_before: >-
+      Mesa's and Tempe's 2025 ADU rise (about 0.44 a year per 1,000 single-family homes), from which the uptake rate
+      was built, and the two first-year shares (0.15, 0.35) were in notebooks 3 and 6. Nothing from Scottsdale's
+      permits: no Scottsdale permit file is in the repository or in data/raw/, and the Evidence tab reads only Mesa's
+      and Tempe's files.
+    to_confirm_before_commit: >-
+      R87 to R89 (Scottsdale's Planning Commission report for Ordinance 4652 and its ADU and guest-house pages) were
+      found with AI and need a person's check (D-112). Ordinance 4687, adopted September 30, 2025 to comply with HB
+      2928, also "allows accessory dwelling units" (R88): if Scottsdale did not issue ADU permits until then, 2025 had
+      less than a full first year and this prediction runs high. That is recorded here before the data, and the
+      prediction is not changed for it. Guest houses built after January 1, 2025 need a deed restriction (R89).
     tier: Core
