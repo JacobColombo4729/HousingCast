@@ -106,9 +106,5 @@ venv/
 .DS_Store
 node_modules/
 
-# National-data states (no state pack): generated from data/raw/ by scripts/build_rough_states.sh,
-# about 8 MB, so not committed; the Simulator loads a state's file only when it is picked.
-# New Mexico's two files are committed, so a fresh clone can open one national-data state (D-169).
-design/mockups/v5/data/rough/*
-!design/mockups/v5/data/rough/NM.js
-!design/mockups/v5/data/rough/state_nm.js
+# National-data states (every state but Arizona): built from data/raw/ by scripts/build_rough_states.sh and
+# committed, about 13 MB, so a fresh clone opens every state; the Simulator loads a state's file only when it is picked.

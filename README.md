@@ -7,7 +7,7 @@ A forecasting tool for state and local policymakers, advocates and builders. It 
 - **Baseline:** each county's housing units permitted under current law, held at its average of the last three years (the method that missed least when tested on every U.S. county, 2009-2020), with a range from its past misses.
 - **Scenarios implemented (three of the five):** Accessory Dwelling Units, Missing Middle (2 to 6 units per lot) and Development Fee Reduction (50% of a $50,000 benchmark). Not implemented: Transit-Oriented Density and Parking Requirement Reduction.
 - **How:** for each county, what a typical new house, ADU and 2-6 unit building costs to build and is worth decides whether it pays for itself; uptake rates from past reforms (Mesa, Tempe, California, Minneapolis, Portland, Seattle) and a supply response measured from every U.S. county's permits and builder margins (notebook 21) turn that into added units permitted. Every assumption, its source and its range is in `config/parameters.yaml`.
-- **States:** Arizona in full, with its state laws and local data; every other state and DC from national data alone. New Mexico's results ship with the repository as the national-data example; `bash scripts/build_rough_states.sh` builds the rest.
+- **States:** Arizona in full, with its state laws and local data; every other state and DC from national data alone. Every state's results ship with the repository; `bash scripts/build_rough_states.sh` rebuilds them.
 - **Screens:** Home, Research (results, methods and outliers), Simulator (map and dials), Pro Forma (one county's typical project, line by line), Evidence and About.
 
 ## Command contract
