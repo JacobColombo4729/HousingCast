@@ -100,6 +100,20 @@ class CleanNotebookTests(unittest.TestCase):
                 self.assertTrue(found[0].endswith("?"))
                 self.assertEqual(found[0].count("?"), 1)
 
+    # Research's Appendix C shows each notebook's question as it is written in the notebook, and lists every notebook.
+    def test_appendix_c_matches_notebooks(self):
+        with open(os.path.join(ROOT, "design", "mockups", "v5", "js", "research.js"), encoding="utf-8") as f:
+            page = f.read()
+        block = page[page.index("const FINDINGS = ["):]
+        block = block[:block.index("]];") + 3]
+        rows = json.loads(block[block.index("["):].rstrip(";"))
+        listed = {row[1]: row[3] for row in rows}
+        for name, nb in notebooks():
+            with self.subTest(notebook=name):
+                question = re.search(r"^\*\*Question\.\*\* (.+)$", "".join(nb["cells"][0]["source"]), re.M).group(1).strip()
+                self.assertEqual(listed.get(name), question, "rerun the Appendix C update: the question differs from the notebook's")
+        self.assertEqual(len(rows), len(notebooks()))
+
     # Saved outputs hold no personal data. Some public permit records name owners and addresses; a table
     # printed from one would copy them into the repository for good.
     def test_outputs_hold_no_personal_data(self):

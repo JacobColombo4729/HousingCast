@@ -309,7 +309,7 @@ const POLICY = (function(){
           <svg id="azmap" viewBox="0 0 520 560" role="img" aria-label="State map: counties shaded by housing units permitted, under the policy scenario and unit chosen above"></svg>
           <div class="tip" id="maptip"></div>
           <p class="foot" id="maptypical" style="margin:10px 0 0"></p>
-          <p class="foot" id="mapsource" style="margin:10px 0 0">Sources: Census Building Permits Survey; American Community Survey; Survey of Construction; FHFA land prices; Home Mortgage Disclosure Act records. <a href="#research/how">How we calculated these numbers</a> · <a href="#research/outliers">How we handled outliers</a> · <a href="#" class="histlink" aria-controls="history">How well does this baseline forecast?</a></p>
+          <p class="foot" id="mapsource" style="margin:10px 0 0">Sources: Census Building Permits Survey; American Community Survey; Survey of Construction; FHFA land prices; Home Mortgage Disclosure Act records. <a href="#research/how">How we calculated these numbers</a> · <a href="#research/outliers">How we handled outliers</a> · <a href="#research/app-notebooks">Where each assumption comes from</a> · <a href="#" class="histlink" aria-controls="history">How well does this baseline forecast?</a></p>
         </div>
         <div class="card ty" id="thisyear" aria-live="polite"></div>
       </div>
@@ -360,7 +360,7 @@ const POLICY = (function(){
     return {base, added, total: base+added, sf: C.sf_homes};
   }
   /** The value shaded for county c in year y: per 1,000 single-family homes (Total, Net) or percent of current law (Percent). */
-  // Small counties are judged by their Census permits in 2025, the last Census year.
+  // Small counties are evaluated by their Census permits in 2025, the last Census year.
   const RECENT = [LAST_HIST];
   /** County c's Census permits in 2025. */
   const recentAvg = c => d3.mean(RECENT, y=>st().counties[c].permits[M.yi(y)]);
@@ -780,7 +780,7 @@ const POLICY = (function(){
         : " Past forecasts overshot more often than they fell short, so the simulations lean lower than the forecast itself.") : ""}</li>`,
       b.national ? `<li><b>Sensitive to the method.</b> With the national method (each county's last three years held steady) the middle is about ${k(b.national)}; ${esc(b.name)}'s own method forecast its counties best of the five tested.</li>` : "",
       b.recordNote ? `<li><b>Against the record.</b> ${esc(b.recordNote)}</li>` : "",
-      `<li><b>A yardstick for policy.</b> Any reform can be judged by how many units it adds on top of this baseline.</li>`];
+      `<li><b>A yardstick for policy.</b> Every reform is compared with this baseline: what it adds on top.</li>`];
     const top = `<h3 class="brief-title">${esc(b.name)} housing permits: five-year baseline, ${O}-${END}</h3>
       <div class="brief-lead">If ${esc(b.name)}'s housing rules stay as they are, we project about <b>${k(b.five)}</b> housing units permitted in ${O}-${END}, with a likely range of <b>${k(b.low5)} to ${k(b.high5)}</b>.</div>
       <ul class="brief-list">${items.join("")}</ul>`;

@@ -15,8 +15,8 @@ RENDER.home = function(){
   const SHORT = {fee:"Fee cut", mid:"2 to 6 units per lot", adu:"ADUs"}, NOUN = {fee:"fee cut", mid:"2-6 unit reform", adu:"ADU reform"};
   const money = v => v>=1e9 ? "$"+(v/1e9).toFixed(1)+" billion" : "$"+fmt0(Math.round(v/1000)*1000);
   const S = R ? Object.fromEntries(R.scenarios.map(s=>[s.key,s])) : {}, keys = R ? R.scenarios.map(s=>s.key) : [];
-  // The judging rules (docs/guide/CORE_QUESTION.md): a reform leads only if its low estimate beats every other's central.
-  const leader = keys.find(k => keys.every(j => j===k || S[k].low > S[j].central));
+  // The ranking rules (docs/guide/CORE_QUESTION.md): a reform leads only if its low estimate beats every other's central.
+  const group = R ? leadGroup(S, keys) : [], leader = group.length === 1 ? group[0] : null;
   const byHomes = [...keys].sort((a,b)=>S[b].central-S[a].central);
   // The fee cut's money (review M2): every new unit gets the cut and few are added, so its cost per added unit is large;
   // shown with its 80% range from the simulation, and at published supply responses where the state lists them.
@@ -33,7 +33,8 @@ RENDER.home = function(){
   const verdict = !R ? "" : `<ul class="hp-points">
       <li><b>Most added units:</b> ${leader
         ? `the ${NOUN[leader]}. Even its low estimate is above every other reform's middle.`
-        : `no clear winner. The ${NOUN[byHomes[0]]} adds the most at the middle, but its range overlaps the ${NOUN[byHomes[1]]}'s too much to call it.`}</li>` +
+        : group.length === 2 ? `the ${NOUN[group[0]]} and the ${NOUN[group[1]]} tie. Both add clearly more than the ${keys.filter(x=>!group.includes(x)).map(x=>NOUN[x]).join(" and the ")}, but their ranges overlap too much to rank them; the ${NOUN[group[0]]} adds the most at the middle.`
+        : `no clear winner. The ${NOUN[byHomes[0]]} adds the most at the middle, but the three ranges overlap too much to call it.`}</li>` +
     (S.fee && S.fee.net_per_extra_home > 0 ? `
 
       <li><b>Cost to the public:</b> ${pays.length ? `the ${pays.map(x=>NOUN[x]).join(" and the ")} pay${pays.length>1?"":"s"} the public back. ` : ""}The fee cut gives ${money(cut)} to every new unit, but only about 1 in ${oneIn} is a unit that would not be built otherwise. So cities forgo about ${mil(S.fee.net_per_extra_home)} in fees for each added unit${feeRange ? ` (80% range ${mil(feeRange.p10)} to ${mil(feeRange.p90)})` : ""}: money that moves to builders, landowners and buyers, which city budgets must replace.</li>` : "") +
@@ -86,7 +87,7 @@ RENDER.home = function(){
     <h2 style="margin:4px 0 6px">Three reforms, each against current law ${REAL}</h2>
     <p class="sub" style="max-width:820px">Under current law ${esc(D.name)} permits about ${fmt0(r50(base))} housing units a year (a typical year's range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}). ${esc(M.recordNote())} Each reform is the challenge's scenario as written; they are compared, not added together.</p>
     <div class="grid cols3" style="margin-top:14px">${byHomes.map(k=>card(S[k])).join("")}</div>
-    <div class="card hp-verdict"><div class="kicker">Which delivers the most?</div>${verdict}<p class="foot" style="margin:6px 0 0"><a href="#research/results">How the reforms are judged</a></p></div>
+    <div class="card hp-verdict"><div class="kicker">Which delivers the most?</div>${verdict}<p class="foot" style="margin:6px 0 0"><a href="#research/results">How we decide which reform leads</a></p></div>
   </section>` : ""}
 
   <section>
@@ -108,7 +109,7 @@ RENDER.home = function(){
       <div class="step"><h3>Response</h3><p>A saving becomes added units through a supply response measured from every U.S. county's permits and builder margins; a newly legal housing type through uptake rates seen after real reforms, built up over the first years.</p></div>
     </div>
     <div class="card" style="margin-top:18px;text-align:center;font-family:var(--serif);font-size:19px">added units = <span style="color:var(--data)">units under current law</span> × <span style="color:var(--accent)">response</span> × <span style="color:var(--checked)">saving ÷ price</span> &nbsp;·&nbsp; or &nbsp;<span style="color:var(--data)">newly eligible lots</span> × <span style="color:var(--accent)">uptake</span></div>
-    <p class="foot" style="margin:12px 0 0">The details, in the Research paper's appendix: <a href="#research/how">how each number is calculated</a> (Appendix A) and <a href="#research/outliers">how we handled outliers and data problems</a> (Appendix B).</p>
+    <p class="foot" style="margin:12px 0 0">The details, in the Research paper's appendix: <a href="#research/how">how each number is calculated</a> (Appendix A) and <a href="#research/outliers">how we handled outliers and data problems</a> (Appendix B), and <a href="#research/app-notebooks">the notebook behind each assumption</a> (Appendix C).</p>
   </section>
 
   <section>
@@ -136,7 +137,7 @@ RENDER.audit = function(){
     ["For the developer", "The likelihood that a project pencils, parcel by parcel.", "How much the reform changes whether a typical project pays for itself, in dollars per unit: the pro forma behind <i>Does it pencil?</i>, the <i>Gap to break-even</i> and the <i>Drivers</i> (the law, the fees or the economics)."],
     ["Where", "City profiles built with local research partners (more than 20 jurisdictions; Tucson in Arizona).", "Any state from free public data, aggregated to the state as the challenge asks; answered in full for Arizona."],
     ["What gets built", "Multifamily market-rate units (two-bedroom apartments).", "ADUs and 2-6 unit buildings by homeowners and small builders, and the fee cut across building types."],
-    ["How sure", "A forecast under three economic conditions.", "A range for every figure with the input that moves it most, judged by written rules: a reform leads only if its low estimate beats every other's central one, and never on units alone."]];
+    ["How sure", "A forecast under three economic conditions.", "A range for every figure with the input that moves it most, compared by rules set in advance: a reform is ahead of another only if its low estimate beats the other's middle, and never on units alone."]];
   // Review E3 (notebook 23): Pima County's results, every input central, from the model's county results.
   const PC = window.SCENARIOS && window.SCENARIOS.states["04"] && window.SCENARIOS.states["04"].counties["04019"];
   const pct = (v, b) => b > 0 ? (v / b * 100).toFixed(1) + "%" : "–";

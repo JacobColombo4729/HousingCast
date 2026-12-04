@@ -14,7 +14,7 @@ Where each input comes from (notebook 5, D-119):
   fees          the challenge's benchmark from the state pack's fee_cut settings (one setting);
   soft costs and the margin a builder needs come from config/parameters.yaml.
 
-Whether a project pays for itself is judged by who builds it (D-128): the room it leaves for fees, soft
+Whether a project pays for itself is tested with each builder's costs and the return that builder needs (D-128): the room it leaves for fees, soft
 costs and return, in dollars per home. The old new-home premium (new_home_premium) is kept only for the
 design mockups; the cost engine does not use it.
 

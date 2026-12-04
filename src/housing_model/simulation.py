@@ -6,7 +6,7 @@ each reform's 10th, 50th and 90th percentiles over the runs are its range and mi
 
   measured inputs   a normal curve with the published estimate and interval (the supply response,
                     notebook 21: 0.43, 90% interval 0.32 to 0.54);
-  judgment inputs   a triangle from the parameter's low, central (the peak) and high values;
+  inputs we set     a triangle from the parameter's low, central (the peak) and high values;
   the baseline      one of every state's past five-year forecasts' actual-over-forecast ratios for its
                     total (review M1), drawn at random, so the fee cut carries the baseline's own miss.
 
@@ -40,7 +40,7 @@ def normal(rng, setting, interval, n):
 
 
 def triangle(rng, setting, n):
-    """Draw a judgment input from a triangle: lowest at low, peak at the central value, highest at high.
+    """Draw an input we set (config: judgment) from a triangle: lowest at low, peak at the central value, highest at high.
 
     Args:
         rng: A numpy Generator.
@@ -87,7 +87,7 @@ def uptake_runs(eligible, room, case, rate, low_rate, ramp_sum, horizon):
 
     Args:
         eligible: Eligible single-family homes per county (array).
-        room: {case label: array of each county's room after costs in that case} (NaN: cannot be judged).
+        room: {case label: array of each county's room after costs in that case} (NaN: no result, the county lacks the data to test it).
         case: Each run's case label (nearest()).
         rate: Each run's uptake rate per 1,000 (array).
         low_rate: The low rate (fixed).
