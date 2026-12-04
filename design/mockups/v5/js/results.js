@@ -18,7 +18,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
   el.innerHTML = `<section>
     <h2>Results: the cash value of three reforms ${REAL}</h2>
     <p class="dek">Three of the challenge’s five benchmark reforms, applied to each state’s current law.</p>
-    <p class="dek">Added units permitted over five years (2026-2030) against current law, by the model (notebook 12). The ranges run from the low to the high setting of every assumption at once. Built ${esc(S.built)} from commit ${esc(S.commit)}.</p>
+    <p class="dek">Added units permitted over five years (2026-2030) against current law, by the model (notebook 12). Each figure is the middle of 10,000 simulated runs that draw every uncertain input at once; each range covers the middle 80% of them. Built ${esc(S.built)} from commit ${esc(S.commit)}.</p>
     <div class="subnav" id="${IDP}-state"></div>
     <div class="grid cols3" id="${IDP}-cards" style="margin-top:16px"></div>
     <p class="dek" id="${IDP}-rank" style="margin-top:12px"></p>
@@ -66,7 +66,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
     // The fee cut's added units also pay the half of the fee left after the cut (netted in its public cost), counted here as
     // the zoning reforms' fees are, so every card's "paid back" means the same thing (review M2).
     const stillPaid = s.key === "fee" && st && st.fee ? (st.fee.benchmark - st.fee.benchmark * st.fee.cut) * s.central : 0;
-    const paidBack = s.revenue + stillPaid;
+    const back = paidBack(s, st);
     const parts = [s.construction_tax > 0 && "construction sales tax", "property tax", (s.fees_paid > 0 || stillPaid > 0) && (stillPaid > 0 ? "the fees still paid" : "city fees")].filter(Boolean).join(", ");
     const net = s.net_per_extra_home == null ? "" : s.net_per_extra_home > 0
       ? `about ${money(Math.round(s.net_per_extra_home / 1000) * 1000)} per added unit` +
@@ -84,10 +84,10 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
       <div class="dek">Range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</div>
       ${s.key === "fee"
         ? `<p><b>Public cost:</b> fees cities forgo, ${forgone}</p>
-      <p><b>Paid back within five years:</b> ${big(paidBack)} (${parts}), about ${money(Math.round(paidBack / s.central / 100) * 100)} per added unit</p>
+      <p><b>Paid back within five years:</b> ${big(back)} (${parts}), about ${money(Math.round(back / s.central / 100) * 100)} per added unit</p>
       <p><b>Net to the public:</b> city fees forgone, ${net}. It is large because most of the cut goes to units that would be built anyway, and it does not depend on the fee level.</p>`
         : `<p><b>Public cost:</b> ${cost}</p>
-      <p><b>Paid back within five years:</b> ${big(s.revenue)} (${parts})</p>
+      <p><b>Paid back within five years:</b> ${big(back)} (${parts})</p>
       <p><b>Net to the public:</b> ${net}</p>`}
       ${s.key === "fee" && spendingScale(st, s.net_per_extra_home, stateName) ? `<p class="dek"><b>For scale:</b> ${spendingScale(st, s.net_per_extra_home, stateName)}</p>` : ""}
       <p><b>Property taxes added back:</b> at least ${big(s.taxes_a_year)} a year once built</p>

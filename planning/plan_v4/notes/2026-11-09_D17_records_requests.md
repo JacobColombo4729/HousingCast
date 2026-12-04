@@ -45,7 +45,7 @@ These three cities do not publish usable ADU permit histories (see [the D17 find
 
 ## 2. City of Tucson
 
-**Submit via:** email to **cot-prr@tucsonaz.gov**, in the body of the email or using the City's [fillable request form](https://www.tucsonaz.gov/files/sharedassets/public/v/1/clerks/documents/records/fillable_public_records_request_form.pdf). By mail: City Clerk's Office, P.O. Box 27210, Tucson, AZ 85726-7210. Phone: (520) 791-4213.
+**Submit via:** email to the address on the City Clerk's public records page, in the body of the email or using the City's [fillable request form](https://www.tucsonaz.gov/files/sharedassets/public/v/1/clerks/documents/records/fillable_public_records_request_form.pdf). By mail: City Clerk's Office, P.O. Box 27210, Tucson, AZ 85726-7210. Phone: (520) 791-4213.
 
 > **Subject:** Public records request: casita / ADU permit data, 2015 to present
 >
@@ -67,7 +67,7 @@ These three cities do not publish usable ADU permit histories (see [the D17 find
 
 ## 3. Town of Queen Creek
 
-**Submit via:** the Town's [public records request portal](https://www.queencreekaz.gov/government/town-clerk/public-records-requests) (general records). Questions: TownClerk@QueenCreekAZ.gov.
+**Submit via:** the Town's [public records request portal](https://www.queencreekaz.gov/government/town-clerk/public-records-requests) (general records). Questions: the address on the City Clerk's public records page.
 
 > **Subject:** Public records request: accessory dwelling unit / casita permit data
 >

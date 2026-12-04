@@ -125,6 +125,14 @@ const metroCounties = (ST, g) => Object.values((ST && ST.counties) || {}).filter
 // The ranking rules (docs/guide/CORE_QUESTION.md, Research 4.6): one reform is clearly ahead of another when its low
 // estimate of added units is above the other's middle. The leading group is every reform no other is clearly ahead
 // of, largest middle first: one reform is a clear leader, two tie for the lead, all three means no clear leader.
+// What a reform's added units pay back within five years: taxes plus the fees they pay. For the fee cut that includes
+// the half of the fee each added unit still pays, which the model keeps apart from its tax revenue, so every page's
+// "paid back" means the same thing (Home, the Simulator's cards, Research Table 6).
+function paidBack(s, ST){
+  const still = s.key === "fee" && ST && ST.fee ? (ST.fee.benchmark - ST.fee.benchmark * ST.fee.cut) * s.central : 0;
+  return s.revenue + still;
+}
+
 function leadGroup(S, keys){
   return keys.filter(x => !keys.some(y => y !== x && S[y].low > S[x].central)).sort((a, b) => S[b].central - S[a].central);
 }
