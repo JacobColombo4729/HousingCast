@@ -108,3 +108,6 @@ node_modules/
 
 # National-data states (every state but Arizona): built from data/raw/ by scripts/build_rough_states.sh and
 # committed, about 13 MB, so a fresh clone opens every state; the Simulator loads a state's file only when it is picked.
+
+# Blind-test counts: counts only, hand-entered from public permit reports (config/blind/README.md)
+!config/blind/*.csv

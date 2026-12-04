@@ -21,8 +21,10 @@ agents:
       - config/states/
       - config/reform_events.yaml
       - config/preregistration.yaml
+      - config/blind/
       - config/parameters.yaml
       - notebooks/
+      - docs/BLIND_TEST_CITY_SCREEN.md
       - docs/MODEL_AND_ASSUMPTIONS.md
       - docs/POLICY_SCENARIO_COMPARISON.md
       - docs/templates/
