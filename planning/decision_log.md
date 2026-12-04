@@ -1387,6 +1387,15 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Open:** the notebooks still compare Arizona with New Mexico in places; refreshed with the notebook findings (queue). How far off national data alone may be: queue, "Arizona on national data alone".
 - **Where:** `config/states/NM.yaml` (removed), `.gitignore`, `scripts/rebuild.sh`, `scripts/build_docs.py`, `scripts/build_rough_states.sh`, `design/build_dashboard_data.py` (national-method coverage), `load.js`, `policy.js`, `research.js`, `results.js`, `pages.js`, `docs/templates/`, `README.md`, `design/README.md`, `src/housing_model/settings.py`, `docs/challenge-requirements/status.yaml` (JUDGE-P4), `tests/test_settings.py`, `tests/test_one_run.py`.
 
+
+### D-170 · The national method's statewide bands are centred on the forecast (pre-registered band test)
+- **Date:** 2026-12-03 · **Decided by:** Jacob, by a rule committed before the test (`config/preregistration.yaml`, BAND-TEST, commit 4e8a5bc)
+- **Why:** the national method's statewide bands ran mostly upward (California about 5% below the forecast and 50% above; Texas's top above its record), because the 3-year average under-forecast statewide totals by about 21% in 2013-2020 and the band applied the raw misses around an unadjusted forecast. The simulation already divides the misses by their median; the displayed band did not.
+- **Also considered and not taken:** switching the national method to the fading trend. On forecasts made 2013-2020 it misses slightly less across every county (0.397 against 0.412), but the 3-year average wins on the rule written in advance (from 2009: 0.459 against 0.479) and clearly since COVID (0.347 against 0.413), so it stays (D-143). Arizona keeps the fading trend (D-157).
+- **Decision:** three ways to draw the band around the same forecast were scored year by year, every state's total, starting years 2018-2024 (1,275 checks): today's band 66.0%, centred 71.8%, today's plus recent forecasts 68.4%, against an 80% target. The centred band was closest, so every state on the national method now has its five-year and yearly statewide bands centred on the forecast (`baseline.for_state`). Arizona, on its own method, keeps raw misses (their median is 0.98, so centring would barely move it). County bands are unchanged.
+- **What changed in the numbers:** none of the forecasts or reform results. National-data states' bands: California 83,240 to 131,272 a year around 105,720 (was 100,461 to 158,431); Texas 175,409 to 276,627 (was 211,699 to 333,858), still about 4% above its 2021 record of 265,955. On five-year totals, which did not decide, the centred band held 113 of 153 against 124 of 153. All three bands held under 80% year by year.
+- **Disclosure:** a change made after seeing results (F4).
+- **Where:** `src/housing_model/baseline.py` (band_test, partial_yearly_forecasts, range_coverage's centred option, for_state), `design/build_dashboard_data.py` (range checks), `notebooks/01_permits_baseline.ipynb` (the band test section and findings), `research.js` (7.1), `tests/test_baseline.py`.
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

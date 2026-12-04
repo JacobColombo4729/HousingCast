@@ -36,7 +36,7 @@ Jack's answers and Jacob's decisions, December 3. Jacob decided: the honesty lin
 
 1. **Honesty lines (W5).** *Done 2026-12-03.* Home and the paper's conclusion: each reform adds only 0.4-2.4% to what Arizona builds anyway, and our own tests say the estimates are probably low. Figures read from the data.
 2. **Fee card leads with the net figure** *Done 2026-12-03.* (about $1.2 million of city fees forgone per added unit); the payback moves into the detail.
-3. **S1: national-data states.** *Done 2026-12-03 (`review/s1-national-states`): the reform cards, chart, bracket and rankings are hidden outside Arizona; the map keeps every view, labelled national data (Jacob, for Jack to review); the county table drops the reform columns; sanity check found the yearly range runs mostly upward (low about 5% under the middle, high about 50% over) and in Texas tops its record (333,900 a year against 265,955 in 2021): to discuss with Jack.* Every state but Arizona shows its baseline and whether a typical project pays, labelled "national data only"; reform verdicts (units added, rankings) hidden. One switch. Then check 2-3 states' baselines against their actual permits.
+3. **S1: national-data states.** *Done 2026-12-03 (`review/s1-national-states`): the reform cards, chart, bracket and rankings are hidden outside Arizona; the map keeps every view, labelled national data (Jacob, for Jack to review); the county table drops the reform columns; sanity check found the yearly range runs mostly upward (low about 5% under the middle, high about 50% over) and in Texas tops its record (333,900 a year against 265,955 in 2021): to discuss with Jack.* *Band test done 2026-12-03 (D-170): the national bands are now centred; Texas's top is still about 4% above its record.* Every state but Arizona shows its baseline and whether a typical project pays, labelled "national data only"; reform verdicts (units added, rankings) hidden. One switch. Then check 2-3 states' baselines against their actual permits.
 4. **Payback, one definition.** *Done 2026-12-03.* Home ($200.9 million: taxes plus the $25,000 fee each added unit still pays) and Table 6 ($84.1 million: taxes only) use the same definition everywhere.
 5. **Home's range sentence:** *Done 2026-12-03.* "low to high setting of every assumption" becomes the 10,000-run simulation.
 6. **ADU card line:** *Done 2026-12-03.* the typical newly allowed lot (towns of 75,000 or fewer), weighted by those lots, so it does not seem to contradict Maricopa's +$14,000.
@@ -48,10 +48,12 @@ Jack's answers and Jacob's decisions, December 3. Jacob decided: the honesty lin
 
 **Next (by December 4-6):**
 
+0. **Rebuild every national-data state** with `bash scripts/build_rough_states.sh` (Jacob; their bands changed with D-170; only New Mexico's files are committed).
+
 12. **E1a: the Scottsdale predictions file** (due December 4): ADU and guest-house permits combined; baseline 2022-24, test year 2025, 2026 a labelled check; low, middle and high (80%) for the added count; the "law did nothing" prediction; the pass mark; county-to-Scottsdale steps (eligible lots, uptake, ramp) each sourced; Ordinance 4687; the exact rule for which permits count. Jack pulls Scottsdale's Building Permit Reports and holds back 2025 onward until he confirms.
 13. **E1c** (read-only re-screen of the other covered cities) and **E1d** (write the ZIP test's rules; build only if time allows).
 14. **Audit tab content:** rerun commands, the run stamp, which notebook makes which figure; replaces "Full audit coming soon".
-15. **F4 appendix:** list the changes made after seeing results, including the switch to the simulation and the range rebuild.
+15. **F4 appendix:** list the changes made after seeing results, including the switch to the simulation, the range rebuild, and the national bands centred by the pre-registered band test (D-170).
 16. **K5:** confirm no noncommercial-only data ships (Mesa's and Tempe's terms are "to confirm").
 17. **F1 (if it fits):** a labelled second column halving Arizona's actual fees beside the $50,000 benchmark; otherwise a sentence and a next-steps entry.
 18. **Next steps page:** parking minimums (P1), and whatever placeholders the call moves there.
