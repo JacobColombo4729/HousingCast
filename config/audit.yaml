@@ -1,0 +1,110 @@
+# The Audit tab's test suite: which category each test file and repository check belongs to (D-172).
+#
+# scripts/audit_tests.py reads this file to list every test, run them and save the results the Audit tab shows.
+# Every test module in tests/ must appear exactly once (tests/test_audit_tests.py checks it). A repository check is one
+# of the commands scripts/test.sh runs after the unit tests. "slow" tests are left out of Run all and run with their
+# category's own button.
+#
+# Fields
+#   id        a short key, used in the page's addresses and buttons
+#   name      the category's name on the Audit tab
+#   intro     one sentence on what the category checks
+#   modules   test files (tests/<module>.py) in this category
+#   checks    repository checks in this category: a key, a name, and the command scripts/test.sh runs
+# and, after the categories, `titles`: the short heading shown above each test file's tests (plain words, no decision numbers).
+
+categories:
+  - id: model
+    name: Model
+    intro: "The model's arithmetic, worked by hand in small examples: the baseline forecast, each typical project, the reforms, the simulation and what added units pay back."
+    modules: [test_baseline, test_projects, test_scenarios, test_simulation, test_revenue, test_fees, test_building_code,
+              test_proforma, test_supply_curve, test_assemble, test_metro, test_local_layer, test_settings]
+
+  - id: consistency
+    name: Consistency
+    intro: "Every page, table and document shows numbers from the same model run, and the Simulator's dials give exactly the model's results."
+    modules: [test_one_run, test_dials]
+
+  - id: blind-test
+    name: Blind test preset
+    intro: "The tests whose rules were committed before their data were seen, such as the Scottsdale blind test and leaving one precedent out."
+    modules: [test_blind, test_holdout]
+
+  - id: data
+    name: Data and provenance
+    intro: "Each downloaded dataset is read into the right place, year and count, and the lists of data sources and references are complete and current."
+    modules: [test_adu_permits, test_census_permits, test_fhfa_land, test_soc, test_build_provenance, test_build_references]
+    checks:
+      - {key: provenance, name: The data provenance table matches the dataset list and download log, command: [scripts/build_provenance.py, --check]}
+      - {key: references, name: The reference list is complete and printed the same way in every view, command: [scripts/build_references.py, --check]}
+
+  - id: notebooks
+    name: Notebooks
+    intro: "The analysis notebooks hold no model logic and no personal data, read no blind-test records, and run top to bottom. Rerunning all 25 takes several minutes."
+    modules: [test_notebooks, test_figures]
+    slow: [test_notebooks.RunTests]
+
+  - id: site
+    name: Site and documents
+    intro: "What the dashboard and the written documents say, and the local server that shows them, which answers only this computer."
+    modules: [test_serve_dashboard, test_wording, test_cost_range, test_typical_label, test_audit_tests]
+
+  - id: requirements
+    name: Challenge requirements
+    intro: "One test for every challenge requirement that can be checked automatically, plus the tracker that records where each one stands."
+    modules: [test_challenge_requirements, test_check_requirements, test_summarize_tests]
+    checks:
+      - {key: requirements, name: The challenge-requirements pages match the tracking files, command: [scripts/checks/check_requirements.py, --check]}
+
+  - id: repository
+    name: Repository rules
+    intro: "The rules the code itself must follow: documented functions, no edits to locked or template files, every dependency listed and permissively licensed, and complete AI reviews."
+    modules: [test_agent_schedule, test_check_comment_only, test_check_reviews, test_check_sbom, test_check_template,
+              test_locked_files, test_dependencies]
+    checks:
+      - {key: style, name: Every Python function is documented (ruff), command: [-m, ruff, check, --quiet, .]}
+      - {key: locked, name: No locked file has changed, command: [scripts/checks/check_locked_files.py]}
+      - {key: reviews, name: Every AI review file is complete, command: [scripts/checks/check_reviews.py]}
+      - {key: template, name: The starter template's files keep what they must, command: [scripts/checks/check_template.py]}
+
+titles:
+  test_baseline: The baseline forecast
+  test_projects: Typical projects
+  test_scenarios: Reform arithmetic
+  test_simulation: The simulation's draws and ranges
+  test_revenue: Revenue to state and local governments
+  test_fees: City and ADU fees
+  test_building_code: The building-code test
+  test_proforma: The pro forma
+  test_supply_curve: The measured supply response
+  test_assemble: Putting the results together
+  test_metro: Grouping counties by metro size
+  test_local_layer: Each state's own evidence
+  test_settings: State settings and shared assumptions
+  test_one_run: One model run behind every number
+  test_dials: The Simulator's dials
+  test_blind: The Scottsdale blind test
+  test_holdout: Leaving one precedent out
+  test_adu_permits: Sorting Arizona permits into new ADUs
+  test_census_permits: Reading Census building permits
+  test_fhfa_land: Reading FHFA land prices
+  test_soc: Reading the Survey of Construction
+  test_build_provenance: The data provenance table
+  test_build_references: The reference list
+  test_notebooks: Clean, runnable notebooks
+  test_figures: The figures' shared look
+  test_serve_dashboard: The local server
+  test_wording: Wording on pages and documents
+  test_cost_range: Ranges shown with costs
+  test_typical_label: How typical projects are labeled
+  test_audit_tests: This test suite
+  test_challenge_requirements: One test per challenge requirement
+  test_check_requirements: The requirements tracker
+  test_summarize_tests: The end-of-run summary
+  test_agent_schedule: AI reviewer schedule and file owners
+  test_check_comment_only: The comment-only check
+  test_check_reviews: The AI review check
+  test_check_sbom: The software bill of materials check
+  test_check_template: The starter-template check
+  test_locked_files: The locked-file check
+  test_dependencies: Listed dependencies

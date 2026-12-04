@@ -1,0 +1,486 @@
+"""List, run and save the results of the Audit tab's test suite: every unit test and every repository check.
+
+Background: the dashboard's Audit tab lets a reader rerun the project's own tests, grouped into the
+categories in config/audit.yaml. This script is the only thing the tab runs. It lists the tests (with a
+one-line name and the comment that explains each), runs a chosen scope and prints one line of JSON per
+result as each finishes, so the page can show progress. It also saves the list of tests (never results) to
+the dashboard's data folder, so the tab can show every test before anything runs, even without the local
+server. With --record it also keeps the latest result of every test in a small results file, stamped with the
+commit and date of each run; the Audit tab shows that file and offers it for download (D-172).
+
+Usage:
+    python scripts/audit_tests.py --list                          the catalog, as JSON
+    python scripts/audit_tests.py --run all                       every test and check except the slow ones
+    python scripts/audit_tests.py --run category:model            one category (its slow tests excepted)
+    python scripts/audit_tests.py --run slow:notebooks            a category's slow tests (rerunning the notebooks)
+    python scripts/audit_tests.py --run test:test_fees.FeeTests.test_flat   one test; check:style runs one check
+    python scripts/audit_tests.py --save                          save the list of tests to design/mockups/v5/data/audit.js
+    python scripts/audit_tests.py --run all --record              also record the results in design/mockups/v5/data/audit_results.js
+
+Each result line is {"type": "result", "id", "status" (passed, failed or skipped), "seconds", "reason"}.
+The first line ({"type": "start"}) gives the ids about to run, the commit and the time; the last ({"type": "end"})
+the totals.
+Run it with the project's Python (.venv/bin/python after scripts/setup.sh), as scripts/test.sh does.
+"""
+import argparse
+import ast
+import datetime
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import traceback
+import unittest
+
+import yaml
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TESTS = os.path.join(ROOT, "tests")
+CONFIG = os.path.join(ROOT, "config", "audit.yaml")
+SAVED = os.path.join(ROOT, "design", "mockups", "v5", "data", "audit.js")
+RESULTS = os.path.join(ROOT, "design", "mockups", "v5", "data", "audit_results.js")
+# A scope from the page: everything, one category, a category's slow tests, one test or one check.
+SCOPE = re.compile(r"^(all|category:[a-z-]+|slow:[a-z-]+|test:[A-Za-z0-9_.]+|check:[a-z-]+)$")
+# Internal references (decision numbers, review and queue items) the dashboard never shows (no D-numbers on the site).
+REFS = r"(?:D-\d+|[Rr]eviews? [A-Z]\d+\w*|queue [A-Z]\d+\w*|G\d+\b)"
+MAX_REASON = 4000
+# Abbreviations and place names written as they should be when a method name becomes a readable name.
+ACRONYMS = {w.lower(): w for w in ("ADU", "ADUs", "SFR", "AI", "FHFA", "SBOM", "CI", "PDF", "PDFs", "ZIP", "HB", "ACS",
+                                   "CSV", "URL", "API", "README", "SOC", "HMDA", "FIPS", "LIC", "TG", "NAHB", "ICC",
+                                   "YAML", "ID", "IDs", "Mesa", "Tempe", "Arizona", "Texas", "Phoenix", "Tucson",
+                                   "Scottsdale", "Pima", "Maricopa", "Census", "Terner", "Zillow", "Freddie", "Mac")}  # characters of a failure's traceback kept, so one failure cannot flood the page
+
+
+def load_config(path=CONFIG):
+    """Read the categories from config/audit.yaml.
+
+    Args:
+        path: The configuration file.
+
+    Returns:
+        The list of category dicts (id, name, intro, modules, and optional checks and slow).
+    """
+    with open(path, encoding="utf-8") as handle:
+        return yaml.safe_load(handle)["categories"]
+
+
+def plain(text):
+    """Drop internal references from a description: parentheses that cite decisions or reviews, and a "Review M3:" lead.
+
+    Args:
+        text: A comment or docstring.
+
+    Returns:
+        The text without decision numbers or review codes, spaces tidied.
+    """
+    text = re.sub(r"\s*\([^()]*" + REFS + r"[^()]*\)", "", text)
+    text = re.sub(r"^" + REFS + r"(?:\s+and\s+[A-Z]\d+)?:\s*", "", text)
+    text = re.sub(r"\s+([.,;:])", r"\1", text)
+    return " ".join(text.split())
+
+
+def readable(method):
+    """Turn a test method's name into a one-line name: test_trend_is_capped becomes "Trend is capped".
+
+    Args:
+        method: The method name, starting with "test".
+
+    Returns:
+        The name with the "test_" prefix dropped, underscores as spaces and the first letter capitalized.
+    """
+    words = re.sub(r"^test_?", "", method).replace("_", " ").strip() or method
+    words = " ".join(ACRONYMS.get(w.lower(), w) for w in words.split())
+    return words[0].upper() + words[1:]
+
+
+def comment_above(lines, node):
+    """Return the comment lines written just above a function (and its decorators), joined into one paragraph.
+
+    Args:
+        lines: The file's source lines.
+        node: The ast function node.
+
+    Returns:
+        The comment's text without the "#" marks, or "" if the line above is not a comment.
+    """
+    first = min([node.lineno] + [d.lineno for d in node.decorator_list]) - 2  # index of the line above
+    found = []
+    while first >= 0 and lines[first].strip().startswith("#"):
+        found.insert(0, lines[first].strip().lstrip("#").strip())
+        first -= 1
+    return " ".join(found)
+
+
+def comment_inside(lines, node):
+    """Return the comment lines at the very top of a function's body, joined into one paragraph.
+
+    Args:
+        lines: The file's source lines.
+        node: The ast function node.
+
+    Returns:
+        The comment's text without the "#" marks, or "" if the body does not start with a comment.
+    """
+    found, index = [], node.body[0].lineno - 2  # the line just before the first statement
+    while index >= node.lineno and lines[index].strip().startswith("#"):
+        found.insert(0, lines[index].strip().lstrip("#").strip())
+        index -= 1
+    return " ".join(found)
+
+
+def describe_module(module):
+    """Read one test file's classes and methods with their descriptions, without importing it.
+
+    Args:
+        module: The test module's name, e.g. "test_fees".
+
+    Returns:
+        A dict with the module's summary (the first paragraph of its docstring) and, for each test method,
+        its id, class, readable name, description (the comment above it, else its docstring, else the
+        comment opening its body, else the class's docstring) and line number.
+    """
+    path = os.path.join(TESTS, module + ".py")
+    with open(path, encoding="utf-8") as handle:
+        source = handle.read()
+    tree, lines = ast.parse(source), source.splitlines()
+    doc = (ast.get_docstring(tree) or "").split("\n\n")[0].replace("\n", " ").strip()
+    tests = []
+    for node in tree.body:
+        if not isinstance(node, ast.ClassDef):
+            continue
+        class_doc = (ast.get_docstring(node) or "").strip()
+        for item in node.body:
+            if isinstance(item, ast.FunctionDef) and item.name.startswith("test"):
+                text = (comment_above(lines, item) or (ast.get_docstring(item) or "").strip()
+                        or comment_inside(lines, item) or class_doc)
+                tests.append({"id": f"{module}.{node.name}.{item.name}", "class": node.name,
+                              "name": readable(item.name), "description": plain(text),
+                              "file": f"tests/{module}.py", "line": item.lineno})
+    return {"summary": doc, "tests": tests}
+
+
+def load_titles(path=CONFIG):
+    """Read the short heading shown above each test file's tests on the Audit tab.
+
+    Args:
+        path: The configuration file.
+
+    Returns:
+        A dict from test module to its heading.
+    """
+    with open(path, encoding="utf-8") as handle:
+        return yaml.safe_load(handle).get("titles", {})
+
+
+def catalog(config=None):
+    """List every category with its tests and checks, in the order of config/audit.yaml.
+
+    Args:
+        config: The categories (default: read config/audit.yaml).
+
+    Returns:
+        A list of categories, each with id, name, intro and items; an item is a test or a check with id,
+        kind ("test" or "check"), name, description, where it lives and whether it is slow.
+    """
+    out, titles = [], load_titles()
+    for cat in config or load_config():
+        slow = set(cat.get("slow", []))
+        items = []
+        for module in cat["modules"]:
+            info = describe_module(module)
+            for test in info["tests"]:
+                is_slow = f"{module}.{test['class']}" in slow or test["id"] in slow
+                items.append({"id": test["id"], "kind": "test", "name": test["name"],
+                              "description": test["description"], "group": titles.get(module, module),
+                              "where": f"{test['file']}:{test['line']}", "slow": is_slow})
+        for check in cat.get("checks", []):
+            items.append({"id": "check:" + check["key"], "kind": "check", "name": check["name"],
+                          "description": "Runs: python " + " ".join(check["command"]) + " (one of the checks scripts/test.sh runs).",
+                          "group": "Repository checks", "where": "scripts/test.sh", "slow": False})
+        out.append({"id": cat["id"], "name": cat["name"], "intro": cat["intro"], "items": items})
+    return out
+
+
+def select(cats, scope):
+    """Pick the items a scope covers.
+
+    Args:
+        cats: The catalog from catalog().
+        scope: "all", "category:<id>", "slow:<id>", "test:<id>" or "check:<key>".
+
+    Returns:
+        The list of items to run, in catalog order.
+
+    Raises:
+        ValueError: If the scope is malformed or names nothing in the catalog.
+    """
+    if not SCOPE.match(scope or ""):
+        raise ValueError(f"unknown scope: {scope!r}")
+    kind, _, key = scope.partition(":")
+    items = []
+    for cat in cats:
+        for item in cat["items"]:
+            if (kind == "all" and not item["slow"]
+                    or kind == "category" and cat["id"] == key and not item["slow"]
+                    or kind == "slow" and cat["id"] == key and item["slow"]
+                    or kind == "test" and item["kind"] == "test" and item["id"] == key
+                    or kind == "check" and item["id"] == scope):
+                items.append(item)
+    if not items:
+        raise ValueError(f"nothing to run for {scope!r}")
+    return items
+
+
+def emit(record, out):
+    """Write one JSON line and flush it, so a reader sees each result as it finishes.
+
+    Args:
+        record: The dict to write.
+        out: The stream to write to.
+    """
+    out.write(json.dumps(record) + "\n")
+    out.flush()
+
+
+class StreamResult(unittest.TestResult):
+    """A unittest result that reports each test the moment it finishes."""
+
+    def __init__(self, report):
+        """Keep the function that receives each finished test.
+
+        Args:
+            report: Called with (test id, status, reason) for each test.
+        """
+        super().__init__()
+        self.report = report
+        self.sub_failures = {}  # test id -> tracebacks of its failed subtests, reported when the test ends
+
+    def _id(self, test):
+        """Return a test's id without unittest's module path prefix, e.g. test_fees.FeeTests.test_flat."""
+        return test.id()
+
+    def addSuccess(self, test):  # noqa: N802 (unittest's method name)
+        """Report a pass."""
+        self.report(self._id(test), "passed", "")
+
+    def addSkip(self, test, reason):  # noqa: N802
+        """Report a skip with its reason."""
+        self.report(self._id(test), "skipped", str(reason))
+
+    def addFailure(self, test, err):  # noqa: N802
+        """Report a failed assertion with its traceback."""
+        self.report(self._id(test), "failed", "".join(traceback.format_exception(*err))[-MAX_REASON:])
+
+    def addError(self, test, err):  # noqa: N802
+        """Report an error (an exception other than a failed assertion) as a failure."""
+        name = self._id(test) if hasattr(test, "id") else str(test)
+        self.report(name, "failed", "".join(traceback.format_exception(*err))[-MAX_REASON:])
+
+    def addSubTest(self, test, subtest, err):  # noqa: N802
+        """Keep a failed subtest (such as one notebook among many) to report with its test."""
+        if err is not None:
+            text = "".join(traceback.format_exception(*err))
+            self.sub_failures.setdefault(self._id(test), []).append(f"{subtest.id()}\n{text}")
+
+    def stopTest(self, test):  # noqa: N802
+        """Report a test whose subtests failed: unittest reports no pass for it, so this is its one result."""
+        super().stopTest(test)
+        failures = self.sub_failures.pop(self._id(test), None)
+        if failures:
+            self.report(self._id(test), "failed", "\n".join(failures)[-MAX_REASON:])
+
+    def addExpectedFailure(self, test, err):  # noqa: N802
+        """Report an expected failure as a pass, as unittest does."""
+        self.report(self._id(test), "passed", "expected failure")
+
+    def addUnexpectedSuccess(self, test):  # noqa: N802
+        """Report an unexpected success as a failure, as unittest does."""
+        self.report(self._id(test), "failed", "passed but was expected to fail")
+
+
+def run_check(check, python):
+    """Run one repository check as scripts/test.sh does and report its outcome.
+
+    Args:
+        check: The check's dict from config/audit.yaml (key, name, command).
+        python: The Python interpreter to run it with.
+
+    Returns:
+        (status, reason): "passed" with "", or "failed" with the end of its output.
+    """
+    env = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src"))
+    done = subprocess.run([python] + check["command"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=600)
+    if done.returncode == 0:
+        return "passed", ""
+    return "failed", ((done.stdout or "") + (done.stderr or "")).strip()[-MAX_REASON:] or f"exit code {done.returncode}"
+
+
+def run(scope, out=sys.stdout, config=None):
+    """Run a scope, writing a start line, one line per result and an end line.
+
+    Args:
+        scope: What to run (see select()).
+        out: The stream for the JSON lines.
+        config: The categories (default: read config/audit.yaml).
+
+    Returns:
+        A dict of results by id: {"status", "seconds", "reason"}.
+    """
+    config = config or load_config()
+    items = select(catalog(config), scope)
+    checks = {"check:" + c["key"]: c for cat in config for c in cat.get("checks", [])}
+    stamp = {"commit": git_commit(), "started": datetime.datetime.now().isoformat(timespec="seconds")}
+    emit({"type": "start", "scope": scope, "ids": [i["id"] for i in items], **stamp}, out)
+    results, clock = {}, [time.monotonic()]
+
+    def report(test_id, status, reason):
+        """Record and print one result, timing it from the previous one."""
+        now = time.monotonic()
+        if test_id in results:  # a class-level error after its tests: keep the first outcome, add the error
+            return
+        results[test_id] = {"status": status, "seconds": round(now - clock[0], 3), "reason": reason, **stamp}
+        clock[0] = now
+        emit({"type": "result", "id": test_id, "status": status, "seconds": results[test_id]["seconds"], "reason": reason}, out)
+
+    tests = [i["id"] for i in items if i["kind"] == "test"]
+    if tests:
+        for path in (os.path.join(ROOT, "src"), TESTS):
+            if path not in sys.path:
+                sys.path.insert(0, path)
+        suite = unittest.defaultTestLoader.loadTestsFromNames(tests)
+        quiet = io.StringIO()  # tests that print would break the JSON lines
+        real_stdout, sys.stdout = sys.stdout, quiet
+        try:
+            suite.run(StreamResult(report))
+        finally:
+            sys.stdout = real_stdout
+    for item in items:
+        if item["kind"] == "check":
+            clock[0] = time.monotonic()
+            report(item["id"], *run_check(checks[item["id"]], sys.executable))
+    totals = {s: sum(r["status"] == s for r in results.values()) for s in ("passed", "failed", "skipped")}
+    emit({"type": "end", **totals}, out)
+    return results
+
+
+def git_commit():
+    """Return the current commit's short hash, with "-modified" if files differ from it, or "" outside git.
+
+    The results file itself is left out of that comparison, since every run rewrites it.
+    """
+    try:
+        head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
+                              text=True, check=True).stdout.strip()
+        changed = subprocess.run(["git", "status", "--porcelain", "--", ".", ":!" + os.path.relpath(RESULTS, ROOT)],
+                                 cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+    return head + ("-modified" if changed else "")
+
+
+def save(path=SAVED, config=None):
+    """Save the list of tests (no results) to the dashboard's data folder, stamped with the commit and date.
+
+    The Audit tab draws every test from this file before anything runs, so the list shows even when the page
+    is opened without the local server. scripts/rebuild.sh calls it; tests/test_audit_tests.py checks it is current.
+
+    Args:
+        path: The JavaScript file to write (window.AUDIT = {...}).
+        config: The categories (default: read config/audit.yaml).
+    """
+    data = {"saved": {"date": datetime.date.today().isoformat(), "commit": git_commit()}, "categories": catalog(config)}
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write("/* Generated by scripts/audit_tests.py --save. Do not edit. */\n")
+        handle.write("window.AUDIT = " + json.dumps(data, separators=(",", ":")) + ";\n")
+
+
+def read_saved(path=SAVED):
+    """Read the saved list of tests back, or None if there is none.
+
+    Args:
+        path: The file written by save().
+
+    Returns:
+        The saved dict (saved, categories), or None.
+    """
+    return read_js(path, "AUDIT")
+
+
+def read_js(path, name):
+    """Read the data object from a generated window.<name> = {...}; file, or None if there is none.
+
+    Args:
+        path: The JavaScript file.
+        name: The global's name, e.g. "AUDIT_RESULTS".
+
+    Returns:
+        The dict, or None.
+    """
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as handle:
+        match = re.search(r"window\." + name + r" = (\{.*\});", handle.read(), re.S)
+    return json.loads(match.group(1)) if match else None
+
+
+def record(results, path=RESULTS, config=None):
+    """Keep each test's latest result in the results file the Audit tab shows and offers for download.
+
+    A run replaces the results of the tests it ran and keeps the others, each stamped with the commit and time
+    of the run that produced it; tests that no longer exist are dropped.
+
+    Args:
+        results: The results from run(), each with status, seconds, reason, commit and started.
+        path: The JavaScript file to write (window.AUDIT_RESULTS = {...}).
+        config: The categories (default: read config/audit.yaml).
+    """
+    known = {i["id"] for c in catalog(config) for i in c["items"]}
+    kept = (read_js(path, "AUDIT_RESULTS") or {}).get("results", {})
+    kept = {k: v for k, v in kept.items() if k in known}
+    kept.update({k: v for k, v in results.items() if k in known})
+    latest = max(kept.values(), key=lambda r: r.get("started", ""), default={})
+    data = {"updated": latest.get("started", ""), "commit": latest.get("commit", ""), "results": kept}
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write("/* Written by scripts/audit_tests.py --record (the Audit tab's Run buttons). Do not edit. */\n")
+        handle.write("window.AUDIT_RESULTS = " + json.dumps(data, separators=(",", ":"), sort_keys=True) + ";\n")
+
+
+def main(argv=None):
+    """Parse the command line and list, run or save.
+
+    Args:
+        argv: The arguments (default: sys.argv[1:]).
+
+    Returns:
+        0 if everything run passed or was skipped, 1 if anything failed, 2 for a bad scope.
+    """
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--list", action="store_true", help="print the catalog as JSON")
+    parser.add_argument("--run", metavar="SCOPE", help="all, category:<id>, slow:<id>, test:<id> or check:<key>")
+    parser.add_argument("--save", action="store_true", help="save the list of tests to design/mockups/v5/data/audit.js")
+    parser.add_argument("--record", nargs="?", const=RESULTS, metavar="FILE",
+                        help="record the results (default file: design/mockups/v5/data/audit_results.js)")
+    args = parser.parse_args(argv)
+    if args.list:
+        print(json.dumps(catalog(), indent=1))
+        return 0
+    if args.save:
+        save()
+        return 0
+    if not args.run:
+        parser.error("give --list, --save or --run SCOPE")
+    try:
+        results = run(args.run)
+    except ValueError as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 2
+    if args.record:
+        record(results, path=args.record)
+    return 1 if any(r["status"] == "failed" for r in results.values()) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -18,6 +18,10 @@ anywhere. This server:
   addressed to 127.0.0.1 or localhost (so another website can't reach it by renaming itself);
 - makes no outbound connections of its own;
 - serves only an allowlist of paths: the mockups and the decision log, read-only (GET and HEAD);
+- runs one fixed program on request, the Audit tab's test runner (scripts/audit_tests.py), with a
+  scope it checks first, one run at a time, and only for a request from the dashboard itself (D-172):
+  GET /api/tests lists the tests, POST /api/tests/run?scope=... runs them, streams the results and
+  records them in the dashboard's results file, the only file a request can change;
 - sends a Content-Security-Policy that lets the page load code and connect only to this server;
   no CDN, no third-party API, no other site;
 - answers GET /api/health so a second launch can tell the dashboard is already running.
@@ -28,6 +32,8 @@ idea. Standard library only.
 
 import argparse
 import http.server
+import re
+import subprocess
 import json
 import mimetypes
 import os
@@ -73,6 +79,12 @@ ALLOW = {
     "/planning/decision_log.md": os.path.join(ROOT, "planning", "decision_log.md"),
 }
 PORT = 8765
+# The Audit tab's test runner: the only program the server runs, with the only arguments it accepts.
+RUNNER = os.path.join(ROOT, "scripts", "audit_tests.py")
+RESULTS_FILE = os.path.join(ROOT, "design", "mockups", "v5", "data", "audit_results.js")  # where runs are recorded
+SCOPE = re.compile(r"^(all|category:[a-z-]+|slow:[a-z-]+|test:[A-Za-z0-9_.]+|check:[a-z-]+)$")
+RUN_HEADER = "X-HousingCast"  # the page sends it; another website can't without the browser asking us first
+RUN_LOCK = threading.Lock()   # one test run at a time
 
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/markdown; charset=utf-8", ".md")
@@ -112,6 +124,27 @@ def resolve(path):
     return None
 
 
+def project_python():
+    """Return the Python to run the tests with: the project's .venv from setup.sh if present, else this one."""
+    venv = os.path.join(ROOT, ".venv", "bin", "python")
+    return venv if os.access(venv, os.X_OK) else sys.executable
+
+
+def runner_command(scope):
+    """Return the command that runs the Audit tab's tests for a scope, or None if the scope is not allowed.
+
+    Args:
+        scope: What the page asked to run, e.g. "all", "category:model" or "test:test_fees.FeeTests.test_flat".
+
+    Returns:
+        The argument list for subprocess (the fixed runner, never a shell), or None. The runner records the
+        results in the dashboard's results file (design/mockups/v5/data/audit_results.js) when the run ends.
+    """
+    if not isinstance(scope, str) or not SCOPE.match(scope):
+        return None
+    return [project_python(), RUNNER, "--run", scope, "--record", RESULTS_FILE]
+
+
 class Server(http.server.ThreadingHTTPServer):
     """A threaded server that answers each request in its own thread."""
 
@@ -142,6 +175,25 @@ class Handler(http.server.BaseHTTPRequestHandler):
         """Return True if the request is addressed to 127.0.0.1 or localhost on our port, so another website can't reach us by renaming itself."""
         return self.headers.get("Host", "") in (f"127.0.0.1:{PORT}", f"localhost:{PORT}")
 
+    def _from_dashboard(self):
+        """Return True if a run request comes from the dashboard on this server, not from another website.
+
+        The page adds the X-HousingCast header, which a page on another site cannot send without the
+        browser first asking this server (and it never says yes). The Origin and Sec-Fetch-Site
+        headers, when the browser sends them, must name this server too.
+        """
+        origin = self.headers.get("Origin")
+        own = (f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}")
+        return (self.headers.get(RUN_HEADER) == "run" and (origin is None or origin in own)
+                and self.headers.get("Sec-Fetch-Site", "same-origin") == "same-origin")
+
+    def _json(self, status, data, head=False):
+        """Send a JSON answer."""
+        body = json.dumps(data).encode()
+        self._headers(status, "application/json", len(body))
+        if not head:
+            self.wfile.write(body)
+
     def do_GET(self, head=False):
         """Answer a page or file request: the health check, a redirect from /, or an allowlisted file.
 
@@ -156,6 +208,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         if self.path.split("?")[0] == "/api/health":
             body = json.dumps({"server": "housingcast-local", "csp": True}).encode()
+            self._headers(200, "application/json", len(body))
+            if not head:
+                self.wfile.write(body)
+            return
+        if self.path.split("?")[0] == "/api/tests":  # the catalog of tests, for the Audit tab
+            done = subprocess.run([project_python(), RUNNER, "--list"], cwd=ROOT, capture_output=True, text=True, timeout=120)
+            if done.returncode != 0:
+                self._json(500, {"error": "could not list the tests"}, head)
+                return
+            body = done.stdout.encode()
             self._headers(200, "application/json", len(body))
             if not head:
                 self.wfile.write(body)
@@ -182,7 +244,46 @@ class Handler(http.server.BaseHTTPRequestHandler):
         """Refuse any request that would change something: the dashboard is read-only."""
         self._headers(405, length=0)
 
-    do_POST = do_PUT = do_DELETE = do_PATCH = _refuse
+    do_PUT = do_DELETE = do_PATCH = _refuse
+
+    def do_POST(self):
+        """Run the Audit tab's tests and stream one JSON line per result; refuse every other POST.
+
+        Only POST /api/tests/run?scope=... is accepted, only from the dashboard itself, only with a scope
+        the runner knows, and only when no other run is going. It runs the fixed test runner (no shell, no
+        other program) and reads nothing from the request body. If the page goes away, the run is stopped.
+        """
+        if not self._local_host():
+            self._headers(421, length=0)
+            return
+        url = urllib.parse.urlsplit(self.path)
+        if url.path != "/api/tests/run":
+            self._refuse()
+            return
+        if not self._from_dashboard():
+            self._headers(403, length=0)
+            return
+        scopes = urllib.parse.parse_qs(url.query).get("scope", [])
+        command = runner_command(scopes[0]) if len(scopes) == 1 else None
+        if not command:
+            self._json(400, {"error": "unknown scope"})
+            return
+        if not RUN_LOCK.acquire(blocking=False):
+            self._json(409, {"error": "a test run is already going"})
+            return
+        try:
+            proc = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                    stdin=subprocess.DEVNULL, env=dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src")))
+            self._headers(200, "application/x-ndjson")
+            try:
+                for line in proc.stdout:
+                    self.wfile.write(line)
+                    self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError):
+                proc.kill()
+            proc.wait()
+        finally:
+            RUN_LOCK.release()
 
     def log_message(self, fmt, *args):
         """Log each request to the terminal, unless HC_QUIET is set."""

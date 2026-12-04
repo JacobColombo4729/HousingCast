@@ -19,6 +19,7 @@ python3 scripts/explore/gen_assemble.py
 python3 design/export_scenarios.py
 python3 design/build_dashboard_data.py data/raw/us_atlas
 python3 scripts/build_docs.py
+python3 scripts/audit_tests.py --save   # the Audit tab's list of tests
 if [ "${1:-}" != "--arizona-only" ]; then
   bash scripts/build_rough_states.sh
 fi
