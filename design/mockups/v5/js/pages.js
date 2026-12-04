@@ -26,7 +26,7 @@ RENDER.home = function(){
   const published = sim && sim.supply_checks ? sim.supply_checks.filter(c=>c.reference) : [];
   // What each added unit pays back within five years, the same way for every reform: taxes, plus the fees it pays
   // (for the fee cut, the half of the fee left after the cut, which its public cost already nets out).
-  const paysBack = s => s.central > 0 ? (s.revenue + (s.key==="fee" && cut!=null ? (R.fee.benchmark - cut) * s.central : 0)) / s.central : 0;
+  const paysBack = s => s.central > 0 ? paidBack(s, R) / s.central : 0;
   // "Which delivers the most?" in three short points: units, cost to the public, and what could change the answer.
   const mil = v => v>=1e6 ? "$"+(v/1e6).toFixed(2)+" million" : r3(v);
   const pays = keys.filter(x=>S[x].net_per_extra_home!=null && S[x].net_per_extra_home<0);
@@ -41,14 +41,18 @@ RENDER.home = function(){
     (published.length ? `
 
       <li><b>What could change this:</b> the fee cut rests on how strongly building responds to cost. At published estimates for Phoenix, it would cost ${published.map(c=>c.net_per_unit.p50).sort((a,b)=>a-b).map(mil).join(" to ")} per added unit${published.every(c=>c.leader==="fee") ? " and would add the most units" : ""}. Those estimates describe the housing stock over years, not yearly permits.</li>` : "") +
+    // The scale of every reform against what the state builds anyway, and what our own tests say (review W5).
+    (keys.length ? `
+      <li><b>In proportion:</b> each reform adds only ${(d3.min(keys, x=>S[x].central/R.baseline)*100).toFixed(1)}% to ${(d3.max(keys, x=>S[x].central/R.baseline)*100).toFixed(1)}% to what ${esc(D.name)} builds anyway, and our own tests say the ADU and 2-6 unit estimates are probably low (<a href="#research/app-notebooks">notebook 20</a>).</li>` : "") +
     `</ul>`;
   const card = s => `<div class="card tile hp-reform" style="border-top:4px solid var(${COLORS[s.key]})">
       <div class="kicker">${esc(SHORT[s.key])}</div>
       <div class="bignum" style="color:var(${COLORS[s.key]})">+${fmt0(r50(s.central))}</div>
       <p class="sub" style="margin:2px 0 10px">added units, ${O}-${END} · range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</p>
-      <dl class="hp-dl"><dt>For the legislator</dt><dd>${s.net_per_extra_home==null ? "—" : `Pays back about $${fmt0(Math.round(paysBack(s)/100)*100)} per added unit` +
-        (s.net_per_extra_home>0 ? `<span class="hp-sub">Net: about ${r3(s.net_per_extra_home)} of city fees forgone per added unit${s.key==="fee" && feeRange ? ` · 80% range ${r3(feeRange.p10)}–${mil(feeRange.p90)}` : ""}</span>` : "")}</dd>
-        <dt>For the developer</dt><dd>${s.key==="fee" ? `${money(s.developer_per_home)} less cost a unit` : typicalRoom(s, R) ? `${typicalRoom(s, R).typical}${typicalRoom(s, R).metros ? `<span class="hp-sub">${typicalRoom(s, R).metros}</span>` : ""}` : "—"}</dd></dl>
+      <dl class="hp-dl"><dt>For the legislator</dt><dd>${s.net_per_extra_home==null ? "—" : s.net_per_extra_home>0
+        ? `Net: about ${mil(s.net_per_extra_home)} of city fees forgone per added unit<span class="hp-sub">${s.key==="fee" && feeRange ? `80% range ${r3(feeRange.p10)} to ${mil(feeRange.p90)}. ` : ""}The added units pay back about $${fmt0(Math.round(paysBack(s)/100)*100)} each in taxes and the fees still paid.</span>`
+        : `Pays back about $${fmt0(Math.round(paysBack(s)/100)*100)} per added unit in taxes and fees`}</dd>
+        <dt>For the developer</dt><dd>${s.key==="fee" ? `${money(s.developer_per_home)} less cost a unit` : typicalRoom(s, R) ? `${typicalRoom(s, R).typical}${typicalRoom(s, R).metros ? `<span class="hp-sub">${typicalRoom(s, R).metros}</span>` : ""}<span class="hp-sub">For the lots this reform newly allows, weighted by those lots, so it can differ from the county table below.</span>` : "—"}</dd></dl>
       <p class="foot" style="margin:8px 0 0">${esc(s.applied||"")}</p></div>`;
   const scored = d3.max((SITE.national_backtest||[]).map(r=>r.forecasts_scored||0)) || 0;
   const states = (SITE.states||[]).length + Object.keys(SITE.rough_states||{}).length;
@@ -171,10 +175,10 @@ RENDER.audit_sub = function(sub){ if(sub==="terner") setTimeout(()=>{ const e=do
 RENDER.about = function(){
   document.getElementById("tab-about").innerHTML = `<div class="wrap">
   <section><div class="kicker">About</div><h1>Who built this, and how to check it</h1></section>
-  <section><h2>The team</h2><p class="sub">Placeholders until the team agrees what to publish (the repository is public;).</p>
+  <section><h2>The team</h2><p class="sub">Each team member writes their own line before submission.</p>
     <div class="grid cols3">${[["Lead developer and analyst","Builds the model, data pipeline and dashboard."],["Team member","Policy research and review."],["Team member","Policy research and review."]]
       .map(([r,d])=>`<div class="card person"><div class="avatar">?</div><div><b>[Name]</b><div class="sub" style="margin:0">${r}</div><div style="font-size:13px">${d}</div></div></div>`).join("")}</div></section>
-  <section><h2>The challenge</h2><p>HousingCast is an entry in the <b>Housing Data and Technology Innovation Challenge</b>, administered by The Turnout and sponsored by Arnold Ventures. Submissions are due December 16, 2026. The challenge asks for open tools that estimate how state housing reforms would change housing production over five years, aggregated to the state.</p></section>
+  <section><h2>The challenge</h2><p>HousingCast is an entry in the <b>Housing Data and Technology Innovation Challenge</b>. Submissions are due December 16, 2026. The challenge asks for open tools that estimate how state housing reforms would change housing production over five years, aggregated to the state.</p></section>
   <section id="about-real"><h2>What's real in this mockup</h2><div class="grid cols2">
     <div class="card"><h3>${REAL} From data or the tested model</h3><ul><li>State and county boundaries (Census, via us-atlas); city locations (Census Gazetteer)</li><li>Census permits by place, county and state, 2010-2025, for every state</li><li>Homes, values and populations (ACS 2020-2024)</li><li>The baseline, its method, range and history check (<code>src/housing_model/baseline.py</code>)</li><li>Land prices (FHFA), new-home prices (Survey of Construction) and lenders' values (HMDA)</li><li>Every assumption's value and range (<code>config/parameters.yaml</code>)</li><li>The evidence: report figures, California's and Seattle's permits, Mesa's and Tempe's ADUs</li></ul></div>
     <div class="card"><h3>From the model's results</h3><ul><li>Every reform result and range, by state and county, and the typical projects behind them (<code>src/housing_model/assemble.py</code>, notebook 12, written to <code>data/scenarios.js</code>)</li><li>Not yet: the split of county results among cities</li></ul></div></div></div></section>

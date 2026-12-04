@@ -31,7 +31,7 @@ const MODEL = (function(){
   const stateBaseYear = y => { const t=st.baseline.total, i=y-ORIGIN; return t && t.years && t.years[i] ? t.years[i] : stateBaseRange(); };
   /** The state's record year beside its range; the sentence on why the range's top is above it when it is (review M1). */
   const recordNote = () => { const r=st.baseline.record; if(!r) return "";
-    return st.baseline.above_record || `${st.name}'s record is ${fmt0(r.homes)} housing units (${r.year}).`; };
+    return st.baseline.above_record || `${st.name}'s record is ${fmt0(r.homes)} housing units (${r.year}; Census Building Permits Survey, the sum of its county files).`; };
   /** The state's baseline range a year (10th to 90th percentile, D-120), from the statewide total's past misses (review M1);
    *  states built before that fall back to adding the types' ranges. */
   const stateBaseRange = () => st.baseline.total ? [st.baseline.total.low, st.baseline.total.high]

@@ -830,7 +830,7 @@ const POLICY = (function(){
       ${avg?`<line x1="${x(avgYears[0])}" x2="${x(END)}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--ink-2)" stroke-dasharray="1.5 3" stroke-width="1.5"/>
 `:""}
       ${z.record?`<line x1="${L}" x2="${x(END)}" y1="${y(z.record.homes)}" y2="${y(z.record.homes)}" stroke="var(--warn)" stroke-dasharray="6 4" opacity=".7"/>
-        <text x="${L+6}" y="${y(z.record.homes)-5}" font-size="11" fill="var(--warn)">Record: ${fmt0(z.record.homes)} (${z.record.year})</text>`:""}
+        <text x="${L+6}" y="${y(z.record.homes)-5}" font-size="11" fill="var(--warn)">Record: ${fmt0(z.record.homes)} (${z.record.year}, Census county permits)</text>`:""}
       <path d="${line(z.hist)}" fill="none" stroke="var(--ink)" stroke-width="2.2"/>${dot(z.hist, "var(--ink)")}
       <path d="${line([join].concat(z.fut))}" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="6 4"/>${dot(z.fut, "var(--ink)", true)}
       ${z.withR?`<path d="${line([join].concat(z.withR))}" fill="none" stroke="${z.col}" stroke-width="2.5"/>${dot(z.withR, z.col)}`:""}

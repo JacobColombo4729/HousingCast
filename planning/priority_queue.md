@@ -28,6 +28,43 @@ Done 2026-12-02: W2-W3 (D-168): one story about public cost ("what the public gi
 1. **E2 building-code test: headline and wording (Jacob). Decided 2026-12-03: not a headline; a supporting finding in the Results tab's HB 2721 line and a paragraph in Research 6.4, in words only (the test's figures stay in notebook 24; a table on the site would need the test in the export pipeline).** Notebook 24 and `planning/plan_v5/notes/2026-12-03_E2_building_code_test.md`: where A.R.S. § 9-462.13 bars the commercial code, triplexes pay in Yuma (+$5,517 a unit) and about break even in Maricopa (−$265, from −$84,972); Pima and Coconino stay short; the duplex stays the best size, so the 2-6 units result does not change. To decide: whether it becomes a headline (paper, Results tab, policy document), and its wording. The Results tab line on HB 2721 ("could narrow the jump where it applies") is the natural place to update once decided. Read with it the breakdown (notebook 24, "What makes up the drop"): in Maricopa construction with its soft costs is 73% of the duplex-to-triplex drop, lower value per unit 42%, cheaper land −15%; so the honest line is "cost is most of the cliff, not all of it."
 2. **After the freeze: find out what drives the triplex cliff (Jacob decides whether).** Notebook 24 assumes the whole 43% construction jump is the commercial code. Ways to test it, strongest first: (a) write down, then later run, a before-and-after test of cost per unit in 3-4 unit permits, covered cities (75,000 or more) against smaller ones, from January 1, 2026; check first that it reads nothing from the blind-test cities before Jack confirms the predictions; (b) check whether Arizona cities set permit values from the ICC building valuation table, whose apartment and house rates differ, which could make part of the jump a valuation artifact; (c) check whether units in 3-4 unit buildings are larger; (d) check whether the lender values for 3-unit buildings come mostly from older buildings, which would understate a new triplex's value; (e) ask Mark or a builder for a triplex priced under each code (expert questions already ask).
 
+### Jack's review 01B (2026-12-03): the list
+
+Jack's answers and Jacob's decisions, December 3. Jacob decided: the honesty lines and the fee card (Jack 2e, 2f) and S1's middle path go ahead without the call.
+
+**Tonight (small, decided):**
+
+1. **Honesty lines (W5).** Home and the paper's conclusion: each reform adds only 0.4-2.4% to what Arizona builds anyway, and our own tests say the estimates are probably low. Figures read from the data.
+2. **Fee card leads with the net figure** (about $1.2 million of city fees forgone per added unit); the payback moves into the detail.
+3. **S1: national-data states.** Every state but Arizona shows its baseline and whether a typical project pays, labelled "national data only"; reform verdicts (units added, rankings) hidden. One switch. Then check 2-3 states' baselines against their actual permits.
+4. **Payback, one definition.** Home ($200.9 million: taxes plus the $25,000 fee each added unit still pays) and Table 6 ($84.1 million: taxes only) use the same definition everywhere.
+5. **Home's range sentence:** "low to high setting of every assumption" becomes the 10,000-run simulation.
+6. **ADU card line:** the typical newly allowed lot (towns of 75,000 or fewer), weighted by those lots, so it does not seem to contradict Maricopa's +$14,000.
+7. **Record year source:** 90,851 (2005), the sum of Census's county permit files, named on the page (Adam had 88,759 for 2004 from another series).
+8. **About tab:** remove The Turnout and Arnold Ventures (K3); fix the cut-off "the repository is public;" sentence.
+9. **K4:** remove the e-mail address from `planning/plan_v4/notes/2026-11-09_D17_records_requests.md`; leave the git history alone.
+10. **E1b dropped, with the reason:** our notes already hold Phoenix ADU counts (Nov 9: 398 certificates of occupancy, 2024 to February 2026; Nov 24: 61 ADU-like matches). Update ACTIONS E1b.
+11. **The fee cut's cost per added unit from the simulation's middle** (about $1.20 million) wherever it sits beside the simulation's range (item 1 of the next section).
+
+**Next (by December 4-6):**
+
+12. **E1a: the Scottsdale predictions file** (due December 4): ADU and guest-house permits combined; baseline 2022-24, test year 2025, 2026 a labelled check; low, middle and high (80%) for the added count; the "law did nothing" prediction; the pass mark; county-to-Scottsdale steps (eligible lots, uptake, ramp) each sourced; Ordinance 4687; the exact rule for which permits count. Jack pulls Scottsdale's Building Permit Reports and holds back 2025 onward until he confirms.
+13. **E1c** (read-only re-screen of the other covered cities) and **E1d** (write the ZIP test's rules; build only if time allows).
+14. **Audit tab content:** rerun commands, the run stamp, which notebook makes which figure; replaces "Full audit coming soon".
+15. **F4 appendix:** list the changes made after seeing results, including the switch to the simulation and the range rebuild.
+16. **K5:** confirm no noncommercial-only data ships (Mesa's and Tempe's terms are "to confirm").
+17. **F1 (if it fits):** a labelled second column halving Arizona's actual fees beside the $50,000 benchmark; otherwise a sentence and a next-steps entry.
+18. **Next steps page:** parking minimums (P1), and whatever placeholders the call moves there.
+19. **Written deliverables:** page-count check and polish of the Overview (25 pages) and Policy Comparison (4 pages); export the SBOM again.
+20. **Figures and tables in the notebooks** (the nine Research figures first).
+
+**For the call with Jack:**
+
+21. The blind test, start to finish: who does each step by when (proposal: predictions Dec 4; Jack confirms Dec 5; Jack pulls and counts 2025, Dec 5-6; compare Dec 6; written up Dec 7-8); how to word a fail; what to say if zero is inside our range.
+22. Placeholders: bond yields, comparing two projects, the economic scenarios: finish or move to next steps.
+23. The share of ADUs that are new housing units: keep 100% (no source) or lower it (v4 used 85%, also unsourced); a change is disclosed under F4.
+24. Owners and dates for the Overview, Policy Comparison, deck and video.
+
 ### Added 2026-12-03 (site plain-text branch)
 
 1. **The fee cut's cost per added unit: one middle everywhere (Jacob decides).** Home, the Simulator, Research and the policy document show about $1.22 million, computed with every input central, beside the simulation's 80% range ($851,000 to $2.03 million). The simulation's own middle is about $1.20 million. The abstract now says "about $1.2 million", true of both. Decide whether every page shows the simulation's middle with its range, so the figure and its range come from the same runs.
