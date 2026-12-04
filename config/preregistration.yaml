@@ -190,19 +190,28 @@ hypotheses:
       once committed and confirmed in writing by Jack (review E1a). Scottsdale is the blind test; Phoenix (E1b) was
       dropped because our notes had already seen its counts.
     data: >-
-      City of Scottsdale, Building Permit Reports (eservices.scottsdaleaz.gov/bldgresources/BuildingPermit/Reports;
-      permits issued since 2022, at most three years per query). Jack pulls 2022-2024 now and holds back every row
-      dated 2025 or later until he has confirmed this committed entry. The reports name owners and addresses: the raw
-      file stays out of the repository, and only counts are recorded.
+      City of Scottsdale Open Data Portal (data.scottsdaleaz.gov), table "Planning and Development Building Permits"
+      (service OpenData_Tabular, layer 12), filtered on the permit type and the issue date. Not the eServices
+      Building Permit Reports page: it groups permits into 11 types and has no ADU type or description, so it
+      cannot identify ADUs (found on 2026-11-24 from type-name lists only, no rows; corrected here on 2026-12-04
+      after Jack's question, before anyone has pulled any Scottsdale permit). Jack pulls 2022-2024 first and holds
+      back every row issued in 2025 or later until he has confirmed this committed entry in writing. The table may
+      name owners and addresses: the raw file stays out of the repository; Jack records only counts, a row a year,
+      in config/blind/scottsdale_counts.csv (with the query's dates and the number of undecided records), which
+      notebook 25 reads. If layer 12 is gone, or its type list no longer holds the six types below, Jack stops before
+      opening any 2025 row and the team amends this entry first.
     counting_rule: >-
       Jack counts, without the model's prediction in front of him. A permit counts in the year of its issue date if
-      its permit type, work class or description names an accessory dwelling unit or a guest house, matched without
-      regard to case on "accessory dwelling", "ADU" as a whole word, "guest house", "guesthouse", "guest quarters" or
-      "casita", and it is for new construction or a conversion that creates one. Not counted: permits only for
-      trades (electrical, plumbing, mechanical, solar), pools, demolition, fences or walls; revisions, re-issues and
-      supplements of a permit already counted; and applied or withdrawn permits never issued. One permit counts once,
-      or as two if it states it creates both an attached and a detached unit. Records that cannot be decided are
-      listed apart and not counted; their number is reported, and the result is shown with them counted as well.
+      its permit type is one of these six, which the table's type list held on 2026-11-24: ACCESSORY DWELLING UNIT;
+      GUEST HOUSE; GUEST HOUSE - FAX PERMIT; GUEST HOUSE - STD PLAN; GUEST HOUSE GREEN; GUEST HOUSE MCD. A type added
+      later whose name contains "ACCESSORY DWELLING", "GUEST HOUSE" or "CASITA" also counts and is named in the
+      report. POOL HOUSE and SFR-DETACH STRUCTURE are not counted (they may or may not hold a dwelling); their yearly
+      counts are reported beside the result as a labelled check. Descriptions are not used. Each permit number
+      counts once; rows without an issue date (applied, withdrawn) are not counted; a row that the table marks as
+      a revision, re-issue or supplement of a permit already counted is not counted again. Records that cannot be
+      decided are listed apart and not counted; their number is reported, and the result is shown with them
+      counted as well. Scottsdale moved to a new permit system (SPUR) on January 6, 2026; if its permits are not in
+      this table, the 2026 check is reported as not available.
     measure: >-
       Added = the 2025 count minus the average of the 2022, 2023 and 2024 counts. ADUs and guest houses are counted
       together because Scottsdale permitted guest houses before 2025 and ADUs from 2025 (R87), so some owners may
@@ -236,4 +245,61 @@ hypotheses:
       2928, also "allows accessory dwelling units" (R88): if Scottsdale did not issue ADU permits until then, 2025 had
       less than a full first year and this prediction runs high. That is recorded here before the data, and the
       prediction is not changed for it. Guest houses built after January 1, 2025 need a deed restriction (R89).
+    tier: Core
+
+  ZIP-TEST:
+    claim: >-
+      Within Phoenix and within Tucson, more ADUs are permitted per single-family home in ZIP codes where the model
+      says an ADU pays better. This tests where ADUs are built, not how many (review E1d; built and run as G8b).
+    written: >-
+      2026-12-04, by Claude for Jacob, before anyone has built a ZIP score or opened an ADU permit location in
+      either city. Rules only: nothing is built or run until the ZIP scores are computed and committed (G8b), and
+      only then are the permit locations opened.
+    places: >-
+      Census ZIP Code Tabulation Areas (ZIPs) with at least half of their land inside the city (Census ZCTA-to-place
+      relationship file) and at least 500 single-family homes (ACS 2020-2024, B25024 one-unit detached plus
+      attached). Phoenix (Maricopa County) and Tucson (Pima County), each tested on its own.
+    score: >-
+      The model's ADU margin per unit (housing_model.projects.adu_loan_room, less soft costs at the central share),
+      as the county model computes it (assemble.py) but with three inputs taken at the ZIP instead of the county:
+      one-bedroom rent (ACS B25031, one bedroom; HUD Small Area Fair Market Rent for one bedroom where the ACS
+      figure is missing or not rated highly reliable), rental vacancy (ACS B25004 and B25003), and the property tax
+      rate (ACS B25103 median taxes over B25077 median value; the county's where either is missing). Construction
+      cost, ADU size, operating costs, the mortgage rate and the new-unit rent premium (midpoint case) stay at the
+      county's values. Stated before the run: with construction fixed within a county, the score will rank ZIPs
+      much as rent does; what it adds is vacancy and tax.
+    measure: >-
+      ADU permits a year per 1,000 single-family homes in each ZIP, over each city's years: Tucson, its ADU code's
+      effective date in 2022 to December 31, 2025; Phoenix, its ADU ordinance's effective date in 2023 to December
+      31, 2025. Each period is also reported split at each city's late-2024 rule change. 2026 to date is a labelled
+      check only. A permit is placed in a ZIP by the ZIP of its address.
+    counting_rule: >-
+      Written with the score, before any location is read: Tucson, issued permits whose type names an ADU or casita;
+      Phoenix, issued permits whose type, work class or description names an accessory dwelling, "ADU" as a whole
+      word, a casita, guest house or guest quarters, for new construction or a conversion that creates one. As in
+      BLIND-SCOTTSDALE: trade-only permits, pools, demolitions, revisions and permits never issued are excluded;
+      each permit counts once; undecided records are listed apart and reported both ways. Raw permit files name
+      owners and addresses and are never committed; only counts by ZIP are.
+    test: >-
+      In each city, the rank correlation (Spearman) between the score and the ADU rate across ZIPs, one-sided
+      (positive), tested by permutation with 10,000 shuffles (seed 20261216).
+    pass: >-
+      A city passes if the correlation is positive with a one-sided p below 0.05. Both cities pass: pass. One: partial.
+      Neither: fail.
+    yardsticks: >-
+      The same test run with rent alone (the one-bedroom rent above) and with home value alone (ACS B25077), each
+      city. The three correlations are reported side by side. The model is said to add something beyond a yardstick
+      only if its correlation is higher than that yardstick's in both cities; otherwise the report says it does not.
+    also_reported: >-
+      The ADU rate in the top third of ZIPs by score against the bottom third, for the score and both yardsticks;
+      the number of ZIPs in each city; and how many ZIPs the model says an ADU pays for itself in.
+    known_before: >-
+      Citywide ADU counts for both cities were seen before these rules (Tucson's ADU and casita permits, mostly
+      2025-2026, and Phoenix's ADU certificates of occupancy since 2024 and a partial permit layer; planning note
+      2026-11-09_D17). Where those ADUs are was not looked at. The model's county inputs for Maricopa and Pima are
+      in notebooks 3 to 12. No ZIP score has been computed.
+    rationale: >-
+      Wealthier ZIPs build more ADUs for many reasons, so a pass alone shows little; the yardsticks say whether the
+      model's economics explain more than rent or home value do. ZIPs also differ in lot size, homeowner
+      associations and owners' plans, which the score leaves out.
     tier: Core
