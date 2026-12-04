@@ -94,6 +94,34 @@ INPUT_WORDS = {"supply_response_to_cost": "how much building responds to a lower
                "baseline miss": "how far the baseline forecast misses"}
 
 
+def code_test(c, abbr, fips, ns, places):
+    """The building-code test for one county (notebook 24): {"drop_parts", "code_test"}, each None where it does not apply.
+
+    drop_parts splits the change in margin per unit from a duplex to a triplex into value, construction and land
+    (building_code.drop_parts). code_test applies only where the state pack says its middle-housing law bars the
+    commercial code (settings.commercial_code_barred_from) and the county has a municipality that large: the covered
+    cities, their share of the county's single-family homes, and each size's margin at the duplex's construction cost.
+    """
+    from housing_model import building_code
+    soft = ns["params"]["soft_cost_share"]["value"]
+    sizes = {h: {p: c.get(f"{p}, {h} homes") for p in ("value", "land", "construction")} for h in range(2, 7)}
+    sizes = {h: s for h, s in sizes.items() if all(v == v and v is not None for v in s.values())}
+    if 2 not in sizes or 3 not in sizes:
+        return {"drop_parts": None, "code_test": None}
+    parts = {k: clean(v) for k, v in building_code.drop_parts(sizes[2], sizes[3], soft).items()}
+    mid = next(r["settings"] for r in ns["packs"][abbr]["reforms"] if r["type"] == "middle_housing")
+    threshold = mid.get("commercial_code_barred_from")
+    if not threshold:
+        return {"drop_parts": parts, "code_test": None}
+    big = places[(places["fips"] == fips) & (places["population"] >= threshold) & ~places["NAME"].str.contains(" CDP,")]   # municipalities only
+    if big.empty:
+        return {"drop_parts": parts, "code_test": None}
+    names = sorted(big["NAME"].str.replace(r" (city|town),.*$", "", regex=True))
+    return {"drop_parts": parts,
+            "code_test": {"cities": names, "share": clean(big["single-family homes"].sum() / c["single-family homes"], 4),
+                          "margin": {str(h): clean(m) for h, m in building_code.margins_at_duplex_cost(sizes, soft).items()}}}
+
+
 def fee_setting_of(ns, abbr):
     """The fee cut's saving per home and the fee each added home still pays, from the state pack."""
     f = ns["fee_setting"][abbr]
@@ -202,6 +230,10 @@ def main():
                            # The pieces of each size's room, for the duplex-to-triplex breakdown (notebook 12, section 4b).
                            "sizes": {str(h): {p: clean(c.get(f"{p}, {h} homes")) for p in ("value", "land", "construction", "soft costs", "measured")}
                                      for h in range(2, 7) if f"value, {h} homes" in c and c.get(f"value, {h} homes") == c.get(f"value, {h} homes")},
+                           # The building-code test (notebook 24, review E2): the duplex-to-triplex drop split into its
+                           # parts, and, where the state's middle-housing law bars the commercial code, each size's
+                           # margin at the duplex's construction cost per unit.
+                           **code_test(c, abbr, f, ns, pl),
                            # A new house and an ADU, for comparison (notebook 12, section 4b).
                            "house": {p: clean(c.get(f"{p}, house")) for p in ("value", "land", "construction", "soft costs")},
                            "adu": {p: clean(c.get(f"{p}, ADU")) for p in ("value", "land", "construction", "soft costs")}}
