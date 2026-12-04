@@ -142,6 +142,6 @@ status:
   current_law:  {status: complete, sources: [config/reform_events.yaml], notes: "Queen Creek and Phoenix dates still to verify; HB 2721 session-law details still to verify"}
   reforms:      {status: complete, sources: [challenge scenarios, D-016]}
   local_inputs: {status: partial, sources: [challenge benchmark, "local_fees: Phoenix, Tucson and Pima County, Mesa (R40, R58-R79)"], notes: "Three cities' fees by category; other cities not yet collected"}
-  adu_counts:   {status: partial, sources: [Mesa and Tempe open data], notes: "Records requests to Phoenix, Tucson and Queen Creek pending"}
+  adu_counts:   {status: partial, sources: [Mesa and Tempe open data], notes: "Mesa and Tempe open data only. Records requests to Phoenix, Tucson and Queen Creek (sent 2026-11-11) got no reply and were closed 2026-12-05 (D-171)"}
   future:       {status: partial, sources: [HB 2928 compliance date], notes: "Population projections not yet added"}
   context:      {status: missing, notes: "Interviews planned"}

@@ -54,7 +54,7 @@ Jack's answers and Jacob's decisions, December 3. Jacob decided: the honesty lin
 13. **E1c** (read-only re-screen of the other covered cities) and **E1d** (write the ZIP test's rules; build only if time allows).
 14. **Audit tab content:** rerun commands, the run stamp, which notebook makes which figure; replaces "Full audit coming soon".
 15. **F4 appendix:** list the changes made after seeing results, including the switch to the simulation, the range rebuild, and the national bands centred by the pre-registered band test (D-170).
-16. **K5:** confirm no noncommercial-only data ships (Mesa's and Tempe's terms are "to confirm").
+16. **K5:** confirm no noncommercial-only data ships. **Done 2026-12-05:** every source's terms read on the publisher's page and recorded in `config/datasets.yaml`; none restricts our use (Mesa open licence, Tempe CC BY 4.0).
 17. **F1 (if it fits):** a labelled second column halving Arizona's actual fees beside the $50,000 benchmark; otherwise a sentence and a next-steps entry.
 18. **Next steps page:** parking minimums (P1), and whatever placeholders the call moves there.
 19. **Written deliverables:** page-count check and polish of the Overview (25 pages) and Policy Comparison (4 pages); export the SBOM again.
@@ -85,6 +85,11 @@ When the blind test (E1a-E1d) moves, update each of these together. Add a line w
 - **Code:** `src/housing_model/blind.py` and `tests/test_blind.py`.
 - **Requirements:** `docs/challenge-requirements/status.yaml` (evidence for the validation requirement).
 - **Still to add when results exist:** the Audit tab, the policy document's limits section, the README.
+
+### Added 2026-12-05 (requirements review)
+
+1. **Before submission:** fill Data Provenance's three template sections (Cleaning and Preparation, Known Limitations, Restricted or Personal Data; DATA-2); team names in `NOTICE` and the README's Team section (TG-44, DEL-5; names from Jacob); remove the template's opening instructions from both written deliverables (DEL-4, DEL-6).
+2. **After the challenge, if HousingCast is used commercially:** read every dataset's terms again (`config/datasets.yaml`) and the county assessors' commercial-purpose rules (A.R.S. § 39-121.03) before that use. The terms were checked on 2026-12-05 for non-commercial research only (`docs/DISCLOSURES.md`).
 
 ### Added 2026-12-02 (Jacob's requests and what this session's checks found)
 
@@ -145,7 +150,7 @@ each line points to where the work sits in this queue.
 | 9 | `[review K2]` SBOM, and its check in the test script | Open | Small task 25 |
 | 10 | `[review K3]` Sponsor's name | Open | Before December 1 |
 | 11 | `[review K4]` Email address in the records-request note | Open | Small task 27 |
-| 12 | `[review K5]` Terms of the six "to confirm" sources | Open | Small task 29 |
+| 12 | `[review K5]` Terms of the six "to confirm" sources | Done 2026-12-05 | Small task 29 |
 | 13 | `[review K6]` Typed page numbers from data | Open | Before December 1 |
 | 14 | `[review K7]` Unused seed; ranges called "bounds" | Open | Small task 26 |
 | 15 | `[review K8]` County permit years | Open | Small task 21 |
@@ -679,7 +684,7 @@ Decisions only the team can make. Several tasks wait on them.
     remove. *Jacob.*
 28. **The v4 page** is still served by the local server (`scripts/serve_dashboard.py`) with placeholder
     numbers: keep or stop serving. *Jacob.*
-29. `[review K5]` **Confirm data terms** for 13 of 25 datasets (League, Mesa, Tempe, FHFA, California HCD, Maricopa
+29. `[review K5]` **Done 2026-12-05.** **Confirm data terms** for 13 of 25 datasets (League, Mesa, Tempe, FHFA, California HCD, Maricopa
     Assessor's three files, Pima Assessor's two, Zillow, ICC, NAHB) and Freddie Mac's full terms (`config/datasets.yaml`).
     *Jacob.*
 30. **Fill the missing links** in `docs/references/references.yaml` and write notes for the key references,

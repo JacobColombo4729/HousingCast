@@ -15,11 +15,11 @@ What the organizers' starter template adds beyond these documents is tracked sep
 
 | Status | Gates | Required | Scored | Guidance | Process | Total |
 |---|---|---|---|---|---|---|
-| Not met | 1 | 3 | 4 | 0 | 0 | 8 |
-| Not started | 0 | 10 | 0 | 2 | 2 | 14 |
+| Not met | 1 | 1 | 4 | 0 | 0 | 6 |
+| Not started | 0 | 7 | 0 | 2 | 2 | 11 |
 | To confirm | 0 | 10 | 0 | 0 | 0 | 10 |
-| Partly met | 2 | 18 | 17 | 5 | 1 | 43 |
-| Met | 5 | 14 | 8 | 4 | 0 | 31 |
+| Partly met | 2 | 17 | 17 | 5 | 1 | 42 |
+| Met | 5 | 20 | 8 | 4 | 0 | 37 |
 | n/a | 0 | 2 | 1 | 1 | 4 | 8 |
 | **All** | | | | | | **114** |
 
@@ -111,7 +111,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | ID | Quote | Source | Kind | Status (ours) | Check (ours) | Notes (ours) |
 |---|---|---|---|---|---|---|
 | DATA-1 | Your Submission must not include large source datasets. Instead, Submissions must include an automated data acquisition process that retrieves all required datasets from their authoritative source and reproduces the analysis environment with minimal manual intervention. | rules §7b.iii; handbook p.4 (Embedding data) | required | Partly met | ci, human | D-051. data/ is git-ignored and history is clean. get_data.sh now also downloads the us-atlas map boundaries (pinned 3.0.1, a disclosed third-party repackaging of public-domain Census boundary files), so design/build_dashboard_data.py can rebuild the dashboard data from a fresh clone. Gaps: records-request data cannot be fetched by script (optional checks only); the leftover generated files under design/mockups/data and design/mockups/v4/data go when the old mockups are retired (planning/priority_queue.md, task 25). |
-| DATA-2 | Document every dataset's source, version, access date, license, cleaning steps, and known limitations in your Model & Assumptions Overview and the data-provenance template. | handbook p.4 (Provenance) | required | Partly met | ci, agent | Source, version, access date, licence and category for every downloaded dataset, generated from config/datasets.yaml and the download log; CI fails if the table is out of date (D-105). Left: cleaning steps and known limitations; Mesa, Tempe and League of Arizona Cities terms to confirm. |
+| DATA-2 | Document every dataset's source, version, access date, license, cleaning steps, and known limitations in your Model & Assumptions Overview and the data-provenance template. | handbook p.4 (Provenance) | required | Partly met | ci, agent | Source, version, access date, licence and category for every downloaded dataset, generated from config/datasets.yaml and the download log (D-105); every licence now read on the publisher's page (2026-12-05). Left: DATA_PROVENANCE.md's Cleaning and Preparation, Known Limitations and Restricted or Personal Data sections are still template placeholders. |
 | DATA-3 | Do not use sensitive, confidential, restricted-use, or personally identifiable data. If you use de-identified or aggregated data, describe the method and any re-identification or small-cell risk. | handbook p.4 (Sensitive and restricted data) | required | Partly met | agent, human | Permit descriptions stay local and only counts are published (D-014); document the method and small-cell risk. |
 | DATA-4 | If a dataset is subject to restrictions, the Team must comply with those restrictions and ensure that they do not impair, limit, or create legal or practical risk for downstream users of the tool. | rules §7b.iii | required | Partly met | human | Mesa, Tempe and League terms unconfirmed. |
 | DATA-5 | Teams are encouraged to use nationally available datasets | handbook p.3 (Recommended public data sources) | guidance | Met | agent | Census BPS, ACS and Gazetteer in use; BLS, FHFA HPI, National Transit Database and building footprints are on the list. |
@@ -133,16 +133,16 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | LIC-2 | If you choose one of the other approved licenses, include the full license text and note your choice in the README. | rules §7b.i | required | n/a | ci | We use Apache-2.0, so this does not apply. JUDGE-R1 still scores "licensing and rationale". |
 | LIC-3 | Copyleft, source-available but not open-source, noncommercial, or unknown-license dependencies must be flagged and resolved. Your SBOM (Software Bill of Materials) is the source of truth. | rules §7b.ii | required | Met | ci | Every dependency is in a manifest the SBOM reads: Python in requirements.txt, the vendored JavaScript in package.json and package-lock.json (D-078). None is copyleft, source-available or of unknown licence (LIC-4). A test checks package.json matches the vendored files. tqdm (MPL-2.0) was only in the earlier causal-forest environment, not this repository. |
 | LIC-4 | All dependencies in your Submission must use a permissive, OSI-compliant license compatible with closed-source downstream integration. | rules §7b.ii | required | Met | ci | Python packages: licences read from installed metadata. JavaScript: licences npm recorded in package-lock.json for all 43 packages, sub-dependencies included (ISC, MIT, BSD-3-Clause, Apache-2.0, Unlicense) (D-078). Both tested in CI (D-074). The licences of AI model weights web-llm may download are a separate question (P-19). |
-| LIC-5 | Exceptions must be summarized in your disclosures. | rules §7b.ii | required | Not started | ci, human | No exceptions known yet; DISCLOSURES.md is still the template. |
+| LIC-5 | Exceptions must be summarized in your disclosures. | rules §7b.ii | required | Met | ci, human | DISCLOSURES.md summarizes the exceptions: matplotlib's PSF-based licence (flagged and resolved, notebooks only) and the removed notebook package's MPL-2.0 dependencies. |
 
 ## Disclosures
 
 | ID | Quote | Source | Kind | Status (ours) | Check (ours) | Notes (ours) |
 |---|---|---|---|---|---|---|
-| DISC-1 | AI-assisted code-generation tools; | rules §7c | required | Partly met | ci, human | Claude's use and how its work is reviewed are disclosed, with Anthropic's output terms (D-105). A person confirms the section is complete and accurate before submission. |
-| DISC-2 | Pretrained models, weights, or embeddings; | rules §7c | required | Not met | ci, human | The in-browser AI and its models were removed (D-123), so no pretrained models are used; DISCLOSURES.md must say so. |
-| DISC-3 | External APIs or hosted services; and | rules §7c | required | Not met | ci, human | Data hosts used by get_data.sh; Hugging Face and GitHub for model downloads. |
-| DISC-4 | Any third-party code, dependencies, and/or datasets, along with the license or terms governing each. | rules §7c | required | Partly met | ci, human | Vendor README lists licences; DISCLOSURES.md is still the template. Once filled in, its Dependency Licenses section is compared with the exported SBOM at the code freeze (D-085). |
+| DISC-1 | AI-assisted code-generation tools; | rules §7c | required | Met | ci, human | Claude's use, how its work is reviewed, and Anthropic's output terms (D-105). Confirmed complete and accurate by Jacob, 2026-12-05. |
+| DISC-2 | Pretrained models, weights, or embeddings; | rules §7c | required | Met | ci, human | DISCLOSURES.md states that no pretrained models, weights or embeddings are used (the in-browser assistant was removed, D-123); checked against the code 2026-12-05. |
+| DISC-3 | External APIs or hosted services; and | rules §7c | required | Met | ci, human | None at runtime; get_data.sh downloads public files with no account or key. Every source's terms were read on its publisher's page (2026-12-05) and are recorded with links in DATA_PROVENANCE.md; DISCLOSURES.md summarizes them. |
+| DISC-4 | Any third-party code, dependencies, and/or datasets, along with the license or terms governing each. | rules §7c | required | Partly met | ci, human | Dependency Licenses table, vendored libraries with licence files, and every dataset's terms (read 2026-12-05). Left: compare the Dependency Licenses table with the exported SBOM at the freeze (DEL-7). |
 
 ## Eligibility gates (pass/fail)
 
@@ -164,9 +164,9 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | DEL-1 | A working simulator, dashboard, model, or analytical tool (web app, computational notebook, or equivalent). It must be functional, not a mockup. | rules §7a.1 | required | Partly met | ci, human | CI: the dashboard loads the model's results, which carry a run stamp. A person confirms it runs from a clean checkout (README Setup and Run) before the freeze. |
 | DEL-2 | A concise presentation (no more than 30 slides) summarizing the approach, findings, and policy implications. Submit it as a PDF. | rules §7a.2 | required | Not started | ci, human | CI to count PDF pages. |
 | DEL-3 | A video recording showing the tool in use, viewable without an account. The video must be no longer than five (5) minutes. | rules §7a.3 | required | Not started | human |  |
-| DEL-4 | A structured document (no more than 25 pages, single-spaced) explaining: | rules §7a.4 | required | Not started | ci, agent, human | Must cover: purpose and scope; core assumptions and rationale; data sources and cleaning; method (equations, logic flows, scenario definitions); limitations and edge cases; sensitivity notes; intended users and appropriate uses. CI to count pages and check the seven headings. |
-| DEL-5 | Source code published under one of the Challenge's designated OSI-compliant licenses, with documentation sufficient for a third party to operate the tool independently | rules §7a.5 | required | Partly met | ci, human | Licence in place; operating documentation missing. |
-| DEL-6 | A non-technical written analysis (up to 4 pages, single-spaced) comparing the addressed scenarios to the benchmark, explaining the drivers of differences, identifying which assumptions matter most, and articulating what the tool cannot say. | rules §7a.6 | required | Not started | ci, agent, human | CI to count pages. |
+| DEL-4 | A structured document (no more than 25 pages, single-spaced) explaining: | rules §7a.4 | required | Met | ci, agent, human | docs/MODEL_AND_ASSUMPTIONS.md covers all seven required parts and runs about 7 pages; confirmed by Jacob, 2026-12-05. Before submission: remove the template's opening instructions. |
+| DEL-5 | Source code published under one of the Challenge's designated OSI-compliant licenses, with documentation sufficient for a third party to operate the tool independently | rules §7a.5 | required | Partly met | ci, human | Apache-2.0 licence; the README gives the Setup, Run and Test commands and what the tool does. Left: the README's Team section and NOTICE are still template placeholders; a person confirms a third party can operate the tool from the README. |
+| DEL-6 | A non-technical written analysis (up to 4 pages, single-spaced) comparing the addressed scenarios to the benchmark, explaining the drivers of differences, identifying which assumptions matter most, and articulating what the tool cannot say. | rules §7a.6 | required | Met | ci, agent, human | docs/POLICY_SCENARIO_COMPARISON.md ranks the scenarios, explains drivers and key assumptions, and says what the tool cannot say, in about 4 pages; confirmed by Jacob, 2026-12-05. Before submission: remove the template's opening instructions and keep it within 4 pages. |
 | DEL-7 | Software Bill of Materials (SBOM) | handbook p.6 (Submission Checklist) | required | Not met | ci, human | Export from Insights, Dependency graph, Export SBOM at the code freeze (2026-12-10), and again only if a dependency changes after it; listed under AT CODE FREEZE (D-085). The exported file is a snapshot; GitHub's own SBOM updates on every push (GATE-7). |
 
 ## Participant eligibility and teams

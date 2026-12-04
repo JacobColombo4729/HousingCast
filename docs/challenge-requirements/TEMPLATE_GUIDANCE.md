@@ -12,11 +12,11 @@ Version 1.0 · updated 2026-11-14 · template commit `91f0e73`
 
 | Status | Items |
 |---|---|
-| Not met | 3 |
+| Not met | 2 |
 | Not started | 21 |
 | To confirm | 1 |
 | Partly met | 6 |
-| Met | 12 |
+| Met | 13 |
 | n/a | 5 |
 | **All** | **48** |
 
@@ -55,7 +55,7 @@ Version 1.0 · updated 2026-11-14 · template commit `91f0e73`
 | ID | Guidance (quote) | Relates to | Status | Check | Notes |
 |---|---|---|---|---|---|
 | TG-16 | describe how to obtain it here and keep only small samples in `data/sample/`. | DATA-1 | Met | ci | No data is committed; data/sample/ does not exist yet and any future sample must stay small (tested in CI, D-074). |
-| TG-17 | \| Dataset \| Source \| Version / vintage \| Access date \| License / terms \| Category \| | DATA-2 | Partly met | ci, human | One row per downloaded dataset, generated from config/datasets.yaml (D-105). Left: confirm the Mesa, Tempe and League of Arizona Cities terms. |
+| TG-17 | \| Dataset \| Source \| Version / vintage \| Access date \| License / terms \| Category \| | DATA-2 | Met | ci, human | One row per downloaded dataset, generated from config/datasets.yaml (D-105), each with its terms as read on the publisher's page (2026-12-05). |
 | TG-18 | [State whether any dataset involves individuals, households, addresses, facilities, or restricted records. | DATA-3 | Not met | human | Permit records involve addresses and names; only counts are kept (D-014). |
 
 ## `docs/DISCLOSURES.md`
@@ -107,7 +107,7 @@ Version 1.0 · updated 2026-11-14 · template commit `91f0e73`
 | TG-41 | Do not commit raw or large datasets. Point to sources and document provenance in docs/DATA_PROVENANCE.md. | DATA-1, DATA-2 | Met | ci | No datasets or large files committed; every dataset's source and terms are in the generated provenance table (D-105). |
 | TG-42 | Do not change the license without the participant's explicit instruction. | LIC-1, GATE-5 | Met | ci | Test: LICENSE is still the Apache License 2.0 (also locked by the template check). |
 | TG-43 | Do **not** add dependencies under copyleft licenses (GPL, AGPL, LGPL, MPL, EUPL) or with noncommercial or unknown licenses. | LIC-3, LIC-4 | Met | ci | Test: licences from installed Python metadata and package-lock.json are all permissive. |
-| TG-44 | If you copy or adapt external code, note it and its license so it can be recorded in NOTICE and docs/DISCLOSURES.md. | DISC-4, LEGAL-3 | Not met | ci, human | Vendored libraries are listed in the vendor README; DISCLOSURES.md's Generated or Copied Code section is still the template. |
+| TG-44 | If you copy or adapt external code, note it and its license so it can be recorded in NOTICE and docs/DISCLOSURES.md. | DISC-4, LEGAL-3 | Partly met | ci, human | DISCLOSURES.md's Generated or Copied Code section is filled in (no copied code; vendored d3, topojson-client and us-atlas with licence files). Left: NOTICE is still the template's placeholder text. |
 | TG-45 | When you generate substantive logic, incorporate a pretrained model, or add an external API or hosted service, remind the participant to record it in docs/DISCLOSURES.md, and confirm the terms permit open-source release and downstream use. | DISC-1, DISC-2, DISC-3 | Partly met | agent, human | Applies to Claude. The drift guard will check pull requests for it when added. |
 | TG-46 | Match the participant's existing stack; do not switch languages or frameworks without being asked. | PROC-4 | Met | agent | Python and vendored JavaScript. The drift guard will check pull requests for it when added. |
 | TG-47 | If a required tool does not support the chosen language (for example, CodeQL), rely on the remaining tooling and note the gap rather than forcing a change. | TECH-2 | n/a | human | CodeQL supports both languages used (Python, JavaScript). |

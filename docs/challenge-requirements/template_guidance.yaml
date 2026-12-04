@@ -202,11 +202,11 @@ guidance:
     source: docs/DATA_PROVENANCE.md
     quote: "| Dataset | Source | Version / vintage | Access date | License / terms | Category |"
     relates_to: [DATA-2]
-    status: partial
+    status: met
     check: [ci, human]
     evidence: [docs/DATA_PROVENANCE.md]
-    as_of: 2026-11-15
-    notes: "One row per downloaded dataset, generated from config/datasets.yaml (D-105). Left: confirm the Mesa, Tempe and League of Arizona Cities terms."
+    as_of: 2026-12-05
+    notes: "One row per downloaded dataset, generated from config/datasets.yaml (D-105), each with its terms as read on the publisher's page (2026-12-05)."
 
   - id: TG-18
     source: docs/DATA_PROVENANCE.md
@@ -493,11 +493,11 @@ guidance:
     template_commit: 0e585c5
     quote: "If you copy or adapt external code, note it and its license so it can be recorded in NOTICE and docs/DISCLOSURES.md."
     relates_to: [DISC-4, LEGAL-3]
-    status: not_met
+    status: partial
     check: [ci, human]
-    evidence: [NOTICE, design/mockups/vendor/README.md]
-    as_of: 2026-11-14
-    notes: "Vendored libraries are listed in the vendor README; DISCLOSURES.md's Generated or Copied Code section is still the template."
+    evidence: [docs/DISCLOSURES.md, NOTICE, design/mockups/vendor/README.md]
+    as_of: 2026-12-05
+    notes: "DISCLOSURES.md's Generated or Copied Code section is filled in (no copied code; vendored d3, topojson-client and us-atlas with licence files). Left: NOTICE is still the template's placeholder text."
 
   - id: TG-45
     source: .github/copilot-instructions.md

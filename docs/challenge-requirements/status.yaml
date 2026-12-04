@@ -218,8 +218,8 @@ status:
     status: "partial"
     check: ["ci", "agent"]
     evidence: ["docs/DATA_PROVENANCE.md", "config/datasets.yaml", "scripts/build_provenance.py"]
-    as_of: "2026-11-15"
-    notes: "Source, version, access date, licence and category for every downloaded dataset, generated from config/datasets.yaml and the download log; CI fails if the table is out of date (D-105). Left: cleaning steps and known limitations; Mesa, Tempe and League of Arizona Cities terms to confirm."
+    as_of: "2026-12-05"
+    notes: "Source, version, access date, licence and category for every downloaded dataset, generated from config/datasets.yaml and the download log (D-105); every licence now read on the publisher's page (2026-12-05). Left: DATA_PROVENANCE.md's Cleaning and Preparation, Known Limitations and Restricted or Personal Data sections are still template placeholders."
 
   - id: "DATA-3"
     status: "partial"
@@ -299,39 +299,39 @@ status:
     notes: "Python packages: licences read from installed metadata. JavaScript: licences npm recorded in package-lock.json for all 43 packages, sub-dependencies included (ISC, MIT, BSD-3-Clause, Apache-2.0, Unlicense) (D-078). Both tested in CI (D-074). The licences of AI model weights web-llm may download are a separate question (P-19)."
 
   - id: "LIC-5"
-    status: "not_started"
+    status: "met"
     check: ["ci", "human"]
     evidence: ["docs/DISCLOSURES.md"]
-    as_of: "2026-11-13"
-    notes: "No exceptions known yet; DISCLOSURES.md is still the template."
+    as_of: "2026-12-05"
+    notes: "DISCLOSURES.md summarizes the exceptions: matplotlib's PSF-based licence (flagged and resolved, notebooks only) and the removed notebook package's MPL-2.0 dependencies."
 
   - id: "DISC-1"
-    status: "partial"
+    status: "met"
     check: ["ci", "human"]
     evidence: ["docs/DISCLOSURES.md"]
-    as_of: "2026-11-15"
-    notes: "Claude's use and how its work is reviewed are disclosed, with Anthropic's output terms (D-105). A person confirms the section is complete and accurate before submission."
+    as_of: "2026-12-05"
+    notes: "Claude's use, how its work is reviewed, and Anthropic's output terms (D-105). Confirmed complete and accurate by Jacob, 2026-12-05."
 
   - id: "DISC-2"
-    status: "not_met"
+    status: "met"
     check: ["ci", "human"]
     evidence: ["docs/DISCLOSURES.md"]
-    as_of: "2026-11-18"
-    notes: "The in-browser AI and its models were removed (D-123), so no pretrained models are used; DISCLOSURES.md must say so."
+    as_of: "2026-12-05"
+    notes: "DISCLOSURES.md states that no pretrained models, weights or embeddings are used (the in-browser assistant was removed, D-123); checked against the code 2026-12-05."
 
   - id: "DISC-3"
-    status: "not_met"
+    status: "met"
     check: ["ci", "human"]
     evidence: ["docs/DISCLOSURES.md"]
-    as_of: "2026-11-13"
-    notes: "Data hosts used by get_data.sh; Hugging Face and GitHub for model downloads."
+    as_of: "2026-12-05"
+    notes: "None at runtime; get_data.sh downloads public files with no account or key. Every source's terms were read on its publisher's page (2026-12-05) and are recorded with links in DATA_PROVENANCE.md; DISCLOSURES.md summarizes them."
 
   - id: "DISC-4"
     status: "partial"
     check: ["ci", "human"]
     evidence: ["docs/DISCLOSURES.md", "design/mockups/vendor/README.md"]
-    as_of: "2026-11-13"
-    notes: "Vendor README lists licences; DISCLOSURES.md is still the template. Once filled in, its Dependency Licenses section is compared with the exported SBOM at the code freeze (D-085)."
+    as_of: "2026-12-05"
+    notes: "Dependency Licenses table, vendored libraries with licence files, and every dataset's terms (read 2026-12-05). Left: compare the Dependency Licenses table with the exported SBOM at the freeze (DEL-7)."
 
   - id: "GATE-1"
     status: "met"
@@ -412,25 +412,25 @@ status:
     notes: ""
 
   - id: "DEL-4"
-    status: "not_started"
+    status: "met"
     check: ["ci", "agent", "human"]
     evidence: ["docs/MODEL_AND_ASSUMPTIONS.md"]
-    as_of: "2026-11-13"
-    notes: "Must cover: purpose and scope; core assumptions and rationale; data sources and cleaning; method (equations, logic flows, scenario definitions); limitations and edge cases; sensitivity notes; intended users and appropriate uses. CI to count pages and check the seven headings."
+    as_of: "2026-12-05"
+    notes: "docs/MODEL_AND_ASSUMPTIONS.md covers all seven required parts and runs about 7 pages; confirmed by Jacob, 2026-12-05. Before submission: remove the template's opening instructions."
 
   - id: "DEL-5"
     status: "partial"
     check: ["ci", "human"]
     evidence: ["README.md", "LICENSE"]
-    as_of: "2026-11-13"
-    notes: "Licence in place; operating documentation missing."
+    as_of: "2026-12-05"
+    notes: "Apache-2.0 licence; the README gives the Setup, Run and Test commands and what the tool does. Left: the README's Team section and NOTICE are still template placeholders; a person confirms a third party can operate the tool from the README."
 
   - id: "DEL-6"
-    status: "not_started"
+    status: "met"
     check: ["ci", "agent", "human"]
     evidence: ["docs/POLICY_SCENARIO_COMPARISON.md"]
-    as_of: "2026-11-13"
-    notes: "CI to count pages."
+    as_of: "2026-12-05"
+    notes: "docs/POLICY_SCENARIO_COMPARISON.md ranks the scenarios, explains drivers and key assumptions, and says what the tool cannot say, in about 4 pages; confirmed by Jacob, 2026-12-05. Before submission: remove the template's opening instructions and keep it within 4 pages."
 
   - id: "DEL-7"
     status: "not_met"
