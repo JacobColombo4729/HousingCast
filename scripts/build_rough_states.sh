@@ -15,6 +15,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+export PYTHONPATH=src   # the scripts import housing_model from src/, as scripts/rebuild.sh does
 ALL="$(PYTHONPATH=src python3 -c 'from housing_model import settings; from housing_model.ingest.census_geography import STATES; print(" ".join(a for a in sorted(STATES) if a not in settings.available_states()))')"
 STATES="${STATES:-$ALL}"
 set -- $STATES
