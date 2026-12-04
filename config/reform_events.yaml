@@ -103,7 +103,7 @@ events:
     dates: {enacted: null, effective: null, compliance: null}
     citation: null
     status: verify
-    to_verify: Whether ADUs became by-right in 2015 or earlier, and the ordinance (requested in the Nov 11 records request, item 3)
+    to_verify: Whether ADUs became by-right in 2015 or earlier, and the ordinance, from public sources (the Nov 11 records request got no reply and was closed 2026-12-05, D-171)
     sources:
       - Arizona Republic, February 2026 (via Scottsdale REALTORS reprint)
 
@@ -129,7 +129,7 @@ events:
     dates: {enacted: 2023-09-06, effective: null, compliance: null}
     citation: null
     status: partly_verified
-    to_verify: Ordinance number and exact effective date (reported as early November 2023); rules before the amendment (records request item 3)
+    to_verify: Ordinance number and exact effective date (reported as early November 2023); rules before the amendment, from public sources (records request closed unanswered 2026-12-05, D-171)
     sources:
       - https://www.kjzz.org/2023-09-07/content-1856841-phoenix-approves-backyard-guest-houses-bans-them-short-term-rentals
 

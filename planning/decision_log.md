@@ -1396,6 +1396,15 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **What changed in the numbers:** none of the forecasts or reform results. National-data states' bands: California 83,240 to 131,272 a year around 105,720 (was 100,461 to 158,431); Texas 175,409 to 276,627 (was 211,699 to 333,858), still about 4% above its 2021 record of 265,955. On five-year totals, which did not decide, the centred band held 113 of 153 against 124 of 153. All three bands held under 80% year by year.
 - **Disclosure:** a change made after seeing results (F4).
 - **Where:** `src/housing_model/baseline.py` (band_test, partial_yearly_forecasts, range_coverage's centred option, for_state), `design/build_dashboard_data.py` (range checks), `notebooks/01_permits_baseline.ipynb` (the band test section and findings), `research.js` (7.1), `tests/test_baseline.py`.
+
+### D-171 · The records requests to Phoenix, Tucson and Queen Creek are closed without the data
+- **Date:** 2026-12-05 · **Decided by:** Jacob
+- **Why:** the three public records requests for ADU permit histories, sent November 11, 2026 (`planning/plan_v4/notes/2026-11-09_D17_records_requests.md`), got no reply in more than three weeks, and the December 10 freeze leaves no time to use a late reply.
+- **Decision:** we stop waiting and do not use these cities' requested records. Nothing already in the project changes: the model's ADU evidence stays Mesa's and Tempe's open data, and every other dataset is unchanged. A reply that arrives later is not added before the freeze.
+- **What changed in the numbers:** none. The requested records were never received or used.
+- **Effects:** Arizona's data status now says the requests were closed (`config/states/AZ.yaml`); Queen Creek's and Phoenix's ordinance details are to be verified from public sources (`config/reform_events.yaml`). The blind test (Scottsdale) and the ZIP-code test's rules are unaffected: neither relied on these requests.
+- **Where:** `config/states/AZ.yaml`, `config/reform_events.yaml`, the records-request note.
+
 ---
 
 ## Proposed (recommended, awaiting Jacob's confirmation)

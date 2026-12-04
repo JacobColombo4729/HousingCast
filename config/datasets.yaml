@@ -10,7 +10,7 @@
 #   url        the publisher's page or the address we download from
 #   files      the folder (or file) under data/raw/ it is saved to; the download log's dates come from here
 #   vintage    which release or years we use
-#   license    the terms it comes under; "to confirm" until checked
+#   license    the terms it comes under, as the publisher's own page states them, with where and when it was read
 #   category   public | state-provided | third-party | team-created (the template's categories)
 #   card       where the Simulator lists it: econ-data (Economics), ref-evidence or ref-maps (References)
 #   place      arizona if it covers Arizona only (listed only on Arizona's card); absent means national
@@ -66,7 +66,7 @@ datasets:
     url: https://www.azleague.org/199/Arizona-City-Town-Data
     files: data/raw/league_city_town/
     vintage: Version current at the access date
-    license: No licence stated; kept out of git and used for derived values only until reuse terms are confirmed
+    license: "Offered on the League's data page \"for your use\" (https://azleague.org/199/Arizona-City-Town-Data); no licence stated; kept out of git and used for derived values only (read 2026-12-05)"
     category: third-party
     card: econ-data
     place: arizona
@@ -76,7 +76,7 @@ datasets:
     url: https://data.mesaaz.gov/resource/m2kk-w2hz.json
     files: data/raw/az_city_permits/mesa_adu_candidates.csv
     vintage: All permits available at the access date
-    license: To confirm (City of Mesa open data terms)
+    license: "Open licence under the City of Mesa Open Data Policy: no restrictions on copying, publishing, distributing, modifying or using the data, commercially or not (Terms of Use: https://data.mesaaz.gov/stories/s/2dcd-j2nx/; read 2026-12-05)"
     category: third-party
     card: econ-data
     place: arizona
@@ -86,7 +86,7 @@ datasets:
     url: https://services.arcgis.com/lQySeXwbBg53XWDi/arcgis/rest/services/building_permits/FeatureServer/0
     files: data/raw/az_city_permits/tempe_adu_candidates.csv
     vintage: All permits available at the access date
-    license: To confirm (City of Tempe open data terms)
+    license: "CC BY 4.0, under the City of Tempe Open Data Terms of Use (https://data.tempe.gov/documents/tempegov::open-data-terms-of-use); credit the City of Tempe (read 2026-12-05)"
     category: third-party
     card: econ-data
     place: arizona
@@ -105,7 +105,7 @@ datasets:
     url: https://fhfa.gov/research/papers/wp1901
     files: data/raw/fhfa_land/
     vintage: June 2024 file (appraisal data from 2012)
-    license: No licence stated (U.S. federal agency publication; described as experimental)
+    license: "U.S. federal agency publication (FHFA working paper data; described as experimental); federal government works are not under copyright (17 U.S.C. 105); cite the paper (read 2026-12-05)"
     category: public
     card: econ-data
 
@@ -114,7 +114,7 @@ datasets:
     url: https://www.freddiemac.com/pmms
     files: data/raw/freddie_pmms/
     vintage: Weekly since 1971, as of the access date
-    license: Use with attribution; the file may not be altered (Freddie Mac's page); full terms to confirm
+    license: "Freddie Mac's content policy allows publishing Primary Mortgage Market Survey data without prior consent, with attribution and without altering it (https://www.freddiemac.com/terms/linking; read 2026-12-05)"
     category: third-party
     card: econ-data
 
@@ -180,7 +180,7 @@ datasets:
     url: https://mcassessor.maricopa.gov/page/data_sales/
     files: data/raw/az_cost_layer/maricopa_sales/
     vintage: Every recorded sale on file at the access date; buyers' and sellers' names and addresses and deed numbers dropped at download, parcel numbers replaced by the same one-way key as the Residential Master
-    license: No licence stated; free to download and provided "as is" (Assessor's Data Downloads FAQ); to confirm
+    license: "Free public download, provided \"as is\" under the Assessor's disclaimer and indemnification (https://mcassessor.maricopa.gov/page/data_sales/); no licence stated; used for non-commercial research only (A.R.S. § 39-121.03); owner names dropped at download (read 2026-12-05)"
     category: state-provided
     place: arizona
 
@@ -189,7 +189,7 @@ datasets:
     url: https://asr.pima.gov/download
     files: data/raw/az_cost_layer/pima_sales/
     vintage: Affidavits of sales for tax years 2023 to 2026 (the file names no buyers or sellers; parcel numbers replaced by a one-way key); economic-district summaries 2022 to 2027
-    license: No licence stated; "created for public use" with a no-warranty disclaimer (Assessor's download page); to confirm
+    license: "\"Created for public use\" with a no-warranty disclaimer (https://asr.pima.gov/download); no licence stated; used for non-commercial research only (A.R.S. § 39-121.03) (read 2026-12-05)"
     category: state-provided
     place: arizona
 
@@ -198,7 +198,7 @@ datasets:
     url: https://mcassessor.maricopa.gov/page/data_sales/
     files: data/raw/az_cost_layer/maricopa_land/
     vintage: Every parcel at the access date; lot size, city zoning, location features and utilities (the file holds no land values); parcel numbers replaced by the one-way key
-    license: No licence stated; free to download and provided "as is" (Assessor's Data Downloads FAQ); to confirm
+    license: "Free public download, provided \"as is\" under the Assessor's disclaimer and indemnification (https://mcassessor.maricopa.gov/page/data_sales/); no licence stated; used for non-commercial research only (A.R.S. § 39-121.03); owner names dropped at download (read 2026-12-05)"
     category: state-provided
     place: arizona
 
@@ -207,7 +207,7 @@ datasets:
     url: https://asr.pima.gov/download
     files: data/raw/az_cost_layer/pima_cost/
     vintage: Tax year 2027 notice-of-value files (coverage to check against all parcels); land full cash value by parcel, and each residential building's replacement cost new, living area, units, grade and year built; appraisers' names and phone numbers dropped, parcel numbers replaced by a one-way key
-    license: No licence stated; "created for public use" with a no-warranty disclaimer (Assessor's download page); to confirm
+    license: "\"Created for public use\" with a no-warranty disclaimer (https://asr.pima.gov/download); no licence stated; used for non-commercial research only (A.R.S. § 39-121.03) (read 2026-12-05)"
     category: state-provided
     place: arizona
 
@@ -224,7 +224,7 @@ datasets:
     url: https://www.zillow.com/research/data/
     files: data/raw/az_cost_layer/zillow_zori/
     vintage: Monthly from 2015 to the access date, by ZIP code and county; Arizona and New Mexico rows kept
-    license: Free for public use with clear attribution to Zillow, under Zillow's Terms of Use; to confirm
+    license: "Free for public use by analysts, academics and policymakers, with clear attribution to Zillow, under Zillow's Terms of Use (https://zillowgroup.com/developers/api/public-data/real-estate-metrics; read 2026-12-05)"
     category: third-party
 
   - name: Quarterly Census of Employment and Wages, construction industries
@@ -240,7 +240,7 @@ datasets:
     url: https://www.iccsafe.org/wp-content/uploads/BVD-BSJ-FEB23.pdf
     files: data/raw/az_cost_layer/icc_bvd/
     vintage: February 2023, national average cost per square foot by occupancy and construction type (the latest table ICC posts free; later tables are for members)
-    license: No licence stated; ICC's copyright, posted free; used for ratios between building types only, not redistributed; to confirm
+    license: "ICC's copyright, posted free to aid jurisdictions; no licence stated; used only for ratios between building types, cited and not reproduced (read 2026-12-05)"
     category: third-party
 
   - name: NAHB Cost of Constructing a Home, 2024 survey
@@ -248,7 +248,7 @@ datasets:
     url: https://www.nahb.org/blog/2025/01/cost-to-construct-a-home-rose-significantly-over-last-two-years
     files: data/raw/az_cost_layer/nahb_cost/
     vintage: Survey of fall 2024, published January 2025; national shares of a new unit's price (no regional breakdown)
-    license: No licence stated; NAHB's copyright, posted free; used for cost shares only, not redistributed; to confirm
+    license: "NAHB's copyright, posted free on its public blog; no licence stated; used only for cost shares, cited and not reproduced (read 2026-12-05)"
     category: third-party
 
   - name: Arizona transaction privilege tax rate table (state, county and city rates)
@@ -256,7 +256,7 @@ datasets:
     url: https://azdor.gov/transaction-privilege-tax-tpt/tax-rate-table
     files: data/raw/az_revenue/
     vintage: Rates effective November 1, 2026 (CSV)
-    license: Public record of the State of Arizona, published for taxpayers; to confirm
+    license: "Public record of the State of Arizona, published for taxpayers (https://azdor.gov/transaction-privilege-tax-tpt/tax-rate-table); used for its tax rates only (read 2026-12-05)"
     category: state-provided
     card: econ-data
     place: arizona

@@ -19,6 +19,7 @@ Fill in the exact commands a stranger would run. These three commands are what r
 | Setup | `bash scripts/setup.sh` | Installs dependencies: creates `.venv/` and installs `requirements.txt` |
 | Run   | `bash scripts/run.sh`       | Starts the tool: serves the dashboard on this computer and opens it in the browser |
 | Test  | `bash scripts/test.sh`      | Runs the automated tests, plus the challenge-requirements, locked-file and starter-template checks. CI runs the same Setup and Test scripts on every push |
+| Reproduce (optional) | `bash scripts/get_data.sh`, then `bash scripts/rebuild.sh` | Downloads the public source data (about 800 MB from about 15 publishers) and rebuilds every result from it. Not needed to run the tool or pass the tests: the results ship with the repository, and the tests that read the raw data skip, with the reason, until it is downloaded |
 
 If there any assumptions on the environment required to run these commands, list them explicitly. Submissions with complicated build processes should provide a Dockerfile as a convenience.
 
@@ -32,7 +33,7 @@ HousingCast needs no environment variables.
 
 ## Data
 
-Run `bash scripts/get_data.sh` from the repository root. It downloads 26 public datasets (Census Bureau, HUD, the Bureau of Labor Statistics, FHFA, Freddie Mac, FFIEC, California HCD, the cities of Mesa, Tempe and Seattle, the League of Arizona Cities and Towns, the Maricopa and Pima County Assessors, the Arizona Department of Revenue, Zillow, the International Code Council and the National Association of Home Builders) into `data/raw/`, which git ignores. No accounts or keys are needed; personal details in permit and parcel files are dropped as they download. The dashboard's data files in `design/mockups/v5/data/` are already built, so the tool runs without this step. The list of datasets is `config/datasets.yaml`; sources, licences and cleaning steps are in [docs/DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md).
+Run `bash scripts/get_data.sh` from the repository root. It downloads 26 public datasets (Census Bureau, HUD, the Bureau of Labor Statistics, FHFA, Freddie Mac, FFIEC, California HCD, the cities of Mesa, Tempe and Seattle, the League of Arizona Cities and Towns, the Maricopa and Pima County Assessors, the Arizona Department of Revenue, Zillow, the International Code Council and the National Association of Home Builders) into `data/raw/`, which git ignores. No accounts or keys are needed; personal details in permit and parcel files are dropped as they download. This step is optional (about 800 MB): the dashboard's data files in `design/mockups/v5/data/` are already built, so the tool runs and the tests pass without it. The list of datasets is `config/datasets.yaml`; sources, licences and cleaning steps are in [docs/DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md).
 
 ## Documentation
 

@@ -69,35 +69,35 @@ status:
     notes: "The authority order in CLAUDE.md and challenge_requirements.yaml follows it. The Handbook's checklist is advisory; the Official Rules decide completeness."
 
   - id: "SCOPE-1"
-    status: "not_met"
+    status: "met"
     check: ["ci", "agent"]
     reviewer: "methods-reviewer"
-    evidence: []
-    as_of: "2026-11-13"
-    notes: "No model yet. CI should test that place and county results sum to the state total."
+    evidence: ["tests/test_challenge_requirements.py", "design/mockups/v5/data/scenarios.js"]
+    as_of: "2026-12-05"
+    notes: "County results sum to Arizona's baseline and to each reform's added units (CI)."
 
   - id: "SCOPE-2"
-    status: "partial"
+    status: "met"
     check: ["ci", "agent"]
     reviewer: "methods-reviewer"
-    evidence: ["planning/decision_log.md"]
-    as_of: "2026-11-13"
-    notes: "Baseline defined (D-030, D-036) but not computed by tested code. Two figures exist (about 51,600 and 59,300 a year); pick one and record why."
+    evidence: ["src/housing_model/baseline.py", "tests/test_baseline.py"]
+    as_of: "2026-12-05"
+    notes: "The baseline comes from src/housing_model/baseline.py, tested in tests/test_baseline.py, and is in the results (CI)."
 
   - id: "SCOPE-3"
-    status: "partial"
+    status: "met"
     check: ["ci", "agent"]
     reviewer: "methods-reviewer"
-    evidence: ["config/states/AZ.yaml"]
-    as_of: "2026-11-14"
-    notes: "Three scenarios configured with placeholder effects only. Direction under review (middle housing led). Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met."
+    evidence: ["tests/test_challenge_requirements.py", "design/mockups/v5/data/scenarios.js"]
+    as_of: "2026-12-05"
+    notes: "Baseline plus three reforms (ADUs, 2-6 units, fee cut), each with results (CI)."
 
   - id: "SCOPE-4"
-    status: "partial"
+    status: "met"
     check: ["ci"]
-    evidence: ["config/states/AZ.yaml"]
-    as_of: "2026-11-13"
-    notes: "Planned (plan v4); CI should assert horizon = 5 in every scenario output."
+    evidence: ["config/parameters.yaml", "tests/test_challenge_requirements.py"]
+    as_of: "2026-12-05"
+    notes: "horizon_years is 5 and every county's yearly baseline path has five years, 2026-2030 (CI)."
 
   - id: "SCOPE-5"
     status: "partial"
@@ -108,12 +108,12 @@ status:
     notes: "D-017 chooses total units permitted; the justification must appear in the Model & Assumptions Overview and in the tool."
 
   - id: "SCOPE-6"
-    status: "not_met"
+    status: "met"
     check: ["ci", "agent"]
     reviewer: "methods-reviewer"
-    evidence: []
-    as_of: "2026-11-13"
-    notes: "Plan: a fixed four-part card per scenario in the tool and the documents; CI fails if any part is empty."
+    evidence: ["docs/POLICY_SCENARIO_COMPARISON.md", "tests/test_challenge_requirements.py"]
+    as_of: "2026-12-05"
+    notes: "Each reform's change against the baseline and its sensitivity rows are in the results; what drives the differences and what the tool cannot say are sections of the Policy Scenario Comparison (CI)."
 
   - id: "SCOPE-7"
     status: "not_started"
@@ -130,20 +130,20 @@ status:
     notes: "This repository starts 2026-11-06. Confirm any code reused from earlier repositories (for example the causal forest prototype) was written on or after 2026-09-14, the start of the Registration Period."
 
   - id: "SCN-1"
-    status: "partial"
+    status: "met"
     check: ["ci", "agent"]
     reviewer: "methods-reviewer"
-    evidence: ["config/states/AZ.yaml", "config/reform_events.yaml"]
-    as_of: "2026-11-13"
-    notes: "One of five; at least three required. Needed if ADUs are compared with middle housing."
+    evidence: ["config/parameters.yaml", "src/housing_model/projects.py", "tests/test_challenge_requirements.py"]
+    as_of: "2026-12-05"
+    notes: "ADUs of at least 600 square feet; the ADU test takes no parking cost (CI)."
 
   - id: "SCN-2"
-    status: "not_met"
+    status: "met"
     check: ["ci", "agent"]
     reviewer: "methods-reviewer"
-    evidence: ["config/reform_events.yaml"]
-    as_of: "2026-11-13"
-    notes: "Teams may assume setbacks and lot coverage do not constrain 2-6 units. D-054: larger projects are a side note."
+    evidence: ["config/states/AZ.yaml", "tests/test_challenge_requirements.py"]
+    as_of: "2026-12-05"
+    notes: "2 to 6 units, up to three stories, on single-family lots (CI)."
 
   - id: "SCN-3"
     status: "not_started"
@@ -162,11 +162,11 @@ status:
     notes: "Only if chosen. The feasibility check (D-053) can answer it: builders provide the spaces that pay for themselves. Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met."
 
   - id: "SCN-5"
-    status: "partial"
+    status: "met"
     check: ["ci"]
-    evidence: ["config/states/AZ.yaml"]
-    as_of: "2026-11-13"
-    notes: "Only if chosen. 50% cut across planning, environmental review, building and impact fees. Benchmark set in AZ.yaml; CI should assert 50,000 and 0.5."
+    evidence: ["config/states/AZ.yaml", "tests/test_challenge_requirements.py"]
+    as_of: "2026-12-05"
+    notes: "$50,000 benchmark cut by half, and the fee-cut result exists (CI)."
 
   - id: "AVOID-1"
     status: "met"
@@ -192,12 +192,12 @@ status:
     notes: "Target is zero such dependencies (D-051). CI licence allowlist to enforce."
 
   - id: "AVOID-4"
-    status: "partial"
+    status: "met"
     check: ["ci", "agent"]
     reviewer: "methods-reviewer"
-    evidence: []
-    as_of: "2026-11-13"
-    notes: "Mockup shows ranges, but they come from made-up spreads. CI should check every published result has a low, middle and high value."
+    evidence: ["tests/test_challenge_requirements.py", "design/mockups/v5/data/scenarios.js"]
+    as_of: "2026-12-05"
+    notes: "Every reform has a low, middle and high (10th to 90th percentile of 10,000 runs), and the baseline a five-year range (CI)."
 
   - id: "AVOID-5"
     status: "partial"
@@ -218,8 +218,8 @@ status:
     status: "partial"
     check: ["ci", "agent"]
     evidence: ["docs/DATA_PROVENANCE.md", "config/datasets.yaml", "scripts/build_provenance.py"]
-    as_of: "2026-11-15"
-    notes: "Source, version, access date, licence and category for every downloaded dataset, generated from config/datasets.yaml and the download log; CI fails if the table is out of date (D-105). Left: cleaning steps and known limitations; Mesa, Tempe and League of Arizona Cities terms to confirm."
+    as_of: "2026-12-05"
+    notes: "Source, version, access date, licence and category for every downloaded dataset, generated from config/datasets.yaml and the download log (D-105); every licence now read on the publisher's page (2026-12-05). Left: DATA_PROVENANCE.md's Cleaning and Preparation, Known Limitations and Restricted or Personal Data sections are still template placeholders."
 
   - id: "DATA-3"
     status: "partial"
@@ -299,39 +299,39 @@ status:
     notes: "Python packages: licences read from installed metadata. JavaScript: licences npm recorded in package-lock.json for all 43 packages, sub-dependencies included (ISC, MIT, BSD-3-Clause, Apache-2.0, Unlicense) (D-078). Both tested in CI (D-074). The licences of AI model weights web-llm may download are a separate question (P-19)."
 
   - id: "LIC-5"
-    status: "not_started"
+    status: "met"
     check: ["ci", "human"]
     evidence: ["docs/DISCLOSURES.md"]
-    as_of: "2026-11-13"
-    notes: "No exceptions known yet; DISCLOSURES.md is still the template."
+    as_of: "2026-12-05"
+    notes: "DISCLOSURES.md summarizes the exceptions: matplotlib's PSF-based licence (flagged and resolved, notebooks only) and the removed notebook package's MPL-2.0 dependencies."
 
   - id: "DISC-1"
-    status: "partial"
+    status: "met"
     check: ["ci", "human"]
     evidence: ["docs/DISCLOSURES.md"]
-    as_of: "2026-11-15"
-    notes: "Claude's use and how its work is reviewed are disclosed, with Anthropic's output terms (D-105). A person confirms the section is complete and accurate before submission."
+    as_of: "2026-12-05"
+    notes: "Claude's use, how its work is reviewed, and Anthropic's output terms (D-105). Confirmed complete and accurate by Jacob, 2026-12-05."
 
   - id: "DISC-2"
-    status: "not_met"
+    status: "met"
     check: ["ci", "human"]
     evidence: ["docs/DISCLOSURES.md"]
-    as_of: "2026-11-18"
-    notes: "The in-browser AI and its models were removed (D-123), so no pretrained models are used; DISCLOSURES.md must say so."
+    as_of: "2026-12-05"
+    notes: "DISCLOSURES.md states that no pretrained models, weights or embeddings are used (the in-browser assistant was removed, D-123); checked against the code 2026-12-05."
 
   - id: "DISC-3"
-    status: "not_met"
+    status: "met"
     check: ["ci", "human"]
     evidence: ["docs/DISCLOSURES.md"]
-    as_of: "2026-11-13"
-    notes: "Data hosts used by get_data.sh; Hugging Face and GitHub for model downloads."
+    as_of: "2026-12-05"
+    notes: "None at runtime; get_data.sh downloads public files with no account or key. Every source's terms were read on its publisher's page (2026-12-05) and are recorded with links in DATA_PROVENANCE.md; DISCLOSURES.md summarizes them."
 
   - id: "DISC-4"
     status: "partial"
     check: ["ci", "human"]
     evidence: ["docs/DISCLOSURES.md", "design/mockups/vendor/README.md"]
-    as_of: "2026-11-13"
-    notes: "Vendor README lists licences; DISCLOSURES.md is still the template. Once filled in, its Dependency Licenses section is compared with the exported SBOM at the code freeze (D-085)."
+    as_of: "2026-12-05"
+    notes: "Dependency Licenses table, vendored libraries with licence files, and every dataset's terms (read 2026-12-05). Left: compare the Dependency Licenses table with the exported SBOM at the freeze (DEL-7)."
 
   - id: "GATE-1"
     status: "met"
@@ -342,11 +342,11 @@ status:
     notes: "README command contract filled in (bash scripts/setup.sh, run.sh, test.sh). The CI workflow passed on GitHub (CI #1, commit d16e8cc, 2026-11-13), confirmed by Jacob. Every test run reminds you to look at the latest CI run; nothing to record (D-081)."
 
   - id: "GATE-2"
-    status: "partial"
+    status: "met"
     check: ["ci"]
-    evidence: ["tests/", "scripts/test.sh", ".github/workflows/ci.yml"]
-    as_of: "2026-11-13"
-    notes: "49 tests, plus the requirements, locked-file and template checks, run by scripts/test.sh, which CI runs on every push (D-072). Tests of the model's core logic will come with the model."
+    evidence: ["tests/", "scripts/test.sh", ".github/workflows/ci.yml", "README.md"]
+    as_of: "2026-12-05"
+    notes: "The tests, plus the requirements, locked-file and template checks, run by bash scripts/test.sh (documented in the README), which CI runs on every push; every model module has its own tests (CI)."
 
   - id: "GATE-3"
     status: "partial"
@@ -391,11 +391,11 @@ status:
     notes: "Kind process, not gate: it says what happens if a gate fails, so the test summary does not list it among the gates (D-082). Reason to submit early (team date 2026-12-12). Ask the administrator whether a submission can be updated before the deadline."
 
   - id: "DEL-1"
-    status: "not_met"
+    status: "partial"
     check: ["ci", "human"]
-    evidence: ["design/mockups/v5/"]
-    as_of: "2026-11-13"
-    notes: "Mockup only; all forecasts illustrative."
+    evidence: ["tests/test_challenge_requirements.py", "design/mockups/v5/js/load.js"]
+    as_of: "2026-12-05"
+    notes: "CI: the dashboard loads the model's results, which carry a run stamp. A person confirms it runs from a clean checkout (README Setup and Run) before the freeze."
 
   - id: "DEL-2"
     status: "not_started"
@@ -412,25 +412,25 @@ status:
     notes: ""
 
   - id: "DEL-4"
-    status: "not_started"
+    status: "met"
     check: ["ci", "agent", "human"]
     evidence: ["docs/MODEL_AND_ASSUMPTIONS.md"]
-    as_of: "2026-11-13"
-    notes: "Must cover: purpose and scope; core assumptions and rationale; data sources and cleaning; method (equations, logic flows, scenario definitions); limitations and edge cases; sensitivity notes; intended users and appropriate uses. CI to count pages and check the seven headings."
+    as_of: "2026-12-05"
+    notes: "docs/MODEL_AND_ASSUMPTIONS.md covers all seven required parts and runs about 7 pages; confirmed by Jacob, 2026-12-05. Before submission: remove the template's opening instructions."
 
   - id: "DEL-5"
     status: "partial"
     check: ["ci", "human"]
     evidence: ["README.md", "LICENSE"]
-    as_of: "2026-11-13"
-    notes: "Licence in place; operating documentation missing."
+    as_of: "2026-12-05"
+    notes: "Apache-2.0 licence; the README gives the Setup, Run and Test commands and what the tool does. Left: the README's Team section and NOTICE are still template placeholders; a person confirms a third party can operate the tool from the README."
 
   - id: "DEL-6"
-    status: "not_started"
+    status: "met"
     check: ["ci", "agent", "human"]
     evidence: ["docs/POLICY_SCENARIO_COMPARISON.md"]
-    as_of: "2026-11-13"
-    notes: "CI to count pages."
+    as_of: "2026-12-05"
+    notes: "docs/POLICY_SCENARIO_COMPARISON.md ranks the scenarios, explains drivers and key assumptions, and says what the tool cannot say, in about 4 pages; confirmed by Jacob, 2026-12-05. Before submission: remove the template's opening instructions and keep it within 4 pages."
 
   - id: "DEL-7"
     status: "not_met"
@@ -706,19 +706,19 @@ status:
     notes: "State packs and the data contract (D-035, D-043). This is what 'scalability' means here (D-054)."
 
   - id: "JUDGE-R4"
-    status: "partial"
+    status: "met"
     check: ["ci", "agent"]
     reviewer: "code-reviewer"
-    evidence: ["config/"]
-    as_of: "2026-11-13"
-    notes: "Plan: every assumption in config/parameters.yaml; CI flags numeric assumptions in model code."
+    evidence: ["config/parameters.yaml", "tests/test_challenge_requirements.py"]
+    as_of: "2026-12-05"
+    notes: "Every assumption is in config/parameters.yaml or a state pack with a value and a source; the model reads them there (CI)."
 
   - id: "JUDGE-R5"
-    status: "not_met"
+    status: "met"
     check: ["ci"]
-    evidence: ["tests/"]
-    as_of: "2026-11-13"
-    notes: ""
+    evidence: ["tests/", "tests/test_challenge_requirements.py"]
+    as_of: "2026-12-05"
+    notes: "Every module in src/housing_model/ has its own test file (CI)."
 
   - id: "JUDGE-R6"
     status: "met"
@@ -794,20 +794,20 @@ status:
     notes: ""
 
   - id: "JUDGE-M4"
-    status: "partial"
+    status: "met"
     check: ["ci", "agent"]
     reviewer: "methods-reviewer"
-    evidence: []
-    as_of: "2026-11-13"
-    notes: "One results file feeds the tool and the documents (plan v4); CI to check the numbers match."
+    evidence: ["tests/test_one_run.py", "tests/test_challenge_requirements.py"]
+    as_of: "2026-12-05"
+    notes: "The site data, the results and both written deliverables carry one run stamp; tests/test_one_run.py checks every figure (CI)."
 
   - id: "JUDGE-M5"
-    status: "not_met"
+    status: "met"
     check: ["ci", "agent"]
     reviewer: "code-reviewer"
-    evidence: ["config/preregistration.yaml"]
-    as_of: "2026-11-13"
-    notes: ""
+    evidence: ["tests/test_challenge_requirements.py"]
+    as_of: "2026-12-05"
+    notes: "Each step of the Model & Assumptions Overview's method has a module with at least three tests (CI)."
 
   - id: "JUDGE-P1"
     status: "not_met"
