@@ -72,6 +72,7 @@ def values():
         sim = st.get("simulation") or {}
         out[f"base_{ab}"] = r50(st["baseline"])
         out[f"base_year_{ab}"] = r50(st["baseline"] / 5)
+        out[f"base_national_{ab}"] = r50(st["baseline_check"]["national"]["baseline"])
         for key in ("fee", "mid", "adu"):
             x = sc[key]
             out[f"{key}_{ab}"], out[f"{key}_lo_{ab}"], out[f"{key}_hi_{ab}"] = r50(x["central"]), r50(x["low"]), r50(x["high"])
