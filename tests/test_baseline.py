@@ -4,7 +4,7 @@ baseline.py tries a flat recent average, a capped recent trend and a fading (dam
 by forecasting five years ahead from past years, and uses the one that missed least (D-116). These tests
 check each method on numbers worked out by hand, that the cap stops a trend running away, that the
 scoring prefers the trend for a steadily growing county and the flat average for a level one, and that
-the same code runs for Arizona and New Mexico from their state packs (skipped without the downloaded data).
+the same code runs for Arizona and a national-data state (Texas) from their packs (skipped without the downloaded data).
 """
 
 import glob
@@ -253,11 +253,11 @@ class StateTests(unittest.TestCase):
         self.assertEqual(brief["last5"]["from"], 2010)
         self.assertTrue(0 <= brief["below"] <= brief["runs"])
 
-    # The same code runs for Arizona and New Mexico on the downloaded Census county files.
-    def test_arizona_and_new_mexico(self):
+    # The same code runs for Arizona and a national-data state (Texas) on the downloaded Census county files.
+    def test_arizona_and_a_national_data_state(self):
         if not os.path.isdir(COUNTY_FILES):
             self.skipTest("needs data/raw/census_bps_county; run scripts/get_data.sh")
-        for abbr in ("AZ", "NM"):
+        for abbr in ("AZ", "TX"):
             with self.subTest(state=abbr):
                 result = baseline.for_state(abbr, COUNTY_FILES)
                 # D-136: each building type's state central value is the sum of its counties'.
@@ -294,9 +294,9 @@ class StateMethodTests(unittest.TestCase):
         self.assertEqual(result["choice"], settings.load_pack("AZ")["baseline_method"]["method"])
         self.assertEqual(result["national_choice"], settings.load_methods()["baseline"]["method"])
         self.assertIsNotNone(result["national_check"])
-        nm = baseline.for_state("NM", COUNTY_FILES)
-        self.assertEqual(nm["choice"], nm["national_choice"])
-        self.assertIsNone(nm["national_check"])
+        other = baseline.for_state("TX", COUNTY_FILES)
+        self.assertEqual(other["choice"], other["national_choice"])
+        self.assertIsNone(other["national_check"])
 
 
 class ConeTests(unittest.TestCase):

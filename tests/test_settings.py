@@ -26,7 +26,7 @@ class StatePackTests(unittest.TestCase):
     # pack (D-169).
     def test_arizona_has_a_pack_and_new_mexico_is_national_data(self):
         self.assertIn("AZ", settings.available_states())
-        self.assertTrue(settings.load_pack("NM").get("rough"))
+        self.assertTrue(settings.load_pack("TX").get("rough"))
 
     # Every pack loads: all sections present, the right state, and every law it names is in the events table.
     def test_every_pack_loads(self):
@@ -36,8 +36,8 @@ class StatePackTests(unittest.TestCase):
 
     # Arizona and a national-data state offer the same reforms, so the same scenarios run in both.
     def test_same_reforms_in_arizona_and_national_data_states(self):
-        types = {abbr: {r["type"] for r in settings.load_pack(abbr)["reforms"]} for abbr in ("AZ", "NM")}
-        self.assertEqual(types["AZ"], types["NM"])
+        types = {abbr: {r["type"] for r in settings.load_pack(abbr)["reforms"]} for abbr in ("AZ", "TX")}
+        self.assertEqual(types["AZ"], types["TX"])
 
     # Arizona's baseline includes its current middle housing law, so the scenario counts only what it adds.
     def test_arizona_baseline_includes_middle_housing_law(self):
