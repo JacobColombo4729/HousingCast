@@ -127,6 +127,26 @@ def exists(rel):
     return os.path.exists(os.path.join(ROOT, rel))
 
 
+def model_results():
+    """The model's results as the dashboard reads them (design/mockups/v5/data/scenarios.js), committed with the code."""
+    text = read("design/mockups/v5/data/scenarios.js")
+    return json.loads(text[text.index("=", text.index("window")) + 1:].strip().rstrip(";"))
+
+
+def site_data(name):
+    """Another generated data file the dashboard reads (site.js, state_az.js), as a dict."""
+    text = read(f"design/mockups/v5/data/{name}")
+    if name == "site.js":
+        return json.loads(text[text.index("=", text.index("window")) + 1:].strip().rstrip(";"))
+    return json.loads(text[text.index("] = ") + 4:].strip().rstrip(";"))
+
+
+def untested_modules():
+    """The model's modules (src/housing_model/*.py) without their own tests/test_<module>.py."""
+    modules = [f[:-3] for f in os.listdir(os.path.join(ROOT, "src", "housing_model")) if f.endswith(".py") and f != "__init__.py"]
+    return sorted(m for m in modules if not exists(f"tests/test_{m}.py"))
+
+
 def repo_files():
     """Return the files that are, or would be, committed: tracked plus untracked-but-not-ignored.
 
@@ -283,43 +303,115 @@ class ChallengeRequirementTests(unittest.TestCase):
                 PASSING_BUT_NOT_MET.append(f"{rid} (status {status})")
 
     # --- The model ---
-    # Requirements about the forecasting model's results, which cannot be tested until the model exists.
-    # Until then these raise Pending; a lambda cannot raise, so a generator's throw() does it.
+    # Requirements about the forecasting model and its results. Each check reads only committed files (the site's
+    # results data, config/ and the documents), so it runs on a clean checkout without the downloaded data.
 
-    # County results must add up to the state total (SCOPE-1). Skipped as pending until the model exists.
+    # County results must add up to the state total (SCOPE-1): Arizona's counties sum to its baseline and to each
+    # reform's added units (the counties are scaled to the state's simulation middle).
     def test_SCOPE_1_results_add_up_to_the_state(self):
-        self.verify("SCOPE-1", lambda: (_ for _ in ()).throw(Pending("needs the model's results")))
+        def check():
+            """Compare the sum of Arizona's county results with the state's, for the baseline and each reform."""
+            st = model_results()["states"]["04"]
+            extra = st.get("unattributed") or {}
+            counties = st["counties"].values()
+            pairs = [("baseline", "baseline", st["baseline"])]
+            pairs += [(x["key"], f"{x['key']}_homes", x["central"]) for x in st["scenarios"]]
+            for label, key, state_total in pairs:
+                total = sum(c.get(key) or 0 for c in counties) + (extra.get(key) or 0)
+                if abs(total - state_total) > 0.001 * abs(state_total) + 1:
+                    raise Gap(f"{label}: counties sum to {total:,.0f}, the state shows {state_total:,.0f}")
+        self.verify("SCOPE-1", check)
 
-    # The baseline forecast (what happens with no new reform) must come from tested code (SCOPE-2). Skipped as pending until the model exists.
+    # The baseline forecast (what happens with no new reform) must come from tested code (SCOPE-2):
+    # src/housing_model/baseline.py, its tests, and a baseline in the results.
     def test_SCOPE_2_baseline_computed_by_tested_code(self):
-        self.verify("SCOPE-2", lambda: (_ for _ in ()).throw(Pending("needs the model's baseline")))
+        def check():
+            """Check the baseline module, its tests, that the model uses it, and that Arizona has a baseline."""
+            if not exists("src/housing_model/baseline.py"):
+                raise Gap("no src/housing_model/baseline.py")
+            if read("tests/test_baseline.py").count("def test_") < 5:
+                raise Gap("tests/test_baseline.py has fewer than 5 tests")
+            if "baseline." not in read("src/housing_model/assemble.py"):
+                raise Gap("the model (assemble.py) does not call the baseline module")
+            if not model_results()["states"]["04"]["baseline"] > 0:
+                raise Gap("Arizona has no baseline in the results")
+        self.verify("SCOPE-2", check)
 
-    # The tool must show the baseline plus at least three benchmark policy scenarios (SCOPE-3). Skipped as pending until the model exists.
+    # The tool must show the baseline plus at least three benchmark policy scenarios (SCOPE-3): Arizona's results
+    # hold a baseline and the ADU, 2-6 unit and fee-cut reforms, each with added units.
     def test_SCOPE_3_baseline_plus_three_scenarios(self):
-        self.verify("SCOPE-3", lambda: (_ for _ in ()).throw(Pending("needs the model's scenario results")))
+        def check():
+            """Check Arizona's results hold the baseline and at least three reforms with results."""
+            st = model_results()["states"]["04"]
+            found = {x["key"] for x in st["scenarios"] if (x.get("central") or 0) > 0}
+            if st["baseline"] <= 0 or len(found) < 3:
+                raise Gap(f"baseline {st['baseline']}, reforms with results: {sorted(found)}")
+        self.verify("SCOPE-3", check)
 
-    # Forecasts must run five years ahead (SCOPE-4). Skipped as pending until the model exists.
+    # Forecasts must run five years ahead (SCOPE-4): horizon_years is 5 and every county's yearly path has 5 years.
     def test_SCOPE_4_five_year_horizon(self):
-        self.verify("SCOPE-4", lambda: (_ for _ in ()).throw(Pending("needs the model's results")))
+        def check():
+            """Check the horizon setting and the length of each county's yearly baseline path."""
+            horizon = yaml.safe_load(read("config/parameters.yaml"))["parameters"]["horizon_years"]["value"]
+            if horizon != 5:
+                raise Gap(f"horizon_years is {horizon}")
+            lengths = {len(c["path"]) for c in model_results()["states"]["04"]["counties"].values() if c.get("path")}
+            if lengths != {5}:
+                raise Gap(f"county baseline paths have lengths {sorted(lengths)}")
+        self.verify("SCOPE-4", check)
 
-    # Each scenario needs its four-part summary card (SCOPE-6). Skipped as pending until the cards exist.
+    # Each scenario needs its four parts (SCOPE-6): the change against the baseline, what drives it, how sensitive
+    # it is, and what the tool cannot say. The first and third are in the results for every reform; the second
+    # and fourth are sections of the Policy Scenario Comparison.
     def test_SCOPE_6_four_part_card_per_scenario(self):
-        self.verify("SCOPE-6", lambda: (_ for _ in ()).throw(Pending("needs the scenario cards")))
+        def check():
+            """Check each reform's result and sensitivity rows, and the comparison document's two sections."""
+            st = model_results()["states"]["04"]
+            tested = {row["scenario"] for row in st.get("sensitivity") or []}
+            for x in st["scenarios"]:
+                if x.get("central") is None:
+                    raise Gap(f"{x['key']}: no change against the baseline")
+            if len(tested) < 3:
+                raise Gap(f"sensitivity rows cover only {sorted(tested)}")
+            doc = read("docs/POLICY_SCENARIO_COMPARISON.md")
+            for heading in ("What Drives the Differences", "Which Assumptions Matter Most", "What the Tool Cannot Say"):
+                if len(section(doc, heading).strip()) < 200:
+                    raise Gap(f"the comparison's \"{heading}\" section is missing or empty")
+        self.verify("SCOPE-6", check)
 
-    # The ADU scenario must use the Handbook's definition (SCN-1). Skipped as pending until the model's scenario settings exist.
+    # The ADU scenario must use the Handbook's definition (SCN-1): ADUs of at least 600 square feet, and no added
+    # parking (the ADU's cost has no parking term).
     def test_SCN_1_adu_scenario_definition(self):
-        self.verify("SCN-1", lambda: (_ for _ in ()).throw(Pending("needs the model's scenario settings")))
+        def check():
+            """Check the ADU size setting and that the ADU test takes no parking cost."""
+            size = yaml.safe_load(read("config/parameters.yaml"))["parameters"]["adu_size_square_feet"]
+            if min(size["value"], size["low"]) < 600:
+                raise Gap(f"ADU size {size['low']} to {size['value']} square feet, below 600")
+            if "parking" in read("src/housing_model/projects.py").split("def adu_loan_room", 1)[1].split("\ndef ", 1)[0]:
+                raise Gap("the ADU test includes a parking cost")
+            if not any(r.get("type") == "adu_extension" for r in yaml.safe_load(read("config/states/AZ.yaml"))["reforms"]):
+                raise Gap("Arizona has no ADU reform configured")
+        self.verify("SCN-1", check)
 
-    # The "missing middle" scenario (allowing small apartment buildings, such as duplexes to fourplexes,
-    # where only single houses were allowed) must use the Handbook's definition (SCN-2). Skipped as pending.
+    # The "missing middle" scenario (allowing small apartment buildings, such as duplexes to sixplexes,
+    # where only single houses were allowed) must use the Handbook's definition (SCN-2): 2 to 6 units, up to
+    # three stories.
     def test_SCN_2_missing_middle_scenario_definition(self):
-        self.verify("SCN-2", lambda: (_ for _ in ()).throw(Pending("needs the model's scenario settings")))
+        def check():
+            """Check Arizona's middle_housing settings: 2 to 6 units and three stories."""
+            mid = [r["settings"] for r in yaml.safe_load(read("config/states/AZ.yaml"))["reforms"] if r.get("type") == "middle_housing"]
+            if not mid:
+                raise Gap("no middle_housing scenario configured")
+            s = mid[0]
+            if (s.get("units_min"), s.get("units_max"), s.get("max_stories")) != (2, 6, 3):
+                raise Gap(f"middle_housing settings are {s}, expected 2 to 6 units and 3 stories")
+        self.verify("SCN-2", check)
 
-    # The fee scenario must start from the Handbook's benchmark: a $50,000 fee per home, cut by half (SCN-5).
-    # A known gap if Arizona's settings (config/states/AZ.yaml) differ; pending if they match, until the model runs it.
+    # The fee scenario must start from the Handbook's benchmark: a $50,000 fee per home, cut by half (SCN-5),
+    # and the model must run it (a fee-cut result in Arizona's results).
     def test_SCN_5_fee_benchmark_is_50000_and_cut_is_half(self):
         def check():
-            """Read Arizona's fee_cut settings and compare them with the benchmark fee and cut."""
+            """Read Arizona's fee_cut settings, compare them with the benchmark, and check the result exists."""
             pack = yaml.safe_load(read("config/states/AZ.yaml"))
             fee = [r["settings"] for r in pack.get("reforms", []) if r.get("type") == "fee_cut"]
             if not fee:
@@ -327,34 +419,86 @@ class ChallengeRequirementTests(unittest.TestCase):
             s = fee[0]
             if s.get("benchmark_fee") != 50000 or s.get("benchmark_cut") != 0.5:
                 raise Gap(f"fee settings are {s}, expected benchmark_fee 50000 and benchmark_cut 0.5")
-            raise Pending("benchmark settings are correct; the scenario's effect needs the model")
+            result = {x["key"]: x for x in model_results()["states"]["04"]["scenarios"]}.get("fee")
+            if not result or not result.get("central"):
+                raise Gap("no fee-cut result in Arizona's results")
         self.verify("SCN-5", check)
 
-    # Every result must come with a range of uncertainty, not a single number (AVOID-4). Skipped as pending until the model exists.
+    # Every result must come with a range of uncertainty, not a single number (AVOID-4): each reform's low, middle
+    # and high, and the baseline's five-year range, are present and in order.
     def test_AVOID_4_every_result_has_a_range(self):
-        self.verify("AVOID-4", lambda: (_ for _ in ()).throw(Pending("needs the model's results")))
+        def check():
+            """Check low < middle < high for each reform and for the baseline's five-year total."""
+            for x in model_results()["states"]["04"]["scenarios"]:
+                if not (x.get("low") is not None and x["low"] < x["central"] < x["high"]):
+                    raise Gap(f"{x['key']}: range {x.get('low')} to {x.get('high')} around {x.get('central')}")
+            total = site_data("state_az.js")["baseline"]["total"]
+            if not total["low"] < total["central"] < total["high"]:
+                raise Gap(f"baseline range {total['low']} to {total['high']} around {total['central']}")
+        self.verify("AVOID-4", check)
 
-    # The tool handed in must work, not be a mock-up (DEL-1). Skipped as pending until the model is wired into the dashboard.
+    # The tool handed in must work, not be a mock-up (DEL-1): the dashboard loads the model's results file, which
+    # carries a run stamp. A person also confirms it runs from a clean checkout.
     def test_DEL_1_tool_is_functional_not_a_mockup(self):
-        self.verify("DEL-1", lambda: (_ for _ in ()).throw(Pending("needs the model wired into the dashboard")))
+        def check():
+            """Check the dashboard loads the model's results and that they carry a run stamp."""
+            if "data/scenarios.js" not in read("design/mockups/v5/js/load.js"):
+                raise Gap("the dashboard does not load the model's results (data/scenarios.js)")
+            S = model_results()
+            if not (S.get("built") and S.get("commit") and S["states"].get("04")):
+                raise Gap("the results file has no run stamp or no Arizona results")
+        self.verify("DEL-1", check)
 
-    # Judges look for assumptions kept apart from the model's mechanics (JUDGE-R4). Skipped as pending until
-    # config/parameters.yaml and the model code exist.
+    # Judges look for assumptions kept apart from the model's mechanics (JUDGE-R4): every assumption in
+    # config/parameters.yaml has a value and a source, and the model reads them from there.
     def test_JUDGE_R4_assumptions_separate_from_mechanics(self):
-        self.verify("JUDGE-R4", lambda: (_ for _ in ()).throw(Pending("needs config/parameters.yaml and model code")))
+        def check():
+            """Check each parameter has a value and a source, and that the model loads the parameters file."""
+            params = yaml.safe_load(read("config/parameters.yaml"))["parameters"]
+            missing = [k for k, v in params.items() if not isinstance(v, dict) or "value" not in v or not v.get("source")]
+            if missing:
+                raise Gap(f"parameters without a value or source: {missing}")
+            if "load_parameters" not in read("src/housing_model/assemble.py"):
+                raise Gap("the model does not read config/parameters.yaml")
+        self.verify("JUDGE-R4", check)
 
-    # Judges look for tests covering the model's core logic (JUDGE-R5). Skipped as pending until the model exists.
+    # Judges look for tests covering the model's core logic (JUDGE-R5): every module in src/housing_model/ has its
+    # own test file.
     def test_JUDGE_R5_core_logic_test_coverage(self):
-        self.verify("JUDGE-R5", lambda: (_ for _ in ()).throw(Pending("needs the model and its tests")))
+        def check():
+            """List the model's modules without a tests/test_<module>.py."""
+            untested = untested_modules()
+            if untested:
+                raise Gap(f"modules without a test file: {untested}")
+        self.verify("JUDGE-R5", check)
 
-    # The dashboard and the written documents must show the same numbers (JUDGE-M4). Skipped as pending until
-    # the results file exists.
+    # The dashboard and the written documents must show the same numbers (JUDGE-M4): the site's data, the model's
+    # results and both written deliverables carry the same run stamp (tests/test_one_run.py checks every figure).
     def test_JUDGE_M4_tool_and_documents_use_the_same_numbers(self):
-        self.verify("JUDGE-M4", lambda: (_ for _ in ()).throw(Pending("needs the results file")))
+        def check():
+            """Compare the run stamps of the site data, the results file and the two documents."""
+            S, site = model_results(), site_data("site.js")
+            stamp = f"{S['built']}, commit {S['commit']}"
+            if (site.get("built"), site.get("commit")) != (S["built"], S["commit"]):
+                raise Gap(f"site data {site.get('built')} {site.get('commit')}, results {stamp}")
+            for doc in ("docs/MODEL_AND_ASSUMPTIONS.md", "docs/POLICY_SCENARIO_COMPARISON.md"):
+                if stamp not in read(doc):
+                    raise Gap(f"{doc} is not from the run of {stamp}")
+        self.verify("JUDGE-M4", check)
 
-    # The tests must check the method the documents describe (JUDGE-M5). Skipped as pending until the model exists.
+    # The tests must check the method the documents describe (JUDGE-M5): each step of the Model & Assumptions
+    # Overview's method (baseline, typical projects, newly allowed types, cost cuts, cash value, middle and range)
+    # has a module with at least three tests.
     def test_JUDGE_M5_tests_implement_the_stated_method(self):
-        self.verify("JUDGE-M5", lambda: (_ for _ in ()).throw(Pending("needs the model and its tests")))
+        def check():
+            """Check each method step's module has a test file with at least three tests."""
+            steps = {"baseline": "baseline", "typical projects": "projects", "newly allowed types and cost cuts": "scenarios",
+                     "cash value": "revenue", "middle and range": "simulation"}
+            for step, module in steps.items():
+                path = f"tests/test_{module}.py"
+                if not exists(path) or read(path).count("def test_") < 3:
+                    raise Gap(f"{step}: {path} is missing or has fewer than three tests")
+        self.verify("JUDGE-M5", check)
 
     # --- Licences and code ---
     # The submission must be open source under an approved licence, with every dependency permissive and declared.
@@ -576,13 +720,16 @@ class ChallengeRequirementTests(unittest.TestCase):
     # running scripts/test.sh in place, it is pending until the model's core logic has tests.
     def test_GATE_2_automated_tests_with_a_documented_command(self):
         def check():
-            """Check there are test files and that CI runs scripts/test.sh."""
+            """Check there are test files, CI runs scripts/test.sh, the README documents it, and every model module has tests."""
             tests = [f for f in os.listdir(os.path.join(ROOT, "tests")) if f.startswith("test_") and f.endswith(".py")]
             if len(tests) < 2:
                 raise Gap("too few test files")
             if "scripts/test.sh" not in read(".github/workflows/ci.yml"):
                 raise Gap("CI does not run scripts/test.sh")
-            raise Pending("tests and CI in place; tests of the model's core logic come with the model")
+            if "bash scripts/test.sh" not in read("README.md"):
+                raise Gap("the README does not document bash scripts/test.sh")
+            if untested_modules():
+                raise Gap(f"model modules without tests: {untested_modules()}")
         self.verify("GATE-2", check)
 
     # No passwords or API keys may be committed (GATE-3): files are searched for common key formats and .env
@@ -848,10 +995,11 @@ class ChallengeRequirementTests(unittest.TestCase):
     # pending until the model's own tests exist.
     def test_TG_38_core_logic_has_tests(self):
         def check():
-            """Check scripts/test.sh runs unittest."""
+            """Check scripts/test.sh runs unittest and every model module has its own tests."""
             if "unittest" not in read("scripts/test.sh"):
                 raise Gap("scripts/test.sh does not run the tests")
-            raise Pending("tests run on every clean checkout; tests of the model's core logic come with the model")
+            if untested_modules():
+                raise Gap(f"model modules without tests: {untested_modules()}")
         self.verify("TG-38", check)
 
     # Secrets live in a .env file that must never be committed (TG-39): .env.example exists, .env is not

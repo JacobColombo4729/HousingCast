@@ -15,15 +15,15 @@ What the organizers' starter template adds beyond these documents is tracked sep
 
 | Status | Gates | Required | Scored | Guidance | Process | Total |
 |---|---|---|---|---|---|---|
-| Not met | 1 | 7 | 6 | 0 | 0 | 14 |
+| Not met | 1 | 3 | 4 | 0 | 0 | 8 |
 | Not started | 0 | 10 | 0 | 2 | 2 | 14 |
 | To confirm | 0 | 10 | 0 | 0 | 0 | 10 |
-| Partly met | 3 | 22 | 19 | 6 | 1 | 51 |
-| Met | 4 | 6 | 4 | 3 | 0 | 17 |
+| Partly met | 2 | 18 | 17 | 5 | 1 | 43 |
+| Met | 5 | 14 | 8 | 4 | 0 | 31 |
 | n/a | 0 | 2 | 1 | 1 | 4 | 8 |
 | **All** | | | | | | **114** |
 
-**Open eligibility gates:** GATE-2, GATE-3, GATE-4, GATE-6.
+**Open eligibility gates:** GATE-3, GATE-4, GATE-6.
 
 ## Coverage of the documents
 
@@ -77,12 +77,12 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 
 | ID | Quote | Source | Kind | Status (ours) | Check (ours) | Notes (ours) |
 |---|---|---|---|---|---|---|
-| SCOPE-1 | Tools may estimate impacts at smaller levels of geography but should aggregate them to the state level. | rules §7a; handbook p.1 (item 1) | required | Not met | ci, agent | No model yet. CI should test that place and county results sum to the state total. |
-| SCOPE-2 | all tools must estimate a baseline scenario, which models housing production under the current regulatory and economic environment without policy changes. | rules §7a; handbook p.2 (Benchmark Policy Scenarios) | required | Partly met | ci, agent | Baseline defined (D-030, D-036) but not computed by tested code. Two figures exist (about 51,600 and 59,300 a year); pick one and record why. |
-| SCOPE-3 | A Submission must model a baseline scenario plus at least three of the five benchmark policy scenarios defined in the Benchmark Policy Scenarios section of the Challenge Handbook aggregated to the state level. | rules §7a; handbook p.2 | required | Partly met | ci, agent | Three scenarios configured with placeholder effects only. Direction under review (middle housing led). Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
-| SCOPE-4 | Teams should assume a five year time horizon. | handbook p.2 | required | Partly met | ci | Planned (plan v4); CI should assert horizon = 5 in every scenario output. |
+| SCOPE-1 | Tools may estimate impacts at smaller levels of geography but should aggregate them to the state level. | rules §7a; handbook p.1 (item 1) | required | Met | ci, agent | County results sum to Arizona's baseline and to each reform's added units (CI). |
+| SCOPE-2 | all tools must estimate a baseline scenario, which models housing production under the current regulatory and economic environment without policy changes. | rules §7a; handbook p.2 (Benchmark Policy Scenarios) | required | Met | ci, agent | The baseline comes from src/housing_model/baseline.py, tested in tests/test_baseline.py, and is in the results (CI). |
+| SCOPE-3 | A Submission must model a baseline scenario plus at least three of the five benchmark policy scenarios defined in the Benchmark Policy Scenarios section of the Challenge Handbook aggregated to the state level. | rules §7a; handbook p.2 | required | Met | ci, agent | Baseline plus three reforms (ADUs, 2-6 units, fee cut), each with results (CI). |
+| SCOPE-4 | Teams should assume a five year time horizon. | handbook p.2 | required | Met | ci | horizon_years is 5 and every county's yearly baseline path has five years, 2026-2030 (CI). |
 | SCOPE-5 | Teams may choose the housing outcome they model (e.g., permits, starts, completions, or housing stock growth), but must clearly define and justify that choice. | handbook p.2 | required | Partly met | agent, human | D-017 chooses total units permitted; the justification must appear in the Model & Assumptions Overview and in the tool. |
-| SCOPE-6 | For each scenario addressed, Teams should demonstrate: How the scenario changes the tool's outputs relative to the baseline; What drives the differences (assumptions, data, model mechanics); How sensitive the results are to key inputs and assumptions; and What the model cannot tell policymakers about the scenario. | handbook p.2 | required | Not met | ci, agent | Plan: a fixed four-part card per scenario in the tool and the documents; CI fails if any part is empty. |
+| SCOPE-6 | For each scenario addressed, Teams should demonstrate: How the scenario changes the tool's outputs relative to the baseline; What drives the differences (assumptions, data, model mechanics); How sensitive the results are to key inputs and assumptions; and What the model cannot tell policymakers about the scenario. | handbook p.2 | required | Met | ci, agent | Each reform's change against the baseline and its sensitivity rows are in the results; what drives the differences and what the tool cannot say are sections of the Policy Scenario Comparison (CI). |
 | SCOPE-7 | Teams are encouraged to develop additional state-specific scenarios with mentor guidance, particularly those reflecting state-specific policy debates in the chosen jurisdiction. | handbook p.3 | guidance | Not started | human | Optional. P-20 (lot-size reform or no zoning). Counts in addition to the three benchmark scenarios, never instead. |
 | SCOPE-8 | A Submission must be the original work of the Team, created during the Registration and/or Coding Periods, except for properly disclosed pre-existing open-source components and public data | rules §7a | required | Partly met | human | This repository starts 2026-11-06. Confirm any code reused from earlier repositories (for example the causal forest prototype) was written on or after 2026-09-14, the start of the Registration Period. |
 
@@ -90,11 +90,11 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 
 | ID | Quote | Source | Kind | Status (ours) | Check (ours) | Notes (ours) |
 |---|---|---|---|---|---|---|
-| SCN-1 | Model the effect of allowing one ADU on parcels with existing single-family buildings. Assume detached and semi-detached ADUs of at least 600 square feet are allowed, and no additional parking is required. | handbook p.2 (scenario 1) | required | Partly met | ci, agent | One of five; at least three required. Needed if ADUs are compared with middle housing. |
-| SCN-2 | Model the effect of allowing 2–6 dwelling units on parcels currently restricted to single-family use, with building heights up to three stories. | handbook p.2-3 (scenario 2) | required | Not met | ci, agent | Teams may assume setbacks and lot coverage do not constrain 2-6 units. D-054: larger projects are a side note. |
+| SCN-1 | Model the effect of allowing one ADU on parcels with existing single-family buildings. Assume detached and semi-detached ADUs of at least 600 square feet are allowed, and no additional parking is required. | handbook p.2 (scenario 1) | required | Met | ci, agent | ADUs of at least 600 square feet; the ADU test takes no parking cost (CI). |
+| SCN-2 | Model the effect of allowing 2–6 dwelling units on parcels currently restricted to single-family use, with building heights up to three stories. | handbook p.2-3 (scenario 2) | required | Met | ci, agent | 2 to 6 units, up to three stories, on single-family lots (CI). |
 | SCN-3 | Teams should define major transit stops and justify their transit proximity threshold. | handbook p.3 (scenario 3) | required | Not started | agent, human | Only if chosen. Higher heights and/or FAR near major transit; parking may be assumed reduced or eliminated. |
 | SCN-4 | Specify assumptions about developer-provided parking in the absence of mandates. | handbook p.3 (scenario 4) | required | Partly met | agent, human | Only if chosen. The feasibility check (D-053) can answer it: builders provide the spaces that pay for themselves. Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
-| SCN-5 | For comparability across submissions, Teams should assume development fees total $50,000 per unit across all major fee categories. | handbook p.3 (scenario 5) | required | Partly met | ci | Only if chosen. 50% cut across planning, environmental review, building and impact fees. Benchmark set in AZ.yaml; CI should assert 50,000 and 0.5. |
+| SCN-5 | For comparability across submissions, Teams should assume development fees total $50,000 per unit across all major fee categories. | handbook p.3 (scenario 5) | required | Met | ci | $50,000 benchmark cut by half, and the fee-cut result exists (CI). |
 
 ## What to avoid
 
@@ -103,7 +103,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | AVOID-1 | State- or region-level breadth and policy relevance will be prioritized over parcel-level granularity. | handbook p.2 (What to Avoid) | scored | Met | agent | D-027, D-028: results by city, county and state. Parcels may be used inside the model, never shown as results. |
 | AVOID-2 | Machine learning approaches are welcome, but only if they include meaningful interpretability and explainability components. | handbook p.2 (What to Avoid) | required | Partly met | agent, human | D-052: simple supervised models whose effects can be read directly; no unsupervised ML. |
 | AVOID-3 | Tools that rely on paid licenses, proprietary APIs, or closed-source dependencies are eligible only if there is a clear path to continued access to the data, and the data can be made available to end users for free. | handbook p.2 (What to Avoid); rules §7b.iii | required | Met | ci, agent | Target is zero such dependencies (D-051). CI licence allowlist to enforce. |
-| AVOID-4 | We prefer tools that present results as estimates, ranges, or sensitivity analyses rather than single-point forecasts that claim precision. | handbook p.2 (What to Avoid) | guidance | Partly met | ci, agent | Mockup shows ranges, but they come from made-up spreads. CI should check every published result has a low, middle and high value. |
+| AVOID-4 | We prefer tools that present results as estimates, ranges, or sensitivity analyses rather than single-point forecasts that claim precision. | handbook p.2 (What to Avoid) | guidance | Met | ci, agent | Every reform has a low, middle and high (10th to 90th percentile of 10,000 runs), and the baseline a five-year range (CI). |
 | AVOID-5 | Code that the Team cannot explain, that lacks tests of its core logic, or that ships with unaddressed security findings will not score well. | handbook p.2 (What to Avoid) | required | Partly met | ci, agent, human | Applies to all AI-assisted code; the in-tool AI was removed (D-123). The server and the model are tested; the dashboard data build and the page scripts are not yet. Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
 
 ## Data
@@ -149,7 +149,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | ID | Quote | Source | Kind | Status (ours) | Check (ours) | Notes (ours) |
 |---|---|---|---|---|---|---|
 | GATE-1 | The tool runs independently, following the documented setup instructions with no undocumented manual steps. | rules §7d.1 | gate | Met | ci, human | README command contract filled in (bash scripts/setup.sh, run.sh, test.sh). The CI workflow passed on GitHub (CI #1, commit d16e8cc, 2026-11-13), confirmed by Jacob. Every test run reminds you to look at the latest CI run; nothing to record (D-081). |
-| GATE-2 | Automated tests cover the core analytical logic, pass on a clean checkout, and include a documented command to run them. | rules §7d.2 | gate | Partly met | ci | 49 tests, plus the requirements, locked-file and template checks, run by scripts/test.sh, which CI runs on every push (D-072). Tests of the model's core logic will come with the model. |
+| GATE-2 | Automated tests cover the core analytical logic, pass on a clean checkout, and include a documented command to run them. | rules §7d.2 | gate | Met | ci | The tests, plus the requirements, locked-file and template checks, run by bash scripts/test.sh (documented in the README), which CI runs on every push; every model module has its own tests (CI). |
 | GATE-3 | No credentials, API keys, or tokens are committed. Secret scanning is enabled with zero unresolved alerts. | rules §7d.3 | gate | Partly met | ci, human | No keys used (D-048, D-051); the template's secret patterns are in .gitignore (D-071). gitleaks (MIT; run on this computer, not a project dependency) found no secrets in the full git history on 2026-11-13; re-run before going public (PROC-6). Secret scanning and push protection are switched on when the repository goes public (around 2026-12-07); listed under ONCE PUBLIC in the test summary (D-082). |
 | GATE-4 | Dependabot alerts and CodeQL code scanning are enabled. No unaddressed critical or high-severity findings remain, or each is documented with a justification. | rules §7d.4 | gate | Partly met | ci, human | CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions, pip and npm) configured (D-072, D-078). Dependabot alerts are on (Jacob, 2026-11-13). CodeQL runs free only once the repository is public, so its job skips itself while private (D-081); then confirm no critical or high findings. CodeQL skips the vendored third-party files in design/mockups/vendor/ (.github/codeql/codeql-config.yml, D-086). Listed under ONCE PUBLIC in the test summary; once met, add a remind line for the Security tab (D-082). |
 | GATE-5 | The repository includes one of the approved licenses | rules §7d.5 | gate | Met | ci | Apache-2.0. |
@@ -161,7 +161,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 
 | ID | Quote | Source | Kind | Status (ours) | Check (ours) | Notes (ours) |
 |---|---|---|---|---|---|---|
-| DEL-1 | A working simulator, dashboard, model, or analytical tool (web app, computational notebook, or equivalent). It must be functional, not a mockup. | rules §7a.1 | required | Not met | ci, human | Mockup only; all forecasts illustrative. |
+| DEL-1 | A working simulator, dashboard, model, or analytical tool (web app, computational notebook, or equivalent). It must be functional, not a mockup. | rules §7a.1 | required | Partly met | ci, human | CI: the dashboard loads the model's results, which carry a run stamp. A person confirms it runs from a clean checkout (README Setup and Run) before the freeze. |
 | DEL-2 | A concise presentation (no more than 30 slides) summarizing the approach, findings, and policy implications. Submit it as a PDF. | rules §7a.2 | required | Not started | ci, human | CI to count PDF pages. |
 | DEL-3 | A video recording showing the tool in use, viewable without an account. The video must be no longer than five (5) minutes. | rules §7a.3 | required | Not started | human |  |
 | DEL-4 | A structured document (no more than 25 pages, single-spaced) explaining: | rules §7a.4 | required | Not started | ci, agent, human | Must cover: purpose and scope; core assumptions and rationale; data sources and cleaning; method (equations, logic flows, scenario definitions); limitations and edge cases; sensitivity notes; intended users and appropriate uses. CI to count pages and check the seven headings. |
@@ -230,8 +230,8 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | JUDGE-R1 | Open-source licensing and rationale. | rules §8 (Replicability & Scalability, 25%) | scored | Met | ci | README states Apache-2.0 and why (its express patent grant protects downstream adopters); tested in CI (D-074). |
 | JUDGE-R2 | Modular, well-documented code. | rules §8 (Replicability & Scalability) | scored | Partly met | agent |  |
 | JUDGE-R3 | Clear data requirements; ability to plug in alternative datasets. | rules §8 (Replicability & Scalability) | scored | Partly met | agent | State packs and the data contract (D-035, D-043). This is what 'scalability' means here (D-054). |
-| JUDGE-R4 | Logical separation of assumptions from mechanics. | rules §8 (Replicability & Scalability) | scored | Partly met | ci, agent | Plan: every assumption in config/parameters.yaml; CI flags numeric assumptions in model code. |
-| JUDGE-R5 | Meaningful test coverage of core logic beyond the gate. | rules §8 (Replicability & Scalability) | scored | Not met | ci |  |
+| JUDGE-R4 | Logical separation of assumptions from mechanics. | rules §8 (Replicability & Scalability) | scored | Met | ci, agent | Every assumption is in config/parameters.yaml or a state pack with a value and a source; the model reads them there (CI). |
+| JUDGE-R5 | Meaningful test coverage of core logic beyond the gate. | rules §8 (Replicability & Scalability) | scored | Met | ci | Every module in src/housing_model/ has its own test file (CI). |
 | JUDGE-R6 | Documented single-command setup and, where present, CI configuration. | rules §8 (Replicability & Scalability) | scored | Met | ci | One setup command (bash scripts/setup.sh) and CI configuration (.github/workflows/ci.yml); tested in CI (D-074). |
 | JUDGE-R7 | Dependency hygiene—pinned, current, free of unaddressed vulnerabilities. | rules §8 (Replicability & Scalability) | scored | Met | ci | Python packages pinned in requirements.txt (D-069); vendored JavaScript pinned in package.json and package-lock.json (D-078). Dependabot watches pip, npm and GitHub Actions (D-072); npm version-update PRs are off because the files are vendored, security alerts stay on. |
 
@@ -252,8 +252,8 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | JUDGE-M1 | Alignment with economic and land-use logic. | rules §8 (Methodological Soundness, 15%) | scored | Partly met | agent, human | D-053 feasibility mechanism. |
 | JUDGE-M2 | Validity of parameter choices. | rules §8 (Methodological Soundness) | scored | Partly met | agent, human | Every parameter needs a source and a range. Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
 | JUDGE-M3 | Reasonableness of sensitivity ranges. | rules §8 (Methodological Soundness) | scored | Not met | agent, human |  |
-| JUDGE-M4 | Internal consistency. | rules §8 (Methodological Soundness) | scored | Partly met | ci, agent | One results file feeds the tool and the documents (plan v4); CI to check the numbers match. |
-| JUDGE-M5 | Tests demonstrate the code implements the stated methodology. | rules §8 (Methodological Soundness) | scored | Not met | ci, agent |  |
+| JUDGE-M4 | Internal consistency. | rules §8 (Methodological Soundness) | scored | Met | ci, agent | The site data, the results and both written deliverables carry one run stamp; tests/test_one_run.py checks every figure (CI). |
+| JUDGE-M5 | Tests demonstrate the code implements the stated methodology. | rules §8 (Methodological Soundness) | scored | Met | ci, agent | Each step of the Model & Assumptions Overview's method has a module with at least three tests (CI). |
 
 ## Judging: Policy Insight & Interpretation (10%)
 

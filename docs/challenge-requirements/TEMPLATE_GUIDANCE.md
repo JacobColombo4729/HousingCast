@@ -15,8 +15,8 @@ Version 1.0 · updated 2026-11-14 · template commit `91f0e73`
 | Not met | 3 |
 | Not started | 21 |
 | To confirm | 1 |
-| Partly met | 7 |
-| Met | 11 |
+| Partly met | 6 |
+| Met | 12 |
 | n/a | 5 |
 | **All** | **48** |
 
@@ -101,7 +101,7 @@ Version 1.0 · updated 2026-11-14 · template commit `91f0e73`
 | TG-35 | The challenge is methodology-agnostic. Favor clarity and honest, policy-relevant insight over forecasting complexity. | PRIN-1, AVOID-4 | Partly met | agent |  |
 | TG-36 | A non-technical policymaker should be able to follow what the tool does and what it assumes. Keep assumptions explicit, named, and separated from mechanics. Prefer readable, well-labeled code and clear parameter definitions. | PRIN-2, JUDGE-T1, JUDGE-R4 | Partly met | agent | The code part moves to the code reviewer when it is added. |
 | TG-37 | The tool must run from a clean checkout using only the documented setup, run, and test commands in the README. Do not introduce undocumented manual steps. If you add a dependency or a command, update the README's command contract. | GATE-1, DEL-5 | Met | ci | Test: the README contract names all three scripts and setup.sh installs from requirements.txt. |
-| TG-38 | Write and maintain automated tests for the core analytical logic. Tests must pass on a clean checkout and have a documented run command. When you change the model, update its tests. | GATE-2, JUDGE-M5 | Partly met | ci | Tests of the model's core logic come with the model. |
+| TG-38 | Write and maintain automated tests for the core analytical logic. Tests must pass on a clean checkout and have a documented run command. When you change the model, update its tests. | GATE-2, JUDGE-M5 | Met | ci | bash scripts/test.sh runs the tests on every clean checkout and in CI; every model module has its own test file. |
 | TG-39 | Never hardcode or commit secrets, API keys, or tokens; read them from environment variables (see `.env.example`) and keep `.env` gitignored. | GATE-3 | Met | ci | Test: .env is git-ignored, no .env file is tracked, .env.example exists. |
 | TG-40 | Avoid introducing dependencies with known critical/high vulnerabilities. | GATE-4, JUDGE-R7 | Partly met | human | Dependabot alerts are on; confirm none critical or high when adding a dependency. |
 | TG-41 | Do not commit raw or large datasets. Point to sources and document provenance in docs/DATA_PROVENANCE.md. | DATA-1, DATA-2 | Met | ci | No datasets or large files committed; every dataset's source and terms are in the generated provenance table (D-105). |

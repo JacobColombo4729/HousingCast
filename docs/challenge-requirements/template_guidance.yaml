@@ -427,11 +427,11 @@ guidance:
     template_commit: 0e585c5
     quote: "Write and maintain automated tests for the core analytical logic. Tests must pass on a clean checkout and have a documented run command. When you change the model, update its tests."
     relates_to: [GATE-2, JUDGE-M5]
-    status: partial
+    status: met
     check: [ci]
-    evidence: [scripts/test.sh, tests/test_adu_permits.py]
-    as_of: 2026-11-14
-    notes: "Tests of the model's core logic come with the model."
+    evidence: [scripts/test.sh, tests/test_challenge_requirements.py]
+    as_of: 2026-12-05
+    notes: "bash scripts/test.sh runs the tests on every clean checkout and in CI; every model module has its own test file."
 
   - id: TG-39
     source: .github/copilot-instructions.md
