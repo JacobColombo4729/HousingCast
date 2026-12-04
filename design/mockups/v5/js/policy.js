@@ -24,6 +24,11 @@ const POLICY = (function(){
   const loaded = f => !!(window.STATE_DATA && window.STATE_DATA[f] && window.SCENARIOS && window.SCENARIOS.states[f]);
   const kind = f => READY.has(f) ? "ready" : ROUGH[f] ? "rough" : "none";
   const usable = f => READY.has(f) || (!!ROUGH[f] && loaded(f));
+  // S1 (Jack, 2026-12-03): reform verdicts (units added, which reform leads) show only where the state's own housing laws
+  // are in the model, today Arizona. Every other state keeps its forecast and whether a typical project pays for itself,
+  // labelled national data only. This is the one switch: change it here to show them again.
+  const VERDICTS = f => READY.has(f);
+  const verdicts = () => !!st() && VERDICTS(st().fips);
   const STATUS = {ready: ["Full model", "var(--accent)", ""],
                   rough: ["National data",  "color-mix(in srgb, var(--accent) 22%, var(--surface))", "color:var(--ink)"],
                   none: ["Forecast only", "var(--role-none)", "color:var(--ink-2)"]};
@@ -259,7 +264,12 @@ const POLICY = (function(){
   }
   /** Load the reforms for the state shown: settings at the challenge's scenario, cards, dials and chart. */
   function loadReforms(){
-    const ST=stateResults(); ["reforms","reforms-chart"].forEach(id=>document.getElementById(id).classList.toggle("hidden", !ST)); RES={};
+    // S1: the map shows each reform county by county for every state; the reform cards and chart, which compare the
+    // reforms and rank them, show only where the state's own housing laws are in the model.
+    const ST=stateResults(), show = !!ST && verdicts(); ["reforms","reforms-chart"].forEach(id=>document.getElementById(id).classList.toggle("hidden", !show)); RES={};
+    const nat = document.getElementById("reforms-national");
+    nat.classList.toggle("hidden", show || !ST);
+    if(ST && !show) nat.innerHTML = `<div class="card"><div class="kicker">Reform results</div><p style="margin:6px 0 0">The reform cards and which reform leads are shown only where the state's own housing laws are in the model: today, Arizona. For ${esc(st().name)}, the map above shows each reform county by county from <b>national data only</b>, without the state's housing laws.</p></div>`;
     if(!ST) return;
     defaultsNow = DIALS.defaults(ST, A_()); settings = JSON.parse(JSON.stringify(defaultsNow));
     DIALS.KEYS.forEach(compute); if(!selected.includes(active)) active=selected[0];
@@ -325,6 +335,7 @@ const POLICY = (function(){
       <div class="policies" id="policies" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
       <div class="note-add"><b>Why they aren't added together:</b> the reforms compete for the same lots, builders and lenders. Adding the estimates would count some units twice. With two or more shown, the chart shows a rough <b>package bracket</b> instead.</div>
     </section>
+    <section id="reforms-national" class="hidden"></section>
     <section id="reforms-chart" class="hidden">
       <div class="grid cols">
         <div class="card">
@@ -966,7 +977,7 @@ const POLICY = (function(){
   const reformCells = c => REFORMS.map(([k])=>{ const v=countyValue(c,k); return `<td class="n">${v!=null?"+"+fmt0(r50(v)):"–"}</td>`; }).join("");
   let countiesOpen = null;   // the state whose full county list is open; otherwise the top five are shown
   function drawCountyInfo(){
-    const D=st(), el=document.getElementById("countyinfo"), yrs=`${O}-${END}`, has=!!(window.SCENARIOS && window.SCENARIOS.states[D.fips]);
+    const D=st(), el=document.getElementById("countyinfo"), yrs=`${O}-${END}`, has=verdicts() && !!(window.SCENARIOS && window.SCENARIOS.states[D.fips]);
     const head = `<th class="n">Current law, a year</th>`+(has?REFORMS.map(([,n,col])=>`<th class="n" style="color:var(${col})">${n}, 5 yrs</th>`).join(""):"");
     if(!selCounty){
       const all = M.COUNTY_IDS.filter(inMetro).sort((a,b)=>M.baseLevel(b)-M.baseLevel(a)), open = countiesOpen===D.fips, rows = open ? all : all.slice(0,5);
@@ -982,7 +993,7 @@ const POLICY = (function(){
     const places = M.PLACES.filter(p=>p.county===selCounty).sort((a,b)=>M.placeBaseLevel(b)-M.placeBaseLevel(a)).slice(0,8);
     el.innerHTML = `<div class="kicker">County detail</div><h3 style="font-size:24px">${C0.name} County</h3>
       <p class="sub">${fmt0(C0.sf_homes)} single-family homes · median home value ${C0.median_value?"$"+fmt0(C0.median_value):"–"} · current law about ${fmt0(r50(M.baseLevel(selCounty)))} housing units permitted a year</p>
-      ${m ? `<div class="grid cols3" style="margin:10px 0">${REFORMS.map(([k,n,col])=>`<div class="card" style="border-top:4px solid var(${col});padding:10px 14px"><div class="kicker">${n}</div><div style="font-family:var(--serif);font-size:26px;font-weight:700;color:var(${col})">+${fmt0(r50(countyValue(selCounty,k)))}</div><p class="sub" style="margin:0">added units permitted, ${yrs}${!atDefaults({fee_homes:"fee",mid_homes:"mid",adu_homes:"adu"}[k])?" (as proposed)":""}</p></div>`).join("")}</div>
+      ${m && verdicts() ? `<div class="grid cols3" style="margin:10px 0">${REFORMS.map(([k,n,col])=>`<div class="card" style="border-top:4px solid var(${col});padding:10px 14px"><div class="kicker">${n}</div><div style="font-family:var(--serif);font-size:26px;font-weight:700;color:var(${col})">+${fmt0(r50(countyValue(selCounty,k)))}</div><p class="sub" style="margin:0">added units permitted, ${yrs}${!atDefaults({fee_homes:"fee",mid_homes:"mid",adu_homes:"adu"}[k])?" (as proposed)":""}</p></div>`).join("")}</div>
         ${READY.has(D.fips) ? `<p><a class="btn ghost small" href="#project/${D.fips}/${selCounty}">Typical project, line by line</a></p>` : ""}` : ""}
       <div class="tablewrap"><table><thead><tr><th>Place</th><th class="n">Permits ${LAST_HIST}</th><th class="n">Current law, a year</th></tr></thead><tbody>${places.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${fmt0(p.permits[M.yi(LAST_HIST)])}</td><td class="n">${fmt0(r50(M.placeBaseLevel(p)))}</td></tr>`).join("")}</tbody></table></div>
       <button class="btn ghost" id="allc" style="margin-top:10px">All counties</button>`;
@@ -1035,16 +1046,18 @@ const POLICY = (function(){
   /** What the simulation finds for state f, in plain words, for the state card (G4, D-161; notebook 12, sections 5a and 6a). */
   function simFindings(f){
     const S = window.SCENARIOS && window.SCENARIOS.states[f];
-    if(!S || !S.simulation) return "";
+    if(!S || !S.simulation || !VERDICTS(f)) return "";
     const sim = S.simulation, by = Object.fromEntries(S.scenarios.map(x=>[x.key,x]));
     const NAME = {fee:"cutting fees by half", mid:"allowing 2 to 6 units per lot", adu:"an ADU on every lot"}, SHORT = {fee:"the fee cut", mid:"2-6 units", adu:"ADUs"};
     const cap = t => t[0].toUpperCase()+t.slice(1), pct = v => v<0.01 ? "under 1%" : v>0.99 ? "over 99%" : Math.round(v*100)+"%";
     const usd = v => v>=1e6 ? "$"+(v/1e6).toFixed(2)+" million" : "$"+fmt0(Math.round(v/1000)*1000);
     const order = ["fee","mid","adu"].filter(k=>by[k] && by[k].share_largest!=null).sort((a,b)=>by[b].share_largest-by[a].share_largest);
     if(!order.length) return "";
-    const lead = by[order[0]].share_largest>=0.8
-      ? `<b>${cap(NAME[order[0]])} adds the most units</b> in ${pct(by[order[0]].share_largest)} of runs.`
-      : `<b>No reform clearly leads.</b> ${order.map((k,i)=>i ? `${NAME[k]} in ${pct(by[k].share_largest)}` : `${cap(NAME[k])} adds the most units in ${pct(by[k].share_largest)} of runs`).join(", ")}.`;
+    // The verdict follows the ranking rule (core.js leadGroup); the share of runs each reform leads is its support.
+    const group = leadGroup(by, order), runsLed = order.map((k,i)=>i ? `${NAME[k]} in ${pct(by[k].share_largest)}` : `${cap(NAME[k])} adds the most units in ${pct(by[k].share_largest)} of runs`).join(", ");
+    const lead = group.length === 1 ? `<b>${cap(NAME[group[0]])} clearly adds the most units.</b> ${runsLed}.`
+      : group.length === 2 ? `<b>${cap(SHORT[group[0]])} and ${SHORT[group[1]]} tie for the most units,</b> both clearly ahead of ${order.filter(k=>!group.includes(k)).map(k=>SHORT[k]).join(" and ")}. ${runsLed}.`
+      : `<b>No reform clearly leads.</b> ${runsLed}.`;
     // The middle is the figure the page shows (at the middle number of added units); the range and the share come from the runs.
     const fn = sim.fee_net_per_unit, mid = by.fee && by.fee.net_per_extra_home!=null ? by.fee.net_per_extra_home : fn && fn.p50;
     const fee = fn && mid!=null ? `<li><b>The fee cut forgoes about ${usd(mid)} of city fees per added unit</b> at the middle (80% range ${usd(fn.p10)} to ${usd(fn.p90)}), after what the added units pay back, and more than $1 million in ${pct(sim.fee_net_over_1m)} of runs. Every new unit gets the cut and most would be built anyway, so the money mostly moves to builders, landowners and buyers.</li>` : "";
@@ -1063,7 +1076,7 @@ const POLICY = (function(){
     usPaths.classed("sel",d=>d.id===f).filter(d=>d.id===f).raise();
     const k=kind(f), D=usable(f)?window.STATE_DATA[f]:null;
     const about = k==="ready" ? "The worked example: current law includes HB 2720 (ADUs in cities over 75,000), HB 2721 (middle housing near downtowns) and HB 2928 (ADUs on county land)."
-      : k==="rough" ? "<b>National data only.</b> This state uses public data available for every state. It does not include the state's housing laws or the local data used for Arizona. Its results show the method can run here; they are not finished estimates." : "";
+      : k==="rough" ? "<b>National data only.</b> This state uses public data available for every state. It does not include the state's housing laws or the local data used for Arizona, so its map shows each reform county by county as a demonstration, not a reviewed estimate; the reform cards and rankings are shown only for Arizona." : "";
     document.getElementById("ex-stateinfo").innerHTML = `<h3 style="margin-top:0;font-size:24px">${esc(nameOf(f))}</h3>`+
       (k==="none" ? `<p>The forecast runs here from national data; the reform results need the state's current housing laws.</p>`
        : (k==="rough" ? `<p>${about}</p>` : "")+simFindings(f)+`<button class="btn" data-scroll-xbar>See ${esc(nameOf(f))} ↓</button>`);
