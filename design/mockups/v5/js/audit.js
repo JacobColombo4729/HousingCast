@@ -90,33 +90,41 @@ function auTestRow(item){
   const secs = r && r.seconds != null ? `${r.seconds < 0.01 ? "<0.01" : r.seconds.toFixed(2)} s` : "";
   const reason = r && r.reason ? `<pre class="au-reason">${esc(r.reason)}</pre>` : "";
   return `<details class="au-test" data-au-id="${esc(item.id)}"><summary>
-      ${auBadge(s, true)}<span class="au-name">${esc(item.name)}${item.needs_data ? ` <span class="au-tag" title="Uses the full downloaded data: bash scripts/get_data.sh">Needs data download</span>` : ""}</span>
+      ${auBadge(s, true)}<span class="au-name">${esc(item.name)}${item.weight === "key" ? ` <span class="au-tag au-key" title="Checks logic that shapes the results">Key formula</span>` : ""}${item.needs_data ? ` <span class="au-tag" title="Uses the full downloaded data: bash scripts/get_data.sh">Needs data download</span>` : ""}${item.slow ? ` <span class="au-tag" title="Reruns every notebook from the top">Takes a few minutes</span>` : ""}</span>
       ${auRunButton((item.kind === "check" ? "" : "test:") + item.id, "Run")}</summary>
     <div class="au-body">${item.quote ? `<p class="au-quote"><b>The requirement:</b> “${esc(item.quote)}” <span class="au-src">${esc(item.source)}</span></p><p><b>What the test checks:</b> ${esc(item.description)}</p>` : `<p>${esc(item.description)}</p>`}${reason}
       <p class="foot">${esc(item.where)}${item.requirement ? " · requirement " + esc(item.requirement) : ""}${item.kind === "test" ? " · " + esc(item.id) : ""}${when ? " · " + when : ""}${secs ? " · " + secs : ""}</p></div></details>`;
 }
 
-/** The rows of a category, with a short heading wherever the tests move to another test file or to the checks. */
+/** What each subheading in a split category means, shown under it. */
+const AU_WEIGHT = {
+  key: ["Key formulas", "The logic that shapes the results, each checked on numbers worked out by hand."],
+  simple: ["Simple checks", "One simple step (an average, a share, a sum) on made-up numbers, or that bad input is refused."]
+};
+
+/** The rows of a category, with a short heading wherever the tests move to another test file or to the checks.
+    In a split category each group lists its key formulas first, then its simple checks, each under a subheading. */
 function auRows(items){
-  let last = null;
-  return items.map(i => {
-    const head = i.group !== last ? `<div class="au-group">${esc(auGroupTitle(i.group))}</div>` : "";
-    last = i.group;
-    return head + auTestRow(i);
+  const groups = [];
+  items.forEach(i => { const g = groups.find(x => x.name === i.group) || (groups.push({name: i.group, items: []}), groups[groups.length - 1]); g.items.push(i); });
+  return groups.map(g => {
+    const head = `<div class="au-group">${esc(auGroupTitle(g.name))}</div>`;
+    if(!g.items.some(i => i.weight)) return head + g.items.map(auTestRow).join("");
+    return head + ["key", "simple"].map(w => {
+      const rows = g.items.filter(i => i.weight === w);
+      return rows.length ? `<div class="au-weight"><b>${AU_WEIGHT[w][0]}</b> <span>${AU_WEIGHT[w][1]}</span></div>` + rows.map(auTestRow).join("") : "";
+    }).join("");
   }).join("");
 }
 
 /** One category: its status, name, counts and Run button; opening it shows the intro and every test. */
 function auCategory(cat, open){
-  const fast = cat.items.filter(i => !i.slow), slow = cat.items.filter(i => i.slow);
   const n = auCount(cat.items), s = auRollup(n);
-  const slowBlock = slow.length ? `<div class="au-slow"><p class="sub">${slow.length === 1 ? "One test reruns" : slow.length + " tests rerun"} every notebook from the top, which takes several minutes, so Run all leaves ${slow.length === 1 ? "it" : "them"} out.</p>
-      ${auRunButton("slow:" + cat.id, "Rerun the notebooks")}</div>` : "";
   return `<details class="au-cat" data-au-cat="${esc(cat.id)}"${open ? " open" : ""}><summary>
       ${auBadge(s)}<span class="au-catname">${esc(cat.name)}</span><span class="au-counts">${auCountsText(cat.items, n)}</span>
       ${auRunButton("category:" + cat.id, "Run section")}</summary>
-    <div class="au-catbody"><p class="au-intro">${esc(cat.intro)}</p>${slowBlock}
-      ${auRows(fast.concat(slow))}</div></details>`;
+    <div class="au-catbody"><p class="au-intro">${esc(cat.intro)}</p>
+      ${auRows(cat.items)}</div></details>`;
 }
 
 /** Draw the whole suite into its section, keeping which categories and tests were open. */
@@ -131,7 +139,7 @@ function auDraw(){
   const source = AUDIT_STATE.running ? `Running: ${done} of ${AUDIT_STATE.total} done.`
     : last ? `Since the server started: last run ${esc(last.started.replace("T", " "))}${last.commit ? " at commit " + esc(last.commit) : ""}.`
     : "Nothing has run since the server started.";
-  const how = AUDIT_STATE.live ? "The tests run on this computer through the dashboard's local server."
+  const how = AUDIT_STATE.live ? "The tests run on this computer through the dashboard's local server; Run all takes a few minutes, since it reruns every notebook."
     : "To run the tests, start the dashboard with <code>bash scripts/run.sh</code>; the page it opens can run them.";
   const S = window.AUDIT_RESULTS, savedAll = auSavedRows().flatMap(g => g.rows);
   const savedLine = S && S.results && Object.keys(S.results).length
@@ -215,10 +223,12 @@ function auDownload(){
   groups.forEach(({cat, rows}) => {
     blocks.push({text: cat.name, size: 14, bold: true, gap: 18});
     blocks.push({text: `${auCountsText(rows, auSavedCount(rows))}. ${cat.intro}`, size: 9, color: grey, gap: 2});
-    let group = null;
-    rows.forEach(({item, r}) => {
+    let group = null, weight = null;
+    const order = [...new Set(rows.map(x => x.item.group))], rank = x => order.indexOf(x.item.group) * 2 + (x.item.weight === "simple" ? 1 : 0);
+    rows.map((x, k) => [x, k]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(p => p[0]).forEach(({item, r}) => {
       const s = r ? auPassFail(r.status) : "none";
-      if(item.group !== group){ group = item.group; blocks.push({text: auGroupTitle(group), size: 9, bold: true, color: grey, gap: 8}); }
+      if(item.group !== group){ group = item.group; weight = null; blocks.push({text: auGroupTitle(group), size: 9, bold: true, color: grey, gap: 8}); }
+      if(item.weight && item.weight !== weight){ weight = item.weight; blocks.push({text: AU_WEIGHT[weight][0], size: 8.5, bold: true, color: grey, indent: 66, gap: 3}); }
       blocks.push({text: item.name + (item.needs_data ? "  (needs data download)" : ""), size: 9.5, indent: 66, color: ink, gap: 2, label: {text: AU_LOOK[s].word, color: tone[s]}});
       if(s !== "passed" && item.quote) blocks.push({text: `Requirement: “${item.quote}” (${item.source})`, size: 8.5, indent: 66, color: grey, gap: 1});
       if(r && s !== "passed" && r.reason) blocks.push({text: r.reason.trim().split("\n").slice(-4).join(" "), size: 8.5, indent: 66, color: s === "failed" ? tone.failed : grey, gap: 1});

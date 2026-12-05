@@ -11,13 +11,19 @@
 #   intro     one sentence on what the category checks
 #   modules   test files (tests/<module>.py) in this category
 #   checks    repository checks in this category: a key, a name, and the command scripts/test.sh runs
-# and, after the categories, `needs_data`: tests (or whole test classes) that use the full downloaded data
+#   split     true to show the category's tests under two subheadings in each group: Key formulas (listed in
+#             `key_formulas` below) and Simple checks (every other test)
+#   slow      tests that take a few minutes (tagged on the page; Run all includes them)
+# and, after the categories, `key_formulas`: the tests of the logic that shapes results (the trend's cap and fade,
+# whether a project pays for itself, the simulation, the fee cut); the rest of a split category's tests check one
+# simple step on numbers worked out by hand, or that bad input is refused. Then `needs_data`: tests (or whole test classes) that use the full downloaded data
 # (bash scripts/get_data.sh). The Audit tab tags them, and without the data they fail there with that reason.
 # and, after the categories, `titles`: the short heading shown above each test file's tests (plain words, no decision numbers).
 
 categories:
   - id: model
     name: Model
+    split: true
     intro: "The model's arithmetic, worked by hand in small examples: the baseline forecast, each typical project, the reforms, the simulation and what added units pay back."
     modules: [test_baseline, test_projects, test_scenarios, test_simulation, test_revenue, test_fees, test_building_code,
               test_proforma, test_supply_curve, test_assemble, test_metro, test_local_layer, test_settings]
@@ -29,6 +35,7 @@ categories:
 
   - id: blind-test
     name: Blind test preset
+    split: true
     intro: "The tests whose rules were committed before their data were seen, such as the Scottsdale blind test and leaving one precedent out."
     modules: [test_blind, test_holdout]
 
@@ -42,7 +49,7 @@ categories:
 
   - id: notebooks
     name: Notebooks
-    intro: "The analysis notebooks hold no model logic and no personal data, read no blind-test records, and run top to bottom. Rerunning all 25 takes several minutes."
+    intro: "The analysis notebooks hold no model logic and no personal data, read no blind-test records, and run top to bottom. Rerunning every notebook takes a few minutes."
     modules: [test_notebooks, test_figures]
     slow: [test_notebooks.RunTests]
 
@@ -68,6 +75,78 @@ categories:
       - {key: locked, name: No locked file has changed, command: [scripts/checks/check_locked_files.py]}
       - {key: reviews, name: Every AI review file is complete, command: [scripts/checks/check_reviews.py]}
       - {key: template, name: The starter template's files keep what they must, command: [scripts/checks/check_template.py]}
+
+key_formulas:
+  - test_baseline.ForecastTests.test_trend_continues_steady_growth
+  - test_baseline.ForecastTests.test_trend_is_capped
+  - test_baseline.ForecastTests.test_damped_trend_fades
+  - test_baseline.ForecastTests.test_current_level
+  - test_baseline.ForecastTests.test_resistant_and_from_last
+  - test_baseline.BacktestTests.test_typical_miss_matches_backtest
+  - test_baseline.BacktestTests.test_scoring_prefers_the_better_method
+  - test_baseline.CoverageTests.test_pooled_ratios
+  - test_baseline.CoverageTests.test_perfect_forecasts_are_all_inside
+  - test_baseline.CoverageTests.test_a_boom_lands_above
+  - test_baseline.BandTestTests.test_centring_moves_misses_above
+  - test_baseline.StateTests.test_state_from_county_files
+  - test_baseline.StateTests.test_arizona_and_a_national_data_state
+  - test_baseline.RangeFallbackTests.test_thin_type_uses_pooled_ratios
+  - test_baseline.StateMethodTests.test_arizona_uses_its_own_method_and_keeps_the_national_check
+  - test_baseline.ConeTests.test_yearly_ratios_keep_each_year_ahead_apart
+  - test_baseline.ConeTests.test_chance_below
+  - test_projects.TypicalProjectTests.test_house_worked_by_hand
+  - test_projects.TypicalProjectTests.test_cheap_county_does_not_pencil
+  - test_projects.AdoptedMethodTests.test_prices_by_type
+  - test_projects.AdoptedMethodTests.test_income_value
+  - test_projects.AdoptedMethodTests.test_blended_price_adds_up
+  - test_projects.AdoptedMethodTests.test_lender_values_fall_back_to_the_state
+  - test_projects.AdoptedMethodTests.test_trend_brackets_five_and_six
+  - test_projects.AdoptedMethodTests.test_adu_loan_room
+  - test_projects.AdoptedMethodTests.test_small_building_rooms
+  - test_projects.AdoptedMethodTests.test_small_building_ratios_median_year_and_fallback
+  - test_scenarios.RampTests.test_shape
+  - test_scenarios.NewlyAllowedTests.test_homes
+  - test_scenarios.NewlyAllowedTests.test_rate_follows_whether_it_pays
+  - test_scenarios.CostCutTests.test_fee_cut
+  - test_scenarios.ScenarioHomesTests.test_pays_and_not
+  - test_scenarios.ScenarioHomesTests.test_high_case_keeps_the_pays_rule
+  - test_scenarios.ScenarioHomesTests.test_net_public_cost
+  - test_scenarios.ScenarioHomesTests.test_net_public_cost_other_cut
+  - test_simulation.DrawTests.test_normal_matches_the_interval
+  - test_simulation.DrawTests.test_triangle_stays_in_range_and_peaks_at_the_central_value
+  - test_simulation.RunTests.test_nearest_case
+  - test_simulation.RunTests.test_uptake_runs_follow_whether_projects_pay
+  - test_simulation.RunTests.test_uptake_runs_treat_a_county_that_cannot_be_judged_as_not_paying
+  - test_simulation.RunTests.test_fee_cut_runs_give_the_central_result_at_central_inputs
+  - test_simulation.RunTests.test_fee_cut_runs_scale_with_what_reaches_builders
+  - test_simulation.RunTests.test_percentiles_and_ratios
+  - test_simulation.RunTests.test_share_largest
+  - test_simulation.InsightTests.test_rank_correlation
+  - test_simulation.InsightTests.test_drivers_finds_the_input_that_moves_the_result
+  - test_simulation.InsightTests.test_fee_cut_cost_runs_match_the_model
+  - test_revenue.RevenueTests.test_city_rate_is_weighted_and_unincorporated_pays_none
+  - test_revenue.RevenueTests.test_construction_tax
+  - test_revenue.RevenueTests.test_property_tax
+  - test_revenue.RevenueTests.test_per_unit_spreads_property_tax_over_when_units_are_permitted
+  - test_fees.HouseFeeTests.test_house_in_mesa
+  - test_fees.AduFeeTests.test_mesa_adu_pays_no_capacity_fee
+  - test_fees.AduFeeTests.test_tucson_adu_is_capped_at_a_quarter
+  - test_fees.AduFeeTests.test_low_case_shares_the_meter
+  - test_fees.SmallBuildingFeeTests.test_site_fees_shared_among_homes
+  - test_fees.LandAndTimeTests.test_absorbed_share_is_weighted_by_dollars
+  - test_building_code.MarginsTests.test_every_size_is_priced_at_the_duplex_construction
+  - test_building_code.DropPartsTests.test_the_parts_add_up_to_the_change_in_margin
+  - test_proforma.PencilTests.test_fourplex_worked_by_hand
+  - test_proforma.PencilTests.test_fee_cut_saves_exactly_the_fee
+  - test_proforma.PencilTests.test_removing_parking
+  - test_proforma.PencilTests.test_break_even_is_the_tipping_point
+  - test_supply_curve.FitTests.test_recovers_a_known_slope
+  - test_supply_curve.FitTests.test_county_and_year_effects_do_not_leak_into_the_slope
+  - test_assemble.MatchesNotebookTests.test_module_matches_notebook
+  - test_blind.PredictionTests.test_central_values
+  - test_holdout.LeaveOneOutTests.test_held_out
+  - test_holdout.LeaveOneOutTests.test_middle_passes
+  - test_holdout.LeaveOneOutTests.test_verdict
 
 needs_data:
   - test_assemble.ResultsTests

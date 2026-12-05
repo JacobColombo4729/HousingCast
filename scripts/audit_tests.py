@@ -10,9 +10,9 @@ commit and date of each run; the Audit tab shows that file and offers it for dow
 
 Usage:
     python scripts/audit_tests.py --list                          the catalog, as JSON
-    python scripts/audit_tests.py --run all                       every test and check except the slow ones
-    python scripts/audit_tests.py --run category:model            one category (its slow tests excepted)
-    python scripts/audit_tests.py --run slow:notebooks            a category's slow tests (rerunning the notebooks)
+    python scripts/audit_tests.py --run all                       every test and check (rerunning the notebooks takes minutes)
+    python scripts/audit_tests.py --run category:model            one category
+    python scripts/audit_tests.py --run slow:notebooks            only a category's slow tests (rerunning the notebooks)
     python scripts/audit_tests.py --run test:test_fees.FeeTests.test_flat   one test; check:style runs one check
     python scripts/audit_tests.py --save                          save the list of tests to design/mockups/v5/data/audit.js
     python scripts/audit_tests.py --run all --record              also record the results in design/mockups/v5/data/audit_results.js
@@ -216,6 +216,19 @@ def describe_module(module):
     return {"summary": doc, "tests": tests}
 
 
+def load_key_formulas(path=CONFIG):
+    """Read which tests check the logic that shapes results (shown under Key formulas).
+
+    Args:
+        path: The configuration file.
+
+    Returns:
+        A set of test ids.
+    """
+    with open(path, encoding="utf-8") as handle:
+        return set(yaml.safe_load(handle).get("key_formulas", []))
+
+
 def load_needs_data(path=CONFIG):
     """Read which tests use the full downloaded data (whole classes or single tests).
 
@@ -257,7 +270,7 @@ def catalog(config=None):
         A list of categories, each with id, name, intro and items; an item is a test or a check with id,
         kind ("test" or "check"), name, description, where it lives and whether it is slow.
     """
-    out, titles, reqs, data = [], load_titles(), load_requirements(), load_needs_data()
+    out, titles, reqs, data, key = [], load_titles(), load_requirements(), load_needs_data(), load_key_formulas()
     for cat in config or load_config():
         slow = set(cat.get("slow", []))
         items = []
@@ -269,6 +282,8 @@ def catalog(config=None):
                         "description": test["description"], "group": titles.get(module, module),
                         "where": f"{test['file']}:{test['line']}", "slow": is_slow,
                         "needs_data": needs_data(test["id"], data)}
+                if cat.get("split"):  # shown under Key formulas or Simple checks
+                    item["weight"] = "key" if test["id"] in key else "simple"
                 if test["requirement"] in reqs:  # the requirement's own words, so no one needs to look up its code
                     req = reqs[test["requirement"]]
                     item.update(requirement=test["requirement"], quote=" ".join(req["quote"].split()), source=req["source"])
@@ -300,8 +315,8 @@ def select(cats, scope):
     items = []
     for cat in cats:
         for item in cat["items"]:
-            if (kind == "all" and not item["slow"]
-                    or kind == "category" and cat["id"] == key and not item["slow"]
+            if (kind == "all"
+                    or kind == "category" and cat["id"] == key
                     or kind == "slow" and cat["id"] == key and item["slow"]
                     or kind == "test" and item["kind"] == "test" and item["id"] == key
                     or kind == "check" and item["id"] == scope):
