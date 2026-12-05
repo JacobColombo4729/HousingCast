@@ -778,7 +778,7 @@ class ChallengeRequirementTests(unittest.TestCase):
     def test_GATE_6_repository_is_public(self):
         def check():
             """Hand the step to a person: there is nothing to check automatically."""
-            raise OncePublic("make the repository public (Settings, General, Danger Zone), around 2026-12-07 and after the PROC-6 review (D-073)")
+            raise OncePublic("make the repository public (Settings, General, Danger Zone), around 2026-12-07 and after the review for confidential or third-party material (PROC-6; D-073)")
         self.verify("GATE-6", check)
 
     # GitHub can only list our dependencies if the manifests exist (GATE-7). Once they do, a person confirms

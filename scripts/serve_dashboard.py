@@ -21,7 +21,9 @@ anywhere. This server:
 - runs one fixed program on request, the Audit tab's test runner (scripts/audit_tests.py), with a
   scope it checks first, one run at a time, and only for a request from the dashboard itself (D-172):
   GET /api/tests lists the tests, POST /api/tests/run?scope=... runs them, streams the results and
-  records them in the dashboard's results file, the only file a request can change;
+  records them in the dashboard's results file, the only file a request can change. The server also
+  keeps this session's results in memory (GET /api/tests/session), so a refreshed page keeps them and
+  a newly started server begins with none;
 - sends a Content-Security-Policy that lets the page load code and connect only to this server;
   no CDN, no third-party API, no other site;
 - answers GET /api/health so a second launch can tell the dashboard is already running.
@@ -31,6 +33,7 @@ idea. Standard library only.
 """
 
 import argparse
+import datetime
 import http.server
 import re
 import subprocess
@@ -85,6 +88,9 @@ RESULTS_FILE = os.path.join(ROOT, "design", "mockups", "v5", "data", "audit_resu
 SCOPE = re.compile(r"^(all|category:[a-z-]+|slow:[a-z-]+|test:[A-Za-z0-9_.]+|check:[a-z-]+)$")
 RUN_HEADER = "X-HousingCast"  # the page sends it; another website can't without the browser asking us first
 RUN_LOCK = threading.Lock()   # one test run at a time
+# This server session's test results, kept in memory only: a refreshed page reads them back, a new server starts empty.
+SESSION = {"server_started": "", "runs": [], "results": {}, "running": None}
+SESSION_LOCK = threading.Lock()
 
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/markdown; charset=utf-8", ".md")
@@ -143,6 +149,37 @@ def runner_command(scope):
     if not isinstance(scope, str) or not SCOPE.match(scope):
         return None
     return [project_python(), RUNNER, "--run", scope, "--record", RESULTS_FILE]
+
+
+def note_line(line):
+    """Record one line of the runner's output in this session's results.
+
+    Args:
+        line: One JSON line from scripts/audit_tests.py (bytes or text): start, result or end.
+    """
+    try:
+        msg = json.loads(line)
+    except ValueError:
+        return
+    with SESSION_LOCK:
+        if msg.get("type") == "start":
+            run = {"scope": msg.get("scope"), "commit": msg.get("commit", ""), "started": msg.get("started", "")}
+            SESSION["runs"].append(run)
+            SESSION["running"] = dict(run, ids=list(msg.get("ids", [])))
+        elif msg.get("type") == "result" and SESSION["running"]:
+            run = SESSION["running"]
+            SESSION["results"][msg["id"]] = {k: msg.get(k) for k in ("status", "seconds", "reason")} | \
+                {"commit": run["commit"], "started": run["started"]}
+            if msg["id"] in run["ids"]:
+                run["ids"].remove(msg["id"])
+        elif msg.get("type") == "end":
+            SESSION["running"] = None
+
+
+def session_view():
+    """Return a copy of this session's results for the page: runs, results, and what is still running."""
+    with SESSION_LOCK:
+        return json.loads(json.dumps(SESSION))
 
 
 class Server(http.server.ThreadingHTTPServer):
@@ -212,6 +249,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if not head:
                 self.wfile.write(body)
             return
+        if self.path.split("?")[0] == "/api/tests/session":  # this server session's results, for a refreshed page
+            self._json(200, session_view(), head)
+            return
         if self.path.split("?")[0] == "/api/tests":  # the catalog of tests, for the Audit tab
             done = subprocess.run([project_python(), RUNNER, "--list"], cwd=ROOT, capture_output=True, text=True, timeout=120)
             if done.returncode != 0:
@@ -251,7 +291,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         Only POST /api/tests/run?scope=... is accepted, only from the dashboard itself, only with a scope
         the runner knows, and only when no other run is going. It runs the fixed test runner (no shell, no
-        other program) and reads nothing from the request body. If the page goes away, the run is stopped.
+        other program) and reads nothing from the request body. Each result is kept in this session's results;
+        if the page goes away (a refresh), the run carries on and the reloaded page picks it up.
         """
         if not self._local_host():
             self._headers(421, length=0)
@@ -275,14 +316,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
             proc = subprocess.Popen(command, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                     stdin=subprocess.DEVNULL, env=dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src")))
             self._headers(200, "application/x-ndjson")
-            try:
-                for line in proc.stdout:
-                    self.wfile.write(line)
-                    self.wfile.flush()
-            except (BrokenPipeError, ConnectionResetError):
-                proc.kill()
+            listening = True
+            for line in proc.stdout:
+                note_line(line)
+                if listening:
+                    try:
+                        self.wfile.write(line)
+                        self.wfile.flush()
+                    except (BrokenPipeError, ConnectionResetError):
+                        listening = False   # the page went away; finish the run so its results are kept
             proc.wait()
         finally:
+            with SESSION_LOCK:
+                SESSION["running"] = None
             RUN_LOCK.release()
 
     def log_message(self, fmt, *args):
@@ -306,6 +352,7 @@ def main():
     args = ap.parse_args()
     global PORT
     PORT = args.port
+    SESSION["server_started"] = datetime.datetime.now().isoformat(timespec="seconds")
     url = f"http://127.0.0.1:{args.port}{START}"
     try:
         srv = Server(("127.0.0.1", args.port), Handler)

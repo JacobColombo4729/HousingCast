@@ -482,3 +482,7 @@ a.tile{text-decoration:none;color:var(--ink)} a.tile:hover{box-shadow:0 0 0 2px 
 .au-group{font-size:12px;font-weight:600;color:var(--muted);margin:14px 0 2px;letter-spacing:.02em}
 .au-actions{display:flex;gap:8px;align-items:center}
 .au-saved{flex-basis:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:10px;font-size:13px;color:var(--ink-2)}
+.au-quote{border-left:3px solid var(--rule);padding-left:10px}
+.au-src{color:var(--muted);font-size:12px;white-space:nowrap}
+.au-tag{display:inline-block;font-size:11px;font-weight:600;color:var(--ink-2);border:1px solid var(--rule);border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.au-datanote{flex-basis:100%;font-size:13px;color:var(--ink-2);border-left:3px solid var(--data);padding:4px 10px}

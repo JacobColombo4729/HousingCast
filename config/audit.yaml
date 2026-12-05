@@ -11,6 +11,8 @@
 #   intro     one sentence on what the category checks
 #   modules   test files (tests/<module>.py) in this category
 #   checks    repository checks in this category: a key, a name, and the command scripts/test.sh runs
+# and, after the categories, `needs_data`: tests (or whole test classes) that use the full downloaded data
+# (bash scripts/get_data.sh). The Audit tab tags them, and without the data they fail there with that reason.
 # and, after the categories, `titles`: the short heading shown above each test file's tests (plain words, no decision numbers).
 
 categories:
@@ -66,6 +68,12 @@ categories:
       - {key: locked, name: No locked file has changed, command: [scripts/checks/check_locked_files.py]}
       - {key: reviews, name: Every AI review file is complete, command: [scripts/checks/check_reviews.py]}
       - {key: template, name: The starter template's files keep what they must, command: [scripts/checks/check_template.py]}
+
+needs_data:
+  - test_assemble.ResultsTests
+  - test_baseline.StateTests.test_arizona_and_a_national_data_state
+  - test_baseline.StateMethodTests.test_arizona_uses_its_own_method_and_keeps_the_national_check
+  - test_notebooks.RunTests
 
 titles:
   test_baseline: The baseline forecast

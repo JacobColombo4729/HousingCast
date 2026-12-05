@@ -17,7 +17,9 @@ Usage:
     python scripts/audit_tests.py --save                          save the list of tests to design/mockups/v5/data/audit.js
     python scripts/audit_tests.py --run all --record              also record the results in design/mockups/v5/data/audit_results.js
 
-Each result line is {"type": "result", "id", "status" (passed, failed or skipped), "seconds", "reason"}.
+Each result line is {"type": "result", "id", "status" (passed or failed), "seconds", "reason"}. Every test passes or
+fails here: a test that unittest skips (a challenge requirement not yet met, or data not downloaded) counts as failed,
+with the reason it gives. scripts/test.sh still treats skips as skips, so the repository's own checks are unchanged.
 The first line ({"type": "start"}) gives the ids about to run, the commit and the time; the last ({"type": "end"})
 the totals.
 Run it with the project's Python (.venv/bin/python after scripts/setup.sh), as scripts/test.sh does.
@@ -47,11 +49,22 @@ SCOPE = re.compile(r"^(all|category:[a-z-]+|slow:[a-z-]+|test:[A-Za-z0-9_.]+|che
 # Internal references (decision numbers, review and queue items) the dashboard never shows (no D-numbers on the site).
 REFS = r"(?:D-\d+|[Rr]eviews? [A-Z]\d+\w*|queue [A-Z]\d+\w*|G\d+\b)"
 MAX_REASON = 4000
+REQUIREMENTS = os.path.join(ROOT, "docs", "challenge-requirements")
+# A requirement's test: test_SCOPE_1_results_add_up_to_the_state is requirement SCOPE-1, "Results add up to the state".
+REQ_TEST = re.compile(r"^test_([A-Z]+)_([A-Z]?\d+[a-z]?)_(.+)$")
+REQ_ID = r"\b[A-Z]{2,6}-[A-Z]?\d+[a-z]?\b"
+# The requirement tests' skip messages (tests/test_challenge_requirements.py), said in plain words.
+SKIP = re.compile(r"^(" + REQ_ID + r") (pending|you check|before public|once public|at freeze|known gap)(?: \((\w+)\))?: (.*)$", re.S)
+WHEN = {"pending": "Waiting on work still to do", "you check": "A person must check this",
+        "before public": "Due before the repository goes public", "once public": "Due once the repository is public",
+        "at freeze": "Due at the code freeze", "known gap": "A known gap"}
+SO_FAR = {"partial": "partly done", "not_met": "not done yet", "met": "done"}
 # Abbreviations and place names written as they should be when a method name becomes a readable name.
 ACRONYMS = {w.lower(): w for w in ("ADU", "ADUs", "SFR", "AI", "FHFA", "SBOM", "CI", "PDF", "PDFs", "ZIP", "HB", "ACS",
                                    "CSV", "URL", "API", "README", "SOC", "HMDA", "FIPS", "LIC", "TG", "NAHB", "ICC",
                                    "YAML", "ID", "IDs", "Mesa", "Tempe", "Arizona", "Texas", "Phoenix", "Tucson",
-                                   "Scottsdale", "Pima", "Maricopa", "Census", "Terner", "Zillow", "Freddie", "Mac")}  # characters of a failure's traceback kept, so one failure cannot flood the page
+                                   "Scottsdale", "Pima", "Maricopa", "Census", "Terner", "Zillow", "Freddie", "Mac",
+                                   "CodeQL", "Dependabot", "Apache", "GitHub", "Python")}  # characters of a failure's traceback kept, so one failure cannot flood the page
 
 
 def load_config(path=CONFIG):
@@ -74,12 +87,51 @@ def plain(text):
         text: A comment or docstring.
 
     Returns:
-        The text without decision numbers or review codes, spaces tidied.
+        The text without decision numbers, review codes or requirement codes in parentheses, spaces tidied.
     """
     text = re.sub(r"\s*\([^()]*" + REFS + r"[^()]*\)", "", text)
     text = re.sub(r"^" + REFS + r"(?:\s+and\s+[A-Z]\d+)?:\s*", "", text)
+    text = re.sub(r"\s*\((?:" + REQ_ID + r"(?:,\s*|\s+and\s+)?)+\)", "", text)  # requirement codes in parentheses
     text = re.sub(r"\s+([.,;:])", r"\1", text)
     return " ".join(text.split())
+
+
+def load_requirements(folder=REQUIREMENTS):
+    """Read every challenge requirement and template-guidance item: its words and where they come from.
+
+    Args:
+        folder: docs/challenge-requirements/.
+
+    Returns:
+        A dict from requirement id (e.g. "SCOPE-1", "TG-38") to {"quote", "source"}, the source in plain words.
+    """
+    out = {}
+    with open(os.path.join(folder, "challenge_requirements.yaml"), encoding="utf-8") as handle:
+        for req in yaml.safe_load(handle)["requirements"]:
+            source = re.sub(r"\brules\b", "Official Rules", req.get("source", ""))
+            out[req["id"]] = {"quote": req.get("quote", ""), "source": re.sub(r"\bhandbook\b", "Handbook", source)}
+    with open(os.path.join(folder, "template_guidance.yaml"), encoding="utf-8") as handle:
+        for item in yaml.safe_load(handle)["guidance"]:
+            out[item["id"]] = {"quote": item.get("quote", ""), "source": "The organizers' starter template, " + item.get("source", "")}
+    return out
+
+
+def explain_skip(reason):
+    """Say a requirement test's skip message in plain words: when it is due and how far along, without codes.
+
+    "LEGAL-3 at freeze (partial): compare ... (DEL-7)" becomes "Due at the code freeze (partly done): compare ...".
+
+    Args:
+        reason: The skip message.
+
+    Returns:
+        The message in plain words; other messages lose only their internal references.
+    """
+    match = SKIP.match(reason.strip())
+    if match:
+        so_far = SO_FAR.get(match.group(3) or "", "")
+        reason = WHEN[match.group(2)] + (f" ({so_far})" if so_far else "") + ": " + match.group(4)
+    return plain(reason)
 
 
 def readable(method):
@@ -156,10 +208,30 @@ def describe_module(module):
             if isinstance(item, ast.FunctionDef) and item.name.startswith("test"):
                 text = (comment_above(lines, item) or (ast.get_docstring(item) or "").strip()
                         or comment_inside(lines, item) or class_doc)
+                req = REQ_TEST.match(item.name)
                 tests.append({"id": f"{module}.{node.name}.{item.name}", "class": node.name,
-                              "name": readable(item.name), "description": plain(text),
-                              "file": f"tests/{module}.py", "line": item.lineno})
+                              "name": readable("test_" + req.group(3)) if req else readable(item.name),
+                              "requirement": f"{req.group(1)}-{req.group(2)}" if req else "",
+                              "description": plain(text), "file": f"tests/{module}.py", "line": item.lineno})
     return {"summary": doc, "tests": tests}
+
+
+def load_needs_data(path=CONFIG):
+    """Read which tests use the full downloaded data (whole classes or single tests).
+
+    Args:
+        path: The configuration file.
+
+    Returns:
+        A set of ids, each "module.Class" or "module.Class.method".
+    """
+    with open(path, encoding="utf-8") as handle:
+        return set(yaml.safe_load(handle).get("needs_data", []))
+
+
+def needs_data(test_id, listed):
+    """Return True if a test, or its class, is listed as using the full downloaded data."""
+    return test_id in listed or test_id.rsplit(".", 1)[0] in listed
 
 
 def load_titles(path=CONFIG):
@@ -185,7 +257,7 @@ def catalog(config=None):
         A list of categories, each with id, name, intro and items; an item is a test or a check with id,
         kind ("test" or "check"), name, description, where it lives and whether it is slow.
     """
-    out, titles = [], load_titles()
+    out, titles, reqs, data = [], load_titles(), load_requirements(), load_needs_data()
     for cat in config or load_config():
         slow = set(cat.get("slow", []))
         items = []
@@ -193,9 +265,14 @@ def catalog(config=None):
             info = describe_module(module)
             for test in info["tests"]:
                 is_slow = f"{module}.{test['class']}" in slow or test["id"] in slow
-                items.append({"id": test["id"], "kind": "test", "name": test["name"],
-                              "description": test["description"], "group": titles.get(module, module),
-                              "where": f"{test['file']}:{test['line']}", "slow": is_slow})
+                item = {"id": test["id"], "kind": "test", "name": test["name"],
+                        "description": test["description"], "group": titles.get(module, module),
+                        "where": f"{test['file']}:{test['line']}", "slow": is_slow,
+                        "needs_data": needs_data(test["id"], data)}
+                if test["requirement"] in reqs:  # the requirement's own words, so no one needs to look up its code
+                    req = reqs[test["requirement"]]
+                    item.update(requirement=test["requirement"], quote=" ".join(req["quote"].split()), source=req["source"])
+                items.append(item)
         for check in cat.get("checks", []):
             items.append({"id": "check:" + check["key"], "kind": "check", "name": check["name"],
                           "description": "Runs: python " + " ".join(check["command"]) + " (one of the checks scripts/test.sh runs).",
@@ -248,14 +325,16 @@ def emit(record, out):
 class StreamResult(unittest.TestResult):
     """A unittest result that reports each test the moment it finishes."""
 
-    def __init__(self, report):
+    def __init__(self, report, data=None):
         """Keep the function that receives each finished test.
 
         Args:
             report: Called with (test id, status, reason) for each test.
+            data: Ids of tests (or classes) that use the full downloaded data (see load_needs_data()).
         """
         super().__init__()
         self.report = report
+        self.data = data or set()
         self.sub_failures = {}  # test id -> tracebacks of its failed subtests, reported when the test ends
 
     def _id(self, test):
@@ -267,8 +346,12 @@ class StreamResult(unittest.TestResult):
         self.report(self._id(test), "passed", "")
 
     def addSkip(self, test, reason):  # noqa: N802
-        """Report a skip with its reason."""
-        self.report(self._id(test), "skipped", str(reason))
+        """Report a skip as a failure: on the Audit tab every test passes or fails. The reason is said in plain words."""
+        if needs_data(self._id(test), self.data):
+            self.report(self._id(test), "failed", "Needs the data download: run bash scripts/get_data.sh, then run this "
+                        f"test again ({plain(str(reason))}).")
+        else:
+            self.report(self._id(test), "failed", explain_skip(str(reason)))
 
     def addFailure(self, test, err):  # noqa: N802
         """Report a failed assertion with its traceback."""
@@ -354,14 +437,14 @@ def run(scope, out=sys.stdout, config=None):
         quiet = io.StringIO()  # tests that print would break the JSON lines
         real_stdout, sys.stdout = sys.stdout, quiet
         try:
-            suite.run(StreamResult(report))
+            suite.run(StreamResult(report, load_needs_data()))
         finally:
             sys.stdout = real_stdout
     for item in items:
         if item["kind"] == "check":
             clock[0] = time.monotonic()
             report(item["id"], *run_check(checks[item["id"]], sys.executable))
-    totals = {s: sum(r["status"] == s for r in results.values()) for s in ("passed", "failed", "skipped")}
+    totals = {s: sum(r["status"] == s for r in results.values()) for s in ("passed", "failed")}
     emit({"type": "end", **totals}, out)
     return results
 
