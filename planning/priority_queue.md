@@ -86,6 +86,11 @@ When the blind test (E1a-E1d) moves, update each of these together. Add a line w
 - **Requirements:** `docs/challenge-requirements/status.yaml` (evidence for the validation requirement).
 - **Still to add when results exist:** the Audit tab, the policy document's limits section, the README.
 
+### Added with the Audit tab's test suite (D-172)
+
+1. **At the freeze:** open the Audit tab from `bash scripts/run.sh`, press Run all and Rerun the notebooks, and commit the results file (`design/mockups/v5/data/audit_results.js`) so the submission ships with its last full run (the final rebuild refreshes the tab's list of tests).
+2. **Optional:** give the roughly 40 tests that borrow their class's description a comment of their own, so each row on the Audit tab says exactly what it checks.
+
 ### Added 2026-12-05 (requirements review)
 
 1. **Before submission:** fill Data Provenance's three template sections (Cleaning and Preparation, Known Limitations, Restricted or Personal Data; DATA-2); team names in `NOTICE` and the README's Team section (TG-44, DEL-5; names from Jacob); remove the template's opening instructions from both written deliverables (DEL-4, DEL-6).

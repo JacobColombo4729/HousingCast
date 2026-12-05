@@ -95,7 +95,7 @@ if __name__ == "__main__":
 
 
 class AdoptedMethodTests(unittest.TestCase):
-    """D-127, D-128 and D-130 worked by hand."""
+    """Check the adopted way of pricing typical projects (D-127, D-128, D-130), worked by hand."""
 
     def test_anchored_value(self):
         # A division selling at $500,000, a county whose new homes are 10% above the division's.

@@ -131,8 +131,8 @@ RENDER.home = function(){
 };
 
 // --- Audit tab ---
-// The judges' check (planning/priority_queue.md, F1) is still to be built. The first section places HousingCast
-// against the Terner Housing Policy Simulator, the foundation for its design (R55, W3; D-111, D-139; decision D6).
+// First the test suite (js/audit.js; D-172): every unit test and repository check, by category, with Run buttons.
+// Then HousingCast against the Terner Housing Policy Simulator, the foundation for its design (R55, W3; D-111, D-139; decision D6).
 RENDER.audit = function(){
   const T = "https://ternercenter.berkeley.edu/wp-content/uploads/2026/05/HowLocalMarketConditionsShapePolicyOutcomes2026.pdf";
   const pair = [
@@ -153,8 +153,11 @@ RENDER.audit = function(){
     ["Denser near light rail", "About 177 more (30%)", "Not modelled"],
     ["No parking minimums", "About 210 more (35%)", "Not modelled"]];
   document.getElementById("tab-audit").innerHTML = `<div class="wrap">
-  <section><div class="kicker">Audit</div><h1 style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">Audit <span class="pill" style="background:var(--rule);color:var(--ink-2);font-family:var(--sans, system-ui);font-size:14px;font-weight:600">Full audit coming soon</span></h1>
-    <p class="dek">How to check HousingCast's numbers. Full audit testing, a step-by-step check judges can run against every published number, is coming soon. Until then, this page starts with the tool that was the foundation for our simulator's design, and how the two compare.</p></section>
+  <section><div class="kicker">Audit</div><h1>Audit</h1>
+    <p class="dek">How to check HousingCast's numbers. Every figure on this site comes from code that the project's own tests check: the model's arithmetic worked by hand, one model run behind every page, tests whose rules were fixed before their data were seen, and every challenge requirement that can be checked automatically. Run them below, then see how HousingCast compares with the tool that inspired it.</p></section>
+  <section id="audit-suite"><h2>Test suite</h2>
+    <p class="sub">Every test starts as not run: press Run all, or run one section or one test, and watch each result arrive. Each run is also recorded in the results file at the top, stamped with its commit and date, which stays between visits and can be downloaded. Open a section to see its tests; open a test to see what it checks and its outcome. <i>In progress</i> marks a test that is waiting on work still to be done, such as a requirement not yet met, and says why.</p>
+    <div id="audit-suite-body"></div><p id="audit-suite-error" class="sub" style="color:var(--bad)" role="status"></p></section>
   <section id="audit-terner"><h2>Our foundation: the Terner Housing Policy Simulator</h2>
     <p>Our simulator was inspired by Terner Labs' <a href="https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/" target="_blank" rel="noopener">Housing Policy Simulator</a>, which was the foundation for its design. We took its kind of engine, whether a project pencils, and its map design as that foundation, then built our own model, open source and statewide, around a different question: <b>what is the real cash value of each housing reform, and which delivers the most?</b> Terner forecasts how a city's parcels respond to policy; HousingCast prices each reform for the legislator and the developer. Where both cover a reform, the results are compared here, gaps included.</p>
     <div class="tablewrap"><table style="table-layout:fixed;width:100%"><colgroup><col style="width:16%"><col style="width:42%"><col style="width:42%"></colgroup>
@@ -168,6 +171,7 @@ RENDER.audit = function(){
     <p><b>Why they differ.</b> On the fee cut, Terner's response per dollar saved is more than ten times ours: it counts apartment projects near the edge of feasibility in one city, where a small saving tips many parcels, while HousingCast applies a supply response measured across every U.S. county to every unit permitted. On six units a lot, the gap is the typical project: in Pima the typical duplex and ADU fall short of paying for themselves${PC ? ` (by about $${fmt0(Math.round(-PC.mid_room/100)*100)} and $${fmt0(Math.round(-PC.adu_room/100)*100)} a unit)` : ""}, so HousingCast applies its low uptake rate everywhere, while Terner prices each parcel for denser apartments (three stories, 75% coverage, less parking) and finds many that pencil. The tools also differ in where (city against county), what (market-rate apartments against every unit) and how (each parcel's chance of development against one typical project per county).</p>
     <p class="foot">Source: Hawke et al., <i>How Local Market Conditions Shape Housing Policy Outcomes</i>, Terner Center, May 2026, pp. 4-5, 9-15 (reference R55); notebook 23.</p>
   </section></div>`;
+  renderAuditSuite();
 };
 RENDER.audit_sub = function(sub){ if(sub==="terner") setTimeout(()=>{ const e=document.getElementById("audit-terner"); if(e) e.scrollIntoView(); },30); };
 

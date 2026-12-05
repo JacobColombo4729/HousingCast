@@ -38,6 +38,7 @@ agents:
       - scripts/
       - tests/
       - design/build_dashboard_data.py
+      - config/audit.yaml
       - design/mockups/v5/js/
     max_age_days: 7
     milestones: ["2026-12-10"]
@@ -48,6 +49,7 @@ agents:
       - scripts/
       - tests/
       - design/build_dashboard_data.py
+      - config/audit.yaml
       - design/mockups/v5/js/
       - requirements.txt
       - package.json

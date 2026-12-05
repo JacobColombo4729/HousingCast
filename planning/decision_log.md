@@ -1407,6 +1407,16 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-172 · The Audit tab runs the project's own tests, grouped by category
+- **Date:** 2026-12-04 · **Decided by:** Jacob
+- **Why:** judges should be able to check the numbers themselves, not take them on trust. The project already has some 400 unit tests and seven repository checks; the Audit tab now shows and runs them.
+- **Decision:** the Audit tab opens with the test suite: eight categories (model; consistency; blind test preset; data and provenance; notebooks; site and documents; challenge requirements; repository rules), each with a one-sentence intro, its counts and status, and every test with a one-line name and its description. Buttons run everything, a category or one test. A skipped test shows as *In progress* with its reason (a requirement not yet met, for example). Rerunning every notebook takes minutes, so it has its own button and Run all leaves it out. The repository checks sit in the categories they guard; the reference-list check is the loosest fit (under data and provenance).
+- **How it runs:** the local server (`bash scripts/run.sh`) gains one action: it runs the fixed runner `scripts/audit_tests.py` with a scope it checks against a pattern and the runner checks against the list of tests, one run at a time, only for a request carrying the dashboard's own header and origin (so another website cannot start a run), and streams one result per line. Every test starts as not run (Jacob): the reader runs them and watches each result arrive. This visit's results stay while the page is open, across tabs, and clear when it is closed or reloaded. Every run is also recorded in a small results file, `design/mockups/v5/data/audit_results.js`: each test's latest result, stamped with the commit and time of its run. It carries across visits, the tab summarizes it at the top, and **Download results** saves it as readable Markdown. Recording it is the only file change a request to the server can make. `design/mockups/v5/data/audit.js` holds the list of tests (written by `python scripts/audit_tests.py --save`, which `scripts/rebuild.sh` runs; a test checks it is current), so the tab lists every test even when opened without the server.
+- **What changed in the numbers:** none.
+- **Where:** `config/audit.yaml`, `scripts/audit_tests.py`, `scripts/serve_dashboard.py`, `design/mockups/v5/js/audit.js`, `design/mockups/v5/data/audit.js`, `design/mockups/v5/data/audit_results.js`, tests in `tests/test_audit_tests.py` and `tests/test_serve_dashboard.py`.
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).

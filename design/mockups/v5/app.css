@@ -455,3 +455,30 @@ a.tile{text-decoration:none;color:var(--ink)} a.tile:hover{box-shadow:0 0 0 2px 
 .brief-how summary{cursor:pointer;font-weight:600}
 .brief-how ul{margin:6px 0 0 18px;padding:0;line-height:1.45}
 
+
+/* Audit tab: the test suite (js/audit.js) */
+.au-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:14px 18px;margin:0 0 14px}
+.au-badge{font-weight:600;font-size:13px;white-space:nowrap}
+.au-cat{border:1px solid var(--rule);border-radius:10px;background:var(--surface);margin:0 0 10px}
+.au-cat>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:12px 16px}
+.au-cat>summary::-webkit-details-marker,.au-test>summary::-webkit-details-marker{display:none}
+.au-cat>summary::before,.au-test>summary::before{content:"▸";color:var(--muted);font-size:12px;transition:transform .15s}
+.au-cat[open]>summary::before,.au-test[open]>summary::before{transform:rotate(90deg)}
+.au-catname{font-weight:700;font-size:15.5px}
+.au-counts{color:var(--muted);font-size:13px;flex:1}
+.au-catbody{padding:0 16px 12px 40px}
+.au-intro{color:var(--ink-2);margin:0 0 10px;max-width:820px}
+.au-slow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-left:3px solid var(--warn);padding:6px 12px;margin:0 0 10px}
+.au-slow .sub{margin:0}
+.au-test{border-top:1px solid var(--rule)}
+.au-test>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+.au-test .au-badge{width:16px;text-align:center}
+.au-name{flex:1}
+.au-test .btn.small{padding:2px 9px;font-size:12px}
+.au-body{padding:0 0 10px 44px;font-size:13.5px;color:var(--ink-2)}
+.au-body p{margin:0 0 6px;max-width:820px}
+.au-reason{white-space:pre-wrap;font-size:12px;background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;max-height:240px;overflow:auto;margin:0 0 6px}
+.au-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.au-group{font-size:12px;font-weight:600;color:var(--muted);margin:14px 0 2px;letter-spacing:.02em}
+.au-actions{display:flex;gap:8px;align-items:center}
+.au-saved{flex-basis:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:10px;font-size:13px;color:var(--ink-2)}
