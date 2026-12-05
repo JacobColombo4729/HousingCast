@@ -24,7 +24,7 @@ numpy==2.2.6
 # model or the dashboard. Matplotlib licence (PSF-based, BSD-compatible); its own dependencies are BSD,
 # MIT, MIT-CMU or Apache-2.0. Its bundled fonts include STIX (OFL-1.1) and Computer Modern; the figures
 # use only DejaVu Sans (Bitstream Vera licence, permissive). See docs/DISCLOSURES.md.
-matplotlib==3.10.9
+matplotlib==3.11.2
 
 # Runs the notebooks: ipykernel is the Python kernel any notebook editor (VS Code, Jupyter) uses
 # (notebooks/README.md). Not used by the model. BSD-3-Clause. The browser app `notebook` is not
