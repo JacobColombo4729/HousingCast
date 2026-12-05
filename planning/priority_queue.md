@@ -89,7 +89,7 @@ When the blind test (E1a-E1d) moves, update each of these together. Add a line w
 ### Added with the Audit tab's test suite (D-172)
 
 1. **At the freeze:** open the Audit tab from `bash scripts/run.sh`, press Run all and Rerun the notebooks, and commit the results file (`design/mockups/v5/data/audit_results.js`) so the submission ships with its last full run (the final rebuild refreshes the tab's list of tests).
-2. **Node for the Simulator dial tests (Jacob decides).** Approved 2026-12-05 to add `nodejs-wheel-binaries` to setup, then paused: it installs about 200 MB (not 40-50) and bundles npm, under the Artistic License 2.0, which our dependency licence rule must flag and resolve. Choose: add it with npm flagged and resolved in DISCLOSURES, or list Node as a prerequisite in the README.
+2. **Node for the Simulator dial tests.** *Done (D-173, `review/dials-engine`): the dial tests run the page's JavaScript in V8 through the mini-racer package (ISC, about 20 MB), which setup installs; no separate Node install.*
 3. **Optional:** give the roughly 40 tests that borrow their class's description a comment of their own, so each row on the Audit tab says exactly what it checks.
 
 ### Added 2026-12-05 (requirements review)

@@ -1417,6 +1417,15 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-173 · The Simulator dial tests run their JavaScript through mini-racer, not Node
+- **Date:** 2026-12-05 · **Decided by:** Jacob
+- **Why:** the dial tests (`tests/test_dials.py`) check that the page's own JavaScript (`dials.js`) gives the model's numbers, so they must run that JavaScript. They used Node, which most judges' computers lack, so on the Audit tab they would fail for want of a program. Installing Node through `nodejs-wheel-binaries` was approved and then set aside: about 200 MB, and it bundles npm under the Artistic License 2.0, which our licence rule would have to flag.
+- **Decision:** run the same script in V8 (the engine inside Chrome and Node) through the `mini-racer` package, pinned in `requirements.txt` like every package and installed by `scripts/setup.sh`: ISC, with V8 under BSD-3-Clause and its Unicode data under the Unicode License, all permissive; about 20 MB to download. Checked: its output for every state and county was identical to Node's.
+- **What changed in the numbers:** none.
+- **Where:** `requirements.txt`, `tests/test_dials.py`, `tests/test_dependencies.py`, `docs/DISCLOSURES.md`.
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).

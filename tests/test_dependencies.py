@@ -18,7 +18,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDERS = ("src", "scripts", "design", "tests", "examples")
 # Import names that differ from the name the package is installed under.
-INSTALLED_AS = {"yaml": "pyyaml"}
+INSTALLED_AS = {"yaml": "pyyaml", "py_mini_racer": "mini-racer"}
 
 
 
