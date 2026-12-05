@@ -2,32 +2,35 @@
 
 The dials (design/mockups/v5/js/dials.js) recompute each reform in the page for a proposed law, year
 by year, from the county pieces the model writes to design/mockups/v5/data/scenarios.js. These tests
-run dials.js with Node at the challenge's settings and compare every county and every total with what
-the model wrote: the added homes (low, central and high), whether the typical project pays for itself,
-and the fee cut's money. If the page's formulas drift from src/housing_model/, this fails. Skipped
-when Node or the scenario data are not present.
+run the page's own dials.js at the challenge's settings and compare every county and every total with
+what the model wrote: the added homes (low, central and high), whether the typical project pays for
+itself, and the fee cut's money. If the page's formulas drift from src/housing_model/, this fails.
+
+The JavaScript runs in V8, the engine inside Chrome and Node, through the mini-racer package that
+scripts/setup.sh installs (requirements.txt), so no separate program is needed. Skipped when mini-racer
+or the scenario data are not present.
 """
 
 import json
 import os
-import shutil
-import subprocess
 import unittest
 
 from housing_model import projects
+
+try:
+    from py_mini_racer import MiniRacer
+except ImportError:  # not installed: run scripts/setup.sh
+    MiniRacer = None
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V5 = os.path.join(ROOT, "design", "mockups", "v5")
 DATA = os.path.join(V5, "data", "scenarios.js")
 
-# Loads scenarios.js and dials.js (with "node -e", the paths are process.argv[1] and [2]), runs every
-# reform at the challenge's settings, and prints the page's results beside the model's.
+# Run after scenarios.js and dials.js are loaded into the same engine: runs every reform at the challenge's
+# settings and returns the page's results beside the model's, as JSON.
 SCRIPT = r"""
-const fs = require("fs"), vm = require("vm");
-const ctx = {window: {}, module: undefined}; vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(process.argv[1], "utf8"), ctx);
-vm.runInContext(fs.readFileSync(process.argv[2], "utf8") + ";this.DIALS = DIALS;", ctx);
-const S = ctx.window.SCENARIOS, D = ctx.DIALS, A = S.assumptions, out = {};
+(function () {
+const S = window.SCENARIOS, D = DIALS, A = S.assumptions, out = {};
 for (const [fips, ST] of Object.entries(S.states)) {
   const d = D.defaults(ST, A);
   out[fips] = {model: ST.scenarios, counties: ST.counties, law: ST.adu_law,
@@ -43,20 +46,30 @@ for (const [fips, ST] of Object.entries(S.states)) {
                impact_only: ST.fee.shares ? D.feeCut(ST, {...d.fee, ...Object.fromEntries(Object.keys(ST.fee.shares).map(c => ["cut_" + c, c === "impact" ? 1 : 0]))}) : null,
                default_cut: D.feeCut(ST, d.fee), single_cut: ST.fee.cut};
 }
-console.log(JSON.stringify(out));
+return JSON.stringify(out);
+})()
 """
 FIELD = {"fee": "fee_homes", "mid": "mid_homes", "adu": "adu_homes"}
 
 
-@unittest.skipUnless(shutil.which("node") and os.path.exists(DATA), "Node or the scenario data not present")
+def run_dials():
+    """Load the page's data and dials into V8, as the browser does, and return the dials' results by state."""
+    engine = MiniRacer()
+    engine.eval("var window = {};")
+    with open(DATA, encoding="utf-8") as handle:
+        engine.eval(handle.read())
+    with open(os.path.join(V5, "js", "dials.js"), encoding="utf-8") as handle:
+        engine.eval(handle.read())
+    return json.loads(engine.eval(SCRIPT))
+
+
+@unittest.skipUnless(MiniRacer and os.path.exists(DATA), "mini-racer (run scripts/setup.sh) or the scenario data not present")
 class DialTests(unittest.TestCase):
     """Check each reform's dials against the model, state by state and county by county."""
 
     @classmethod
     def setUpClass(cls):
-        run = subprocess.run(["node", "-e", SCRIPT, DATA, os.path.join(V5, "js", "dials.js")],
-                             capture_output=True, text=True, check=True)
-        cls.states = json.loads(run.stdout)
+        cls.states = run_dials()
 
     # Each reform's state total and its low-to-high range match the model's.
     def test_totals_match_model(self):

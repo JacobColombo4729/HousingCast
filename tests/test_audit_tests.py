@@ -61,6 +61,15 @@ class CategoryTests(unittest.TestCase):
                         self.assertIsNone(re.search(r"\bD-\d+", item[field]), item[field])
 
 
+    # Every test listed as needing the downloaded data exists, and is tagged in the catalog.
+    def test_needs_data_entries_exist(self):
+        items = [i for c in audit.catalog() for i in c["items"]]
+        for entry in audit.load_needs_data():
+            with self.subTest(entry=entry):
+                tagged = [i for i in items if audit.needs_data(i["id"], {entry})]
+                self.assertTrue(tagged and all(i["needs_data"] for i in tagged))
+
+
 class NameTests(unittest.TestCase):
     """Check the readable names and descriptions."""
 
@@ -86,6 +95,20 @@ class NameTests(unittest.TestCase):
         self.assertEqual(audit.plain("The cap holds (D-143), as planned."), "The cap holds, as planned.")
         self.assertEqual(audit.plain("Review M3: one run."), "one run.")
         self.assertEqual(audit.plain("Fees (src/x.py, review E2) add up."), "Fees add up.")
+        self.assertEqual(audit.plain("Counties add up (SCOPE-1): Arizona's do."), "Counties add up: Arizona's do.")
+
+    # A requirement test's skip message says when it is due and how far along, without codes.
+    def test_explain_skip(self):
+        self.assertEqual(audit.explain_skip("LEGAL-3 at freeze (partial): compare the SBOM (DEL-7)"),
+                         "Due at the code freeze (partly done): compare the SBOM")
+        self.assertEqual(audit.explain_skip("DEL-2 pending: no deck yet"), "Waiting on work still to do: no deck yet")
+
+    # A requirement's test is named in plain words and carries the requirement's own words and source.
+    def test_requirement_tests_show_the_requirement(self):
+        items = {i["id"]: i for c in audit.catalog() for i in c["items"]}
+        item = next(i for k, i in items.items() if k.endswith("test_SCOPE_1_results_add_up_to_the_state"))
+        self.assertEqual(item["name"], "Results add up to the state")
+        self.assertTrue(item["quote"] and item["source"].startswith("Official Rules"))
 
 
 class ScopeTests(unittest.TestCase):
@@ -124,6 +147,22 @@ class RunTests(unittest.TestCase):
         self.assertEqual(results[self.ID]["status"], "passed")
         self.assertEqual(lines[2]["passed"], 1)
         self.assertIn("commit", lines[0])
+
+    # On the Audit tab a skipped test fails: a data test says to download the data, a requirement says when it is due.
+    def test_skips_count_as_failures(self):
+        class Two(unittest.TestCase):
+            def test_data(self):
+                self.skipTest("needs data/raw/x; run scripts/get_data.sh")
+
+            def test_requirement(self):
+                self.skipTest("DEL-2 pending: no deck yet")
+        seen = {}
+        listed = {f"{Two.__module__}.{Two.__qualname__}.test_data"}
+        for name in ("test_data", "test_requirement"):
+            Two(name).run(audit.StreamResult(lambda i, st, why: seen.update({i.rsplit(".", 1)[1]: (st, why)}), listed))
+        self.assertEqual(seen["test_data"][0], "failed")
+        self.assertTrue(seen["test_data"][1].startswith("Needs the data download"))
+        self.assertEqual(seen["test_requirement"], ("failed", "Waiting on work still to do: no deck yet"))
 
     # A test whose subtests fail (one notebook among many) is reported once, as failed, naming the subtest.
     def test_failed_subtests_are_reported(self):

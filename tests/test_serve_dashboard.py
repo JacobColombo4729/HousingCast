@@ -57,6 +57,26 @@ class RunnerTests(unittest.TestCase):
                 self.assertIsNone(serve.runner_command(scope))
 
 
+class SessionTests(unittest.TestCase):
+    """Check that the server keeps this session's results from the runner's lines."""
+
+    # A start line marks the run as going, each result is kept with the run's commit, and the end line clears it.
+    def test_lines_are_kept(self):
+        saved = serve.session_view()
+        try:
+            serve.note_line(json.dumps({"type": "start", "scope": "all", "ids": ["a", "b"], "commit": "c1", "started": "t"}))
+            serve.note_line(json.dumps({"type": "result", "id": "a", "status": "passed", "seconds": 0.1, "reason": ""}))
+            view = serve.session_view()
+            self.assertEqual(view["running"]["ids"], ["b"])
+            self.assertEqual(view["results"]["a"]["commit"], "c1")
+            serve.note_line("not json")
+            serve.note_line(json.dumps({"type": "end"}))
+            self.assertIsNone(serve.session_view()["running"])
+        finally:
+            serve.SESSION.clear()
+            serve.SESSION.update(saved)
+
+
 class LiveServerTests(unittest.TestCase):
     """Start the server on a spare port and send it real requests."""
 
@@ -114,6 +134,10 @@ class LiveServerTests(unittest.TestCase):
         self.assertEqual(lines[1]["status"], "passed")
         with open(serve.RESULTS_FILE, encoding="utf-8") as handle:
             self.assertIn("test_audit_tests.NameTests.test_readable", handle.read())
+        status, body = self.request("GET", "/api/tests/session")
+        session = json.loads(body)
+        self.assertEqual(session["results"]["test_audit_tests.NameTests.test_readable"]["status"], "passed")
+        self.assertIsNone(session["running"])
 
     # The catalog of tests is served as JSON, grouped by category.
     def test_catalog_is_listed(self):

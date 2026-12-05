@@ -31,6 +31,12 @@ matplotlib==3.10.9
 # listed: it brings in two MPL-2.0 packages (certifi, fqdn), a licence the challenge does not allow.
 ipykernel==7.3.0
 
+# Runs the Simulator's own JavaScript (design/mockups/v5/js/dials.js) in V8, the engine inside Chrome and
+# Node, so tests/test_dials.py can check the dials against the model without a separate Node install
+# (a development tool; not used by the model or the dashboard). ISC; V8 is BSD-3-Clause and its bundled
+# Unicode data (ICU) is under the Unicode License.
+mini-racer==0.14.1
+
 # Checks Python docstrings against PEP 257 in the Google style (ruff.toml,
 # docs/standards/CODE_STYLE.md, D-103); a development tool, run by scripts/test.sh. MIT.
 ruff==0.17.5

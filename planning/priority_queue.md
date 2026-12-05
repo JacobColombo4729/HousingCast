@@ -44,15 +44,15 @@ Jack's answers and Jacob's decisions, December 3. Jacob decided: the honesty lin
 8. **About tab:** *Done 2026-12-03.* remove The Turnout and Arnold Ventures (K3); fix the cut-off "the repository is public;" sentence.
 9. **K4:** *Done 2026-12-03.* remove the e-mail address from `planning/plan_v4/notes/2026-11-09_D17_records_requests.md`; leave the git history alone.
 10. **E1b dropped, with the reason:** *Done 2026-12-03.* our notes already hold Phoenix ADU counts (Nov 9: 398 certificates of occupancy, 2024 to February 2026; Nov 24: 61 ADU-like matches). Update ACTIONS E1b.
-11. **The fee cut's cost per added unit from the simulation's middle** *Held back: it must change on every page at once; see the next section.* (about $1.20 million) wherever it sits beside the simulation's range (item 1 of the next section).
+11. **The fee cut's cost per added unit from the simulation's middle** *Decided 2026-12-05 (Jacob): the simulation's middle, about $1.20 million, on every page at once; its own branch next.* (about $1.20 million) wherever it sits beside the simulation's range (item 1 of the next section).
 
 **Next (by December 4-6):**
 
 0. **Rebuild every national-data state** with `bash scripts/build_rough_states.sh` (Jacob; their bands changed with D-170; only New Mexico's files are committed).
 
-12. **E1a: the Scottsdale predictions file** (due December 4; drafted December 4 on `review/e1a-scottsdale-predictions`: BLIND-SCOTTSDALE in `config/preregistration.yaml`, notebook 25; waiting on Jacob's check of R87-R89, the commit and push, then Jack's confirmation): ADU and guest-house permits combined; baseline 2022-24, test year 2025, 2026 a labelled check; low, middle and high (80%) for the added count; the "law did nothing" prediction; the pass mark; county-to-Scottsdale steps (eligible lots, uptake, ramp) each sourced; Ordinance 4687; the exact rule for which permits count. Jack pulls Scottsdale's open-data permit table (layer 12; not the Building Permit Reports page, which cannot identify ADUs) and holds back 2025 onward until he confirms.
-13. **E1c** (read-only re-screen of the other covered cities) and **E1d** (write the ZIP test's rules; build only if time allows).
-14. **Audit tab content:** rerun commands, the run stamp, which notebook makes which figure; replaces "Full audit coming soon".
+12. **E1a: the Scottsdale predictions file** *Done: committed (401d503) and merged; Jack counts December 5-6.* (due December 4; drafted December 4 on `review/e1a-scottsdale-predictions`: BLIND-SCOTTSDALE in `config/preregistration.yaml`, notebook 25; waiting on Jacob's check of R87-R89, the commit and push, then Jack's confirmation): ADU and guest-house permits combined; baseline 2022-24, test year 2025, 2026 a labelled check; low, middle and high (80%) for the added count; the "law did nothing" prediction; the pass mark; county-to-Scottsdale steps (eligible lots, uptake, ramp) each sourced; Ordinance 4687; the exact rule for which permits count. Jack pulls Scottsdale's open-data permit table (layer 12; not the Building Permit Reports page, which cannot identify ADUs) and holds back 2025 onward until he confirms.
+13. **E1c** (read-only re-screen of the other covered cities) and **E1d** (write the ZIP test's rules; build only if time allows). *Done: the screen (docs/BLIND_TEST_CITY_SCREEN.md, Scottsdale only) and the ZIP test's rules (ZIP-TEST in config/preregistration.yaml); the ZIP test's build waits on time.*
+14. **Audit tab content:** *Done (D-172, `review/audit-tests`): the test suite by category, run from the page, results file and PDF.* Rerun commands, the run stamp, which notebook makes which figure; replaces "Full audit coming soon".
 15. **F4 appendix:** list the changes made after seeing results, including the switch to the simulation, the range rebuild, and the national bands centred by the pre-registered band test (D-170).
 16. **K5:** confirm no noncommercial-only data ships. **Done 2026-12-05:** every source's terms read on the publisher's page and recorded in `config/datasets.yaml`; none restricts our use (Mesa open licence, Tempe CC BY 4.0).
 17. **F1 (if it fits):** a labelled second column halving Arizona's actual fees beside the $50,000 benchmark; otherwise a sentence and a next-steps entry.
@@ -89,7 +89,8 @@ When the blind test (E1a-E1d) moves, update each of these together. Add a line w
 ### Added with the Audit tab's test suite (D-172)
 
 1. **At the freeze:** open the Audit tab from `bash scripts/run.sh`, press Run all and Rerun the notebooks, and commit the results file (`design/mockups/v5/data/audit_results.js`) so the submission ships with its last full run (the final rebuild refreshes the tab's list of tests).
-2. **Optional:** give the roughly 40 tests that borrow their class's description a comment of their own, so each row on the Audit tab says exactly what it checks.
+2. **Node for the Simulator dial tests.** *Done (D-173, `review/dials-engine`): the dial tests run the page's JavaScript in V8 through the mini-racer package (ISC, about 20 MB), which setup installs; no separate Node install.*
+3. **Optional:** give the roughly 40 tests that borrow their class's description a comment of their own, so each row on the Audit tab says exactly what it checks.
 
 ### Added 2026-12-05 (requirements review)
 
