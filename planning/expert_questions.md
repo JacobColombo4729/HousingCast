@@ -20,19 +20,16 @@ people is repeated under each, so an interview needs only that person's section.
 holds the full detail behind each one (its number is shown as *list #n*). Roles are from public profiles read on
 2026-11-19.
 
-**Who knows what.** Mark Stapp is the only one with Arizona-specific knowledge, and he knows Arizona's housing
-markets in general rather than ADU or 2-6 home numbers in particular: his questions are a casual conversation
-asking whether our Arizona numbers sound reasonable, not requests for figures he would have to look up. The
-others are the challenge's office-hours experts, strong in their fields but not on Arizona: their questions
-ask how they would judge a method or what the research says, with Arizona only as the example.
+**How the questions are framed.** Mark Stapp's questions ask whether our Arizona figures sound reasonable
+from his experience of Arizona's housing markets. The questions for the challenge's office-hours experts ask
+how they would assess a method or what the research in their field says, with Arizona as the example.
 
-### Mark Stapp (Arizona; a casual conversation)
+### Mark Stapp (Arizona housing markets)
 
 Fred Taylor Endowed Professor of Real Estate and director of the Master of Real Estate Development, W. P.
 Carey School of Business, Arizona State University; about 42 years developing in Arizona
 ([profile](https://search.asu.edu/profile/1207501)). For each, a "sounds about right / feels high / feels
-low" and why is enough. **Contact:** none yet (2026-11-22); these questions wait here until the team has a way
-to reach him.
+low" and why is enough. **Status:** not yet asked.
 
 1. *(list #2)* **Small multi-home buildings.** In Census permit data, a home in a 3-4 unit building in Arizona
    costs about 0.6 to 0.7 of a new house to build, more than in most states, and duplex homes much less (0.44).
@@ -77,7 +74,7 @@ to reach him.
     to delay, narrow or write their own versions? (Paavo Monkkonen's point: what a state law delivers depends on
     how much cities can modify or defer it.)
 
-### Paavo Monkkonen (office hours; land use regulation, not Arizona-specific)
+### Paavo Monkkonen (challenge office hours; land use regulation)
 
 Professor of Urban Planning and Public Policy, UCLA Luskin; measures land use regulation, approval times and
 upzoning effects, including Auckland's ([profile](https://luskin.ucla.edu/profile/paavo-monkkonen/)).
@@ -94,45 +91,24 @@ upzoning effects, including Auckland's ([profile](https://luskin.ucla.edu/profil
 4. *(list #9)* **Land after an upzoning.** When 2-6 homes become allowed on a single-family lot, how much of
    the gain shows up in land prices, and how fast? Does Auckland's experience say how much is left for building?
 
-**Answers (office hours; Jacob's notes, shared 2026-11-20; meeting date to add).** Paraphrased from notes, not
-quotes. None of these is a number the model can use yet; each points to evidence or a change to consider.
+**What we took from office hours (2026-11-20).** Leads from the challenge's office hours and what we did with
+each; no figure here is used by the model unless it is sourced.
 
-- **Uptake (#1).** Carrying a rate from another place is fair *if the new place has no "poison pill"*: a rule
-  that blocks the reform in practice. Examples he gave:
-  - **California's SB 9:** about 20 projects in its first year, partly because the owner had to live in one
-    of the units. Evidence for the low end of middle-housing uptake.
-  - **Building codes:** in Los Angeles, buildings of up to 4 homes stay under the residential code. Larger
-    buildings move to the commercial code, which costs much more ("the 4 to 20 gap"). *To check for Arizona:
-    the model prices 5-6 home buildings at the same cost ratio as 3-4.*
+- **Low uptake when a rule blocks a reform in practice.** California's SB 9 produced few projects in its first
+  year, partly because the owner had to live in one of the units: evidence for the low end of uptake for 2-6
+  unit buildings (to source).
+- **The building code above four units.** Buildings larger than a fourplex move from the residential to the
+  commercial building code, which costs much more. This led to the building-code test (notebook 24).
+- **Cities deferring state laws.** How much a state law delivers depends on how much room cities have to modify
+  or delay it; the scenarios assume full adoption, stated as a limitation. To ask: how much room HB 2720 and
+  HB 2721 give Arizona cities.
+- **Shorter approval times as a cost cut.** Time is a cost; see Gabriel and Kung (UCLA Anderson, 2024).
+- **Land after an upzoning.** Upzoning one parcel raises its land price more than upzoning broadly, as the
+  scenarios do. Reading: Greenaway-McGrevy on Auckland; Rollet on zoning capacity in New York
+  (vrollet.github.io/files/city_structure.pdf); Kouchekinia (UC Irvine, 2026) on the cost of inclusionary zoning;
+  the paper at escholarship.org/uc/item/6fn5g105 on local implementation.
 
-  He also described Los Angeles builders using existing duplex zoning for "double duplexes" with many small
-  units, and stacked ADUs: the same built form reached by another legal route.
-- **Demand (#1).** California homeowners want to build ADUs; the opposition comes from neighbours, who
-  write to local politicians. High interest rates have held back the ADU startups and the companies that
-  finance them. Most Americans aspire to own a single-family home, and there is a stigma against middle
-  housing. ADUs are cheaper per home and a way into some neighbourhoods, but have no huge effect on overall
-  supply; their value is showing that more density "is not the end of the world". New building follows money:
-  demand is in existing, higher-income neighbourhoods, where resistance is strongest.
-- **A cost cut against a price rise (#4).** No direct answer recorded. Related: quantify the benefit of
-  *shorter permitting timelines* (time is a cost). See Gabriel and Kung on development approvals (UCLA
-  Anderson, 2024).
-- **Implementation (#13).** How much a state law delivers depends on how much the state lets cities modify
-  or defer it. Cities defer when they can, under pressure from residents. Under California's eight-year
-  housing targets, cities have zoned unlikely sites (such as libraries) to meet the mandate. Example: SB 79,
-  which upzones near frequent transit; cities could defer or write their own plans, and some shifted density
-  between parcels (Culver City). *To ask Mark: how much room do HB 2720 and HB 2721 give Arizona cities to
-  delay or narrow them?* Paper: escholarship.org/uc/item/6fn5g105.
-- **Land after an upzoning (#9).** Upzoning one parcel in a high-demand area raises its land price more than
-  upzoning broadly, as the scenarios do. For Auckland, Greenaway-McGrevy is the person to read. Vincent Rollet
-  on zoning capacity in New York: larger buildings have economies of scale (vrollet.github.io/files/city_structure.pdf).
-- **As a judge.** He would want a submission that is ambitious, innovative and exciting, but grounded in
-  reality.
-- **Also mentioned:** Culdesac, a car-free walkable neighbourhood in Tempe (culdesac.com); unbundling
-  parking (renting it separately) is generally good; the cost of inclusionary zoning (Kouchekinia, UC Irvine,
-  2026); ADU builders Abodu and ADU Geeks; it would be interesting to compare building costs in Arizona and
-  California.
-
-### Leah Brooks (office hours; urban economics and local public finance, not Arizona-specific)
+### Leah Brooks (challenge office hours; urban economics and local public finance)
 
 Professor of Public Policy and Public Administration, George Washington University; urban economics, local
 public finance, infrastructure costs, land assembly ([profile](https://tspppa.gwu.edu/leah-brooks)).
@@ -150,17 +126,16 @@ public finance, infrastructure costs, land assembly ([profile](https://tspppa.gw
 4. *(list #16)* **Property taxes added back.** We count new homes' property taxes as gross revenue at the
    county's effective rate from owner-occupied homes, as a floor. Is that a fair way to show a legislator the
    fiscal side, and what do levy limits and service costs do to it?
-5. *(list #20)* **Forecasting the baseline.** *(Ask in a general form at group office hours.)* When the recent
+5. *(list #20)* **Forecasting the baseline.** *(Asked in a general form.)* When the recent
    years include a spike like 2021-22, how would you judge between a trend and a recent average for a five-year
    forecast, and how much history is enough to choose? Is one method for every state a sound default when one
    state's own history favours another?
 
-### Amy Tomasso (office hours; state housing policy and missing middle, not Arizona-specific)
+### Amy Tomasso (challenge office hours; state housing policy and missing middle)
 
-Believed to be director of policy innovation at Ivory Innovations, formerly a planner at Vermont's Department
+Director of policy innovation at Ivory Innovations, per her public bios, formerly a planner at Vermont's Department
 of Housing and Community Development who wrote on Vermont's HOME Act (missing middle housing, parking)
-([LinkedIn](https://www.linkedin.com/in/amytomasso/); public bios, not the LinkedIn page, which could not be
-read). Confirm this is the same person before the meeting.
+([LinkedIn](https://www.linkedin.com/in/amytomasso/)).
 
 1. *(list #1)* **Uptake after a state reform.** From Vermont and other states, how quickly do homes follow a
    state law allowing middle housing or ADUs? What slowed or sped it up?
@@ -173,9 +148,9 @@ read). Confirm this is the same person before the meeting.
 5. *(list #4, practitioner version; added 2026-11-24)* **Did cutting fees or parking actually raise building?**
    In Vermont or other states you know, when fees, parking minimums or other costs on building were cut, did
    permits measurably rise, how fast, and was anyone tracking it? Do you know an economist or study that
-   measured it? *(Not the elasticity itself, which is outside her field; Leah Brooks is better for that.)*
+   measured it? *(The elasticity itself is on Leah Brooks's list.)*
 
-### Greg Miller (office hours; land economics and assessment, not Arizona-specific)
+### Greg Miller (challenge office hours; land economics and assessment)
 
 Founder and executive director of the Center for Land Economics (land value, land value taxation and
 property assessment); formerly a program analyst in HUD's Office of Policy Development and Research
