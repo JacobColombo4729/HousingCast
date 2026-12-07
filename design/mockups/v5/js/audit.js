@@ -117,13 +117,25 @@ function auRows(items){
   }).join("");
 }
 
+/** The settings table in the foundation category: each setting the model reads and what it rests on. */
+function auSettings(cat){
+  if(!cat.settings) return "";
+  const word = {notebook: "Notebook", published: "Published source", rule: "Challenge rule", none: "No foundation"};
+  const name = s => { const t = s.replace(/_/g, " ").replace(/\badu\b/g, "ADU").replace(/\bcv\b/g, "CV"); return t[0].toUpperCase() + t.slice(1); };
+  const val = r => r.value == null ? "—" : (typeof r.value === "number" ? r.value.toLocaleString() : esc(r.value));
+  return `<details class="au-test au-settings"><summary><span class="au-name"><b>The ${cat.settings.length} settings the model reads, and what each rests on</b></span></summary>
+    <div class="au-body"><div class="tablewrap"><table style="width:100%"><thead><tr><th>Setting</th><th>Value</th><th>Rests on</th><th>Where</th></tr></thead><tbody>
+    ${cat.settings.map(r => `<tr><td>${esc(name(r.setting))}<div class="foot" style="margin:0">${esc(r.unit || "")}</div></td><td>${val(r)}</td><td>${word[r.foundation] || esc(r.foundation)}</td><td>${esc(r.basis.replace(/^Published: |^Challenge rule: /, ""))}</td></tr>`).join("")}
+    </tbody></table></div></div></details>`;
+}
+
 /** One category: its status, name, counts and Run button; opening it shows the intro and every test. */
 function auCategory(cat, open){
   const n = auCount(cat.items), s = auRollup(n);
   return `<details class="au-cat" data-au-cat="${esc(cat.id)}"${open ? " open" : ""}><summary>
       ${auBadge(s)}<span class="au-catname">${esc(cat.name)}</span><span class="au-counts">${auCountsText(cat.items, n)}</span>
       ${auRunButton("category:" + cat.id, "Run section")}</summary>
-    <div class="au-catbody"><p class="au-intro">${esc(cat.intro)}</p>
+    <div class="au-catbody"><p class="au-intro">${esc(cat.intro)}</p>${auSettings(cat)}
       ${auRows(cat.items)}</div></details>`;
 }
 

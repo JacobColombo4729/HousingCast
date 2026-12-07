@@ -27,6 +27,7 @@ Run it with the project's Python (.venv/bin/python after scripts/setup.sh), as s
 import argparse
 import ast
 import datetime
+import importlib.util
 import io
 import json
 import os
@@ -260,6 +261,15 @@ def load_titles(path=CONFIG):
         return yaml.safe_load(handle).get("titles", {})
 
 
+def load_foundation():
+    """Import scripts/checks/foundation.py, which says what each model setting rests on."""
+    path = os.path.join(ROOT, "scripts", "checks", "foundation.py")
+    spec = importlib.util.spec_from_file_location("foundation", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def catalog(config=None):
     """List every category with its tests and checks, in the order of config/audit.yaml.
 
@@ -292,7 +302,11 @@ def catalog(config=None):
             items.append({"id": "check:" + check["key"], "kind": "check", "name": check["name"],
                           "description": "Runs: python " + " ".join(check["command"]) + " (one of the checks scripts/test.sh runs).",
                           "group": "Repository checks", "where": "scripts/test.sh", "slow": False})
-        out.append({"id": cat["id"], "name": cat["name"], "intro": cat["intro"], "items": items})
+        entry = {"id": cat["id"], "name": cat["name"], "intro": cat["intro"], "items": items}
+        if cat.get("settings"):  # the list of settings and what each rests on (scripts/checks/foundation.py)
+            entry["settings"] = [{k: r[k] for k in ("setting", "value", "unit", "foundation", "basis")}
+                                 for r in load_foundation().foundations()]
+        out.append(entry)
     return out
 
 

@@ -10,9 +10,18 @@ benchmark scenario 4 (reducing parking minimums). It is left out of the current 
 for now. When picked up, it runs through every part, like the other reforms:
 
 - **Evidence and numbers:** where parking minimums bind on small Arizona projects and what a space
-  costs (expert questions 11-12; notebook 5 already has surface vs structured space costs). Today
-  `parking_binding_share` and `parking_cost_saved_per_home` in `config/parameters.yaml` are unsourced
-  placeholders (Assumed), and `config/states/AZ.yaml` keeps an empty `parking_reduction` reform.
+  costs (expert questions 11-12; notebook 5 already has surface vs structured space costs).
+  `config/states/AZ.yaml` keeps an empty `parking_reduction` reform. Dropped for the submission (Jack and
+  Jacob, 2026-12-07; D-174); the placeholders below were removed from `config/parameters.yaml` so nothing
+  unsourced sits among the model's settings. Their last values, to start from:
+  - share of small multi-home projects where the minimum binds: 0.3 (0.1 to 0.5), Assumed, no source
+    (expert questions 10-11);
+  - parking cost saved per unit where a minimum binds: $25,000 ($5,000 to $29,000), Assumed; the high end
+    is R5 p11 ($29,000 per above-ground structured space in Phoenix), the land under a surface space is
+    $1,100 to $1,800 (notebook 5), paving unsourced (expert question 12);
+  - surface space grading, paving, striping and drainage, excluding land: to source (RLB or R5's sources).
+- **Limitation meanwhile:** small buildings' surface parking is not counted in their costs (the ADU and 2-6
+  unit math has no parking term), so those costs may be slightly understated.
 - **Model:** a parking scenario in notebook 12 and `src/housing_model/` (saving per unit x supply
   response, as for the fee cut), with tests.
 - **Dashboard:** a fourth reform card in the Simulator (with "Adjust the reform" and v4's parking
@@ -22,7 +31,7 @@ for now. When picked up, it runs through every part, like the other reforms:
 ## To do: public sentiment analysis (Jacob, 2026-11-20)
 
 **Jacob wants public sentiment analysis in the research, and perhaps in other parts of the project.**
-Prompted by office hours with Paavo Monkkonen (`planning/expert_questions.md`, his answers): neighbours,
+Prompted by the challenge's office hours (`planning/expert_questions.md`, "What we took from office hours"): neighbours,
 not would-be builders, are often what holds back ADUs and middle housing, by writing to local politicians and
 pressing cities to delay or narrow state laws. The model today counts what a reform allows and whether
 projects pay for themselves, but not whether residents and cities resist it.

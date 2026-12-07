@@ -143,7 +143,7 @@ class LiveServerTests(unittest.TestCase):
     def test_catalog_is_listed(self):
         status, body = self.request("GET", "/api/tests")
         self.assertEqual(status, 200)
-        self.assertEqual(json.loads(body)[0]["id"], "model")
+        self.assertEqual(json.loads(body)[0]["id"], "foundation")
 
 
 if __name__ == "__main__":
