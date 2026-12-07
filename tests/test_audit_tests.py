@@ -70,6 +70,17 @@ class CategoryTests(unittest.TestCase):
                 self.assertTrue(tagged and all(i["needs_data"] for i in tagged))
 
 
+    # Every key formula named exists, and in a split category every test is either a key formula or a simple check.
+    def test_key_formulas(self):
+        key = audit.load_key_formulas()
+        items = {i["id"]: i for c in audit.catalog() for i in c["items"]}
+        self.assertTrue(key <= set(items), sorted(key - set(items)))
+        for cat in audit.catalog():
+            for item in cat["items"]:
+                if cat["id"] in ("model", "blind-test") and item["kind"] == "test":
+                    self.assertEqual(item["weight"], "key" if item["id"] in key else "simple")
+
+
 class NameTests(unittest.TestCase):
     """Check the readable names and descriptions."""
 
@@ -122,14 +133,13 @@ class ScopeTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     audit.select(cats, scope)
 
-    # Run all leaves out the slow notebook reruns; the notebooks' own slow scope runs only them.
-    def test_slow_tests_need_their_own_button(self):
+    # Run all includes every test, the slow notebook rerun too; the notebooks' slow scope runs only that.
+    def test_run_all_includes_slow_tests(self):
         cats = audit.catalog()
         everything = audit.select(cats, "all")
-        self.assertFalse(any(i["slow"] for i in everything))
+        self.assertEqual(len(everything), sum(len(c["items"]) for c in cats))
         slow = audit.select(cats, "slow:notebooks")
         self.assertTrue(slow and all(i["slow"] for i in slow))
-        self.assertEqual(len(everything) + len(slow), sum(len(c["items"]) for c in cats))
 
 
 class RunTests(unittest.TestCase):
