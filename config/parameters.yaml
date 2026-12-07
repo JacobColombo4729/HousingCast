@@ -138,7 +138,7 @@ parameters:
     high: 2200
     unit: square feet of a typical new house sold in the Census division
     label: Observed
-    source: "notebooks/05_building_costs.ipynb: Survey of Construction, Mountain division, homes sold 2023-2025 (weighted median)"
+    source: "notebooks/05_building_costs.ipynb ('A check against reality: new homes that actually sold'): Survey of Construction, Mountain division, homes sold 2024-2025 (median)"
     why: "Turns a new house's declared construction value into a cost per square foot."
 
   middle_housing_home_square_feet:
@@ -147,7 +147,7 @@ parameters:
     high: 1285
     unit: square feet of floor area per home in a new building of 2 to 6 homes
     label: Estimated
-    source: "R50 (Census, Characteristics of New Housing): median floor area of new multifamily units completed in the West, 2025 (972; built for rent 969). Low: 2023's West median (952). High: West units built for sale, 2025 (1,285). Covers buildings of every size, not only 2-6 homes; checked by Jacob, 2026-11-22."
+    source: "R50 (Census, Characteristics of New Housing, table MFUMedAvgSqft): median floor area of new multifamily units completed in the West, 2025 (972; built for rent 969). Low: 2023's West median (952). High: West units built for sale, 2025 (1,285). Covers buildings of every size, not only 2-6 homes; checked by Jacob, 2026-11-22."
     why: "With a county's typical lot (FHFA), turns the Simulator's floor area ratio dial into how many homes fit on a lot: lot area x floor area ratio / this."
 
   operating_cost_single_home:
@@ -165,7 +165,7 @@ parameters:
     high: 1.0
     unit: share of the county's new-home rent premium applied to new small homes' rents and values
     label: Assumed
-    source: "D-137: American Community Survey rents of units built since 2020 over all units, floored at 1"
+    source: "D-137: American Community Survey rents of units built since 2020 over all units, floored at 1; tested in notebooks/12_scenarios.ipynb (section 7, the value of new housing at today's and at the premium) and drawn across its range in the simulation (section 5a)"
     why: "A new small home is likely worth more than an old one but less than a new apartment complex's; the midpoint is central, the ends are the low and high cases."
 
   lender_min_loans:
@@ -174,7 +174,7 @@ parameters:
     high: 100
     unit: loans of a building size a county needs to use its own lenders' value
     label: Assumed
-    source: "D-130, D-137: team rule; below it, the state's value scaled to the county's home values"
+    source: "D-130, D-137: team rule; below it, the state's value scaled to the county's home values; tested in notebooks/15_outliers.ipynb (section 8, minimums of 25 to 200 loans)"
     why: "A median of fewer loans is noisy."
 
   reliability_max_cv:
@@ -183,7 +183,7 @@ parameters:
     high: 0.12
     unit: coefficient of variation (margin of error / 1.645 / estimate) at or below which an ACS figure is used
     label: Assumed
-    source: "R38 (Esri's 'high reliability'; a software company's convention, not a Census rule)"
+    source: "R38 (Glossary, 'Reliability': Esri's 'high reliability'; a software company's convention, not a Census rule)"
     why: "Above it, a county uses a state-level fallback (notebooks 5, 8, 10, 12)."
 
   tax_rate_flag_multiple:
@@ -194,24 +194,6 @@ parameters:
     label: Assumed
     source: "D-135; notebook 10 (McKinley County, 2.0% against New Mexico's 0.70%)"
     why: "Such counties use the state's rate."
-
-  parking_binding_share:
-    value: 0.3
-    low: 0.1
-    high: 0.5
-    unit: share of small multi-home projects where the parking minimum requires more spaces than the builder would provide
-    label: Assumed
-    source: "None yet: a team placeholder, moved from config/states/AZ.yaml; expert questions 10-11 (planning/expert_questions.md)"
-    why: "Removing a minimum saves money only where it binds; the range is wide because no source measures it."
-
-  parking_cost_saved_per_home:
-    value: 25000
-    low: 5000
-    high: 29000
-    unit: dollars per home where a minimum binds
-    label: Assumed
-    source: "None yet for surface spaces; the high end is R5 p11 ($29,000 per above-ground structured space in Phoenix); the land under a surface space is $1,100 to $1,800 (notebook 5); paving is unsourced (expert question 12)"
-    why: "A team placeholder, moved from config/states/AZ.yaml so it is named, labelled and ranged with the other assumptions."
 
   structured_parking_cost_per_space:
     value: 52000
@@ -232,15 +214,6 @@ parameters:
     label: Estimated
     source: "R5 p13 (330 sq ft per space including aisles); the range is a team assumption"
     why: "Times each county's land value per square foot gives the land under a space. Analysis: notebooks/05_building_costs.ipynb."
-
-  surface_parking_paving_cost_per_space:
-    value: null
-    low: null
-    high: null
-    unit: dollars per surface space for grading, paving, striping and drainage, excluding land
-    label: To source
-    source: "To find: a published surface-lot construction cost (RLB or R5's sources)"
-    why: "Added to the land under a space for small buildings, whose parking is on the surface (D-119)."
 
   supply_response_to_cost:
     value: 0.43
@@ -293,7 +266,7 @@ parameters:
     high: 1.0
     unit: share of ADU permits that add a home (the rest replace or legalize existing space)
     label: Assumed
-    source: "None yet: the model counts every ADU permit as a home (1.0); mockup v4 used 0.85 without a source. To ask experts (planning/expert_questions.md)."
+    source: "None yet: the model counts every ADU permit as a home (1.0); mockup v4 used 0.85 without a source. To ask experts (planning/expert_questions.md). Drawn across its range in the simulation, notebooks/12_scenarios.ipynb (section 5a)."
     why: "Some ADU permits convert or legalize space that was already lived in; the Simulator's \"Share of ADUs that are new homes\"."
 
   fee_cut_land_absorption:

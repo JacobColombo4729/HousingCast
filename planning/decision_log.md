@@ -1426,6 +1426,16 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-174 · Every model setting must rest on a notebook, a published source or a challenge rule; parking is dropped
+- **Date:** 2026-12-07 · **Decided by:** Jacob (parking: Jack and Jacob)
+- **Why:** HousingCast claims its notebooks are the foundation of the model, but nothing checked it: a setting's source line could name a notebook that never computes it (`new_home_square_feet` named notebook 5, which computed it without saying so, while notebook 11 typed 2,200 by hand), and three settings were used without being derived or tested.
+- **Decision:** `scripts/checks/foundation.py` reads each setting's source and why lines and names its foundation: a notebook that computes or tests it and names it; a reference cited with a page, table or section, checked by a person if AI found it; or a challenge requirement. `tests/test_foundation.py` fails for any setting with no foundation, and the Audit tab opens with the section "Is every step of the model founded in our notebooks?", listing every setting and what it rests on. To meet it: notebook 15 tests the 100-loan minimum (section 8); notebooks 4, 5, 9 and 10 name the settings they found; R38 and R50 are cited to their section and table; the value of new small units and the share of ADUs that are new units point to notebook 12, which tests the first one at a time and draws both in its simulation.
+- **Parking (Jack, 2026-12-07):** the parking scenario is dropped for the submission and goes on the Next steps page. Its two placeholders and the unsourced paving cost are removed from `config/parameters.yaml` (Jacob: marked unused, they were noise among the model's settings); their last values are kept in `planning/future_work.md`. The pro forma's parking line feeds no result (houses set it to zero; the ADU and 2-6 unit math has no parking term), so small buildings' surface parking is uncounted, a limitation to state.
+- **What changed in the numbers:** none.
+- **Where:** `config/parameters.yaml`, `scripts/checks/foundation.py`, `tests/test_foundation.py`, `config/audit.yaml`, `planning/future_work.md`, notebooks 4, 5, 9, 10 and 15.
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).

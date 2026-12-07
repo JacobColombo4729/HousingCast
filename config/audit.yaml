@@ -21,6 +21,12 @@
 # and, after the categories, `titles`: the short heading shown above each test file's tests (plain words, no decision numbers).
 
 categories:
+  - id: foundation
+    name: Is every step of the model founded in our notebooks?
+    intro: "Every setting the model reads must rest on a notebook that computes or tests it, a published source cited to the page, or a challenge rule. The table lists each setting and what it rests on."
+    modules: [test_foundation]
+    settings: true
+
   - id: model
     name: Model
     split: true
@@ -155,6 +161,7 @@ needs_data:
   - test_notebooks.RunTests
 
 titles:
+  test_foundation: What each setting rests on
   test_baseline: The baseline forecast
   test_projects: Typical projects
   test_scenarios: Reform arithmetic
