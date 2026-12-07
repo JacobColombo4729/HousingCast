@@ -18,12 +18,10 @@ What the organizers' starter template adds beyond these documents is tracked sep
 | Not met | 0 | 1 | 4 | 0 | 0 | 5 |
 | Not started | 0 | 7 | 0 | 2 | 2 | 11 |
 | To confirm | 0 | 10 | 0 | 0 | 0 | 10 |
-| Partly met | 1 | 16 | 17 | 5 | 1 | 40 |
-| Met | 7 | 21 | 8 | 4 | 0 | 40 |
+| Partly met | 0 | 16 | 17 | 5 | 1 | 39 |
+| Met | 8 | 21 | 8 | 4 | 0 | 41 |
 | n/a | 0 | 2 | 1 | 1 | 4 | 8 |
 | **All** | | | | | | **114** |
-
-**Open eligibility gates:** GATE-4.
 
 ## Coverage of the documents
 
@@ -151,7 +149,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | GATE-1 | The tool runs independently, following the documented setup instructions with no undocumented manual steps. | rules §7d.1 | gate | Met | ci, human | README command contract filled in (bash scripts/setup.sh, run.sh, test.sh). The CI workflow passed on GitHub (CI #1, commit d16e8cc, 2026-11-13), confirmed by Jacob. Every test run reminds you to look at the latest CI run; nothing to record (D-081). |
 | GATE-2 | Automated tests cover the core analytical logic, pass on a clean checkout, and include a documented command to run them. | rules §7d.2 | gate | Met | ci | The tests, plus the requirements, locked-file and template checks, run by bash scripts/test.sh (documented in the README), which CI runs on every push; every model module has its own tests (CI). |
 | GATE-3 | No credentials, API keys, or tokens are committed. Secret scanning is enabled with zero unresolved alerts. | rules §7d.3 | gate | Met | ci, human | No keys used (D-048, D-051); the template's secret patterns are in .gitignore (D-071). gitleaks (MIT; run on this computer, not a project dependency) found no leaks in the full git history before going public (2026-12-07); the CI check below finds no secret patterns in committed files. Secret scanning and push protection are on, with no alerts (Jacob, 2026-12-07). |
-| GATE-4 | Dependabot alerts and CodeQL code scanning are enabled. No unaddressed critical or high-severity findings remain, or each is documented with a justification. | rules §7d.4 | gate | Partly met | ci, human | CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions, pip and npm) configured (D-072, D-078). Dependabot alerts are on, with no vulnerability or malware alerts (Jacob, 2026-12-07). CodeQL runs free only once the repository is public, so its job skipped itself while private (D-081); public since 2026-12-07, its first run comes with the next push: then confirm no critical or high findings and mark met. CodeQL skips the vendored third-party files in design/mockups/vendor/ (.github/codeql/codeql-config.yml, D-086). Listed under ONCE PUBLIC in the test summary; once met, add a remind line for the Security tab (D-082). |
+| GATE-4 | Dependabot alerts and CodeQL code scanning are enabled. No unaddressed critical or high-severity findings remain, or each is documented with a justification. | rules §7d.4 | gate | Met | ci, human | CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions, pip and npm) configured (D-072, D-078). Dependabot alerts are on, with no vulnerability or malware alerts (Jacob, 2026-12-07). CodeQL runs free only once the repository is public, so its job skipped itself while private (D-081); its first run, on the pull request after going public (2026-12-07), passed for Python and JavaScript with no findings (Jacob). The Security tab's Code scanning page lists alerts for main, so it fills in after the next merge. CodeQL skips the vendored third-party files in design/mockups/vendor/ (.github/codeql/codeql-config.yml, D-086). Listed under ONCE PUBLIC in the test summary until met (D-082). |
 | GATE-5 | The repository includes one of the approved licenses | rules §7d.5 | gate | Met | ci | Apache-2.0. |
 | GATE-6 | Submissions must live in a public GitHub repository | rules §7d.6 | gate | Met | ci, human | Public since 2026-12-07 (Jacob; plan D-073, record D-175), after the pre-publication checks: gitleaks found no leaks in the full history, the history was searched for keys, tokens and personal data (only public city office phone numbers), and the expert notes were reworded neutrally. |
 | GATE-7 | GitHub generates an SBOM automatically from your dependency manifests | rules §7d.7 | gate | Met | ci, human | GitHub generates the SBOM from requirements.txt and package-lock.json. Checked by Jacob 2026-11-13 after merging PR #2: the exported SBOM lists all 45 pinned packages at the right versions (scripts/checks/check_sbom.py, D-086). GitHub keeps it current on every push; the export for the submission is DEL-7, at the code freeze. |

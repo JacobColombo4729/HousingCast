@@ -1440,9 +1440,9 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 - **Date:** 2026-12-07 · **Decided by:** Jacob (plan: D-073)
 - **Why:** the rules require a public repository for the submission (GATE-6), and going public a few days before the December 10 freeze leaves time to clear GitHub's security findings, which run free only on public repositories.
 - **Before going public:** gitleaks found no leaks in the full history; the history was searched for keys, tokens, data files and personal details (none: the only phone numbers are public city offices; no permit file with owners' names was ever committed); the expert notes were reworded to describe each expert by public role and field, and the office-hours notes now list leads and what we did with them, attributed to no one. Past commits keep their author email: rewriting history would change every commit hash, including 401d503, the blind test's predictions commit.
-- **After:** secret scanning and push protection on, no alerts; Dependabot shows no vulnerability or malware alerts; CodeQL's first run follows the next push (GATE-4 stays partial until it is clean). `main` is protected by a ruleset (pull request and the CI check required, no force pushes or deletion). Merged branches deleted; GitHub now deletes each branch when its pull request merges.
+- **After:** secret scanning and push protection on, no alerts; Dependabot shows no vulnerability or malware alerts; CodeQL's first run, on this pull request, passed for Python and JavaScript with no findings (GATE-4 met; the Code scanning page lists main's alerts, so it fills in after the merge). `main` is protected by a ruleset (pull request and the CI check required, no force pushes or deletion). Merged branches deleted; GitHub now deletes each branch when its pull request merges.
 - **What changed in the numbers:** none.
-- **Where:** `docs/challenge-requirements/status.yaml` (GATE-3, GATE-4, GATE-6, PROC-6).
+- **Where:** `docs/challenge-requirements/status.yaml` (GATE-3, GATE-4, GATE-6, PROC-6; a test-run reminder to glance at the Security tab).
 
 ---
 

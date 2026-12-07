@@ -356,11 +356,12 @@ status:
     notes: "No keys used (D-048, D-051); the template's secret patterns are in .gitignore (D-071). gitleaks (MIT; run on this computer, not a project dependency) found no leaks in the full git history before going public (2026-12-07); the CI check below finds no secret patterns in committed files. Secret scanning and push protection are on, with no alerts (Jacob, 2026-12-07)."
 
   - id: "GATE-4"
-    status: "partial"
+    status: "met"
     check: ["ci", "human"]
     evidence: [".github/workflows/codeql.yml", ".github/dependabot.yml"]
     as_of: "2026-12-07"
-    notes: "CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions, pip and npm) configured (D-072, D-078). Dependabot alerts are on, with no vulnerability or malware alerts (Jacob, 2026-12-07). CodeQL runs free only once the repository is public, so its job skipped itself while private (D-081); public since 2026-12-07, its first run comes with the next push: then confirm no critical or high findings and mark met. CodeQL skips the vendored third-party files in design/mockups/vendor/ (.github/codeql/codeql-config.yml, D-086). Listed under ONCE PUBLIC in the test summary; once met, add a remind line for the Security tab (D-082)."
+    remind: "glance at the Security tab on GitHub: Code scanning, Secret scanning and Dependabot should show no critical or high alerts"
+    notes: "CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions, pip and npm) configured (D-072, D-078). Dependabot alerts are on, with no vulnerability or malware alerts (Jacob, 2026-12-07). CodeQL runs free only once the repository is public, so its job skipped itself while private (D-081); its first run, on the pull request after going public (2026-12-07), passed for Python and JavaScript with no findings (Jacob). The Security tab's Code scanning page lists alerts for main, so it fills in after the next merge. CodeQL skips the vendored third-party files in design/mockups/vendor/ (.github/codeql/codeql-config.yml, D-086). Listed under ONCE PUBLIC in the test summary until met (D-082)."
 
   - id: "GATE-5"
     status: "met"
