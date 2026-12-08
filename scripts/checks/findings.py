@@ -7,7 +7,8 @@ saved outputs show (tables and printed values, as run by scripts/run_notebooks.p
 from a notebook the same paragraph names ("notebook 21"), from a model setting (config/parameters.yaml), or from
 a published reference the same paragraph cites (R12). Years, and counts of one to twelve, are not checked.
 
-A number matches when it equals a computed value as written: rounded to the digits shown (1.22 million matches
+Numbers that name a notebook, section, table, figure, step, reference or decision are not results and are skipped.
+A number matches when it equals a computed value as written (its sign aside): rounded to the digits shown (1.22 million matches
 1,215,400; 7,900 matches 7,912), within half a percent, or as a percentage of a share (18% matches 0.18). Numbers
 the check cannot trace are listed, so a person can fix the text, add the computation, or name its source.
 
@@ -74,9 +75,10 @@ def matches(written, pool):
     else:
         plain = digits.replace(",", "")
         zeros = len(plain) - len(plain.rstrip("0"))
-        step = 10 ** zeros * multiplier if zeros else 1
+        step = (10 ** zeros if zeros else 1) * multiplier
+    units = (1e3, 1e6, 1e9) if multiplier > 1 else ()   # a table in thousands, millions or billions of dollars
     for computed in pool:
-        for candidate in (computed, computed * 100):
+        for candidate in (abs(computed), abs(computed) * 100, *(abs(computed) * u for u in units)):   # sign aside
             if abs(candidate - value) <= step / 2 + 1e-9 or (value and abs(candidate - value) / abs(value) < 0.005):
                 return True
     return False
@@ -116,6 +118,9 @@ def untraced(folder=NOTEBOOKS, parameters=PARAMETERS):
                 plain = digits.replace(",", "")
                 if re.fullmatch(r"(19|20)\d\d", plain) or (plain.isdigit() and int(plain) <= 12):
                     continue
+                if re.search(r"(?:[Nn]otebooks?|[Ss]ections?|[Tt]ables?|[Ff]igures?|[Ss]teps?|\bR|\bD-)\s*(?:\d+,?\s*(?:and\s+)?)*$",
+                             paragraph[max(0, match.start() - 25):match.start()]):
+                    continue   # a notebook, section, table, figure, step, reference or decision number, not a result
                 written = (digits, match.group(4) or "")
                 if (matches(written, computed[name]) or any(matches(written, computed[c]) for c in cited)
                         or matches(written, settings) or has_reference):

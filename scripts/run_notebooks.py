@@ -72,6 +72,12 @@ def run_one(path):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     warnings.filterwarnings("ignore", message=".*non-interactive.*")
+    try:   # show every column in saved text tables, so no number hides behind "..." (the HTML tables show all anyway)
+        import pandas as pd
+        pd.set_option("display.max_columns", None)
+        pd.set_option("display.width", 200)
+    except ImportError:
+        pass
 
     with open(path, encoding="utf-8") as f:
         notebook = json.load(f)
