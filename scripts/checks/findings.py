@@ -118,7 +118,7 @@ def untraced(folder=NOTEBOOKS, parameters=PARAMETERS):
                 plain = digits.replace(",", "")
                 if re.fullmatch(r"(19|20)\d\d", plain) or (plain.isdigit() and int(plain) <= 12):
                     continue
-                if re.search(r"(?:[Nn]otebooks?|[Ss]ections?|[Tt]ables?|[Ff]igures?|[Ss]teps?|\bR|\bD-)\s*(?:\d+,?\s*(?:and\s+)?)*$",
+                if re.search(r"(?:[Nn]otebooks?|[Ss]ections?|[Tt]ables?|[Ff]igures?|[Ss]teps?|\bR|\bD-)\s*(?:\d+(?:,?\s+(?:and\s+)?|,))*$",
                              paragraph[max(0, match.start() - 25):match.start()]):
                     continue   # a notebook, section, table, figure, step, reference or decision number, not a result
                 written = (digits, match.group(4) or "")
