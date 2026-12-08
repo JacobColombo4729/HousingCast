@@ -88,6 +88,7 @@ When the blind test (E1a-E1d) moves, update each of these together. Add a line w
 
 ### Added with the Audit tab's test suite (D-172)
 
+0b. **Next steps page: add the ZIP-code test (D-177)** beside parking: rules written in advance (ZIP-TEST in `config/preregistration.yaml`), not run before the freeze.
 0a. **Trace the untraced Findings numbers (D-176; part of making the notebooks judge-ready).** `python scripts/checks/findings.py` lists each in context: 81 in 18 notebooks on the first run, most in notebooks 12, 24, 22, 10, 21, 23 and 11. For each: fix the number if it is stale, print it from the notebook if it is computed but not shown, or name the notebook or reference it comes from.
 
 0. **Parking (Jack, 2026-12-07; D-174):** dropped for the submission; its three placeholders are removed from `config/parameters.yaml` (values kept in `planning/future_work.md`). Still to do: the Next steps page with parking first (item 18), and one limitation line in the Policy Comparison and Research that small buildings' surface parking is not counted. The next full rebuild drops the three from Research's Appendix F (site data still lists them until then).

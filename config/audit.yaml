@@ -27,23 +27,22 @@ categories:
     modules: [test_foundation, test_findings]
     settings: true
 
+  - id: consistency
+    name: Is every number on the site supported by a notebook or the model?
+    intro: "Every page, table and document shows numbers from the same model run, which notebook 12 generates; no result is typed into page code; and the Simulator's dials give exactly the model's results."
+    modules: [test_one_run, test_dials]
+
+  - id: predict
+    name: Does the model predict well?
+    intro: "Each test scores the model against real data by a pass mark written down and committed before the data were seen: leaving each reform precedent out, and the Scottsdale blind test. A result not in yet fails until it is. A third pre-registered test, where ADUs are built within Phoenix and Tucson, has its rules written but is not yet run (see Next steps). The supply curve, the forecast band test and the Terner comparison choose a method or give a benchmark rather than a pass or fail; notebooks 21, 14 and 23 report them."
+    modules: [test_predictions]
+
   - id: model
     name: Model
     split: true
     intro: "The model's arithmetic, worked by hand in small examples: the baseline forecast, each typical project, the reforms, the simulation and what added units pay back."
     modules: [test_baseline, test_projects, test_scenarios, test_simulation, test_revenue, test_fees, test_building_code,
-              test_proforma, test_supply_curve, test_assemble, test_metro, test_local_layer, test_settings]
-
-  - id: consistency
-    name: Consistency
-    intro: "Every page, table and document shows numbers from the same model run, and the Simulator's dials give exactly the model's results."
-    modules: [test_one_run, test_dials]
-
-  - id: blind-test
-    name: Blind test preset
-    split: true
-    intro: "The tests whose rules were committed before their data were seen, such as the Scottsdale blind test and leaving one precedent out."
-    modules: [test_blind, test_holdout]
+              test_proforma, test_supply_curve, test_assemble, test_metro, test_local_layer, test_settings, test_blind, test_holdout]
 
   - id: data
     name: Data and provenance
@@ -159,10 +158,12 @@ needs_data:
   - test_baseline.StateTests.test_arizona_and_a_national_data_state
   - test_baseline.StateMethodTests.test_arizona_uses_its_own_method_and_keeps_the_national_check
   - test_notebooks.RunTests
+  - test_predictions.PrecedentTests
 
 titles:
   test_foundation: What each setting rests on
   test_findings: Findings numbers come from a computation
+  test_predictions: Pass marks set in advance
   test_baseline: The baseline forecast
   test_projects: Typical projects
   test_scenarios: Reform arithmetic
@@ -178,7 +179,7 @@ titles:
   test_settings: State settings and shared assumptions
   test_one_run: One model run behind every number
   test_dials: The Simulator's dials
-  test_blind: The Scottsdale blind test
+  test_blind: The Scottsdale blind test's prediction
   test_holdout: Leaving one precedent out
   test_adu_permits: Sorting Arizona permits into new ADUs
   test_census_permits: Reading Census building permits

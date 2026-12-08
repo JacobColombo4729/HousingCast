@@ -77,7 +77,7 @@ class CategoryTests(unittest.TestCase):
         self.assertTrue(key <= set(items), sorted(key - set(items)))
         for cat in audit.catalog():
             for item in cat["items"]:
-                if cat["id"] in ("model", "blind-test") and item["kind"] == "test":
+                if cat["id"] == "model" and item["kind"] == "test":
                     self.assertEqual(item["weight"], "key" if item["id"] in key else "simple")
 
 
