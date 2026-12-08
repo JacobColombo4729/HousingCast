@@ -349,18 +349,19 @@ status:
     notes: "The tests, plus the requirements, locked-file and template checks, run by bash scripts/test.sh (documented in the README), which CI runs on every push; every model module has its own tests (CI)."
 
   - id: "GATE-3"
-    status: "partial"
+    status: "met"
     check: ["ci", "human"]
     evidence: []
-    as_of: "2026-11-13"
-    notes: "No keys used (D-048, D-051); the template's secret patterns are in .gitignore (D-071). gitleaks (MIT; run on this computer, not a project dependency) found no secrets in the full git history on 2026-11-13; re-run before going public (PROC-6). Secret scanning and push protection are switched on when the repository goes public (around 2026-12-07); listed under ONCE PUBLIC in the test summary (D-082)."
+    as_of: "2026-12-07"
+    notes: "No keys used (D-048, D-051); the template's secret patterns are in .gitignore (D-071). gitleaks (MIT; run on this computer, not a project dependency) found no leaks in the full git history before going public (2026-12-07); the CI check below finds no secret patterns in committed files. Secret scanning and push protection are on, with no alerts (Jacob, 2026-12-07)."
 
   - id: "GATE-4"
-    status: "partial"
+    status: "met"
     check: ["ci", "human"]
     evidence: [".github/workflows/codeql.yml", ".github/dependabot.yml"]
-    as_of: "2026-11-13"
-    notes: "CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions, pip and npm) configured (D-072, D-078). Dependabot alerts are on (Jacob, 2026-11-13). CodeQL runs free only once the repository is public, so its job skips itself while private (D-081); then confirm no critical or high findings. CodeQL skips the vendored third-party files in design/mockups/vendor/ (.github/codeql/codeql-config.yml, D-086). Listed under ONCE PUBLIC in the test summary; once met, add a remind line for the Security tab (D-082)."
+    as_of: "2026-12-07"
+    remind: "glance at the Security tab on GitHub: Code scanning, Secret scanning and Dependabot should show no critical or high alerts"
+    notes: "CodeQL workflow (Python and JavaScript) and Dependabot (GitHub Actions, pip and npm) configured (D-072, D-078). Dependabot alerts are on, with no vulnerability or malware alerts (Jacob, 2026-12-07). CodeQL runs free only once the repository is public, so its job skipped itself while private (D-081); its first run, on the pull request after going public (2026-12-07), passed for Python and JavaScript with no findings (Jacob). The Security tab's Code scanning page lists alerts for main, so it fills in after the next merge. CodeQL skips the vendored third-party files in design/mockups/vendor/ (.github/codeql/codeql-config.yml, D-086). Listed under ONCE PUBLIC in the test summary until met (D-082)."
 
   - id: "GATE-5"
     status: "met"
@@ -370,11 +371,11 @@ status:
     notes: "Apache-2.0."
 
   - id: "GATE-6"
-    status: "not_met"
+    status: "met"
     check: ["ci", "human"]
     evidence: []
-    as_of: "2026-11-13"
-    notes: "Plan (D-073): stay private while building; go public around 2026-12-07, after the pre-publication scrub (local secrets scan of the full history, review of what should stay out), leaving time to clear CodeQL and secret-scanning findings before the 2026-12-10 feature freeze and the 2026-12-12 early submission."
+    as_of: "2026-12-07"
+    notes: "Public since 2026-12-07 (Jacob; plan D-073, record D-175), after the pre-publication checks: gitleaks found no leaks in the full history, the history was searched for keys, tokens and personal data (only public city office phone numbers), and the expert notes were reworded neutrally."
 
   - id: "GATE-7"
     status: "met"
@@ -524,11 +525,11 @@ status:
     notes: "Demo round 2027-01-20, remote. Judges adjust scores after it."
 
   - id: "PROC-6"
-    status: "partial"
+    status: "met"
     check: ["ci", "human"]
     evidence: [".gitignore"]
-    as_of: "2026-11-13"
-    notes: "Third-party PDFs are git-ignored in docs/references/ and private team material in private/ (D-002, D-097); the test checks neither is tracked. Pre-publication review (D-073), listed under BEFORE GOING PUBLIC (D-086): gitleaks found no secrets in the full history (2026-11-13; re-run before going public); planning/ and docs/audit/ reviewed by Jacob, nothing private (2026-11-13); CodeQL skips vendored libraries (D-086). The Arizona bill PDFs in git history (once in materials/arizona/) stay: public records Jacob is happy to publish, so no history rewrite; the plan PDFs in planning/ are published with it (D-088). Reference PDFs stay in materials/, git-ignored, listed in docs/references/REFERENCES.md (D-068). Left: just before going public, re-run gitleaks over the full history and check what was committed since, then mark met."
+    as_of: "2026-12-07"
+    notes: "Third-party PDFs are git-ignored in docs/references/ and private team material in private/ (D-002, D-097); the test checks neither is tracked. Pre-publication review (D-073) done before going public on 2026-12-07: gitleaks found no leaks in the full history; the history since the 2026-11-13 review was searched for keys, tokens, data files and personal details (none; the phone numbers are public city offices); the expert notes were reworded neutrally and office-hours remarks are no longer attributed (D-175). The Arizona bill PDFs in git history stay: public records (D-088)."
 
   - id: "PROC-7"
     status: "not_started"
