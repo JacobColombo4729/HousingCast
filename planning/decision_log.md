@@ -1446,6 +1446,15 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-176 · Every number in a notebook's Findings must come from a computation or name its source
+- **Date:** 2026-12-08 · **Decided by:** Jacob
+- **Why:** the notebooks are the project's foundation, but their Findings are written by hand, so a number can go stale when the analysis is rerun. With every notebook's outputs now saved (PR #54), the text can be checked against what the notebook shows.
+- **Decision:** `scripts/checks/findings.py` reads every number in each Findings section and accepts it only if it matches, as written (rounded to the digits shown, within half a percent, or as a percentage of a share), a value in the notebook's own saved outputs, in a notebook the same paragraph names, or in the model's settings, or if the paragraph cites a reference. Years and counts of one to twelve are not checked. `tests/test_findings.py` lists untraced numbers as open work: skipped in `scripts/test.sh`, failed on the Audit tab until each is fixed, computed or sourced. On the first run, 974 of 1,055 Findings numbers traced (910 to their own notebook's outputs); 81 in 18 notebooks did not, and notebook 25 waits for the blind test's counts.
+- **What changed in the numbers:** none.
+- **Where:** `scripts/checks/findings.py`, `tests/test_findings.py`, `config/audit.yaml`.
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).

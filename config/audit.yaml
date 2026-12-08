@@ -23,8 +23,8 @@
 categories:
   - id: foundation
     name: Is every step of the model founded in our notebooks?
-    intro: "Every setting the model reads must rest on a notebook that computes or tests it, a published source cited to the page, or a challenge rule. The table lists each setting and what it rests on."
-    modules: [test_foundation]
+    intro: "Every setting the model reads must rest on a notebook that computes or tests it, a published source cited to the page, or a challenge rule, and every number in a notebook's Findings must come from what the notebook computed or name its source. The table lists each setting and what it rests on."
+    modules: [test_foundation, test_findings]
     settings: true
 
   - id: model
@@ -162,6 +162,7 @@ needs_data:
 
 titles:
   test_foundation: What each setting rests on
+  test_findings: Findings numbers come from a computation
   test_baseline: The baseline forecast
   test_projects: Typical projects
   test_scenarios: Reform arithmetic
