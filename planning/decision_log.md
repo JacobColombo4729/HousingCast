@@ -1455,6 +1455,16 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-177 · The Audit tab scores the model's predictions by the pass marks set in advance
+- **Date:** 2026-12-08 · **Decided by:** Jacob
+- **Why:** the tests checked that the code computes correctly and that the site shows the model's numbers, but not whether the model predicts well. The project's pre-registered tests do that, with rules committed before their data were seen.
+- **Decision:** a section "Does the model predict well?" (`tests/test_predictions.py`) holds one test for each pre-registered entry with a pass mark: leaving each precedent out (LOO-PRECEDENT), run on the downloaded data by executing notebook 20 itself and applying its committed rule; the Scottsdale blind test (BLIND-SCOTTSDALE), scored from `config/blind/scottsdale_counts.csv` once Jack's counts are in; A result not in yet fails on the Audit tab, as every open item does. The ZIP-code test (ZIP-TEST) has its rules written but is not built before the freeze (one to two days of work and data risk), so it is not scored: the section's intro names it and it goes on the Next steps page (Jacob). The supply curve, the forecast band test and the Terner comparison are pre-registered too, but choose a method or give a benchmark rather than pass or fail the model, so the section names them and their notebooks instead of scoring them. The section "Consistency" is renamed to its question, "Is every number on the site supported by a notebook or the model?", and the tab opens with the three questions. The section "Blind test preset", which held the arithmetic checks behind the blind test and leaving one precedent out, is folded into Model as two groups, so the only blind-test row a reader sees is the real result (Jacob).
+- **First results:** leave one precedent out passes, narrowly (3 of 4 within a factor of two, 3 of 4 inside the range); the blind test waits on the counts.
+- **What changed in the numbers:** none.
+- **Where:** `tests/test_predictions.py`, `config/audit.yaml`.
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
