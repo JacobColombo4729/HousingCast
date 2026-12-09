@@ -246,6 +246,45 @@ hypotheses:
       less than a full first year and this prediction runs high. That is recorded here before the data, and the
       prediction is not changed for it. Guest houses built after January 1, 2025 need a deed restriction (R89).
     tier: Core
+    confirmed: >-
+      Jack confirmed this entry in writing on 2026-12-08 (email), as committed at 401d503, without reading the
+      prediction or pass fields, after Jacob's answers to his questions (reply 2026-12-09): the uptake rate and
+      Scottsdale's 89,425 homes are on the same basis (ACS B25024 one-unit detached plus attached, notebooks 3 and 6);
+      the R87 to R89 check does not change the prediction, the pass range, the counting rule or the measure, and is
+      done by Jacob before the result is written up; his confirmation covers the prediction and pass fields as
+      committed. Nothing in the fields above was changed after the commit.
+    after_confirmation: >-
+      Recorded on 2026-12-09, before any 2025 row is opened. (1) Ordinance 4652 (case 4-TA-2024) was approved by the
+      City Council 7-0 on November 25, 2024, and HB 2720 allows ADUs from January 1, 2025 in any city that missed
+      that date; Ordinance 4687 (September 30, 2025) amended those rules for HB 2928. So ADUs were most likely
+      allowed for all of 2025 and the September 30 caveat above most likely does not apply; it stays as written and
+      the result's write-up says so. (2) Two cases the counting rule did not name, decided before the data: a permit
+      with REFUND status and an issue date counts (the rule decides by type and issue date, not status), and the
+      result is also reported without REFUND permits; the SFR-DETACH STRUCTURE check includes every type whose name
+      starts with it (GREEN, MCD, MULTI-LEVELS), each named, and never enters the result.
+    disclosure: >-
+      From Jack, 2026-12-08: earlier in the project his AI assistant read the draft predictions, including the
+      prediction, from Jacob's email of December 3 or 4; it has seen no counts. Jack did the counting himself. The
+      assistant found the table and read only its field list and permit-type names (confirming the six types, no
+      new ADU, guest-house or casita types, and the field names), ran only test queries built to return zero rows,
+      and wrote the count queries below, which Jack ran. Each counts permits by type and status for one year's issue
+      dates, so no raw file was downloaded and no owner names or addresses were handled. The table has no
+      description field and no field marking revisions, re-issues or supplements, so none were removed; no permit
+      number appears twice in 2022-2024. ACCESSORY DWELLING UNIT returned no permits in 2022-2024 (0), consistent
+      with R87.
+    queries:
+      "2022": "https://maps.scottsdaleaz.gov/arcgis/rest/services/OpenData_Tabular/MapServer/12/query?f=pjson&where=IssueDate%20%3E%3D%20DATE%20'2022-01-01'%20AND%20IssueDate%20%3C%20DATE%20'2023-01-01'%20AND%20PermitType%20IN%20('ACCESSORY%20DWELLING%20UNIT'%2C'GUEST%20HOUSE'%2C'GUEST%20HOUSE%20-%20FAX%20PERMIT'%2C'GUEST%20HOUSE%20-%20STD%20PLAN'%2C'GUEST%20HOUSE%20GREEN'%2C'GUEST%20HOUSE%20MCD'%2C'POOL%20HOUSE'%2C'SFR-DETACH%20STRUCTURE')&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22permit_id%22%2C%22outStatisticFieldName%22%3A%22permits%22%7D%5D&groupByFieldsForStatistics=PermitType,PermitStatus&orderByFields=PermitType"
+      "2023": "https://maps.scottsdaleaz.gov/arcgis/rest/services/OpenData_Tabular/MapServer/12/query?f=pjson&where=IssueDate%20%3E%3D%20DATE%20'2024-01-01'%20AND%20IssueDate%20%3C%20DATE%20'2024-01-01'%20AND%20PermitType%20IN%20('ACCESSORY%20DWELLING%20UNIT'%2C'GUEST%20HOUSE'%2C'GUEST%20HOUSE%20-%20FAX%20PERMIT'%2C'GUEST%20HOUSE%20-%20STD%20PLAN'%2C'GUEST%20HOUSE%20GREEN'%2C'GUEST%20HOUSE%20MCD'%2C'POOL%20HOUSE'%2C'SFR-DETACH%20STRUCTURE')&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22permit_id%22%2C%22outStatisticFieldName%22%3A%22permits%22%7D%5D&groupByFieldsForStatistics=PermitType,PermitStatus&orderByFields=PermitType"
+      "2024": "https://maps.scottsdaleaz.gov/arcgis/rest/services/OpenData_Tabular/MapServer/12/query?f=pjson&where=IssueDate%20%3E%3D%20DATE%20'2024-01-01'%20AND%20IssueDate%20%3C%20DATE%20'2025-01-01'%20AND%20PermitType%20IN%20('ACCESSORY%20DWELLING%20UNIT'%2C'GUEST%20HOUSE'%2C'GUEST%20HOUSE%20-%20FAX%20PERMIT'%2C'GUEST%20HOUSE%20-%20STD%20PLAN'%2C'GUEST%20HOUSE%20GREEN'%2C'GUEST%20HOUSE%20MCD'%2C'POOL%20HOUSE'%2C'SFR-DETACH%20STRUCTURE')&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22permit_id%22%2C%22outStatisticFieldName%22%3A%22permits%22%7D%5D&groupByFieldsForStatistics=PermitType,PermitStatus&orderByFields=PermitType"
+      duplicates_2022_2024: "https://maps.scottsdaleaz.gov/arcgis/rest/services/OpenData_Tabular/MapServer/12/query?f=pjson&where=IssueDate%20%3E%3D%20DATE%20'2022-01-01'%20AND%20IssueDate%20%3C%20DATE%20'2025-01-01'%20AND%20PermitType%20IN%20('ACCESSORY%20DWELLING%20UNIT'%2C'GUEST%20HOUSE'%2C'GUEST%20HOUSE%20-%20FAX%20PERMIT'%2C'GUEST%20HOUSE%20-%20STD%20PLAN'%2C'GUEST%20HOUSE%20GREEN'%2C'GUEST%20HOUSE%20MCD'%2C'POOL%20HOUSE'%2C'SFR-DETACH%20STRUCTURE')&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22permit_id%22%2C%22outStatisticFieldName%22%3A%22permits%22%7D%5D&groupByFieldsForStatistics=PermitNumber&orderByFields=permits%20DESC&resultRecordCount=5"
+      sfr_detach_variants_2022_2024: "https://maps.scottsdaleaz.gov/arcgis/rest/services/OpenData_Tabular/MapServer/12/query?f=pjson&where=IssueDate%20%3E%3D%20DATE%20%272022-01-01%27%20AND%20IssueDate%20%3C%20DATE%20%272025-01-01%27%20AND%20PermitType%20LIKE%20%27SFR-DETACH%20STRUCTURE%25%27&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22permit_id%22%2C%22outStatisticFieldName%22%3A%22permits%22%7D%5D&groupByFieldsForStatistics=PermitType&orderByFields=PermitType"
+      "2025": "https://maps.scottsdaleaz.gov/arcgis/rest/services/OpenData_Tabular/MapServer/12/query?f=pjson&where=IssueDate%20%3E%3D%20DATE%20%272025-01-01%27%20AND%20IssueDate%20%3C%20DATE%20%272026-01-01%27%20AND%20%28PermitType%20IN%20%28%27ACCESSORY%20DWELLING%20UNIT%27%2C%27GUEST%20HOUSE%27%2C%27GUEST%20HOUSE%20-%20FAX%20PERMIT%27%2C%27GUEST%20HOUSE%20-%20STD%20PLAN%27%2C%27GUEST%20HOUSE%20GREEN%27%2C%27GUEST%20HOUSE%20MCD%27%2C%27POOL%20HOUSE%27%29%20OR%20PermitType%20LIKE%20%27SFR-DETACH%20STRUCTURE%25%27%20OR%20PermitType%20LIKE%20%27%25ACCESSORY%20DWELLING%25%27%20OR%20PermitType%20LIKE%20%27%25GUEST%20HOUSE%25%27%20OR%20PermitType%20LIKE%20%27%25CASITA%25%27%29&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22permit_id%22%2C%22outStatisticFieldName%22%3A%22permits%22%7D%5D&groupByFieldsForStatistics=PermitType%2CPermitStatus&orderByFields=PermitType"
+      "2026_to_date": "https://maps.scottsdaleaz.gov/arcgis/rest/services/OpenData_Tabular/MapServer/12/query?f=pjson&where=IssueDate%20%3E%3D%20DATE%20%272026-01-01%27%20AND%20%28PermitType%20IN%20%28%27ACCESSORY%20DWELLING%20UNIT%27%2C%27GUEST%20HOUSE%27%2C%27GUEST%20HOUSE%20-%20FAX%20PERMIT%27%2C%27GUEST%20HOUSE%20-%20STD%20PLAN%27%2C%27GUEST%20HOUSE%20GREEN%27%2C%27GUEST%20HOUSE%20MCD%27%2C%27POOL%20HOUSE%27%29%20OR%20PermitType%20LIKE%20%27SFR-DETACH%20STRUCTURE%25%27%20OR%20PermitType%20LIKE%20%27%25ACCESSORY%20DWELLING%25%27%20OR%20PermitType%20LIKE%20%27%25GUEST%20HOUSE%25%27%20OR%20PermitType%20LIKE%20%27%25CASITA%25%27%29&outStatistics=%5B%7B%22statisticType%22%3A%22count%22%2C%22onStatisticField%22%3A%22permit_id%22%2C%22outStatisticFieldName%22%3A%22permits%22%7D%5D&groupByFieldsForStatistics=PermitType%2CPermitStatus&orderByFields=PermitType"
+    queries_note: >-
+      The 2022-2024 queries are Jack's, as run. The 2025 and 2026 queries are fixed here before anyone opens them:
+      Jack's with the dates changed, the SFR-DETACH STRUCTURE check widened to its variants, and every type whose
+      name contains ACCESSORY DWELLING, GUEST HOUSE or CASITA (the counting rule's catch for new types) returned so
+      it can be named. Counts go in config/blind/scottsdale_counts.csv, a row a year.
 
   ZIP-TEST:
     claim: >-
