@@ -29,10 +29,10 @@ const POLICY = (function(){
   // labelled national data only. This is the one switch: change it here to show them again.
   const VERDICTS = f => READY.has(f);
   const verdicts = () => !!st() && VERDICTS(st().fips);
-  const STATUS = {ready: ["Full model", "var(--accent)", ""],
+  const STATUS = {ready: ["State and local data", "var(--accent)", ""],
                   rough: ["National data",  "color-mix(in srgb, var(--accent) 22%, var(--surface))", "color:var(--ink)"],
                   none: ["Forecast only", "var(--role-none)", "color:var(--ink-2)"]};
-  // Arizona has the full model; every other state runs on national data (New Mexico's files ship with the repository, D-169).
+  // Arizona has state and local data; every other state runs on national data (New Mexico's files ship with the repository, D-169).
   const shade = f => kind(f);
   const pill = (f, short) => { const [t, bg, extra] = STATUS[shade(f)]; return `<span class="pill" style="background:${bg};${extra}">${short ? t.split(":")[0] : t}</span>`; };
   /** Load a rough state's two files (its map and baseline, its scenario results), then call done(ok). */
@@ -286,8 +286,8 @@ const POLICY = (function(){
   /** Write the tab's page structure (state picker, state bar, year buttons, map, this-year panel, county table). */
   function shell(){
     // Arizona first, highlighted; every other state runs from national data only.
-    const opt = s => `<option value="${s.fips}"${READY.has(s.fips)?' style="background:color-mix(in srgb, var(--accent) 14%, var(--surface));font-weight:600"':""}>${s.name}${READY.has(s.fips)?" · full model":ROUGH[s.fips]?" · national data":""}</option>`;
-    const stateOpts = `<optgroup label="Full model: state law and local data">${US_LIST.filter(s=>shade(s.fips)==="ready").map(opt).join("")}</optgroup>`+
+    const opt = s => `<option value="${s.fips}"${READY.has(s.fips)?' style="background:color-mix(in srgb, var(--accent) 14%, var(--surface));font-weight:600"':""}>${s.name}${READY.has(s.fips)?" · state and local data":ROUGH[s.fips]?" · national data":""}</option>`;
+    const stateOpts = `<optgroup label="State and local data">${US_LIST.filter(s=>shade(s.fips)==="ready").map(opt).join("")}</optgroup>`+
       `<optgroup label="National data">${US_LIST.filter(s=>!READY.has(s.fips)).map(opt).join("")}</optgroup>`;
     document.getElementById("tab-policy").innerHTML = `
 <div class="wrap" style="padding-top:22px">
@@ -929,7 +929,7 @@ const POLICY = (function(){
   function drawThisYear(){
     if(year===FIVE){ const D=st(), [lo,hi]=M.stateBaseRange(), el=document.getElementById("thisyear");
       el.innerHTML = `<div class="kicker">Five years</div><div class="yr">${O}-${END}</div>
-        <span class="chap" style="background:rgba(44,123,182,.12);color:#2c6fa3">${kind(D.fips)==="rough"?"Forecast, national data":"Forecast, full model"}</span>
+        <span class="chap" style="background:rgba(44,123,182,.12);color:#2c6fa3">${kind(D.fips)==="rough"?"Forecast, national data":"Forecast, state and local data"}</span>
         <dl><dt>${esc(D.name)}, housing units permitted, five years</dt><dd>${fmt0(r50(d3.sum(M.fut(), M.stateBaseline)))}</dd><dt>A year, on average</dt><dd>${fmt0(r50(M.stateBaseLevel()))}</dd><dt>Range for a typical year</dt><dd>${fmt0(r50(lo))} to ${fmt0(r50(hi))}</dd></dl>
         <p class="foot">Pick a year above to see one year at a time. What each reform would add: the policy scenario menu, the <a href="#research/results">Research tab</a>, or click a county.</p><div id="statesum">${stateSummary()}</div>${lawAndHow()}`;
       return; }
@@ -981,11 +981,11 @@ const POLICY = (function(){
   const reformCells = c => REFORMS.map(([k])=>{ const v=countyValue(c,k); return `<td class="n">${v!=null?"+"+fmt0(r50(v)):"–"}</td>`; }).join("");
   let countiesOpen = null;   // the state whose full county list is open; otherwise the top five are shown
   function drawCountyInfo(){
-    const D=st(), el=document.getElementById("countyinfo"), yrs=`${O}-${END}`, has=verdicts() && !!(window.SCENARIOS && window.SCENARIOS.states[D.fips]);
+    const D=st(), el=document.getElementById("countyinfo"), yrs=`${O}-${END}`, has=!!stateResults(), rough=has && !verdicts();   // every state with results shows the reforms; national-data states say so
     const head = `<th class="n">Current law, a year</th>`+(has?REFORMS.map(([,n,col])=>`<th class="n" style="color:var(${col})">${n}, 5 yrs</th>`).join(""):"");
     if(!selCounty){
       const all = M.COUNTY_IDS.filter(inMetro).sort((a,b)=>M.baseLevel(b)-M.baseLevel(a)), open = countiesOpen===D.fips, rows = open ? all : all.slice(0,5);
-      el.innerHTML = `<h3>${metroSel==="all" ? "All counties" : METRO[metroSel]}</h3><p class="sub">Housing units permitted a year under current law, ${yrs} ${REAL}${has?`, and the added units permitted over five years under each of the challenge's reforms (the simulation's middle; the model's results, compared one at a time and not to be added; they follow the dials below)`:""}. Click a county on the map for detail.</p>
+      el.innerHTML = `<h3>${metroSel==="all" ? "All counties" : METRO[metroSel]}</h3><p class="sub">Housing units permitted a year under current law, ${yrs} ${REAL}${has?`, and the added units permitted over five years under each of the challenge's reforms (the simulation's middle; the model's results, compared one at a time and not to be added; they follow the dials below)`:""}.${rough?" National data only: this state's housing laws are not included, so where they already allow a reform the result is likely too high.":""} Click a county on the map for detail.</p>
         <div class="tablewrap"><table><thead><tr><th>County</th>${head}</tr></thead><tbody>${rows.map(c=>`<tr><td>${D.counties[c].name}</td><td class="n">${fmt0(r50(M.baseLevel(c)))}</td>${has?reformCells(c):""}</tr>`).join("")}</tbody></table></div>`+
         (all.length>5 ? `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost small" id="countiesmore">${open ? "Show the top five" : `Show all ${all.length} counties`}</button></div>` : "")+
         (D.balance_of_state.some(v=>v>0) ? `<p class="foot">Some counties do not report to the Census; their permits are in its "balance of state" estimate, included in the statewide figures but not in this table.</p>` : "");
@@ -997,7 +997,7 @@ const POLICY = (function(){
     const places = M.PLACES.filter(p=>p.county===selCounty).sort((a,b)=>M.placeBaseLevel(b)-M.placeBaseLevel(a)).slice(0,8);
     el.innerHTML = `<div class="kicker">County detail</div><h3 style="font-size:24px">${C0.name} County</h3>
       <p class="sub">${fmt0(C0.sf_homes)} single-family homes · median home value ${C0.median_value?"$"+fmt0(C0.median_value):"–"} · current law about ${fmt0(r50(M.baseLevel(selCounty)))} housing units permitted a year</p>
-      ${m && verdicts() ? `<div class="grid cols3" style="margin:10px 0">${REFORMS.map(([k,n,col])=>`<div class="card" style="border-top:4px solid var(${col});padding:10px 14px"><div class="kicker">${n}</div><div style="font-family:var(--serif);font-size:26px;font-weight:700;color:var(${col})">+${fmt0(r50(countyValue(selCounty,k)))}</div><p class="sub" style="margin:0">added units permitted, ${yrs}${!atDefaults({fee_homes:"fee",mid_homes:"mid",adu_homes:"adu"}[k])?" (as proposed)":""}</p></div>`).join("")}</div>
+      ${m && stateResults() ? `<div class="grid cols3" style="margin:10px 0">${REFORMS.map(([k,n,col])=>`<div class="card" style="border-top:4px solid var(${col});padding:10px 14px"><div class="kicker">${n}</div><div style="font-family:var(--serif);font-size:26px;font-weight:700;color:var(${col})">+${fmt0(r50(countyValue(selCounty,k)))}</div><p class="sub" style="margin:0">added units permitted, ${yrs}${!atDefaults({fee_homes:"fee",mid_homes:"mid",adu_homes:"adu"}[k])?" (as proposed)":""}</p></div>`).join("")}</div>
         ${READY.has(D.fips) ? `<p><a class="btn ghost small" href="#project/${D.fips}/${selCounty}">Typical project, line by line</a></p>` : ""}` : ""}
       <div class="tablewrap"><table><thead><tr><th>Place</th><th class="n">Permits ${LAST_HIST}</th><th class="n">Current law, a year</th></tr></thead><tbody>${places.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${fmt0(p.permits[M.yi(LAST_HIST)])}</td><td class="n">${fmt0(r50(M.placeBaseLevel(p)))}</td></tr>`).join("")}</tbody></table></div>
       <button class="btn ghost" id="allc" style="margin-top:10px">All counties</button>`;
@@ -1059,7 +1059,7 @@ const POLICY = (function(){
       : group.length === 2 ? `${SHORT[group[0]][0].toUpperCase()+SHORT[group[0]].slice(1)} and ${SHORT[group[1]]} add about as many housing units as each other${behind.length ? `, well ahead of ${behind.map(k=>SHORT[k]).join(" and ")}` : ""}`
       : "No reform clearly adds the most housing units";
     const fee = by.fee && feeNetMiddle(S, by.fee), payers = keys.filter(k=>by[k].net_per_extra_home < 0);
-    return `<p><b>Full model: state and local data.</b> Besides the national data, ${esc(nameOf(f))}'s model includes its current housing laws (HB 2720, HB 2721 and HB 2928), city fee schedules, land sales and tax rules. Across ${fmt0(S.simulation.runs)} simulated runs, ${lead.charAt(0).toLowerCase()+lead.slice(1)}.${fee > 0 ? ` The fee cut forgoes about $${(fee/1e6).toFixed(1)} million of city fees per added unit${payers.length ? ", while the zoning reforms pay the public back" : ""}.` : ""} <a href="#research">Read the research</a></p>`;
+    return `<p><b>State and local data.</b> Besides the national data, ${esc(nameOf(f))}'s model includes its current housing laws (HB 2720, HB 2721 and HB 2928), city fee schedules, land sales and tax rules. Across ${fmt0(S.simulation.runs)} simulated runs, ${lead.charAt(0).toLowerCase()+lead.slice(1)}.${fee > 0 ? ` The fee cut forgoes about $${(fee/1e6).toFixed(1)} million of city fees per added unit${payers.length ? ", while the zoning reforms pay the public back" : ""}.` : ""}</p>`;
   }
   function drawStateInfo(f){
     usPaths.classed("sel",d=>d.id===f).filter(d=>d.id===f).raise();

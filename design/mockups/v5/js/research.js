@@ -461,7 +461,7 @@ function buildPaper(){
   PAPER_NAV.forEach(([id])=>{ const e=document.getElementById(id); if(e) io.observe(e); });
 }
 
-/** Appendix E: every source, for Arizona (full model) or the national-data states,
+/** Appendix E: every source, for Arizona (state and local data) or the national-data states,
  *  as a short summary that opens to the full grouped list. view is "az" or "national". */
 function drawSourcesAppendix(view, open, id="srcapp"){
   const el=document.getElementById(id); if(!el) return;
