@@ -35,6 +35,8 @@ Terms (effective October 8, 2025) likewise assign to the user any rights Anthrop
 Either way, the generated code can be submitted and released under this repository's Apache License
 2.0. We remain responsible for understanding, testing and securing all the code we submit.
 
+**The blind test.** For the Scottsdale blind test (`config/preregistration.yaml`, BLIND-SCOTTSDALE), a team member counted permits with help from his own AI assistant, which found the city's open-data table, read its field list and permit-type names, and wrote the count queries he ran. The queries that decide the result were fixed in the pre-registered entry before anyone opened the 2025 records, and the entry's disclosure line records what the assistant saw.
+
 # Pretrained Models, Weights, and Embeddings
 
 | Model / asset | Source | License / terms | Restrictions |
@@ -59,13 +61,13 @@ Building the data (`bash scripts/get_data.sh`) downloads free public files; no a
 | openpyxl 3.1.5 | MIT | runtime (data reading) | ok |
 | ipykernel 7.3.0 | BSD-3-Clause | dev (runs the notebooks) | ok |
 | ruff 0.17.5 | MIT | dev (style checks) | ok |
-| mini-racer 0.14.1 | ISC (bundles V8, BSD-3-Clause, and ICU data, Unicode License) | dev (runs the Simulator dial tests) | ok |
+| mini-racer 0.14.1 | ISC (bundles V8, BSD-3-Clause, and ICU data, Unicode License) | dev only (runs the Simulator dial tests; never installed to use the tool) | ok. GitHub's SBOM scan labels it "ISC AND IPL-1.0". The package declares ISC, and its only licence file is the ISC text; the IPL label most likely comes from the scan reading the upstream project, which bundles V8 and ICU. It is not distributed with HousingCast. |
 | matplotlib 3.10.9 | Matplotlib licence (PSF-based) | dev (notebook figures) | flagged, resolved: see below |
 | d3 7.9.0 | ISC | runtime (dashboard, vendored) | ok |
 | topojson-client 3.1.0 | ISC | runtime (dashboard, vendored) | ok |
 | us-atlas 3.0.1 | ISC | runtime (map boundaries, downloaded) | ok |
 
-Every package `requirements.txt` installs, 41 with their own dependencies, is under MIT, BSD, ISC, Apache-2.0 or PSF terms; five (ptyprocess, setuptools, exceptiongroup, prompt_toolkit, wcwidth) leave the licence field blank or "UNKNOWN" but declare ISC, MIT or BSD in their classifiers.
+GitHub's SBOM export (`SBOM.json`) labels mini-racer "ISC AND IPL-1.0"; see its row above. Every package `requirements.txt` installs, 41 with their own dependencies, is under MIT, BSD, ISC, Apache-2.0 or PSF terms; five (ptyprocess, setuptools, exceptiongroup, prompt_toolkit, wcwidth) leave the licence field blank or "UNKNOWN" but declare ISC, MIT or BSD in their classifiers.
 
 **Flagged and resolved: matplotlib (added December 3, 2026).** The notebooks' figures are drawn with matplotlib, which is used only in `notebooks/`, `src/housing_model/figures.py` and `scripts/run_notebooks.py`, never by the model or the dashboard. Its licence is matplotlib's own, based on the Python Software Foundation licence: permissive and BSD-compatible, though not listed by name by the OSI. Its dependencies (contourpy, cycler, kiwisolver: BSD; fonttools, pyparsing: MIT; pillow: MIT-CMU; packaging, python-dateutil: Apache-2.0 or BSD) are permissive. Matplotlib ships fonts under other terms, including STIX (SIL Open Font License 1.1) and Computer Modern; the figures set DejaVu Sans only (Bitstream Vera licence, permissive), and no font file is copied into this repository. The SBOM exported on December 9, 2026 (`SBOM.json`) includes it.
 
