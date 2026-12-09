@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="576pt" height="244.8pt" viewBox="0 0 576 244.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 244.8 
+L 576 244.8 
+L 576 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 115.2 205.632 
+L 558.72 205.632 
+L 558.72 48.96 
+L 115.2 48.96 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 129.984 205.632 
+L 129.984 48.96 
+" clip-path="url(#pbe6cff0b5c)" style="fill: none; stroke: #e2ddd2; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4a4740" x="129.984" y="216.730437" transform="rotate(-0 129.984 216.730437)">$0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 203.904 205.632 
+L 203.904 48.96 
+" clip-path="url(#pbe6cff0b5c)" style="fill: none; stroke: #e2ddd2; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4a4740" x="203.904" y="216.730437" transform="rotate(-0 203.904 216.730437)">$0.5m</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 277.824 205.632 
+L 277.824 48.96 
+" clip-path="url(#pbe6cff0b5c)" style="fill: none; stroke: #e2ddd2; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4a4740" x="277.824" y="216.730437" transform="rotate(-0 277.824 216.730437)">$1.0m</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 351.744 205.632 
+L 351.744 48.96 
+" clip-path="url(#pbe6cff0b5c)" style="fill: none; stroke: #e2ddd2; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4a4740" x="351.744" y="216.730437" transform="rotate(-0 351.744 216.730437)">$1.5m</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 425.664 205.632 
+L 425.664 48.96 
+" clip-path="url(#pbe6cff0b5c)" style="fill: none; stroke: #e2ddd2; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4a4740" x="425.664" y="216.730437" transform="rotate(-0 425.664 216.730437)">$2.0m</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 499.584 205.632 
+L 499.584 48.96 
+" clip-path="url(#pbe6cff0b5c)" style="fill: none; stroke: #e2ddd2; stroke-linecap: round"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4a4740" x="499.584" y="216.730437" transform="rotate(-0 499.584 216.730437)">$2.5m</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4a4740" x="336.96" y="230.408562" transform="rotate(-0 336.96 230.408562)">city fees forgone per added unit, net of what the added units pay back in five years</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_13"/>
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #4a4740" x="111.7" y="74.123582" transform="rotate(-0 111.7 74.123582)">Fee cut by half</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_14"/>
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #4a4740" x="111.7" y="131.095219" transform="rotate(-0 111.7 131.095219)">2 to 6 units per lot</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_15"/>
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #4a4740" x="111.7" y="188.066855" transform="rotate(-0 111.7 188.066855)">ADU on every lot</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 129.984 56.081455 
+L 306.679647 56.081455 
+L 306.679647 84.567273 
+L 129.984 84.567273 
+z
+" clip-path="url(#pbe6cff0b5c)" style="fill: #0891b2"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 129.984 113.053091 
+L 126.984412 113.053091 
+L 126.984412 141.538909 
+L 129.984 141.538909 
+z
+" clip-path="url(#pbe6cff0b5c)" style="fill: #15803d"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 129.984 170.024727 
+L 128.69164 170.024727 
+L 128.69164 198.510545 
+L 129.984 198.510545 
+z
+" clip-path="url(#pbe6cff0b5c)" style="fill: #c2410c"/>
+   </g>
+   <g id="line2d_16">
+    <path d="M 255.869352 70.324364 
+L 430.717294 70.324364 
+" clip-path="url(#pbe6cff0b5c)" style="fill: none; stroke: #1b1a17; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_17">
+    <path d="M 255.869352 64.6272 
+L 255.869352 76.021527 
+" clip-path="url(#pbe6cff0b5c)" style="fill: none; stroke: #1b1a17; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_18">
+    <path d="M 430.717294 64.6272 
+L 430.717294 76.021527 
+" clip-path="url(#pbe6cff0b5c)" style="fill: none; stroke: #1b1a17; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_19">
+    <path d="M 129.984 205.632 
+L 129.984 48.96 
+" clip-path="url(#pbe6cff0b5c)" style="fill: none; stroke: #4a4740; stroke-linecap: round"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 115.2 205.632 
+L 115.2 48.96 
+" style="fill: none; stroke: #e2ddd2; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 115.2 205.632 
+L 558.72 205.632 
+" style="fill: none; stroke: #e2ddd2; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #1b1a17" transform="translate(438.109294 62.72977)">$1.20 million forgone</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #1b1a17" transform="translate(438.109294 72.807801)">80% range $851,000</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; fill: #1b1a17" transform="translate(438.109294 82.885832)">to $2.03 million</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1b1a17" x="137.376" y="129.779437" transform="rotate(-0 137.376 129.779437)">pays back $20,300</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1b1a17" x="137.376" y="186.751074" transform="rotate(-0 137.376 186.751074)">pays back $8,700</text>
+   </g>
+  </g>
+  <g id="text_14">
+   <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1b1a17" x="11.52" y="17.221969" transform="rotate(-0 11.52 17.221969)">The fee cut forgoes about $1.2 million of city fees per added unit</text>
+  </g>
+  <g id="text_15">
+   <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #4a4740" x="11.52" y="30.854437" transform="rotate(-0 11.52 30.854437)">Arizona, 2026-2030 · most of the cut goes to units built anyway; the zoning reforms pay the public back</text>
+  </g>
+  <g id="text_16">
+   <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #7a766c" x="11.52" y="238.24025" transform="rotate(-0 11.52 238.24025)">Source: HousingCast model, notebooks 12 (sections 6 and 6a) and 22</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pbe6cff0b5c">
+   <rect x="115.2" y="48.96" width="443.52" height="156.672"/>
+  </clipPath>
+ </defs>
+</svg>

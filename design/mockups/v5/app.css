@@ -376,6 +376,7 @@ a.tile{text-decoration:none;color:var(--ink)} a.tile:hover{box-shadow:0 0 0 2px 
 .tnote{font-size:12.5px;color:var(--ink-2);margin:6px 0 14px}
 .fig{margin:16px 0 18px}
 .fig svg{width:100%;height:auto}
+.r2-fig img{display:block;width:100%;height:auto;border-radius:8px;background:#fff}
 .fig figcaption,.figcap{font-size:13.5px;color:var(--ink-2);margin-top:6px}
 .sec-status{font-family:var(--sans,inherit);font-size:11px;font-weight:600;letter-spacing:.02em;padding:2px 8px;border-radius:999px;white-space:nowrap}
 .st-done{background:#dcefe2;color:#225c34}

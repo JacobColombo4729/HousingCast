@@ -49,7 +49,7 @@ new MutationObserver(ms=>ms.forEach(m=>{ if(m.type==="characterData") stripDRefs
 
 // --- Router: show the tab named in the URL (#tab/sub) ---
 // Each tab is drawn the first time it is opened, so the page starts quickly.
-const TABS = ["home","research","policy","project","audit","evidence","about"];
+const TABS = ["home","research","research2","policy","project","audit","evidence","about"];
 const RENDERED = {}, RENDER = {};
 let currentTab = null;
 /** Show the tab in location.hash, render it the first time, and pass any sub-path to its _sub handler. */

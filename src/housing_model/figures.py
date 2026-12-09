@@ -10,6 +10,9 @@ readers and against the white surface; the orange and green pair is close for de
 figure that shows both labels its series directly or in a legend, never by colour alone.
 """
 
+import json
+from pathlib import Path
+
 import matplotlib as mpl
 
 # Text and lines (the dashboard's ink, second ink, muted text and rule colours).
@@ -25,6 +28,8 @@ REFORM_LABEL = {"fee": "Fee cut by half", "mid": "2 to 6 units per lot", "adu": 
 SERIES = ["#0891b2", "#c2410c", "#15803d", "#7c3aed", "#be185d"]
 # One hue, light to dark, for magnitude (counties shaded by a value).
 SEQUENTIAL = ["#dbeafe", "#93c5fd", "#3b82f6", "#1d4ed8", "#1e3a8a"]
+# Where save() writes: the dashboard's figures folder, which the Research 2 tab shows as is.
+SITE_FIGURES = Path(__file__).resolve().parents[2] / "design" / "mockups" / "v5" / "figures"
 
 
 def style():
@@ -64,6 +69,8 @@ def style():
         "legend.frameon": False,
         "legend.fontsize": 9,
         "patch.linewidth": 0,
+        "svg.hashsalt": "housingcast",   # the same figure saves to the same file, so reruns change nothing
+        "svg.fonttype": "none",          # text stays text in the SVG, sharp and searchable
     })
 
 
@@ -91,3 +98,62 @@ def finish(fig, title, subtitle=None, source=None):
         fig.text(0.02, 0.02, "Source: " + source, ha="left", va="bottom", fontsize=8, color=MUTED)
     fig.subplots_adjust(top=top, bottom=bottom, left=0.10, right=0.97)
     return fig
+
+
+def save(fig, name, folder=None):
+    """Save a figure as an SVG for the site's Research 2 tab, the same bytes every run of the same figure.
+
+    Args:
+        fig: The matplotlib figure, after finish().
+        name: The file name without extension, e.g. "r2_added_units".
+        folder: Where to write (default: SITE_FIGURES).
+
+    Returns:
+        The path written.
+    """
+    out = Path(folder) if folder else SITE_FIGURES
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"{name}.svg"
+    fig.savefig(path, format="svg", metadata={"Date": None, "Creator": None})
+    return path
+
+
+def county_shapes(path, state_fips):
+    """Read the county outlines of one state from a us-atlas TopoJSON file, as rings of longitude and latitude.
+
+    TopoJSON stores shared borders once, as arcs of whole-number steps; each ring lists its arcs by index
+    (a negative index, ~i, means arc i reversed). This decodes them without a mapping library.
+
+    Args:
+        path: The counties TopoJSON file (data/raw/us_atlas/counties-10m.json).
+        state_fips: The state's two-digit FIPS code, e.g. "04".
+
+    Returns:
+        A dict of five-digit county FIPS to a list of rings, each a list of (longitude, latitude) points.
+    """
+    topo = json.loads(Path(path).read_text())
+    (sx, sy), (tx, ty) = topo["transform"]["scale"], topo["transform"]["translate"]
+    arcs = []
+    for arc in topo["arcs"]:
+        x = y = 0
+        points = []
+        for dx, dy in arc:
+            x, y = x + dx, y + dy
+            points.append((x * sx + tx, y * sy + ty))
+        arcs.append(points)
+    shapes = {}
+    for geometry in topo["objects"]["counties"]["geometries"]:
+        fips = str(geometry.get("id", ""))
+        if not fips.startswith(state_fips):
+            continue
+        polygons = geometry["arcs"] if geometry["type"] == "MultiPolygon" else [geometry["arcs"]]
+        rings = []
+        for polygon in polygons:
+            for ring in polygon:
+                points = []
+                for index in ring:
+                    piece = arcs[index] if index >= 0 else arcs[~index][::-1]
+                    points.extend(piece if not points else piece[1:])
+                rings.append(points)
+        shapes[fips] = rings
+    return shapes
