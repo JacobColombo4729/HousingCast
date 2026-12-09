@@ -15,11 +15,11 @@ What the organizers' starter template adds beyond these documents is tracked sep
 
 | Status | Gates | Required | Scored | Guidance | Process | Total |
 |---|---|---|---|---|---|---|
-| Not met | 0 | 1 | 4 | 0 | 0 | 5 |
-| Not started | 0 | 7 | 0 | 2 | 2 | 11 |
-| To confirm | 0 | 10 | 0 | 0 | 0 | 10 |
-| Partly met | 0 | 15 | 17 | 5 | 1 | 38 |
-| Met | 8 | 21 | 8 | 4 | 0 | 41 |
+| Not met | 0 | 0 | 4 | 0 | 0 | 4 |
+| Not started | 0 | 6 | 0 | 2 | 2 | 10 |
+| To confirm | 0 | 11 | 0 | 0 | 0 | 11 |
+| Partly met | 0 | 13 | 15 | 5 | 0 | 33 |
+| Met | 8 | 24 | 10 | 4 | 1 | 47 |
 | n/a | 0 | 3 | 1 | 1 | 4 | 9 |
 | **All** | | | | | | **114** |
 
@@ -102,13 +102,13 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | AVOID-2 | Machine learning approaches are welcome, but only if they include meaningful interpretability and explainability components. | handbook p.2 (What to Avoid) | required | Partly met | agent, human | D-052: simple supervised models whose effects can be read directly; no unsupervised ML. |
 | AVOID-3 | Tools that rely on paid licenses, proprietary APIs, or closed-source dependencies are eligible only if there is a clear path to continued access to the data, and the data can be made available to end users for free. | handbook p.2 (What to Avoid); rules §7b.iii | required | Met | ci, agent | Target is zero such dependencies (D-051). CI licence allowlist to enforce. |
 | AVOID-4 | We prefer tools that present results as estimates, ranges, or sensitivity analyses rather than single-point forecasts that claim precision. | handbook p.2 (What to Avoid) | guidance | Met | ci, agent | Every reform has a low, middle and high (10th to 90th percentile of 10,000 runs), and the baseline a five-year range (CI). |
-| AVOID-5 | Code that the Team cannot explain, that lacks tests of its core logic, or that ships with unaddressed security findings will not score well. | handbook p.2 (What to Avoid) | required | Partly met | ci, agent, human | Applies to all AI-assisted code; the in-tool AI was removed (D-123). The server and the model are tested; the dashboard data build and the page scripts are not yet. Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
+| AVOID-5 | Code that the Team cannot explain, that lacks tests of its core logic, or that ships with unaddressed security findings will not score well. | handbook p.2 (What to Avoid) | required | Partly met | ci, agent, human | Applies to all AI-assisted code; the in-tool AI was removed (D-123). The server, the model and the dashboard data build's helpers are tested, and the page's dial arithmetic runs in tests (test_dials); the page scripts' drawing code is not unit-tested. Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
 
 ## Data
 
 | ID | Quote | Source | Kind | Status (ours) | Check (ours) | Notes (ours) |
 |---|---|---|---|---|---|---|
-| DATA-1 | Your Submission must not include large source datasets. Instead, Submissions must include an automated data acquisition process that retrieves all required datasets from their authoritative source and reproduces the analysis environment with minimal manual intervention. | rules §7b.iii; handbook p.4 (Embedding data) | required | Partly met | ci, human | D-051. data/ is git-ignored and history is clean. get_data.sh now also downloads the us-atlas map boundaries (pinned 3.0.1, a disclosed third-party repackaging of public-domain Census boundary files), so design/build_dashboard_data.py can rebuild the dashboard data from a fresh clone. Gaps: records-request data cannot be fetched by script (optional checks only); the leftover generated files under design/mockups/data and design/mockups/v4/data go when the old mockups are retired (planning/priority_queue.md, task 25). |
+| DATA-1 | Your Submission must not include large source datasets. Instead, Submissions must include an automated data acquisition process that retrieves all required datasets from their authoritative source and reproduces the analysis environment with minimal manual intervention. | rules §7b.iii; handbook p.4 (Embedding data) | required | Met | ci, human | D-051. The map outlines come from us-atlas, downloaded by script but from a package mirror rather than the Census Bureau; the test no longer flags this (Jacob, 2026-12-09), and it is disclosed in Data Provenance. data/ is git-ignored and history is clean. get_data.sh now also downloads the us-atlas map boundaries (pinned 3.0.1, a disclosed third-party repackaging of public-domain Census boundary files), so design/build_dashboard_data.py can rebuild the dashboard data from a fresh clone. Gaps: records-request data cannot be fetched by script (optional checks only); the leftover generated files under design/mockups/data and design/mockups/v4/data go when the old mockups are retired (planning/priority_queue.md, task 25). |
 | DATA-2 | Document every dataset's source, version, access date, license, cleaning steps, and known limitations in your Model & Assumptions Overview and the data-provenance template. | handbook p.4 (Provenance) | required | Partly met | ci, agent | Source, version, access date, licence and category for every downloaded dataset, generated from config/datasets.yaml and the download log (D-105); every licence now read on the publisher's page (2026-12-05). Left: DATA_PROVENANCE.md's Cleaning and Preparation, Known Limitations and Restricted or Personal Data sections are still template placeholders. |
 | DATA-3 | Do not use sensitive, confidential, restricted-use, or personally identifiable data. If you use de-identified or aggregated data, describe the method and any re-identification or small-cell risk. | handbook p.4 (Sensitive and restricted data) | required | Partly met | agent, human | Permit descriptions stay local and only counts are published (D-014); document the method and small-cell risk. |
 | DATA-4 | If a dataset is subject to restrictions, the Team must comply with those restrictions and ensure that they do not impair, limit, or create legal or practical risk for downstream users of the tool. | rules §7b.iii | required | Partly met | human | Mesa, Tempe and League terms unconfirmed. |
@@ -160,12 +160,12 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | ID | Quote | Source | Kind | Status (ours) | Check (ours) | Notes (ours) |
 |---|---|---|---|---|---|---|
 | DEL-1 | A working simulator, dashboard, model, or analytical tool (web app, computational notebook, or equivalent). It must be functional, not a mockup. | rules §7a.1 | required | Partly met | ci, human | CI: the dashboard loads the model's results, which carry a run stamp. A person confirms it runs from a clean checkout (README Setup and Run) before the freeze. |
-| DEL-2 | A concise presentation (no more than 30 slides) summarizing the approach, findings, and policy implications. Submit it as a PDF. | rules §7a.2 | required | Not started | ci, human | CI to count PDF pages. |
+| DEL-2 | A concise presentation (no more than 30 slides) summarizing the approach, findings, and policy implications. Submit it as a PDF. | rules §7a.2 | required | To confirm | human | The slide deck is submitted separately and is not kept in this repository, so no test checks it; a person confirms it has at most 30 slides. |
 | DEL-3 | A video recording showing the tool in use, viewable without an account. The video must be no longer than five (5) minutes. | rules §7a.3 | required | Not started | human |  |
 | DEL-4 | A structured document (no more than 25 pages, single-spaced) explaining: | rules §7a.4 | required | Met | ci, agent, human | docs/MODEL_AND_ASSUMPTIONS.md covers all seven required parts and runs about 7 pages; confirmed by Jacob, 2026-12-05. Before submission: remove the template's opening instructions. |
 | DEL-5 | Source code published under one of the Challenge's designated OSI-compliant licenses, with documentation sufficient for a third party to operate the tool independently | rules §7a.5 | required | Partly met | ci, human | Apache-2.0 licence; the README gives the Setup, Run and Test commands and what the tool does. Left: the README's Team section and NOTICE are still template placeholders; a person confirms a third party can operate the tool from the README. |
 | DEL-6 | A non-technical written analysis (up to 4 pages, single-spaced) comparing the addressed scenarios to the benchmark, explaining the drivers of differences, identifying which assumptions matter most, and articulating what the tool cannot say. | rules §7a.6 | required | Met | ci, agent, human | docs/POLICY_SCENARIO_COMPARISON.md ranks the scenarios, explains drivers and key assumptions, and says what the tool cannot say, in about 4 pages; confirmed by Jacob, 2026-12-05. Before submission: remove the template's opening instructions and keep it within 4 pages. |
-| DEL-7 | Software Bill of Materials (SBOM) | handbook p.6 (Submission Checklist) | required | Not met | ci, human | Export from Insights, Dependency graph, Export SBOM at the code freeze (2026-12-10), and again only if a dependency changes after it; listed under AT CODE FREEZE (D-085). The exported file is a snapshot; GitHub's own SBOM updates on every push (GATE-7). |
+| DEL-7 | Software Bill of Materials (SBOM) | handbook p.6 (Submission Checklist) | required | Met | ci | GitHub's export (Insights, Dependency graph, Export SBOM) is committed as SBOM.json, and the test fails whenever it no longer lists exactly the pinned packages, so a dependency change needs a fresh export (Jacob, 2026-12-09; replaces the at-freeze step of D-085). |
 
 ## Participant eligibility and teams
 
@@ -199,7 +199,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 |---|---|---|---|---|---|---|
 | LEGAL-1 | All Submissions must comply with the terms and conditions of these Official Rules. | rules §6, §10b, §22, §23 | required | To confirm | human | Ongoing. docs/challenge-requirements/ exists to support it. |
 | LEGAL-2 | The Participant's contributions to the Submission will not infringe any copyright or trademark rights, violate any rights of privacy or publicity, or violate any other law, rule, regulation, or third-party right | rules §10c | required | Partly met | agent, human | Check fonts, images, map data and quoted material before going public. |
-| LEGAL-3 | All third-party code, dependencies, datasets, models, APIs, and services are properly licensed and disclosed as required by these Official Rules | rules §10d | required | Partly met | ci, human | Same work as DISC-4 and LIC-3. |
+| LEGAL-3 | All third-party code, dependencies, datasets, models, APIs, and services are properly licensed and disclosed as required by these Official Rules | rules §10d | required | Met | ci | Same work as DISC-4 and LIC-3. The test checks every installed or vendored package has a row in Disclosures at its pinned version under a permitted licence; the committed SBOM is checked against the manifests (DEL-7). |
 | LEGAL-4 | All information the Participant provides in connection with the Submission and the Challenge is accurate and complete | rules §10g | required | Partly met | agent, human | The status audit found unexplained figures (0.49, "six hypotheses") and illustrative numbers in the mockup. Every figure must be traceable or labeled. |
 | LEGAL-5 | The Participant will at all times behave professionally and respectfully in connection with the Challenge. | rules §10h | required | To confirm | human |  |
 | LEGAL-6 | making unauthorized use of the name, logo, or trademark of Sponsor or other Released Parties. | rules §14 | required | To confirm | agent, human | Check the dashboard, deck and documents for Sponsor or Administrator names, logos or trademarks used without permission; no news-media contact about or for them. |
@@ -207,7 +207,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | LEGAL-8 | Each Team is responsible for determining amongst its members the ownership and rights structure in and to its Submission. | rules §11 | required | Not started | human | Team agreement on ownership of the Submission. |
 | LEGAL-9 | Each Team advancing to the demo round may be asked to enter into a separate license agreement granting Sponsor the non-exclusive, transferable, non-commercial, royalty-free rights to use and further develop the Team's Submission (the "Sponsor License"). | rules §8 | process | n/a | human | Only if the Team reaches the demo round. |
 | LEGAL-10 | Prizes will be paid by ACH to each Team Leader on behalf of each Team after Administrator's receipt of a completed Form W-9 from the Team Leader. | rules §9, §12, §17, §23 | process | n/a | human | Only if the Team wins. |
-| LEGAL-11 | Sponsor and Administrator reserve the right to change these Official Rules at any time | rules §22 | process | Partly met | ci, human | The checker detects a changed local PDF. The live pages can change at any time (Rules §22), so a person compares them weekly: once met, the test asks again 7 days after as_of (D-080). |
+| LEGAL-11 | Sponsor and Administrator reserve the right to change these Official Rules at any time | rules §22 | process | Met | ci | The checker detects a changed local PDF. The weekly comparison with the live pages (D-080) is dropped: they have not changed since the PDFs were saved (Jacob, 2026-12-09). |
 
 ## Judging: Transparency & Explainability (30%)
 
@@ -215,7 +215,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 |---|---|---|---|---|---|---|
 | JUDGE-T1 | Assumptions, model architecture, and logic are clearly defined and interpretable. | rules §8 (Transparency & Explainability, 30%) | scored | Partly met | agent |  |
 | JUDGE-T2 | A clear description of what data was available in that state, what data was used, and the model's underlying assumptions. | rules §8 (Transparency & Explainability) | scored | Partly met | agent | State packs hold this; show it on screen per state. |
-| JUDGE-T3 | Data sources are well-defined and retrievable; limitations are communicated. | rules §8 (Transparency & Explainability) | scored | Partly met | ci, agent |  |
+| JUDGE-T3 | Data sources are well-defined and retrievable; limitations are communicated. | rules §8 (Transparency & Explainability) | scored | Met | ci, agent | Downloads by script over https with a log; Data Provenance's cleaning, limitations and personal-data sections written (CI). |
 | JUDGE-T4 | Sensitivity considerations: how changes in inputs affect outputs. | rules §8 (Transparency & Explainability) | scored | Not met | agent |  |
 | JUDGE-T5 | Interpretability for non-technical policymakers; a technical companion document is provided. | rules §8 (Transparency & Explainability) | scored | Partly met | agent, human |  |
 | JUDGE-T6 | Well-annotated models will score higher. | rules §8 (Transparency & Explainability) | scored | Partly met | agent |  Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
@@ -240,7 +240,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | JUDGE-U1 | Interface clarity (web or notebook); organized and intuitive. | rules §8 (Usability, 20%) | scored | Partly met | agent, human | Needs a test with a person who has not seen the tool. |
 | JUDGE-U2 | Ease of scenario comparison. | rules §8 (Usability) | scored | Partly met | agent, human | D-032 compare view. |
 | JUDGE-U3 | Clear labeling, instructions, and outputs. | rules §8 (Usability) | scored | Partly met | agent, human |  |
-| JUDGE-U4 | Responsiveness and stability. | rules §8 (Usability) | scored | Partly met | ci, human | In-tool AI is the main stability risk (P-19). |
+| JUDGE-U4 | Responsiveness and stability. | rules §8 (Usability) | scored | Met | ci, human | The local server starts, answers its health check and serves the page and the model's results within 2 seconds (CI); no AI runs in the tool. |
 | JUDGE-U5 | Plain-language explanation of technical terms. | rules §8 (Usability) | scored | Partly met | agent | Add a glossary in the tool. |
 
 ## Judging: Methodological Soundness (15%)

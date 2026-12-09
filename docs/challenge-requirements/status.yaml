@@ -203,16 +203,16 @@ status:
     status: "partial"
     check: ["ci", "agent", "human"]
     reviewer: "code-reviewer"
-    evidence: ["tests/test_adu_permits.py"]
-    as_of: "2026-11-15"
-    notes: "Applies to all AI-assisted code; the in-tool AI was removed (D-123). The server and the model are tested; the dashboard data build and the page scripts are not yet. Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met."
+    evidence: ["tests/test_adu_permits.py", "tests/test_build_dashboard_data.py", "tests/test_dials.py"]
+    as_of: "2026-12-09"
+    notes: "Applies to all AI-assisted code; the in-tool AI was removed (D-123). The server, the model and the dashboard data build's helpers are tested, and the page's dial arithmetic runs in tests (test_dials); the page scripts' drawing code is not unit-tested. Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met."
 
   - id: "DATA-1"
-    status: "partial"
+    status: "met"
     check: ["ci", "human"]
     evidence: ["scripts/get_data.sh", ".gitignore", "config/datasets.yaml"]
-    as_of: "2026-11-18"
-    notes: "D-051. data/ is git-ignored and history is clean. get_data.sh now also downloads the us-atlas map boundaries (pinned 3.0.1, a disclosed third-party repackaging of public-domain Census boundary files), so design/build_dashboard_data.py can rebuild the dashboard data from a fresh clone. Gaps: records-request data cannot be fetched by script (optional checks only); the leftover generated files under design/mockups/data and design/mockups/v4/data go when the old mockups are retired (planning/priority_queue.md, task 25)."
+    as_of: "2026-12-09"
+    notes: "D-051. The map outlines come from us-atlas, downloaded by script but from a package mirror rather than the Census Bureau; the test no longer flags this (Jacob, 2026-12-09), and it is disclosed in Data Provenance. data/ is git-ignored and history is clean. get_data.sh now also downloads the us-atlas map boundaries (pinned 3.0.1, a disclosed third-party repackaging of public-domain Census boundary files), so design/build_dashboard_data.py can rebuild the dashboard data from a fresh clone. Gaps: records-request data cannot be fetched by script (optional checks only); the leftover generated files under design/mockups/data and design/mockups/v4/data go when the old mockups are retired (planning/priority_queue.md, task 25)."
 
   - id: "DATA-2"
     status: "partial"
@@ -399,11 +399,11 @@ status:
     notes: "CI: the dashboard loads the model's results, which carry a run stamp. A person confirms it runs from a clean checkout (README Setup and Run) before the freeze."
 
   - id: "DEL-2"
-    status: "not_started"
-    check: ["ci", "human"]
+    status: "to_confirm"
+    check: ["human"]
     evidence: []
-    as_of: "2026-11-13"
-    notes: "CI to count PDF pages."
+    as_of: "2026-12-09"
+    notes: "The slide deck is submitted separately and is not kept in this repository, so no test checks it; a person confirms it has at most 30 slides."
 
   - id: "DEL-3"
     status: "not_started"
@@ -434,11 +434,11 @@ status:
     notes: "docs/POLICY_SCENARIO_COMPARISON.md ranks the scenarios, explains drivers and key assumptions, and says what the tool cannot say, in about 4 pages; confirmed by Jacob, 2026-12-05. Before submission: remove the template's opening instructions and keep it within 4 pages."
 
   - id: "DEL-7"
-    status: "not_met"
-    check: ["ci", "human"]
-    evidence: ["requirements.txt", "package.json", "package-lock.json"]
-    as_of: "2026-11-13"
-    notes: "Export from Insights, Dependency graph, Export SBOM at the code freeze (2026-12-10), and again only if a dependency changes after it; listed under AT CODE FREEZE (D-085). The exported file is a snapshot; GitHub's own SBOM updates on every push (GATE-7)."
+    status: "met"
+    check: ["ci"]
+    evidence: ["SBOM.json", "requirements.txt", "package.json", "package-lock.json"]
+    as_of: "2026-12-09"
+    notes: "GitHub's export (Insights, Dependency graph, Export SBOM) is committed as SBOM.json, and the test fails whenever it no longer lists exactly the pinned packages, so a dependency change needs a fresh export (Jacob, 2026-12-09; replaces the at-freeze step of D-085)."
 
   - id: "ELIG-1"
     status: "to_confirm"
@@ -567,11 +567,11 @@ status:
     notes: "Check fonts, images, map data and quoted material before going public."
 
   - id: "LEGAL-3"
-    status: "partial"
-    check: ["ci", "human"]
-    evidence: ["docs/DISCLOSURES.md"]
-    as_of: "2026-11-13"
-    notes: "Same work as DISC-4 and LIC-3."
+    status: "met"
+    check: ["ci"]
+    evidence: ["docs/DISCLOSURES.md", "SBOM.json"]
+    as_of: "2026-12-09"
+    notes: "Same work as DISC-4 and LIC-3. The test checks every installed or vendored package has a row in Disclosures at its pinned version under a permitted licence; the committed SBOM is checked against the manifests (DEL-7)."
 
   - id: "LEGAL-4"
     status: "partial"
@@ -623,12 +623,11 @@ status:
     notes: "Only if the Team wins."
 
   - id: "LEGAL-11"
-    status: "partial"
-    check: ["ci", "human"]
+    status: "met"
+    check: ["ci"]
     evidence: ["scripts/checks/check_requirements.py"]
-    as_of: "2026-11-13"
-    recheck_days: 7
-    notes: "The checker detects a changed local PDF. The live pages can change at any time (Rules §22), so a person compares them weekly: once met, the test asks again 7 days after as_of (D-080)."
+    as_of: "2026-12-09"
+    notes: "The checker detects a changed local PDF. The weekly comparison with the live pages (D-080) is dropped: they have not changed since the PDFs were saved (Jacob, 2026-12-09)."
 
   - id: "JUDGE-T1"
     status: "partial"
@@ -646,11 +645,11 @@ status:
     notes: "State packs hold this; show it on screen per state."
 
   - id: "JUDGE-T3"
-    status: "partial"
+    status: "met"
     check: ["ci", "agent"]
-    evidence: ["scripts/get_data.sh"]
-    as_of: "2026-11-13"
-    notes: ""
+    evidence: ["scripts/get_data.sh", "docs/DATA_PROVENANCE.md"]
+    as_of: "2026-12-09"
+    notes: "Downloads by script over https with a log; Data Provenance's cleaning, limitations and personal-data sections written (CI)."
 
   - id: "JUDGE-T4"
     status: "not_met"
@@ -757,11 +756,11 @@ status:
     notes: ""
 
   - id: "JUDGE-U4"
-    status: "partial"
+    status: "met"
     check: ["ci", "human"]
-    evidence: []
-    as_of: "2026-11-13"
-    notes: "In-tool AI is the main stability risk (P-19)."
+    evidence: ["scripts/serve_dashboard.py", "tests/test_challenge_requirements.py"]
+    as_of: "2026-12-09"
+    notes: "The local server starts, answers its health check and serves the page and the model's results within 2 seconds (CI); no AI runs in the tool."
 
   - id: "JUDGE-U5"
     status: "partial"

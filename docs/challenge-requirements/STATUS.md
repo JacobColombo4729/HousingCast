@@ -36,8 +36,8 @@ Updated: 2026-11-13
 | AVOID-2 | partial | agent, human | `planning/decision_log.md` | 2026-11-13 | D-052: simple supervised models whose effects can be read directly; no unsupervised ML. |
 | AVOID-3 | met | ci, agent | `scripts/get_data.sh` | 2026-11-13 | Target is zero such dependencies (D-051). CI licence allowlist to enforce. |
 | AVOID-4 | met | ci, agent | `tests/test_challenge_requirements.py`, `design/mockups/v5/data/scenarios.js` | 2026-12-05 | Every reform has a low, middle and high (10th to 90th percentile of 10,000 runs), and the baseline a five-year range (CI). |
-| AVOID-5 | partial | ci, agent, human | `tests/test_adu_permits.py` | 2026-11-15 | Applies to all AI-assisted code; the in-tool AI was removed (D-123). The server and the model are tested; the dashboard data build and the page scripts are not yet. Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
-| DATA-1 | partial | ci, human | `scripts/get_data.sh`, `.gitignore`, `config/datasets.yaml` | 2026-11-18 | D-051. data/ is git-ignored and history is clean. get_data.sh now also downloads the us-atlas map boundaries (pinned 3.0.1, a disclosed third-party repackaging of public-domain Census boundary files), so design/build_dashboard_data.py can rebuild the dashboard data from a fresh clone. Gaps: records-request data cannot be fetched by script (optional checks only); the leftover generated files under design/mockups/data and design/mockups/v4/data go when the old mockups are retired (planning/priority_queue.md, task 25). |
+| AVOID-5 | partial | ci, agent, human | `tests/test_adu_permits.py`, `tests/test_build_dashboard_data.py`, `tests/test_dials.py` | 2026-12-09 | Applies to all AI-assisted code; the in-tool AI was removed (D-123). The server, the model and the dashboard data build's helpers are tested, and the page's dial arithmetic runs in tests (test_dials); the page scripts' drawing code is not unit-tested. Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
+| DATA-1 | met | ci, human | `scripts/get_data.sh`, `.gitignore`, `config/datasets.yaml` | 2026-12-09 | D-051. The map outlines come from us-atlas, downloaded by script but from a package mirror rather than the Census Bureau; the test no longer flags this (Jacob, 2026-12-09), and it is disclosed in Data Provenance. data/ is git-ignored and history is clean. get_data.sh now also downloads the us-atlas map boundaries (pinned 3.0.1, a disclosed third-party repackaging of public-domain Census boundary files), so design/build_dashboard_data.py can rebuild the dashboard data from a fresh clone. Gaps: records-request data cannot be fetched by script (optional checks only); the leftover generated files under design/mockups/data and design/mockups/v4/data go when the old mockups are retired (planning/priority_queue.md, task 25). |
 | DATA-2 | partial | ci, agent | `docs/DATA_PROVENANCE.md`, `config/datasets.yaml`, `scripts/build_provenance.py` | 2026-12-05 | Source, version, access date, licence and category for every downloaded dataset, generated from config/datasets.yaml and the download log (D-105); every licence now read on the publisher's page (2026-12-05). Left: DATA_PROVENANCE.md's Cleaning and Preparation, Known Limitations and Restricted or Personal Data sections are still template placeholders. |
 | DATA-3 | partial | agent, human | `src/housing_model/ingest/adu_permits.py` | 2026-11-13 | Permit descriptions stay local and only counts are published (D-014); document the method and small-cell risk. |
 | DATA-4 | partial | human | `planning/plan_v4/notes/2026-11-09_D17_arizona_adu_permit_data.md` | 2026-11-13 | Mesa, Tempe and League terms unconfirmed. |
@@ -64,12 +64,12 @@ Updated: 2026-11-13
 | GATE-7 | met | ci, human | `requirements.txt`, `package.json`, `package-lock.json`, `scripts/checks/check_sbom.py` | 2026-11-13 | GitHub generates the SBOM from requirements.txt and package-lock.json. Checked by Jacob 2026-11-13 after merging PR #2: the exported SBOM lists all 45 pinned packages at the right versions (scripts/checks/check_sbom.py, D-086). GitHub keeps it current on every push; the export for the submission is DEL-7, at the code freeze. |
 | GATE-8 | not_started | human |  | 2026-11-13 | Kind process, not gate: it says what happens if a gate fails, so the test summary does not list it among the gates (D-082). Reason to submit early (team date 2026-12-12). Ask the administrator whether a submission can be updated before the deadline. |
 | DEL-1 | partial | ci, human | `tests/test_challenge_requirements.py`, `design/mockups/v5/js/load.js` | 2026-12-05 | CI: the dashboard loads the model's results, which carry a run stamp. A person confirms it runs from a clean checkout (README Setup and Run) before the freeze. |
-| DEL-2 | not_started | ci, human |  | 2026-11-13 | CI to count PDF pages. |
+| DEL-2 | to_confirm | human |  | 2026-12-09 | The slide deck is submitted separately and is not kept in this repository, so no test checks it; a person confirms it has at most 30 slides. |
 | DEL-3 | not_started | human |  | 2026-11-13 |  |
 | DEL-4 | met | ci, agent, human | `docs/MODEL_AND_ASSUMPTIONS.md` | 2026-12-05 | docs/MODEL_AND_ASSUMPTIONS.md covers all seven required parts and runs about 7 pages; confirmed by Jacob, 2026-12-05. Before submission: remove the template's opening instructions. |
 | DEL-5 | partial | ci, human | `README.md`, `LICENSE` | 2026-12-05 | Apache-2.0 licence; the README gives the Setup, Run and Test commands and what the tool does. Left: the README's Team section and NOTICE are still template placeholders; a person confirms a third party can operate the tool from the README. |
 | DEL-6 | met | ci, agent, human | `docs/POLICY_SCENARIO_COMPARISON.md` | 2026-12-05 | docs/POLICY_SCENARIO_COMPARISON.md ranks the scenarios, explains drivers and key assumptions, and says what the tool cannot say, in about 4 pages; confirmed by Jacob, 2026-12-05. Before submission: remove the template's opening instructions and keep it within 4 pages. |
-| DEL-7 | not_met | ci, human | `requirements.txt`, `package.json`, `package-lock.json` | 2026-11-13 | Export from Insights, Dependency graph, Export SBOM at the code freeze (2026-12-10), and again only if a dependency changes after it; listed under AT CODE FREEZE (D-085). The exported file is a snapshot; GitHub's own SBOM updates on every push (GATE-7). |
+| DEL-7 | met | ci | `SBOM.json`, `requirements.txt`, `package.json`, `package-lock.json` | 2026-12-09 | GitHub's export (Insights, Dependency graph, Export SBOM) is committed as SBOM.json, and the test fails whenever it no longer lists exactly the pinned packages, so a dependency change needs a fresh export (Jacob, 2026-12-09; replaces the at-freeze step of D-085). |
 | ELIG-1 | to_confirm | human |  | 2026-11-13 | Each team member confirms. |
 | ELIG-2 | to_confirm | human |  | 2026-11-13 | Each team member confirms no excluded affiliation or conflict of interest. |
 | ELIG-3 | to_confirm | human |  | 2026-11-13 | Each team member checks employer or university rules. |
@@ -88,7 +88,7 @@ Updated: 2026-11-13
 | PROC-9 | not_applicable | human |  | 2026-11-13 | Reference. |
 | LEGAL-1 | to_confirm | human |  | 2026-11-13 | Ongoing. docs/challenge-requirements/ exists to support it. |
 | LEGAL-2 | partial | agent, human | `design/mockups/vendor/README.md` | 2026-11-13 | Check fonts, images, map data and quoted material before going public. |
-| LEGAL-3 | partial | ci, human | `docs/DISCLOSURES.md` | 2026-11-13 | Same work as DISC-4 and LIC-3. |
+| LEGAL-3 | met | ci | `docs/DISCLOSURES.md`, `SBOM.json` | 2026-12-09 | Same work as DISC-4 and LIC-3. The test checks every installed or vendored package has a row in Disclosures at its pinned version under a permitted licence; the committed SBOM is checked against the manifests (DEL-7). |
 | LEGAL-4 | partial | agent, human | `docs/audit/STATUS_SUMMARY_2026-11-11.md` | 2026-11-13 | The status audit found unexplained figures (0.49, "six hypotheses") and illustrative numbers in the mockup. Every figure must be traceable or labeled. |
 | LEGAL-5 | to_confirm | human |  | 2026-11-13 |  |
 | LEGAL-6 | to_confirm | agent, human |  | 2026-11-13 | Check the dashboard, deck and documents for Sponsor or Administrator names, logos or trademarks used without permission; no news-media contact about or for them. |
@@ -96,10 +96,10 @@ Updated: 2026-11-13
 | LEGAL-8 | not_started | human |  | 2026-11-13 | Team agreement on ownership of the Submission. |
 | LEGAL-9 | not_applicable | human |  | 2026-11-13 | Only if the Team reaches the demo round. |
 | LEGAL-10 | not_applicable | human |  | 2026-11-13 | Only if the Team wins. |
-| LEGAL-11 | partial | ci, human | `scripts/checks/check_requirements.py` | 2026-11-13 | The checker detects a changed local PDF. The live pages can change at any time (Rules §22), so a person compares them weekly: once met, the test asks again 7 days after as_of (D-080). |
+| LEGAL-11 | met | ci | `scripts/checks/check_requirements.py` | 2026-12-09 | The checker detects a changed local PDF. The weekly comparison with the live pages (D-080) is dropped: they have not changed since the PDFs were saved (Jacob, 2026-12-09). |
 | JUDGE-T1 | partial | agent |  | 2026-11-13 |  |
 | JUDGE-T2 | partial | agent | `config/states/` | 2026-11-13 | State packs hold this; show it on screen per state. |
-| JUDGE-T3 | partial | ci, agent | `scripts/get_data.sh` | 2026-11-13 |  |
+| JUDGE-T3 | met | ci, agent | `scripts/get_data.sh`, `docs/DATA_PROVENANCE.md` | 2026-12-09 | Downloads by script over https with a log; Data Provenance's cleaning, limitations and personal-data sections written (CI). |
 | JUDGE-T4 | not_met | agent |  | 2026-11-13 |  |
 | JUDGE-T5 | partial | agent, human |  | 2026-11-13 |  |
 | JUDGE-T6 | partial | agent |  | 2026-11-15 |  Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
@@ -114,7 +114,7 @@ Updated: 2026-11-13
 | JUDGE-U1 | partial | agent, human | `design/mockups/v5/` | 2026-11-13 | Needs a test with a person who has not seen the tool. |
 | JUDGE-U2 | partial | agent, human | `planning/decision_log.md` | 2026-11-13 | D-032 compare view. |
 | JUDGE-U3 | partial | agent, human |  | 2026-11-13 |  |
-| JUDGE-U4 | partial | ci, human |  | 2026-11-13 | In-tool AI is the main stability risk (P-19). |
+| JUDGE-U4 | met | ci, human | `scripts/serve_dashboard.py`, `tests/test_challenge_requirements.py` | 2026-12-09 | The local server starts, answers its health check and serves the page and the model's results within 2 seconds (CI); no AI runs in the tool. |
 | JUDGE-U5 | partial | agent |  | 2026-11-13 | Add a glossary in the tool. |
 | JUDGE-M1 | partial | agent, human |  | 2026-11-13 | D-053 feasibility mechanism. |
 | JUDGE-M2 | partial | agent, human |  | 2026-11-14 | Every parameter needs a source and a range. Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |

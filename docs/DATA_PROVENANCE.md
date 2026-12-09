@@ -46,12 +46,38 @@ Categories:
 
 # Cleaning and Preparation
 
-[For each dataset, describe the cleaning, joining, filtering, or transformation steps you applied, and any assumptions those steps embed.]
+Every dataset is downloaded by `scripts/get_data.sh` into `data/raw/` (git-ignored), with its address, date and checksum written to `data/raw/download_log.tsv`. Cleaning happens in tested code under `src/housing_model/`, never by hand; the notebooks show each step's result.
+
+- **Census Building Permits Survey (places and counties).** `ingest/census_permits.py` reads the fixed-width annual files into one row per place or county, year and building type (1, 2, 3-4 and 5+ units), keeping housing units, buildings and declared construction value. County files are used for the baseline because they include unincorporated land; places outside any county total are kept as the Census's "balance of state". Permits count housing units authorized in a year, not units started or finished.
+- **American Community Survey.** Selected tables for states, counties and places (single-family homes, home values, rents by age of building, vacancy, tax paid). Estimates whose 90% margin of error is too large relative to the estimate fall back to the state's figure scaled by the county's home values (`assemble.py`).
+- **FHFA land prices.** `ingest/fhfa_land.py` reads county land value, lot size and home value. Counties FHFA does not cover take the state's median lot. Assumption: the typical lot of a new house is the county's typical land parcel.
+- **Survey of Construction.** `ingest/soc.py` keeps new single-family homes sold, with price, lot size and region, and pools 2023-2025 by census division (the file has no county).
+- **HMDA.** Originated loans on 2-24 unit buildings; applicants' demographic fields are dropped at download. Property values by building size are summarised by county where a county has at least 100 loans of that size, and otherwise the state's value is scaled by the county's home values.
+- **Mesa and Tempe permits.** `ingest/adu_permits.py` sorts every candidate permit into exactly one outcome (not issued, commercial, park model, no ADU wording, ancillary permit, demolition, new house with a casita, work on an existing ADU, or counted), removes repeat permits for the same project, and counts ADUs by city and year. Street addresses are replaced at download by an anonymous key.
+- **County assessor files (Maricopa, Pima).** Parcels are kept by year built and use; owners', buyers' and sellers' names and addresses, deed numbers and appraisers' contact details are dropped at download, and parcel numbers are replaced by a one-way key, so files can be joined without identifying a property.
+- **California Annual Progress Reports and Seattle permits.** Projects and permits are counted by jurisdiction and year after addresses, names and coordinates are dropped at download.
+- **Arizona tax rates and local fees.** `ingest/ador_rates.py` reads each city's prime contracting rate from the Department of Revenue's table; city fee schedules and property-tax rates are entered in `config/states/AZ.yaml` with the document and page each figure comes from.
+- **Map boundaries.** us-atlas's TopoJSON is read as published; counties are matched to permits by FIPS code.
 
 # Known Limitations
 
-[Coverage gaps, staleness, geographic mismatches, or quality issues a user should know about.]
+- **Census permit counts miss ADUs and small buildings.** A city may file an ADU as an addition and a duplex as two houses, so the Building Permits Survey undercounts both; the ADU and middle-housing uptake rates come from city records and reports instead (notebooks 1 and 3).
+- **Few places publish ADU permits.** In Arizona, only Mesa's and Tempe's open records are used; records requests to Phoenix, Tucson and Queen Creek got no reply. Scottsdale's records are kept for the blind test and counted by a person, not read by the model.
+- **County values are often scaled, not measured.** Most U.S. counties have too few loans on small buildings for their own lenders' values, so their 2-6 unit values are the state's scaled by home values (notebook 13); ACS estimates for small counties carry wide margins of error.
+- **Land prices.** FHFA's county land file covers 12 of Arizona's 15 counties, which hold nearly all of its permits; the others use the state's median lot.
+- **Regional, not local, new-home data.** The Survey of Construction reports new homes by census division, so new-home prices and lot shares are regional averages scaled to each county.
+- **Local fees and laws are Arizona's, and only some cities'.** City fees come from Phoenix, Tucson with Pima County, and Mesa as of November 2026; other states run on national data without their housing laws or local fees.
+- **Staleness.** Each dataset's vintage and access date are in the inventory above; fee schedules and tax rates change each fiscal year, and city permit records are partial for the current year.
+- **Map boundaries.** us-atlas repackages the Census Bureau's 2017 cartographic boundaries at 1:10,000,000, which are generalised and predate later county changes.
 
 # Restricted, Sensitive, or Personal Data
 
 [State whether any dataset involves individuals, households, addresses, facilities, or restricted records. If you used de-identified or aggregated data, describe the method and any re-identification or small-cell risk. Do not use sensitive, confidential, or restricted-use data unless the [Challenge Handbook](https://housingchallenge.turnout.rocks/handbook.html) and the [Official Rules](https://housingchallenge.turnout.rocks/rules.html) expressly permit it and you can document that permission.]
+
+No restricted-use, confidential or licensed-access data is used; every dataset is public and free to download.
+
+- **Records that name people.** City permit records and county assessor files are public records that can include owners' names and street addresses. The download scripts drop names, addresses, deed numbers and contact details before anything is saved, and replace parcel numbers with a one-way key (see Cleaning and Preparation). Raw downloads stay in `data/raw/`, which is git-ignored, so none is committed.
+- **Records kept out entirely.** Phoenix pool-permit records, which list owners' names and addresses, were looked at during research and not saved. Scottsdale's raw permit files, used for the blind test, are counted by a team member; only the yearly counts are committed (`config/blind/scottsdale_counts.csv`).
+- **Household and loan data.** The ACS, the Survey of Construction, the Rental Housing Finance Survey and HMDA are published by federal agencies as public-use files, already de-identified; HMDA applicants' demographic fields are dropped at download, and the model uses only medians by county and building size.
+- **Small cells.** The model reports counts by county and city, never by parcel or permit. Where a county or building size has few records (fewer than 100 loans; fewer than 100 units permitted), the site either uses the state's figure or marks the county as less certain.
+- **Checked by tests.** `tests/test_notebooks.py` fails if a notebook's saved output looks like personal data, and the repository's scans check that no raw data file is committed.

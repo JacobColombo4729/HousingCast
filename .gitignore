@@ -111,3 +111,7 @@ node_modules/
 
 # Blind-test counts: counts only, hand-entered from public permit reports (config/blind/README.md)
 !config/blind/*.csv
+
+# The SBOM for the submission: GitHub's export, committed so a test can check it matches the manifests (DEL-7)
+!/sbom.json
+!/SBOM.json
