@@ -89,9 +89,10 @@ def values():
         fee = sc["fee"]
         out[f"fee_pct_{ab}"] = f"{fee['central'] / st['baseline'] * 100:.1f}%"
         out[f"fee_one_in_{ab}"] = f"{st['baseline'] / fee['central']:.0f}"
-        out[f"fee_net_{ab}"] = usd(fee["net_per_extra_home"])
-        out[f"fee_forgone_{ab}"] = usd_big(fee["public_cost"])
         r = sim.get("fee_net_per_unit") or {}
+        # The simulation's middle, so the figure and its 80% range come from the same runs (decided 2026-12-05).
+        out[f"fee_net_{ab}"] = usd(r.get("p50", fee["net_per_extra_home"]))
+        out[f"fee_forgone_{ab}"] = usd_big(fee["public_cost"])
         out[f"fee_net_lo_{ab}"], out[f"fee_net_hi_{ab}"] = usd(r.get("p10", 0)), usd(r.get("p90", 0))
         published = {c["reference"]: c for c in sim.get("supply_checks", []) if c.get("reference")}
         for ref, name in (("R95", "wheaton"), ("R31", "saiz")):

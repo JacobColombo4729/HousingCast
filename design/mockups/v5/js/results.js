@@ -71,7 +71,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
     const back = paidBack(s, st);
     const parts = [s.construction_tax > 0 && "construction sales tax", "property tax", (s.fees_paid > 0 || stillPaid > 0) && (stillPaid > 0 ? "the fees still paid" : "city fees")].filter(Boolean).join(", ");
     const net = s.net_per_extra_home == null ? "" : s.net_per_extra_home > 0
-      ? `about ${money(Math.round(s.net_per_extra_home / 1000) * 1000)} per added unit` +
+      ? `about ${money(Math.round(feeNetMiddle(st, s) / 1000) * 1000)} per added unit` +
         // Its 80% range from the simulation (review M2).
         (s.key === "fee" && st && st.simulation && st.simulation.fee_net_per_unit
           ? ` (80% range ${money(Math.round(st.simulation.fee_net_per_unit.p10 / 1000) * 1000)} to ${money(Math.round(st.simulation.fee_net_per_unit.p90 / 1000) * 1000)})` : "")

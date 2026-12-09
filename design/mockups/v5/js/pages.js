@@ -50,7 +50,7 @@ RENDER.home = function(){
       <div class="bignum" style="color:var(${COLORS[s.key]})">+${fmt0(r50(s.central))}</div>
       <p class="sub" style="margin:2px 0 10px">added units, ${O}-${END} · range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</p>
       <dl class="hp-dl"><dt>For the legislator</dt><dd>${s.net_per_extra_home==null ? "—" : s.net_per_extra_home>0
-        ? `Net: about ${mil(s.net_per_extra_home)} of city fees forgone per added unit<span class="hp-sub">${s.key==="fee" && feeRange ? `80% range ${r3(feeRange.p10)} to ${mil(feeRange.p90)}. ` : ""}The added units pay back about $${fmt0(Math.round(paysBack(s)/100)*100)} each in taxes and the fees still paid.</span>`
+        ? `Net: about ${mil(feeNetMiddle(R, s))} of city fees forgone per added unit<span class="hp-sub">${s.key==="fee" && feeRange ? `80% range ${r3(feeRange.p10)} to ${mil(feeRange.p90)}. ` : ""}The added units pay back about $${fmt0(Math.round(paysBack(s)/100)*100)} each in taxes and the fees still paid.</span>`
         : `Pays back about $${fmt0(Math.round(paysBack(s)/100)*100)} per added unit in taxes and fees`}</dd>
         <dt>For the developer</dt><dd>${s.key==="fee" ? `${money(s.developer_per_home)} less cost a unit` : typicalRoom(s, R) ? `${typicalRoom(s, R).typical}${typicalRoom(s, R).metros ? `<span class="hp-sub">${typicalRoom(s, R).metros}</span>` : ""}<span class="hp-sub">For the lots this reform newly allows, weighted by those lots, so it can differ from the county table below.</span>` : "—"}</dd></dl>
       <p class="foot" style="margin:8px 0 0">${esc(s.applied||"")}</p></div>`;

@@ -44,7 +44,7 @@ Jack's answers and Jacob's decisions, December 3. Jacob decided: the honesty lin
 8. **About tab:** *Done 2026-12-03.* remove The Turnout and Arnold Ventures (K3); fix the cut-off "the repository is public;" sentence.
 9. **K4:** *Done 2026-12-03.* remove the e-mail address from `planning/plan_v4/notes/2026-11-09_D17_records_requests.md`; leave the git history alone.
 10. **E1b dropped, with the reason:** *Done 2026-12-03.* our notes already hold Phoenix ADU counts (Nov 9: 398 certificates of occupancy, 2024 to February 2026; Nov 24: 61 ADU-like matches). Update ACTIONS E1b.
-11. **The fee cut's cost per added unit from the simulation's middle** *Decided 2026-12-05 (Jacob): the simulation's middle, about $1.20 million, on every page at once; its own branch next.* (about $1.20 million) wherever it sits beside the simulation's range (item 1 of the next section).
+11. **Done (2026-12-08): the fee cut's cost per added unit is the simulation's middle everywhere.** About $1.20 million (80% range $851,000 to $2.03 million) on Home, Results, the Simulator (scaled with the dials, as its range is), Research, the policy document and notebooks 12 and 22; one helper, `feeNetMiddle` in core.js. The Simulator's worked arithmetic (project.js) still shows the computation at central inputs.
 
 **Next (by December 4-6):**
 
@@ -69,7 +69,7 @@ Jack's answers and Jacob's decisions, December 3. Jacob decided: the honesty lin
 
 ### Added 2026-12-03 (site plain-text branch)
 
-1. **The fee cut's cost per added unit: one middle everywhere (Jacob decides).** Home, the Simulator, Research and the policy document show about $1.22 million, computed with every input central, beside the simulation's 80% range ($851,000 to $2.03 million). The simulation's own middle is about $1.20 million. The abstract now says "about $1.2 million", true of both. Decide whether every page shows the simulation's middle with its range, so the figure and its range come from the same runs.
+1. **Done: one middle everywhere** (see item 11 above).
 2. **The ranking rule's "leading group" (done on `review/site-plain-text`):** two reforms that each clearly beat the third, but not each other, now "tie for the lead" on Home and Research, instead of "no clear leader". Still to align: notebook 12's supply checks (and so assemble.py), which use the old single-leader rule; the policy document has no leader wording.
 
 ### Blind test: every place it touches (Jacob, 2026-12-03; keep current)
