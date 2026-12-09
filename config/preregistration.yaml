@@ -261,7 +261,15 @@ hypotheses:
       the result's write-up says so. (2) Two cases the counting rule did not name, decided before the data: a permit
       with REFUND status and an issue date counts (the rule decides by type and issue date, not status), and the
       result is also reported without REFUND permits; the SFR-DETACH STRUCTURE check includes every type whose name
-      starts with it (GREEN, MCD, MULTI-LEVELS), each named, and never enters the result.
+      starts with it (GREEN, MCD, MULTI-LEVELS), each named, and never enters the result. (3) Recorded on 2026-12-09
+      after Jack's first 2025 and 2026 counts were seen, before anyone checks how the table stores times: if
+      IssueDate is stored in UTC, 2024 and 2025 are also recounted by Arizona time (UTC-7, no daylight saving) and
+      both counts are reported; the count by the committed query, as stored, stays the test result either way.
+      (4) The same day, also after those counts were seen: the 2025 count for the result is the committed "2025"
+      query below, run as written, which also returns any type named with ACCESSORY DWELLING, GUEST HOUSE or CASITA
+      (the counting rule's catch for new types); the first count used the 2022-2024 query with the dates changed,
+      so it is checked against the committed query before the result is written up. The "2023" query below has a
+      date typo (2024 to 2024); Jack's 2023 count came from his own query for 2023, and that is noted here only.
     disclosure: >-
       From Jack, 2026-12-08: earlier in the project his AI assistant read the draft predictions, including the
       prediction, from Jacob's email of December 3 or 4; it has seen no counts. Jack did the counting himself. The
