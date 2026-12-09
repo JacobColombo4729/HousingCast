@@ -30,7 +30,7 @@ Updated: 2026-11-13
 | SCN-1 | met | ci, agent | `config/parameters.yaml`, `src/housing_model/projects.py`, `tests/test_challenge_requirements.py` | 2026-12-05 | ADUs of at least 600 square feet; the ADU test takes no parking cost (CI). |
 | SCN-2 | met | ci, agent | `config/states/AZ.yaml`, `tests/test_challenge_requirements.py` | 2026-12-05 | 2 to 6 units, up to three stories, on single-family lots (CI). |
 | SCN-3 | not_started | agent, human |  | 2026-11-13 | Only if chosen. Higher heights and/or FAR near major transit; parking may be assumed reduced or eliminated. |
-| SCN-4 | partial | agent, human | `config/states/AZ.yaml` | 2026-11-14 | Only if chosen. The feasibility check (D-053) can answer it: builders provide the spaces that pay for themselves. Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
+| SCN-4 | not_applicable | agent, human | `planning/decision_log.md` | 2026-12-09 | Only if chosen. Not chosen: the parking scenario was dropped for the submission (D-174). |
 | SCN-5 | met | ci | `config/states/AZ.yaml`, `tests/test_challenge_requirements.py` | 2026-12-05 | $50,000 benchmark cut by half, and the fee-cut result exists (CI). |
 | AVOID-1 | met | agent | `planning/decision_log.md` | 2026-11-13 | D-027, D-028: results by city, county and state. Parcels may be used inside the model, never shown as results. |
 | AVOID-2 | partial | agent, human | `planning/decision_log.md` | 2026-11-13 | D-052: simple supervised models whose effects can be read directly; no unsupervised ML. |

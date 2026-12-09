@@ -34,7 +34,6 @@ const GAPS = [
   {id:"G15", sec:"7", kind:"Review", what:"Documented outside review", need:"Mark Stapp and field experts review the method and its Arizona realism; reviews recorded with dates.", task:"F5"},
   {id:"G17", sec:"2", kind:"Data", what:"Arizona's current law, completed", need:"HB 2721's building-code and parking provisions, SB 1162's deadlines for zoning decisions, and any other Arizona law since 2019 that changes what can be built or what it costs, each read in the statute before it enters the baseline.", task:"E6"},
   {id:"G18", sec:"7", kind:"Statistics", what:"Reform precedents analysed", need:"Houston's minimum lot size reform (extended citywide in 2013) against other large Texas cities, and an event study for each precedent the model draws on (Seattle, Oregon, Portland, Minneapolis, California), each with its interval.", task:"Build task 11"},
-  {id:"G19", sec:"2", kind:"Analysis", what:"The parking scenario", need:"The challenge's fourth benchmark scenario: where minimums bind, the cost saved per unit, the parking builders provide anyway, and the land freed for housing.", task:"Build task 12"},
   {id:"G16", sec:"1", kind:"Writing", what:"Literature review and authors", need:"A fuller review of related work (supply elasticities, upzoning, fees, approval time, simulators), each source checked by a person; the authors' names.", task:"Build task 9, step 5; small task 30"}];
 
 // Appendix C: each notebook's question is copied from its first line (tests/test_notebooks.py checks they match).
@@ -271,7 +270,6 @@ function buildPaper(){
     ${gap("G17")}
     <h3>2.2 The reforms studied</h3>
     <p>We model three of the challenge's five benchmark scenarios as statewide laws. <b>ADUs:</b> one ADU allowed on every single-family lot, detached or semi-detached, at least 600 square feet, with no added parking. <b>Middle housing:</b> 2 to 6 units allowed on lots now limited to one, up to three stories. <b>Fees:</b> development fees cut by half from the Handbook's $50,000 a unit. Parking minimums and transit-oriented density are not yet modelled; the reasons are in Section 8.3.</p>
-    ${gap("G19")}
     <h3>2.3 Development fees and review in Arizona</h3>
     ${gap("G1")}${gap("G2")}</section>
 

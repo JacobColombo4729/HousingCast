@@ -18,9 +18,9 @@ What the organizers' starter template adds beyond these documents is tracked sep
 | Not met | 0 | 1 | 4 | 0 | 0 | 5 |
 | Not started | 0 | 7 | 0 | 2 | 2 | 11 |
 | To confirm | 0 | 10 | 0 | 0 | 0 | 10 |
-| Partly met | 0 | 16 | 17 | 5 | 1 | 39 |
+| Partly met | 0 | 15 | 17 | 5 | 1 | 38 |
 | Met | 8 | 21 | 8 | 4 | 0 | 41 |
-| n/a | 0 | 2 | 1 | 1 | 4 | 8 |
+| n/a | 0 | 3 | 1 | 1 | 4 | 9 |
 | **All** | | | | | | **114** |
 
 ## Coverage of the documents
@@ -91,7 +91,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | SCN-1 | Model the effect of allowing one ADU on parcels with existing single-family buildings. Assume detached and semi-detached ADUs of at least 600 square feet are allowed, and no additional parking is required. | handbook p.2 (scenario 1) | required | Met | ci, agent | ADUs of at least 600 square feet; the ADU test takes no parking cost (CI). |
 | SCN-2 | Model the effect of allowing 2–6 dwelling units on parcels currently restricted to single-family use, with building heights up to three stories. | handbook p.2-3 (scenario 2) | required | Met | ci, agent | 2 to 6 units, up to three stories, on single-family lots (CI). |
 | SCN-3 | Teams should define major transit stops and justify their transit proximity threshold. | handbook p.3 (scenario 3) | required | Not started | agent, human | Only if chosen. Higher heights and/or FAR near major transit; parking may be assumed reduced or eliminated. |
-| SCN-4 | Specify assumptions about developer-provided parking in the absence of mandates. | handbook p.3 (scenario 4) | required | Partly met | agent, human | Only if chosen. The feasibility check (D-053) can answer it: builders provide the spaces that pay for themselves. Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
+| SCN-4 | Specify assumptions about developer-provided parking in the absence of mandates. | handbook p.3 (scenario 4) | required | n/a | agent, human | Only if chosen. Not chosen: the parking scenario was dropped for the submission (D-174). |
 | SCN-5 | For comparability across submissions, Teams should assume development fees total $50,000 per unit across all major fee categories. | handbook p.3 (scenario 5) | required | Met | ci | $50,000 benchmark cut by half, and the fee-cut result exists (CI). |
 
 ## What to avoid

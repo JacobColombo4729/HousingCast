@@ -3,16 +3,15 @@
 Ideas we have set aside on purpose, with what we learned, so they can be picked up after the
 competition. Each links to the decision that set it aside.
 
-## To do: parking analysis across the whole project (Jacob, 2026-11-19)
+## After the competition: parking analysis across the whole project (Jacob, 2026-11-19; dropped 2026-12-07)
 
-**Jacob wants parking analysis included in the entire project**, not dropped. It is the challenge's
-benchmark scenario 4 (reducing parking minimums). It is left out of the current three reforms only
-for now. When picked up, it runs through every part, like the other reforms:
+**Dropped for the submission (Jack and Jacob, 2026-12-07; D-174).** It is the challenge's benchmark
+scenario 4 (reducing parking minimums). Jacob wanted it in the entire project (2026-11-19); if picked up
+after the competition, it runs through every part, like the other reforms:
 
 - **Evidence and numbers:** where parking minimums bind on small Arizona projects and what a space
   costs (expert questions 11-12; notebook 5 already has surface vs structured space costs).
-  `config/states/AZ.yaml` keeps an empty `parking_reduction` reform. Dropped for the submission (Jack and
-  Jacob, 2026-12-07; D-174); the placeholders below were removed from `config/parameters.yaml` so nothing
+  The empty `parking_reduction` reform was removed from the state files (2026-12-09); the placeholders below were removed from `config/parameters.yaml` so nothing
   unsourced sits among the model's settings. Their last values, to start from:
   - share of small multi-home projects where the minimum binds: 0.3 (0.1 to 0.5), Assumed, no source
     (expert questions 10-11);

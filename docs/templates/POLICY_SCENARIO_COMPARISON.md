@@ -17,7 +17,7 @@ You must model a baseline (housing production under current rules, with no polic
 - **Accessory Dwelling Units (SCN-1):** detached and semi-detached ADUs of at least 600 sq ft allowed with no added parking, where current law does not already allow them (in Arizona, cities and towns of 75,000 or fewer).
 - **Missing Middle / Gentle Density (SCN-2):** 2 to 6 units, up to three stories, on lots now limited to one (in Arizona, everywhere except the lots within a mile of downtown in cities over 75,000, which HB 2721 already covers).
 - **Development Fee Reduction (SCN-5):** $50,000 of fees a unit cut by half.
-- Not modelled: Parking Requirement Reduction (its two inputs have no source yet) and Transit-Oriented Density. Method: D-132; numbers: `notebooks/12_scenarios.ipynb`.
+- Not modelled: Parking Requirement Reduction (dropped by the team, D-174) and Transit-Oriented Density. Method: D-132; numbers: `notebooks/12_scenarios.ipynb`.
 
 # Ranking of Results
 

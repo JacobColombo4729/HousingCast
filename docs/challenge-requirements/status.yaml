@@ -154,12 +154,12 @@ status:
     notes: "Only if chosen. Higher heights and/or FAR near major transit; parking may be assumed reduced or eliminated."
 
   - id: "SCN-4"
-    status: "partial"
+    status: "not_applicable"
     check: ["agent", "human"]
     reviewer: "methods-reviewer"
-    evidence: ["config/states/AZ.yaml"]
-    as_of: "2026-11-14"
-    notes: "Only if chosen. The feasibility check (D-053) can answer it: builders provide the spaces that pay for themselves. Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met."
+    evidence: ["planning/decision_log.md"]
+    as_of: "2026-12-09"
+    notes: "Only if chosen. Not chosen: the parking scenario was dropped for the submission (D-174)."
 
   - id: "SCN-5"
     status: "met"
