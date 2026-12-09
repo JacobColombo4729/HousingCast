@@ -90,6 +90,30 @@ class OneRunTests(unittest.TestCase):
                     line = text.count("\n", 0, m.start()) + 1
                     self.fail(f"{os.path.basename(path)}:{line} types the result {figure}; read it from the data instead")
 
+    # The hand-written documents (README files and docs/) type no model result either: a result in one would not
+    # change when the model is rebuilt. Results appear only in the generated documents and the dashboard's data.
+    def test_no_result_figure_is_typed_in_hand_written_documents(self):
+        figures = results()
+        generated = {os.path.join(ROOT, "docs", os.path.basename(t)) for t in glob.glob(os.path.join(ROOT, "docs", "templates", "*.md"))}
+        paths = [os.path.join(ROOT, "README.md"), os.path.join(ROOT, "design", "README.md"), os.path.join(ROOT, "notebooks", "README.md")]
+        paths += glob.glob(os.path.join(ROOT, "docs", "*.md")) + glob.glob(os.path.join(ROOT, "docs", "guide", "*.md"))
+        for path in sorted(p for p in paths if os.path.exists(p) and p not in generated):
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            for figure in sorted(figures):
+                for m in re.finditer(r"(?<![\d,.])" + re.escape(figure) + r"(?![\d,])", text):
+                    line = text.count("\n", 0, m.start()) + 1
+                    self.fail(f"{os.path.relpath(path, ROOT)}:{line} types the result {figure}; put it in a generated document instead")
+
+    # The README's count of datasets is the dataset list's (config/datasets.yaml), so it cannot fall behind.
+    def test_readme_counts_the_datasets(self):
+        import yaml
+        with open(os.path.join(ROOT, "config", "datasets.yaml"), encoding="utf-8") as f:
+            count = len(yaml.safe_load(f)["datasets"])
+        with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
+            readme = f.read()
+        self.assertIn(f"downloads {count} public datasets", readme)
+
 
 if __name__ == "__main__":
     unittest.main()

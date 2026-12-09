@@ -1047,34 +1047,19 @@ const POLICY = (function(){
     document.getElementById("ex-expand").onclick=()=>{ collapsed=false; setCollapsed(); };
   }
   function setCollapsed(){ document.getElementById("ex-natfull").classList.toggle("hidden",collapsed); document.getElementById("ex-natstrip").classList.toggle("hidden",!collapsed); }
-  /** What the simulation finds for state f, in plain words, for the state card (G4, D-161; notebook 12, sections 5a and 6a). */
-  function simFindings(f){
+  /** The full-model state's card in one short paragraph, like the national-data states' (the answer from the runs;
+   *  the detail is on Home, Research and below). */
+  function stateSummary(f){
     const S = window.SCENARIOS && window.SCENARIOS.states[f];
-    if(!S || !S.simulation || !VERDICTS(f)) return "";
-    const sim = S.simulation, by = Object.fromEntries(S.scenarios.map(x=>[x.key,x]));
-    const NAME = {fee:"cutting fees by half", mid:"allowing 2 to 6 units per lot", adu:"an ADU on every lot"}, SHORT = {fee:"the fee cut", mid:"2-6 units", adu:"ADUs"};
-    const cap = t => t[0].toUpperCase()+t.slice(1), pct = v => v<0.01 ? "under 1%" : v>0.99 ? "over 99%" : Math.round(v*100)+"%";
-    const usd = v => v>=1e6 ? "$"+(v/1e6).toFixed(2)+" million" : "$"+fmt0(Math.round(v/1000)*1000);
-    const order = ["fee","mid","adu"].filter(k=>by[k] && by[k].share_largest!=null).sort((a,b)=>by[b].share_largest-by[a].share_largest);
-    if(!order.length) return "";
-    // The verdict follows the ranking rule (core.js leadGroup); the share of runs each reform leads is its support.
-    const group = leadGroup(by, order), runsLed = order.map((k,i)=>i ? `${NAME[k]} in ${pct(by[k].share_largest)}` : `${cap(NAME[k])} adds the most units in ${pct(by[k].share_largest)} of runs`).join(", ");
-    const lead = group.length === 1 ? `<b>${cap(NAME[group[0]])} clearly adds the most units.</b> ${runsLed}.`
-      : group.length === 2 ? `<b>${cap(SHORT[group[0]])} and ${SHORT[group[1]]} tie for the most units,</b> both clearly ahead of ${order.filter(k=>!group.includes(k)).map(k=>SHORT[k]).join(" and ")}. ${runsLed}.`
-      : `<b>No reform clearly leads.</b> ${runsLed}.`;
-    // The middle, the range and the share all come from the runs.
-    const fn = sim.fee_net_per_unit, mid = fn && fn.p50!=null ? fn.p50 : by.fee && by.fee.net_per_extra_home;
-    const fee = fn && mid!=null ? `<li><b>The fee cut forgoes about ${usd(mid)} of city fees per added unit</b> at the middle (80% range ${usd(fn.p10)} to ${usd(fn.p90)}), after what the added units pay back, and more than $1 million in ${pct(sim.fee_net_over_1m)} of runs. Every new unit gets the cut and most would be built anyway, so the money mostly moves to builders, landowners and buyers.</li>` : "";
-    const moves = ["fee","mid","adu"].filter(k=>sim.drivers && sim.drivers[k] && sim.drivers[k].length).map(k=>{ const [name, r] = sim.drivers[k][0];
-      return Math.abs(r)>=0.3 ? `for ${SHORT[k]}, ${name}` : `for ${SHORT[k]}, no single input`; });
-    return `<div style="border-top:1px solid var(--rule);margin-top:14px;padding-top:12px">
-      <div class="kicker">What ${fmt0(sim.runs)} simulated runs find</div>
-      <p class="sub" style="margin:4px 0 6px">A Monte Carlo simulation of ${fmt0(sim.runs)} runs, each drawing every uncertain input from its range at once, finds:</p>
-      <ul style="margin:0 0 8px 18px;padding:0;line-height:1.45">
-        <li>${lead}</li>${fee}
-        ${moves.length ? `<li><b>What moves each result most:</b> ${moves.join("; ")}.</li>` : ""}
-      </ul>
-      <p class="sub" style="margin:0 0 12px">Each figure on this page is the middle of these runs, with the 10th to 90th percentile as its range. <a href="#research/sec-robust">How the simulation works</a></p></div>`;
+    if(!S || !S.simulation) return "";
+    const by = Object.fromEntries(S.scenarios.map(x=>[x.key,x])), keys = ["fee","mid","adu"].filter(k=>by[k]);
+    const SHORT = {fee:"halving fees", mid:"allowing 2 to 6 units per lot", adu:"an ADU on every lot"};
+    const group = leadGroup(by, keys), behind = keys.filter(k=>!group.includes(k));
+    const lead = group.length === 1 ? `${SHORT[group[0]][0].toUpperCase()+SHORT[group[0]].slice(1)} adds the most housing units`
+      : group.length === 2 ? `${SHORT[group[0]][0].toUpperCase()+SHORT[group[0]].slice(1)} and ${SHORT[group[1]]} add about as many housing units as each other${behind.length ? `, well ahead of ${behind.map(k=>SHORT[k]).join(" and ")}` : ""}`
+      : "No reform clearly adds the most housing units";
+    const fee = by.fee && feeNetMiddle(S, by.fee), payers = keys.filter(k=>by[k].net_per_extra_home < 0);
+    return `<p><b>Full model: state and local data.</b> Besides the national data, ${esc(nameOf(f))}'s model includes its current housing laws (HB 2720, HB 2721 and HB 2928), city fee schedules, land sales and tax rules. Across ${fmt0(S.simulation.runs)} simulated runs, ${lead.charAt(0).toLowerCase()+lead.slice(1)}.${fee > 0 ? ` The fee cut forgoes about $${(fee/1e6).toFixed(1)} million of city fees per added unit${payers.length ? ", while the zoning reforms pay the public back" : ""}.` : ""} <a href="#research">Read the research</a></p>`;
   }
   function drawStateInfo(f){
     usPaths.classed("sel",d=>d.id===f).filter(d=>d.id===f).raise();
@@ -1083,7 +1068,7 @@ const POLICY = (function(){
       : k==="rough" ? "<b>National data only.</b> This state uses public data available for every state. It does not include the state's housing laws or the local data used for Arizona, so its map shows each reform county by county as a demonstration, not a reviewed estimate; the reform cards and rankings are shown only for Arizona." : "";
     document.getElementById("ex-stateinfo").innerHTML = `<h3 style="margin-top:0;font-size:24px">${esc(nameOf(f))}</h3>`+
       (k==="none" ? `<p>The forecast runs here from national data; the reform results need the state's current housing laws.</p>`
-       : (k==="rough" ? `<p>${about}</p>` : "")+simFindings(f)+`<button class="btn" data-scroll-xbar>See ${esc(nameOf(f))} ↓</button>`);
+       : (k==="rough" ? `<p>${about}</p>` : stateSummary(f))+`<button class="btn" data-scroll-xbar>See ${esc(nameOf(f))} ↓</button>`);
   }
   document.addEventListener("click",e=>{ if(e.target.closest("[data-scroll-xbar]")) document.getElementById("xbar").scrollIntoView({behavior:"smooth"}); });
 

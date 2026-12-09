@@ -28,8 +28,8 @@ categories:
     settings: true
 
   - id: consistency
-    name: Is every number on the site supported by a notebook or the model?
-    intro: "Every page, table and document shows numbers from the same model run, which notebook 12 generates; no result is typed into page code; and the Simulator's dials give exactly the model's results."
+    name: Is every number in the project supported by a notebook or the model?
+    intro: "Every page, table and document shows numbers from the same model run, which notebook 12 generates: no result is typed into page code or into a hand-written document, the generated documents match the current run, and the Simulator's dials give exactly the model's results. Every number in a notebook's Findings is checked in the first section."
     modules: [test_one_run, test_dials]
 
   - id: predict

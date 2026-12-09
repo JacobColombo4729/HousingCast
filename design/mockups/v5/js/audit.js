@@ -162,7 +162,7 @@ function auDraw(){
   const dataNote = dataCount ? `<div class="au-datanote">For a complete audit, download the data first: <code>bash scripts/get_data.sh</code> (about 800 MB). Without it, the ${dataCount} tests tagged <span class="au-tag">Needs data download</span> fail.</div>` : "";
   if(!all.length){ el.innerHTML = `<p class="sub">No list of tests found (data/audit.js). Run <code>python scripts/audit_tests.py --run all --save</code>.</p>`; return; }
   el.innerHTML = `<div class="au-bar">
-      <div>${auBadge(auRollup(n))} <b>${auCountsText(all, n)}</b><div class="sub" style="margin:2px 0 0">${source} ${how}</div></div>
+      <div><b>${auCountsText(all, n)}</b><div class="sub" style="margin:2px 0 0">${source} ${how}</div></div>
       <div class="au-actions">${auRunButton("all", AUDIT_STATE.running ? "Running…" : "Run all", "")}</div>${dataNote}${savedLine}</div>
     ${AUDIT_STATE.cats.map(c => auCategory(c, openCats.has(c.id))).join("")}`;
   openTests.forEach(id => { const d = el.querySelector(`.au-test[data-au-id="${CSS.escape(id)}"]`); if(d) d.open = true; });
