@@ -38,7 +38,6 @@ import http.server
 import re
 import subprocess
 import json
-import mimetypes
 import os
 import posixpath
 import sys
@@ -92,8 +91,22 @@ RUN_LOCK = threading.Lock()   # one test run at a time
 SESSION = {"server_started": "", "runs": [], "results": {}, "running": None}
 SESSION_LOCK = threading.Lock()
 
-mimetypes.add_type("text/javascript", ".js")
-mimetypes.add_type("text/markdown; charset=utf-8", ".md")
+# Content types by file extension, from this fixed table only, so no part of a request can reach a response header.
+CONTENT_TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+                 ".css": "text/css; charset=utf-8", ".md": "text/markdown; charset=utf-8",
+                 ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png"}
+
+
+def content_type(path):
+    """Return the Content-Type for a file on the allowlist: from CONTENT_TYPES by its extension, else a safe default.
+
+    Args:
+        path: The file's path.
+
+    Returns:
+        A content type from the fixed table, or "application/octet-stream".
+    """
+    return CONTENT_TYPES.get(os.path.splitext(path)[1].lower(), "application/octet-stream")
 
 
 # --- Map URL paths to files on the allowlist ---
@@ -136,11 +149,33 @@ def project_python():
     return venv if os.access(venv, os.X_OK) else sys.executable
 
 
-def runner_command(scope):
+def catalog_scopes():
+    """Return every scope the test catalog allows: "all", each category (and its slow tests), each test and each check.
+
+    Returns:
+        A set of scope strings, empty if the catalog cannot be listed.
+    """
+    try:
+        done = subprocess.run([project_python(), RUNNER, "--list"], cwd=ROOT, capture_output=True, text=True, timeout=120)
+        cats = json.loads(done.stdout) if done.returncode == 0 else []
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return set()
+    scopes = {"all"}
+    for cat in cats:
+        scopes |= {"category:" + cat["id"], "slow:" + cat["id"]}
+        scopes |= {"test:" + item["id"] if item["kind"] == "test" else item["id"] for item in cat["items"]}
+    return scopes
+
+
+def runner_command(scope, allowed=None):
     """Return the command that runs the Audit tab's tests for a scope, or None if the scope is not allowed.
+
+    The scope must match the pattern and be one the catalog lists; the command carries the catalog's own copy of
+    it, never the text the page sent.
 
     Args:
         scope: What the page asked to run, e.g. "all", "category:model" or "test:test_fees.FeeTests.test_flat".
+        allowed: The scopes to accept (default: catalog_scopes()).
 
     Returns:
         The argument list for subprocess (the fixed runner, never a shell), or None. The runner records the
@@ -148,7 +183,10 @@ def runner_command(scope):
     """
     if not isinstance(scope, str) or not SCOPE.match(scope):
         return None
-    return [project_python(), RUNNER, "--run", scope, "--record", RESULTS_FILE]
+    for known in sorted(catalog_scopes() if allowed is None else allowed):
+        if known == scope:
+            return [project_python(), RUNNER, "--run", known, "--record", RESULTS_FILE]
+    return None
 
 
 def note_line(line):
@@ -269,8 +307,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if not head:
                 self.wfile.write(body)
             return
-        ctype = mimetypes.guess_type(full)[0] or "application/octet-stream"
-        self._headers(200, ctype, os.path.getsize(full))
+        self._headers(200, content_type(full), os.path.getsize(full))
         if not head:
             with open(full, "rb") as f:
                 while chunk := f.read(1 << 20):

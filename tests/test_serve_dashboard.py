@@ -50,11 +50,31 @@ class RunnerTests(unittest.TestCase):
 
     # Only the fixed runner with a known scope: anything that could add arguments or name another program is refused.
     def test_only_known_scopes_build_a_command(self):
-        command = serve.runner_command("category:model")
+        allowed = {"all", "category:model", "test:test_fees.FeeTests.test_flat"}
+        command = serve.runner_command("category:model", allowed)
         self.assertEqual(command[1:], [serve.RUNNER, "--run", "category:model", "--record", serve.RESULTS_FILE])
-        for scope in (None, "", "all;rm -rf /", "all --save", "test:a b", "../x", "category:Model", ["all"]):
+        for scope in (None, "", "all;rm -rf /", "all --save", "test:a b", "../x", "category:Model", ["all"], "category:data"):
             with self.subTest(scope=scope):
-                self.assertIsNone(serve.runner_command(scope))
+                self.assertIsNone(serve.runner_command(scope, allowed))
+
+    # The scopes come from the test catalog itself: every category, and a test the catalog lists.
+    def test_catalog_lists_the_scopes(self):
+        scopes = serve.catalog_scopes()
+        self.assertIn("all", scopes)
+        self.assertIn("category:model", scopes)
+        self.assertTrue(any(s.startswith("test:test_serve_dashboard.") for s in scopes))
+
+
+class ContentTypeTests(unittest.TestCase):
+    """Check that a response's content type comes only from the fixed table."""
+
+    # Known extensions get their type; anything else, or a name built to inject a header, gets the safe default.
+    def test_types_come_from_the_table(self):
+        self.assertEqual(serve.content_type("/x/index.html"), "text/html; charset=utf-8")
+        self.assertEqual(serve.content_type("/x/app.JS"), "text/javascript; charset=utf-8")
+        for path in ("/x/file", "/x/a.exe", "/x/a.html\r\nSet-Cookie: x"):
+            with self.subTest(path=path):
+                self.assertEqual(serve.content_type(path), "application/octet-stream")
 
 
 class SessionTests(unittest.TestCase):
