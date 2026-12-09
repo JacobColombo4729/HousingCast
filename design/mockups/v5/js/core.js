@@ -161,6 +161,18 @@ function typicalRoom(s, ST){
 }
 
 /**
+ * The fee cut's cost per added unit as every page shows it: the simulation's middle, so the figure and its 80% range
+ * come from the same runs (decided 2026-12-05). Other reforms, or a state without the runs, keep the model's figure.
+ * @param {Object} ST - the state's results (with .simulation).
+ * @param {Object} s - one reform's results (with .key and .net_per_extra_home).
+ * @returns {?number} dollars per added unit.
+ */
+function feeNetMiddle(ST, s){
+  const r = ST && ST.simulation && ST.simulation.fee_net_per_unit;
+  return s && s.key === "fee" && r && r.p50 != null ? r.p50 : s ? s.net_per_extra_home : null;
+}
+
+/**
  * For scale beside the fee cut's net public cost per added unit: what the state's own housing programs spend per
  * new unit they help build (the pack's spending_context; queue E11 step 3b). "" where the pack lists none.
  * @param {object} ST - the state's results (window.SCENARIOS.states[fips]).

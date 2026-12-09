@@ -60,7 +60,7 @@ For each county, then summed to the state:
 
 Code: `src/housing_model/` (`baseline.py`, `projects.py`, `proforma.py`, `scenarios.py`, `revenue.py`, `simulation.py`), tested in `tests/`. Every step is shown with its numbers in `notebooks/` (12 shows the scenarios).
 
-Every model result in this document is filled in from the model run of 2026-12-04, commit b3922d7 by `scripts/build_docs.py` (template: `docs/templates/MODEL_AND_ASSUMPTIONS.md`); edit the template, not this file.
+Every model result in this document is filled in from the model run of 2026-12-09, commit 510c462 by `scripts/build_docs.py` (template: `docs/templates/MODEL_AND_ASSUMPTIONS.md`); edit the template, not this file.
 
 # Limitations and Known Edge Cases
 

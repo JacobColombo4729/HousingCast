@@ -240,12 +240,16 @@ const POLICY = (function(){
   /** The net public cost per added unit at these settings, after what the added units pay back in five years (E11). */
   /** The fee cut's cost per added unit as an 80% range (review M2): the simulation's 10th and 90th percentiles as multiples
    *  of the model's figure, applied to whatever the dials give. */
+  const feeScale = () => { const ST = stateResults(), r = ST && ST.simulation && ST.simulation.fee_net_per_unit, f = ST && (ST.scenarios||[]).find(x=>x.key==="fee");
+    return r && f && f.net_per_extra_home > 0 ? {r, base: f.net_per_extra_home} : null; };
+  /** The fee cut's middle at these settings: the simulation's middle as a multiple of the model's figure, as the range is. */
+  const feeMid = net => { const sc = feeScale(); return sc && net > 0 && sc.r.p50 != null ? net * sc.r.p50 / sc.base : net; };
   const feeRange = net => { const ST = stateResults(), r = ST && ST.simulation && ST.simulation.fee_net_per_unit, f = ST && (ST.scenarios||[]).find(x=>x.key==="fee");
     if(!r || !f || !(f.net_per_extra_home > 0) || !(net > 0)) return "";
     const k = v => "$"+fmt0(Math.round(v/1000)*1000);
     return ` (80% range ${k(net * r.p10 / f.net_per_extra_home)} to ${k(net * r.p90 / f.net_per_extra_home)})`; };
   const netLine = m => !m || m.net_per_extra_home==null ? "" : m.net_per_extra_home>0
-    ? ` · gives $${fmt0(Math.round(m.saving/100)*100)} to every new unit, most of which would be built anyway; about $${fmt0(Math.round(m.net_per_extra_home/1000)*1000)} of city fees forgone per added unit${feeRange(m.net_per_extra_home)}`
+    ? ` · gives $${fmt0(Math.round(m.saving/100)*100)} to every new unit, most of which would be built anyway; about $${fmt0(Math.round(feeMid(m.net_per_extra_home)/1000)*1000)} of city fees forgone per added unit${feeRange(m.net_per_extra_home)}`
     : ` · pays the public back about $${fmt0(Math.round(-m.net_per_extra_home/100)*100)} per added unit`;
   function drawHeadline(){
     const base=M.stateBaseLevel(), [lo,hi]=M.stateBaseRange(), money=v=>(v<0?"−$":"$")+fmt0(Math.abs(v));
@@ -1058,8 +1062,8 @@ const POLICY = (function(){
     const lead = group.length === 1 ? `<b>${cap(NAME[group[0]])} clearly adds the most units.</b> ${runsLed}.`
       : group.length === 2 ? `<b>${cap(SHORT[group[0]])} and ${SHORT[group[1]]} tie for the most units,</b> both clearly ahead of ${order.filter(k=>!group.includes(k)).map(k=>SHORT[k]).join(" and ")}. ${runsLed}.`
       : `<b>No reform clearly leads.</b> ${runsLed}.`;
-    // The middle is the figure the page shows (at the middle number of added units); the range and the share come from the runs.
-    const fn = sim.fee_net_per_unit, mid = by.fee && by.fee.net_per_extra_home!=null ? by.fee.net_per_extra_home : fn && fn.p50;
+    // The middle, the range and the share all come from the runs.
+    const fn = sim.fee_net_per_unit, mid = fn && fn.p50!=null ? fn.p50 : by.fee && by.fee.net_per_extra_home;
     const fee = fn && mid!=null ? `<li><b>The fee cut forgoes about ${usd(mid)} of city fees per added unit</b> at the middle (80% range ${usd(fn.p10)} to ${usd(fn.p90)}), after what the added units pay back, and more than $1 million in ${pct(sim.fee_net_over_1m)} of runs. Every new unit gets the cut and most would be built anyway, so the money mostly moves to builders, landowners and buyers.</li>` : "";
     const moves = ["fee","mid","adu"].filter(k=>sim.drivers && sim.drivers[k] && sim.drivers[k].length).map(k=>{ const [name, r] = sim.drivers[k][0];
       return Math.abs(r)>=0.3 ? `for ${SHORT[k]}, ${name}` : `for ${SHORT[k]}, no single input`; });
