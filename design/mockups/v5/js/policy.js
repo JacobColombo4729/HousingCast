@@ -418,7 +418,7 @@ const POLICY = (function(){
     econ:["The economics: state law already requires it on most lots, but the typical project does not pay","#e0937a"],
     neither:["Neither: required on most lots and pays; the limit is elsewhere (owners' interest, financing, or the rules below)","#c9c4b8"],
     na:["Not enough data","url(#na-hatch)"]};
-  // Other rules that can stand between a reform and new housing, which the model does not test yet (parking: O-18).
+  // Other rules that can stand between a reform and new housing, which the model does not test.
   const OTHER_RULES = {
     adu: ["parking minimums for the ADU", "city fees on ADUs (not in the ADU's margin, which is before fees)", "owner-occupancy and size or setback rules beyond state law", "HOA covenants", "permitting time"],
     mid: ["parking minimums", "city fees (not in the building's margin, which is before fees)", "height, lot coverage and setback limits", "transit-oriented density limits", "design review and permitting time"],

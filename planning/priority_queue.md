@@ -168,7 +168,7 @@ each line points to where the work sits in this queue.
 | 16 | `[review K9]` README team, provenance placeholders, deployment note | Open | Small task 34 |
 | 17 | `[review K10]` Requirement statuses | Open | Before December 1 |
 | 18 | `[review C1]` Model run with the code cost jump removed (by the freeze) | Open | E6 step 1b |
-| 19 | `[review P1]` Parking scenario (only after B1) | Open | D4; task 12 |
+| 19 | ~~`[review P1]` Parking scenario~~ | **Dropped** (D-174) | D4; task 12 |
 
 When the team sets a Status in the actions file, change it here in the same commit.
 
@@ -460,7 +460,7 @@ Decisions only the team can make. Several tasks wait on them.
   file before any of that data exists on disk. *Jacob, team.*
 - **D3. The fee cut's two key inputs:** whether we stand behind the supply response (0.3 to 1.6) and the
   land-price share (0 to 0.8), and which experts to ask (E3, E4). *Team.*
-- `[review P1]` **D4. A fourth scenario: parking** (only after B1, reusing `homes_that_fit` with sourced lot and
+- ~~`[review P1]` **D4. A fourth scenario: parking**~~ **Dropped for the submission (D-174, 2026-12-07).** (only after B1, reusing `homes_that_fit` with sourced lot and
   space sizes). Jacob's direction (2026-11-21): implement it (build task 12). Team to
   confirm. Terner (R55) supplies how much parking builders provide without minimums (about 0.75 spaces a home,
   0.5 near transit) and finds Tucson's largest gain after middle housing comes from removing minimums (35%).
@@ -619,7 +619,7 @@ Decisions only the team can make. Several tasks wait on them.
    4. The Evidence tab: one card per precedent with the reform, the years, an outcome chart, the effect with
       its interval, and which model input it informs.
    5. The paper's Section 7 and the implementation map updated.
-12. `[review P1]` **Parking scenario** (D4: Jacob's direction to implement; `planning/future_work.md`). The challenge's
+12. ~~`[review P1]` **Parking scenario**~~ **Dropped for the submission (D-174, 2026-12-07); kept in `planning/future_work.md`.** (D4: Jacob's direction to implement.) The challenge's
    scenario 4: reduce or remove parking minimums, stating what parking builders provide anyway. *Claude, Jacob.*
    1. Inputs: where minimums bind (`parking_binding_share`), the cost saved per home (surface and structured,
       notebook 05), `surface_parking_paving_cost_per_space` (still to source); builders still provide about

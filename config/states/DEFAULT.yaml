@@ -19,8 +19,6 @@ future_law: []
 reforms:
   - type: adu_extension
     settings: {current_threshold: null, default_threshold: 0}
-  - type: parking_reduction
-    settings: {}                        # kept on purpose: parking analysis is to be added (decision log O-18)
   - type: fee_cut
     settings: {benchmark_fee: 50000, benchmark_cut: 0.5}   # the challenge's benchmark
   - type: middle_housing
