@@ -155,11 +155,17 @@ def load_parameters(path=PARAMETERS):
     return parameters
 
 
+# Files in config/ that only run the repository, not the model: editing them leaves the model's version alone.
+REPOSITORY_ONLY = ("agent_schedule.yaml", "audit.yaml", "locked_files.yaml", "template_manifest.yaml")
+
+
 def model_version():
     """A short fingerprint of the model's code and settings, printed at the top of every notebook.
 
-    It is a hash of every file in src/housing_model/ and config/, so it changes whenever the model or an
-    assumption changes and stays the same otherwise, on any machine. tests/test_notebooks.py compares the
+    It is a hash of every file in src/housing_model/ and config/ except the files that only run the
+    repository (REPOSITORY_ONLY: the Audit's test list, the agent schedule, the locked-file and template
+    checks), so it changes whenever the model or an assumption changes and stays the same otherwise, on any
+    machine. tests/test_notebooks.py compares the
     version a notebook printed when it was last run with the current one, to list notebooks whose saved
     outputs come from an older model.
 
@@ -170,7 +176,7 @@ def model_version():
     for folder in (os.path.join(ROOT, "src", "housing_model"), os.path.join(ROOT, "config")):
         for base, _, files in sorted(os.walk(folder)):
             for name in sorted(files):
-                if name.endswith((".py", ".yaml")):
+                if name.endswith((".py", ".yaml")) and name not in REPOSITORY_ONLY:
                     path = os.path.join(base, name)
                     digest.update(os.path.relpath(path, ROOT).replace(os.sep, "/").encode())
                     with open(path, "rb") as f:

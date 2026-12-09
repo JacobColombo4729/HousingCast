@@ -5,11 +5,10 @@ and the uptake rates from past reforms (D-113). The model itself lives in src/, 
 only calls it. These tests check every notebook defines no functions or classes of its own, runs every
 code cell in order from a fresh start, and that its saved outputs (kept so readers see the tables and
 figures on GitHub) hold no personal data and nothing from the blind test's closed records. Outputs from an
-older model are listed as a note until the freeze, then fail. The run is skipped when the downloaded data or pandas are not present, as on a fresh clone.
+older model fail. The run is skipped when the downloaded data or pandas are not present, as on a fresh clone.
 """
 
 import contextlib
-import datetime
 import io
 import json
 import os
@@ -22,8 +21,6 @@ FOLDER = os.path.join(ROOT, "notebooks")
 sys.path.insert(0, os.path.join(ROOT, "src"))
 from housing_model import settings  # noqa: E402
 
-# The submission freeze: from this day, outputs from an older model fail instead of being noted.
-FREEZE = datetime.date(2026, 12, 10)
 # Personal data in an output: owner or applicant columns, street addresses, e-mail addresses, phone numbers.
 PERSONAL = re.compile(
     r"\b(owner|applicant|contractor)[ _]?(name|address)\b"
@@ -114,6 +111,16 @@ class CleanNotebookTests(unittest.TestCase):
                 self.assertEqual(listed.get(name), question, "rerun the Appendix C update: the question differs from the notebook's")
         self.assertEqual(len(rows), len(notebooks()))
 
+    # The notebooks' README lists every notebook once, with its question as the notebook states it.
+    def test_readme_lists_every_notebook_and_its_question(self):
+        with open(os.path.join(FOLDER, "README.md"), encoding="utf-8") as f:
+            rows = dict(re.findall(r"^\| \[`([^`]+\.ipynb)`\]\([^)]+\) \| (.+?) \|", f.read(), re.M))
+        for name, nb in notebooks():
+            with self.subTest(notebook=name):
+                question = re.search(r"^\*\*Question\.\*\* (.+)$", "".join(nb["cells"][0]["source"]), re.M).group(1).strip()
+                self.assertEqual(rows.get(name), question, "the notebooks' README is missing this notebook or words its question differently")
+        self.assertEqual(len(rows), len(notebooks()))
+
     # Saved outputs hold no personal data. Some public permit records name owners and addresses; a table
     # printed from one would copy them into the repository for good.
     def test_outputs_hold_no_personal_data(self):
@@ -130,8 +137,8 @@ class CleanNotebookTests(unittest.TestCase):
                 self.assertIsNone(BLIND.search("\n".join(code_cells(nb))), f"{name}: reads a blind-test record")
 
     # Saved outputs come from the current model: each notebook prints the model version in its first code
-    # cell. Until the freeze an older version is a note (rerun with scripts/run_notebooks.sh); from the
-    # freeze it fails, so the submission's notebooks match its model.
+    # cell, and an older version fails (rerun with scripts/run_notebooks.sh), so the notebooks always match
+    # the model.
     def test_outputs_from_current_model(self):
         current = settings.model_version()
         stale = []
@@ -142,10 +149,8 @@ class CleanNotebookTests(unittest.TestCase):
             found = re.search(r"Model version: ([0-9a-f]{12})", text)
             if not found or found.group(1) != current:
                 stale.append(name[:2])
-        if stale and datetime.date.today() >= FREEZE:
-            self.fail("notebook outputs from an older model: " + ", ".join(stale) + "; run scripts/run_notebooks.sh")
         if stale:
-            print(f"note: notebook outputs from an older model ({', '.join(stale)}); run scripts/run_notebooks.sh")
+            self.fail("notebook outputs from an older model: " + ", ".join(stale) + "; run scripts/run_notebooks.sh")
 
 
 class RunTests(unittest.TestCase):

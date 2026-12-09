@@ -56,7 +56,7 @@ Jack's answers and Jacob's decisions, December 3. Jacob decided: the honesty lin
 15. **F4 appendix:** list the changes made after seeing results, including the switch to the simulation, the range rebuild, and the national bands centred by the pre-registered band test (D-170).
 16. **K5:** confirm no noncommercial-only data ships. **Done 2026-12-05:** every source's terms read on the publisher's page and recorded in `config/datasets.yaml`; none restricts our use (Mesa open licence, Tempe CC BY 4.0).
 17. **F1 (if it fits):** a labelled second column halving Arizona's actual fees beside the $50,000 benchmark; otherwise a sentence and a next-steps entry.
-18. **Next steps page:** parking minimums (P1), and whatever placeholders the call moves there.
+18. **Next steps page:** parking minimums (P1), the developer's side of the bond comparison (the project's return on cost against a Treasury or municipal yield; its Pro Forma placeholder removed 2026-12-09), and whatever placeholders the call moves there.
 19. **Written deliverables:** page-count check and polish of the Overview (25 pages) and Policy Comparison (4 pages); export the SBOM again.
 20. **Figures and tables in the notebooks** (the nine Research figures first).
 
@@ -653,7 +653,7 @@ Decisions only the team can make. Several tasks wait on them.
       a share of area median income, in a notebook (D-115).
    3. Residential infill and upzoning: what the model and the references already say, and what to add.
    4. Write the sections.
-16. **Cash value against bond yields** (from Luke). *Policymaker side done 2026-12-09 (notebook 29; Research 8.2, G13), with the two yields typed from H.15 and the Bond Buyer index (not downloaded by script); the developer side and the Pro Forma's "Coming" placeholder are still open.* Why put money into this rather than somewhere safe?
+16. **Cash value against bond yields** (from Luke). *Policymaker side done 2026-12-09 (notebook 29; Research 8.2, G13), with the two yields typed from H.15 and the Bond Buyer index (not downloaded by script); the Pro Forma's "Coming" placeholder was removed and the developer side moved to the Next steps page (item 18), 2026-12-09.* Why put money into this rather than somewhere safe?
    Placeholders marked "Coming" are in Research's results and on the Pro Forma. *Jacob, Claude.*
    1. Decide the comparison with Jacob: for the developer, the typical project's return on cost against a
       Treasury or municipal bond yield; for the policymaker, the fees forgone per added home against what

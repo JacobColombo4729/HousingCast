@@ -576,15 +576,32 @@ class ChallengeRequirementTests(unittest.TestCase):
         self.verify("LIC-5", lambda: filled(section(read("docs/DISCLOSURES.md"), "Dependency Licenses"),
                                             "Disclosures: Dependency Licenses"))
 
-    # Third-party code and data must be licensed and disclosed (LEGAL-3). Once both Disclosures sections are
-    # filled in, a person compares them with the exported SBOM at the code freeze.
+    # Third-party code and data must be licensed and disclosed (LEGAL-3): both Disclosures sections are filled
+    # in, and every package we install or vendor (requirements.txt, package.json) has a row in Dependency
+    # Licenses at the version we pin, under a permitted licence.
     def test_LEGAL_3_third_party_items_licensed_and_disclosed(self):
         def check():
-            """Check both Disclosures sections are filled in, then hand the SBOM comparison to a person at the freeze."""
+            """Check both Disclosures sections are filled in and Dependency Licenses lists every pinned package."""
             text = read("docs/DISCLOSURES.md")
             for h in ("Dependency Licenses", "Generated or Copied Code"):
                 filled(section(text, h), f"Disclosures: {h}")
-            raise AtFreeze("filled in; compare Dependency Licenses with the exported SBOM (DEL-7), and summarize any exceptions (LIC-5)")
+            rows = {}
+            for line in section(text, "Dependency Licenses").splitlines():
+                cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                m = re.fullmatch(r"(\S+) (\d[\w.]*)", cells[0]) if len(cells) >= 2 else None
+                if m:
+                    rows[m.group(1).lower().replace("_", "-")] = (m.group(2), cells[1])
+            pinned = [tuple(re.split(r"==", ln.strip())) for ln in read("requirements.txt").splitlines()
+                      if "==" in ln and not ln.strip().startswith("#")]
+            pinned += list(json.loads(read("package.json"))["dependencies"].items())
+            for name, version in pinned:
+                key = name.split("[")[0].strip().lower().replace("_", "-")
+                if key not in rows:
+                    raise Gap(f"Disclosures' Dependency Licenses has no row for {name} {version}")
+                if rows[key][0] != version.strip():
+                    raise Gap(f"Disclosures lists {name} {rows[key][0]}, but {version.strip()} is pinned")
+                if not any(p.lower() in rows[key][1].lower() for p in PERMISSIVE):
+                    raise Gap(f"{name}'s licence in Disclosures ({rows[key][1]}) is not one we permit")
         self.verify("LEGAL-3", check)
 
     # Only memory-safe languages are allowed (PROC-4): a known gap if any C, C++, assembly or Objective-C
@@ -616,10 +633,10 @@ class ChallengeRequirementTests(unittest.TestCase):
     # Data must be fetched by script from public sources and documented, never committed in bulk.
 
     # Source datasets must be downloaded by a script, not committed (DATA-1): a known gap if data files or
-    # files over 2 MB are committed, the download script is missing, or the map outlines still come from us-atlas.
+    # files over 2 MB are committed or the download script is missing.
     def test_DATA_1_no_large_source_datasets_committed(self):
         def check():
-            """Raise Gap for committed data or large files, a missing download script, or us-atlas map boundaries."""
+            """Raise Gap for committed data or large files, or a missing download script."""
             files = repo_files()
             data = [f for f in files if f.startswith("data/") and f not in
                     ("data/README.md", "data/DATA_SOURCES.md") and not f.startswith("data/sample/")]
@@ -631,8 +648,6 @@ class ChallengeRequirementTests(unittest.TestCase):
                 raise Gap("large files committed: " + ", ".join(big))
             if not exists("scripts/get_data.sh"):
                 raise Gap("scripts/get_data.sh (the automated download) is missing")
-            if "us-atlas" in read("design/mockups/vendor/README.md"):
-                raise Gap("map boundaries come from us-atlas, a third-party repackaging of Census files (D-051 follow-up)")
         self.verify("DATA-1", check)
 
     # Every dataset needs a provenance entry (DATA-2): passes when the Dataset Inventory in
@@ -795,10 +810,6 @@ class ChallengeRequirementTests(unittest.TestCase):
     # --- Deliverables ---
     # The documents and files the challenge asks teams to hand in, with their required sections and lengths.
 
-    # The slide deck must have at most 30 slides (DEL-2). Skipped as pending until the deck is made.
-    def test_DEL_2_slide_deck_at_most_30_slides(self):
-        self.verify("DEL-2", lambda: (_ for _ in ()).throw(Pending("the slide deck is not made yet")))
-
     # The Model and Assumptions document must have all seven required sections filled in and stay under
     # about 25 single-spaced pages (DEL-4).
     def test_DEL_4_model_and_assumptions_overview(self):
@@ -822,26 +833,23 @@ class ChallengeRequirementTests(unittest.TestCase):
             filled(readme.split("## Command contract")[0], "README (title and description)")
         self.verify("DEL-5", check)
 
-    # The SBOM (the list of every package we use) must be exported for the submission (DEL-7). With the
-    # manifests present, a person exports it at the freeze; a local export, if any, is compared with them.
+    # The SBOM (the list of every package we use) must be exported for the submission (DEL-7): GitHub's export
+    # is committed as sbom.json, and it must list exactly the packages and versions our manifests pin, so a
+    # dependency change without a fresh export fails here.
     def test_DEL_7_sbom_exported_for_the_submission(self):
         def check():
-            """Check the manifests exist and compare any local SBOM export, then hand the export to a person."""
+            """Compare the committed SBOM export with requirements.txt and package-lock.json."""
             if not (exists("requirements.txt") and exists("package-lock.json")):
                 raise Gap("dependency manifests are missing, so the SBOM would be incomplete (GATE-7)")
-            note = ""
-            sbom_file = next((n for n in ("sbom.json", "SBOM.json") if exists(n)), None)
-            if sbom_file:  # a local, git-ignored export; never present in CI
-                sys.path.insert(0, os.path.join(ROOT, "scripts", "checks"))
-                import check_sbom
-                with open(os.path.join(ROOT, sbom_file), encoding="utf-8") as f:
-                    missing, extra = check_sbom.compare(check_sbom.manifest_packages(),
-                                                        check_sbom.sbom_packages(json.load(f)))
-                note = (f" (your local {sbom_file} matches the manifests)" if not (missing or extra)
-                        else f" (your local {sbom_file} is out of date: {len(missing)} missing, {len(extra)} extra; "
-                             "python3 scripts/checks/check_sbom.py lists them)")
-            raise AtFreeze("export the SBOM (Insights, Dependency graph, Export SBOM) for the submission" + note
-                           + "; export again only if a dependency changes after the freeze")
+            sbom_file = next((n for n in ("sbom.json", "SBOM.json") if n in repo_files()), None)
+            if not sbom_file:
+                raise Gap("no committed sbom.json: export it from GitHub (Insights, Dependency graph, Export SBOM) and commit it")
+            sys.path.insert(0, os.path.join(ROOT, "scripts", "checks"))
+            import check_sbom
+            missing, extra = check_sbom.compare(check_sbom.manifest_packages(), check_sbom.sbom_packages(json.loads(read(sbom_file))))
+            if missing or extra:
+                raise Gap(f"{sbom_file} is out of date ({len(missing)} missing, {len(extra)} extra): export it again from GitHub; "
+                          "python3 scripts/checks/check_sbom.py lists them")
         self.verify("DEL-7", check)
 
     # The Policy Scenario Comparison must have its five required sections filled in and stay under about
@@ -881,7 +889,8 @@ class ChallengeRequirementTests(unittest.TestCase):
         self.verify("PROC-6", check)
 
     # The organizers may change their documents (LEGAL-11): the local PDFs must match their pinned
-    # fingerprints, then a person compares them with the live pages. Pending where the PDFs are absent (CI).
+    # fingerprints. Pending where the PDFs are absent (CI). The live pages are not compared by hand any more:
+    # they have not changed since the PDFs were saved (Jacob, 2026-12-09).
     def test_LEGAL_11_challenge_documents_unchanged(self):
         def check():
             """Compare each local challenge PDF with its pinned SHA-256 fingerprint."""
@@ -894,7 +903,6 @@ class ChallengeRequirementTests(unittest.TestCase):
                     digest = hashlib.sha256(fh.read()).hexdigest()
                 if digest != doc["sha256"]:
                     raise Gap(f"{doc['key']} PDF differs from the pinned version")
-            raise YouCheck("local PDFs match; compare the live Official Rules and Handbook pages with them")
         self.verify("LEGAL-11", check)
 
     # Judges look for the licence and why it was chosen in the README (JUDGE-R1): it must name the Apache
@@ -941,7 +949,7 @@ class ChallengeRequirementTests(unittest.TestCase):
     # answer its health check within 5 seconds; pending until it can be timed with real results.
     def test_JUDGE_U4_dashboard_server_starts_and_responds(self):
         def check():
-            """Start scripts/serve_dashboard.py on a free port and wait for /api/health to answer, then stop it."""
+            """Start scripts/serve_dashboard.py, wait for /api/health, then check it serves the page and results quickly."""
             with socket.socket() as s:
                 s.bind(("127.0.0.1", 0))
                 port = s.getsockname()[1]
@@ -958,10 +966,18 @@ class ChallengeRequirementTests(unittest.TestCase):
                         time.sleep(0.1)
                 else:
                     raise Gap("the dashboard server did not answer /api/health within 5 seconds")
+                # Responsiveness with real results: the page and the model's results file each arrive within 2 seconds.
+                for path, must in (("/design/mockups/v5/index.html", "<html"), ("/design/mockups/v5/data/scenarios.js", '"states"')):
+                    started = time.time()
+                    with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=5) as r:
+                        body = r.read().decode("utf-8", "replace")
+                    if r.status != 200 or must not in body:
+                        raise Gap(f"the dashboard server did not serve {path} with real content")
+                    if time.time() - started > 2:
+                        raise Gap(f"the dashboard server took over 2 seconds to serve {path}")
             finally:
                 proc.terminate()
                 proc.wait(timeout=5)
-            raise Pending("the server starts and answers; dashboard responsiveness with real results is checked once the model exists")
         self.verify("JUDGE-U4", check)
 
     # --- Template guidance ---

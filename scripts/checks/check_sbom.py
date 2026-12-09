@@ -10,7 +10,7 @@ we hand in would describe software we do not actually use.
 Usage: python3 scripts/checks/check_sbom.py [SBOM_FILE]   (default: sbom.json or SBOM.json in the repo root)
 
 Export the SBOM from GitHub: Insights, Dependency graph, Export SBOM (SPDX JSON). The file is
-git-ignored. Every package pinned in requirements.txt and package-lock.json must appear in
+committed as SBOM.json, and tests check it against the manifests (DEL-7). Every package pinned in requirements.txt and package-lock.json must appear in
 the SBOM at the same version; pip or npm packages in the SBOM but in neither manifest are
 also reported. GitHub Actions and the repository itself are listed but not compared.
 Exits 1 if anything is missing or extra. Standard library only.

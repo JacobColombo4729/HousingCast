@@ -135,8 +135,7 @@ RENDER.project_sub = function(sub){
       : card("Under current law", `${stat(fmt0(r50(C.baseline)), `housing units permitted in ${esc(C.name)}, ${yrs} (the tested baseline)`)}
           <p>The typical new house leaves <b>${money(left)}</b> before fees (${pct(left/H.value)} of its value) and <b>${money(left-fee)}</b> after the challenge's ${money(fee)} in fees.</p>
           <p class="sub">The baseline is the county's own permit history, not this project: these lines show what a builder faces today, the starting point for the reforms.</p>`);
-    const bond = `<div class="card" style="border-style:dashed"><h3>Against a bond yield <span class="pill" style="background:var(--rule);color:var(--ink-2)">Coming</span></h3><p class="sub" style="margin:0">The project's return on cost beside what the same money would earn in Treasury or municipal bonds: why a builder would build this rather than buy bonds.</p></div>`;
-    html = `<div class="grid cols2"><div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">${cut?"A new house with the fee reduction":"A new house under current law"}</h2>${tbl}<svg id="pj-bars" style="width:100%;max-width:620px"></svg><div class="legend" id="pj-legend"></div></div><div class="grid" style="align-content:start">${side}${bond}</div></div>`;
+    html = `<div class="grid cols2"><div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">${cut?"A new house with the fee reduction":"A new house under current law"}</h2>${tbl}<svg id="pj-bars" style="width:100%;max-width:620px"></svg><div class="legend" id="pj-legend"></div></div><div class="grid" style="align-content:start">${side}</div></div>`;
   }
   else if(kind==="adu"){
     const P = C.adu, left = room(P), pays = left >= 0;

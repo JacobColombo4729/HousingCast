@@ -90,7 +90,7 @@ function auTestRow(item){
   const secs = r && r.seconds != null ? `${r.seconds < 0.01 ? "<0.01" : r.seconds.toFixed(2)} s` : "";
   const reason = r && r.reason ? `<pre class="au-reason">${esc(r.reason)}</pre>` : "";
   return `<details class="au-test" data-au-id="${esc(item.id)}"><summary>
-      ${auBadge(s, true)}<span class="au-name">${esc(item.name)}${item.weight === "key" ? ` <span class="au-tag au-key" title="Checks logic that shapes the results">Key formula</span>` : ""}${item.needs_data ? ` <span class="au-tag" title="Uses the full downloaded data: bash scripts/get_data.sh">Needs data download</span>` : ""}${item.slow ? ` <span class="au-tag" title="Reruns every notebook from the top">Takes a few minutes</span>` : ""}</span>
+      ${auBadge(s, true)}<span class="au-name">${esc(item.name)}${item.needs_data ? ` <span class="au-tag" title="Uses the full downloaded data: bash scripts/get_data.sh">Needs data download</span>` : ""}${item.slow ? ` <span class="au-tag" title="Reruns every notebook from the top">Takes a few minutes</span>` : ""}</span>
       ${auRunButton((item.kind === "check" ? "" : "test:") + item.id, "Run")}</summary>
     <div class="au-body">${item.quote ? `<p class="au-quote"><b>The requirement:</b> “${esc(item.quote)}” <span class="au-src">${esc(item.source)}</span></p><p><b>What the test checks:</b> ${esc(item.description)}</p>` : `<p>${esc(item.description)}</p>`}${reason}
       <p class="foot">${esc(item.where)}${item.requirement ? " · requirement " + esc(item.requirement) : ""}${item.kind === "test" ? " · " + esc(item.id) : ""}${when ? " · " + when : ""}${secs ? " · " + secs : ""}</p></div></details>`;

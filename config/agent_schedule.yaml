@@ -110,6 +110,7 @@ unwatched:
   - {path: .github/, reason: "CI, CodeQL, Dependabot and the locked template files; covered by tests and the template check", until: drift-guard}
   - {path: .githooks/, reason: "pre-commit hook", until: drift-guard}
   - {path: .gitignore, reason: "repository settings", until: drift-guard}
+  - {path: SBOM.json, reason: "GitHub's SBOM export; checked against the manifests by a test (DEL-7)", until: drift-guard}
   - {path: .env.example, reason: "repository settings; tested (TG-39)", until: drift-guard}
   - {path: LICENSE, reason: "tested (LIC-1, TG-42)", until: legal-reviewer}
   - {path: NOTICE, reason: "third-party notices", until: legal-reviewer}

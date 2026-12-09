@@ -61,7 +61,7 @@ categories:
   - id: site
     name: Site and documents
     intro: "What the dashboard and the written documents say, and the local server that shows them, which answers only this computer."
-    modules: [test_serve_dashboard, test_wording, test_cost_range, test_typical_label, test_audit_tests]
+    modules: [test_serve_dashboard, test_build_dashboard_data, test_wording, test_cost_range, test_typical_label, test_audit_tests]
 
   - id: requirements
     name: Challenge requirements
@@ -186,6 +186,7 @@ titles:
   test_fhfa_land: Reading FHFA land prices
   test_soc: Reading the Survey of Construction
   test_build_provenance: The data provenance table
+  test_build_dashboard_data: Building the dashboard's data files
   test_build_references: The reference list
   test_notebooks: Clean, runnable notebooks
   test_figures: The figures' shared look
