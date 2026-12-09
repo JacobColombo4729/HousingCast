@@ -223,8 +223,8 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
   /** The formulas and sources behind every number: the same section the Simulator shows (js/how.js). */
   function drawHow(){
     const el = document.getElementById(IDP+"-how");
-    // Home links to it instead (Research, Appendix A), so the formulas appear once.
-    if(IDP !== "rx"){ el.remove(); return; }
+    // Home links to it instead; the papers (Research, Research 2) show it (Research, Appendix A), so the formulas appear once.
+    if(IDP !== "rx" && IDP !== "r2"){ el.remove(); return; }
     el.style.scrollMarginTop = "90px";
     el.innerHTML = `<h2>How we calculated these numbers</h2>${HOW.html()}`;
   }
@@ -234,8 +234,8 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
   function drawConfounders(){
     const r = (what, where, how, ref) => `<tr><td><b>${what}</b></td><td>${where}</td><td>${how}</td><td class="sub" style="margin:0">${ref}</td></tr>`;
     const el = document.getElementById(IDP+"-conf");
-    // Home links to it instead (Research, Appendix B), so it appears once.
-    if(IDP !== "rx"){ el.remove(); return; }
+    // Home links to it instead; the papers (Research, Research 2) show it (Research, Appendix B), so it appears once.
+    if(IDP !== "rx" && IDP !== "r2"){ el.remove(); return; }
     el.style.scrollMarginTop = "90px";
     el.innerHTML = `<h2>How we handled outliers</h2>
       <p class="dek" style="max-width:none">Things in the data that could make a county's number look higher or lower than it is, found by checking unusually high and low counties across all 51 states (notebook 15). Where one applies to a county, the Simulator's hover box says so.</p>
