@@ -256,7 +256,7 @@ tested out of sample (148,464 past five-year forecasts across every county); **n
 1. Source Paavo's SB 9 evidence (about 20 projects in its first year, with an owner-occupancy rule) as
    support for the low end.
 2. In a notebook, consider tying uptake to whether the typical project pays for itself in each county.
-3. **The house already on the lot.** The 2-6 home project counts only the lot's land value
+3. **The house already on the lot.** *Done 2026-12-09 (notebook 26; Research 6.3, G11): counting the median house, no county's 2-6 unit building pays; the model is unchanged, the result read as the upper end. Next step: a switch priced on the cheapest houses.* The 2-6 home project counts only the lot's land value
    (`small_building_rooms`, `src/housing_model/projects.py:383`), as if the lot were empty. Rollet (R54) finds
    the cost of replacing an existing building is the main brake on redevelopment. In notebook 11, test adding
    the existing house's value above its land, plus a sourced demolition cost, and see how the share of
@@ -522,7 +522,7 @@ Decisions only the team can make. Several tasks wait on them.
       listed in `references.yaml`; DISCLOSURES answers each AI question in F3 step 4; every evidence link on
       the verification page points to a file that exists; CI runs the tests on every push.
    3. Before the freeze, reread The Turnout's blog for new posts and add any to HOST.md, dated.
-4. **F5. Documented outside review by the experts.** Mark Stapp (Arizona) and one or two field experts
+4. ~~**F5. Documented outside review by the experts.**~~ **Dropped 2026-12-09 (Jacob): no time before the deadline; G15 removed from Research.** Mark Stapp (Arizona) and one or two field experts
    (Paavo Monkkonen, Leah Brooks, Amy Tomasso, Greg Miller) review the tool, and the review is recorded.
    Experts review methods, Arizona realism and usability; they are not security testers, and the external
    security testing stays CodeQL, Dependabot and secret scanning (the site is static, with no server). *Jacob,
@@ -653,7 +653,7 @@ Decisions only the team can make. Several tasks wait on them.
       a share of area median income, in a notebook (D-115).
    3. Residential infill and upzoning: what the model and the references already say, and what to add.
    4. Write the sections.
-16. **Cash value against bond yields** (from Luke). Why put money into this rather than somewhere safe?
+16. **Cash value against bond yields** (from Luke). *Policymaker side done 2026-12-09 (notebook 29; Research 8.2, G13), with the two yields typed from H.15 and the Bond Buyer index (not downloaded by script); the developer side and the Pro Forma's "Coming" placeholder are still open.* Why put money into this rather than somewhere safe?
    Placeholders marked "Coming" are in Research's results and on the Pro Forma. *Jacob, Claude.*
    1. Decide the comparison with Jacob: for the developer, the typical project's return on cost against a
       Treasury or municipal bond yield; for the policymaker, the fees forgone per added home against what
