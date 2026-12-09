@@ -34,7 +34,7 @@ categories:
 
   - id: predict
     name: Does the model predict well?
-    intro: "Each test scores the model against real data by a pass mark written down and committed before the data were seen: leaving each reform precedent out, and the Scottsdale blind test. A result not in yet fails until it is. A third pre-registered test, where ADUs are built within Phoenix and Tucson, has its rules written but is not yet run (see Next steps). The supply curve, the forecast band test and the Terner comparison choose a method or give a benchmark rather than a pass or fail; notebooks 21, 14 and 23 report them."
+    intro: "Each test scores the model against real data by a pass mark written down and committed before the data were seen: leaving each reform precedent out (notebook 20), and the Scottsdale blind test (notebook 25; Research, Section 7.6). A result not in yet fails until it is. A third pre-registered test, where ADUs are built within Phoenix and Tucson, has its rules written but is not yet run (see Next steps). The supply curve, the forecast band test and the Terner comparison choose a method or give a benchmark rather than a pass or fail; notebooks 21, 14 and 23 report them."
     modules: [test_predictions]
 
   - id: model

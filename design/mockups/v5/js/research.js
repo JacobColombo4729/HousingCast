@@ -57,7 +57,7 @@ const FINDINGS = [
 
 /** Appendix C's table: each notebook, its question and what it found (shared by Research and Research 2). */
 function appendixNotebooks(){
-  return `<div class="tablewrap"><table class="ptable"><caption><b>Table C1.</b> The notebooks: the question each asks and what it found</caption><thead><tr><th>Notebook</th><th>Question</th><th>Finding</th></tr></thead><tbody>${FINDINGS.map(([n,file,t,q,d])=>`<tr><td><code>notebooks/${file}</code><br><span style="color:var(--muted)">${t}</span></td><td>${q}</td><td>${d}</td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="tablewrap"><table class="ptable"><caption><b>Table C1.</b> The notebooks: the question each asks and what it found</caption><thead><tr><th>Notebook</th><th>Question</th><th>Finding</th></tr></thead><tbody>${FINDINGS.map(([n,file,t,q,d])=>`<tr><td><a href="${NOTEBOOK_URL}${file}" target="_blank" rel="noopener" title="Open notebook ${n} on GitHub"><code>notebooks/${file}</code></a><br><span style="color:var(--muted)">${t}</span></td><td>${q}</td><td>${d}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
 /** Appendix F: every model input from config/parameters.yaml, behind a toggle (shared by Research and Research 2).

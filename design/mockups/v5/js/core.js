@@ -47,6 +47,43 @@ function stripDRefs(root){
 new MutationObserver(ms=>ms.forEach(m=>{ if(m.type==="characterData") stripDRefs(m.target.parentNode); else m.addedNodes.forEach(n=>stripDRefs(n.nodeType===3 ? n.parentNode : n)); }))
   .observe(document.documentElement, {childList:true, subtree:true, characterData:true});
 
+// --- Notebook references link to the notebook on GitHub, where its saved tables and figures show without running it ---
+const NOTEBOOK_URL = "https://github.com/JacobColombo4729/HousingCast/blob/main/notebooks/";
+/** The file of notebook n (Research Appendix C's list, FINDINGS), or null if there is none. */
+const notebookFile = n => { const row = typeof FINDINGS !== "undefined" && FINDINGS.find(r => +r[0] === +n); return row ? row[1] : null; };
+const NB_REF = /\b([Nn]otebooks?)(\s+)(\d{1,2}(?:(?:,\s*|,?\s+and\s+|\s+or\s+)\d{1,2})*)/g;
+const NB_SKIP = new Set(["A", "CODE", "PRE", "SCRIPT", "STYLE", "TEXTAREA", "BUTTON", "OPTION", "TITLE", "text", "tspan"]);
+/** Turn every "notebook 12" (and "notebooks 3 and 6") under a node into links to those notebooks. */
+function linkNotebooks(root){
+  if(!root || root.nodeType !== 1 || !/[Nn]otebooks?\s+\d/.test(root.textContent)) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), hits = []; let n;
+  while((n = w.nextNode())){
+    if(!/[Nn]otebooks?\s+\d/.test(n.nodeValue)) continue;
+    let e = n.parentNode, skip = false;
+    while(e && e !== document.body){ if(NB_SKIP.has(e.nodeName) || NB_SKIP.has(e.nodeName.toUpperCase())){ skip = true; break; } e = e.parentNode; }
+    if(!skip) hits.push(n);
+  }
+  hits.forEach(t => {
+    const v = t.nodeValue, frag = document.createDocumentFragment(); let last = 0, m, changed = false;
+    NB_REF.lastIndex = 0;
+    while((m = NB_REF.exec(v))){
+      const nums = m[3].match(/\d{1,2}/g);
+      if(!nums.every(notebookFile)) continue;
+      changed = true;
+      frag.append(v.slice(last, m.index));
+      const link = (label, num) => { const a = document.createElement("a"); a.href = NOTEBOOK_URL + notebookFile(num);
+        a.target = "_blank"; a.rel = "noopener"; a.title = "Open notebook " + num + " on GitHub"; a.textContent = label; return a; };
+      if(nums.length === 1) frag.append(link(m[0], nums[0]));
+      else { frag.append(m[1] + m[2]); let rest = m[3], k = 0;
+        rest.replace(/\d{1,2}|\D+/g, part => { frag.append(/^\d/.test(part) ? link(part, nums[k++]) : part); return part; }); }
+      last = m.index + m[0].length;
+    }
+    if(changed){ frag.append(v.slice(last)); t.parentNode.replaceChild(frag, t); }
+  });
+}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(x=>linkNotebooks(x.nodeType===3 ? x.parentNode : x))))
+  .observe(document.documentElement, {childList:true, subtree:true});
+
 // --- Router: show the tab named in the URL (#tab/sub) ---
 // Each tab is drawn the first time it is opened, so the page starts quickly.
 const TABS = ["home","research","research2","policy","project","audit","evidence","about"];
