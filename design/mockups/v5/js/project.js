@@ -15,7 +15,7 @@ const PJ_UNITS = [["2","2 units"],["3","3 units"],["4-6","4-6 units"],["all","Co
 const PJ_SIZES = {"2":["2"], "3":["3"], "4-6":["4","5","6"], "all":["2","3","4","5","6"]};
 
 RENDER.project = function(){
-  // Only states with the full model (Arizona): national-data states loaded in the Simulator are left out, since
+  // Only states with state and local data (Arizona): national-data states loaded in the Simulator are left out, since
   // their typical projects rest on national data alone (D-169).
   const S = window.SCENARIOS, name = f => (window.STATE_DATA[f]||{}).name || f;
   const states = Object.keys(S.states).filter(f => !S.states[f].rough).sort((a,b) => (b==="04") - (a==="04") || name(a).localeCompare(name(b)));
