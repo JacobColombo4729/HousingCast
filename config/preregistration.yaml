@@ -350,3 +350,89 @@ hypotheses:
       model's economics explain more than rent or home value do. ZIPs also differ in lot size, homeowner
       associations and owners' plans, which the score leaves out.
     tier: Core
+
+  PRECEDENT-EVENTS:
+    claim: >-
+      After Seattle's 2019 ADU reform, California's 2020 ADU law (AB 68) and California's 2022 duplex and lot-split law
+      (SB 9), the permits each reform allows rose by more than each place's own pre-reform trend and year-to-year swings
+      explain (research gap G18; notebook 30).
+    written: >-
+      2026-12-09, by Claude for Jacob, before any trend, band or placebo jump was computed for these places. Known
+      before: the yearly counts themselves, shown in notebook 4 (Seattle by kind of dwelling; California by unit
+      category) and printed again on 2026-12-09 while checking that the data could answer the question.
+    test: >-
+      Notebook 28's method, applied to each place against its own past. Seattle: ADUs (attached plus detached) per
+      1,000 single-family homes (ACS 2020-2024, B25024 one-unit detached plus attached) and per 100 new single-family
+      houses, by year issued; pre-reform years 2012-2018 (seven), a straight-line trend with its 95% band for one year
+      (t with five degrees of freedom), carried to 2019-2025; the first full year in force is 2020; its jump over its
+      three prior years is ranked against every placebo year's jump, 2015-2018. California ADUs: the state's Annual
+      Progress Reports begin in 2018, so two pre-reform years cannot give a trend; reported instead as each year's
+      ADUs per 1,000 single-family homes and per 100 detached houses permitted, against the 2018-2019 mean, and stated
+      plainly as too short for a trend test. California SB 9: homes in 2-4 unit buildings ("2 to 4") per 1,000
+      single-family homes and per 100 detached houses permitted; pre-reform years 2018-2021 (four), trend and 95% band
+      (t with two degrees of freedom), carried to 2022-2025.
+    metric: >-
+      For each place and measure: the pre-reform trend a year and its standard error, each post-reform year against
+      the trend and its band, and the placebo ranking where the years allow one.
+    pass: >-
+      Not a pass or fail of the model: a check on the precedents the uptake rates draw on. Every number is reported
+      whichever way it comes out; nothing in the model changes.
+    rationale: >-
+      Before-and-after counts in notebook 4 do not say whether a rise beats the trend already under way. Limits: no
+      comparison places; interest rates and the pandemic moved in the same years; SB 9 homes may be reported as
+      detached houses (a lot split) or ADUs rather than as 2-4 unit buildings, and the reports do not flag them.
+    tier: Supporting
+
+  SB9-UPTAKE:
+    claim: >-
+      California's SB 9, which allowed a duplex and a lot split on almost every single-family lot from 2022, is a broad
+      middle-housing upzoning with yearly counts; its uptake checks the model's middle-housing uptake rate (research
+      gap G7; notebook 30).
+    written: >-
+      2026-12-09, by Claude for Jacob, with PRECEDENT-EVENTS and under the same known-before statement.
+    test: >-
+      The rise in homes in 2-4 unit buildings a year per 1,000 single-family homes in California: the 2022-2025 mean
+      less the 2018-2021 mean (the APR counts, all jurisdictions; single-family homes from ACS 2020-2024, the state
+      row), and the same against the pre-reform trend. Set beside middle_housing_uptake's low, central and high
+      values in config/parameters.yaml (new homes in 2-6 unit buildings a year per 1,000 newly eligible single-family
+      homes, once uptake has built up), Portland and Minneapolis (notebook 3).
+    pass: >-
+      Not a pass or fail. Reported: whether SB 9's rise is below the model's low value, between its low and high, or
+      above its high. No value is changed to match it (hard rule 7); whether it changes the low value is Jacob's logged
+      decision.
+    rationale: >-
+      Auckland, Chicago and New York are broad upzonings too, but converting them needs figures from papers a person
+      has not yet checked; SB 9 uses data already downloaded. Limits as in PRECEDENT-EVENTS; SB 9 also excludes
+      historic districts and some fire and flood zones, so not every single-family home was eligible.
+    tier: Supporting
+
+  SUPPLY-CURVE-2:
+    claim: >-
+      Two questions SUPPLY-CURVE left open (research gap G5): (a) do permits respond to the cost part of the margin as
+      they do to its price part, as the fee cut assumes; (b) does the response last beyond one year, as applying it
+      for five years assumes? With (c), a curved version.
+    written: >-
+      2026-12-09, by Claude for Jacob, after SUPPLY-CURVE's results were known (national slope 0.43, 0.32 to 0.54;
+      D-156) and before any of these fits was run.
+    test: >-
+      SUPPLY-CURVE's panel, data and model (Poisson, county and year fixed effects, errors clustered by county), every
+      U.S. county, with more than one term. (a) The margin split into its two parts, each from the year before: the
+      price part (value - land) / value and the cost part -cost / value, which add up to the margin; permit years
+      2013-2024. (b) The margin from one, two and three years before, together; permit years 2015-2024 where all three
+      exist. (c) The margin from the year before and its square; permit years 2013-2024.
+    metric: >-
+      (a) Each part's slope with its 90% interval, and the cost part's slope less the price part's, with its 90%
+      interval. (b) Each lag's slope and their sum, with 90% intervals. (c) The slope at the 10th, 50th and 90th
+      percentiles of the margin.
+    pass: >-
+      Not a pass or fail of the model. Read as: (a) if the difference's interval includes zero, the cost and price parts
+      cannot be told apart, which supports applying the margin's slope to a cost cut; if it excludes zero, that is
+      reported as a limit. (b) If the sum is at least the one-year slope and no later lag is below zero with its
+      interval, the response lasts; if a later lag is below zero, the response partly reverses (building moved earlier
+      rather than added). (c) Whether the slope differs across the margin. Every number is reported whichever way it
+      comes out; nothing in the model changes; any change is Jacob's logged decision.
+    rationale: >-
+      The cost part varies far less than the price part, so its slope will be less precise; costs are declared permit
+      values per unit, which rise with a home's size and finish and are measured with error, which pulls its slope
+      toward zero. The logistic (S-shaped) check pre-registered in SUPPLY-CURVE is still not run.
+    tier: Supporting
