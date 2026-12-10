@@ -88,7 +88,7 @@ class CleanNotebookTests(unittest.TestCase):
         with open(os.path.join(FOLDER, "README.md"), encoding="utf-8") as readme:
             self.assertEqual(pattern.findall(readme.read()), [])
 
-    # Each notebook opens with one question in one sentence, the line Research's Appendix C shows.
+    # Each notebook opens with one question in one sentence, the line Research's Appendix D shows.
     def test_each_notebook_states_one_question(self):
         for name, nb in notebooks():
             with self.subTest(notebook=name):
@@ -97,7 +97,7 @@ class CleanNotebookTests(unittest.TestCase):
                 self.assertTrue(found[0].endswith("?"))
                 self.assertEqual(found[0].count("?"), 1)
 
-    # Research's Appendix C shows each notebook's question as it is written in the notebook, and lists every notebook.
+    # Research's Appendix D shows each notebook's question as it is written in the notebook, and lists every notebook.
     def test_appendix_c_matches_notebooks(self):
         with open(os.path.join(ROOT, "design", "mockups", "v5", "js", "research.js"), encoding="utf-8") as f:
             page = f.read()
@@ -108,7 +108,7 @@ class CleanNotebookTests(unittest.TestCase):
         for name, nb in notebooks():
             with self.subTest(notebook=name):
                 question = re.search(r"^\*\*Question\.\*\* (.+)$", "".join(nb["cells"][0]["source"]), re.M).group(1).strip()
-                self.assertEqual(listed.get(name), question, "rerun the Appendix C update: the question differs from the notebook's")
+                self.assertEqual(listed.get(name), question, "rerun the Appendix D update: the question differs from the notebook's")
         self.assertEqual(len(rows), len(notebooks()))
 
     # The notebooks' README lists every notebook once, with its question as the notebook states it.

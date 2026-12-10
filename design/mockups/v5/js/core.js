@@ -48,7 +48,7 @@ new MutationObserver(ms=>ms.forEach(m=>{ if(m.type==="characterData") stripDRefs
 
 // --- Notebook references link to the notebook on GitHub, where its saved tables and figures show without running it ---
 const NOTEBOOK_URL = "https://github.com/JacobColombo4729/HousingCast/blob/main/notebooks/";
-/** The file of notebook n (Research Appendix C's list, FINDINGS), or null if there is none. */
+/** The file of notebook n (Research Appendix D's list, FINDINGS), or null if there is none. */
 const notebookFile = n => { const row = typeof FINDINGS !== "undefined" && FINDINGS.find(r => +r[0] === +n); return row ? row[1] : null; };
 const NB_REF = /\b([Nn]otebooks?)(\s+)(\d{1,2}(?:(?:,\s*|,?\s+and\s+|\s+or\s+)\d{1,2})*)/g;
 const NB_SKIP = new Set(["A", "CODE", "PRE", "SCRIPT", "STYLE", "TEXTAREA", "BUTTON", "OPTION", "TITLE", "text", "tspan"]);
@@ -105,7 +105,7 @@ function subnav(el, items, current, onPick){
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>onPick(b.dataset.k));
 }
 
-// --- Sources: State law, Economics, References and Data (Simulator card and Research Appendix E) ---
+// --- Sources: State law, Economics, References and Data (Simulator card and Research Appendix F) ---
 // Each section's groups, in order: [card code, label]. The codes are set in docs/references/references.yaml
 // and config/datasets.yaml ("card"); the builder exports them as SITE.sources.
 const SRC_SECTIONS = [
@@ -181,6 +181,22 @@ function blindTest(){
       : `By its rule the test fails. The model is not changed to fit it; its first-year ADU estimate may run ${B.side === "below" ? "high" : "low"} for cities like Scottsdale.`,
     figure: caption => `<figure class="fig r2-fig"><img src="figures/nb25_blind_result.svg" alt="Scottsdale's 2025 added permits against the predicted 80% range and the 2022-2024 years' own swings">${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`};
 }
+
+/** The challenge's three scenarios as it states them (the model's data, SCENARIOS), in the order the site lists them. */
+function challengeScenarios(){
+  const st = window.SCENARIOS && (window.SCENARIOS.states["04"] || Object.values(window.SCENARIOS.states)[0]);
+  return ["adu", "mid", "fee"].map(k => st && (st.scenarios || []).find(x => x.key === k)).filter(s => s && s.challenge);
+}
+/** How the model reads each scenario against Arizona's current law. Written here: it describes the method, not a result. */
+const SCENARIO_HOW = {
+  adu: "Detached and semi-detached ADUs of at least 600 square feet, with no added parking, where current law does not already allow them: in Arizona, cities and towns of 75,000 or fewer, since HB 2720 already covers the larger cities.",
+  mid: "2 to 6 units, up to three stories, on lots now limited to one: in Arizona, everywhere except the lots within a mile of downtown in cities over 75,000, which HB 2721 already covers.",
+  fee: "The challenge's $50,000 of fees a unit, cut by half on every unit permitted, and split into the four fee categories by each city's own shares (notebook 19)."};
+/** Research's Appendix A: each scenario in the challenge's words beside how the model reads it (Table A1). */
+const scenarioAppendix = () => `<p>The challenge asks for a baseline and at least three of five benchmark scenarios. We model three of them as statewide laws. Table A1 gives each in the challenge's own words beside how the model reads it against Arizona's current law. The other two, Parking Requirement Reduction and Transit-Oriented Density, are not modelled (Section 8.3).</p>
+  <div class="tablewrap"><table class="ptable"><caption><b>Table A1.</b> The challenge's scenarios</caption><thead><tr><th>Scenario</th><th>As the challenge states it</th><th>How we model it</th></tr></thead><tbody>${challengeScenarios().map(s => `<tr><td>${esc(s.label)}</td><td>${esc(s.challenge)}</td><td>${SCENARIO_HOW[s.key] || ""}</td></tr>`).join("")}</tbody></table></div>`;
+/** The challenge's scenarios as a bulleted list (Home, About). */
+const scenarioList = () => `<ul class="scn-list">${challengeScenarios().map(s => `<li><b>${esc(s.label)}.</b> ${esc(s.challenge)}</li>`).join("")}</ul>`;
 
 function paidBack(s, ST){
   const still = s.key === "fee" && ST && ST.fee ? (ST.fee.benchmark - ST.fee.benchmark * ST.fee.cut) * s.central : 0;

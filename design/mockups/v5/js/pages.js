@@ -43,7 +43,7 @@ RENDER.home = function(){
       <li><b>What could change this:</b> the fee cut rests on how strongly building responds to cost. At published estimates for Phoenix, it would cost ${published.map(c=>c.net_per_unit.p50).sort((a,b)=>a-b).map(mil).join(" to ")} per added unit${published.every(c=>c.leader==="fee") ? " and would add the most units" : ""}. Those estimates describe the housing stock over years, not yearly permits.</li>` : "") +
     // The scale of every reform against what the state builds anyway, and what our own tests say (review W5).
     (keys.length ? `
-      <li><b>In proportion:</b> each reform adds only ${(d3.min(keys, x=>S[x].central/R.baseline)*100).toFixed(1)}% to ${(d3.max(keys, x=>S[x].central/R.baseline)*100).toFixed(1)}% to what ${esc(D.name)} builds anyway, and our own tests say the ADU and 2-6 unit estimates are probably low (<a href="#research/app-notebooks">notebook 20</a>).</li>` : "") +
+      <li><b>In proportion:</b> each reform adds only ${(d3.min(keys, x=>S[x].central/R.baseline)*100).toFixed(1)}% to ${(d3.max(keys, x=>S[x].central/R.baseline)*100).toFixed(1)}% to what ${esc(D.name)} builds anyway, and our own tests say the ADU and 2-6 unit estimates are probably low.</li>` : "") +
     `</ul>`;
   const card = s => `<div class="card tile hp-reform" style="border-top:4px solid var(${COLORS[s.key]})">
       <div class="kicker">${esc(SHORT[s.key])}</div>
@@ -91,17 +91,12 @@ RENDER.home = function(){
     <div class="kicker">The answer for ${esc(D.name)}, ${O}-${END}</div>
     <h2 style="margin:4px 0 6px">Three reforms, each against current law</h2>
     <p class="sub" style="max-width:820px">Under current law ${esc(D.name)} permits about ${fmt0(r50(base))} housing units a year (a typical year's range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}). ${esc(M.recordNote())} Each reform is the challenge's scenario as written; they are compared, not added together.</p>
+    <p class="sub" style="max-width:820px;margin:14px 0 4px">We model three of the challenge's five benchmark scenarios as statewide laws:</p>
+    <div style="margin-bottom:24px">${scenarioList()}</div>
     <div class="grid cols3" style="margin-top:14px">${byHomes.map(k=>card(S[k])).join("")}</div>
-    <div class="card hp-verdict"><div class="kicker">Which delivers the most?</div>${verdict}<p class="foot" style="margin:6px 0 0"><a href="#research/results">How we decide which reform leads</a></p></div>
+    <div class="card hp-verdict"><div class="kicker">Which delivers the most?</div>${verdict}</div>
   </section>` : ""}
 
-  ${BT ? `<section><div class="card hp-blind">
-    <div class="kicker">Tested on data no one had seen</div>
-    <h2 style="margin:4px 0 6px">Scottsdale's first year under Arizona's ADU law: ${BT.verdict.toLowerCase()}</h2>
-    <p style="max-width:860px">On ${BT.day(BT.predicted_on)} we committed a prediction for a city the model had never seen, and on ${BT.day(BT.rule_on)} the rule for counting and judging it. ${esc(BT.counted_by)}, who had not seen the prediction, then counted Scottsdale's permits. ${BT.result} ${BT.meaning}</p>
-    <div style="max-width:760px">${BT.figure("")}</div>
-    <p class="foot" style="margin:6px 0 0">The prediction and the count: notebook 25 · <a href="#audit">the test on the Audit tab</a> · <a href="#research/sec-robust">Research, Section 7.6</a></p>
-  </div></section>` : ""}
 
   <section>
     <div class="grid hp-facts">${facts.map(([n,l,d])=>`<div class="hp-fact"><div class="bignum">${n}</div><div class="hp-fact-l">${l}</div><p class="foot" style="margin:4px 0 0">${d}</p></div>`).join("")}</div>
@@ -122,7 +117,7 @@ RENDER.home = function(){
       <div class="step"><h3>Response</h3><p>A saving becomes added units through a supply response measured from every U.S. county's permits and builder margins; a newly legal housing type through uptake rates seen after real reforms, built up over the first years.</p></div>
     </div>
     <div class="card" style="margin-top:18px;text-align:center;font-family:var(--serif);font-size:19px">added units = <span style="color:var(--data)">units under current law</span> × <span style="color:var(--accent)">response</span> × <span style="color:var(--checked)">saving ÷ price</span> &nbsp;·&nbsp; or &nbsp;<span style="color:var(--data)">newly eligible lots</span> × <span style="color:var(--accent)">uptake</span></div>
-    <p class="foot" style="margin:12px 0 0">The details, in the Research paper's appendix: <a href="#research/how">how each number is calculated</a> (Appendix A) and <a href="#research/outliers">how we handled outliers and data problems</a> (Appendix B), and <a href="#research/app-notebooks">the notebook behind each assumption</a> (Appendix C).</p>
+    <p class="foot" style="margin:12px 0 0">The details, in the Research paper's appendix: <a href="#research/how">how each number is calculated</a> (Appendix B) and <a href="#research/outliers">how we handled outliers and data problems</a> (Appendix C), and <a href="#research/app-notebooks">the notebook behind each assumption</a> (Appendix D).</p>
   </section>
 
   <section>
@@ -137,6 +132,14 @@ RENDER.home = function(){
   // The full results, as the Research tab first showed them (results.js), drawn with their own ids ("hrx-")
   // so the paper's copy (prefix "rx-") is untouched: one drawing code, one set of numbers.
   drawResults(document.getElementById("hp-results"), "hrx", ["04"]);   // Arizona only on Home; Research keeps every state
+  // The blind test, after the results it tests and before their limits, formatted like the sections around it.
+  const lim = document.getElementById("hrx-limits");
+  if(BT && lim) lim.insertAdjacentHTML("beforebegin", `<section id="hrx-blind">
+    <h2>Scottsdale's first year under Arizona's ADU law: ${BT.verdict.toLowerCase()}</h2>
+    <p class="dek" style="max-width:none">On ${BT.day(BT.predicted_on)} we committed a prediction for a city the model had never seen, and on ${BT.day(BT.rule_on)} the rule for counting and judging it. ${esc(BT.counted_by)}, who had not seen the prediction, then counted Scottsdale's permits. ${BT.result} ${BT.meaning}</p>
+    <div class="hp-blind-fig">${BT.figure("")}</div>
+    <p class="foot" style="margin:6px 0 0">The prediction and the count: notebook 25 · <a href="#audit">the test on the Audit tab</a> · <a href="#research/sec-robust">Research, Section 7.6</a></p>
+  </section>`);
 };
 
 // --- Audit tab ---
@@ -191,7 +194,8 @@ RENDER.about = function(){
   <section><h2>The team</h2><p class="sub">Each team member writes their own line before submission.</p>
     <div class="grid cols3">${[["Lead developer and analyst","Builds the model, data pipeline and dashboard."],["Team member","Policy research and review."],["Team member","Policy research and review."]]
       .map(([r,d])=>`<div class="card person"><div class="avatar">?</div><div><b>[Name]</b><div class="sub" style="margin:0">${r}</div><div style="font-size:13px">${d}</div></div></div>`).join("")}</div></section>
-  <section><h2>The challenge</h2><p>HousingCast is an entry in the <b>Housing Data and Technology Innovation Challenge</b>. Submissions are due December 16, 2026. The challenge asks for open tools that estimate how state housing reforms would change housing production over five years, aggregated to the state.</p></section>
+  <section><h2>The challenge</h2><p>HousingCast is an entry in the <b>Housing Data and Technology Innovation Challenge</b>. Submissions are due December 16, 2026. The challenge asks for open tools that estimate how state housing reforms would change housing production over five years, aggregated to the state.</p>
+    <p>It asks for a baseline and at least three of five benchmark reforms. HousingCast models these three, in the challenge's own words:</p>${scenarioList()}</section>
   <section id="about-real"><h2>What's real in this tool</h2><div class="grid cols2">
     <div class="card"><h3>From data or the tested model</h3><ul><li>State and county boundaries (Census, via us-atlas); city locations (Census Gazetteer)</li><li>Census permits by place, county and state, 2010-2025, for every state</li><li>Homes, values and populations (ACS 2020-2024)</li><li>The baseline, its method, range and history check (<code>src/housing_model/baseline.py</code>)</li><li>Land prices (FHFA), new-home prices (Survey of Construction) and lenders' values (HMDA)</li><li>Every assumption's value and range (<code>config/parameters.yaml</code>)</li><li>The evidence: report figures, California's and Seattle's permits, Mesa's and Tempe's ADUs</li></ul></div>
     <div class="card"><h3>From the model's results</h3><ul><li>Every reform result and range, by state and county, and the typical projects behind them (<code>src/housing_model/assemble.py</code>, notebook 12, written to <code>data/scenarios.js</code>)</li><li>Not yet: the split of county results among cities</li></ul></div></div></div></section>

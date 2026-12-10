@@ -11,7 +11,7 @@ const R2_NAV = [["r2s-findings","Key findings"],["r2s-question","The question"],
   ["r2s-results","What we find"],["r2s-trust","How much to trust it"],["r2s-limits","What it cannot tell you"],
   ["r2s-meaning","What it means for Arizona"],["r2s-appendix","Appendix"]];
 // The addresses the rest of the site uses for the paper's parts (#research/how and others) work here too.
-const R2_ALIASES = {results: "r2s-results", how: "r2-app-how", outliers: "r2-app-conf", findings: "r2-app-notebooks",
+const R2_ALIASES = {results: "r2s-results", scenarios: "r2-app-scenarios", how: "r2-app-how", outliers: "r2-app-conf", findings: "r2-app-notebooks",
   "app-notebooks": "r2-app-notebooks", sources: "r2-app-sources", "app-sources": "r2-app-sources", "app-inputs": "r2-app-inputs"};
 
 RENDER.research2 = function(){
@@ -146,15 +146,17 @@ RENDER.research2 = function(){
 
     <section id="r2s-appendix" class="r2-appendix">
       <h2>Appendix</h2>
+      <h3 id="r2-app-scenarios">A. The challenge's scenarios</h3>
+      ${scenarioAppendix()}
       <div id="r2-slot-how"></div>
       <div id="r2-slot-conf"></div>
-      <h3 id="r2-app-notebooks">C. The analyses behind these findings</h3>
+      <h3 id="r2-app-notebooks">D. The analyses behind these findings</h3>
       <p>Every assumption is measured, chosen or tested in a notebook that calls the model's code, asks one question and ends with findings. Anyone can rerun them from the downloaded data.</p>
       ${appendixNotebooks()}
-      <h3 id="r2-app-sources">E. Every source</h3>
+      <h3 id="r2-app-sources">F. Every source</h3>
       <p>The state laws, city fee documents, data and research behind the model; the same lists as the Simulator's "Show all sources".</p>
       <div id="r2-srcapp"></div>
-      <h3 id="r2-app-inputs">F. Every model input</h3>
+      <h3 id="r2-app-inputs">G. Every model input</h3>
       ${appendixInputs("The ones that move Arizona's results are named under How much to trust it.")}
       <h3>G. Version</h3><p>Rebuilt with the model: ${esc(SITE.built)}, commit ${esc(SITE.commit || "")}.</p>
     </section>
@@ -166,8 +168,8 @@ RENDER.research2 = function(){
   const holder = document.getElementById("r2-holder");
   drawResults(holder, "r2", ["04"]);
   const how = document.getElementById("r2-how"), conf = document.getElementById("r2-conf"), lim = document.getElementById("r2-limits");
-  if(how){ document.getElementById("r2-slot-how").appendChild(how); const h = how.querySelector("h2"); if(h) h.outerHTML = `<h3 id="r2-app-how">A. How each number is calculated</h3>`; }
-  if(conf){ document.getElementById("r2-slot-conf").appendChild(conf); const h = conf.querySelector("h2"); if(h) h.outerHTML = `<h3 id="r2-app-conf">B. Outliers and data problems, and how they are handled</h3>`; }
+  if(how){ document.getElementById("r2-slot-how").appendChild(how); const h = how.querySelector("h2"); if(h) h.outerHTML = `<h3 id="r2-app-how">B. How each number is calculated</h3>`; }
+  if(conf){ document.getElementById("r2-slot-conf").appendChild(conf); const h = conf.querySelector("h2"); if(h) h.outerHTML = `<h3 id="r2-app-conf">C. Outliers and data problems, and how they are handled</h3>`; }
   if(lim){ const h = lim.querySelector("h2"); if(h) h.remove(); document.getElementById("r2-slot-limits").appendChild(lim); }
   holder.remove();
   drawSourcesAppendix("az", false, "r2-srcapp");
