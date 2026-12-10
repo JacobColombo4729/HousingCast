@@ -100,7 +100,7 @@ Updated: 2026-11-13
 | JUDGE-T1 | partial | agent |  | 2026-11-13 |  |
 | JUDGE-T2 | partial | agent | `config/states/` | 2026-11-13 | State packs hold this; show it on screen per state. |
 | JUDGE-T3 | met | ci, agent | `scripts/get_data.sh`, `docs/DATA_PROVENANCE.md` | 2026-12-09 | Downloads by script over https with a log; Data Provenance's cleaning, limitations and personal-data sections written (CI). |
-| JUDGE-T4 | not_met | agent |  | 2026-11-13 |  |
+| JUDGE-T4 | met | agent | `design/mockups/v5/js/results.js`, `design/mockups/v5/js/research.js`, `src/housing_model/assemble.py` | 2026-12-10 | Each reform's result is shown with every key input moved from its low to its high value, one at a time (the sensitivity chart, results.js; Research, Section 7), and with every uncertain input varied at once in 10,000 simulated runs (config/parameters.yaml, simulation). |
 | JUDGE-T5 | partial | agent, human |  | 2026-11-13 |  |
 | JUDGE-T6 | partial | agent |  | 2026-11-15 |  Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
 | JUDGE-T7 | partial | agent, human |  | 2026-11-13 | Rules note: teams score lower if their code cannot be verified, explained, or reproduced. |
@@ -118,11 +118,11 @@ Updated: 2026-11-13
 | JUDGE-U5 | partial | agent |  | 2026-11-13 | Add a glossary in the tool. |
 | JUDGE-M1 | partial | agent, human |  | 2026-11-13 | D-053 feasibility mechanism. |
 | JUDGE-M2 | partial | agent, human |  | 2026-11-14 | Every parameter needs a source and a range. Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
-| JUDGE-M3 | not_met | agent, human |  | 2026-11-13 |  |
+| JUDGE-M3 | partial | agent, human | `notebooks/01_permits_baseline.ipynb`, `notebooks/25_scottsdale_blind_test.ipynb`, `config/parameters.yaml` | 2026-12-10 | Each range has a stated source: the baseline's from past forecast misses, which held 76-81% of every state's five-year totals against an 80% target (notebook 1); measured inputs from their published intervals; inputs set by judgment from triangles with sourced low and high values (config/parameters.yaml). Left: the Scottsdale blind test fell below its ADU range (notebook 25), so whether the ADU range is wide enough is open; a person judges reasonableness. |
 | JUDGE-M4 | met | ci, agent | `tests/test_one_run.py`, `tests/test_challenge_requirements.py` | 2026-12-05 | The site data, the results and both written deliverables carry one run stamp; tests/test_one_run.py checks every figure (CI). |
 | JUDGE-M5 | met | ci, agent | `tests/test_challenge_requirements.py` | 2026-12-05 | Each step of the Model & Assumptions Overview's method has a module with at least three tests (CI). |
-| JUDGE-P1 | not_met | agent, human |  | 2026-11-13 |  |
-| JUDGE-P2 | not_met | agent, human |  | 2026-11-13 |  |
+| JUDGE-P1 | met | agent, human | `design/mockups/v5/js/policy.js`, `design/mockups/v5/js/research2.js`, `src/housing_model/simulation.py` | 2026-12-10 | The Simulator's map gives, for each county, why a reform adds units there or not (the law, the economics, or the fees); each reform's result names the inputs that move it most across the simulated runs (simulation.drivers), shown on Home and Research 2. |
+| JUDGE-P2 | met | agent, human | `src/housing_model/simulation.py`, `design/mockups/v5/js/research.js`, `tests/test_foundation.py` | 2026-12-10 | The inputs that matter most are ranked for each reform (simulation.drivers; the sensitivity chart), and every setting the model reads rests on a notebook, a cited source or a challenge rule, checked by tests/test_foundation.py (Audit tab). |
 | JUDGE-P3 | partial | agent, human |  | 2026-11-14 |  Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
 | JUDGE-P4 | partial | agent, human | `config/states/DEFAULT.yaml`, `design/mockups/v5/data/rough/NM.js` | 2026-12-02 | Every state but Arizona runs the same model on national data alone (config/states/DEFAULT.yaml); New Mexico's files ship with the repository as the example a fresh clone can open, and the rest build with scripts/build_rough_states.sh (D-169). Open: how far off national data alone may be (queue, Arizona on national data alone). |
 | JUDGE-W1 | not_applicable | human |  | 2026-11-13 | Reference: how the five criteria are weighted. Transparency carries the most weight and breaks ties (JUDGE-TIE). |

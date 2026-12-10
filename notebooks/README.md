@@ -36,6 +36,8 @@ itself lives in `src/housing_model/`, with tests; the notebooks only call it.
 | [`29_bond_yields.ipynb`](29_bond_yields.ipynb) | What would the city fees the fee cut forgoes per added unit cost a city to borrow, or earn if invested, at today's bond yields? | An illustration of the fee cut's cost against bond yields; changes no parameter |
 | [`30_precedent_event_studies.ipynb`](30_precedent_event_studies.ipynb) | After Seattle's 2019 ADU reform, California's 2020 ADU law and California's 2022 duplex and lot-split law (SB 9), did the permits each allows rise by more than each place's own trend and year-to-year swings explain, and how does SB 9's uptake compare with the model's middle-housing rate? | A check of Seattle's, California's and SB 9's permits against their own pre-reform trends; changes no parameter |
 
+No notebook was ever numbered 18; the numbers skip from 17 to 19.
+
 **Every methodological choice is justified here.** When the model uses a method or setting, such as the
 baseline's window or cap, the notebook shows the data behind the choice, so a reader can check it.
 

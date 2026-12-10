@@ -496,8 +496,8 @@ guidance:
     status: partial
     check: [ci, human]
     evidence: [docs/DISCLOSURES.md, NOTICE, design/mockups/vendor/README.md]
-    as_of: 2026-12-05
-    notes: "DISCLOSURES.md's Generated or Copied Code section is filled in (no copied code; vendored d3, topojson-client and us-atlas with licence files). Left: NOTICE is still the template's placeholder text."
+    as_of: 2026-12-10
+    notes: "DISCLOSURES.md's Generated or Copied Code section is filled in (no copied code; vendored d3, topojson-client and us-atlas with licence files). NOTICE now lists the vendored code and the data credits under Third-party attributions. Left: NOTICE's project name and copyright line are still the template's placeholders (the file is add-only, D-071)."
 
   - id: TG-45
     source: .github/copilot-instructions.md

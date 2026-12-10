@@ -15,3 +15,20 @@ Third-party attributions
 --------------------------------------------------------------------------------
 
 [none]
+
+Code included in this repository (copied unchanged; licence files in design/mockups/vendor/):
+- d3 7.9.0, Copyright 2010-2023 Mike Bostock, ISC licence. Its bundled modules
+  include d3-ease (BSD-3-Clause) and robust-predicates (Unlicense); see
+  package-lock.json.
+- topojson-client 3.1.0, Copyright 2012-2019 Michael Bostock, ISC licence.
+- us-atlas 3.0.1 boundaries, Copyright 2013-2019 Michael Bostock, ISC licence,
+  from U.S. Census Bureau cartographic boundary files (public domain).
+
+Data credits (the data are downloaded by scripts/get_data.sh, not included;
+sources and terms in docs/DATA_PROVENANCE.md):
+- Building permits: City of Tempe, Arizona, under CC BY 4.0 (City of Tempe Open
+  Data Terms of Use).
+- Primary Mortgage Market Survey data: Freddie Mac.
+- Zillow Observed Rent Index: Zillow Research.
+- Residential land prices: Davis, Larson, Oliner and Shui, Federal Housing
+  Finance Agency working paper 19-01.
