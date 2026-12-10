@@ -1483,6 +1483,16 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-180 · Research gaps G5, G7 and G18 answered with data in hand; the paper has no open gaps
+- **Date:** 2026-12-10 · **Decided by:** Jacob
+- **Why:** the paper should answer the questions it raises. Each gap was reframed into a question the downloaded data can answer, with its method pre-registered and committed (PR #77) before any fit ran.
+- **Decision:** G5: notebook 21's SUPPLY-CURVE-2 fits (the margin's cost and price parts; lags of one to three years; a curved version), from `supply_curve.fit_poisson_fe_terms`. G7: California's SB 9 against the middle-housing uptake (SB9-UPTAKE). G18: Seattle's and California's reforms against their own trends (PRECEDENT-EVENTS), notebook 30. Notebook 3 sets Mesa's and Tempe's ADUs beside the Census's counts for Section 3. Auckland, Chicago, New York, Portland, Minneapolis, Houston and the logistic supply curve go to Next steps. Every section of the paper is marked done; Appendix D says no gap is open.
+- **First results:** the cost part's slope (0.43) cannot be told apart from the price part's (0.48), and the response lasts (lags sum to 0.40); Seattle's ADUs beat their trend from 2020; SB 9 left 2-4 unit homes on their trend, below the model's low middle-housing rate. Whether SB 9 should lower that low value is Jacob's logged decision.
+- **What changed in the numbers:** none in the model.
+- **Where:** `src/housing_model/supply_curve.py`, `tests/test_supply_curve.py`, notebooks 3, 21 and 30, `design/mockups/v5/js/research.js` and `pages.js`, `notebooks/README.md`.
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
