@@ -99,8 +99,8 @@ RENDER.project_sub = function(sub){
       svg.append("text").attr("x",0).attr("y",y+14).attr("font-size",12).style("fill","var(--ink-2)").text(h);
       pieces.forEach(([k,col])=>{ const v = k==="fees" ? feeOf(i) : p[k]; svg.append("rect").attr("x",110+x(acc)).attr("y",y).attr("width",Math.max(0,x(v))).attr("height",20).attr("fill",`var(${col})`).append("title").text(`${k}: ${money(v)}`); acc+=v; });
       svg.append("rect").attr("x",110).attr("y",y+24).attr("width",Math.max(0,x(Math.max(0,p.value)))).attr("height",20).attr("fill","var(--checked)").attr("opacity",.7).append("title").text(`value: ${money(p.value)}`);
-      svg.append("text").attr("x",104).attr("y",y+14).attr("text-anchor","end").attr("font-size",10).style("fill","var(--ink-2)").text("cost");
-      svg.append("text").attr("x",104).attr("y",y+38).attr("text-anchor","end").attr("font-size",10).style("fill","var(--ink-2)").text("value"); });
+      svg.append("text").attr("x",104).attr("y",y+14).attr("text-anchor","end").attr("font-size",12).style("fill","var(--ink-2)").text("cost");
+      svg.append("text").attr("x",104).attr("y",y+38).attr("text-anchor","end").attr("font-size",12).style("fill","var(--ink-2)").text("value"); });
     document.getElementById("pj-legend").innerHTML = pieces.map(([k,col])=>`<span><i style="background:var(${col})"></i>${k[0].toUpperCase()+k.slice(1)}</span>`).join("")+`<span><i style="background:var(--checked);opacity:.7"></i>Value</span>`;
   }
   const card = (title, body) => `<div class="card"><h3>${title}</h3>${body}</div>`;

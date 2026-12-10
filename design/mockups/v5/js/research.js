@@ -510,9 +510,9 @@ function drawPermits(A, base, lo, hi){
     .attr("d", d3.area().x(d=>x(d.data.year)).y0(d=>y(d[0])).y1(d=>y(d[1])));
   svg.append("path").attr("fill","var(--accent)").attr("opacity",.15).attr("d", d3.area().x((d,i)=>x(yrs[i])).y0(d=>y(d[0])).y1(d=>y(d[1]))(band));
   svg.append("path").attr("fill","none").attr("stroke","var(--accent)").attr("stroke-width",2.5).attr("stroke-dasharray","6 4").attr("d", d3.line().x((d,i)=>x(yrs[i])).y(d=>y(d))(mid));
-  svg.append("text").attr("x",x(2026)).attr("y",y(band[0][1])-6).attr("font-size",11).attr("fill","var(--ink-2)").text("Baseline, 2026-2030");
+  svg.append("text").attr("x",x(2026)).attr("y",y(band[0][1])-6).attr("font-size",12).attr("fill","var(--ink-2)").text("Baseline, 2026-2030");
   const lg = svg.append("g").attr("transform",`translate(${m.l+8},${m.t+4})`);
-  types.forEach((t,i)=>{ lg.append("rect").attr("x",i*110).attr("width",10).attr("height",10).attr("fill",colors[t]); lg.append("text").attr("x",i*110+14).attr("y",9).attr("font-size",11).text(names[t]); });
+  types.forEach((t,i)=>{ lg.append("rect").attr("x",i*110).attr("width",10).attr("height",10).attr("fill",colors[t]); lg.append("text").attr("x",i*110+14).attr("y",9).attr("font-size",12).text(names[t]); });
 }
 
 /** Figure 2: central estimate and range of added units for each reform. */
@@ -525,7 +525,7 @@ function drawForest(rows){
     svg.append("text").attr("x",8).attr("y",cy+4).attr("font-size",12).text(r.label);
     svg.append("line").attr("x1",x(r.low)).attr("x2",x(r.high)).attr("y1",cy).attr("y2",cy).attr("stroke","var(--accent)").attr("stroke-width",4).attr("opacity",.5);
     svg.append("circle").attr("cx",x(r.central)).attr("cy",cy).attr("r",6).attr("fill","var(--accent)");
-    svg.append("text").attr("x",x(r.high)+6).attr("y",cy+4).attr("font-size",11).attr("fill","var(--ink-2)").text(fmt0(r50(r.central))); });
+    svg.append("text").attr("x",x(r.high)+6).attr("y",cy+4).attr("font-size",12).attr("fill","var(--ink-2)").text(fmt0(r50(r.central))); });
 }
 
 /** Figure 3: the baseline method's five-year forecasts against actual permits. */
@@ -538,8 +538,8 @@ function drawBacktest(checks){
   const line = k => d3.line().x(c=>x(c.origin)).y(c=>y(c[k]));
   svg.append("path").datum(checks).attr("d",line("actual")).attr("fill","none").attr("stroke","var(--ink)").attr("stroke-width",2);
   svg.append("path").datum(checks).attr("d",line("forecast")).attr("fill","none").attr("stroke","var(--accent)").attr("stroke-width",2).attr("stroke-dasharray","6 4");
-  svg.append("text").attr("x",m.l+8).attr("y",m.t+10).attr("font-size",11).text("Solid: actual five-year total · Dashed: forecast made in that year");
-  svg.append("text").attr("x",W/2).attr("y",H-6).attr("text-anchor","middle").attr("font-size",11).attr("fill","var(--ink-2)").text("Year the forecast was made");
+  svg.append("text").attr("x",m.l+8).attr("y",m.t+10).attr("font-size",12).text("Solid: actual five-year total · Dashed: forecast made in that year");
+  svg.append("text").attr("x",W/2).attr("y",H-6).attr("text-anchor","middle").attr("font-size",12).attr("fill","var(--ink-2)").text("Year the forecast was made");
 }
 
 /** Draw the earlier Results figures (js/results.js) once, for Arizona, and move them into the paper. */

@@ -16,7 +16,7 @@ function lineChart(svg, series, opts={}){
   svg.append("g").attr("class","axis").attr("transform",`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(7).tickFormat(d3.format("d")));
   svg.append("g").attr("class","axis").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(opts.pct?d3.format(".0%"):y.domain()[1]<10?d3.format(".1f"):d3.format("~s")));
   if(opts.mark) { svg.append("line").attr("x1",x(opts.mark[0])).attr("x2",x(opts.mark[0])).attr("y1",m.t).attr("y2",H-m.b).attr("stroke","var(--accent)").attr("stroke-dasharray","3 3");
-    svg.append("text").attr("x",x(opts.mark[0])+4).attr("y",m.t+10).attr("font-size",10).style("fill","var(--accent)").text(opts.mark[1]); }
+    svg.append("text").attr("x",x(opts.mark[0])+4).attr("y",m.t+10).attr("font-size",12).style("fill","var(--accent)").text(opts.mark[1]); }
   series.forEach(s=>{ svg.append("path").attr("fill","none").attr("stroke",`var(${s.color})`).attr("stroke-width",2.2).attr("stroke-dasharray",s.dash||null).attr("d",d3.line().x(p=>x(p[0])).y(p=>y(p[1]))(s.points));
     svg.append("g").selectAll("circle").data(s.points).join("circle").attr("cx",p=>x(p[0])).attr("cy",p=>y(p[1])).attr("r",2.6).attr("fill",`var(${s.color})`).append("title").text(p=>`${s.label} ${p[0]}: ${opts.pct?(p[1]*100).toFixed(1)+"%":fmt0(p[1])}`); });
 }
@@ -33,7 +33,7 @@ RENDER.evidence = function(){
     .concat([{place:"California, cities", reform:"AB 68 and others (2020)", what:"rise in ADUs a year, 2021-2025 over 2018-2019", source:"HCD APR Table A2", homes:caRise, sf_homes:E.california_sf_homes, rate:1000*caRise/E.california_sf_homes, months:null}]);
   document.getElementById("tab-evidence").innerHTML = `<div class="wrap">
   <section style="padding-bottom:10px"><div class="kicker">Evidence</div><h1>What happened where reforms passed</h1>
-    <p class="dek">No state has run our scenarios in Arizona, so the uptake and ramp behind the ADU and middle housing cards come from places that did something similar. Each is named here, with why it was chosen and what its counts can and can't show. The numbers are real ${REAL}; before-and-after counts are not causal, because interest rates and the pandemic moved in the same years.</p></section>
+    <p class="dek">No state has run our scenarios in Arizona, so the uptake and ramp behind the ADU and middle housing cards come from places that did something similar. Each is named here, with why it was chosen and what its counts can and can't show. The numbers are real; before-and-after counts are not causal, because interest rates and the pandemic moved in the same years.</p></section>
   <section><h2>Uptake: newly allowed units a year per 1,000 single-family homes</h2>
     <div class="tablewrap"><table><thead><tr><th>Place</th><th>Reform</th><th>What was counted</th><th class="n">Units a year</th><th class="n">Per 1,000 single-family homes</th><th>Source</th></tr></thead><tbody>
     ${rows.map(r=>`<tr><td>${esc(r.place)}</td><td>${esc(r.reform)}</td><td>${esc(r.what)}</td><td class="n">${fmt0(r.months?r.homes/(r.months/12):r.homes)}</td><td class="n"><b>${r.rate.toFixed(2)}</b></td><td>${esc(r.source)}</td></tr>`).join("")}</tbody></table></div>
