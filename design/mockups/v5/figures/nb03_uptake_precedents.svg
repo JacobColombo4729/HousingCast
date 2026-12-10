@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="576pt" height="216pt" viewBox="0 0 576 216" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 216 
+L 576 216 
+L 576 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 270.72 172.8 
+L 558.72 172.8 
+L 558.72 43.2 
+L 270.72 43.2 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4a4740" x="270.72" y="183.898438" transform="rotate(-0 270.72 183.898438)">0.0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4a4740" x="321.194286" y="183.898438" transform="rotate(-0 321.194286 183.898438)">0.5</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4a4740" x="371.668571" y="183.898438" transform="rotate(-0 371.668571 183.898438)">1.0</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4"/>
+     <g id="text_4">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4a4740" x="422.142857" y="183.898438" transform="rotate(-0 422.142857 183.898438)">1.5</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5"/>
+     <g id="text_5">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4a4740" x="472.617143" y="183.898438" transform="rotate(-0 472.617143 183.898438)">2.0</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6"/>
+     <g id="text_6">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4a4740" x="523.091429" y="183.898438" transform="rotate(-0 523.091429 183.898438)">2.5</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4a4740" x="414.72" y="197.576563" transform="rotate(-0 414.72 197.576563)">housing units permitted a year per 1,000 single-family homes</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_7"/>
+     <g id="text_8">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #4a4740" x="267.22" y="62.016888" transform="rotate(-0 267.22 62.016888)">Portland: ADUs and middle housing, 2021-24</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_8"/>
+     <g id="text_9">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #4a4740" x="267.22" y="95.205109" transform="rotate(-0 267.22 95.205109)">Minneapolis: duplexes and triplexes, 2020-22</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_9"/>
+     <g id="text_10">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #4a4740" x="267.22" y="128.393329" transform="rotate(-0 267.22 128.393329)">Tempe: ADUs, 2025</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_10"/>
+     <g id="text_11">
+      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #4a4740" x="267.22" y="161.581549" transform="rotate(-0 267.22 161.581549)">Mesa: ADUs, 2025</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 270.72 49.090909 
+L 545.005714 49.090909 
+L 545.005714 67.34443 
+L 270.72 67.34443 
+z
+" clip-path="url(#pe8c87941bd)" style="fill: #15803d"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 270.72 82.279129 
+L 354.521285 82.279129 
+L 354.521285 100.53265 
+L 270.72 100.53265 
+z
+" clip-path="url(#pe8c87941bd)" style="fill: #15803d"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 270.72 115.46735 
+L 353.522621 115.46735 
+L 353.522621 133.720871 
+L 270.72 133.720871 
+z
+" clip-path="url(#pe8c87941bd)" style="fill: #c2410c"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 270.72 148.65557 
+L 318.030056 148.65557 
+L 318.030056 166.909091 
+L 270.72 166.909091 
+z
+" clip-path="url(#pe8c87941bd)" style="fill: #c2410c"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 270.72 172.8 
+L 270.72 43.2 
+" style="fill: none; stroke: #e2ddd2; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 270.72 172.8 
+L 558.72 172.8 
+" style="fill: none; stroke: #e2ddd2; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #4a4740" x="549.043657" y="60.701107" transform="rotate(-0 549.043657 60.701107)">2.72</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #4a4740" x="358.559228" y="93.889327" transform="rotate(-0 358.559228 93.889327)">0.83</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #4a4740" x="357.560564" y="127.077548" transform="rotate(-0 357.560564 127.077548)">0.82</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #4a4740" x="322.067999" y="160.265768" transform="rotate(-0 322.067999 160.265768)">0.47</text>
+   </g>
+  </g>
+  <g id="text_16">
+   <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #1b1a17" x="11.52" y="16.357969" transform="rotate(-0 11.52 16.357969)">Newly allowed homes come slowly; Arizona's first year is at the low end</text>
+  </g>
+  <g id="text_17">
+   <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #4a4740" x="11.52" y="28.118437" transform="rotate(-0 11.52 28.118437)">Gross units after each reform; Mesa and Tempe: 2025, the first year under HB 2720</text>
+  </g>
+  <g id="text_18">
+   <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #7a766c" x="11.52" y="210.01625" transform="rotate(-0 11.52 210.01625)">Source: City reports (R2, R9); Mesa and Tempe permit records; HousingCast, notebook 3</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pe8c87941bd">
+   <rect x="270.72" y="43.2" width="288" height="129.6"/>
+  </clipPath>
+ </defs>
+</svg>
