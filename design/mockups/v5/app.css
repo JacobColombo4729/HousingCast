@@ -530,3 +530,11 @@ a.tile{text-decoration:none;color:var(--ink)} a.tile:hover{box-shadow:0 0 0 2px 
 
 /* Axis labels drawn by d3 default to 10px; keep every label at least 12px. */
 svg .tick text,#statesum svg text{font-size:12px}
+
+/* The challenge's scenarios as a short list (Home, About). */
+.scn-list{max-width:860px;margin:8px 0 14px;padding-left:20px;color:var(--ink-2);font-size:14px}
+.scn-list li{margin:4px 0}
+.hp-blind-fig figure{margin:0}
+.hp-blind-fig img{width:100%;height:auto;display:block}
+/* Appendix headings reached by a link land below the sticky header and paper menu. */
+[id^="app-"]{scroll-margin-top:140px}

@@ -6,21 +6,21 @@
    the model's output (window.SCENARIOS, window.STATE_DATA, SITE), so they update when the model is rebuilt;
    figures from notebooks that are not exported yet are typed with their notebook named. The interactive
    figures of the earlier Results section (drawResults in js/results.js) are drawn once into a hidden holder
-   and moved into the paper's sections. Placeholders come from one list (GAPS), which Appendix D also shows,
+   and moved into the paper's sections. Placeholders come from one list (GAPS), which Appendix E also shows,
    so the paper is also the list of research still to do (planning/priority_queue.md, build task 9).
    Why it matters: it is where a judge reads the study end to end. */
 
 // Old addresses (#research/results and others) still land on the right part of the paper.
 const RESEARCH_ALIASES = {results: "sec-results", how: "rx-how", outliers: "rx-conf", baseline: "sec-estimation",
-  costs: "sec-framework", findings: "app-notebooks", sources: "app-sources", overview: "sec-intro"};
+  costs: "sec-framework", scenarios: "app-scenarios", findings: "app-notebooks", sources: "app-sources", overview: "sec-intro"};
 const PAPER_NAV = [["sec-abstract","Abstract"],["sec-intro","1 Introduction"],["sec-setting","2 Setting"],["sec-data","3 Data"],
   ["sec-framework","4 Framework"],["sec-estimation","5 Estimation"],["sec-results","6 Results"],["sec-robust","7 Robustness"],
   ["sec-discussion","8 Discussion"],["sec-conclusion","9 Conclusion"],["sec-refs","References"],["sec-appendix","Appendix"],["app-gaps","Research gaps"]];
 
-/** The research still missing. Each item appears where it belongs in the paper and in Appendix D. */
+/** The research still missing. Each item appears where it belongs in the paper and in Appendix E. */
 const GAPS = [];
 
-// Appendix C: each notebook's question is copied from its first line (tests/test_notebooks.py checks they match).
+// Appendix D: each notebook's question is copied from its first line (tests/test_notebooks.py checks they match).
 const FINDINGS = [
   ["01", "01_permits_baseline.ipynb", "Permits and the baseline", "How many housing units does each county permit each year, in which kinds of building, and how much does that vary from year to year?", "The tested baseline; Census counts miss middle housing (Portland's 2-4 unit permits fell to 34 in 2025 while the city reported over 1,400 ADUs and middle housing units); ranges rebuilt after an out-of-sample check."],
   ["02", "02_cost_and_price.ipynb", "Cost and price", "Where in Arizona do houses sell for well above what they cost to build, and do those counties permit more?", "Counties where homes sell well above construction cost permit more (rank correlation 0.66 across 15 Arizona counties)."],
@@ -52,19 +52,19 @@ const FINDINGS = [
   ["29", "29_bond_yields.ipynb", "The fee cut against bond yields", "What would the city fees the fee cut forgoes per added unit cost a city to borrow, or earn if invested, at today's bond yields?", "An illustration: borrowed over 20 years at a municipal bond yield, the fees the fee cut forgoes per added unit cost a city tens of times what that unit pays in property tax each year."],
   ["30", "30_precedent_event_studies.ipynb", "Past reforms against their own trend", "After Seattle's 2019 ADU reform, California's 2020 ADU law and California's 2022 duplex and lot-split law (SB 9), did the permits each allows rise by more than each place's own trend and year-to-year swings explain, and how does SB 9's uptake compare with the model's middle-housing rate?", "A check: Seattle's ADUs rose above their pre-reform trend from 2020 and California's to 3.5 times their 2018-2019 level, while California's SB 9 left 2-4 unit homes on their trend, below the model's lowest middle-housing rate."]];
 
-/** Appendix C's table: each notebook, its question and what it found (shared by Research and Research 2). */
+/** Appendix D's table: each notebook, its question and what it found (shared by Research and Research 2). */
 function appendixNotebooks(){
-  return `<div class="tablewrap"><table class="ptable"><caption><b>Table C1.</b> The notebooks: the question each asks and what it found</caption><thead><tr><th>Notebook</th><th>Question</th><th>Finding</th></tr></thead><tbody>${FINDINGS.map(([n,file,t,q,d])=>`<tr><td><a href="${NOTEBOOK_URL}${file}" target="_blank" rel="noopener" title="Open notebook ${n} on GitHub"><code>notebooks/${file}</code></a><br><span style="color:var(--muted)">${t}</span></td><td>${q}</td><td>${d}</td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="tablewrap"><table class="ptable"><caption><b>Table D1.</b> The notebooks: the question each asks and what it found</caption><thead><tr><th>Notebook</th><th>Question</th><th>Finding</th></tr></thead><tbody>${FINDINGS.map(([n,file,t,q,d])=>`<tr><td><a href="${NOTEBOOK_URL}${file}" target="_blank" rel="noopener" title="Open notebook ${n} on GitHub"><code>notebooks/${file}</code></a><br><span style="color:var(--muted)">${t}</span></td><td>${q}</td><td>${d}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
-/** Appendix F: every model input from config/parameters.yaml, behind a toggle (shared by Research and Research 2).
+/** Appendix G: every model input from config/parameters.yaml, behind a toggle (shared by Research and Research 2).
  *  @param {string} note - the sentence that says where the inputs that matter most are shown. */
 function appendixInputs(note){
   const P = SITE.params;
   const paramRows = Object.entries(P).map(([key,p])=>`<tr><td><code>${key}</code></td><td class="n">${p.value==null?"—":p.value}</td><td class="n">${p.low==null?"":p.low+" to "+p.high}</td><td>${esc(p.unit||"")}</td><td><span class="lbl lbl-${(p.label||"").toLowerCase().replace(/\s+/g,"-")}">${esc(p.label||"")}</span></td><td class="sub" style="margin:0">${esc(p.source||"")}</td></tr>`).join("");
   return `<p>All ${Object.keys(P).length} inputs from <code>config/parameters.yaml</code>, with their units, labels and full sources. ${note}</p>
     <details class="estdrop"><summary>Show all ${Object.keys(P).length} inputs</summary>
-    <div class="tablewrap"><table class="ptable small"><caption><b>Table F1.</b> Model inputs (config/parameters.yaml)</caption><thead><tr><th>Input</th><th class="n">Central</th><th class="n">Range</th><th>Unit</th><th>Status</th><th>Source</th></tr></thead><tbody>${paramRows}</tbody></table></div></details>`;
+    <div class="tablewrap"><table class="ptable small"><caption><b>Table G1.</b> Model inputs (config/parameters.yaml)</caption><thead><tr><th>Input</th><th class="n">Central</th><th class="n">Range</th><th>Unit</th><th>Status</th><th>Source</th></tr></thead><tbody>${paramRows}</tbody></table></div></details>`;
 }
 
 RENDER.research = function(){
@@ -174,7 +174,7 @@ function buildPaper(){
 
   const ev = A.events.map(e=>`<tr><td>${esc(e.id.replace(/^AZ-/,"").replace(/-/g," "))}</td><td>${{adu:"ADUs",middle_housing:"Middle housing",fees:"Development fees",approvals:"Approval deadlines"}[e.policy]||esc(e.policy)}</td><td>${esc(e.city||"Statewide")}</td><td>${esc(e.date)}</td><td class="sub" style="margin:0">${esc(e.citation||"")}</td></tr>`).join("");
   // Table 4: only the inputs that move Arizona's results, ranked by how far each moves its result (the
-  // sensitivity rows from notebook 12); every input is in Appendix F.
+  // sensitivity rows from notebook 12); every input is in Appendix G.
   const INPUT_OF = [["supply response","supply_response_to_cost"],["share into land prices","fee_cut_land_absorption"],
     ["uptake rate","ADU","adu_uptake"],["uptake rate","2-6","middle_housing_uptake"],["ramp's first-year share","uptake_ramp_first_year_share"],
     ["soft costs","soft_cost_share"],["value of new housing","new_home_value_share_of_premium"],["ADU cost ratio","adu_cost_ratio"],["ADU size","adu_size_square_feet"]];
@@ -241,7 +241,7 @@ function buildPaper(){
     <div class="kicker">HousingCast working paper · Arizona</div>
     <h1>The Cash Value of Housing Reform: Pro Forma Estimates for Arizona</h1>
     <p class="paper-authors">Jacob Colombo and Jack Noble · HousingCast team</p>
-    <p class="paper-meta">Working paper, updated with every model rebuild. This version: ${esc(SITE.built)}, commit ${esc(SITE.commit||"")}.${GAPS.length ? ' Draft: incomplete sections are marked, and each names the research still needed (<a href="#research/app-gaps">Appendix D</a>).' : ""}</p>
+    <p class="paper-meta">Working paper, updated with every model rebuild. This version: ${esc(SITE.built)}, commit ${esc(SITE.commit||"")}.${GAPS.length ? ' Draft: incomplete sections are marked, and each names the research still needed (<a href="#research/app-gaps">Appendix E</a>).' : ""}</p>
     <p class="paper-legend"><span class="sec-status st-done">Drafted</span> <span class="sec-status st-part">Partly drafted</span> <span class="sec-status st-todo">Placeholder</span> <span class="ph-tag">To complete</span> research still to do</p>
   </header>
 
@@ -266,7 +266,7 @@ function buildPaper(){
     <p><b>What else Arizona's law requires.</b> HB 2721 does more than allow middle housing. In cities of 75,000 or more, on single-family lots within a mile of downtown and on at least a fifth of any new development over ten contiguous acres, a city may not require more than one off-street parking space a unit, the commercial building code or fire sprinklers, or owner occupancy, and may not limit middle housing to fewer than two floors or a floor area ratio below 50%; a city that did not adopt rules by January 1, 2026 must allow middle housing on every single-family lot (A.R.S. § 9-462.13). SB 1162 sets deadlines for residential zoning decisions: 30 days to find an application complete and 180 days to decide. Three later laws change what new housing costs. SB 1529 (Laws 2025, ch. 259) requires cities to offer at least three preapproved plans for each of four kinds of home, approved without discretionary review: houses of 800 to 2,000 square feet and ADUs of 200, 600 and 1,000 square feet from July 1, 2026, duplexes and triplexes from January 1, 2027. HB 2946 (Laws 2026, ch. 121) limits the fees cities may charge an ADU and lets builders pay impact fees after the certificate of occupancy. HB 2999 (Laws 2026, ch. 123) lets the owners of a site petition the Arizona Finance Authority to form a state affordability infrastructure district, which pays for public infrastructure with its own bonds, taxes and assessments rather than up-front charges. Bills that would have gone further did not become law: the Starter Homes Act, vetoed in 2024 and reintroduced in 2025 and 2026 (SB 1431 passed the Senate and died in the House), and two 2026 bills to exempt historic districts from the middle-housing law (HB 2375 and SB 1118); the statute as published has no such exemption.</p>
     <p><b>How the model treats them.</b> HB 2720, HB 2721 and HB 2928 set where each reform is new against current law (Table 1). The parking cap, the building-code bar and the zoning deadlines are law, so they are part of the baseline, but the model does not price them one by one: notebook 24 tests what the building-code bar would do (Section 6.4), and notebook 19 values the deadlines as interest on the lot (Section 2.3). Preapproved plans and infrastructure districts started too recently to show in permits and are not in the model. Both lower what a project costs, so leaving them out more likely understates the zoning reforms' effect than overstates it.</p>
     <h3>2.2 The reforms studied</h3>
-    <p>We model three of the challenge's five benchmark scenarios as statewide laws. <b>ADUs:</b> one ADU allowed on every single-family lot, detached or semi-detached, at least 600 square feet, with no added parking. <b>Middle housing:</b> 2 to 6 units allowed on lots now limited to one, up to three stories. <b>Fees:</b> development fees cut by half from the Handbook's $50,000 a unit. The challenge's other two scenarios, parking minimums and transit-oriented density, are not modelled (Section 8.3).</p>
+    <p>We model three of the challenge's five benchmark scenarios as statewide laws. <b>ADUs:</b> one ADU allowed on every single-family lot, detached or semi-detached, at least 600 square feet, with no added parking. <b>Middle housing:</b> 2 to 6 units allowed on lots now limited to one, up to three stories. <b>Fees:</b> development fees cut by half from the Handbook's $50,000 a unit. The challenge's other two scenarios, parking minimums and transit-oriented density, are not modelled (Section 8.3). Each scenario is set out in the challenge's own words, beside how we model it, in Appendix A.</p>
     <h3>2.3 Development fees and review in Arizona</h3>
     <p>The challenge fixes the fee scenario at $50,000 a unit across four categories: planning, environmental review, building and impact fees. Arizona's cities charge a new infill house far less (notebook 19, from each city's fee documents): about $10,600 in Phoenix, $12,500 in Mesa and $16,300 in Tucson with Pima County's sewer fee, a fifth to a third of the benchmark. Impact fees, mostly for water and sewer, are 70% to 79% of the total and building permits the rest. On an existing lot, planning and environmental review cost nothing; where a plat or site review applies, up to about $1,000 and $1,700. Split by those shares, the benchmark's $50,000 is about $35,200 to $39,400 of impact fees and $10,600 to $14,800 of building fees. Arizona has no state law requiring environmental review of private housing like California's; the category here is a city's site review (our reading of the statutes, not confirmed by an outside expert).</p>
     <p>Time costs more than the review fees. SB 1162's longest ordinary path for a rezoning, 30 days to find the application complete and 180 to decide, costs about $2,760 of interest on a typical Maricopa lot and $1,990 on a Pima lot, close to the building permit itself. ADUs, and middle housing where HB 2721 already allows it, need no rezoning and skip that clock. Paying impact fees after the certificate of occupancy, as HB 2946 now allows, saves a builder about $240 to $410 of interest over six months of construction, 2% to 3% of the fees (notebook 19). The model keeps the challenge's $50,000 benchmark for the fee cut; Table 6's note explains why that is an upper bound for Arizona.</p></section>
@@ -320,9 +320,9 @@ function buildPaper(){
     <p class="tnote">Arizona's results existed before these rules were written, which is why the out-of-sample test is fixed in advance (Section 7.6).</p></section>
 
   <section id="sec-estimation"><h2>5 Estimation and Calibration ${status("done")}</h2>
-    <p>The model has ${Object.keys(P).length} inputs; Table 4 shows the ${keyInputs.length} that move Arizona's results, ranked by how far each moves its result when set from its low to its high value with everything else at central settings (Section 7.3). Every input, with its unit and full source, is in <a href="#research/app-inputs">Appendix F</a>. Inputs marked "To source" are not yet used in the results.</p>
+    <p>The model has ${Object.keys(P).length} inputs; Table 4 shows the ${keyInputs.length} that move Arizona's results, ranked by how far each moves its result when set from its low to its high value with everything else at central settings (Section 7.3). Every input, with its unit and full source, is in <a href="#research/app-inputs">Appendix G</a>. Inputs marked "To source" are not yet used in the results.</p>
     <div class="tablewrap"><table class="ptable small"><caption><b>Table 4.</b> The inputs that move Arizona's results most</caption><thead><tr><th>Input</th><th class="n">Central</th><th class="n">Range</th><th>Status</th><th>Moves (Arizona, five years)</th><th>Source</th></tr></thead><tbody>${keyRows}</tbody></table>
-      <p class="tnote">Moves: the reform's added units with this input at its low and its high value. Source: references (R) and notebooks, or the start of the source when it names neither; the full text is in <a href="#research/app-inputs">Appendix F</a>.</p></div>
+      <p class="tnote">Moves: the reform's added units with this input at its low and its high value. Source: references (R) and notebooks, or the start of the source when it names neither; the full text is in <a href="#research/app-inputs">Appendix G</a>.</p></div>
     <h3>5.1 Choosing the baseline method</h3>
     <p>Five methods were fixed in advance and scored by standing in each year from 2009 to 2020 and forecasting five years ahead (Table 5). The three-year flat average missed least across every county in the country and is used for every state but Arizona. Arizona's own history favours a fading trend (it missed least on Arizona's counties), so Arizona uses it; Section 7.2 compares the two.</p>
     <div class="tablewrap"><table class="ptable"><caption><b>Table 5.</b> Baseline methods: typical miss of five-year forecasts (lower is better)</caption><thead><tr><th>Method</th><th class="n">Arizona</th><th class="n">Forecasts</th><th class="n">All U.S. counties</th><th class="n">Forecasts</th></tr></thead><tbody>
@@ -395,7 +395,7 @@ function buildPaper(){
     ${Z ? `<div class="tablewrap"><table class="ptable small"><caption><b>Table 9.</b> Arizona: every input central against the simulation (10,000 runs)</caption><thead><tr><th>Reform</th><th class="n">Every input central</th><th class="n">Simulation: middle</th><th class="n">10th to 90th percentile</th><th class="n">Adds the most, share of runs</th></tr></thead><tbody>${keys.map(x=>{ const r=R[x]; return `<tr><td>${esc(LABEL[x])}</td><td class="n">${r.inputs_central!=null?fmt0(Math.round(r.inputs_central/10)*10):"n/a"}</td><td class="n">${fmt0(Math.round(r.central/10)*10)}</td><td class="n">${fmt0(Math.round(r.low/10)*10)} to ${fmt0(Math.round(r.high/10)*10)}</td><td class="n">${r.share_largest!=null?Math.round(r.share_largest*100)+"%":"n/a"}</td></tr>`; }).join("")}</tbody></table>
       <p class="tnote">Every result on this site and in this paper uses the simulation's middle and range; each county is scaled by its state's ratio, and the Simulator applies the same ratios to whatever its dials give. Model output of ${esc(S.built)}.</p></div>` : ""}
     ${Z && Z.simulation ? (()=>{ const sm=Z.simulation, fn=sm.fee_net_per_unit, usd=v=>v>=1e6?"$"+(v/1e6).toFixed(2)+" million":"$"+fmt0(Math.round(v/1000)*1000), d=k=>sm.drivers[k]&&sm.drivers[k][0];
-      return `<p><b>What the runs add.</b> The city fees the fee cut forgoes per added unit, net of what the added units pay back and computed in every run, range from ${usd(fn.p10)} to ${usd(fn.p90)} (10th to 90th percentile) and exceeds $1 million in ${Math.round(sm.fee_net_over_1m*100)}% of runs. Ranking each input by how closely its draws move with each result (rank correlation, notebook 12, section 6a): the fee cut moves most with ${d("fee")[0]} (${d("fee")[1].toFixed(2)}), the 2-6 unit reform with ${d("mid")[0]} (${d("mid")[1].toFixed(2)}) and the ADUs with ${d("adu")[0]} (${d("adu")[1].toFixed(2)}).${/new housing units/.test(d("adu")[0]) ? " The last has no source yet (Table F1), so it is where new evidence would narrow the ADU range most." : ""}</p>`; })() : ""}
+      return `<p><b>What the runs add.</b> The city fees the fee cut forgoes per added unit, net of what the added units pay back and computed in every run, range from ${usd(fn.p10)} to ${usd(fn.p90)} (10th to 90th percentile) and exceeds $1 million in ${Math.round(sm.fee_net_over_1m*100)}% of runs. Ranking each input by how closely its draws move with each result (rank correlation, notebook 12, section 6a): the fee cut moves most with ${d("fee")[0]} (${d("fee")[1].toFixed(2)}), the 2-6 unit reform with ${d("mid")[0]} (${d("mid")[1].toFixed(2)}) and the ADUs with ${d("adu")[0]} (${d("adu")[1].toFixed(2)}).${/new housing units/.test(d("adu")[0]) ? " The last has no source yet (Table G1), so it is where new evidence would narrow the ADU range most." : ""}</p>`; })() : ""}
     ${(()=>{ const cs = Z && Object.values(Z.counties || {}); if(!cs || !cs.length) return "";
       const SB9 = 0.034;   // SB 9's rise in 2-4 unit homes a year per 1,000 single-family homes (notebook 30)
       const all = cs.reduce((a, c) => a + c.mid_homes, 0), low = cs.filter(c => c.mid_pays !== true).reduce((a, c) => a + c.mid_homes, 0);
@@ -447,23 +447,25 @@ function buildPaper(){
 
   <section id="sec-refs"><h2>References</h2>
     <ol class="refs">${REFS.map(([a,t,u,flag])=>`<li>${a} ${u?`<a href="${u}" target="_blank" rel="noopener">${t}</a>`:t}${flag==="check"?' <span class="ph-inline">[awaiting a person\'s check]</span>':flag==="prelim"?' <span class="ph-inline">[preliminary: a citable version is needed]</span>':""}</li>`).join("")}</ol>
-    <p class="tnote">Every source behind the model, not only those cited here, is in <a href="#research/sources">Appendix E</a>.</p></section>
+    <p class="tnote">Every source behind the model, not only those cited here, is in <a href="#research/sources">Appendix F</a>.</p></section>
 
   <section id="sec-appendix"><h2>Appendix</h2>
+    <h3 id="app-scenarios">A. The challenge's scenarios</h3>
+    ${scenarioAppendix()}
     <div id="slot-how"></div>
     <div id="slot-conf"></div>
-    <h3 id="app-notebooks">C. The analyses behind this paper</h3>
+    <h3 id="app-notebooks">D. The analyses behind this paper</h3>
     <p>The assumptions that shape our model are measured, chosen or tested in a notebook. The model's code lives in <code>src/</code>; each notebook calls it, asks one question, and ends with findings. Some set a default value (what a duplex costs against a house), some check the model against outside evidence (Terner's Tucson forecast, past reforms), and some test how much a result depends on an assumption (the building-code test). Anyone can rerun them from the downloaded data.</p>
     ${appendixNotebooks()}
-    <h3 id="app-gaps">D. Research gaps</h3>
+    <h3 id="app-gaps">E. Research gaps</h3>
     <p>${GAPS.length ? "Every placeholder in this paper, in one list. Each is also a task in the project's priority queue." : "Every research gap this paper listed has been answered in its section. What would come next is on the About tab's <a href=\"#about\">Next steps</a>."}</p>
-    ${GAPS.length ? `<div class="tablewrap"><table class="ptable"><caption><b>Table D1.</b> Research gaps</caption><thead><tr><th>Gap</th><th>Section</th><th>Kind</th><th>What is needed</th><th>Carried by</th></tr></thead><tbody>${GAPS.map(g=>`<tr><td><a href="#research/gap-${g.id}">${g.id}</a></td><td>${g.sec}</td><td>${g.kind}</td><td><b>${g.what}${/[?.]$/.test(g.what)?"":"."}</b> ${g.need}</td><td>${g.task}</td></tr>`).join("")}</tbody></table></div>` : ""}
-    <h3 id="app-sources">E. Every source</h3>
+    ${GAPS.length ? `<div class="tablewrap"><table class="ptable"><caption><b>Table E1.</b> Research gaps</caption><thead><tr><th>Gap</th><th>Section</th><th>Kind</th><th>What is needed</th><th>Carried by</th></tr></thead><tbody>${GAPS.map(g=>`<tr><td><a href="#research/gap-${g.id}">${g.id}</a></td><td>${g.sec}</td><td>${g.kind}</td><td><b>${g.what}${/[?.]$/.test(g.what)?"":"."}</b> ${g.need}</td><td>${g.task}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    <h3 id="app-sources">F. Every source</h3>
     <p>The References above are the works this paper cites. Behind the model sit more: state laws and city fee documents, the data, and the research we drew on. They are the same lists as the Simulator's "Show all sources".</p>
     <div id="srcapp"></div>
-    <h3 id="app-inputs">F. Every model input</h3>
+    <h3 id="app-inputs">G. Every model input</h3>
     ${appendixInputs("The ones that move Arizona's results are in Table 4.")}
-    <h3>G. Version</h3><p>This paper is rebuilt with the model. Version of ${esc(SITE.built)}, commit ${esc(SITE.commit||"")}.</p></section>`;
+    <h3>H. Version</h3><p>This paper is rebuilt with the model. Version of ${esc(SITE.built)}, commit ${esc(SITE.commit||"")}.</p></section>`;
 
   drawPermits(A, baseYear, bLo, bHi);
   drawForest(keys.map(x=>({...R[x], label:LABEL[x]})));
@@ -477,7 +479,7 @@ function buildPaper(){
   PAPER_NAV.forEach(([id])=>{ const e=document.getElementById(id); if(e) io.observe(e); });
 }
 
-/** Appendix E: every source, for Arizona (state and local data) or the national-data states,
+/** Appendix F: every source, for Arizona (state and local data) or the national-data states,
  *  as a short summary that opens to the full grouped list. view is "az" or "national". */
 function drawSourcesAppendix(view, open, id="srcapp"){
   const el=document.getElementById(id); if(!el) return;
@@ -560,8 +562,8 @@ function placeResultsFigures(){
   move(secs[3], "slot-jump", null, "<b>Figure 5.</b> Cost per unit (stacked) against value per unit for buildings of 2 to 6 units, in the county chosen in Figure 4.");
   move(sensCol, "slot-sens", null, "<b>Figure 7.</b> Added units with one input at a time moved from its low to its high value, the rest central (notebook 12, section 7).");
   const how = document.getElementById("rx-how"), conf = document.getElementById("rx-conf"), lim = document.getElementById("rx-limits");
-  if(how){ document.getElementById("slot-how").appendChild(how); const h=how.querySelector("h2"); if(h) h.outerHTML = "<h3 id=\"app-how\">A. How each number is calculated</h3>"; }
-  if(conf){ document.getElementById("slot-conf").appendChild(conf); const h=conf.querySelector("h2"); if(h) h.outerHTML = "<h3 id=\"app-conf\">B. Outliers and data problems, and how they are handled</h3>"; }
+  if(how){ document.getElementById("slot-how").appendChild(how); const h=how.querySelector("h2"); if(h) h.outerHTML = "<h3 id=\"app-how\">B. How each number is calculated</h3>"; }
+  if(conf){ document.getElementById("slot-conf").appendChild(conf); const h=conf.querySelector("h2"); if(h) h.outerHTML = "<h3 id=\"app-conf\">C. Outliers and data problems, and how they are handled</h3>"; }
   if(lim){ document.getElementById("slot-limits").appendChild(lim); const h=lim.querySelector("h2"); if(h) h.remove(); }
   // Figures are numbered in reading order: 3-5 in Section 6, 6-9 in Section 7.
 }

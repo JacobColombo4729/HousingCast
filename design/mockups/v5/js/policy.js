@@ -681,7 +681,7 @@ const POLICY = (function(){
   }
 
   // --- This-year panel and year buttons ---
-  // --- Sources: grouped by the shared helpers in core.js (also used by the Research tab's Appendix E) ---
+  // --- Sources: grouped by the shared helpers in core.js (also used by the Research tab's Appendix F) ---
   /** This state's sources, grouped: Arizona's own documents only on Arizona; national ones on every state. */
   const stateSources = () => groupSources(st().abbr==="AZ", st().events);
   /** The side panel's foot: one line counting the sources behind the numbers (the state's laws among them),

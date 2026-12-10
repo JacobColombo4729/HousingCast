@@ -221,7 +221,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
   /** The formulas and sources behind every number: the same section the Simulator shows (js/how.js). */
   function drawHow(){
     const el = document.getElementById(IDP+"-how");
-    // Home links to it instead; the papers (Research, Research 2) show it (Research, Appendix A), so the formulas appear once.
+    // Home links to it instead; the papers (Research, Research 2) show it (Research, Appendix B), so the formulas appear once.
     if(IDP !== "rx" && IDP !== "r2"){ el.remove(); return; }
     el.style.scrollMarginTop = "90px";
     el.innerHTML = `<h2>How we calculated these numbers</h2>${HOW.html()}`;
@@ -232,7 +232,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
   function drawConfounders(){
     const r = (what, where, how, ref) => `<tr><td><b>${what}</b></td><td>${where}</td><td>${how}</td><td class="sub" style="margin:0">${ref}</td></tr>`;
     const el = document.getElementById(IDP+"-conf");
-    // Home links to it instead; the papers (Research, Research 2) show it (Research, Appendix B), so it appears once.
+    // Home links to it instead; the papers (Research, Research 2) show it (Research, Appendix C), so it appears once.
     if(IDP !== "rx" && IDP !== "r2"){ el.remove(); return; }
     el.style.scrollMarginTop = "90px";
     el.innerHTML = `<h2>How we handled outliers</h2>
