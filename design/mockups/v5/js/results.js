@@ -22,8 +22,6 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
     <div class="subnav" id="${IDP}-state"></div>
     <div class="grid cols3" id="${IDP}-cards" style="margin-top:16px"></div>
     <p class="dek" id="${IDP}-rank" style="margin-top:12px"></p>
-    <div class="card" style="margin-top:16px;border-style:dashed"><h3 style="margin-top:0">Compared with bond yields <span class="pill" style="background:var(--rule);color:var(--ink-2)">Coming</span></h3>
-      <p class="sub" style="margin:0">Would the same money do better somewhere safer? For the legislator: the fees given up for each added unit against what that money would earn, or cost to borrow, in Treasury or municipal bonds. For the developer: the typical project's return against a bond yield.</p></div>
   </section>
   <section><div class="grid cols2">
     <div><h2>Where the typical project pays for itself</h2><div class="subnav" id="${IDP}-layer"></div>
