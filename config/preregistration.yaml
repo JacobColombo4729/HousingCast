@@ -93,6 +93,10 @@ hypotheses:
       model fitted to 2010-2020 building (R57 Appendix A), covering apartments only, while the fee cut applies to
       all new homes, mostly single-family.
     tier: Supporting
+    after_run: >-
+      Recorded on 2026-12-10. Run for Tucson only, in notebook 23, from Terner's published brief (R55), not the
+      Simulator Visualization; no implied response was converted and no verdict against 0.3 to 1.6 was drawn. Phoenix
+      and Flagstaff were not run (Jacob, 2026-12-10).
   SUPPLY-CURVE:
     claim: >-
       Counties permit more homes in years when building is more profitable. The slope of that relationship, fitted
