@@ -48,6 +48,11 @@ class MatchTests(unittest.TestCase):
         self.assertTrue(findings.matches(("18", ""), {0.18}))
         self.assertTrue(findings.matches(("0.43", ""), {0.4312}))
 
+    # A dollar sign written as notebooks write it is read as "$", so its digits are not taken for a number.
+    def test_notebook_dollar_sign_reads_as_dollar(self):
+        text = findings.findings_text([{"cell_type": "markdown", "source": ["## Findings\n\nAbout " + findings.DOLLAR + "52,000."]}])
+        self.assertEqual(text, "## Findings\n\nAbout $52,000.")
+
     # A number that differs beyond its written precision does not match.
     def test_mismatch(self):
         self.assertFalse(findings.matches(("1.22", "million"), {1250000.0}))

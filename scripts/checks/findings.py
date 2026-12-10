@@ -27,6 +27,9 @@ PARAMETERS = os.path.join(ROOT, "config", "parameters.yaml")
 WRITTEN = re.compile(r"(?<![\w.])(\$?)(\d[\d,]*(?:\.\d+)?)(%?)(\s*(?:million|billion|thousand))?(?![\w])")
 COMPUTED = re.compile(r"-?\d[\d,]*(?:\.\d+)?(?:e[-+]?\d+)?")
 SCALE = {"million": 1e6, "billion": 1e9, "thousand": 1e3}
+# How notebook text writes a dollar sign: an HTML entity in a span, so Jupyter, nbconvert and GitHub show "$" rather
+# than reading the text between two dollar signs as a maths formula. Read back as "$" before numbers are matched.
+DOLLAR = "<span>&#36;</span>"
 
 
 def numbers_in(text):
@@ -56,7 +59,7 @@ def findings_text(cells):
     for cell in cells:
         text = "".join(cell["source"])
         if cell["cell_type"] == "markdown" and text.startswith("## Findings"):
-            return text
+            return text.replace(DOLLAR, "$")
     return None
 
 
