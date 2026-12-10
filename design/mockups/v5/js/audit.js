@@ -129,13 +129,21 @@ function auSettings(cat){
     </tbody></table></div></div></details>`;
 }
 
+/** The Scottsdale blind test's verdict, figure and timeline, leading "Does the model predict well?". */
+function auBlind(){
+  const BT = blindTest();
+  return BT ? `<div class="card au-blind" style="margin:8px 0 12px"><div class="kicker">Scottsdale blind test · ${esc(BT.verdict)}</div>
+    <p style="margin:4px 0">${BT.result} ${BT.meaning}</p><div style="max-width:760px">${BT.figure("")}</div>
+    <p class="foot" style="margin:4px 0 0">Prediction committed ${BT.day(BT.predicted_on)}; the counting rule and pass mark fixed ${BT.day(BT.rule_on)}, before anyone opened Scottsdale's 2025 permits. Counted by ${esc(BT.counted_by)}, who had not seen the prediction; his AI assistant had read the draft prediction earlier, which he disclosed, and he counted himself. The test below checks that this result is scored by the committed rule and shown as scored.</p></div>` : "";
+}
+
 /** One category: its status, name, counts and Run button; opening it shows the intro and every test. */
 function auCategory(cat, open){
   const n = auCount(cat.items), s = auRollup(n);
   return `<details class="au-cat" data-au-cat="${esc(cat.id)}"${open ? " open" : ""}><summary>
       ${auBadge(s)}<span class="au-catname">${esc(cat.name)}</span><span class="au-counts">${auCountsText(cat.items, n)}</span>
       ${auRunButton("category:" + cat.id, "Run section")}</summary>
-    <div class="au-catbody"><p class="au-intro">${esc(cat.intro)}</p>${auSettings(cat)}
+    <div class="au-catbody"><p class="au-intro">${esc(cat.intro)}</p>${cat.id === "predict" ? auBlind() : ""}${auSettings(cat)}
       ${auRows(cat.items)}</div></details>`;
 }
 

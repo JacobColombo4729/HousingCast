@@ -27,6 +27,28 @@ def load(name):
     return json.loads(text[text.index("] = ") + 4:].strip().rstrip(";"))
 
 
+def load_site():
+    """Read the site file (window.SITE = {...};) as a dict."""
+    with open(os.path.join(DATA, "site.js"), encoding="utf-8") as f:
+        text = f.read()
+    return json.loads(text[text.index("{"):text.rstrip().rstrip(";").rindex("}") + 1])
+
+
+def blind_values():
+    """The Scottsdale blind test's result, as scored from the counts (site.js; notebook 25)."""
+    b = load_site().get("blind")
+    if not b:
+        return {"blind_sentence": "The blind test, Scottsdale's 2025 ADU and guest-house permits predicted before anyone opened them (notebook 25), is still to be counted."}
+    where = "inside" if b["inside"] else b["side"]
+    swing = "more than" if b["added"] > b["spread_high"] else "within"
+    verdict = ("By its rule the test passes." if b["inside"] else
+               f"By its rule the test fails; the model is not changed to fit it, and the ADU estimate may run {'high' if b['side'] == 'below' else 'low'} in cities like Scottsdale.")
+    return {"blind_sentence": (f"The blind test, Scottsdale's 2025 ADU and guest-house permits predicted before anyone on the team opened them "
+                               f"(middle {b['middle']:.1f} added, 80% range {b['low']:.1f} to {b['high']:.1f}), came in {where} the range: Scottsdale added "
+                               f"{b['added']:.1f}, {b['share_of_middle'] * 100:.0f}% of the middle, {swing} the 2022-2024 years' own swings "
+                               f"({b['spread_low']:.1f} to +{b['spread_high']:.1f}) (`config/preregistration.yaml`, BLIND-SCOTTSDALE; notebook 25). {verdict}")}
+
+
 def r50(v):
     """Housing units exactly as the site writes them (core.js r50): the nearest 50 from 1,000, else the nearest 10."""
     step = 50 if abs(v) >= 1000 else 10
@@ -65,7 +87,7 @@ def pays_in(counties, room, lots):
 def values():
     """Every model result the documents quote, by placeholder name, from the generated data."""
     S = load("scenarios.js")
-    out = {"run": f"{S['built']}, commit {S['commit']}"}
+    out = {"run": f"{S['built']}, commit {S['commit']}", **blind_values()}
     for fips, ab in (("04", "az"),):
         st = S["states"][fips]
         sc = {x["key"]: x for x in st["scenarios"]}

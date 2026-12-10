@@ -269,7 +269,13 @@ hypotheses:
       query below, run as written, which also returns any type named with ACCESSORY DWELLING, GUEST HOUSE or CASITA
       (the counting rule's catch for new types); the first count used the 2022-2024 query with the dates changed,
       so it is checked against the committed query before the result is written up. The "2023" query below has a
-      date typo (2024 to 2024); Jack's 2023 count came from his own query for 2023, and that is noted here only.
+      date typo (2024 to 2024); Jack's 2023 count came from his own query for 2023, and that is noted here only. (5) Recorded on 2026-12-09 when the
+      committed queries' outputs came back, before the result was written up: Jack ran the committed "2025" and
+      "2026_to_date" queries as written; no type beyond the six, POOL HOUSE and SFR-DETACH STRUCTURE appeared, and the
+      totals match his first count, so the 2025 count stands at 123. IssueDate holds dates without times, so rule (3)'s
+      recount does not arise. ACCESSORY DWELLING UNIT holds no permit in 2025 and one in 2026. Jack's 2026 note is
+      replaced at his request: 2026 permits appear in every month through December; the table continues after the
+      SPUR switch; whether it holds every SPUR-era permit is not known.
     disclosure: >-
       From Jack, 2026-12-08: earlier in the project his AI assistant read the draft predictions, including the
       prediction, from Jacob's email of December 3 or 4; it has seen no counts. Jack did the counting himself. The

@@ -165,6 +165,24 @@ const metroCounties = (ST, g) => Object.values((ST && ST.counties) || {}).filter
 // What a reform's added units pay back within five years: taxes plus the fees they pay. For the fee cut that includes
 // the half of the fee each added unit still pays, which the model keeps apart from its tax revenue, so every page's
 // "paid back" means the same thing (Home, the Simulator's cards, Research Table 6).
+/** The Scottsdale blind test, scored from the counted permits by its committed rule (SITE.blind, built by
+ *  design/build_dashboard_data.py from notebook 25's inputs and config/blind/scottsdale_counts.csv). Null until counted. */
+function blindTest(){
+  const B = SITE && SITE.blind;
+  if(!B) return null;
+  const n1 = v => (v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
+  const day = d => new Date(d + "T00:00:00").toLocaleDateString("en-US", {month: "long", day: "numeric", year: "numeric"});
+  const where = B.inside ? "inside" : B.side;
+  const swing = B.added > B.spread_high ? `more than any of the 2022-2024 years' own swings (${n1(B.spread_low)} to +${n1(B.spread_high)})`
+    : `within the 2022-2024 years' own swings (${n1(B.spread_low)} to +${n1(B.spread_high)})`;
+  return {...B, n1, day,
+    verdict: B.inside ? "Inside the predicted range" : "Outside the predicted range",
+    result: `Scottsdale added ${n1(B.added)} ADU and guest-house permits in 2025 over its 2022-2024 average of ${n1(B.baseline)}: ${where} the predicted 80% range of ${n1(B.low)} to ${n1(B.high)} (middle ${n1(B.middle)}), at ${Math.round(B.share_of_middle * 100)}% of the middle, and ${swing}.`,
+    meaning: B.inside ? "By its rule the test passes."
+      : `By its rule the test fails. The model is not changed to fit it; its first-year ADU estimate may run ${B.side === "below" ? "high" : "low"} for cities like Scottsdale.`,
+    figure: caption => `<figure class="fig r2-fig"><img src="figures/nb25_blind_result.svg" alt="Scottsdale's 2025 added permits against the predicted 80% range and the 2022-2024 years' own swings">${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`};
+}
+
 function paidBack(s, ST){
   const still = s.key === "fee" && ST && ST.fee ? (ST.fee.benchmark - ST.fee.benchmark * ST.fee.cut) * s.central : 0;
   return s.revenue + still;
