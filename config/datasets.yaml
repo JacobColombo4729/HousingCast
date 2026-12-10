@@ -29,7 +29,7 @@ datasets:
     publisher: U.S. Census Bureau
     url: https://www2.census.gov/econ/bps/County/
     files: data/raw/census_bps_county/
-    vintage: 2010-2025 annual files
+    vintage: 2000-2025 annual files
     license: Public domain (U.S. federal government work)
     category: public
     card: econ-data

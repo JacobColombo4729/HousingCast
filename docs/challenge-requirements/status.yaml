@@ -652,12 +652,12 @@ status:
     notes: "Downloads by script over https with a log; Data Provenance's cleaning, limitations and personal-data sections written (CI)."
 
   - id: "JUDGE-T4"
-    status: "not_met"
+    status: "met"
     check: ["agent"]
     reviewer: "methods-reviewer"
-    evidence: []
-    as_of: "2026-11-13"
-    notes: ""
+    evidence: ["design/mockups/v5/js/results.js", "design/mockups/v5/js/research.js", "src/housing_model/assemble.py"]
+    as_of: "2026-12-10"
+    notes: "Each reform's result is shown with every key input moved from its low to its high value, one at a time (the sensitivity chart, results.js; Research, Section 7), and with every uncertain input varied at once in 10,000 simulated runs (config/parameters.yaml, simulation)."
 
   - id: "JUDGE-T5"
     status: "partial"
@@ -786,12 +786,12 @@ status:
     notes: "Every parameter needs a source and a range. Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met."
 
   - id: "JUDGE-M3"
-    status: "not_met"
+    status: "partial"
     check: ["agent", "human"]
     reviewer: "methods-reviewer"
-    evidence: []
-    as_of: "2026-11-13"
-    notes: ""
+    evidence: ["notebooks/01_permits_baseline.ipynb", "notebooks/25_scottsdale_blind_test.ipynb", "config/parameters.yaml"]
+    as_of: "2026-12-10"
+    notes: "Each range has a stated source: the baseline's from past forecast misses, which held 76-81% of every state's five-year totals against an 80% target (notebook 1); measured inputs from their published intervals; inputs set by judgment from triangles with sourced low and high values (config/parameters.yaml). Left: the Scottsdale blind test fell below its ADU range (notebook 25), so whether the ADU range is wide enough is open; a person judges reasonableness."
 
   - id: "JUDGE-M4"
     status: "met"
@@ -810,20 +810,20 @@ status:
     notes: "Each step of the Model & Assumptions Overview's method has a module with at least three tests (CI)."
 
   - id: "JUDGE-P1"
-    status: "not_met"
+    status: "met"
     check: ["agent", "human"]
     reviewer: "methods-reviewer"
-    evidence: []
-    as_of: "2026-11-13"
-    notes: ""
+    evidence: ["design/mockups/v5/js/policy.js", "design/mockups/v5/js/research2.js", "src/housing_model/simulation.py"]
+    as_of: "2026-12-10"
+    notes: "The Simulator's map gives, for each county, why a reform adds units there or not (the law, the economics, or the fees); each reform's result names the inputs that move it most across the simulated runs (simulation.drivers), shown on Home and Research 2."
 
   - id: "JUDGE-P2"
-    status: "not_met"
+    status: "met"
     check: ["agent", "human"]
     reviewer: "methods-reviewer"
-    evidence: []
-    as_of: "2026-11-13"
-    notes: ""
+    evidence: ["src/housing_model/simulation.py", "design/mockups/v5/js/research.js", "tests/test_foundation.py"]
+    as_of: "2026-12-10"
+    notes: "The inputs that matter most are ranked for each reform (simulation.drivers; the sensitivity chart), and every setting the model reads rests on a notebook, a cited source or a challenge rule, checked by tests/test_foundation.py (Audit tab)."
 
   - id: "JUDGE-P3"
     status: "partial"

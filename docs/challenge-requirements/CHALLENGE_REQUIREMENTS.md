@@ -15,11 +15,10 @@ What the organizers' starter template adds beyond these documents is tracked sep
 
 | Status | Gates | Required | Scored | Guidance | Process | Total |
 |---|---|---|---|---|---|---|
-| Not met | 0 | 0 | 4 | 0 | 0 | 4 |
 | Not started | 0 | 6 | 0 | 2 | 2 | 10 |
 | To confirm | 0 | 11 | 0 | 0 | 0 | 11 |
-| Partly met | 0 | 10 | 15 | 5 | 0 | 30 |
-| Met | 8 | 27 | 10 | 4 | 1 | 50 |
+| Partly met | 0 | 10 | 16 | 5 | 0 | 31 |
+| Met | 8 | 27 | 13 | 4 | 1 | 53 |
 | n/a | 0 | 3 | 1 | 1 | 4 | 9 |
 | **All** | | | | | | **114** |
 
@@ -216,7 +215,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 | JUDGE-T1 | Assumptions, model architecture, and logic are clearly defined and interpretable. | rules §8 (Transparency & Explainability, 30%) | scored | Partly met | agent |  |
 | JUDGE-T2 | A clear description of what data was available in that state, what data was used, and the model's underlying assumptions. | rules §8 (Transparency & Explainability) | scored | Partly met | agent | State packs hold this; show it on screen per state. |
 | JUDGE-T3 | Data sources are well-defined and retrievable; limitations are communicated. | rules §8 (Transparency & Explainability) | scored | Met | ci, agent | Downloads by script over https with a log; Data Provenance's cleaning, limitations and personal-data sections written (CI). |
-| JUDGE-T4 | Sensitivity considerations: how changes in inputs affect outputs. | rules §8 (Transparency & Explainability) | scored | Not met | agent |  |
+| JUDGE-T4 | Sensitivity considerations: how changes in inputs affect outputs. | rules §8 (Transparency & Explainability) | scored | Met | agent | Each reform's result is shown with every key input moved from its low to its high value, one at a time (the sensitivity chart, results.js; Research, Section 7), and with every uncertain input varied at once in 10,000 simulated runs (config/parameters.yaml, simulation). |
 | JUDGE-T5 | Interpretability for non-technical policymakers; a technical companion document is provided. | rules §8 (Transparency & Explainability) | scored | Partly met | agent, human |  |
 | JUDGE-T6 | Well-annotated models will score higher. | rules §8 (Transparency & Explainability) | scored | Partly met | agent |  Code review 2026-11-14 (docs/reviews/2026-11-14/code-reviewer.yaml): partly met. |
 | JUDGE-T7 | The Team has explained what their code does and why, including AI-assisted code. | rules §8 (Transparency & Explainability) | scored | Partly met | agent, human | Rules note: teams score lower if their code cannot be verified, explained, or reproduced. |
@@ -249,7 +248,7 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 |---|---|---|---|---|---|---|
 | JUDGE-M1 | Alignment with economic and land-use logic. | rules §8 (Methodological Soundness, 15%) | scored | Partly met | agent, human | D-053 feasibility mechanism. |
 | JUDGE-M2 | Validity of parameter choices. | rules §8 (Methodological Soundness) | scored | Partly met | agent, human | Every parameter needs a source and a range. Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
-| JUDGE-M3 | Reasonableness of sensitivity ranges. | rules §8 (Methodological Soundness) | scored | Not met | agent, human |  |
+| JUDGE-M3 | Reasonableness of sensitivity ranges. | rules §8 (Methodological Soundness) | scored | Partly met | agent, human | Each range has a stated source: the baseline's from past forecast misses, which held 76-81% of every state's five-year totals against an 80% target (notebook 1); measured inputs from their published intervals; inputs set by judgment from triangles with sourced low and high values (config/parameters.yaml). Left: the Scottsdale blind test fell below its ADU range (notebook 25), so whether the ADU range is wide enough is open; a person judges reasonableness. |
 | JUDGE-M4 | Internal consistency. | rules §8 (Methodological Soundness) | scored | Met | ci, agent | The site data, the results and both written deliverables carry one run stamp; tests/test_one_run.py checks every figure (CI). |
 | JUDGE-M5 | Tests demonstrate the code implements the stated methodology. | rules §8 (Methodological Soundness) | scored | Met | ci, agent | Each step of the Model & Assumptions Overview's method has a module with at least three tests (CI). |
 
@@ -257,8 +256,8 @@ Applied to all the sentences mapped to a requirement; the first rule that fits w
 
 | ID | Quote | Source | Kind | Status (ours) | Check (ours) | Notes (ours) |
 |---|---|---|---|---|---|---|
-| JUDGE-P1 | Drivers behind differences across scenarios. | rules §8 (Policy Insight & Interpretation, 10%) | scored | Not met | agent, human |  |
-| JUDGE-P2 | Which assumptions matter most, with evidence they are reasonable. | rules §8 (Policy Insight & Interpretation) | scored | Not met | agent, human |  |
+| JUDGE-P1 | Drivers behind differences across scenarios. | rules §8 (Policy Insight & Interpretation, 10%) | scored | Met | agent, human | The Simulator's map gives, for each county, why a reform adds units there or not (the law, the economics, or the fees); each reform's result names the inputs that move it most across the simulated runs (simulation.drivers), shown on Home and Research 2. |
+| JUDGE-P2 | Which assumptions matter most, with evidence they are reasonable. | rules §8 (Policy Insight & Interpretation) | scored | Met | agent, human | The inputs that matter most are ranked for each reform (simulation.drivers; the sensitivity chart), and every setting the model reads rests on a notebook, a cited source or a challenge rule, checked by tests/test_foundation.py (Audit tab). |
 | JUDGE-P3 | What the model cannot say, and where it can be appropriately applied. | rules §8 (Policy Insight & Interpretation) | scored | Partly met | agent, human |  Methods review 2026-11-14 (docs/reviews/2026-11-14/methods-reviewer.yaml): partly met. |
 | JUDGE-P4 | participants demonstrating the ability to apply their methodology to states with less complete data will be judged more favorably than those who model only states with complete datasets. | rules §8 (Policy Insight & Interpretation) | scored | Partly met | agent, human | Every state but Arizona runs the same model on national data alone (config/states/DEFAULT.yaml); New Mexico's files ship with the repository as the example a fresh clone can open, and the rest build with scripts/build_rough_states.sh (D-169). Open: how far off national data alone may be (queue, Arizona on national data alone). |
 

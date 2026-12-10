@@ -15,9 +15,10 @@ what to build, and decides every change to requirements, statuses and design.
 
 **How AI-written work is kept accountable**
 
-- **Tests gate every change.** The full test suite runs before every commit (a pre-commit hook) and
+- **Tests gate every change.** The full test suite runs before each commit (a pre-commit hook) and
   again in CI on every push, including one test for each challenge requirement that can be checked
-  automatically.
+  automatically. Eleven commits, from November 22 to 24, 2026, were made without the hook, with the unit
+  tests run in parts instead; each commit's message says so.
 - **AI reviewers, with their work in the open.** Separate Claude agents, each with written
   instructions in `.claude/agents/`, review the work against the challenge requirements and our
   design principles (`docs/standards/DESIGN_PRINCIPLES.md`): the methods, the code, simplicity and comments.

@@ -3,7 +3,8 @@
 Screened 2026-11-24 (six cities) and 2026-12-04 (the other five covered cities and a recheck of Chandler), read
 only. Nobody on the team opened a permit record, count or date for any city below; only zoning codes, council
 reports, the ARCHES brief and, on November 24, lists of permit-type names were read. Every source was found with
-AI and is **not yet checked: do not cite** (R85-R92 and the links below) until a person has read it.
+AI. Jacob has since checked R85-R92 (`docs/references/references.yaml`); the other links below are **not yet
+checked: do not cite** until a person has read them.
 
 ## What a city needs
 
