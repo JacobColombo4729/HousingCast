@@ -203,6 +203,8 @@ RENDER.about = function(){
     <li><b>Bond yields, for the developer.</b> The typical project's return on cost against a Treasury or municipal bond yield. The legislator's side, the fee cut's cost per added unit against bond yields, is in the Research paper (notebook 29).</li>
     <li><b>The house already on the lot.</b> The model prices a 2-6 unit building on the lot's land value alone; a version priced on the cheapest houses that could be replaced (notebook 26).</li>
     <li><b>City and county operating costs.</b> Police, fire, roads and parks per added household, and school costs for the district where units are built rather than the state average (notebook 27).</li>
+    <li><b>More upzonings and precedents.</b> Auckland's, Chicago's and New York's upzonings converted to the model's middle-housing units once a person has checked the studies' figures; Portland's and Minneapolis's reforms tested year by year if their cities publish yearly counts; and Houston's lot-size reform against other large Texas cities (Research, Sections 5.2 and 7.5).</li>
+    <li><b>An S-shaped supply response.</b> The logistic version of the supply curve set out before the national fit, beside the straight and curved versions already run (notebook 21).</li>
     <li><b>A second blind test.</b> The Scottsdale test again, on another Arizona city whose permits no one on the team has opened, with the prediction committed first (Research, Section 7.6).</li>
     <li><b>Affordability.</b> How many added units are affordable at a given share of area median income: rents by unit size against HUD's income limits, county by county.</li></ul></section>
   <section><h2>Reproduce it</h2><p>Everything runs on a laptop with no keys and no paid services.</p>
