@@ -215,11 +215,11 @@ status:
     notes: "D-051. The map outlines come from us-atlas, downloaded by script but from a package mirror rather than the Census Bureau; the test no longer flags this (Jacob, 2026-12-09), and it is disclosed in Data Provenance. data/ is git-ignored and history is clean. get_data.sh now also downloads the us-atlas map boundaries (pinned 3.0.1, a disclosed third-party repackaging of public-domain Census boundary files), so design/build_dashboard_data.py can rebuild the dashboard data from a fresh clone. Gaps: records-request data cannot be fetched by script (optional checks only); the leftover generated files under design/mockups/data and design/mockups/v4/data go when the old mockups are retired (planning/priority_queue.md, task 25)."
 
   - id: "DATA-2"
-    status: "partial"
+    status: "met"
     check: ["ci", "agent"]
     evidence: ["docs/DATA_PROVENANCE.md", "config/datasets.yaml", "scripts/build_provenance.py"]
-    as_of: "2026-12-05"
-    notes: "Source, version, access date, licence and category for every downloaded dataset, generated from config/datasets.yaml and the download log (D-105); every licence now read on the publisher's page (2026-12-05). Left: DATA_PROVENANCE.md's Cleaning and Preparation, Known Limitations and Restricted or Personal Data sections are still template placeholders."
+    as_of: "2026-12-10"
+    notes: "Source, version, access date, licence and category for every downloaded dataset, generated from config/datasets.yaml and the download log (D-105); every licence read on the publisher's page (2026-12-05). The Cleaning and Preparation, Known Limitations and Restricted or Personal Data sections are written (2026-12-09)."
 
   - id: "DATA-3"
     status: "partial"
@@ -327,11 +327,11 @@ status:
     notes: "None at runtime; get_data.sh downloads public files with no account or key. Every source's terms were read on its publisher's page (2026-12-05) and are recorded with links in DATA_PROVENANCE.md; DISCLOSURES.md summarizes them."
 
   - id: "DISC-4"
-    status: "partial"
+    status: "met"
     check: ["ci", "human"]
-    evidence: ["docs/DISCLOSURES.md", "design/mockups/vendor/README.md"]
-    as_of: "2026-12-05"
-    notes: "Dependency Licenses table, vendored libraries with licence files, and every dataset's terms (read 2026-12-05). Left: compare the Dependency Licenses table with the exported SBOM at the freeze (DEL-7)."
+    evidence: ["docs/DISCLOSURES.md", "design/mockups/vendor/README.md", "SBOM.json"]
+    as_of: "2026-12-10"
+    notes: "Dependency Licenses table, vendored libraries with licence files, and every dataset's terms (read 2026-12-05). The table is compared with the committed SBOM by test (DEL-7)."
 
   - id: "GATE-1"
     status: "met"
@@ -392,11 +392,11 @@ status:
     notes: "Kind process, not gate: it says what happens if a gate fails, so the test summary does not list it among the gates (D-082). Reason to submit early (team date 2026-12-12). Ask the administrator whether a submission can be updated before the deadline."
 
   - id: "DEL-1"
-    status: "partial"
+    status: "met"
     check: ["ci", "human"]
     evidence: ["tests/test_challenge_requirements.py", "design/mockups/v5/js/load.js"]
-    as_of: "2026-12-05"
-    notes: "CI: the dashboard loads the model's results, which carry a run stamp. A person confirms it runs from a clean checkout (README Setup and Run) before the freeze."
+    as_of: "2026-12-10"
+    notes: "CI: the dashboard loads the model's results, which carry a run stamp. Confirmed from a clean clone of the public repository on 2026-12-10: Setup, Test and Run (the server serves the page, its data, figures and every national-data state)."
 
   - id: "DEL-2"
     status: "to_confirm"
@@ -423,8 +423,8 @@ status:
     status: "partial"
     check: ["ci", "human"]
     evidence: ["README.md", "LICENSE"]
-    as_of: "2026-12-05"
-    notes: "Apache-2.0 licence; the README gives the Setup, Run and Test commands and what the tool does. Left: the README's Team section and NOTICE are still template placeholders; a person confirms a third party can operate the tool from the README."
+    as_of: "2026-12-10"
+    notes: "Apache-2.0 licence; the README gives the Setup, Run and Test commands and what the tool does, and they work from a clean clone (DEL-1). Left: the README's Team section, which each team member writes, and NOTICE's project name and copyright line (the template file is add-only, D-071)."
 
   - id: "DEL-6"
     status: "met"

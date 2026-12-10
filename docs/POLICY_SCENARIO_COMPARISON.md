@@ -21,7 +21,7 @@ You must model a baseline (housing production under current rules, with no polic
 
 # Ranking of Results
 
-Every model result in this document is filled in from the model run of 2026-12-10, commit 3b8410f by `scripts/build_docs.py` (template: `docs/templates/POLICY_SCENARIO_COMPARISON.md`); edit the template, not this file.
+Every model result in this document is filled in from the model run of 2026-12-10, commit 48ba002 by `scripts/build_docs.py` (template: `docs/templates/POLICY_SCENARIO_COMPARISON.md`); edit the template, not this file.
 
 Added units permitted over five years against the baseline, the simulation's middle (10th to 90th percentile of 10,000 runs, each drawing every uncertain input at once; D-161).
 
