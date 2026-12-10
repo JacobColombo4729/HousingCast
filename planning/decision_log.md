@@ -1465,6 +1465,15 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-178 · Next steps is a section on the About tab, and the site's "Coming" placeholders move there
+- **Date:** 2026-12-09 · **Decided by:** Jacob
+- **Why:** the site showed three features marked "Coming" that will not be built before submission. Listing them once, with what else would come next, is clearer than disabled controls on three pages.
+- **Decision:** a "Next steps" section on the About tab lists parking minimums (D-174), the ZIP-code test (D-177), economic scenarios, comparing two projects, the developer's side of the bond comparison (the legislator's side is notebook 29), the house already on the lot (notebook 26), city and county operating costs (notebook 27) and affordability by area median income. The Simulator's Economic scenario buttons, the Pro Forma's "Compare two projects" button and the Results "Compared with bond yields" card are removed. Replaces the 2026-12-02 choice to keep the Economic scenario buttons disabled and marked "coming".
+- **What changed in the numbers:** none.
+- **Where:** `design/mockups/v5/js/pages.js`, `policy.js`, `project.js`, `results.js`; `planning/priority_queue.md`.
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).

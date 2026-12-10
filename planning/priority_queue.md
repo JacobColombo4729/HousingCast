@@ -56,7 +56,7 @@ Jack's answers and Jacob's decisions, December 3. Jacob decided: the honesty lin
 15. **F4 appendix:** list the changes made after seeing results, including the switch to the simulation, the range rebuild, and the national bands centred by the pre-registered band test (D-170).
 16. **K5:** confirm no noncommercial-only data ships. **Done 2026-12-05:** every source's terms read on the publisher's page and recorded in `config/datasets.yaml`; none restricts our use (Mesa open licence, Tempe CC BY 4.0).
 17. **F1 (if it fits):** a labelled second column halving Arizona's actual fees beside the $50,000 benchmark; otherwise a sentence and a next-steps entry.
-18. **Next steps page:** parking minimums (P1), the developer's side of the bond comparison (the project's return on cost against a Treasury or municipal yield; its Pro Forma placeholder removed 2026-12-09), and whatever placeholders the call moves there.
+18. **Done (D-178): Next steps, a section on the About tab:** parking minimums, the ZIP-code test, economic scenarios, comparing two projects, the developer's side of the bond comparison, the house already on the lot, city and county operating costs, and affordability. The three "Coming" placeholders (Simulator, Pro Forma, Results) were removed.
 19. **Written deliverables:** page-count check and polish of the Overview (25 pages) and Policy Comparison (4 pages); export the SBOM again.
 20. **Figures and tables in the notebooks** (the nine Research figures first).
 
@@ -88,7 +88,7 @@ When the blind test (E1a-E1d) moves, update each of these together. Add a line w
 
 ### Added with the Audit tab's test suite (D-172)
 
-0b. **Next steps page: add the ZIP-code test (D-177)** beside parking: rules written in advance (ZIP-TEST in `config/preregistration.yaml`), not run before the freeze.
+0b. **Done (D-178): the ZIP-code test is on the Next steps section** (About tab) beside parking: rules written in advance (ZIP-TEST in `config/preregistration.yaml`), not run before the freeze.
 0a. **Done: every Findings number traced (D-176).** `python scripts/checks/findings.py` reports 0 untraced (81 on the first run). The last 16 are now printed by their notebooks (1, 4, 5, 9, 11, 13, 15) or fixed where stale: notebook 5's New Mexico premium alone is 2.17 (was 2.19; pooled 1.54, was 1.55 in one place); notebook 17 drops New Mexico (no longer built in) and now names 6 Arizona counties where 2-6 pays (was 4). Notebook 22 now times property tax as the model does (ramp where projects pay, flat where not, each county's own path), so its payback equals notebook 12's: $20,289 per added unit for 2-6, $8,742 for ADUs.
 
 0. **Parking (Jack, 2026-12-07; D-174):** dropped for the submission; its three placeholders are removed from `config/parameters.yaml` (values kept in `planning/future_work.md`). Still to do: the Next steps page with parking first (item 18), and one limitation line in the Policy Comparison and Research that small buildings' surface parking is not counted. The next full rebuild drops the three from Research's Appendix F (site data still lists them until then).
@@ -117,7 +117,7 @@ When the blind test (E1a-E1d) moves, update each of these together. Add a line w
 
 **Lower priority:**
 
-7. **The Simulator's "Economic scenario" buttons** (Unfavorable / Baseline / Favorable) stay disabled and marked "coming" in the final submission (Jacob, 2026-12-02).
+7. **The Simulator's "Economic scenario" buttons** (Unfavorable / Baseline / Favorable): removed and listed under Next steps (D-178, 2026-12-09; replaces "stay disabled and marked coming", 2026-12-02).
 8. **Review W4 and W5 stay open** (Jacob, 2026-12-02): Home's layout is unchanged. Proposals made and set aside: W4, cards trimmed to number, range and one line, with the three bullets behind a toggle and one verdict sentence; W5, the two findings ("each reform adds 0.4% to 2.4% to what Arizona builds anyway"; "tested on four places that changed their laws, the uptake rates give 0.31 to 0.58 of what they measured", notebook 20) on Home or only in the Research conclusion.
 
 Jacob, on GitHub (no queue item needed): branch protection on main (require a pull request and the CI "test" check); close Dependabot's five version-update pull requests, pandas with "ignore this major version" (no Dependabot alerts are open). Done: the one-page PDF for stakeholders.
