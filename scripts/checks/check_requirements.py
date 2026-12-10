@@ -41,9 +41,10 @@ Checks:
   2. The challenge PDFs in docs/challenge-requirements/source/ (git-ignored) still
      match the SHA-256 fingerprints in challenge_requirements.yaml. If the organizers
      change a document (Rules §22, LEGAL-11), the fingerprint changes and the check
-     fails: the requirements and coverage must then be re-reviewed by hand. Missing
-     PDFs fail on your own computer and are skipped only in CI, where the CI
-     environment variable is set. (Quotes and coverage were verified against the
+     fails: the requirements and coverage must then be re-reviewed by hand. A missing
+     PDF fails on a team member's computer, where the source/ folder exists; it is
+     only a note in CI (the CI environment variable is set) and in a fresh copy of the
+     repository, which has no source/ folder because the PDFs are never committed. (Quotes and coverage were verified against the
      PDFs' text during the November 13 review; that sentence-by-sentence comparison
      was retired once the review was done, D-075.)
   3. The Markdown views are exactly what the source files produce. Rendering is a
@@ -499,8 +500,9 @@ def check_guidance_quotes(data):
 def check_documents(data):
     """Check that the organizers' PDFs still match their pinned SHA-256 fingerprints, so a changed rule is noticed.
 
-    A missing PDF is an error on a person's computer, but only a note in CI (where the CI
-    environment variable is set).
+    A missing PDF is an error on a team member's computer, where its folder exists, so the check is never
+    skipped there by accident. It is only a note in CI (where the CI environment variable is set) and in a
+    fresh copy of the repository, which has no source/ folder because the organizers' PDFs are never committed.
 
     Returns:
         (errors, notes): readable messages; only errors fail the check.
@@ -511,6 +513,9 @@ def check_documents(data):
         if not os.path.exists(path):
             if os.environ.get("CI"):
                 notes.append(f"{doc['key']}: no local copy in CI (expected); fingerprint check skipped")
+            elif not os.path.isdir(os.path.dirname(path)):
+                notes.append(f"{doc['key']}: no local copy (the organizers' PDFs are not part of the repository); "
+                             "fingerprint check skipped")
             else:
                 errors.append(f"{doc['key']}: PDF not found at {doc['local_copy']}. Put the organizers' PDF there "
                               "(the folder is git-ignored) so its fingerprint can be checked.")

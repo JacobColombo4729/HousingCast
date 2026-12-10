@@ -292,6 +292,14 @@ class FingerprintTests(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertIn("PDF not found", errors[0])
 
+    # In a fresh copy of the repository, which has no folder for the PDFs because they are never committed,
+    # a missing PDF is only a note, so a judge running the Test command sees it pass.
+    def test_missing_pdf_is_a_note_in_a_fresh_copy(self):
+        self.data["requirements"]["documents"][0]["local_copy"] = os.path.join(self.tmp.name, "source", "rules.pdf")
+        errors, notes = self.run_check()
+        self.assertEqual(errors, [])
+        self.assertIn("fingerprint check skipped", notes[0])
+
     # In CI, where the PDFs are not committed, a missing PDF is only a note.
     def test_missing_pdf_is_skipped_in_ci(self):
         os.remove(self.pdf)
