@@ -16,7 +16,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
                  adu: "Arizona's large cities already allow ADUs; the typical ADU pays for itself by renting only where rents are high relative to building costs."};
   let fips = "04", layer = "mid";
   el.innerHTML = `<section>
-    <h2>Results: the cash value of three reforms ${REAL}</h2>
+    <h2>Results: the cash value of three reforms</h2>
     <p class="dek">Three of the challenge’s five benchmark reforms, applied to each state’s current law.</p>
     <p class="dek">Added units permitted over five years (2026-2030) against current law, by the model (notebook 12). Each figure is the middle of 10,000 simulated runs that draw every uncertain input at once; each range covers the middle 80% of them. Built ${esc(S.built)} from commit ${esc(S.commit)}.</p>
     <div class="subnav" id="${IDP}-state"></div>
@@ -164,7 +164,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
       g.append("text").attr("x", x(h) + x.bandwidth() / 2).attr("y", y(Math.max(cost(h), P(h).value, P(h).today || 0)) - 12).attr("text-anchor", "middle")
         .attr("font-size", 12).attr("font-weight", 700).attr("fill", room >= 0 ? "var(--checked)" : "#c0504d")
         .text(Math.abs(room) < 1000 ? "about $0" : (room >= 0 ? "+" : "-") + "$" + fmt0(Math.abs(room) / 1000) + "k");
-      if(!P(h).measured) g.append("text").attr("x", x(h) + x.bandwidth() / 2).attr("y", H - 6).attr("text-anchor", "middle").attr("font-size", 10).attr("fill", "var(--ink-2)").text("bracketed");
+      if(!P(h).measured) g.append("text").attr("x", x(h) + x.bandwidth() / 2).attr("y", H - 6).attr("text-anchor", "middle").attr("font-size", 12).attr("fill", "var(--ink-2)").text("bracketed");
     });
     const two = c.sizes["2"], three = c.sizes["3"], ratio = st.small_building_ratio, pm = st.permits_a_year;
     const today = h => c.sizes[h].value - c.sizes[h].land - c.sizes[h].construction - c.sizes[h]["soft costs"];

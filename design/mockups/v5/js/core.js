@@ -16,7 +16,6 @@ const r50 = n => Math.abs(n) >= 1000 ? Math.round(n/50)*50 : Math.round(n/10)*10
 /** Escape text for safe use inside HTML. */
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // Badges that mark a figure as real data or an illustrative preview.
-const REAL = '<span class="tag real">Real</span>', ILL = '<span class="tag ill">Illustrative</span>';
 /** Remove internal record numbers (decision-log entries such as "D-119" and requirement codes such as
     "SCN-5") from text meant for readers; they live in the repository, not on the page. */
 const plain = t => t.replace(/\s*\((?:D-\d{3})(?:,\s*D-\d{3})*\)/g, "").replace(/,\s*D-\d{3}(?=[),.;])/g, "")

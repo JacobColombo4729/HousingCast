@@ -259,7 +259,7 @@ const POLICY = (function(){
     const a=RV(active).total.p50/H;
     if(grp){ const gb=d3.mean(M.fut(), yy=>baseFor(yy));
       document.getElementById("context").innerHTML = `Under current law the ${METRO[metroSel].toLowerCase()} of ${esc(st().name)} (${esc(M.COUNTY_IDS.filter(c=>st().counties[c] && inMetro(c)).map(c=>st().counties[c].name).join(", "))}) permit about <b>${fmt0(r50(gb))}</b> housing units a year in ${O}-${END}, of the state's ${fmt0(r50(base))}. ${esc(longName(active))} adds about <b>${fmt0(r50(a))}</b> a year there (<b>+${gb>0?(a/gb*100).toFixed(1):"–"}%</b>). Ranges and the public's cost are the state's.`; }
-    else document.getElementById("context").innerHTML = `Under current law ${esc(st().name)} permits about <b>${fmt0(r50(base))}</b> housing units a year in ${O}-${END} (range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}, ${REAL}). ${esc(M.recordNote())} ${esc(longName(active))} adds about <b>${fmt0(r50(a))}</b> a year (<b>+${(a/base*100).toFixed(1)}%</b>).`;
+    else document.getElementById("context").innerHTML = `Under current law ${esc(st().name)} permits about <b>${fmt0(r50(base))}</b> housing units a year in ${O}-${END} (range ${fmt0(r50(lo))} to ${fmt0(r50(hi))},). ${esc(M.recordNote())} ${esc(longName(active))} adds about <b>${fmt0(r50(a))}</b> a year (<b>+${(a/base*100).toFixed(1)}%</b>).`;
     const brk=selected.length>1 && showBracket && chartMode!=="total", bb=document.getElementById("bracketbox");
     document.getElementById("bracketctl").classList.toggle("hidden", selected.length<2 || chartMode==="total");
     if(brk){ const l=d3.max(selected,k=>RV(k).total.p50), h=d3.sum(selected,k=>RV(k).total.p50);
@@ -657,8 +657,8 @@ const POLICY = (function(){
       const e=STEPS(), u = mapUnit==="percent" ? "%" : "", labels=[`under ${e[0]}${u}`, ...e.slice(0,-1).map((v,i)=>`${v}-${e[i+1]}${u}`), `${e[e.length-1]}${u} or more`];
       // One block of fixed width, so the key's row layout (drawMapLegend) keeps the steps visible.
       el.innerHTML = head + `<div style="flex:0 0 320px"><div style="display:flex;margin:0 0 3px;gap:2px">${STEP_COLOURS.map(c=>`<span style="flex:1;height:10px;background:${c}"></span>`).join("")}</div>
-        <div style="display:flex;gap:2px;color:var(--ink-2);font-size:11px;white-space:nowrap">${labels.map(l=>`<span style="flex:1;text-align:center">${l}</span>`).join("")}</div>
-        <div style="color:var(--ink-2);font-size:11px;margin-top:3px">The same steps for every reform and state, so a small change looks small.</div></div>${mapUnit==="percent"?smallNote():""}`;
+        <div style="display:flex;gap:2px;color:var(--ink-2);font-size:12px;white-space:nowrap">${labels.map(l=>`<span style="flex:1;text-align:center">${l}</span>`).join("")}</div>
+        <div style="color:var(--ink-2);font-size:12px;margin-top:3px">The same steps for every reform and state, so a small change looks small.</div></div>${mapUnit==="percent"?smallNote():""}`;
       return; }
     const cm=CSCALE.domain()[1], lab = v => v.toFixed(1);
     el.innerHTML = head + `
@@ -949,7 +949,7 @@ const POLICY = (function(){
   }
   function drawNote(){
     const m=st().baseline.method;
-    document.getElementById("ex-originnote").innerHTML = `${LAST_HIST}: Census permits. ${O}-${END}: current law, the tested baseline ${REAL}. ${st().baseline.national ? `Arizona's own method, the one that forecast its own counties best (the national method is shown dotted as a check)` : `The same method for every state, the one that forecast best across every county in the country`}: ${m.method==="trend"?`the trend of the last ${m.years} years`:m.method==="damped"?`the trend of the last ${m.years} years, fading each year ahead`:`the average of the last ${m.years} years`}.`;
+    document.getElementById("ex-originnote").innerHTML = `${LAST_HIST}: Census permits. ${O}-${END}: current law, the tested baseline. ${st().baseline.national ? `Arizona's own method, the one that forecast its own counties best (the national method is shown dotted as a check)` : `The same method for every state, the one that forecast best across every county in the country`}: ${m.method==="trend"?`the trend of the last ${m.years} years`:m.method==="damped"?`the trend of the last ${m.years} years, fading each year ahead`:`the average of the last ${m.years} years`}.`;
   }
 
   // --- History check ---
@@ -961,7 +961,7 @@ const POLICY = (function(){
     // The method was chosen nationally (D-143); the table shows how each method did in this state.
     const used = B.method, same = r => r.method===used.method && r.years===used.years;
     const best = B.backtest.find(same) || B.backtest[0];
-    el.innerHTML = `<button class="btn ghost small histclose" style="float:right">Close</button><div class="grid cols"><div><h3>Each forecast against what happened ${REAL}</h3><p class="sub">${B.national?"Arizona's own method's":"The national method's"} past forecasts for ${esc(D.name)}: standing in each year from 2009 to 2020, it forecast the next five years' total from the years before.</p><svg id="histchart" viewBox="0 0 520 240"></svg><div class="legend"><span><i style="background:var(--ink)"></i>Actual five-year total</span><span><i style="background:var(--data)"></i>Forecast</span></div></div>
+    el.innerHTML = `<button class="btn ghost small histclose" style="float:right">Close</button><div class="grid cols"><div><h3>Each forecast against what happened</h3><p class="sub">${B.national?"Arizona's own method's":"The national method's"} past forecasts for ${esc(D.name)}: standing in each year from 2009 to 2020, it forecast the next five years' total from the years before.</p><svg id="histchart" viewBox="0 0 520 240"></svg><div class="legend"><span><i style="background:var(--ink)"></i>Actual five-year total</span><span><i style="background:var(--data)"></i>Forecast</span></div></div>
       <div><h3>How each method did in ${esc(D.name)}</h3><p class="sub">We tested five methods on every county in the country and chose the one that missed least for every state${B.national?"; Arizona uses the one that missed least on its own counties, marked below":", this one included"}. Below, each method's typical miss on ${esc(D.name)}'s ${fmt0(B.backtest[0].forecasts_scored)} county forecasts, lower is better:</p>
       <div class="tablewrap"><table><thead><tr><th>Method</th><th class="n">Typical miss, ${esc(D.name)}</th></tr></thead><tbody>${B.backtest.map(r=>`<tr${r===best?' style="font-weight:700"':""}><td>${r.method==="trend"?"Trend":r.method==="damped"?"Fading trend":"Average"}, last ${r.years} years${r===best?(B.national?" ✓ used in Arizona":" ✓ used everywhere"):B.national&&r.method===B.national.method.method&&r.years===B.national.method.years?", used everywhere else":""}</td><td class="n">${r.typical_miss.toFixed(2)}</td></tr>`).join("")}</tbody></table></div>
       <p class="foot">A flat average misses lasting growth or decline, as the chart shows. Why one method serves every state, and why Arizona uses its own: notebook 14.</p></div></div>`;
@@ -983,7 +983,7 @@ const POLICY = (function(){
     const head = `<th class="n">Current law, a year</th>`+(has?REFORMS.map(([,n,col])=>`<th class="n" style="color:var(${col})">${n}, 5 yrs</th>`).join(""):"");
     if(!selCounty){
       const all = M.COUNTY_IDS.filter(inMetro).sort((a,b)=>M.baseLevel(b)-M.baseLevel(a)), open = countiesOpen===D.fips, rows = open ? all : all.slice(0,5);
-      el.innerHTML = `<h3>${metroSel==="all" ? "All counties" : METRO[metroSel]}</h3><p class="sub">Housing units permitted a year under current law, ${yrs} ${REAL}${has?`, and the added units permitted over five years under each of the challenge's reforms (the simulation's middle; the model's results, compared one at a time and not to be added; they follow the dials below)`:""}. Click a county on the map for detail.</p>
+      el.innerHTML = `<h3>${metroSel==="all" ? "All counties" : METRO[metroSel]}</h3><p class="sub">Housing units permitted a year under current law, ${yrs}${has?`, and the added units permitted over five years under each of the challenge's reforms (the simulation's middle; the model's results, compared one at a time and not to be added; they follow the dials below)`:""}. Click a county on the map for detail.</p>
         <div class="tablewrap"><table><thead><tr><th>County</th>${head}</tr></thead><tbody>${rows.map(c=>`<tr><td>${D.counties[c].name}</td><td class="n">${fmt0(r50(M.baseLevel(c)))}</td>${has?reformCells(c):""}</tr>`).join("")}</tbody></table></div>`+
         (all.length>5 ? `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost small" id="countiesmore">${open ? "Show the top five" : `Show all ${all.length} counties`}</button></div>` : "")+
         (D.balance_of_state.some(v=>v>0) ? `<p class="foot">Some counties do not report to the Census; their permits are in its "balance of state" estimate, included in the statewide figures but not in this table.</p>` : "");
