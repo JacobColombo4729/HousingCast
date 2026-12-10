@@ -1493,6 +1493,15 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-181 · The middle-housing low rate stays at 0.2; SB 9 is reported as a what-if (answers D-180's open question)
+- **Date:** 2026-12-10 · **Decided by:** Jacob
+- **Why:** SB 9's counts may miss lot splits recorded as houses or ADUs, and its law is narrower than 2-6 units a lot; changing a value to match one source is against hard rule 7.
+- **Decision:** `middle_housing_uptake` low stays 0.2. Notebook 30 and Research Section 7.3 report what Arizona's 2-6 unit result would be with SB 9's rise as the low rate (about 8% lower) and, as a bound, at SB 9's rise everywhere.
+- **What changed in the numbers:** none in the model.
+- **Where:** notebook 30, `design/mockups/v5/js/research.js`.
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).

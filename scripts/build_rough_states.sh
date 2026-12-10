@@ -6,7 +6,7 @@
 # home law (config/states/DEFAULT.yaml), so its ADU and 2-6 home results are an upper bound where
 # state law already allows some of either. This writes design/mockups/v5/data/rough/: each state's
 # map, permits and baseline (state_<ab>.js) and its scenario results (<AB>.js). The files are
-# git-ignored; the page loads one only when its state is picked. States run in small batches so each
+# committed with the repository; the page loads one only when its state is picked. States run in small batches so each
 # step stays short. Run scripts/get_data.sh first.
 #
 # Usage:
