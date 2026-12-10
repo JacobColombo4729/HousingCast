@@ -78,7 +78,7 @@ Every model result in this document is filled in from the model run of {run} by 
 - **The zoning reforms' estimates are probably low.** Leaving one precedent out (notebook 20, rule LOO-PRECEDENT), the model's rates carried onto each place's own years give 0.31 to 0.58 of what each place measured.
 - **Every added ADU is counted as a new housing unit**, an upper-bound assumption: some ADUs serve the household already on the lot. The simulation draws lower shares, which is why the ADUs' middle sits {adu_gap_az} below the result with every input central.
 - **The cost jump from a duplex to a triplex is measured, not explained.** Construction per unit rises 43% in Arizona's permits; the commercial building code is the likely cause but is not proven. Notebook 24 tests removing the jump where Arizona's middle-housing law bars that code: duplexes stay the best size, so the 2-6 result does not change.
-- **The blind test is still to come.** Scottsdale's 2025 ADU and guest-house permits were predicted before anyone on the team opened them: a middle of 34.9 added, 80% range 20.3 to 50.8, with zero outside the range (`config/preregistration.yaml`, BLIND-SCOTTSDALE; notebook 25). The result will be reported pass or fail.
+- **Tested on data no one had seen.** {blind_sentence}
 
 # Sensitivity Notes
 

@@ -21,7 +21,7 @@ You must model a baseline (housing production under current rules, with no polic
 
 # Ranking of Results
 
-Every model result in this document is filled in from the model run of 2026-12-09, commit aadd151 by `scripts/build_docs.py` (template: `docs/templates/POLICY_SCENARIO_COMPARISON.md`); edit the template, not this file.
+Every model result in this document is filled in from the model run of 2026-12-10, commit a6c889c by `scripts/build_docs.py` (template: `docs/templates/POLICY_SCENARIO_COMPARISON.md`); edit the template, not this file.
 
 Added units permitted over five years against the baseline, the simulation's middle (10th to 90th percentile of 10,000 runs, each drawing every uncertain input at once; D-161).
 
@@ -50,7 +50,7 @@ Added units permitted over five years against the baseline, the simulation's mid
 
 - **Rents, prices and who benefits.** The tool counts housing units permitted; it does not say whether rents fall or who moves in.
 - **What the public gives up or gets back.** The fees forgone are netted against what the added units pay within five years: city fees, property tax and, in Arizona, construction sales tax, by Arizona's own rules (notebook 22). Elsewhere property tax is at owner-occupied effective rates, a floor, and there is no construction tax. The cost of services new housing needs is not counted, and the fee cut's forgone revenue may be replaced by other taxes.
-- **How far the estimates are tested.** Leaving one precedent out (notebook 20), the model's rates give 0.31 to 0.58 of what each place measured, so the ADU and 2-6 estimates are probably low. Counting every added ADU as a new housing unit is an upper-bound assumption. The blind test, Scottsdale's 2025 ADU and guest-house permits predicted before anyone opened them (middle 34.9 added, 80% range 20.3 to 50.8; notebook 25), is still to be counted.
+- **How far the estimates are tested.** Leaving one precedent out (notebook 20), the model's rates give 0.31 to 0.58 of what each place measured, so the ADU and 2-6 estimates are probably low. Counting every added ADU as a new housing unit is an upper-bound assumption. The blind test, Scottsdale's 2025 ADU and guest-house permits predicted before anyone on the team opened them (middle 34.9 added, 80% range 20.3 to 50.8), came in below the range: Scottsdale added 17.3, 50% of the middle, more than the 2022-2024 years' own swings (-12.7 to +6.3) (`config/preregistration.yaml`, BLIND-SCOTTSDALE; notebook 25). By its rule the test fails; the model is not changed to fit it, and the ADU estimate may run high in cities like Scottsdale.
 - **Exact numbers.** Results are ranges; the zoning reforms' ranges are wide because uptake rests on few precedents.
 - **Places and parcels.** County results are only as good as county data; rural counties use state figures and are less certain. It does not predict permits on a particular lot.
 - **Timing within the five years**, and what happens after them, as uptake keeps building.

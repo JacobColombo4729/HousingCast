@@ -84,7 +84,7 @@ When the blind test (E1a-E1d) moves, update each of these together. Add a line w
 - **Guides:** `docs/guide/CORE_QUESTION.md`, `docs/guide/KEY_DECISIONS.md`, `docs/guide/GLOSSARY.md`.
 - **Code:** `src/housing_model/blind.py` and `tests/test_blind.py`.
 - **Requirements:** `docs/challenge-requirements/status.yaml` (evidence for the validation requirement).
-- **Still to add when results exist:** the Audit tab, the policy document's limits section, the README.
+- **Results (D-179):** scored from the counts (`housing_model.blind.score`) into the site's data; shown on Home, the Audit tab, Research (abstract, 6.1, 7.6, 8.1, conclusion), Research 2, both generated documents and notebook 25.
 
 ### Added with the Audit tab's test suite (D-172)
 

@@ -5,7 +5,9 @@ Each test here applies a rule from config/preregistration.yaml, fixed and commit
   LOO-PRECEDENT     leave each reform precedent out and predict it from the others: at least 3 of 4 within a
                     factor of two, and at least 3 of 4 measured rates inside the rebuilt range (notebook 20).
   BLIND-SCOTTSDALE  Scottsdale's 2025 ADU and guest-house permits over its 2022-2024 average, predicted before
-                    anyone opened them: pass if inside the 80% range, 20.3 to 50.8 (notebook 25).
+                    anyone opened them, against the 80% range, 20.3 to 50.8 (notebook 25). The test checks that
+                    the result is scored by that rule and shown as scored, whichever way it came out; the site
+                    shows the verdict (Home, the Audit tab and Research, Section 7.6).
 
 A result not in yet is open work: skipped in scripts/test.sh, failed on the Audit tab. ZIP-TEST (where ADUs are built
 within Phoenix and Tucson) has its rules written but is not run, so it is listed under Next steps, not here. Other
@@ -69,19 +71,40 @@ class PrecedentTests(unittest.TestCase):
 class BlindTests(unittest.TestCase):
     """The Scottsdale blind test (BLIND-SCOTTSDALE)."""
 
-    # Scottsdale's 2025 ADU and guest-house permits over its 2022-2024 average land inside the 80% range
-    # predicted and committed before anyone opened them.
-    def test_scottsdale_blind_test(self):
+    # Scottsdale's 2025 ADU and guest-house permits over its 2022-2024 average, scored against the 80% range
+    # predicted and committed before anyone opened them. This checks the prediction is the one committed, the
+    # result is scored by the committed rule from the counted permits, and the site shows that score, whichever
+    # way it came out. The verdict itself is shown on the site, not as this test's pass or fail.
+    def test_scottsdale_blind_test_is_scored_by_its_rule(self):
+        import sys
+        sys.path.insert(0, os.path.join(ROOT, "src"))
+        from housing_model import blind, settings
         with open(COUNTS, encoding="utf-8", newline="") as handle:
-            rows = {r["year"]: r for r in csv.DictReader(handle) if (r.get("combined") or "").strip()}
-        if not all(y in rows for y in ("2022", "2023", "2024", "2025")):
-            self.skipTest("waiting on the counts: Jack counts Scottsdale's 2022-2025 permits by the committed rule "
-                          "(config/blind/scottsdale_counts.csv)")
-        base = sum(float(rows[y]["combined"]) for y in ("2022", "2023", "2024")) / 3
-        added = float(rows["2025"]["combined"]) - base
-        low, high = 20.3, 50.8   # BLIND-SCOTTSDALE's pass rule, committed in 401d503
-        self.assertTrue(low <= added <= high, f"added {added:.1f} permits (2025 against the 2022-2024 average "
-                                              f"{base:.1f}); the predicted 80% range was {low} to {high}")
+            counts = list(csv.DictReader(handle))
+        acs = os.path.join(RAW, "census_acs", "acs5_2024_selected.csv")
+        if not os.path.exists(acs):
+            self.skipTest("needs downloaded data: census_acs")
+        with open(acs, encoding="utf-8", newline="") as handle:
+            row = next(r for r in csv.DictReader(handle) if r["SUMLEVEL"] == "160" and r["NAME"] == "Scottsdale city, Arizona")
+        params = settings.load_parameters()
+        pick = lambda k: {c: params[k][c] for c in ("low", "value", "high")}
+        homes = int(row["B25024_E002"]) + int(row["B25024_E003"])
+        pred = blind.predict_added_adus(homes, pick("adu_uptake"), pick("uptake_ramp_first_year_share"), 10_000, 20261216)[0]
+        self.assertEqual((round(pred["p10"], 1), round(pred["p50"], 1), round(pred["p90"], 1)), (20.3, 34.9, 50.8),
+                         "the prediction no longer matches the one committed in 347cc28")
+        result = blind.score(counts, pred)
+        self.assertIsNotNone(result, "waiting on the counts: Jack counts Scottsdale's 2022-2025 permits by the "
+                                     "committed rule (config/blind/scottsdale_counts.csv)")
+        with open(os.path.join(ROOT, "design", "mockups", "v5", "data", "site.js"), encoding="utf-8") as handle:
+            text = handle.read()
+        shown = json.loads(text[text.index("{"):text.rstrip().rstrip(";").rindex("}") + 1]).get("blind")
+        self.assertIsNotNone(shown, "the site does not show the blind test's result yet: rebuild the site's data "
+                                    "(scripts/rebuild.sh)")
+        for key in ("baseline", "actual", "added", "low", "middle", "high", "side", "spread_low", "spread_high",
+                    "added_without_refund"):
+            a, b = shown[key], result[key]
+            self.assertTrue(a == b if isinstance(b, str) else abs(a - b) < 1e-9,
+                            f"the site shows {key} = {a}; the rule gives {b}")
 
     # The pass range used here is the one written in the committed entry.
     def test_pass_range_matches_the_entry(self):

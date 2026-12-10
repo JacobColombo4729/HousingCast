@@ -42,7 +42,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 
 import yaml  # noqa: E402
 
-from housing_model import baseline, projects, settings  # noqa: E402
+from housing_model import baseline, blind, projects, settings  # noqa: E402
 from housing_model.ingest import adu_permits, fhfa_land, soc  # noqa: E402
 from housing_model.ingest.census_permits import TYPES, read_county_files, read_place_files  # noqa: E402
 
@@ -409,6 +409,29 @@ def evidence(acs):
 from housing_model.ingest.census_geography import STATES as ALL_STATES
 
 
+def blind_test(acs, params):
+    """The Scottsdale blind test: the committed prediction and its score from the counted permits (BLIND-SCOTTSDALE).
+
+    The prediction is recomputed exactly as notebook 25 computes it; the score is blind.score() on
+    config/blind/scottsdale_counts.csv. Returns None until the test year is counted.
+    """
+    row = next(r for r in acs if r.get("SUMLEVEL") == "160" and r["NAME"] == "Scottsdale city, Arizona")
+    homes = single_family(row)
+    pick = lambda k: {c: params[k][c] for c in ("low", "value", "high")}
+    pred = blind.predict_added_adus(homes, pick("adu_uptake"), pick("uptake_ramp_first_year_share"), 10_000, 20261216)[0]
+    with open(os.path.join(ROOT, "config", "blind", "scottsdale_counts.csv"), newline="", encoding="utf-8") as f:
+        counts = list(csv.DictReader(f))
+    result = blind.score(counts, pred)
+    if result is None:
+        return None
+    dated = lambda h: git("show", "-s", "--format=%cs", h)
+    # The commits that fixed the prediction and the counting rule before anyone opened Scottsdale's 2025 permits.
+    result.update({"homes": homes, "predicted_on": dated("347cc28"), "rule_on": dated("401d503"),
+                   "counted_by": next(r["counted_by"] for r in counts if r["year"] == "2025"),
+                   "years": {r["year"]: int(r["combined"]) for r in counts if (r.get("combined") or "").strip()}})
+    return result
+
+
 def card_sources():
     """The sources the Simulator's Five-years card lists: references tagged with a card section, and every dataset.
 
@@ -482,6 +505,8 @@ def main():
             "evidence": evidence(acs),
             # References and datasets for the Five-years card's State law, Economics and References lists.
             "sources": card_sources(),
+            # The Scottsdale blind test, scored from the counts by its committed rule (notebook 25).
+            "blind": blind_test(acs, params),
             # Every baseline version scored on every county in the country: the test that chose the one
             # method all states use (D-143), shown in the Simulator's "How well does this baseline forecast?".
             "national_backtest": baseline.national_scores(os.path.join(RAW, "census_bps_county"), settings.load_methods()["baseline"],

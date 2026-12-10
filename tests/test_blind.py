@@ -30,5 +30,35 @@ class PredictionTests(unittest.TestCase):
         self.assertEqual(a, b)
 
 
+class ScoreTests(unittest.TestCase):
+    """Scoring the counted permits by the rule."""
+
+    ROWS = [{"year": "2022", "combined": "10", "note": "REFUND-status permits included: [0]."},
+            {"year": "2023", "combined": "13", "note": "REFUND-status permits included: [1]."},
+            {"year": "2024", "combined": "16", "note": ""},
+            {"year": "2025", "combined": "20", "note": "REFUND-status permits included: [2]."}]
+
+    # Baseline (10 + 13 + 16) / 3 = 13, so 20 adds 7: below a range of 8 to 12, and the spread is -3 to +3.
+    def test_added_against_the_range(self):
+        r = blind.score(self.ROWS, {"p10": 8, "p50": 10, "p90": 12})
+        self.assertAlmostEqual(r["added"], 7)
+        self.assertEqual(r["side"], "below")
+        self.assertFalse(r["inside"])
+        self.assertAlmostEqual(r["share_of_middle"], 0.7)
+        self.assertAlmostEqual(r["spread_low"], -3)
+        self.assertAlmostEqual(r["spread_high"], 3)
+
+    # Without REFUND permits: 2025 is 18 and the baseline (10 + 12 + 16) / 3 = 12.67, so 5.33 added.
+    def test_without_refund(self):
+        r = blind.score(self.ROWS, {"p10": 5, "p50": 7, "p90": 9})
+        self.assertAlmostEqual(r["added_without_refund"], 18 - 38 / 3)
+        self.assertEqual(r["side"], "inside")
+
+    # Inside and above are told apart, and a missing year gives no score.
+    def test_sides_and_missing(self):
+        self.assertEqual(blind.score(self.ROWS, {"p10": 1, "p50": 2, "p90": 3})["side"], "above")
+        self.assertIsNone(blind.score(self.ROWS[:3], {"p10": 1, "p50": 2, "p90": 3}))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -77,6 +77,7 @@ RENDER.home = function(){
     ["Ranges, and the input behind them","Every result has a range and the input that moves it most; the fee cut's land-price share is also tested fee type by fee type."],
     ["Compare reforms; never add them","Reforms compete for the same lots and builders, so they are compared one at a time, with a rough bracket instead of a sum."],
     ["Open and rerunnable","Statistics in notebooks anyone can rerun from public data, with every number cited and every choice recorded in a decision log."]];
+  const BT = blindTest();
   document.getElementById("tab-home").innerHTML = `
 <div class="wrap">
   <section class="hero hp-hero">
@@ -93,6 +94,14 @@ RENDER.home = function(){
     <div class="grid cols3" style="margin-top:14px">${byHomes.map(k=>card(S[k])).join("")}</div>
     <div class="card hp-verdict"><div class="kicker">Which delivers the most?</div>${verdict}<p class="foot" style="margin:6px 0 0"><a href="#research/results">How we decide which reform leads</a></p></div>
   </section>` : ""}
+
+  ${BT ? `<section><div class="card hp-blind">
+    <div class="kicker">Tested on data no one had seen</div>
+    <h2 style="margin:4px 0 6px">Scottsdale's first year under Arizona's ADU law: ${BT.verdict.toLowerCase()}</h2>
+    <p style="max-width:860px">On ${BT.day(BT.predicted_on)} we committed a prediction for a city the model had never seen, and on ${BT.day(BT.rule_on)} the rule for counting and judging it. ${esc(BT.counted_by)}, who had not seen the prediction, then counted Scottsdale's permits. ${BT.result} ${BT.meaning}</p>
+    <div style="max-width:760px">${BT.figure("")}</div>
+    <p class="foot" style="margin:6px 0 0">The prediction and the count: notebook 25 · <a href="#audit">the test on the Audit tab</a> · <a href="#research/sec-robust">Research, Section 7.6</a></p>
+  </div></section>` : ""}
 
   <section>
     <div class="grid hp-facts">${facts.map(([n,l,d])=>`<div class="hp-fact"><div class="bignum">${n}</div><div class="hp-fact-l">${l}</div><p class="foot" style="margin:4px 0 0">${d}</p></div>`).join("")}</div>
@@ -194,6 +203,7 @@ RENDER.about = function(){
     <li><b>Bond yields, for the developer.</b> The typical project's return on cost against a Treasury or municipal bond yield. The legislator's side, the fee cut's cost per added unit against bond yields, is in the Research paper (notebook 29).</li>
     <li><b>The house already on the lot.</b> The model prices a 2-6 unit building on the lot's land value alone; a version priced on the cheapest houses that could be replaced (notebook 26).</li>
     <li><b>City and county operating costs.</b> Police, fire, roads and parks per added household, and school costs for the district where units are built rather than the state average (notebook 27).</li>
+    <li><b>A second blind test.</b> The Scottsdale test again, on another Arizona city whose permits no one on the team has opened, with the prediction committed first (Research, Section 7.6).</li>
     <li><b>Affordability.</b> How many added units are affordable at a given share of area median income: rents by unit size against HUD's income limits, county by county.</li></ul></section>
   <section><h2>Reproduce it</h2><p>Everything runs on a laptop with no keys and no paid services.</p>
     <pre class="cmd">scripts/get_data.sh                                   # download and log every source, with checksums

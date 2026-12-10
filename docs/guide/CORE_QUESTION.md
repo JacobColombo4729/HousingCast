@@ -35,11 +35,9 @@ These rules apply to Arizona's results and are reported whichever way they come 
    to added units. We never rank on units alone.
 
 **Timing.** Arizona's results existed before these rules were written. The blind test of the model is the
-ADU check in cities whose data no one has opened (`config/preregistration.yaml`, ADU-CHECK):
-
-- **Which cities:** *to decide.*
-- **What pass mark:** *to decide.*
-- **By when:** *to decide.*
+ADU check in a city whose data no one had opened: Scottsdale, its prediction, counting rule and pass mark committed
+before anyone opened its 2025 permits (`config/preregistration.yaml`, BLIND-SCOTTSDALE). The result is in notebook 25
+and on the Audit tab.
 
 ## How to use it
 

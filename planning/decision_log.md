@@ -1474,6 +1474,15 @@ Statuses used below: **Decided** (Jacob made or approved it), **Proposed** (reco
 
 ---
 
+### D-179 · The Scottsdale blind test is reported as scored, and shown on Home, the Audit tab and Research
+- **Date:** 2026-12-09 · **Decided by:** Jacob
+- **Why:** the test's committed queries confirmed Jack's count, and the result falls outside the predicted range. A test that can fail is worth most when its result is shown plainly where readers look.
+- **Decision:** `housing_model.blind.score` scores the counts by the committed rule; the site's data carries the score (`design/build_dashboard_data.py`), and Home, the Audit tab's "Does the model predict well?", Research (abstract, Section 6.1, 7.6 with Figure 8c, 8.1, the conclusion) and Research 2 show it from there, with notebook 25's figure. The test (`tests/test_predictions.py`) now checks that the prediction is the committed one, that the result is scored by the committed rule, and that the site shows that score; the verdict is shown on the site rather than as the test's pass or fail (option A). The model is not changed to fit the result. Gap G8 is closed; a second blind test is listed under Next steps.
+- **What changed in the numbers:** none in the model.
+- **Where:** `src/housing_model/blind.py`, `tests/test_blind.py`, `tests/test_predictions.py`, `config/blind/scottsdale_counts.csv`, `config/preregistration.yaml` (after confirmation, item 5), notebook 25, `design/mockups/v5/js/` (core, pages, audit, research, research2), `scripts/build_docs.py` and the two document templates, `docs/guide/CORE_QUESTION.md`.
+
+---
+
 ## Proposed (recommended, awaiting Jacob's confirmation)
 
 Numbers in brackets are plan v4's CP1 decision numbers (Part III.7).
