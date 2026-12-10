@@ -18,7 +18,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
   el.innerHTML = `<section>
     <h2>Results: the cash value of three reforms</h2>
     <p class="dek">Three of the challenge’s five benchmark reforms, applied to each state’s current law.</p>
-    <p class="dek">Added units permitted over five years (2026-2030) against current law, by the model (notebook 12). Each figure is the middle of 10,000 simulated runs that draw every uncertain input at once; each range covers the middle 80% of them. Built ${esc(S.built)} from commit ${esc(S.commit)}.</p>
+    <p class="dek">Added units permitted over five years (2026-2030) against current law, by the model (notebook 12). To show how sure we are, we use a Monte Carlo simulation: we run the model 10,000 times. Each time, every uncertain input takes a different value from within its range, with values close to our best estimate chosen most often. The number we report is the middle of those 10,000 results, and the range is where the middle 80% of them fall. Built ${esc(S.built)} from commit ${esc(S.commit)}.</p>
     <div class="subnav" id="${IDP}-state"></div>
     <div class="grid cols3" id="${IDP}-cards" style="margin-top:16px"></div>
     <p class="dek" id="${IDP}-rank" style="margin-top:12px"></p>

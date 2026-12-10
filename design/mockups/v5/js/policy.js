@@ -153,6 +153,11 @@ const POLICY = (function(){
   function syncDials(k){ allDials(k).forEach(d=>{ document.querySelectorAll(`#tab-policy input[data-r="${k}"][data-k="${d.k}"]`).forEach(i=>i.value=settings[k][d.k]);
     document.querySelectorAll(`#tab-policy [data-v="${k}-${d.k}"]`).forEach(e=>e.textContent=d.show(settings[k][d.k]));
     if(d.extra) document.querySelectorAll(`#tab-policy [data-x="${k}-${d.k}"]`).forEach(e=>e.textContent=d.extra(settings[k][d.k])); }); }
+  // Which dial each of the simulation's input names belongs to (design/export_scenarios.py, INPUT_WORDS).
+  const DRIVER_DIAL = {"how much building responds to a lower cost":"response", "how much of the cut land prices absorb":"absorbed",
+    "how fast homeowners build ADUs":"rate", "how fast builders use 2-6 unit lots":"rate", "how much uptake reaches in its first year":"first",
+    "how many years uptake takes to build up":"fullby", "how many ADU permits are new housing units":"share_new", "soft costs":"soft"};
+  const RESULT_NAME = {adu:"the ADU result", mid:"the 2-6 unit result", fee:"the fee cut's result"};
   /** Draw "Adjust the assumptions": a tab per reform shown, our estimates for the one followed. */
   function drawAdjust(){
     document.getElementById("tabs").innerHTML = selected.map(k=>`<button style="--pc:var(${INFO[k].color})" aria-pressed="${k===active}" data-t="${k}">${INFO[k].name}</button>`).join("");
@@ -160,6 +165,14 @@ const POLICY = (function(){
     const box=document.getElementById("adjsliders"); box.style.setProperty("--pc",`var(${INFO[active].color})`);
     box.innerHTML = EST_DIALS(active).map(d=>dial(active,d,true)).join("");
     wireDials(box);
+    // The input that moves the followed reform's result most across the model's runs (simulation.drivers): named under the
+    // subtitle, in the simulation's words, and marked on its dial. Fixed by the model, so the dials leave it alone; inputs without a dial are named only.
+    const sim=stateResults().simulation, top=sim && sim.drivers && sim.drivers[active] && sim.drivers[active][0], line=document.getElementById("adjdriver");
+    const k = top && DRIVER_DIAL[top[0]], d = k && EST_DIALS(active).find(x=>x.k===k);
+    line.innerHTML = top ? `<b>Moves ${RESULT_NAME[active]} most:</b> ${esc(top[0])}.` : "";
+    line.hidden = !top;
+    const sl = d && box.querySelector(`input[data-r="${active}"][data-k="${k}"]`);
+    if(sl) sl.closest(".sl").querySelector("label > span").insertAdjacentHTML("beforeend", `<span class="badge"><b>Moves this result most</b></span>`);
   }
   /** Update every number the dials move: cards, headline, chart and the county table. */
   function updateNumbers(animate){
@@ -259,7 +272,7 @@ const POLICY = (function(){
     const a=RV(active).total.p50/H;
     if(grp){ const gb=d3.mean(M.fut(), yy=>baseFor(yy));
       document.getElementById("context").innerHTML = `Under current law the ${METRO[metroSel].toLowerCase()} of ${esc(st().name)} (${esc(M.COUNTY_IDS.filter(c=>st().counties[c] && inMetro(c)).map(c=>st().counties[c].name).join(", "))}) permit about <b>${fmt0(r50(gb))}</b> housing units a year in ${O}-${END}, of the state's ${fmt0(r50(base))}. ${esc(longName(active))} adds about <b>${fmt0(r50(a))}</b> a year there (<b>+${gb>0?(a/gb*100).toFixed(1):"–"}%</b>). Ranges and the public's cost are the state's.`; }
-    else document.getElementById("context").innerHTML = `Under current law ${esc(st().name)} permits about <b>${fmt0(r50(base))}</b> housing units a year in ${O}-${END} (range ${fmt0(r50(lo))} to ${fmt0(r50(hi))},). ${esc(M.recordNote())} ${esc(longName(active))} adds about <b>${fmt0(r50(a))}</b> a year (<b>+${(a/base*100).toFixed(1)}%</b>).`;
+    else document.getElementById("context").innerHTML = `Under current law ${esc(st().name)} permits about <b>${fmt0(r50(base))}</b> housing units a year in ${O}-${END} (range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}). ${esc(M.recordNote())} ${esc(longName(active))} adds about <b>${fmt0(r50(a))}</b> a year (<b>+${(a/base*100).toFixed(1)}%</b>).`;
     const brk=selected.length>1 && showBracket && chartMode!=="total", bb=document.getElementById("bracketbox");
     document.getElementById("bracketctl").classList.toggle("hidden", selected.length<2 || chartMode==="total");
     if(brk){ const l=d3.max(selected,k=>RV(k).total.p50), h=d3.sum(selected,k=>RV(k).total.p50);
@@ -351,7 +364,7 @@ const POLICY = (function(){
           <div class="legend" id="chartlegend"></div>
         </div>
         <div class="grid" style="align-content:start">
-          <div class="card"><h3>Adjust the assumptions</h3><p class="sub">Our estimates, each within the range the evidence supports</p><div class="tabs" id="tabs"></div><div class="sliders" id="adjsliders"></div><button class="btn ghost" id="resetadj" style="margin-top:14px">Reset to our estimate</button></div>
+          <div class="card"><h3>Adjust the assumptions</h3><p class="sub">Our estimates, each within the range the evidence supports</p><p class="foot" id="adjdriver" style="margin:2px 0 8px" title="Across the model's 10,000 runs, the input whose value moves this result most."></p><div class="tabs" id="tabs"></div><div class="sliders" id="adjsliders"></div><button class="btn ghost" id="resetadj" style="margin-top:14px">Reset to our estimate</button></div>
           <div class="limits"><b>What this can't tell you:</b> which lots get built on; effects beyond five years; the effect of a package of reforms (the bracket is rough, not an estimate); how many permitted units are finished.</div>
         </div>
       </div>

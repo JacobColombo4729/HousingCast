@@ -175,8 +175,9 @@ svg text{fill:var(--ink-2);font-family:var(--sans)}
 .sl .val{font-family:var(--serif);font-size:18px;color:var(--pc);font-variant-numeric:tabular-nums}
 .sl input{width:100%;accent-color:var(--pc)}
 .sl .note{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
-.badge{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:4px;padding:1px 6px;border:1px solid currentColor;margin-left:6px;vertical-align:1px}
-.b-obs{color:var(--ink-2)} .b-est{color:var(--data)} .b-ass{color:var(--warn)}
+/* A dial's status and notes, after its label, as plain text: "Share of ADUs … · Assumed · Moves this result most" */
+.badge{font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap}
+.badge::before{content:" · "}
 .statebar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 16px;margin-bottom:18px}
 .statebar label{font-size:13px;color:var(--ink-2);display:flex;gap:8px;align-items:center}
 .check{list-style:none;padding:0;margin:8px 0}
@@ -404,10 +405,7 @@ a.tile{text-decoration:none;color:var(--ink)} a.tile:hover{box-shadow:0 0 0 2px 
 .ph-task{font-size:12.5px;color:var(--ink-2)}
 .ph-inline{color:#8a6a1f;font-style:italic}
 .ph-fig .ph-box{border:1.5px dashed #c49a3c;border-radius:8px;height:160px;display:flex;align-items:center;justify-content:center;color:#8a6a1f;font-size:14px}
-.lbl{font-size:12px;padding:1px 6px;border-radius:4px;background:var(--rule);white-space:nowrap}
-.lbl-estimated{background:#dcefe2;color:#225c34}
-.lbl-assumed{background:#f5ead2;color:#6b4e12}
-.lbl-to-source{background:#f3dcdc;color:#7a2424}
+.lbl{white-space:nowrap}   /* an input's status (Table 4, Appendix G), as plain text */
 .refs{font-size:14px;padding-left:20px}
 .refs li{margin:4px 0}
 @media (max-width:700px){.paper-nav{position:static}}
