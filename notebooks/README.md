@@ -35,6 +35,7 @@ itself lives in `src/housing_model/`, with tests; the notebooks only call it.
 | [`28_adu_law_event_study.ipynb`](28_adu_law_event_study.ipynb) | Did ADU permits in Mesa and Tempe rise after HB 2720 took effect by more than their own past variation and general building activity would explain? | A check of HB 2720 in Mesa and Tempe against their own trend and placebo years; changes no parameter |
 | [`29_bond_yields.ipynb`](29_bond_yields.ipynb) | What would the city fees the fee cut forgoes per added unit cost a city to borrow, or earn if invested, at today's bond yields? | An illustration of the fee cut's cost against bond yields; changes no parameter |
 | [`30_precedent_event_studies.ipynb`](30_precedent_event_studies.ipynb) | After Seattle's 2019 ADU reform, California's 2020 ADU law and California's 2022 duplex and lot-split law (SB 9), did the permits each allows rise by more than each place's own trend and year-to-year swings explain, and how does SB 9's uptake compare with the model's middle-housing rate? | A check of Seattle's, California's and SB 9's permits against their own pre-reform trends; changes no parameter |
+| [`31_targeted_fee_cut.ipynb`](31_targeted_fee_cut.ipynb) | If Arizona halved fees only for buildings of two or more units, instead of for every unit, how many units would it add and what would it forgo per added unit? | A what-if beside the challenge's fee cut; changes no parameter |
 
 No notebook was ever numbered 18; the numbers skip from 17 to 19.
 
