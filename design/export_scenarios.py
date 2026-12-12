@@ -273,6 +273,9 @@ def main():
                                               "fee_net_over_1m": clean(ns["INSIGHTS"][abbr]["fee_net_over_1m"], 4),
                                               "drivers": {key: [[INPUT_WORDS.get(n, n), clean(r, 3)] for n, r in ns["INSIGHTS"][abbr]["drivers"][column]]
                                                           for key, column in (("fee", "Fee cut"), ("mid", "2-6 homes"), ("adu", "ADUs"))},
+                                              # The share of each result's spread each input accounts for on its own, largest first.
+                                              "variance_shares": {key: [[INPUT_WORDS.get(n, n), clean(sh, 3)] for n, sh in ns["INSIGHTS"][abbr]["variance_shares"][column]]
+                                                                  for key, column in (("fee", "Fee cut"), ("mid", "2-6 homes"), ("adu", "ADUs"))},
                                               # The fee cut at fixed supply responses, every other input drawn, with the leader rule at each (review M2).
                                               "supply_checks": [{"label": c["label"], "value": clean(c["value"], 3), "reference": c["reference"],
                                                                  "added": {k: clean(v) for k, v in c["added"].items()},

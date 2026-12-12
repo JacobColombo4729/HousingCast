@@ -101,5 +101,20 @@ class InsightTests(unittest.TestCase):
         self.assertAlmostEqual(per[0], expected)
         self.assertTrue(np.isnan(simulation.fee_cut_cost_runs(np.array([1.0]), np.array([0.0]), 1, 1)[0]))
 
+    def test_variance_shares_split_the_spread(self):
+        rng = np.random.default_rng(6)
+        a, b = rng.random(20000), rng.random(20000)
+        shares = dict(simulation.variance_shares({"a": a, "b": b}, 3 * a + b))
+        self.assertAlmostEqual(shares["a"], 0.9, delta=0.02)
+        self.assertAlmostEqual(shares["b"], 0.1, delta=0.02)
+        self.assertEqual(simulation.variance_shares({"a": a, "b": b}, 3 * a + b)[0][0], "a")
+
+    def test_variance_share_of_an_ignored_input_is_near_zero(self):
+        rng = np.random.default_rng(7)
+        a, c = rng.random(20000), rng.random(20000)
+        shares = dict(simulation.variance_shares({"a": a, "c": c, "fixed": np.full(20000, 0.5)}, a))
+        self.assertLess(shares["c"], 0.01)
+        self.assertEqual(shares["fixed"], 0.0)
+
 if __name__ == "__main__":
     unittest.main()
