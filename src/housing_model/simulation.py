@@ -193,6 +193,34 @@ def drivers(inputs, runs, top=3):
     return sorted(found, key=lambda item: -abs(item[1]))[:top]
 
 
+def variance_shares(inputs, runs, bins=20):
+    """How much of a result's spread each input accounts for on its own (first-order Sobol indices).
+
+    For each input the runs are sorted by its draws and split into bins of equal count; the variance of the
+    result's mean across those bins, over the result's total variance, is the share of the spread that input
+    explains by itself. Shares add to 1 or less: what is left comes from inputs acting together.
+
+    Args:
+        inputs: {input name: array of draws}, from the same runs.
+        runs: The result's array of runs.
+        bins: How many equal-count bins to sort each input's runs into.
+
+    Returns:
+        [(input name, share)], the largest share first; every share 0.0 when the result does not vary.
+    """
+    y = np.asarray(runs, dtype=float)
+    total = y.var()
+    found = []
+    for name, draws in inputs.items():
+        x = np.asarray(draws, dtype=float)
+        if total == 0 or x.std() == 0:
+            found.append((name, 0.0))
+            continue
+        means = [y[part].mean() for part in np.array_split(np.argsort(x, kind="stable"), bins)]
+        found.append((name, float(np.var(means) / total)))
+    return sorted(found, key=lambda item: -item[1])
+
+
 def fee_cut_cost_runs(baseline_homes, added_homes, saving, fee_still_paid, paid_back_per_unit=0.0):
     """The fee cut's net public cost per added unit in each run (scenarios.net_public_cost_of_fee_cut()).
 

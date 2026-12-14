@@ -413,7 +413,7 @@ def build(raw=None):
         paid_back = fee_row['revenue, 5 years'] / fee_row['added homes, 5 years'] if fee_row['added homes, 5 years'] else 0.0
         baseline_runs = c['baseline, 5 years'].sum() * INPUTS[abbr]['baseline miss']
         per_unit = simulation.fee_cut_cost_runs(baseline_runs, RUNS[abbr]['Fee cut'], SAVING[abbr], fee_setting[abbr]['benchmark_fee'] - SAVING[abbr], paid_back)
-        INSIGHTS[abbr] = {'fee_net_per_unit': simulation.percentiles(per_unit[~np.isnan(per_unit)]), 'fee_net_over_1m': float(np.mean(per_unit > 1000000.0)), 'drivers': {label: simulation.drivers(INPUTS[abbr], runs, top=3) for (label, runs) in RUNS[abbr].items()}}
+        INSIGHTS[abbr] = {'fee_net_per_unit': simulation.percentiles(per_unit[~np.isnan(per_unit)]), 'fee_net_over_1m': float(np.mean(per_unit > 1000000.0)), 'drivers': {label: simulation.drivers(INPUTS[abbr], runs, top=3) for (label, runs) in RUNS[abbr].items()}, 'variance_shares': {label: simulation.variance_shares(INPUTS[abbr], runs) for (label, runs) in RUNS[abbr].items()}}
         fixed = [('measured, 90% interval low', response['low'], None), ('measured', response['value'], None), ('measured, 90% interval high', response['high'], None)]
         fixed += [(p['label'], p['value'], p['reference']) for p in packs[abbr].get('published_supply_responses', [])]
         INSIGHTS[abbr]['supply_checks'] = []
