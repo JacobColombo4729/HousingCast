@@ -27,11 +27,12 @@ RENDER.project = function(){
       <label class="xb-l">County <select id="pj-county"></select></label>
       <label class="xb-l">Project <select id="pj-kind">${opt(PJ_PROJECTS)}</select></label>
       <label class="xb-l" id="pj-units-l">Homes in the building <select id="pj-units">${opt(PJ_UNITS)}</select></label>
+      <label class="xb-l" id="pj-fees-l">Fees <select id="pj-fees"></select></label>
     </div></section><div id="pj-body"></div></div>`;
   const go = () => { const v = id => document.getElementById(id).value, k = v("pj-kind");
-    location.hash = `project/${v("pj-state")}/${v("pj-county")}/${k}` + (k==="mid" ? `/${v("pj-units")}` : ""); };
+    location.hash = `project/${v("pj-state")}/${v("pj-county")}/${k}` + (k==="mid" ? `/${v("pj-units")}` : v("pj-fees") ? `/${v("pj-fees")}` : ""); };
   document.getElementById("pj-state").onchange = () => { location.hash = `project/${document.getElementById("pj-state").value}//${document.getElementById("pj-kind").value}`; };
-  ["pj-county","pj-kind","pj-units"].forEach(id => document.getElementById(id).onchange = go);
+  ["pj-county","pj-kind","pj-units","pj-fees"].forEach(id => document.getElementById(id).onchange = go);
 };
 
 RENDER.project_sub = function(sub){
@@ -52,7 +53,18 @@ RENDER.project_sub = function(sub){
   document.getElementById("pj-units-l").classList.toggle("hidden", kind!=="mid");
   const C = ST.counties[c], A = S.assumptions, O = MODEL.S.origin, yrs = `${O}-${O+4}`;
   const money = v => (v<0?"−$":"$")+fmt0(Math.abs(v)), pct = v => Math.round(v*100)+"%";
-  const fee = ST.fee.benchmark, cutFee = fee*(1-ST.fee.cut), saving = fee-cutFee;
+  // The Fees menu: the challenge's benchmark, or one of the county's own cities' fees on a new house (notebook 19),
+  // for a new house only; the model's added units and every other result stay on the benchmark.
+  const own = (kind==="status" || kind==="fee") && C.house_fees_by_city || [];
+  const ownFees = n => { const m = n.match(/^(.*?) \((.*)\)$/); return m ? `${esc(m[1])}'s own fees (${esc(m[2])})` : `${esc(n)}'s own fees`; };
+  const city = own[+u0] && /^\d+$/.test(u0||"") ? own[+u0] : null;
+  document.getElementById("pj-fees").innerHTML = `<option value="">The challenge's ${money(ST.fee.benchmark)}</option>` + own.map(([n,v],i)=>`<option value="${i}">${ownFees(n)}, ${money(Math.round(v/100)*100)}</option>`).join("");
+  document.getElementById("pj-fees").value = city ? u0 : "";
+  document.getElementById("pj-fees-l").classList.toggle("hidden", !own.length);
+  const bench = ST.fee.benchmark, benchSaving = bench*ST.fee.cut;
+  const fee = city ? city[1] : bench, cutFee = fee*(1-ST.fee.cut), saving = fee-cutFee;
+  const feeSource = city ? `${ownFees(city[0])} on a new house today (notebook 19)` : `The challenge's benchmark, ${money(fee)} a unit`;
+  const cityNote = city ? `<p class="foot">The model's added units permitted, here and on every other tab, use the challenge's ${money(bench)} benchmark, as the challenge requires; this choice changes only the Fees line and what is left.</p>` : "";
   const room = p => p.value - p.land - p.construction - p["soft costs"];
   const where = `${esc(C.name)}, ${esc(D.name)}`;
   let html;
@@ -118,20 +130,20 @@ RENDER.project_sub = function(sub){
           <tr><td>Land</td><td class="n">${money(H.land)}</td><td class="n">${money(H.land)}</td><td class="sub">${houseNotes.landNote}</td></tr>
           <tr><td>Construction</td><td class="n">${money(H.construction)}</td><td class="n">${money(H.construction)}</td><td class="sub">${houseNotes.conNote}</td></tr>
           <tr><td>Soft costs</td><td class="n">${money(H["soft costs"])}</td><td class="n">${money(H["soft costs"])}</td><td class="sub">${houseNotes.softNote}</td></tr>
-          <tr><td>Fees</td><td class="n">${money(fee)}</td><td class="n">${money(cutFee)}</td><td class="sub">The challenge's benchmark, ${money(fee)} a unit, cut by ${pct(ST.fee.cut)}</td></tr>
+          <tr><td>Fees</td><td class="n">${money(fee)}</td><td class="n">${money(cutFee)}</td><td class="sub">${feeSource}, cut by ${pct(ST.fee.cut)}</td></tr>
           <tr style="font-weight:700"><td>Total cost</td><td class="n">${money(H.land+H.construction+H["soft costs"]+fee)}</td><td class="n">${money(H.land+H.construction+H["soft costs"]+cutFee)}</td><td></td></tr>
           <tr><td>Value</td><td class="n">${money(H.value)}</td><td class="n">${money(H.value)}</td><td class="sub">${houseNotes.valueNote}</td></tr>
           <tr style="font-weight:700"><td>Left after fees</td><td class="n">${money(left-fee)}</td><td class="n">${money(left-cutFee)}</td><td class="sub">The builder keeps ${money(saving)} more a unit</td></tr></tbody></table></div>`
-      : table(cols, {...houseNotes, fees: fee, feeNote:`The challenge's benchmark for all fees, ${money(fee)} a unit`});
+      : table(cols, {...houseNotes, fees: fee, feeNote: city ? feeSource : `The challenge's benchmark for all fees, ${money(fee)} a unit`});
     const side = cut
       ? card("How the saving becomes added units permitted", `${stat("+"+fmt0(r50(C.fee_homes)), `added units permitted in ${esc(C.name)}, ${yrs}`, "--c-fees")}
-          <p>Saving ÷ value: ${money(saving)} ÷ ${money(H.value)} = <b>${(saving/H.value*100).toFixed(1)}%</b> of a new unit's price.</p>
-          <p>Added units permitted = housing units permitted under current law (${fmt0(r50(C.baseline))} over five years) × supply response (${A.supply_response_to_cost.value}; range ${A.supply_response_to_cost.low} to ${A.supply_response_to_cost.high}) × ${(saving/H.value*100).toFixed(1)}% = <b>${fmt0(r50(C.fee_homes))}</b>.</p>
-          <p class="sub">Public cost: fees forgone on every unit permitted, less the fees the added units permitted still pay: ${money(saving)} × ${fmt0(r50(C.baseline))} − ${money(cutFee)} × ${fmt0(r50(C.fee_homes))} ≈ <b>${money(Math.round((saving*C.baseline - cutFee*C.fee_homes)/1e6)*1e6)}</b> over five years, about ${money(Math.round((saving*C.baseline - cutFee*C.fee_homes)/C.fee_homes/1000)*1000)} per added unit permitted.</p>`)
+          <p>Saving ÷ value: ${money(benchSaving)} ÷ ${money(H.value)} = <b>${(benchSaving/H.value*100).toFixed(1)}%</b> of a new unit's price.</p>
+          <p>Added units permitted = housing units permitted under current law (${fmt0(r50(C.baseline))} over five years) × supply response (${A.supply_response_to_cost.value}; range ${A.supply_response_to_cost.low} to ${A.supply_response_to_cost.high}) × ${(benchSaving/H.value*100).toFixed(1)}% = <b>${fmt0(r50(C.fee_homes))}</b>.</p>
+          <p class="sub">Public cost: fees forgone on every unit permitted, less the fees the added units permitted still pay: ${money(benchSaving)} × ${fmt0(r50(C.baseline))} − ${money(bench-benchSaving)} × ${fmt0(r50(C.fee_homes))} ≈ <b>${money(Math.round((benchSaving*C.baseline - (bench-benchSaving)*C.fee_homes)/1e6)*1e6)}</b> over five years, about ${money(Math.round((benchSaving*C.baseline - (bench-benchSaving)*C.fee_homes)/C.fee_homes/1000)*1000)} per added unit permitted.</p>`)
       : card("Under current law", `${stat(fmt0(r50(C.baseline)), `housing units permitted in ${esc(C.name)}, ${yrs} (the tested baseline)`)}
-          <p>The typical new house leaves <b>${money(left)}</b> before fees (${pct(left/H.value)} of its value) and <b>${money(left-fee)}</b> after the challenge's ${money(fee)} in fees.</p>
+          <p>The typical new house leaves <b>${money(left)}</b> before fees (${pct(left/H.value)} of its value) and <b>${money(left-bench)}</b> after the challenge's ${money(bench)} in fees.</p>
           <p class="sub">The baseline is the county's own permit history, not this project: these lines show what a builder faces today, the starting point for the reforms.</p>`);
-    html = `<div class="grid cols2"><div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">${cut?"A new house with the fee reduction":"A new house under current law"}</h2>${tbl}<svg id="pj-bars" style="width:100%;max-width:620px"></svg><div class="legend" id="pj-legend"></div></div><div class="grid" style="align-content:start">${side}</div></div>`;
+    html = `<div class="grid cols2"><div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">${cut?"A new house with the fee reduction":"A new house under current law"}</h2>${tbl}${cityNote}<svg id="pj-bars" style="width:100%;max-width:620px"></svg><div class="legend" id="pj-legend"></div></div><div class="grid" style="align-content:start">${side}</div></div>`;
   }
   else if(kind==="adu"){
     const P = C.adu, left = room(P), pays = left >= 0;
@@ -157,7 +169,7 @@ RENDER.project_sub = function(sub){
     html = `<div class="grid ${sizes.length>=3?"":"cols2"}"><div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">${units==="all"?"Buildings of 2 to 6 units":PJ_UNITS.find(([k])=>k===units)[1].replace(" units"," unit")+" buildings"}, built by a small builder</h2>${tbl}<svg id="pj-bars" style="width:100%;max-width:620px"></svg><div class="legend" id="pj-legend"></div>
       <p class="foot">Before fees: the model's test leaves fees out.${sizes.some(h=>!C.sizes[h].measured)?" * 5 and 6 units continue the trend from 2 to 4 units; lenders' records have too few buildings of that size to measure.":""}${C.values_from&&C.values_from!=="county"?` Lenders' values here: ${esc(C.values_from)}.`:""}</p>${afterFees("mid")}</div>
       <div class="grid" style="align-content:start">${card("How the county's added units permitted are counted", `${stat("+"+fmt0(r50(C.mid_homes)), `added units in 2-6 unit buildings permitted in ${esc(C.name)}, ${yrs}`, "--c-mmh")}
-        <p>The model picks the best size for the county: here <b>${best} units</b>, leaving ${money(C.mid_room)} a unie, so the typical building ${pays?"pays for itself":"does not pay for itself"}.</p>
+        <p>The model picks the best size for the county: here <b>${best} units</b>, leaving ${money(C.mid_room)} a unit, so the typical building ${pays?"pays for itself":"does not pay for itself"}.</p>
         <p>Single-family homes the reform newly reaches: <b>${fmt0(r50(C.eligible_mid))}</b> × <b>${pays?A.middle_housing_uptake.value:A.middle_housing_uptake.low}</b> housing units permitted a year per 1,000 (${pays?"the central rate, built up over the first years":"the low rate, held flat"}).</p>
         ${units!=="all"?`<p class="sub">The added units permitted are for 2 to 6 unit buildings together: the uptake rates come from reforms that counted them together, so the model does not split them by size.</p>`:""}`)}</div></div>`;
   }
