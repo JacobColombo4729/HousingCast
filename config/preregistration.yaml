@@ -454,7 +454,7 @@ hypotheses:
       rates, it shows whether those ranges are about right, too narrow or too wide.
     written: >-
       2026-12-14, by Claude for Jacob, before any pooled number was computed. To be committed and pushed before
-      notebook 33 runs; binding from that commit.
+      notebook 32 runs; binding from that commit.
     places: >-
       Every place with permit counts already in the repository, none dropped. ADUs: California (APR Table A2, ADUs
       2020-2025, rise over the 2018-2019 average; notebooks 4 and 30), Seattle (ADUs attached and detached
