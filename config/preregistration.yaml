@@ -446,3 +446,51 @@ hypotheses:
       values per unit, which rise with a home's size and finish and are measured with error, which pulls its slope
       toward zero. The logistic (S-shaped) check pre-registered in SUPPLY-CURVE is still not run.
     tier: Supporting
+
+  POOLED-UPTAKE:
+    claim: >-
+      Pooling every reform precedent the repository has counts for gives a built-up uptake rate, for ADUs and for
+      middle housing separately, with an interval for a new place; set beside the model's low, central and high
+      rates, it shows whether those ranges are about right, too narrow or too wide.
+    written: >-
+      2026-12-14, by Claude for Jacob, before any pooled number was computed. To be committed and pushed before
+      notebook 33 runs; binding from that commit.
+    places: >-
+      Every place with permit counts already in the repository, none dropped. ADUs: California (APR Table A2, ADUs
+      2020-2025, rise over the 2018-2019 average; notebooks 4 and 30), Seattle (ADUs attached and detached
+      2020-2025, rise over the 2017-2018 average; notebooks 4 and 30), Portland's ADUs alone (August 2021 to June
+      2024, 35 months, gross, read from R9 p13; notebook 6), Mesa and Tempe (2025, rise over the 2019-2024 average;
+      notebook 3) and Scottsdale (2025, rise over the 2022-2024 average, the blind test's count; notebook 25). Middle
+      housing: Minneapolis (January 2020 to June 2022, 30 months, 190 units, gross, R2 p5; notebook 3), Portland's
+      middle housing alone (August 2021 to June 2024, gross; notebook 6) and California's SB 9 (2-4 unit homes,
+      2022-2025, rise over the 2018-2021 average; notebook 30).
+    measure: >-
+      Units a year per 1,000 single-family homes (ACS 2020-2024, B25024 one-unit detached plus attached, as each
+      notebook already uses), turned into the built-up rate the model uses by dividing by the window's average ramp
+      share at the model's central ramp (housing_model.holdout.window_share: first-year share 0.25, full by year 4).
+      For a one-year window (Mesa, Tempe, Scottsdale) that is dividing by 0.25. This conversion is a limit: it rests
+      on the model's own ramp, and a first year read at four times its size carries any error in the ramp fourfold.
+    method: >-
+      Each place's log built-up rate, with its standard error from its unit counts: for a gross count N, 1 / sqrt(N);
+      for a rise, sqrt(N_after + N_before * k^2) / (N_after - N_before * k), where N_after is the units in the window,
+      N_before the units in the baseline years and k the window's length over the baseline's. A place whose rise is
+      zero or less has no log rate: it is listed with its rate and left out of the pool. DerSimonian-Laird random
+      effects on the log rates. Reported for each pool: the pooled rate with its 90% confidence interval (normal),
+      the between-place spread (tau and I-squared), and the 80% prediction interval for a new place, the pooled log
+      rate plus or minus t(0.90, places - 2) times sqrt(tau^2 + the pooled rate's variance), which is the interval
+      comparable to the model's low-to-high range. All in units a year per 1,000 single-family homes, back from logs.
+      Also reported, not used: the ADU pool without Mesa, Tempe and Scottsdale.
+    pass: >-
+      Not a pass or fail of the model. Read against the model's settings (config/parameters.yaml): adu_uptake 0.44
+      low, 1.7 central, 2.6 high; middle_housing_uptake 0.2, 0.8, 1.6. Reported: whether each model central lies
+      inside the pooled rate's 90% interval, and whether the model's low and high lie inside, around or outside the
+      80% prediction interval. Every number is reported whichever way it comes out. Nothing in the model changes;
+      adopting a pooled rate is Jacob's logged decision, on its own branch with a full rerun.
+    known_before: >-
+      Every place's rate is already in a notebook: Portland's ADUs and middle housing (notebook 6), Minneapolis,
+      Mesa and Tempe (notebook 3), California and Seattle (notebooks 4, 6 and 20), Scottsdale (notebook 25) and SB 9
+      (notebook 30). The places were chosen as every place with counts in the repository, so the choice could not
+      follow their rates; no pooled rate, interval or spread has been computed. Middle housing has three places, so
+      its prediction interval uses t with one degree of freedom and will be very wide; that is known now and is
+      reported as it comes.
+    tier: Supporting
