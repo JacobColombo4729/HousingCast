@@ -52,6 +52,20 @@ def fee_cities(abbr, fips):
     return [c["name"] for c in fees.county_cities(local, fips[2:])] if local else None
 
 
+def city_house_fees(abbr, fips, construction):
+    """Each of a county's own cities and the central fees it charges a new house (notebook 19), or None.
+
+    For the Pro Forma's Fees menu; None where no city's fee schedule is in the model.
+    """
+    from housing_model import fees, settings
+    local = settings.load_pack(abbr).get("local_fees")
+    if not local:
+        return None
+    out = [[c["name"], clean(fees.house_fees(c, construction)["total"], 0)] for c in fees.county_cities(local, fips[2:])
+           if fips[2:] in local.get("counties", {})]
+    return out or None
+
+
 def house_fee_range(abbr, exposure):
     """The lowest and highest central fees a new house pays among the state's own cities (notebook 19), or None."""
     from housing_model import fees, settings
@@ -204,6 +218,9 @@ def main():
                            "adu_room_after_fees": clean(c.get("ADU room after fees")), "mid_room_after_fees": clean(c.get("2-6 best room after fees")),
                            "mid_best_size_after_fees": clean(c.get("2-6 best size after fees")),
                            "fee_cities": fee_cities(abbr, f),
+                           # What each of the county's own cities charges a new house (notebook 19), for the Pro Forma's
+                           # Fees menu; the model's results stay on the challenge's benchmark.
+                           "house_fees_by_city": city_house_fees(abbr, f, exposure.loc[f, "construction per house"]),
                            "mid_fees": {str(h): clean(c.get(f"fees, {h} homes")) for h in range(2, 7) if c.get(f"fees, {h} homes") == c.get(f"fees, {h} homes")},
                            # The favorable value as a multiple of the central one, for the best case's test of which projects pay (D-158).
                            "value_lift_high": clean((1 + params_value("high") * (c["new-unit premium"] - 1)) / (1 + params_value("value") * (c["new-unit premium"] - 1)), 6),
