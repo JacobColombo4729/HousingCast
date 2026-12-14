@@ -42,7 +42,7 @@ categories:
     split: true
     intro: "The model's arithmetic, worked by hand in small examples: the baseline forecast, each typical project, the reforms, the simulation and what added units pay back."
     modules: [test_baseline, test_projects, test_scenarios, test_simulation, test_revenue, test_fees, test_building_code,
-              test_proforma, test_supply_curve, test_assemble, test_metro, test_local_layer, test_settings, test_blind, test_holdout]
+              test_proforma, test_supply_curve, test_assemble, test_metro, test_local_layer, test_settings, test_blind, test_holdout, test_pooling]
 
   - id: data
     name: Data and provenance
@@ -182,6 +182,7 @@ titles:
   test_dials: The Simulator's dials
   test_blind: The Scottsdale blind test's prediction
   test_holdout: Leaving one precedent out
+  test_pooling: Pooling the precedents
   test_adu_permits: Sorting Arizona permits into new ADUs
   test_census_permits: Reading Census building permits
   test_fhfa_land: Reading FHFA land prices
