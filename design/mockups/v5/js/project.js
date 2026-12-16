@@ -14,6 +14,8 @@
 const PJ_PROJECTS = [["status","Status quo"],["fee","Fee reduction"],["adu","ADU"],["mid","2-6 units"]];
 const PJ_UNITS = [["2","2 units"],["3","3 units"],["4-6","4-6 units"],["all","Combined"]];
 const PJ_SIZES = {"2":["2"], "3":["3"], "4-6":["4","5","6"], "all":["2","3","4","5","6"]};
+// How the All counties table is sorted: a column's key and direction (1 up, -1 down); none keeps the county menu's order.
+let PJ_SORT = {key: null, dir: -1};
 
 RENDER.project = function(){
   // Only states with state and local data (Arizona): national-data states loaded in the Simulator are left out, since
@@ -40,18 +42,20 @@ RENDER.project_sub = function(sub){
   const S = window.SCENARIOS, [f0,c0,k0,u0] = (sub||"").split("/");
   const f = S.states[f0] && !S.states[f0].rough ? f0 : S.states["04"] ? "04" : Object.keys(S.states)[0], ST = S.states[f], D = window.STATE_DATA[f];
   const ids = Object.keys(ST.counties).filter(i=>ST.counties[i].house && ST.counties[i].house.value!=null).sort((a,b)=>ST.counties[b].single_family-ST.counties[a].single_family);
-  const c = ids.includes(f+c0) ? f+c0 : ids.includes(c0) ? c0 : ids[0];
+  const all = c0 === "all", c = ids.includes(f+c0) ? f+c0 : ids.includes(c0) ? c0 : ids[0];
   const kind = PJ_PROJECTS.some(([k])=>k===k0) ? k0 : "status", units = PJ_SIZES[u0] ? u0 : "all";
   document.getElementById("pj-state").value = f;
   // Grouped by metro size (D-166) when the model has it; counties with none stay in a plain list after the groups.
   const optOf = i => `<option value="${i.slice(2)}" ${i===c?"selected":""}>${esc(ST.counties[i].name)}</option>`;
   const groups = ["large","smaller","rural"].map(g=>[g, ids.filter(i=>ST.counties[i].metro===g)]).filter(([,l])=>l.length);
-  document.getElementById("pj-county").innerHTML = groups.length
+  document.getElementById("pj-county").innerHTML = `<option value="all" ${all?"selected":""}>All counties</option>` + (groups.length
     ? groups.map(([g,l])=>`<optgroup label="${METRO[g]}">${l.map(optOf).join("")}</optgroup>`).join("") + ids.filter(i=>!ST.counties[i].metro).map(optOf).join("")
-    : ids.map(optOf).join("");
+    : ids.map(optOf).join(""));
+  if(all) document.getElementById("pj-county").value = "all";
   document.getElementById("pj-kind").value = kind;
   document.getElementById("pj-units").value = units;
-  document.getElementById("pj-units-l").classList.toggle("hidden", kind!=="mid");
+  document.getElementById("pj-units-l").classList.toggle("hidden", kind!=="mid" || all);
+  if(all) return pjAllCounties(ST, D, ids, kind);
   const C = ST.counties[c], A = S.assumptions, O = MODEL.S.origin, yrs = `${O}-${O+4}`;
   const money = v => (v<0?"−$":"$")+fmt0(Math.abs(v)), pct = v => Math.round(v*100)+"%";
   // The Fees menu: the challenge's benchmark, or one of the county's own cities' fees on a new house (notebook 19),
@@ -187,3 +191,49 @@ RENDER.project_sub = function(sub){
   document.getElementById("pj-body").innerHTML = `<section>${html}</section>`;
   bars(cols.map(([h,p])=>[h.replace(" *",""),p]), kind==="status" ? [fee] : kind==="fee" ? [fee, cutFee] : null);
 };
+
+/** All counties: each county's typical project for the chosen reform, one row each, sortable by any column. The
+ *  model has no statewide typical project (it never averages counties), so the Arizona row adds only the units,
+ *  which are the state's results on Home and in the Simulator. A county's name opens its own Pro Forma. */
+function pjAllCounties(ST, D, ids, kind){
+  document.getElementById("pj-fees-l").classList.add("hidden");
+  const S = window.SCENARIOS, A = S.assumptions, O = MODEL.S.origin, yrs = `${O}-${O+4}`;
+  const money = v => v==null ? "—" : (v<0?"−$":"$")+fmt0(Math.abs(v)), fee = ST.fee.benchmark, cutFee = fee*(1-ST.fee.cut);
+  const cost = p => p.land + p.construction + p["soft costs"];
+  const pays = v => v==null ? "—" : v ? "Pays" : "Does not pay";
+  const col = (key, head, get, show, num=true) => ({key, head, get, show: show || (r => money(get(r))), num});
+  // The columns for each reform; units columns are the ones the Arizona row adds.
+  const cols = {
+    status: [col("land","Land",r=>r.C.house.land), col("construction","Construction",r=>r.C.house.construction), col("soft","Soft costs",r=>r.C.house["soft costs"]),
+      col("fees","Fees",()=>fee), col("total","Total cost",r=>cost(r.C.house)+fee), col("value","Value",r=>r.C.house.value),
+      col("left","Left after fees",r=>r.C.house.value-cost(r.C.house)-fee), col("units",`Units permitted, ${yrs}`,r=>r.C.baseline,r=>fmt0(r50(r.C.baseline)))],
+    fee: [col("total","Total cost, current law",r=>cost(r.C.house)+fee), col("totalcut","Total cost, fee reduction",r=>cost(r.C.house)+cutFee),
+      col("value","Value",r=>r.C.house.value), col("left","Left after the reduced fees",r=>r.C.house.value-cost(r.C.house)-cutFee),
+      col("units",`Added units permitted, ${yrs}`,r=>r.C.fee_homes,r=>"+"+fmt0(r50(r.C.fee_homes)))],
+    adu: [col("construction","Construction",r=>r.C.adu.construction), col("soft","Soft costs",r=>r.C.adu["soft costs"]), col("total","Total cost",r=>cost(r.C.adu)),
+      col("value","Loan its rent can carry",r=>r.C.adu.value), col("left","Left before fees",r=>r.C.adu.value-cost(r.C.adu)),
+      col("pays","The typical ADU",r=>r.C.adu_pays===true?1:r.C.adu_pays===false?0:-1,r=>pays(r.C.adu_pays),false),
+      col("units",`Extra ADUs permitted, ${yrs}`,r=>r.C.adu_homes,r=>"+"+fmt0(r50(r.C.adu_homes)))],
+    mid: [col("size","Best size",r=>r.C.mid_best_size,r=>`${r.C.mid_best_size} units`), col("land","Land",r=>r.P.land), col("construction","Construction",r=>r.P.construction),
+      col("soft","Soft costs",r=>r.P["soft costs"]), col("total","Total cost",r=>cost(r.P)), col("value","Value",r=>r.P.value),
+      col("left","Left before fees",r=>r.P.value-cost(r.P)), col("pays","The typical building",r=>r.C.mid_pays===true?1:r.C.mid_pays===false?0:-1,r=>pays(r.C.mid_pays),false),
+      col("units",`Added units permitted, ${yrs}`,r=>r.C.mid_homes,r=>"+"+fmt0(r50(r.C.mid_homes)))]}[kind];
+  const rows = ids.map(i => { const C = ST.counties[i]; return {i, C, P: (C.sizes||{})[String(C.mid_best_size)] || {}}; })
+    .filter(r => kind!=="mid" || r.P.value!=null);
+  const sorted = () => { const k = cols.find(x=>x.key===PJ_SORT.key); return k ? rows.slice().sort((a,b)=>(k.get(a)-k.get(b))*PJ_SORT.dir) : rows; };
+  const units = cols.find(x=>x.key==="units"), total = rows.reduce((t,r)=>t+(units.get(r)||0),0);
+  const title = {status:"A new house under current law", fee:"A new house with the fee reduction", adu:"An ADU, built by the homeowner", mid:"Buildings of 2 to 6 units, at each county's best size"}[kind];
+  const per = kind==="mid" ? "Per unit, the county's best size" : "Per unit";
+  const draw = () => {
+    const head = cols.map(x=>`<th class="${x.num?"n":""}" style="cursor:pointer;white-space:normal" data-sort="${x.key}" title="Sort by this column">${x.head}${PJ_SORT.key===x.key?(PJ_SORT.dir>0?" ▲":" ▼"):""}</th>`).join("");
+    const body = sorted().map(r=>`<tr><td><a href="#project/${D.fips||"04"}/${r.i.slice(2)}/${kind}">${esc(r.C.name.replace(/ County$/,""))}</a></td>${cols.map(x=>`<td class="${x.num?"n":""}" style="white-space:nowrap">${x.show(r)}</td>`).join("")}</tr>`).join("");
+    const az = `<tr style="font-weight:700;border-top:2px solid var(--rule)"><td>${esc(D.name)}</td>${cols.map(x=>`<td class="n">${x.key==="units" ? (kind==="status"?"":"+")+fmt0(r50(total)) : ""}</td>`).join("")}</tr>`;
+    document.getElementById("pj-all").innerHTML = `<table><thead><tr><th>${per}</th>${head}</tr></thead><tbody>${body}${az}</tbody></table>`;
+    document.querySelectorAll("#pj-all th[data-sort]").forEach(th => th.onclick = () => {
+      PJ_SORT = PJ_SORT.key===th.dataset.sort ? {key: th.dataset.sort, dir: -PJ_SORT.dir} : {key: th.dataset.sort, dir: -1}; draw(); });
+  };
+  document.getElementById("pj-body").innerHTML = `<section><div class="card"><div class="kicker">${esc(D.name)}, all counties</div><h2 style="margin:4px 0 10px">${title}</h2>
+    <div class="tablewrap" id="pj-all"></div>
+    <p class="foot">Each county's typical project, as on its own Pro Forma (click a county's name to open it); click a column's heading to sort by it.${kind==="status"||kind==="fee" ? ` Fees are the challenge's ${money(fee)} a unit${kind==="fee"?`, cut by ${Math.round(ST.fee.cut*100)}%`:""}.` : " Before fees: the model's test leaves fees out."} The model has no statewide typical project, since it never averages projects across counties, so the ${esc(D.name)} row adds only the units: ${kind==="status" ? "the housing units the baseline expects" : "the reform's added units"}, the state's result on Home and in the Simulator.</p></div></section>`;
+  draw();
+}
