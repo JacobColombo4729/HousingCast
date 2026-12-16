@@ -55,12 +55,12 @@ const FINDINGS = [
   ["32", "32_pooled_uptake.ipynb", "Every precedent pooled", "Pooling every reform precedent we have counts for, what built-up uptake rate do ADUs and middle housing show, and how wide is the range for a new place against the model's low-to-high range?", "A check written down in advance: pooled across places that have had years to build up, ADU uptake runs above the model's central rate; middle housing pools close to it, but its places disagree too much to judge the model's range."],
   ["33", "33_where_reforms_reach.ipynb", "Where the reforms reach", "In Arizona, how much of today's building and of each reform's added units falls in mostly-infill cities against fast-growing cities and land outside city limits, in cities above and below 75,000 people and by building type, and what separates the counties where a typical ADU or 2-6 unit project pays for itself from those where it does not?", "A check: the zoning reforms' added units fall mostly in mostly-infill cities, while about half of the fee cut's go to fast-growing cities and land outside city limits; where projects pay, values and rents are higher, not land cheaper."]];
 
-/** Appendix D's table: each notebook, its question and what it found (shared by Research and Research 2). */
+/** Appendix D's table: each notebook, its question and what it found (on the Research tab). */
 function appendixNotebooks(){
   return `<div class="tablewrap"><table class="ptable"><caption><b>Table D1.</b> The notebooks: the question each asks and what it found</caption><thead><tr><th>Notebook</th><th>Question</th><th>Finding</th></tr></thead><tbody>${FINDINGS.map(([n,file,t,q,d])=>`<tr><td><a href="${NOTEBOOK_URL}${file}" target="_blank" rel="noopener" title="Open notebook ${n} on GitHub"><code>notebooks/${file}</code></a><br><span style="color:var(--muted)">${t}</span></td><td>${q}</td><td>${d}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
-/** Appendix G: every model input from config/parameters.yaml, shown in full (shared by Research and Research 2).
+/** Appendix G: every model input from config/parameters.yaml, shown in full (on the Research tab).
  *  @param {string} note - the sentence that says where the inputs that matter most are shown. */
 function appendixInputs(note){
   const P = SITE.params;

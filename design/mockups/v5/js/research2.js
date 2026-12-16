@@ -1,24 +1,23 @@
 "use strict";
-/** @file Draw the Research 2 tab: the study for Arizona as a web research article.
+/** @file Draw the Brief tab: the study for Arizona as a web research article.
 
    A readable column of prose, led by the question and its answer, with the notebooks' figures (figures/*.svg, saved
-   whenever the notebooks run) placed where they help the argument, and the paper's appendices A, B, C, E, F and G
-   at the end, built by the same code as the Research tab (results.js, research.js) so the two cannot drift apart.
+   whenever the notebooks run) placed where they help the argument. Its limitations come from the same code as the
+   Research tab (results.js), so the two cannot drift apart; the appendices are on the Research tab only.
    Every number in the text is read from the model's output (window.SCENARIOS, window.STATE_DATA); nothing is
    typed, so a rebuild rewrites the numbers. Why it matters: it may replace the Research tab. */
 
 const R2_NAV = [["r2s-findings","Key findings"],["r2s-question","The question"],["r2s-method","How we estimate it"],
   ["r2s-results","What we find"],["r2s-trust","How much to trust it"],["r2s-limits","What it cannot tell you"],
-  ["r2s-meaning","What it means for Arizona"],["r2s-appendix","Appendix"]];
+  ["r2s-meaning","What it means for Arizona"]];
 // The addresses the rest of the site uses for the paper's parts (#research/how and others) work here too.
-const R2_ALIASES = {results: "r2s-results", scenarios: "r2-app-scenarios", how: "r2-app-how", outliers: "r2-app-conf", findings: "r2-app-notebooks",
-  "app-notebooks": "r2-app-notebooks", sources: "r2-app-sources", "app-sources": "r2-app-sources", "app-inputs": "r2-app-inputs"};
+const R2_ALIASES = {results: "r2s-results"};
 
 RENDER.research2 = function(){
   const S = window.SCENARIOS, Z = S && S.states["04"], A = window.STATE_DATA && window.STATE_DATA["04"];
   const R = Z ? Object.fromEntries(Z.scenarios.map(s => [s.key, s])) : {};
   const el = document.getElementById("tab-research2");
-  if (!Z || !R.fee || !R.mid || !R.adu) { el.innerHTML = `<div class="wrap"><article class="r2-article"><h1>Research 2</h1><p>The results need the model's output (data/scenarios.js); rebuild with scripts/rebuild.sh.</p></article></div>`; return; }
+  if (!Z || !R.fee || !R.mid || !R.adu) { el.innerHTML = `<div class="wrap"><article class="r2-article"><h1>Brief</h1><p>The results need the model's output (data/scenarios.js); rebuild with scripts/rebuild.sh.</p></article></div>`; return; }
 
   // --- Numbers, formatted as the site does ---
   const k = x => fmt0(r50(x)), pct = x => Math.round(x * 100) + "%", p1 = x => (x * 100).toFixed(1) + "%";
@@ -66,6 +65,7 @@ RENDER.research2 = function(){
       <h1>Which housing reform delivers the most for Arizona?</h1>
       <p class="r2-standfirst">${answer} ${payers.length === 2 ? "But only the zoning reforms pay the public back: the fee cut gives its saving to every new home, most of which would be built anyway." : ""}</p>
       <p class="r2-byline">HousingCast team · model run ${esc(SITE.built)}, commit ${esc(SITE.commit || "")} · every number on this page is read from that run</p>
+      <p style="font-size:14px;color:var(--ink-2);margin:10px 0 16px">A short version of the working paper. For the methods, every result and how each was tested, <a href="#research">read the full paper (Research)</a>.</p>
     </header>
     <nav class="r2-toc" aria-label="Contents">${R2_NAV.map(([id, l]) => `<a href="#research2/${id}">${l}</a>`).join("")}</nav>
 
@@ -144,35 +144,16 @@ RENDER.research2 = function(){
       <p>For the developer, a duplex on a newly allowed lot pays in the counties that hold most of Arizona's building, and an ADU pays mainly in Maricopa. ${duplexBest ? "Wherever a small building pays, the duplex is the size that pays best at today's costs." : ""}</p>
     </section>
 
-    <section id="r2s-appendix" class="r2-appendix">
-      <h2>Appendix</h2>
-      <h3 id="r2-app-scenarios">A. The challenge's scenarios</h3>
-      ${scenarioAppendix()}
-      <div id="r2-slot-how"></div>
-      <div id="r2-slot-conf"></div>
-      <h3 id="r2-app-notebooks">D. The analyses behind these findings</h3>
-      <p>Every assumption is measured, chosen or tested in a notebook that calls the model's code, asks one question and ends with findings. Anyone can rerun them from the downloaded data.</p>
-      ${appendixNotebooks()}
-      <h3 id="r2-app-sources">F. Every source</h3>
-      <p>The state laws, city fee documents, data and research behind the model; the same lists as the Simulator's "Show all sources".</p>
-      <div id="r2-srcapp"></div>
-      <h3 id="r2-app-inputs">G. Every model input</h3>
-      ${appendixInputs("The ones that move Arizona's results are named under How much to trust it.")}
-      <h3>G. Version</h3><p>Rebuilt with the model: ${esc(SITE.built)}, commit ${esc(SITE.commit || "")}.</p>
-    </section>
   </article>
   <div id="r2-holder" hidden></div>
 </div>`;
 
-  // Appendices A and B and the limitations come from the same code as Home and Research (results.js).
+  // The limitations come from the same code as Home and Research (results.js); the appendices are Research's alone.
   const holder = document.getElementById("r2-holder");
   drawResults(holder, "r2", ["04"]);
-  const how = document.getElementById("r2-how"), conf = document.getElementById("r2-conf"), lim = document.getElementById("r2-limits");
-  if(how){ document.getElementById("r2-slot-how").appendChild(how); const h = how.querySelector("h2"); if(h) h.outerHTML = `<h3 id="r2-app-how">B. How each number is calculated</h3>`; }
-  if(conf){ document.getElementById("r2-slot-conf").appendChild(conf); const h = conf.querySelector("h2"); if(h) h.outerHTML = `<h3 id="r2-app-conf">C. Outliers and data problems, and how they are handled</h3>`; }
+  const lim = document.getElementById("r2-limits");
   if(lim){ const h = lim.querySelector("h2"); if(h) h.remove(); document.getElementById("r2-slot-limits").appendChild(lim); }
   holder.remove();
-  drawSourcesAppendix("az", false, "r2-srcapp");
 };
 RENDER.research2_sub = function(sub){
   const id = R2_ALIASES[sub] || sub;
