@@ -412,6 +412,7 @@ a.tile{text-decoration:none;color:var(--ink)} a.tile:hover{box-shadow:0 0 0 2px 
 
 .pj-after{margin-top:14px;padding:10px 14px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0}
 .pj-after p{margin:4px 0}
+.pj-math{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
 
 /* Phones: every tab visible (two rows under the brand). */
 @media (max-width:700px){
