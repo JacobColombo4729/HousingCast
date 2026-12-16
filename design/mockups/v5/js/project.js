@@ -7,7 +7,8 @@
    costs), what it is worth, what is left, and how the model turns that into the county's added units
    permitted. Why it matters: every county number on the dashboard can be traced to a project a
    builder or a homeowner would recognise. Numbers are the model's own (window.SCENARIOS, written by
-   design/export_scenarios.py from src/housing_model/assemble.py); nothing is computed here but sums. */
+   design/export_scenarios.py from src/housing_model/assemble.py); nothing is computed here but sums. Under each
+   line's source, a grey line shows the arithmetic behind it from the parts the model exports. */
 
 // --- Choices ---
 const PJ_PROJECTS = [["status","Status quo"],["fee","Fee reduction"],["adu","ADU"],["mid","2-6 units"]];
@@ -64,6 +65,12 @@ RENDER.project_sub = function(sub){
   const bench = ST.fee.benchmark, benchSaving = bench*ST.fee.cut;
   const fee = city ? city[1] : bench, cutFee = fee*(1-ST.fee.cut), saving = fee-cutFee;
   const feeSource = city ? `${ownFees(city[0])} on a new house today (notebook 19)` : `The challenge's benchmark, ${money(fee)} a unit`;
+  // The arithmetic behind each line (design/export_scenarios.py, project_parts), a grey line under its source.
+  const X = C.parts, cents = v => "$"+(+v).toFixed(2), math = t => t ? `<span class="pj-math">${t}</span>` : "";
+  const FEE_PARTS = [["water_sewer","water and sewer"],["other","other impact fees"],["building","building permit"],["environmental","environmental review"],["planning","planning review"]];
+  const cityParts = city && (C.house_fee_parts_by_city||[]).find(([n])=>n===city[0]);
+  const feeMath = cityParts ? FEE_PARTS.filter(([k])=>cityParts[1][k]>0).map(([k,n])=>`${n[0].toUpperCase()+n.slice(1)} ${money(cityParts[1][k])}`).join(" · ") : "";
+  const houseMath = X ? {land: `${fmt0(X.lot_sqft)} sq ft × ${cents(X.land_per_sqft)} a sq ft`, construction: `${fmt0(X.house_sqft)} sq ft × ${cents(X.cost_per_sqft)} a sq ft`, fees: feeMath} : {fees: feeMath};
   const cityNote = city ? `<p class="foot">The model's added units permitted, here and on every other tab, use the challenge's ${money(bench)} benchmark, as the challenge requires; this choice changes only the Fees line and what is left.</p>` : "";
   const room = p => p.value - p.land - p.construction - p["soft costs"];
   const where = `${esc(C.name)}, ${esc(D.name)}`;
@@ -86,16 +93,16 @@ RENDER.project_sub = function(sub){
   /** A cost-and-value table for one or more projects: columns are projects, rows the lines. */
   function table(cols, opts={}){
     const wide = cols.length >= 3, notes = [];   // with many columns, sources go under the table, not beside it
-    const row = (name, f, note, bold) => { if(wide && note) notes.push([name, note]);
+    const row = (name, f, note, bold, key) => { note = (note||"") + math((opts.math||{})[key]); if(wide && note) notes.push([name, note]);
       return `<tr${bold?' style="font-weight:700"':""}><td>${name}</td>${cols.map(([,p])=>`<td class="n" style="white-space:nowrap">${f(p)}</td>`).join("")}${wide?"":`<td class="sub" style="margin:0">${note||""}</td>`}</tr>`; };
-    const feeRows = opts.fees!=null ? row("Fees", ()=>money(opts.fees), opts.feeNote) : "";
+    const feeRows = opts.fees!=null ? row("Fees", ()=>money(opts.fees), opts.feeNote, false, "fees") : "";
     const total = p => p.land + p.construction + p["soft costs"] + (opts.fees||0);
-    const body = `${row("Land", p=>money(p.land), opts.landNote)}
-      ${row("Construction", p=>money(p.construction), opts.conNote)}
+    const body = `${row("Land", p=>money(p.land), opts.landNote, false, "land")}
+      ${row("Construction", p=>money(p.construction), opts.conNote, false, "construction")}
       ${row("Soft costs", p=>money(p["soft costs"]), opts.softNote)}
       ${feeRows}
       ${row("Total cost", p=>money(total(p)), "", true)}
-      ${row(opts.valueName||"Value", p=>money(p.value), opts.valueNote)}
+      ${row(opts.valueName||"Value", p=>money(p.value), opts.valueNote, false, "value")}
       ${row(opts.fees!=null ? "Left after fees" : "Left before fees", p=>`<span style="color:var(${p.value-total(p)>=0?"--checked":"--bad"})">${money(p.value-total(p))}</span>`, opts.leftNote, true)}
       ${opts.building ? row("Left for the whole building", p=>money((p.value-total(p))*p.homes), "per unit × units in the building") : ""}`;
     return `<div class="tablewrap"><table><thead><tr><th>Per unit</th>${cols.map(([h,,best])=>`<th class="n"${best?' style="color:var(--accent)"':""}>${h}${best?" ✓":""}</th>`).join("")}${wide?"":"<th>Where it comes from</th>"}</tr></thead><tbody>
@@ -127,14 +134,14 @@ RENDER.project_sub = function(sub){
     const left = H.value - H.land - H.construction - H["soft costs"];
     const tbl = cut
       ? `<div class="tablewrap"><table><thead><tr><th>Per unit</th><th class="n">Current law</th><th class="n" style="color:var(--accent)">Fee reduction</th><th>Where it comes from</th></tr></thead><tbody>
-          <tr><td>Land</td><td class="n">${money(H.land)}</td><td class="n">${money(H.land)}</td><td class="sub">${houseNotes.landNote}</td></tr>
-          <tr><td>Construction</td><td class="n">${money(H.construction)}</td><td class="n">${money(H.construction)}</td><td class="sub">${houseNotes.conNote}</td></tr>
+          <tr><td>Land</td><td class="n">${money(H.land)}</td><td class="n">${money(H.land)}</td><td class="sub">${houseNotes.landNote}${math(houseMath.land)}</td></tr>
+          <tr><td>Construction</td><td class="n">${money(H.construction)}</td><td class="n">${money(H.construction)}</td><td class="sub">${houseNotes.conNote}${math(houseMath.construction)}</td></tr>
           <tr><td>Soft costs</td><td class="n">${money(H["soft costs"])}</td><td class="n">${money(H["soft costs"])}</td><td class="sub">${houseNotes.softNote}</td></tr>
-          <tr><td>Fees</td><td class="n">${money(fee)}</td><td class="n">${money(cutFee)}</td><td class="sub">${feeSource}, cut by ${pct(ST.fee.cut)}</td></tr>
+          <tr><td>Fees</td><td class="n">${money(fee)}</td><td class="n">${money(cutFee)}</td><td class="sub">${feeSource}, cut by ${pct(ST.fee.cut)}${math(feeMath && feeMath+", each halved by the cut")}</td></tr>
           <tr style="font-weight:700"><td>Total cost</td><td class="n">${money(H.land+H.construction+H["soft costs"]+fee)}</td><td class="n">${money(H.land+H.construction+H["soft costs"]+cutFee)}</td><td></td></tr>
           <tr><td>Value</td><td class="n">${money(H.value)}</td><td class="n">${money(H.value)}</td><td class="sub">${houseNotes.valueNote}</td></tr>
           <tr style="font-weight:700"><td>Left after fees</td><td class="n">${money(left-fee)}</td><td class="n">${money(left-cutFee)}</td><td class="sub">The builder keeps ${money(saving)} more a unit</td></tr></tbody></table></div>`
-      : table(cols, {...houseNotes, fees: fee, feeNote: city ? feeSource : `The challenge's benchmark for all fees, ${money(fee)} a unit`});
+      : table(cols, {...houseNotes, math: houseMath, fees: fee, feeNote: city ? feeSource : `The challenge's benchmark for all fees, ${money(fee)} a unit`});
     const side = cut
       ? card("How the saving becomes added units permitted", `${stat("+"+fmt0(r50(C.fee_homes)), `added units permitted in ${esc(C.name)}, ${yrs}`, "--c-fees")}
           <p>Saving ÷ value: ${money(benchSaving)} ÷ ${money(H.value)} = <b>${(benchSaving/H.value*100).toFixed(1)}%</b> of a new unit's price.</p>
@@ -152,7 +159,9 @@ RENDER.project_sub = function(sub){
       conNote:`The county's new-house cost per sq ft × ${A.adu_cost_ratio.value} (small homes cost more per sq ft) × ${fmt0(A.adu_size_square_feet.value)} sq ft`,
       softNote:`${pct(A.soft_cost_share.value)} of total cost`, valueName:"Loan its rent can carry",
       valueNote:`1-bedroom rent less vacancy, ${money(A.operating_cost_single_home.value)} a year of operating costs and property taxes, over 30 years at ${(S.inputs.mortgage_rate*100).toFixed(1)}%`,
-      leftNote:"Positive: the rent repays the loan that builds it"});
+      leftNote:"Positive: the rent repays the loan that builds it",
+      math: X ? {construction: `${cents(X.cost_per_sqft)} a sq ft × ${X.adu_ratio} × ${fmt0(X.adu_sqft)} sq ft`,
+        value: X.adu_value ? (V => `${money(V.rent)} a month × 12 (raised halfway toward newer homes' rents), less ${(V.vacancy*100).toFixed(1)}% vacancy, ${money(V.operating)} of costs and ${money(V.tax)} of tax = ${money(V.net_rent)} a year, over ${V.years} years at ${(V.rate*100).toFixed(1)}%`)(X.adu_value) : ""} : {}});
     html = `<div class="grid cols2"><div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">An ADU, built by the homeowner: ${pays?"pays for itself":"does not pay for itself"}</h2>${tbl}<svg id="pj-bars" style="width:100%;max-width:620px"></svg><div class="legend" id="pj-legend"></div>
       <p class="foot">Before fees: the model's test leaves fees out. ${P.value<0?"Here the rent does not even cover operating costs and taxes, so it carries no loan.":""}</p>${afterFees("adu")}</div>
       <div class="grid" style="align-content:start">${card("How the county's extra ADUs permitted are counted", `${stat("+"+fmt0(r50(C.adu_homes)), `extra ADUs permitted in ${esc(C.name)}, ${yrs}`, "--c-adu")}
@@ -164,7 +173,9 @@ RENDER.project_sub = function(sub){
     cols = sizes.map(h=>[`${h} units${C.sizes[h].measured?"":" *"}`, {...C.sizes[h], homes:+h}, units==="all" && h===best]);
     const tbl = table(cols, {landNote:"The county's typical lot, shared among the units on it",
       conNote:`The new-house cost × ${ST.small_building_ratio["2"].toFixed(2)} for a duplex unit, × ${ST.small_building_ratio["3"].toFixed(2)} for 3 or more (Census permits)`,
-      softNote:`${pct(A.soft_cost_share.value)} of total cost, a small builder's`, valueNote:"What lenders relied on for buildings of that size, per unit (HMDA), raised halfway toward newer homes' rents", building:true});
+      softNote:`${pct(A.soft_cost_share.value)} of total cost, a small builder's`, valueNote:"What lenders relied on for buildings of that size, per unit (HMDA), raised halfway toward newer homes' rents", building:true,
+      math: X ? {land: `${money(C.house.land)} ÷ units in the building`, construction: `of a new house's ${money(C.house.construction)}`,
+        value: `Lenders' value per unit × ${X.value_factor.toFixed(3)}`} : {}});
     const pays = C.mid_room >= 0;
     html = `<div class="grid ${sizes.length>=3?"":"cols2"}"><div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">${units==="all"?"Buildings of 2 to 6 units":PJ_UNITS.find(([k])=>k===units)[1].replace(" units"," unit")+" buildings"}, built by a small builder</h2>${tbl}<svg id="pj-bars" style="width:100%;max-width:620px"></svg><div class="legend" id="pj-legend"></div>
       <p class="foot">Before fees: the model's test leaves fees out.${sizes.some(h=>!C.sizes[h].measured)?" * 5 and 6 units continue the trend from 2 to 4 units; lenders' records have too few buildings of that size to measure.":""}${C.values_from&&C.values_from!=="county"?` Lenders' values here: ${esc(C.values_from)}.`:""}</p>${afterFees("mid")}</div>

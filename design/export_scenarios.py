@@ -66,6 +66,45 @@ def city_house_fees(abbr, fips, construction):
     return out or None
 
 
+def house_fee_parts(abbr, fips, construction):
+    """Each of a county's own cities' central fees on a new house by category (notebook 19), or None.
+
+    For the Pro Forma's breakdown; None where no city's fee schedule is in the model.
+    """
+    from housing_model import fees, settings
+    local = settings.load_pack(abbr).get("local_fees")
+    if not local or fips[2:] not in local.get("counties", {}):
+        return None
+    keys = ("water_sewer", "other", "building", "environmental", "planning", "total")
+    return [[c["name"], {k: clean(fees.house_fees(c, construction)[k], 0) for k in keys}] for c in fees.county_cities(local, fips[2:])]
+
+
+def project_parts(c, ns):
+    """The parts behind the Pro Forma's lines for one county, as the model computes them (src/housing_model/assemble.py).
+
+    Land is the typical lot's size times its land value per square foot; construction is a size in square feet times
+    a cost per square foot; an ADU's value is the loan its net rent carries; a 2-6 unit building's value is its lenders'
+    value raised toward newer homes' rents. None where an input is missing.
+    """
+    from housing_model import projects
+    P = lambda key: ns["params"][key]["value"]
+    house_sqft, adu_sqft, adu_ratio = P("new_home_square_feet"), P("adu_size_square_feet"), P("adu_cost_ratio")
+    if any(v != v or v is None for v in (c["lot value"], c["lot square feet"], c["construction per house"])):
+        return None
+    factor = 1 + P("new_home_value_share_of_premium") * (c["new-unit premium"] - 1)
+    out = {"lot_sqft": clean(c["lot square feet"], 0), "land_per_sqft": clean(c["lot value"] / c["lot square feet"], 4),
+           "lot_source": c["lot source"], "house_sqft": clean(house_sqft, 0),
+           "cost_per_sqft": clean(c["construction per house"] / house_sqft, 4), "adu_sqft": clean(adu_sqft, 0),
+           "adu_ratio": clean(adu_ratio, 3), "value_factor": clean(factor, 6)}
+    if c.get("ADU cost") == c.get("ADU cost") and c["rent, 1 bedroom"] == c["rent, 1 bedroom"]:
+        rent = c["rent, 1 bedroom"] * factor
+        test = projects.adu_loan_room(rent, c["vacancy"], P("operating_cost_single_home"), c["tax rate"], c["ADU cost"], ns["MORTGAGE"])
+        out["adu_value"] = {"rent": clean(rent, 2), "vacancy": clean(c["vacancy"], 4), "operating": clean(P("operating_cost_single_home"), 0),
+                            "tax": clean(c["tax rate"] * c["ADU cost"], 2), "net_rent": clean(test["net_rent"], 2),
+                            "rate": clean(ns["MORTGAGE"], 6), "years": 30}
+    return out
+
+
 def house_fee_range(abbr, exposure):
     """The lowest and highest central fees a new house pays among the state's own cities (notebook 19), or None."""
     from housing_model import fees, settings
@@ -253,7 +292,11 @@ def main():
                            **code_test(c, abbr, f, ns, pl),
                            # A new house and an ADU, for comparison (notebook 12, section 4b).
                            "house": {p: clean(c.get(f"{p}, house")) for p in ("value", "land", "construction", "soft costs")},
-                           "adu": {p: clean(c.get(f"{p}, ADU")) for p in ("value", "land", "construction", "soft costs")}}
+                           "adu": {p: clean(c.get(f"{p}, ADU")) for p in ("value", "land", "construction", "soft costs")},
+                           # The parts behind the Pro Forma's lines, for its breakdown; states with state and local data only.
+                           **({} if ns["packs"][abbr].get("rough") else {
+                               "parts": project_parts(c, ns),
+                               "house_fee_parts_by_city": house_fee_parts(abbr, f, exposure.loc[f, "construction per house"])})}
         sens = sensitivity[sensitivity["state"] == abbr]
         permits_a_year = ns["by_type"].loc[abbr]
         fee = ns["fee_setting"][abbr]
