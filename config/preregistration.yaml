@@ -494,3 +494,59 @@ hypotheses:
       its prediction interval uses t with one degree of freedom and will be very wide; that is known now and is
       reported as it comes.
     tier: Supporting
+  PARKING-REDUCTION:
+    claim: >-
+      Removing parking minimums lowers what a multi-unit housing unit costs to build, by the spaces builders no
+      longer have to provide; through the model's supply response, that saving adds housing units, as the fee cut
+      does. The rules below fix how the saving and the added units are computed before any number is produced.
+    written: >-
+      2026-12-16, by Claude for Jacob, before any parking number was computed. To be committed and pushed before
+      the parking notebook runs; binding from that commit.
+    evidence: >-
+      Share of required spaces builders drop: every U.S. residential study in the UCLA research synthesis's Table 7
+      (Schwartz, Manville and Millard-Ball 2026, p. 47; the same values as R107's Figure 1): Washington D.C. +139%,
+      Grand Rapids +23%, Buffalo -21% (all development types, citywide), Honolulu -25%, Seattle -40%, Los Angeles
+      -45%, Champaign -54%, Somerville -68%, San Francisco -70%, Cincinnati -75%. London (outside the U.S.) and
+      Atlanta (commercial development) are left out. Cincinnati rests on 8 developments (the synthesis's footnote c):
+      it is kept and flagged, and the range without it is reported beside the main one as a check. Location
+      adjustment: R107 p. 2, reductions in core areas 1.5 to 1.9 times those elsewhere in San Francisco and Buffalo.
+    rule: >-
+      Each place's reduction against its former minimum; an increase counts as 0 (a minimum that did not bind saves
+      nothing, so the saving is never negative). Low, central and high are the 10th, 50th and 90th percentiles of
+      the ten places (numpy's default linear interpolation), each divided by 1.7, the midpoint of the
+      core-to-elsewhere ratio, since 8 of the 10 places are cores or near transit and most Arizona lots are not.
+      Expected from the published values: 0%, 25%, 41%; without Cincinnati, 0%, 24%, 40%. Stored as
+      parking_share_dropped in config/parameters.yaml, label Estimated.
+    cost_per_space: >-
+      Low and central: the land under a surface space, surface_parking_square_feet_per_space (330 sq ft, R5 p13)
+      times the county's land value per square foot (FHFA, as the model's lots); paving is not counted, so the
+      saving is understated, and the text says so. High: an above-ground structured space at the state pack's city
+      figure (Phoenix $29,000, R5 p11), structured_parking_cost_per_space.
+    requirements: >-
+      Spaces each city requires per unit, by building type, read from its code and stored in the state pack as
+      local_parking (like local_fees): Phoenix 1.5 per apartment unit (Zoning Ordinance Section 702, amended 2024)
+      and 1 per unit for middle housing where HB 2721 applies; Tucson 1 per unit for 2-5 units on a site, 1.5 to 2.5
+      per apartment unit by bedrooms (Unified Development Code Table 7.4.4-1); Mesa when its code is read. Each
+      figure is checked by Jacob before use. Counties whose cities' codes are not in the pack get no parking
+      result, as with city fees.
+    method: >-
+      Saving per unit = spaces required x parking_share_dropped x cost per space, by building type (2-unit, 3-4
+      unit, 5 or more); new houses are excluded. Added units = the county's baseline units of that type x the
+      supply response x saving / that type's price (projects.prices_by_type, as the fee cut and notebook 31), summed
+      over types. The fee cut's land-price share is not applied: a parking saving is a cost of building, not a fee
+      tied to the lot.
+    outputs: >-
+      For each county and the state: added units low, central and high, and the saving per unit by building type,
+      written to the dashboard data by the same export as the other reforms, under its own key, so a later
+      Simulator card, Home tile or simulation draw reads it without new computation.
+    full_scenario_path: >-
+      Built as a reform like the others: a parking_reduction entry in the state packs' reforms list, its inputs in
+      config/parameters.yaml with ranges, its arithmetic in src/housing_model/ with tests, and its results in the
+      export. Making it a full fourth scenario later adds only display (Simulator card, Home tile, Policy tab) and
+      parking_share_dropped as a triangular draw in the simulation; the method above does not change.
+    pass: >-
+      Not a pass or fail of the model. Every number is reported whichever way it comes out.
+    known_before: >-
+      The ten places' reductions and the 1.5 to 1.9 ratio (R107 and the synthesis), Phoenix's and Tucson's
+      requirements, and R5's structured costs. No Arizona parking result has been computed.
+    tier: Supporting
