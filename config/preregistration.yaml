@@ -526,7 +526,7 @@ hypotheses:
       Spaces each city requires per unit, by building type, read from its code and stored in the state pack as
       local_parking (like local_fees): Phoenix 1.5 per apartment unit (Zoning Ordinance Section 702, amended 2024)
       and 1 per unit for middle housing where HB 2721 applies; Tucson 1 per unit for 2-5 units on a site, 1.5 to 2.5
-      per apartment unit by bedrooms (Unified Development Code Table 7.4.4-1); Mesa when its code is read. Each
+      per apartment unit by bedrooms (Unified Development Code Table 7.4.4-1); Mesa as in the amendment below. Each
       figure is checked by Jacob before use. Counties whose cities' codes are not in the pack get no parking
       result, as with city fees.
     method: >-
@@ -550,3 +550,12 @@ hypotheses:
       The ten places' reductions and the 1.5 to 1.9 ratio (R107 and the synthesis), Phoenix's and Tucson's
       requirements, and R5's structured costs. No Arizona parking result has been computed.
     tier: Supporting
+    amendments:
+      - date: 2026-12-16
+        written: by Claude for Jacob, before any parking number was computed.
+        change: >-
+          Mesa's requirement read: 2.1 spaces per unit for multiple residence (Mesa Zoning Ordinance Table
+          11-32-3.A, R111), and 1 per unit for middle housing where HB 2721 applies. Where a county has more than one
+          city in local_parking, the county's spaces required for a building type are combined as fees.county_fee
+          combines city fees: central is the mean of its cities' requirements, low the lowest, high the highest.
+          Maricopa (Phoenix 1.5, Mesa 2.1) gives apartments 1.8 central, 1.5 to 2.1.
