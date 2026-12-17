@@ -272,7 +272,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
       <li><b>What the public gives up or gets back.</b> What the added units pay within the five years is netted: city fees, property tax and, where the state has one (Arizona), construction sales tax. It is gross of the cost of services new housing needs (schools, roads, water), which is not counted. The fee cut's total of fees forgone is an upper bound: it charges every unit the challenge's benchmark fee, above what Arizona's cities charge, and it is mostly city revenue that moves to builders, landowners and buyers.</li>
       <li><b>Exact numbers.</b> The zoning reforms' ranges are wide: uptake rests on a few places' experience.</li>
       <li><b>Rural counties.</b> Where a county has little data, state figures stand in, and its result is less certain.</li>
-      <li><b>5 and 6 unit buildings</b> are estimated from the trend across 2 to 4, not measured.</li>
+      <li><b>5 and 6 unit buildings</b> are estimated from the trend across 2 to 4, not measured. The Census permit survey counts them with larger apartments, so no apartment data enter the 2-6 unit results; buildings of 5 to 9 units hold about 4% of the units in buildings of 5 or more completed in the West, 2021-2025 (U.S. Census Bureau), so the overlap is small.</li>
       <li><b>How cities carry out state laws.</b> The scenarios assume full adoption; permits Census does not tie to a county (in some states) get no added units from zoning.</li>
       <li><b>Gross units.</b> Some added units permitted would have been permitted in another form anyway.</li>
       <li><b>Places and years.</b> It does not predict a particular lot, or which year within the five.</li></ul></div></div>`;
