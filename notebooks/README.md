@@ -69,6 +69,7 @@ The three reforms' added units and what the public gives up or gets back, with t
 | [`29_bond_yields.ipynb`](29_bond_yields.ipynb) | What would the city fees the fee cut forgoes per added unit cost a city to borrow, or earn if invested, at today's bond yields? | An illustration of the fee cut's cost against bond yields; changes no parameter |
 | [`31_targeted_fee_cut.ipynb`](31_targeted_fee_cut.ipynb) | If Arizona halved fees only for buildings of two or more units, instead of for every unit, how many units would it add and what would it forgo per added unit? | A what-if beside the challenge's fee cut; changes no parameter |
 | [`33_where_reforms_reach.ipynb`](33_where_reforms_reach.ipynb) | In Arizona, how much of today's building and of each reform's added units falls in mostly-infill cities against fast-growing cities and land outside city limits, in cities above and below 75,000 people and by building type, and what separates the counties where a typical ADU or 2-6 unit project pays for itself from those where it does not? | A check of where each reform's added units fall, by place; changes no parameter |
+| [`34_parking_reduction.ipynb`](34_parking_reduction.ipynb) | If Arizona's cities stopped requiring parking for buildings of two or more units, how much would a builder save per unit, and how many housing units would that add over five years? | The parking reform, run by a rule fixed in advance (PARKING-REDUCTION); shows the model's results and the check without Cincinnati |
 
 ### Tests against real data
 

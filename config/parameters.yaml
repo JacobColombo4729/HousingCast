@@ -215,6 +215,23 @@ parameters:
     source: "R5 p13 (330 sq ft per space including aisles); the range is a team assumption"
     why: "Times each county's land value per square foot gives the land under a space. Analysis: notebooks/05_building_costs.ipynb."
 
+  # The parking reform (PARKING-REDUCTION, config/preregistration.yaml, fixed 2026-12-16 before any parking number):
+  # each U.S. residential study's change in spaces built against the former minimum (UCLA synthesis Table 7, R108
+  # p. 47; the same values as R107's Figure 1). The model computes value, low and high from these
+  # (parking.share_dropped); a test checks the three numbers below against them.
+  parking_share_dropped:
+    value: 0.25
+    low: 0.0
+    high: 0.415
+    unit: share of the spaces a city requires that builders stop building once the minimum is removed
+    label: Estimated
+    source: "R108 Table 7 (p. 47), R107 Figure 1 and p. 2: the 10th, 50th and 90th percentiles of ten U.S. residential places' reductions (increases count as 0), divided by 1.7, the midpoint of the 1.5 to 1.9 ratio of core-area to other reductions"
+    why: "Eight of the ten places are cores or near transit; most Arizona lots are not, so the reductions are scaled down. Cincinnati rests on 8 developments: kept and flagged, and the range without it (0, 0.235, 0.402) is reported beside it. Analysis: notebooks/34_parking_reduction.ipynb."
+    core_ratio: 1.7
+    flagged: [Cincinnati]
+    places: {Washington D.C.: 139, Grand Rapids: 23, Buffalo: -21, Honolulu: -25, Seattle: -40, Los Angeles: -45,
+             Champaign: -54, Somerville: -68, San Francisco: -70, Cincinnati: -75}
+
   supply_response_to_cost:
     value: 0.43
     low: 0.32

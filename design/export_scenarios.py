@@ -175,6 +175,25 @@ def code_test(c, abbr, fips, ns, places):
                           "margin": {str(h): clean(m) for h, m in building_code.margins_at_duplex_cost(sizes, soft).items()}}}
 
 
+def parking_of(ns, fips, abbr=None):
+    """The parking reform's results for a county (fips), or summed for a state (abbr), by case and building type."""
+    t = ns["parking_table"]
+    if len(t):
+        t = t[t["fips"] == fips] if fips else t[t["state"] == abbr]
+    if not len(t):
+        return None
+    out = {}
+    for case, rows in t.groupby("case"):
+        if fips:
+            out[case] = {r["type"]: {"spaces": clean(r["spaces"], 4), "share": clean(r["share dropped"], 4), "cost_per_space": clean(r["cost per space"]),
+                                     "saving": clean(r["saving"]), "price": clean(r["price"]), "units": clean(r["units"]), "added": clean(r["added"])}
+                         for _, r in rows.iterrows()}
+        else:
+            by = rows.groupby("type")[["units", "added"]].sum()
+            out[case] = {"added": clean(rows["added"].sum()), "by_type": {k: {"units": clean(v["units"]), "added": clean(v["added"])} for k, v in by.iterrows()}}
+    return out
+
+
 def fee_setting_of(ns, abbr):
     """The fee cut's saving per home and the fee each added home still pays, from the state pack."""
     f = ns["fee_setting"][abbr]
@@ -296,7 +315,11 @@ def main():
                            # The parts behind the Pro Forma's lines, for its breakdown; states with state and local data only.
                            **({} if ns["packs"][abbr].get("rough") else {
                                "parts": project_parts(c, ns),
-                               "house_fee_parts_by_city": house_fee_parts(abbr, f, exposure.loc[f, "construction per house"])})}
+                               "house_fee_parts_by_city": house_fee_parts(abbr, f, exposure.loc[f, "construction per house"])}),
+                           # Removing parking minimums (PARKING-REDUCTION; notebook 12, section 4c): by case and building
+                           # type, spaces required, share dropped, cost per space, saving and price per unit, and units
+                           # under current law and added; None where the pack has no city parking codes for the county.
+                           "parking": parking_of(ns, f)}
         sens = sensitivity[sensitivity["state"] == abbr]
         permits_a_year = ns["by_type"].loc[abbr]
         fee = ns["fee_setting"][abbr]
@@ -326,6 +349,8 @@ def main():
                                "spending_context": [{**c, "per_unit": clean(c["dollars"] / c["units"])} for c in ns["packs"][abbr].get("spending_context", [])], "baseline": clean(totals["baseline, 5 years"]), "scenarios": scenarios, "counties": counties, "baseline_check": baseline_check,
                                # Each metro-size group's part of the state's results (review M4, D-166).
                                "metro_size": [{k: (clean(v, 4) if isinstance(v, float) else v) for k, v in r.items()} for r in metro.summarize(counties)],
+                               # Removing parking minimums, the state's total by case and building type (None without city codes).
+                               "parking": parking_of(ns, None, abbr),
                                # What the simulation adds (notebook 12, section 6a): its runs, the fee cut's net cost per added
                                # unit across them, and for each reform the inputs that move it most, in plain words.
                                "simulation": {"runs": runs,

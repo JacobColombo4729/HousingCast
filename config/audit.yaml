@@ -42,7 +42,7 @@ categories:
     split: true
     intro: "The model's arithmetic, worked by hand in small examples: the baseline forecast, each typical project, the reforms, the simulation and what added units pay back."
     modules: [test_baseline, test_projects, test_scenarios, test_simulation, test_revenue, test_fees, test_building_code,
-              test_proforma, test_supply_curve, test_assemble, test_metro, test_local_layer, test_settings, test_blind, test_holdout, test_pooling]
+              test_proforma, test_supply_curve, test_assemble, test_metro, test_local_layer, test_settings, test_blind, test_holdout, test_pooling, test_parking]
 
   - id: data
     name: Data and provenance
@@ -171,6 +171,7 @@ titles:
   test_simulation: The simulation's draws and ranges
   test_revenue: Revenue to state and local governments
   test_fees: City and ADU fees
+  test_parking: Removing parking minimums
   test_building_code: The building-code test
   test_proforma: The pro forma
   test_supply_curve: The measured supply response

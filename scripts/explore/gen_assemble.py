@@ -40,7 +40,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from housing_model import baseline, fees, local_layer, projects, revenue, scenarios, settings, simulation
+from housing_model import baseline, fees, local_layer, parking, projects, revenue, scenarios, settings, simulation
 from housing_model.ingest import ador_rates, fhfa_land, soc
 from housing_model.ingest.census_permits import read_county_files, read_place_files
 
@@ -49,7 +49,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # The results build() returns, by the notebook's names for them.
 RESULTS = ("res", "state", "roi", "exposure", "sensitivity", "STATES", "params", "MORTGAGE", "division_sale",
            "division_acs", "by_type", "SMALL_BUILDING_RATIO", "base", "fee_setting", "BASE_PATH", "BASE_LEVEL", "places", "packs", "DIVISION", "rev",
-           "sim", "LARGEST", "INSIGHTS", "OTHER_BASE")
+           "sim", "LARGEST", "INSIGHTS", "OTHER_BASE", "parking_table", "PARKING_SHARE")
 
 
 def build(raw=None):

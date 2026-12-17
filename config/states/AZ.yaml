@@ -39,6 +39,8 @@ reforms:
   - type: middle_housing                # the challenge's 2-6 homes scenario, beyond current law (D-111)
     settings: {units_min: 2, units_max: 6, max_stories: 3, current_coverage: AZ-2024-HB2721,
                commercial_code_barred_from: 75000}   # A.R.S. § 9-462.13(B)(6): a municipality of 75,000 or more may not require middle housing to meet a commercial building code or have fire sprinklers (HB 2721; the building-code test, notebook 24)
+  - type: parking_reduction             # removing parking minimums (PARKING-REDUCTION, config/preregistration.yaml); inputs in local_parking below
+    settings: {}
 
 # What three cities charge a new house today, by the Handbook's four fee categories (E1 step 1, read
 # 2026-11-21; planning/plan_v5/notes/2026-11-21_E1_fee_split_phoenix.md). Used for the "after fees" line of
@@ -79,6 +81,36 @@ local_fees:
   # the fee cut itself uses the single 20% (fee_cut_land_absorption).
   land_share_by_category: {water_sewer: 0.5, other: 0.0, building: 0.2, environmental: 0.2, planning: 0.2}
   # Which cities stand for a county (D-150); a county not listed uses all three.
+  counties: {"013": [phoenix, mesa], "019": [tucson]}
+
+# Parking each city requires per housing unit, by Census building type (PARKING-REDUCTION and its amendments,
+# config/preregistration.yaml; read 2026-12-16, each figure checked by Jacob). A single figure applies in every
+# case; [low, central, high] where the code varies. "capped": the types HB 2721 caps at one space per unit for
+# middle housing where it applies (A.R.S. 9-462.13; Phoenix staff report Z-TA-1-25-Y), so low is the cap and
+# central weighs the cap by the model's share of the city within a mile of downtown (an upper bound).
+# A county not listed gets no parking result.
+local_parking:
+  as_of: "2026-12-16"
+  structured_cost_per_space: 29000      # Phoenix, an above-ground structured space (R5 p11): the high case
+  state_cap: {spaces: 1, law: AZ-2024-HB2721}
+  cities:
+    phoenix:
+      name: Phoenix
+      "2": 1.5                          # Dwelling Unit, Multi-family, 1.5 per unit (Zoning Ordinance Table 702.C, R109)
+      "3-4": 1.5
+      "5+": 1.5
+      capped: ["2", "3-4"]
+    tucson:
+      name: Tucson
+      "2": 1.0                          # any development of 2-5 units on one site, 1 per unit (UDC Table 7.4.4-1, R110)
+      "3-4": 1.0
+      "5+": [1.25, 1.625, 2.0]          # over 70 units an acre 1.25; two bedrooms 2.0; central halfway (second amendment)
+    mesa:
+      name: Mesa
+      "2": 2.1                          # multiple residence, 2.1 per unit (Zoning Ordinance Table 11-32-3.A, R111)
+      "3-4": 2.1
+      "5+": 2.1
+      capped: ["2", "3-4"]
   counties: {"013": [phoenix, mesa], "019": [tucson]}
 
 # Arizona's own evidence layered on the national cost engine (queue E8, D-154). A county listed here uses
