@@ -23,6 +23,8 @@ reforms:
     settings: {benchmark_fee: 50000, benchmark_cut: 0.5}   # the challenge's benchmark
   - type: middle_housing
     settings: {units_min: 2, units_max: 6, max_stories: 3, current_coverage: null}
+  - type: parking_reduction
+    settings: {}                        # no city parking codes in a national-data state, so no parking result
 
 status:
   current_law: {status: missing, notes: "Rough: no current housing laws added; ADU and 2-6 home results are an upper bound"}

@@ -18,7 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from housing_model import baseline, fees, local_layer, projects, revenue, scenarios, settings, simulation
+from housing_model import baseline, fees, local_layer, parking, projects, revenue, scenarios, settings, simulation
 from housing_model.ingest import ador_rates, fhfa_land, soc
 from housing_model.ingest.census_permits import read_county_files, read_place_files
 
@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # The results build() returns, by the notebook's names for them.
 RESULTS = ("res", "state", "roi", "exposure", "sensitivity", "STATES", "params", "MORTGAGE", "division_sale",
            "division_acs", "by_type", "SMALL_BUILDING_RATIO", "base", "fee_setting", "BASE_PATH", "BASE_LEVEL", "places", "packs", "DIVISION", "rev",
-           "sim", "LARGEST", "INSIGHTS", "OTHER_BASE")
+           "sim", "LARGEST", "INSIGHTS", "OTHER_BASE", "parking_table", "PARKING_SHARE")
 
 
 def build(raw=None):
@@ -284,6 +284,27 @@ def build(raw=None):
         print(table.round(0).to_string())
         print()
     by_type = permits.assign(state=permits['state_fips'].map({v: k for (k, v) in STATES.items()})).groupby(['state', 'type'])['units'].sum().unstack() / 5
+    # --- 4c. Removing parking minimums: what it saves and the units it adds ---
+    drop = params['parking_share_dropped']
+    PARKING_SHARE = parking.share_dropped(drop['places'], drop['core_ratio'])
+    parking_rows = []
+    for (abbr, sfips) in STATES.items():
+        local = packs[abbr].get('local_parking')
+        if not local:
+            continue
+        coverage = {n: float(places.loc[places['key'] == f'{abbr}|{n}', 'share within a mile of downtown (at most)'].iloc[0]) for n in local['cities'] if (places['key'] == f'{abbr}|{n}').any()}
+        for (fips, c) in exposure[exposure['state'] == abbr].iterrows():
+            if not (local.get('counties') or {}).get(fips[2:]) or pd.isna(c['fee-cut price']):
+                continue
+            sizes = {h: c.get(f'value, {h} homes') for h in (2, 3, 4) if pd.notna(c.get(f'value, {h} homes'))}
+            prices = projects.prices_by_type(c['fee-cut price'], sizes, c['lot value'], c['construction per house'], SMALL_BUILDING_RATIO[abbr], c['apartment construction'], SOFT, apartment_margin=P('required_margin'))
+            land_per_sqft = c['lot value'] / c['lot square feet']
+            for case in parking.CASES:
+                spaces = {k: parking.county_spaces(local, fips[2:], k, case, coverage) for k in parking.KINDS}
+                cost = parking.cost_per_space(case, land_per_sqft, P('surface_parking_square_feet_per_space'), local['structured_cost_per_space'])
+                for (kind, r) in parking.county_result(BASE_TYPE.get(fips, {}), prices, spaces, PARKING_SHARE[case], cost, P('supply_response_to_cost')).items():
+                    parking_rows.append({'state': abbr, 'fips': fips, 'county': c['county'], 'case': case, 'type': kind, 'share dropped': PARKING_SHARE[case], 'cost per space': cost, **r})
+    parking_table = pd.DataFrame(parking_rows)
     # --- 5. Added units over five years, by scenario, with every input at its central value ---
     for (abbr, sfips) in STATES.items():
         key = sfips + '000'
