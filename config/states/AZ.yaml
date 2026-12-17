@@ -111,7 +111,12 @@ local_parking:
       "3-4": 2.1
       "5+": 2.1
       capped: ["2", "3-4"]
-  counties: {"013": [phoenix, mesa], "019": [tucson]}
+    maricopa_city:
+      name: City of Maricopa
+      "2": 2.1                          # duplex, 2.1 per unit (Maricopa City Code Table 18.105.040.A, R113)
+      "3-4": [1.7, 1.95, 2.2]           # multiple-unit dwelling: 1 bedroom 1.5, 2 bedrooms 2.0, each + 0.2 guest; central halfway (third amendment)
+      "5+": [1.7, 1.95, 2.2]            # under 75,000 people, so HB 2721's cap does not apply
+  counties: {"013": [phoenix, mesa], "019": [tucson], "021": [maricopa_city]}
 
 # Arizona's own evidence layered on the national cost engine (queue E8, D-154). A county listed here uses
 # its local value in place of the national formula (use: central) or beside it as a sensitivity check

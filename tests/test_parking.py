@@ -60,13 +60,15 @@ class SpacesTests(unittest.TestCase):
         self.assertEqual(parking.county_spaces(self.PACK, "001", "2", "high", cov), 2.1)
         self.assertIsNone(parking.county_spaces(self.PACK, "009", "2", "central", cov))
 
-    # Arizona's pack has each city's code figures as read (R109-R111) and the counties they stand for.
+    # Arizona's pack has each city's code figures as read (R109-R111, R113) and the counties they stand for.
     def test_arizona_pack(self):
         local = settings.load_pack("AZ")["local_parking"]
         self.assertEqual(local["cities"]["phoenix"]["5+"], 1.5)
         self.assertEqual(local["cities"]["mesa"]["5+"], 2.1)
         self.assertEqual(local["cities"]["tucson"]["5+"], [1.25, 1.625, 2.0])
-        self.assertEqual(local["counties"], {"013": ["phoenix", "mesa"], "019": ["tucson"]})
+        self.assertEqual(local["cities"]["maricopa_city"]["2"], 2.1)
+        self.assertEqual(local["cities"]["maricopa_city"]["5+"], [1.7, 1.95, 2.2])
+        self.assertEqual(local["counties"], {"013": ["phoenix", "mesa"], "019": ["tucson"], "021": ["maricopa_city"]})
 
 
 class ResultTests(unittest.TestCase):
