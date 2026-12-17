@@ -571,3 +571,16 @@ hypotheses:
           most)'): coverage x 1 + (1 - coverage) x the city's figure. The share is an upper bound, so the central
           figure slightly understates the requirement; the text says so. Phoenix and Mesa apartment buildings use the city's figure
           for low, central and high.
+      - date: 2026-12-16
+        written: >-
+          by Claude for Jacob, AFTER the parking results for Maricopa and Pima were computed and seen (notebook 34:
+          about 116 added units central, 0 to 2,878). It adds a county; it changes no rule, input or result above.
+        change: >-
+          Pinal County is added, with the City of Maricopa's code standing for it (Maricopa City Code Table
+          18.105.040.A, R113): the city permitted about half of Pinal's units in buildings of two or more in 2021-2025,
+          and with it the counties with a result hold about 95% of Arizona's baseline units in such buildings. 2-unit
+          buildings: the code's duplex row, 2.1 per unit in every case. 3-4 unit and apartment buildings: the
+          multiple-unit row, set by bedrooms, read as Tucson's was: low the 1-bedroom row, high the 2-bedroom row,
+          central halfway, each plus the code's 0.2 guest spaces per unit (1.7, 1.95, 2.2). The city is under HB 2721's
+          75,000 line, so no cap applies. Reason for adding it: coverage of the state, decided by Jacob before Pinal's
+          result was known; the Maricopa and Pima results are reported unchanged beside the new total.
