@@ -559,3 +559,15 @@ hypotheses:
           city in local_parking, the county's spaces required for a building type are combined as fees.county_fee
           combines city fees: central is the mean of its cities' requirements, low the lowest, high the highest.
           Maricopa (Phoenix 1.5, Mesa 2.1) gives apartments 1.8 central, 1.5 to 2.1.
+      - date: 2026-12-16
+        written: by Claude for Jacob, before any parking number was computed.
+        change: >-
+          Two requirements the rules above left open. Tucson apartments (Table 7.4.4-1 sets spaces by bedrooms, and
+          the model has no bedroom counts): low 1.25 (the over-70-units-an-acre row), high 2.0 (two bedrooms),
+          central 1.625, halfway between them. Phoenix and Mesa 2-unit and 3-4 unit buildings (HB 2721 caps parking at
+          one space per unit for middle housing where it applies): low 1 (the cap everywhere), high the city's figure
+          (Phoenix 1.5, Mesa 2.1), central the city's figure weighted by the model's HB 2721 coverage share for that
+          city (a one-mile circle around downtown over the city's land area, 'share within a mile of downtown (at
+          most)'): coverage x 1 + (1 - coverage) x the city's figure. The share is an upper bound, so the central
+          figure slightly understates the requirement; the text says so. Phoenix and Mesa apartment buildings use the city's figure
+          for low, central and high.
