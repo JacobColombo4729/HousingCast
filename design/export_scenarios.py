@@ -191,6 +191,11 @@ def parking_of(ns, fips, abbr=None):
         else:
             by = rows.groupby("type")[["units", "added"]].sum()
             out[case] = {"added": clean(rows["added"].sum()), "by_type": {k: {"units": clean(v["units"]), "added": clean(v["added"])} for k, v in by.iterrows()}}
+    if not fips:
+        # Coverage (notebook 34): the baseline's units in 2+ unit buildings in the counties with a result, and in the state.
+        from housing_model import baseline
+        multi = sum(r["horizon"] for r in baseline.for_state(abbr, os.path.join(ROOT, "data", "raw", "census_bps_county"))["counties"] if r["type"] != "1")
+        out["coverage"] = {"units": clean(t[t["case"] == "central"]["units"].sum()), "state_units": clean(multi)}
     return out
 
 
@@ -383,7 +388,7 @@ def main():
              "soft_cost_share_single_family", "adu_size_square_feet", "adu_cost_ratio", "new_home_square_feet",
              "operating_cost_single_home", "new_home_value_share_of_premium", "lender_min_loans", "horizon_years",
              "uptake_years_to_full_effect", "adu_share_new_homes", "fee_cut_land_absorption",
-             "middle_housing_home_square_feet"]
+             "middle_housing_home_square_feet", "parking_share_dropped", "surface_parking_square_feet_per_space"]
     out["assumptions"] = {n: {k: clean(params[n].get(k)) if k in ("value", "low", "high") else params[n].get(k)
                               for k in ("value", "low", "high", "unit", "label", "source")} for n in names}
     first = ns["DIVISION"][next(iter(ns["STATES"]))]   # the division of the first state run (Arizona's: Mountain)
