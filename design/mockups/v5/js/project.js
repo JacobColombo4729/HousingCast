@@ -11,7 +11,7 @@
    line's source, a grey line shows the arithmetic behind it from the parts the model exports. */
 
 // --- Choices ---
-const PJ_PROJECTS = [["status","Status quo"],["fee","Fee reduction"],["adu","ADU"],["mid","2-6 units"]];
+const PJ_PROJECTS = [["status","Status quo"],["fee","Fee reduction"],["adu","ADU"],["mid","2-6 units"],["parking","Parking reduction"]];
 const PJ_UNITS = [["2","2 units"],["3","3 units"],["4-6","4-6 units"],["all","Combined"]];
 const PJ_SIZES = {"2":["2"], "3":["3"], "4-6":["4","5","6"], "all":["2","3","4","5","6"]};
 // How the All counties table is sorted: a column's key and direction (1 up, -1 down); none keeps the county menu's order.
@@ -172,6 +172,45 @@ RENDER.project_sub = function(sub){
         <p>Single-family homes the reform newly reaches: <b>${fmt0(r50(C.eligible_adu))}</b> of ${fmt0(r50(C.single_family))}${C.eligible_adu<C.single_family?" (state law already allows ADUs on the rest)":""}.</p>
         <p>× <b>${pays?A.adu_uptake.value:A.adu_uptake.low}</b> ADUs a year per 1,000 of them (${pays?"the central rate, because the typical ADU pays for itself here":"the low rate, held flat, because the typical ADU does not pay for itself here"}), ${pays?`built up over the first years (${pct(A.uptake_ramp_first_year_share.value)} in year one, full by year four)`:"for five years"}.</p>`)}</div></div>`;
   }
+  else if(kind==="parking"){
+    // Removing parking minimums (PARKING-REDUCTION; notebook 34): by building type, every input central.
+    const PK = C.parking, SP = ST.parking, cov = SP && SP.coverage;
+    const counties = Object.values(ST.counties).filter(x=>x.parking).map(x=>x.name.replace(/ County$/,""));
+    const which = counties.length>1 ? counties.slice(0,-1).join(", ")+" and "+counties.slice(-1) : counties[0];
+    const reach = cov ? `${esc(which)}, which hold ${pct(cov.units/cov.state_units)} of the housing units ${esc(D.name)}'s baseline expects in buildings of two or more units` : "";
+    if(!PK){
+      html = `<div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">Parking reduction: no result for this county</h2>
+        <p>The model has a parking result only where it has read a city's parking code: ${reach}. No city code stands for ${esc(C.name)}.</p></div>`;
+      document.getElementById("pj-body").innerHTML = `<section>${html}</section>`;
+      return;
+    }
+    const K = [["2","2-unit"],["3-4","3-4 unit"],["5+","5 or more"]].filter(([k])=>PK.central && PK.central[k]);
+    const cen = k => PK.central[k], two = v => (+v).toFixed(2);
+    const r = (name, f, note, bold) => `<tr${bold?' style="font-weight:700"':""}><td>${name}</td>${K.map(([k])=>`<td class="n" style="white-space:nowrap">${f(cen(k), k)}</td>`).join("")}</tr>`;
+    const tbl = `<div class="tablewrap"><table><thead><tr><th>Per unit, every input central</th>${K.map(([,n])=>`<th class="n">${n}</th>`).join("")}</tr></thead><tbody>
+      ${r("Spaces required", p=>two(p.spaces))}
+      ${r("Share builders stop building", p=>pct(p.share))}
+      ${r("Cost of a space", p=>money(p.cost_per_space))}
+      ${r("Saving", p=>money(p.saving), "", true)}
+      ${r("Price of a new unit", p=>money(p.price))}
+      ${r("Saving, share of the price", p=>(p.saving/p.price*100).toFixed(2)+"%")}
+      ${r(`Units permitted under current law, ${yrs}`, p=>fmt0(r50(p.units)))}
+      ${r(`Added units permitted, ${yrs}`, p=>"+"+(p.added<10 ? p.added.toFixed(1) : fmt0(p.added)), "", true)}</tbody></table></div>`;
+    const notes = [["Spaces required", "What the county's cities require per unit, from their own codes; a county with two cities takes their average. Where HB 2721 caps small buildings at one space per unit near downtown, the cap is weighed in by the share of the city it reaches"],
+      ["Share builders stop building", `The middle of ten U.S. places' reductions after their minimums ended, scaled down because most of them are cores or near transit (range ${pct(A.parking_share_dropped.low)} to ${pct(A.parking_share_dropped.high)})`],
+      ["Cost of a space", `The land under a surface space: ${fmt0(A.surface_parking_square_feet_per_space.value)} sq ft${X?` × ${cents(X.land_per_sqft)} a sq ft`:""} (FHFA); paving is not counted, so the saving is understated`],
+      ["Price of a new unit", "As in the fee reduction: a unit in a 2-4 unit building at lenders' value, in a building of 5 or more at its cost to build plus a builder's margin"],
+      ["Added units permitted", `Units permitted under current law × supply response (${A.supply_response_to_cost.value}) × saving ÷ price, as for the fee reduction`]];
+    const sum = c => Object.values(PK[c]||{}).reduce((t,p)=>t+p.added,0);
+    html = `<div class="grid cols2"><div class="card"><div class="kicker">${where}</div><h2 style="margin:4px 0 10px">Removing parking minimums, buildings of two or more units</h2>${tbl}
+      <dl class="pj-notes" style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;color:var(--ink-2);margin:12px 0">${notes.map(([n,t])=>`<dt style="font-weight:600">${n}</dt><dd style="margin:0">${t}</dd>`).join("")}</dl>
+      <p class="foot">New houses are left out: a house's own driveway or garage is part of its construction cost. The rules were fixed before any parking number was computed (notebook 34).</p></div>
+      <div class="grid" style="align-content:start">${card("How the saving becomes added units permitted", `${stat("+"+fmt0(sum("central")), `added units permitted in ${esc(C.name)}, ${yrs}`, "--c-parking")}
+        <p>Range <b>${fmt0(sum("low"))}</b> to <b>${fmt0(sum("high"))}</b>. The low end assumes builders keep every required space, as some places' builders did. The high end prices every space as an above-ground structured one (${money(PK.high[K[K.length-1][0]].cost_per_space)}), with the most spaces required and the largest share dropped.</p>
+        <p class="sub">The low and high ends take every input's own low or high value at once, so they are the corners of the range, not a likely spread. The model has a parking result for ${reach}.</p>`)}</div></div>`;
+    document.getElementById("pj-body").innerHTML = `<section>${html}</section>`;
+    return;
+  }
   else {
     const sizes = PJ_SIZES[units].filter(h=>C.sizes[h]), best = String(C.mid_best_size);
     cols = sizes.map(h=>[`${h} units${C.sizes[h].measured?"":" *"}`, {...C.sizes[h], homes:+h}, units==="all" && h===best]);
@@ -217,23 +256,28 @@ function pjAllCounties(ST, D, ids, kind){
     mid: [col("size","Best size",r=>r.C.mid_best_size,r=>`${r.C.mid_best_size} units`), col("land","Land",r=>r.P.land), col("construction","Construction",r=>r.P.construction),
       col("soft","Soft costs",r=>r.P["soft costs"]), col("total","Total cost",r=>cost(r.P)), col("value","Value",r=>r.P.value),
       col("left","Left before fees",r=>r.P.value-cost(r.P)), col("pays","The typical building",r=>r.C.mid_pays===true?1:r.C.mid_pays===false?0:-1,r=>pays(r.C.mid_pays),false),
-      col("units",`Added units permitted, ${yrs}`,r=>r.C.mid_homes,r=>"+"+fmt0(r50(r.C.mid_homes)))]}[kind];
+      col("units",`Added units permitted, ${yrs}`,r=>r.C.mid_homes,r=>"+"+fmt0(r50(r.C.mid_homes)))],
+    parking: [col("spaces","Spaces required, buildings of 5 or more",r=>(r.C.parking.central["5+"]||{}).spaces,r=>{const v=(r.C.parking.central["5+"]||{}).spaces; return v==null?"—":(+v).toFixed(2);}),
+      col("cost","Cost of a space",r=>(r.C.parking.central["5+"]||{}).cost_per_space), col("saving","Saving per unit, buildings of 5 or more",r=>(r.C.parking.central["5+"]||{}).saving),
+      col("base",`Units in buildings of 2 or more under current law, ${yrs}`,r=>Object.values(r.C.parking.central).reduce((t,p)=>t+p.units,0),r=>fmt0(r50(Object.values(r.C.parking.central).reduce((t,p)=>t+p.units,0)))),
+      col("units",`Added units permitted, ${yrs}`,r=>Object.values(r.C.parking.central).reduce((t,p)=>t+p.added,0),r=>"+"+fmt0(Object.values(r.C.parking.central).reduce((t,p)=>t+p.added,0))),
+      col("range","Range",r=>Object.values(r.C.parking.high).reduce((t,p)=>t+p.added,0),r=>`${fmt0(Object.values(r.C.parking.low).reduce((t,p)=>t+p.added,0))} to ${fmt0(Object.values(r.C.parking.high).reduce((t,p)=>t+p.added,0))}`)]}[kind];
   const rows = ids.map(i => { const C = ST.counties[i]; return {i, C, P: (C.sizes||{})[String(C.mid_best_size)] || {}}; })
-    .filter(r => kind!=="mid" || r.P.value!=null);
+    .filter(r => (kind!=="mid" || r.P.value!=null) && (kind!=="parking" || r.C.parking));
   const sorted = () => { const k = cols.find(x=>x.key===PJ_SORT.key); return k ? rows.slice().sort((a,b)=>(k.get(a)-k.get(b))*PJ_SORT.dir) : rows; };
   const units = cols.find(x=>x.key==="units"), total = rows.reduce((t,r)=>t+(units.get(r)||0),0);
-  const title = {status:"A new house under current law", fee:"A new house with the fee reduction", adu:"An ADU, built by the homeowner", mid:"Buildings of 2 to 6 units, at each county's best size"}[kind];
-  const per = kind==="mid" ? "Per unit, the county's best size" : "Per unit";
+  const title = {status:"A new house under current law", fee:"A new house with the fee reduction", adu:"An ADU, built by the homeowner", mid:"Buildings of 2 to 6 units, at each county's best size", parking:"Removing parking minimums, buildings of two or more units"}[kind];
+  const per = kind==="mid" ? "Per unit, the county's best size" : kind==="parking" ? "County" : "Per unit";
   const draw = () => {
     const head = cols.map(x=>`<th class="${x.num?"n":""}" style="cursor:pointer;white-space:normal" data-sort="${x.key}" title="Sort by this column">${x.head}${PJ_SORT.key===x.key?(PJ_SORT.dir>0?" ▲":" ▼"):""}</th>`).join("");
     const body = sorted().map(r=>`<tr><td><a href="#project/${D.fips||"04"}/${r.i.slice(2)}/${kind}">${esc(r.C.name.replace(/ County$/,""))}</a></td>${cols.map(x=>`<td class="${x.num?"n":""}" style="white-space:nowrap">${x.show(r)}</td>`).join("")}</tr>`).join("");
-    const az = `<tr style="font-weight:700;border-top:2px solid var(--rule)"><td>${esc(D.name)}</td>${cols.map(x=>`<td class="n">${x.key==="units" ? (kind==="status"?"":"+")+fmt0(r50(total)) : ""}</td>`).join("")}</tr>`;
+    const az = `<tr style="font-weight:700;border-top:2px solid var(--rule)"><td>${esc(D.name)}</td>${cols.map(x=>`<td class="n">${x.key==="units" ? (kind==="status"?"":"+")+fmt0(kind==="parking"?total:r50(total)) : ""}</td>`).join("")}</tr>`;
     document.getElementById("pj-all").innerHTML = `<table><thead><tr><th>${per}</th>${head}</tr></thead><tbody>${body}${az}</tbody></table>`;
     document.querySelectorAll("#pj-all th[data-sort]").forEach(th => th.onclick = () => {
       PJ_SORT = PJ_SORT.key===th.dataset.sort ? {key: th.dataset.sort, dir: -PJ_SORT.dir} : {key: th.dataset.sort, dir: -1}; draw(); });
   };
   document.getElementById("pj-body").innerHTML = `<section><div class="card"><div class="kicker">${esc(D.name)}, all counties</div><h2 style="margin:4px 0 10px">${title}</h2>
     <div class="tablewrap" id="pj-all"></div>
-    <p class="foot">Each county's typical project, as on its own Pro Forma (click a county's name to open it); click a column's heading to sort by it.${kind==="status"||kind==="fee" ? ` Fees are the challenge's ${money(fee)} a unit${kind==="fee"?`, cut by ${Math.round(ST.fee.cut*100)}%`:""}.` : " Before fees: the model's test leaves fees out."} The model has no statewide typical project, since it never averages projects across counties, so the ${esc(D.name)} row adds only the units: ${kind==="status" ? "the housing units the baseline expects" : "the reform's added units"}, the state's result on Home and in the Simulator.</p></div></section>`;
+    <p class="foot">Each county's typical project, as on its own Pro Forma (click a county's name to open it); click a column's heading to sort by it.${kind==="status"||kind==="fee" ? ` Fees are the challenge's ${money(fee)} a unit${kind==="fee"?`, cut by ${Math.round(ST.fee.cut*100)}%`:""}.` : kind==="parking" ? "" : " Before fees: the model's test leaves fees out."} The model has no statewide typical project, since it never averages projects across counties, so the ${esc(D.name)} row adds only the units: ${kind==="status" ? "the housing units the baseline expects" : "the reform's added units"}${kind==="parking" ? "" : ", the state's result on Home and in the Simulator"}.${kind==="parking" && ST.parking && ST.parking.coverage ? ` Only counties where the model has read a city's parking code have a result; they hold ${Math.round(ST.parking.coverage.units/ST.parking.coverage.state_units*100)}% of the housing units the baseline expects in buildings of two or more units (notebook 34). Every input central; the range takes every input's low or high value at once.` : ""}</p></div></section>`;
   draw();
 }
