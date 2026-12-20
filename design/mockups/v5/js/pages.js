@@ -191,10 +191,10 @@ RENDER.audit_sub = function(sub){ if(sub==="terner") setTimeout(()=>{ const e=do
 RENDER.about = function(){
   document.getElementById("tab-about").innerHTML = `<div class="wrap">
   <section><div class="kicker">About</div><h1>Who built this, and how to check it</h1></section>
-  <section><h2>The team</h2><p class="sub">Each team member writes their own line before submission.</p>
-    <div class="grid cols3">${[["Lead developer and analyst","Builds the model, data pipeline and dashboard."],["Team member","Policy research and review."],["Team member","Policy research and review."]]
-      .map(([r,d])=>`<div class="card person"><div class="avatar">?</div><div><b>[Name]</b><div class="sub" style="margin:0">${r}</div><div style="font-size:13px">${d}</div></div></div>`).join("")}</div></section>
-  <section><h2>The challenge</h2><p>HousingCast is an entry in the <b>Housing Data and Technology Innovation Challenge</b>. Submissions are due December 16, 2026. The challenge asks for open tools that estimate how state housing reforms would change housing production over five years, aggregated to the state.</p>
+  <section><h2>The team</h2>
+    <div class="grid cols2">${[["JC","Jacob Colombo","Lead developer and analyst","Builds the model, data pipeline and dashboard."],["JN","Jack Noble","Co-author","Policy research and review."]]
+      .map(([i,n,r,d])=>`<div class="card person"><div class="avatar">${i}</div><div><b>${n}</b><div class="sub" style="margin:0">${r}</div><div style="font-size:13px">${d}</div></div></div>`).join("")}</div></section>
+  <section><h2>The challenge</h2><p>HousingCast is an entry in the <b>Housing Data and Technology Innovation Challenge</b>. Submissions are due December 21, 2026. The challenge asks for open tools that estimate how state housing reforms would change housing production over five years, aggregated to the state.</p>
     <p>It asks for a baseline and at least three of five benchmark reforms. HousingCast models these three, in the challenge's own words:</p>${scenarioList()}</section>
   <section id="about-real"><h2>What's real in this tool</h2><div class="grid cols2">
     <div class="card"><h3>From data or the tested model</h3><ul><li>State and county boundaries (Census, via us-atlas); city locations (Census Gazetteer)</li><li>Census permits by place, county and state, 2010-2025, for every state</li><li>Homes, values and populations (ACS 2020-2024)</li><li>The baseline, its method, range and history check (<code>src/housing_model/baseline.py</code>)</li><li>Land prices (FHFA), new-home prices (Survey of Construction) and lenders' values (HMDA)</li><li>Every assumption's value and range (<code>config/parameters.yaml</code>)</li><li>The evidence: report figures, California's and Seattle's permits, Mesa's and Tempe's ADUs</li></ul></div>
