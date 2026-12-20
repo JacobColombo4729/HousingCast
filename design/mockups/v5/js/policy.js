@@ -134,8 +134,8 @@ const POLICY = (function(){
   /** Draw the three reform cards, each with "Adjust the reform". */
   function drawCards(){
     const el=document.getElementById("policies");
-    el.innerHTML = DIALS.KEYS.map(k=>`<div class="policy" role="button" tabindex="0" style="--pc:var(${INFO[k].color});cursor:default" aria-pressed="${selected.includes(k)}" data-p="${k}">
-      <span class="tick" style="cursor:pointer" title="Show on the chart">${selected.includes(k)?"✓":""}</span><div class="pn">${esc(longName(k))}</div><div class="pd">${INFO[k].desc}</div>
+    el.innerHTML = DIALS.KEYS.map(k=>`<div class="policy${selected.includes(k)?" on":""}" style="--pc:var(${INFO[k].color});cursor:default" data-p="${k}">
+      <button type="button" class="tick" aria-pressed="${selected.includes(k)}" aria-label="Show ${esc(longName(k))} on the chart" title="Show on the chart">${selected.includes(k)?"✓":""}</button><div class="pn">${esc(longName(k))}</div><div class="pd">${INFO[k].desc}</div>
       <div class="pv" id="pv-${k}"></div><div class="pr" id="prr-${k}"></div><div class="pr" id="pdef-${k}"></div><div class="pr pm" id="pm-${k}"></div>
       <details class="estdrop" data-k="${k}"><summary>Adjust the reform</summary><div class="sliders" style="margin-top:10px">${reformDials(k).map(d=>dial(k,d,false)).join("")}</div>
         <button class="btn ghost small" data-reset-law="${k}" style="margin-top:10px">Reset to the challenge's scenario</button></details></div>`).join("");
@@ -146,7 +146,7 @@ const POLICY = (function(){
       const k=card.dataset.p;
       if(selected.includes(k)){ if(selected.length>1){ selected=selected.filter(x=>x!==k); if(active===k) active=selected[0]; } }
       else { selected=DIALS.KEYS.filter(x=>selected.includes(x)||x===k); active=k; }
-      el.querySelectorAll(".policy").forEach(c=>{ const on=selected.includes(c.dataset.p); c.setAttribute("aria-pressed",on); c.querySelector(".tick").textContent=on?"✓":""; });
+      el.querySelectorAll(".policy").forEach(c=>{ const on=selected.includes(c.dataset.p), t=c.querySelector(".tick"); c.classList.toggle("on",on); t.setAttribute("aria-pressed",on); t.textContent=on?"✓":""; });
       drawAdjust(); updateNumbers(true); }));
   }
   /** Set every slider and value label of reform k to its settings (after a reset). */
@@ -311,7 +311,7 @@ const POLICY = (function(){
     <h2>Any state's forecast, from national data down to the county</h2>
     <p class="sub" style="margin-top:-6px">Inspired by the Terner Housing Policy Simulator, built to determine the real cash value of each housing reform: Terner Labs' <a href="https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/" target="_blank" rel="noopener">Housing Policy Simulator</a> · <a href="#audit/terner">how HousingCast differs</a>.</p>
     <div class="grid cols">
-      <div class="card"><svg id="ex-usmap" viewBox="0 0 975 610" role="img" aria-label="United States map; states with a full current housing laws added are highlighted; click one to explore it"></svg><div class="legend" id="ex-uslegend"></div></div>
+      <div class="card"><svg id="ex-usmap" viewBox="0 0 975 610" role="group" aria-label="United States map; states with a full current housing laws added are highlighted; click one to explore it"></svg><div class="legend" id="ex-uslegend"></div></div>
       <div class="card" id="ex-stateinfo" aria-live="polite"></div>
     </div>
    </div>
@@ -332,7 +332,7 @@ const POLICY = (function(){
       <div class="grid cols">
         <div class="card" style="position:relative">
           <div id="maplegend" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:12px;line-height:1.4"></div>
-          <svg id="azmap" viewBox="0 0 520 560" role="img" aria-label="State map: counties shaded by housing units permitted, under the policy scenario and unit chosen above"></svg>
+          <svg id="azmap" viewBox="0 0 520 560" role="group" aria-label="State map: counties shaded by housing units permitted, under the policy scenario and unit chosen above"></svg>
           <div class="tip" id="maptip"></div>
           <p class="foot" id="maptypical" style="margin:10px 0 0"></p>
           <p class="foot" id="mapsource" style="margin:10px 0 0">Sources: Census Building Permits Survey; American Community Survey; Survey of Construction; FHFA land prices; Home Mortgage Disclosure Act records. <a href="#research/how">How we calculated these numbers</a> · <a href="#research/outliers">How we handled outliers</a> · <a href="#research/app-notebooks">Where each assumption comes from</a> · <a href="#" class="histlink" aria-controls="history">How well does this baseline forecast?</a></p>
