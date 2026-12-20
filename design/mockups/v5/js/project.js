@@ -42,7 +42,7 @@ RENDER.project_sub = function(sub){
   const S = window.SCENARIOS, [f0,c0,k0,u0] = (sub||"").split("/");
   const f = S.states[f0] && !S.states[f0].rough ? f0 : S.states["04"] ? "04" : Object.keys(S.states)[0], ST = S.states[f], D = window.STATE_DATA[f];
   const ids = Object.keys(ST.counties).filter(i=>ST.counties[i].house && ST.counties[i].house.value!=null).sort((a,b)=>ST.counties[b].single_family-ST.counties[a].single_family);
-  const all = c0 === "all", c = ids.includes(f+c0) ? f+c0 : ids.includes(c0) ? c0 : ids[0];
+  const all = c0 === "all" || !(ids.includes(f+c0) || ids.includes(c0)), c = ids.includes(f+c0) ? f+c0 : ids.includes(c0) ? c0 : ids[0];
   const kind = PJ_PROJECTS.some(([k])=>k===k0) ? k0 : "status", units = PJ_SIZES[u0] ? u0 : "all";
   document.getElementById("pj-state").value = f;
   // Grouped by metro size (D-166) when the model has it; counties with none stay in a plain list after the groups.
@@ -246,7 +246,9 @@ function pjAllCounties(ST, D, ids, kind){
     status: [col("land","Land",r=>r.C.house.land), col("construction","Construction",r=>r.C.house.construction), col("soft","Soft costs",r=>r.C.house["soft costs"]),
       col("fees","Fees",()=>fee), col("total","Total cost",r=>cost(r.C.house)+fee), col("value","Value",r=>r.C.house.value),
       col("left","Left after fees",r=>r.C.house.value-cost(r.C.house)-fee), col("units",`Units permitted, ${yrs}`,r=>r.C.baseline,r=>fmt0(r50(r.C.baseline)))],
-    fee: [col("total","Total cost, current law",r=>cost(r.C.house)+fee), col("totalcut","Total cost, fee reduction",r=>cost(r.C.house)+cutFee),
+    fee: [col("land","Land",r=>r.C.house.land), col("construction","Construction",r=>r.C.house.construction), col("soft","Soft costs",r=>r.C.house["soft costs"]),
+      col("fees","Fees, current law",()=>fee), col("feescut","Fees, fee reduction",()=>cutFee),
+      col("total","Total cost, current law",r=>cost(r.C.house)+fee), col("totalcut","Total cost, fee reduction",r=>cost(r.C.house)+cutFee),
       col("value","Value",r=>r.C.house.value), col("left","Left after the reduced fees",r=>r.C.house.value-cost(r.C.house)-cutFee),
       col("units",`Added units permitted, ${yrs}`,r=>r.C.fee_homes,r=>"+"+fmt0(r50(r.C.fee_homes)))],
     adu: [col("construction","Construction",r=>r.C.adu.construction), col("soft","Soft costs",r=>r.C.adu["soft costs"]), col("total","Total cost",r=>cost(r.C.adu)),
