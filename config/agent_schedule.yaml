@@ -74,6 +74,7 @@ agents:
       - config/parameters.yaml
       - config/agent_schedule.yaml
       - design/
+      - docs/design/
       - docs/challenge-requirements/
       - docs/CHALLENGE_SPEC.md
       - docs/standards/CODE_STYLE.md
