@@ -99,7 +99,8 @@ function buildPaper(){
   // A figure drawn in a notebook and saved to figures/ whenever the notebooks run.
   const nbFig = (n, file, alt, caption) => `<figure class="fig r2-fig"><img src="figures/${file}.svg" alt="${esc(alt)}"><figcaption><b>Figure ${n}.</b> ${caption}</figcaption></figure>`;
   const figPh = (n, title, need) => `<figure class="fig ph-fig"><div class="ph-box">Figure to come</div><figcaption><b>Figure ${n}.</b> ${title} <span class="ph-inline">${need}</span></figcaption></figure>`;
-  const status = s => `<span class="sec-status st-${s}">${{done:"Drafted",part:"Partly drafted",todo:"Placeholder"}[s]}</span>`;
+  // Section status badges and their legend show only while research is still to do (GAPS, Appendix E).
+  const status = s => GAPS.length ? `<span class="sec-status st-${s}">${{done:"Drafted",part:"Partly drafted",todo:"Placeholder"}[s]}</span>` : "";
   const R = Z ? Object.fromEntries(Z.scenarios.map(s=>[s.key,s])) : {};
   const LABEL = {fee:"Fee cut by half", mid:"2-6 units per lot", adu:"An ADU on every single-family lot"};
   const counties = Z ? Object.values(Z.counties) : [];
@@ -262,7 +263,7 @@ function buildPaper(){
     <h1>The Cash Value of Housing Reform: Pro Forma Estimates for Arizona</h1>
     <p class="paper-authors">Jacob Colombo and Jack Noble · HousingCast team</p>
     <p class="paper-meta">Working paper, updated with every model rebuild. This version: ${esc(SITE.built)}, commit ${esc(SITE.commit||"")}.${GAPS.length ? ' Draft: incomplete sections are marked, and each names the research still needed (<a href="#research/app-gaps">Appendix E</a>).' : ""}</p>
-    <p class="paper-legend"><span class="sec-status st-done">Drafted</span> <span class="sec-status st-part">Partly drafted</span> <span class="sec-status st-todo">Placeholder</span> <span class="ph-tag">To complete</span> research still to do</p>
+    ${GAPS.length ? `<p class="paper-legend"><span class="sec-status st-done">Drafted</span> <span class="sec-status st-part">Partly drafted</span> <span class="sec-status st-todo">Placeholder</span> <span class="ph-tag">To complete</span> research still to do</p>` : ""}
   </header>
 
   <section id="sec-abstract" class="abstract"><h2>Abstract ${status("done")}</h2>
