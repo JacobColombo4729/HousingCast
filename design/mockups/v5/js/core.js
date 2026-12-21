@@ -196,7 +196,16 @@ const SCENARIO_HOW = {
 const scenarioAppendix = () => `<p>The challenge asks for a baseline and at least three of five benchmark scenarios. We model three of them as statewide laws. Table A1 gives each in the challenge's own words beside how the model reads it against Arizona's current law. Parking Requirement Reduction is modelled separately, for Maricopa, Pima and Pinal counties, whose cities' parking codes we read (Section 6.7). Transit-Oriented Density is not modelled (Section 8.3).</p>
   <div class="tablewrap"><table class="ptable"><caption><b>Table A1.</b> The challenge's scenarios</caption><thead><tr><th>Scenario</th><th>As the challenge states it</th><th>How we model it</th></tr></thead><tbody>${challengeScenarios().map(s => `<tr><td>${esc(s.label)}</td><td>${esc(s.challenge)}</td><td>${SCENARIO_HOW[s.key] || ""}</td></tr>`).join("")}</tbody></table></div>`;
 /** The challenge's scenarios as a bulleted list (Home, About). */
-const scenarioList = () => `<ul class="scn-list">${challengeScenarios().map(s => `<li><b>${esc(s.label)}.</b> ${esc(s.challenge)}</li>`).join("")}</ul>`;
+/** The three reforms' agreed names, numbers and colour tokens (--r1, --r2, --r3), as the Simulator and Home show them. */
+const REFORM = {fee: {n: 1, name: "Development fee reduction", tok: "r1"}, mid: {n: 2, name: "2 to 6 units per lot", tok: "r2"},
+  adu: {n: 3, name: "Accessory dwelling units (ADUs)", tok: "r3"}};
+const REFORM_ORDER = ["fee", "mid", "adu"];
+const reformLabel = k => `Reform ${REFORM[k].n} · ${REFORM[k].name}`;
+/** CSS variables for one reform's colours: --c (the hue), --cs (solid), --ci (ink), --cm2 (light map shade), --co (on navy). */
+const reformVars = k => { const t = REFORM[k].tok; return `--c:var(--${t});--cs:var(--${t}-solid);--ci:var(--${t}-ink);--ct:var(--${t}-tint);--cm2:var(--${t}-m2);--co:var(--${t}-on)`; };
+/** The challenge's scenarios, in the reforms' order, each titled "Reform N · " and its challenge name. */
+const scenarioList = () => { const S = challengeScenarios();
+  return `<ul class="scn">${REFORM_ORDER.map(k => S.find(s => s.key === k)).filter(Boolean).map(s => `<li style="${reformVars(s.key)}"><b><span class="sq"></span>Reform ${REFORM[s.key].n} · ${esc(s.label)}.</b> ${esc(s.challenge)}</li>`).join("")}</ul>`; };
 
 function paidBack(s, ST){
   const still = s.key === "fee" && ST && ST.fee ? (ST.fee.benchmark - ST.fee.benchmark * ST.fee.cut) * s.central : 0;

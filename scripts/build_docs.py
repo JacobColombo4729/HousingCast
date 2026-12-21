@@ -38,12 +38,18 @@ def blind_values():
     """The Scottsdale blind test's result, as scored from the counts (site.js; notebook 25)."""
     b = load_site().get("blind")
     if not b:
-        return {"blind_sentence": "The blind test, Scottsdale's 2025 ADU and guest-house permits predicted before anyone opened them (notebook 25), is still to be counted."}
+        return {"blind_sentence": "The blind test, Scottsdale's 2025 ADU and guest-house permits predicted before anyone opened them (notebook 25), is still to be counted.",
+                "blind_mid": "n/a", "blind_lo": "n/a", "blind_hi": "n/a", "blind_added": "n/a", "blind_where": "n/a", "blind_verdict": ""}
     where = "inside" if b["inside"] else b["side"]
     swing = "more than" if b["added"] > b["spread_high"] else "within"
     verdict = ("By its rule the test passes." if b["inside"] else
                f"By its rule the test fails; the model is not changed to fit it, and the ADU estimate may run {'high' if b['side'] == 'below' else 'low'} in cities like Scottsdale.")
-    return {"blind_sentence": (f"The blind test, Scottsdale's 2025 ADU and guest-house permits predicted before anyone on the team opened them "
+    return {"blind_mid": f"{b['middle']:.1f}", "blind_lo": f"{b['low']:.1f}", "blind_hi": f"{b['high']:.1f}",
+            "blind_added": f"{b['added']:.1f}", "blind_where": where,
+            "blind_verdict": ("By its own rule, the test passes." if b["inside"] else
+                              f"By its own rule, the test fails. We did not change the model to fit it; the result suggests the ADU estimate "
+                              f"may run {'high' if b['side'] == 'below' else 'low'} in cities like Scottsdale."),
+            "blind_sentence": (f"The blind test, Scottsdale's 2025 ADU and guest-house permits predicted before anyone on the team opened them "
                                f"(middle {b['middle']:.1f} added, 80% range {b['low']:.1f} to {b['high']:.1f}), came in {where} the range: Scottsdale added "
                                f"{b['added']:.1f}, {b['share_of_middle'] * 100:.0f}% of the middle, {swing} the 2022-2024 years' own swings "
                                f"({b['spread_low']:.1f} to +{b['spread_high']:.1f}) (`config/preregistration.yaml`, BLIND-SCOTTSDALE; notebook 25). {verdict}")}
@@ -116,11 +122,42 @@ def values():
         out[f"fee_net_{ab}"] = usd(r.get("p50", fee["net_per_extra_home"]))
         out[f"fee_forgone_{ab}"] = usd_big(fee["public_cost"])
         out[f"fee_net_lo_{ab}"], out[f"fee_net_hi_{ab}"] = usd(r.get("p10", 0)), usd(r.get("p90", 0))
+        out[f"fee_over_1m_{ab}"] = f"{sim.get('fee_net_over_1m', 0) * 100:.0f}%"
         published = {c["reference"]: c for c in sim.get("supply_checks", []) if c.get("reference")}
         for ref, name in (("R95", "wheaton"), ("R31", "saiz")):
             if ref in published:
                 out[f"{name}_net_{ab}"] = usd(published[ref]["net_per_unit"]["p50"])
                 out[f"{name}_added_{ab}"] = r50(published[ref]["added"]["p50"])
+        # Parking, also modeled where a city's parking code was read: the state's added units, as Pro Forma's state row
+        # shows them (to the unit), and the counties with a result.
+        parked = [c for c in st["counties"].values() if c.get("parking")]
+        out[f"parking_{ab}"] = f"{math.floor(sum(p['added'] for c in parked for p in c['parking']['central'].values()) + 0.5):,}"
+        names = [c["name"].replace(" County", "") for c in parked]
+        out[f"parking_where_{ab}"] = ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else (names[0] if names else "no county")
+        # Every input's one-at-a-time swing (notebook 12, section 7), as a table: added units with that input at its low
+        # and high end, every other input central.
+        reform = {"fee cut": "Development fee reduction", "2-6": "2 to 6 units per lot", "ADU": "ADUs"}
+        rows = sorted(st.get("sensitivity", []), key=lambda r: (list(reform).index(r["scenario"]), -(r["high"] - r["low"])))
+        out[f"sens_table_{ab}"] = "\n".join(["| Reform | Input (low / high) | Low end | Every input central | High end |", "| --- | --- | --- | --- | --- |"] +
+            [f"| {reform[r['scenario']]} | {r['input']} | {r50(r['low'])} | {r50(r['central'])} | {r50(r['high'])} |" for r in rows])
+        # The worked example: Maricopa County, the typical projects and their results, as the Pro Forma tab shows them.
+        mc = st["counties"].get(f"{fips}013")
+        if mc:
+            usd0 = lambda v: ("-$" if v < 0 else "$") + f"{abs(math.floor(v + 0.5)):,}"
+            for kind, p in (("house", mc["house"]), ("adu", mc["adu"]), ("duplex", mc["sizes"]["2"])):
+                for part in ("land", "construction", "soft costs", "value"):
+                    out[f"mc_{kind}_{part.split()[0]}"] = usd0(p[part])
+                out[f"mc_{kind}_total"] = usd0(p["land"] + p["construction"] + p["soft costs"])
+                out[f"mc_{kind}_margin"] = usd0(p["value"] - p["land"] - p["construction"] - p["soft costs"])
+            out["mc_baseline"] = r50(mc["baseline"])
+            out["mc_fee_homes"], out["mc_mid_homes"], out["mc_adu_homes"] = r50(mc["fee_homes"]), r50(mc["mid_homes"]), r50(mc["adu_homes"])
+            out["mc_eligible_mid"], out["mc_eligible_adu"] = r50(mc["eligible_mid"]), r50(mc["eligible_adu"])
+            out["mc_fee_price"] = usd0(mc["fee_price"])
+            out["mc_parking"] = f"{math.floor(sum(x['added'] for x in mc['parking']['central'].values()) + 0.5):,}" if mc.get("parking") else "none"
+        # The state's split of the benchmark fee into the challenge's four categories (notebook 19).
+        shares = st.get("fee", {}).get("shares", {})
+        for cat in ("impact", "building", "environmental", "planning"):
+            out[f"fee_share_{cat}_{ab}"] = f"{shares.get(cat, 0) * 100:.0f}%"
         sens = {(row["scenario"], row["input"].split(" (")[0]): row for row in st.get("sensitivity", [])}
         for (scn, name), key in ((("2-6", "uptake rate"), "uptake_mid"), (("ADU", "uptake rate"), "uptake_adu"),
                                  (("2-6", "value of new housing"), "value_mid"), (("fee cut", "supply response"), "response_fee"),
