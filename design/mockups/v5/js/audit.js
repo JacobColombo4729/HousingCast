@@ -1,8 +1,8 @@
 "use strict";
 /** @file The Audit tab's test suite: every unit test and repository check, grouped by category, with buttons to run them.
 
-   The list of tests comes from data/audit.js (scripts/audit_tests.py --save); it holds no results, so every test
-   starts as not run. When the dashboard runs from the local server (bash scripts/run.sh), the buttons ask the server
+   The list of tests comes from data/audit.js (scripts/audit_tests.py --save); it holds no results. Until a test
+   runs in this server session, its latest recorded result (below) stands in, so the tab opens on the last run. When the dashboard runs from the local server (bash scripts/run.sh), the buttons ask the server
    to run the tests and each result appears as it finishes. The server keeps this session's results, so they survive a
    refresh (and a run carries on through one); starting the server again starts the tab fresh. Every run is also recorded in the results file, data/audit_results.js:
    each test's latest result, stamped with the commit and time of its run. It carries across visits, the bar at the top
@@ -30,10 +30,12 @@ const AU_LOOK = {
 /** Every test passes or fails: an older "skipped" result counts as failed. */
 const auPassFail = status => status === "passed" ? "passed" : "failed";
 
-/** Return a test's current status: running if queued in this run, else passed or failed, else "none". */
+/** Return a test's current status: running if queued in this run, else passed or failed, else "none". Until a test
+    runs in this server session, its latest recorded result (the results file) stands in, so the tab opens on the last run. */
 function auStatus(id){
   if(AUDIT_STATE.pending.has(id)) return "running";
-  const r = AUDIT_STATE.results[id];
+  const saved = !AUDIT_STATE.runs.length && window.AUDIT_RESULTS && window.AUDIT_RESULTS.results;
+  const r = AUDIT_STATE.results[id] || (saved && saved[id]);
   return r ? auPassFail(r.status) : "none";
 }
 
@@ -158,6 +160,7 @@ function auDraw(){
   const done = AUDIT_STATE.total - AUDIT_STATE.pending.size;
   const source = AUDIT_STATE.running ? `Running: ${done} of ${AUDIT_STATE.total} done.`
     : last ? `Since the server started: last run ${esc(last.started.replace("T", " "))}${last.commit ? " at commit " + esc(last.commit) : ""}.`
+    : window.AUDIT_RESULTS && window.AUDIT_RESULTS.updated ? `Showing the results file: last run ${esc(String(window.AUDIT_RESULTS.updated).replace("T", " "))} at commit ${esc(window.AUDIT_RESULTS.commit)}. Run all to check them again.`
     : "Nothing has run since the server started.";
   const how = AUDIT_STATE.live ? "The tests run on this computer through the dashboard's local server; Run all takes a few minutes, since it reruns every notebook."
     : "To run the tests, start the dashboard with <code>bash scripts/run.sh</code>; the page it opens can run them.";
