@@ -1,0 +1,178 @@
+/* HousingCast: shared components (header, nav, panels, controls, legends, tables, footer), from the redesign handoff
+   (Dec 21). Uses the tokens at the top of app.css; loaded before app.css, so a page's own rules win until it is redesigned. */
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--header-h) + 64px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs-2)/var(--lh-body) var(--font);
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.012em;line-height:var(--lh-tight);text-wrap:balance}
+p{margin:0 0 var(--s3)} p,li,dd{text-wrap:pretty}
+a{color:inherit;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent);text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+b,strong{font-weight:600}
+.wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:var(--gutter)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Type roles: five sizes, a handful of styles */
+.t-display{font-size:var(--fs-5);font-weight:650;letter-spacing:-.025em;line-height:1.05}
+.t-title-lg{font-size:var(--fs-4);font-weight:600;letter-spacing:-.018em}
+.t-title{font-size:var(--fs-3);font-weight:600;line-height:1.25}
+.label{font-size:var(--fs-1);font-weight:600;color:var(--ink-3);line-height:1.4;margin:0}
+.caption{font-size:var(--fs-1);line-height:1.5;color:var(--ink-3)}
+.step{display:flex;align-items:center;gap:var(--s3);font-size:var(--fs-1);font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:0 0 var(--s4)}
+.step .n{display:inline-grid;place-items:center;width:28px;height:28px;font-size:var(--fs-1);letter-spacing:0;background:var(--ink);color:#fff;flex:none}
+.step h2,.step h3{font:inherit;letter-spacing:inherit}
+
+/* Header and nav */
+.site{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
+.site .bar{display:flex;align-items:center;gap:var(--s6);height:var(--header-h)}
+.wordmark{font-size:19px;letter-spacing:.06em;font-stretch:125%;font-weight:400;text-decoration:none;color:var(--ink);white-space:nowrap}
+.wordmark b{font-weight:800;color:var(--brand)}
+.navwrap{margin-right:auto;min-width:0}
+.tabsnav{display:flex;gap:2px}
+.tabsnav a{position:relative;padding:var(--s2) var(--s3);font-size:var(--fs-1);font-weight:500;color:var(--ink-2);text-decoration:none;white-space:nowrap}
+.tabsnav a:hover{color:var(--ink);background:var(--bg-2)}
+.tabsnav a[aria-current="page"]{color:var(--ink);font-weight:600}
+.tabsnav a[aria-current="page"]::after{content:"";position:absolute;left:var(--s3);right:var(--s3);bottom:-13px;height:3px;background:var(--brand)}
+
+
+/* Panels */
+.panel{--pp:var(--s6);--pb:var(--s6);border:1px solid var(--line);background:#fff;padding:var(--pb) var(--pp);margin-bottom:var(--s6)}   /* --pp/--pb: the padding, so inner rules can run to the panel's edges */
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s4);flex-wrap:wrap;margin-bottom:var(--s4)}
+.panel-head p{margin:var(--s1) 0 0;color:var(--ink-3)}
+
+/* "Showing" tag: says which reform a region follows */
+.tag{display:inline-flex;align-items:center;gap:var(--s2);font-size:var(--fs-1);font-weight:600;color:var(--rc-ink);white-space:nowrap}
+.tag::before{content:"";width:10px;height:10px;background:var(--rc);flex:none}
+.tag.neutral{color:var(--ink-2)} .tag.neutral::before{background:var(--ink-3)}
+
+/* Segmented controls */
+.ctl{display:flex;align-items:center;gap:var(--s3);min-width:0}
+.ctl.stack{flex-direction:column;align-items:flex-start;gap:var(--s2)}
+.seg{display:inline-flex;gap:0;border:1px solid var(--line-2);background:#fff}
+.seg button{border:0;border-right:1px solid var(--line);background:transparent;padding:7px 12px;font-size:var(--fs-1);font-weight:500;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button:hover{color:var(--ink);background:var(--bg-2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:600}
+.seg.reform button[aria-pressed="true"]{background:var(--rc-solid)}
+
+/* Drawers (details) */
+.more{font-size:var(--fs-1);color:var(--ink-2)}
+.more>summary{cursor:pointer;font-weight:600;color:var(--ink-2);list-style:none;display:inline-flex;align-items:center;gap:var(--s2)}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.more[open]>summary::before{transform:rotate(45deg)}
+.more>summary:hover{color:var(--ink)}
+.more .body{margin-top:var(--s3);line-height:1.55;color:var(--ink-2)}
+.more .body p{margin:0 0 var(--s2)}
+.more .body a{color:var(--ink)}
+
+/* Legends: left-aligned, square keys centred on the first line of text */
+.keys{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);font-size:var(--fs-1);line-height:1.45;color:var(--ink-2)}
+.keys>span{display:inline-flex;align-items:flex-start;gap:var(--s2)}
+.keys>span.full{flex-basis:100%}
+.keys i,.keys svg{width:12px;height:12px;flex:none;margin-top:4px}
+.keys i.line{height:3px;width:18px;margin-top:8px}
+.keys i.dash{height:0;width:18px;border-top:2px dashed var(--ink-3);margin-top:9px}
+
+/* Buttons, badges */
+.btn{display:inline-flex;align-items:center;gap:var(--s2);height:40px;padding:0 var(--s4);border:1px solid var(--line-2);background:#fff;font-size:var(--fs-1);font-weight:600;color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink-3)}
+.badge{display:inline-block;font-size:var(--fs-1);font-weight:600;padding:2px 8px;background:var(--bg-2);color:var(--ink-2)}
+.badge.most{background:var(--rc-tint);color:var(--rc-ink)}
+
+/* Sliders (drawn at the app's values) */
+.sliders{columns:3 280px;column-gap:var(--s7)}
+.sliders.two{columns:2 280px}
+.sl{display:flex;flex-direction:column;break-inside:avoid;padding:var(--s4) 0 var(--s5);border-top:1px solid var(--line)}
+.sl .top{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s3)}
+.sl .lab{font-weight:500;line-height:1.35}
+.sl .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sl .v{font-size:var(--fs-3);font-weight:700;color:var(--rc-ink);white-space:nowrap;line-height:1.2}
+/* Sliders: a native range input drawn as a 4px track, filled to the value in the reform color, with a round thumb */
+.sl input[type="range"]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:22px;margin:var(--s3) 0 var(--s1);background:transparent;cursor:pointer;--p:50%}
+.sl input[type="range"]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--rc) var(--p),var(--track,var(--line)) var(--p))}
+.sl input[type="range"]::-moz-range-track{height:4px;background:var(--track,var(--line))}
+.sl input[type="range"]::-moz-range-progress{height:4px;background:var(--rc)}
+.sl input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:#fff;border:3px solid var(--rc)}
+.sl input[type="range"]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--rc)}
+.sl input[type="range"]:focus-visible{outline:2px solid var(--rc);outline-offset:4px}
+.track{position:relative;height:4px;background:var(--line);margin:var(--s4) 0 var(--s2)}
+.track .fill{position:absolute;inset:0 auto 0 0;background:var(--rc)}
+.track .thumb{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--rc);transform:translate(-50%,-50%)}
+.sl .ends{display:flex;justify-content:space-between;font-size:var(--fs-1);color:var(--ink-3)}
+.sl .extra{font-size:var(--fs-1);line-height:1.5;color:var(--ink-3);margin-top:var(--s2)}
+
+/* Tables */
+.tabs{display:flex;gap:var(--s5);border-bottom:1px solid var(--line);margin-bottom:var(--s5)}
+.panel .tabs{margin-inline:calc(-1 * var(--pp));padding-inline:var(--pp)}   /* the tab row's rule meets the panel's edges */
+.tabs button{border:0;background:none;padding:var(--s2) 0 var(--s3);font-size:var(--fs-2);font-weight:600;color:var(--ink-3);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--brand)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.data{border-collapse:separate;border-spacing:0;width:100%;font-size:var(--fs-2)}
+table.data th{font-size:var(--fs-1);font-weight:600;color:var(--ink-3);text-align:left;vertical-align:bottom;padding:var(--s3) var(--s4);border-bottom:2px solid var(--ink);line-height:1.35;background:#fff}
+table.data td{padding:13px var(--s4);border-bottom:1px solid var(--line);vertical-align:top}
+table.data thead tr:first-child th{border-top:1px solid var(--line)}   /* a top edge, so the column rules start on a line */
+table.data .n{text-align:left;white-space:nowrap}
+/* Every column left-aligned, with a faint rule between columns (Jack, Dec 21). The rule is an inset shadow, so it
+   stops at each cell's bottom border: the black header line and the row lines run unbroken across it. */
+table.data :is(th,td)+:is(th,td){box-shadow:inset 1px 0 0 var(--line)}
+table.data tbody tr:hover td{background:var(--bg-2)}
+table.data th .rk{display:block;color:var(--c-ink,var(--ink-2))}
+table.data th .rk::before{content:"";display:inline-block;width:10px;height:10px;background:var(--c);margin-right:6px;vertical-align:-1px}
+table.data th .rn{display:block;font-weight:500;color:var(--ink-2);margin-top:2px;white-space:nowrap}
+table.data th .ru{display:block;font-weight:400;color:var(--ink-3)}
+table.data td.on,table.data th.on{background:var(--rc-tint)}
+table.data tbody tr:hover td.on{background:color-mix(in srgb,var(--rc-tint) 70%,var(--rc-line))}
+table.data th.on{box-shadow:inset 1px 0 0 var(--line),inset 0 3px 0 var(--rc)}
+table.data td.first{font-weight:500}
+table.data .muted{color:var(--ink-3)}
+.tablefoot{display:flex;justify-content:flex-start;margin-top:var(--s4)}
+/* A table that fills its panel runs to the panel's edges (class "flush" on its .tablewrap), so its lines meet the panel's
+   border; its first and last cells keep the panel's inset. --fl/--fr: other insets where a column rule stops it. */
+.tablewrap.flush{margin-inline:calc(-1 * var(--fl,var(--pp))) calc(-1 * var(--fr,var(--pp)))}
+.tablewrap.flush>table.data :is(th,td):first-child{padding-left:var(--fl,var(--pp))}
+.tablewrap.flush>table.data :is(th,td):last-child{padding-right:var(--fr,var(--pp))}
+.scrollhint{display:none;font-size:var(--fs-1);color:var(--ink-3);margin:0 0 var(--s2)}
+
+/* Footer */
+.foot-site{border-top:1px solid var(--line);padding-block:var(--s5);font-size:var(--fs-1);color:var(--ink-3)}
+
+
+/* Tablets and phones: the menu moves under the wordmark and scrolls sideways; the header stops being sticky */
+@media (max-width:1000px){
+  :root{--header-h:auto}
+  .site{position:static}
+  .site .bar{flex-wrap:wrap;height:auto;gap:0;padding-block:var(--s3) 0}
+  .navwrap{position:relative;order:3;width:calc(100% + 2 * var(--gutter));margin:var(--s2) calc(-1 * var(--gutter)) 0}
+  .tabsnav{overflow-x:auto;scrollbar-width:none;padding:0 var(--gutter);margin:0;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fadeL,0px),#000 calc(100% - 44px),transparent);
+            mask-image:linear-gradient(90deg,transparent 0,#000 var(--fadeL,0px),#000 calc(100% - 44px),transparent)}
+  .tabsnav::-webkit-scrollbar{display:none}
+  .tabsnav.at-end{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fadeL,0px));mask-image:linear-gradient(90deg,transparent 0,#000 var(--fadeL,0px))}
+  .tabsnav a{padding:var(--s2) var(--s3) var(--s3)}
+  .tabsnav a[aria-current="page"]::after{bottom:0}
+  .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+}
+
+/* Phones */
+@media (max-width:760px){
+  .panel{--pp:var(--s4);--pb:var(--s5)}
+  .ctl{flex-direction:column;align-items:flex-start;gap:6px}
+  .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .sliders,.sliders.two{columns:1}
+  table.data th,table.data td{padding:10px 12px}
+  table.data th:first-child,table.data td:first-child{position:sticky;left:0;background:#fff;z-index:1;box-shadow:1px 0 0 var(--line)}
+  .scrollhint{display:block}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* The navy band: the Simulator's control-panel style, used for one section on a page */
+.band{background:var(--brand);color:var(--on-brand);position:relative}
+.band::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:32px 32px}
+.band>.wrap{position:relative}
+.band .label,.band .caption{color:var(--on-brand-2)}
+.band a{color:var(--on-brand)}
