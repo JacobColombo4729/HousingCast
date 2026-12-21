@@ -51,23 +51,26 @@ const POLICY = (function(){
   const nameOf = f => (US_LIST.find(s=>s.fips===f)||{name:f}).name;
   // year FIVE (0) shows the five forecast years together; the default, since one year differs little from the next.
   const FIVE = 0;
-  let year=FIVE, selCounty=null, mapScn="adu", mapUnit="percent";
-  let metroSel="all";   // the metro-size filter (D-166): "all", "large", "smaller" or "rural"   // opens on ADUs, "Change vs. Baseline" (Jacob, 2026-11-22); later picks persist
+  let year=FIVE, selCounty=null, mapScn="mid", mapUnit="percent";
+  let metroSel="all";   // the metro-size filter (D-166): "all", "large", "smaller" or "rural"   // opens on ADUs, "Change vs. baseline" (Jacob, 2026-11-22); later picks persist
   const yLab = y => y===FIVE ? `${O}-${END}` : String(y);
   const isF = y => y===FIVE || y>=O;
   const st = () => M.st;
   /** The model's results for county c of the state shown (added units by reform), or null. */
   const modelCounty = c => { const S = window.SCENARIOS && window.SCENARIOS.states[st().fips]; return S ? S.counties[st().fips+c] || null : null; };
-  const REFORMS = [["fee_homes","Fee cut","--c-fees"],["mid_homes","2-6 units","--c-mmh"],["adu_homes","ADUs","--c-adu"]];
+  const REFORMS = [["fee_homes","Reform 1 · Development fee reduction","--c-fees"],["mid_homes","Reform 2 · 2 to 6 units per lot","--c-mmh"],["adu_homes","Reform 3 · Accessory dwelling units (ADUs)","--c-adu"]];
 
   // --- Reforms: cards, chart and dials (DIALS, dials.js), starting at the challenge's scenario ---
   const S_ = () => window.SCENARIOS, stateResults = () => S_() && S_().states[st().fips], A_ = () => S_().assumptions;
+  // The agreed names and order (redesign, Dec 21): headings, legends, chips and cards use label(k); sentences use inline(k).
   const INFO = {
-    fee: {name:"Fee cut", color:"--c-fees", desc:"Cuts development fees on every new housing unit."},
-    mid: {name:"2-6 units", color:"--c-mmh", desc:"Allows 2 to 6 units on lots now limited to one house, up to three stories."},
-    adu: {name:"ADUs", color:"--c-adu", desc:"Allows an ADU on every lot with a house; no extra parking required."}};
-  const longName = k => (stateResults().scenarios.find(x=>x.key===k)||{label:INFO[k].name}).label;
-  let settings = {}, defaultsNow = {}, RES = {}, selected = ["adu"], active = "adu", chartMode = "added", showBracket = true;
+    fee: {n:1, name:"Reform 1", title:"Development fee reduction", inline:"development fee reduction", tok:"r1", color:"--c-fees", desc:"Cuts development fees on every new housing unit."},
+    mid: {n:2, name:"Reform 2", title:"2 to 6 units per lot", inline:"2 to 6 units per lot", tok:"r2", color:"--c-mmh", desc:"Missing middle: allows 2 to 6 units on lots now limited to one house, up to three stories."},
+    adu: {n:3, name:"Reform 3", title:"Accessory dwelling units (ADUs)", inline:"ADUs", tok:"r3", color:"--c-adu", desc:"Allows a second, smaller home (an ADU) on every lot with a house; no extra parking required."}};
+  const label = k => `Reform ${INFO[k].n} · ${INFO[k].title}`;
+  const inline = k => `Reform ${INFO[k].n} (${INFO[k].inline})`;
+  const longName = k => label(k);
+  let settings = {}, defaultsNow = {}, RES = {}, selected = ["mid"], active = "mid", chartMode = "added", showBracket = true;
   const pct = v => Math.round(v*100)+"%";
   /** What the law does: the dials inside each reform card ("Adjust the reform"). */
   const REFORM_DIALS = {
@@ -118,42 +121,52 @@ const POLICY = (function(){
   const countyValue = (c,k) => { const key={fee_homes:"fee",mid_homes:"mid",adu_homes:"adu"}[k]; return RES[key] ? RES[key].counties[st().fips+c] : null; };
   /** One dial's HTML: label, badge, value, slider and its ends. */
   const dial = (k, d, est) => `<div class="sl"><label for="dl-${k}-${d.k}"><span>${d.label}${est?({obs:'<span class="badge b-obs">Observed</span>',est:'<span class="badge b-est">Estimated</span>',ass:'<span class="badge b-ass">Assumed</span>'})[d.badge||"est"]:""}</span><span class="val" data-v="${k}-${d.k}">${d.show(settings[k][d.k])}</span></label>
-    <input type="range" id="dl-${k}-${d.k}" data-r="${k}" data-k="${d.k}" min="${d.min}" max="${d.max}" step="${d.step}" value="${settings[k][d.k]}"><div class="note"><span>${d.note[0]}</span><span>${d.note[1]}</span></div>${d.extra?`<div class="note" style="display:block;margin-top:2px" data-x="${k}-${d.k}">${d.extra(settings[k][d.k])}</div>`:""}</div>`;
+    <input type="range" id="dl-${k}-${d.k}" data-r="${k}" data-k="${d.k}" min="${d.min}" max="${d.max}" step="${d.step}" value="${settings[k][d.k]}" style="--p:${fillP(settings[k][d.k],d)}"><div class="note"><span>${d.note[0]}</span><span>${d.note[1]}</span></div>${d.extra?`<div class="note" style="display:block;margin-top:2px" data-x="${k}-${d.k}">${d.extra(settings[k][d.k])}</div>`:""}</div>`;
+  /** Where a slider's value sits along its track, for the filled part (base.css). */
+  const fillP = (v,d) => (Math.max(0,Math.min(1,(v-d.min)/(d.max-d.min)))*100).toFixed(1)+"%";
   /** Wire every slider inside el to its reform's settings. */
   function wireDials(el){
     el.querySelectorAll("input[type=range][data-r]").forEach(inp=>inp.addEventListener("input",()=>{
       const k=inp.dataset.r, d=allDials(k).find(x=>x.k===inp.dataset.k), v=+inp.value;
       settings[k][d.k]=v; document.querySelectorAll(`#tab-policy [data-v="${k}-${d.k}"]`).forEach(e=>e.textContent=d.show(v));
       if(d.extra) document.querySelectorAll(`#tab-policy [data-x="${k}-${d.k}"]`).forEach(e=>e.textContent=d.extra(v));
-      document.querySelectorAll(`#tab-policy input[data-r="${k}"][data-k="${d.k}"]`).forEach(o=>{ if(o!==inp) o.value=v; });
+      document.querySelectorAll(`#tab-policy input[data-r="${k}"][data-k="${d.k}"]`).forEach(o=>{ if(o!==inp) o.value=v; o.style.setProperty("--p", fillP(v,d)); });
       compute(k); schedule(); }));
   }
   let pending=false;
   function schedule(){ if(pending) return; pending=true; requestAnimationFrame(()=>{ pending=false; updateNumbers(false); }); }
 
-  /** Draw the three reform cards, each with "Adjust the reform". */
+  /** Draw the three reform cards (a radio group) and the "Adjust" drawer with the chosen reform's law sliders. */
   function drawCards(){
-    const el=document.getElementById("policies");
-    el.innerHTML = DIALS.KEYS.map(k=>`<div class="policy${selected.includes(k)?" on":""}" style="--pc:var(${INFO[k].color});cursor:default" data-p="${k}">
-      <button type="button" class="tick" aria-pressed="${selected.includes(k)}" aria-label="Show ${esc(longName(k))} on the map and chart" title="Show on the map and chart">${selected.includes(k)?"✓":""}</button><div class="pn">${esc(longName(k))}</div><div class="pd">${INFO[k].desc}</div>
-      <div class="pv" id="pv-${k}"></div><div class="pr" id="prr-${k}"></div><div class="pr" id="pdef-${k}"></div><div class="pr pm" id="pm-${k}"></div>
-      <details class="estdrop" data-k="${k}"><summary>Adjust the reform</summary><div class="sliders" style="margin-top:10px">${reformDials(k).map(d=>dial(k,d,false)).join("")}</div>
-        <button class="btn ghost small" data-reset-law="${k}" style="margin-top:10px">Reset to the challenge's scenario</button></details></div>`).join("");
-    wireDials(el);
-    el.querySelectorAll("[data-reset-law]").forEach(b=>b.onclick=()=>{ const k=b.dataset.resetLaw; reformDials(k).forEach(d=>settings[k][d.k]=defaultsNow[k][d.k]); compute(k); syncDials(k); updateNumbers(true); });
-    el.querySelectorAll(".policy").forEach(card=>card.addEventListener("click",e=>{
-      if(e.target.closest("details")) return;
-      const k=card.dataset.p;
+    const el=document.getElementById("policies"), nb=t=>t.replace("Development fee","Development&nbsp;fee").replace("units (ADUs)","units&nbsp;(ADUs)");
+    el.innerHTML = DIALS.KEYS.map(k=>`<button type="button" class="rcard" role="radio" aria-checked="false" data-k="${k}" data-p="${k}">
+      <span class="radio" aria-hidden="true"></span>
+      <span class="rtext"><span class="rlab">Reform ${INFO[k].n}<span class="rstate"> · Showing below ↓</span></span><span class="rname">${nb(INFO[k].title)}</span><span class="rdesc">${INFO[k].desc}</span></span>
+      <span class="rnum"><b id="pv-${k}"></b><small id="prr-${k}"></small><small class="rg" id="prg-${k}"></small><small id="pdef-${k}"></small><small id="pm-${k}"></small></span></button>`).join("");
+    el.querySelectorAll(".rcard").forEach(card=>card.addEventListener("click",()=>{
+      const k=card.dataset.k;
       // One reform at a time; with "Compare all three" ticked, all stay on the chart and the card picks the one followed.
       if(!document.getElementById("compareall").checked) selected=[k];
-      active=k;
-      syncCards(); setMapScn(active); drawAdjust(); updateNumbers(true); }));
-    syncCards();
+      setActive(k);
+      syncCards(); drawLaw(); setMapScn(active); drawAdjust(); updateNumbers(true); }));
+    syncCards(); drawLaw();
   }
-  /** Tick the cards shown, and the "Compare all three" box when all are. */
+  /** The chosen reform: its color on the page (--rc*), the showing bar and the panels' tags. */
+  function setActive(k){ active=k; const tp=document.getElementById("tab-policy"), t=INFO[k].tok;
+    ["","-solid","-ink","-tint","-line"].forEach(x=>tp.style.setProperty("--rc"+x, `var(--${t}${x})`));
+    const rn=document.getElementById("show-rn"); if(rn) rn.textContent = selected.length>1 ? "All 3 reforms" : label(k);
+    document.querySelectorAll("#tab-policy .tag[data-showing]").forEach(e=>{ e.classList.remove("neutral"); e.textContent = selected.length>1 ? "All 3 reforms" : label(k); }); }
+  /** "Adjust": the chosen reform's law sliders, in one drawer under the cards. */
+  function drawLaw(){ const box=document.getElementById("lawsliders"); if(!box) return;
+    document.getElementById("adjustlaw-sum").textContent = `Adjust ${inline(active)}: what the law does`;
+    box.innerHTML = reformDials(active).map(d=>dial(active,d,false)).join("");
+    wireDials(box);
+    document.getElementById("resetlaw").onclick=()=>{ reformDials(active).forEach(d=>settings[active][d.k]=defaultsNow[active][d.k]); compute(active); syncDials(active); updateNumbers(true); }; }
+  /** Check the chosen card, and the "Compare all three" box when all are shown. */
   function syncCards(){
-    document.querySelectorAll("#policies .policy").forEach(c=>{ const on=selected.includes(c.dataset.p), t=c.querySelector(".tick"); c.classList.toggle("on",on); t.setAttribute("aria-pressed",on); t.textContent=on?"✓":""; });
+    document.querySelectorAll("#policies .rcard").forEach(c=>c.setAttribute("aria-checked", c.dataset.k===active));
     const cb=document.getElementById("compareall"); if(cb) cb.checked = selected.length===DIALS.KEYS.length;
+    setActive(active);
   }
   /** The map follows the reform card last picked (the cards are the page's one reform picker). */
   let syncUnits = ()=>{};
@@ -162,16 +175,17 @@ const POLICY = (function(){
   /** Show one of the two tables below the chart. */
   function simTab(id){ document.querySelectorAll("#simtabs [data-tab]").forEach(b=>{ const on=b.dataset.tab===id; b.setAttribute("aria-selected",on); document.getElementById(b.dataset.tab).hidden=!on; }); }
   /** Set every slider and value label of reform k to its settings (after a reset). */
-  function syncDials(k){ allDials(k).forEach(d=>{ document.querySelectorAll(`#tab-policy input[data-r="${k}"][data-k="${d.k}"]`).forEach(i=>i.value=settings[k][d.k]);
+  function syncDials(k){ allDials(k).forEach(d=>{ document.querySelectorAll(`#tab-policy input[data-r="${k}"][data-k="${d.k}"]`).forEach(i=>{ i.value=settings[k][d.k]; i.style.setProperty("--p", fillP(settings[k][d.k],d)); });
     document.querySelectorAll(`#tab-policy [data-v="${k}-${d.k}"]`).forEach(e=>e.textContent=d.show(settings[k][d.k]));
     if(d.extra) document.querySelectorAll(`#tab-policy [data-x="${k}-${d.k}"]`).forEach(e=>e.textContent=d.extra(settings[k][d.k])); }); }
   // Which dial each of the simulation's input names belongs to (design/export_scenarios.py, INPUT_WORDS).
   const DRIVER_DIAL = {"how much building responds to a lower cost":"response", "how much of the cut land prices absorb":"absorbed",
     "how fast homeowners build ADUs":"rate", "how fast builders use 2-6 unit lots":"rate", "how much uptake reaches in its first year":"first",
     "how many years uptake takes to build up":"fullby", "how many ADU permits are new housing units":"share_new", "soft costs":"soft"};
-  const RESULT_NAME = {adu:"the ADU result", mid:"the 2-6 unit result", fee:"the fee cut's result"};
+  const RESULT_NAME = {adu:"Reform 3's result", mid:"Reform 2's result", fee:"the fee reduction's result"};
   /** Draw "Adjust the assumptions": a tab per reform shown, our estimates for the one followed. */
   function drawAdjust(){
+    document.getElementById("tabs").hidden = selected.length<2;
     document.getElementById("tabs").innerHTML = selected.map(k=>`<button style="--pc:var(${INFO[k].color})" aria-pressed="${k===active}" data-t="${k}">${INFO[k].name}</button>`).join("");
     document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{ active=b.dataset.t; drawAdjust(); updateNumbers(false); });
     const box=document.getElementById("adjsliders"); box.style.setProperty("--pc",`var(${INFO[active].color})`);
@@ -190,16 +204,25 @@ const POLICY = (function(){
   function updateNumbers(animate){
     for(const k of DIALS.KEYS){ const v=RV(k), t=v.total, model=stateResults().scenarios.find(x=>x.key===k);
       document.getElementById("pv-"+k).textContent = "+"+fmt0(r50(t.p50));
-      document.getElementById("prr-"+k).textContent = v.group ? `added units permitted ${O}-${END} in ${METRO[metroSel].toLowerCase()} · no range for a group`
-        : `added units permitted ${O}-${END} · range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}`;
-      document.getElementById("pdef-"+k).textContent = atDefaults(k) ? "The challenge's scenario" : `The challenge's scenario: +${fmt0(r50(model.central))}`; }
+      document.getElementById("prr-"+k).innerHTML = `added units permitted,<br>${O}-${END}${v.group ? ` in ${METRO[metroSel].toLowerCase()}` : ""}`;
+      document.getElementById("prg-"+k).textContent = v.group ? "no range for a group" : `range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}`;
+      // Only once the law sliders move: the challenge's own figure, for comparison.
+      document.getElementById("pdef-"+k).textContent = atDefaults(k) ? "" : `The challenge's scenario: +${fmt0(r50(model.central))}`; }
+    setActive(active);
     drawHeadline(); updateChart(animate); drawCountyInfo(); if(cpaths && mapScn!=="status"){ scales(); drawMap(); }
     updateMetroCards(); drawMetroTable();
   }
 
   // --- Chart and headline (from mockup v4's Explore) ---
-  const W=720, Hh=420, Mg={t:18,r:20,b:30,l:62}; let CH, xs;
+  let W=720, Hh=420; const Mg={t:18,r:20,b:30,l:52}; let CH, xs;
+  /** The chart is drawn at its box's own width (redesign): its text stays 13-14px on any screen. */
+  function sizeChart(){ const box=document.getElementById("chartbox"), w=box && box.clientWidth;
+    if(w){ W=Math.max(280,w); Hh=Math.round(Math.min(440,Math.max(280,W*0.56)));
+      // Narrower than 280px the chart scales down, so its text grows to stay 13px on screen.
+      box.style.setProperty("--chart-fs", (13*W/w).toFixed(1)+"px"); }
+    d3.select("#chart").attr("viewBox",`0 0 ${W} ${Hh}`).attr("width",W).attr("height",Hh); }
   function buildChart(){
+    sizeChart();
     const chart=d3.select("#chart"); chart.selectAll("*").remove();
     CH={chart, grid:chart.append("g"), xAxis:chart.append("g").attr("class","axis").attr("transform",`translate(0,${Hh-Mg.b})`), yAxis:chart.append("g").attr("class","axis").attr("transform",`translate(${Mg.l},0)`),
       base:chart.append("g"), bracket:chart.append("path"), bands:chart.append("g"), meds:chart.append("g"), zero:chart.append("line").attr("class","base"), anno:chart.append("g"), overlay:chart.append("g"), hover:chart.append("g").attr("pointer-events","none"), ytitle:chart.append("text").attr("transform",`translate(14,${(Hh-Mg.b+Mg.t)/2}) rotate(-90)`).attr("text-anchor","middle").attr("font-size",12).style("fill","var(--ink-2)"), top:null, key:null};
@@ -257,7 +280,7 @@ const POLICY = (function(){
         CH.ghost = `The challenge's scenario: +${fmt0(r50(dl))} (your settings ${L.p50>=dl?"+":"−"}${fmt0(r50(Math.abs(L.p50-dl)))})`; }
       CH.anno.append("circle").attr("cx",xs(END)).attr("cy",y(L.p50)).attr("r",4.5).attr("fill",col);
       const lab=CH.anno.append("text").attr("class","endlab").attr("x",xs(END)-8).attr("y",y(L.p90)-24).attr("text-anchor","end").attr("font-size",13).style("fill","var(--ink)");
-      lab.append("tspan").attr("font-weight",700).text(`+${fmt0(r50(L.p50))}${cum?" in five years":" in "+END}`);
+      lab.append("tspan").attr("font-weight",700).text(`+${fmt0(r50(L.p50))}${cum?" in 5 years":" in "+END}`);
       lab.append("tspan").attr("x",xs(END)-8).attr("dy",15).style("fill","var(--ink-2)").attr("font-size",12).text(`80% range ${fmt0(r50(L.p10))} to ${fmt0(r50(L.p90))}`);
       if(CH.ghost){ lab.attr("y",y(L.p90)-39); lab.append("tspan").attr("x",xs(END)-8).attr("dy",15).style("fill","var(--ink-2)").attr("font-size",12).text(CH.ghost); }
       if(!cum){ const ys=RV(k).years.map(d=>d.p50), mx=d3.max(ys), t=ys.findIndex(v=>v>=mx*0.99);
@@ -270,14 +293,14 @@ const POLICY = (function(){
     if(brk) T(CH.bracket).attr("d",d3.area().curve(d3.curveMonotoneX).x(d=>xs(d[0])).y0(d=>y(d[1].lo)).y1(d=>y(d[1].hi))(b));
     if(keyChanged) buildOverlay();
     CH.chart.attr("aria-label", `${cum?"Added housing units, running total since "+(O-1):"Added housing units a year"}, for each reform shown, with 80% ranges`);
-    document.getElementById("chartkicker").textContent = `${total?"Total housing units permitted":"Added units permitted"}, ${grp ? METRO[metroSel]+" of "+st().name : st().name}, ${O}-${END}`;
-    document.getElementById("chartlegend").innerHTML = (total?`<span><i style="border-top:2px dashed var(--ink-2);height:0;border-radius:0"></i>${grp ? `Current law, the ${METRO[metroSel].toLowerCase()}' counties` : `Current law${st().baseline.national?", Arizona's own forecast":""}, with its range`}</span>`+(!grp && st().baseline.national?`<span><i style="border-top:2px dotted var(--data);height:0;border-radius:0"></i>National method (check)</span>`:""):"")+(y.domain()[0]>0?`<span>Axis starts at ${fmt0(y.domain()[0])}, not zero</span>`:"")+selected.map(k=>`<span><i style="background:var(${INFO[k].color})"></i>${INFO[k].name}${total?" added":""}</span>`).join("")+
+    CH.ytitle.text(""); document.getElementById("chartylab").textContent = cum ? "Added housing units, total since "+(O-1) : total ? "Total housing units permitted a year" : "Added housing units a year";
+    document.getElementById("chartlegend").innerHTML = (total?`<span><i style="border-top:2px dashed var(--ink-2);height:0;border-radius:0"></i>${grp ? `Current law, the ${METRO[metroSel].toLowerCase()}' counties` : `Current law${st().baseline.national?", Arizona's own forecast":""}, with its range`}</span>`+(!grp && st().baseline.national?`<span><i style="border-top:2px dotted var(--data);height:0;border-radius:0"></i>National method (check)</span>`:""):"")+(y.domain()[0]>0?`<span>Axis starts at ${fmt0(y.domain()[0])}, not zero</span>`:"")+selected.map(k=>`<span><i class="line" style="background:var(${INFO[k].color})"></i>${esc(label(k))}${total?" added":""}</span>`).join("")+
       (grp ? `<span>No range for a metro size: ranges are the state's</span>` : `<span><i style="background:var(--rule)"></i>Shaded: 80% range</span>`)+(CH.ghost?`<span><i style="border-top:2px dashed var(--ink-2);height:0;border-radius:0"></i>The challenge's scenario</span>`:"")+(brk?`<span><i style="border:1px dashed var(--ink-2)"></i>Package bracket</span>`:"");
   }
   const DEFPTS = {};
   function drawChartTable(pts){
     const el=document.getElementById("charttable"); if(!el) return; const cum=chartMode==="cum";
-    el.innerHTML = `<div class="tablewrap"><table><thead><tr><th>Year</th>${selected.map(k=>`<th class="n">${esc(INFO[k].name)}${cum?", total":", a year"}</th><th class="n">80% range</th>`).join("")}</tr></thead><tbody>${M.fut().map((yy,i)=>`<tr><td>${yy}</td>${selected.map(k=>{ const d=pts(k)[i+1][1]; return `<td class="n">+${fmt0(r50(d.p50))}</td><td class="n">${fmt0(r50(d.p10))} to ${fmt0(r50(d.p90))}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
+    el.innerHTML = `<div class="tablewrap"><table class="data"><thead><tr><th>Year</th>${selected.map(k=>`<th class="n">${esc(INFO[k].name)}${cum?", total":", a year"}</th><th class="n">80% range</th>`).join("")}</tr></thead><tbody>${M.fut().map((yy,i)=>`<tr><td>${yy}</td>${selected.map(k=>{ const d=pts(k)[i+1][1]; return `<td class="n">+${fmt0(r50(d.p50))}</td><td class="n">${fmt0(r50(d.p10))} to ${fmt0(r50(d.p90))}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
   }
   /** Hovering a year marks it with a thin line and a dot on each reform's line, and shows its numbers in a box beside
    *  that year (on whichever side has room), styled like the enlarged forecast chart's. */
@@ -315,20 +338,26 @@ const POLICY = (function(){
   const feeMid = net => { const sc = feeScale(); return sc && net > 0 && sc.r.p50 != null ? net * sc.r.p50 / sc.base : net; };
   const feeRange = net => { const ST = stateResults(), r = ST && ST.simulation && ST.simulation.fee_net_per_unit, f = ST && (ST.scenarios||[]).find(x=>x.key==="fee");
     if(!r || !f || !(f.net_per_extra_home > 0) || !(net > 0)) return "";
-    const k = v => "$"+fmt0(Math.round(v/1000)*1000);
-    return ` (80% range ${k(net * r.p10 / f.net_per_extra_home)} to ${k(net * r.p90 / f.net_per_extra_home)})`; };
+    return ` (80% range ${mil(net * r.p10 / f.net_per_extra_home)} to ${mil(net * r.p90 / f.net_per_extra_home)})`; };
+  /** Money as Home shows it (pages.js mil): millions with two decimals from a million up, else to the thousand. */
+  const mil = v => v>=1e6 ? "$"+(v/1e6).toFixed(2)+" million" : "$"+fmt0(Math.round(v/1000)*1000);
   const netLine = m => !m || m.net_per_extra_home==null ? "" : m.net_per_extra_home>0
-    ? ` · gives $${fmt0(Math.round(m.saving/100)*100)} to every new unit, most of which would be built anyway; about $${fmt0(Math.round(feeMid(m.net_per_extra_home)/1000)*1000)} of city fees forgone per added unit${feeRange(m.net_per_extra_home)}`
+    ? ` · gives $${fmt0(Math.round(m.saving/100)*100)} to every new unit, most of which would be built anyway; about ${mil(feeMid(m.net_per_extra_home))} of city fees forgone per added unit${feeRange(m.net_per_extra_home)}`
     : ` · pays the public back about $${fmt0(Math.round(-m.net_per_extra_home/100)*100)} per added unit`;
   function drawHeadline(){
     const base=M.stateBaseLevel(), [lo,hi]=M.stateBaseRange(), money=v=>(v<0?"−$":"$")+fmt0(Math.abs(v));
     const grp = metroSel!=="all";
-    document.getElementById("headline").innerHTML = selected.map(k=>{ const v=RV(k), t=v.total, S0=RES[k].total;
-      return `<div class="hl-row"><div class="hl-num" style="color:var(${INFO[k].color})">+${fmt0(r50(t.p50))}</div><div class="hl-txt"><b>${esc(longName(k))}</b> · ${grp ? `in ${METRO[metroSel].toLowerCase()}, ${Math.round(S0.p50>0?t.p50/S0.p50*100:0)}% of ${esc(st().name)}'s +${fmt0(r50(S0.p50))} (range ${fmt0(r50(S0.p10))} to ${fmt0(r50(S0.p90))})` : `range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}${netLine(RES[k].money)}`}</div></div>`; }).join("");
     const a=RV(active).total.p50/H;
-    if(grp){ const gb=d3.mean(M.fut(), yy=>baseFor(yy));
-      document.getElementById("context").innerHTML = `Under current law the ${METRO[metroSel].toLowerCase()} of ${esc(st().name)} (${esc(M.COUNTY_IDS.filter(c=>st().counties[c] && inMetro(c)).map(c=>st().counties[c].name).join(", "))}) permit about <b>${fmt0(r50(gb))}</b> housing units a year in ${O}-${END}, of the state's ${fmt0(r50(base))}. ${esc(longName(active))} adds about <b>${fmt0(r50(a))}</b> a year there (<b>+${gb>0?(a/gb*100).toFixed(1):"–"}%</b>). Ranges and the public's cost are the state's.`; }
-    else document.getElementById("context").innerHTML = `Under current law ${esc(st().name)} permits about <b>${fmt0(r50(base))}</b> housing units a year in ${O}-${END} (range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}). ${esc(M.recordNote())} ${esc(longName(active))} adds about <b>${fmt0(r50(a))}</b> a year (<b>+${(a/base*100).toFixed(1)}%</b>).`;
+    const context = grp ? (()=>{ const gb=d3.mean(M.fut(), yy=>baseFor(yy));
+        return `Under current law the ${METRO[metroSel].toLowerCase()} of ${esc(st().name)} (${esc(M.COUNTY_IDS.filter(c=>st().counties[c] && inMetro(c)).map(c=>st().counties[c].name).join(", "))}) permit about <b>${fmt0(r50(gb))}</b> housing units a year in ${O}-${END}, of the state's ${fmt0(r50(base))}. ${esc(inline(active))} adds about <b>${fmt0(r50(a))}</b> a year there (<b>+${gb>0?(a/gb*100).toFixed(1):"–"}%</b>). Ranges and the public's cost are the state's.`; })()
+      : `Under current law ${esc(st().name)} permits about <b>${fmt0(r50(base))}</b> housing units a year in ${O}-${END} (range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}). ${esc(M.recordNote())} ${esc(inline(active))} adds about <b>${fmt0(r50(a))}</b> a year (<b>+${(a/base*100).toFixed(1)}%</b>).`;
+    const facts = k => { const v=RV(k), t=v.total, S0=RES[k].total;
+      return grp ? `in ${METRO[metroSel].toLowerCase()}, ${Math.round(S0.p50>0?t.p50/S0.p50*100:0)}% of ${esc(st().name)}'s +${fmt0(r50(S0.p50))} (range ${fmt0(r50(S0.p10))} to ${fmt0(r50(S0.p90))})` : `range ${fmt0(r50(t.p10))} to ${fmt0(r50(t.p90))}${netLine(RES[k].money)}`; };
+    const others = selected.filter(k=>k!==active);
+    document.getElementById("headline").innerHTML = `<div class="fig"><div class="t-display num">+${fmt0(r50(RV(active).total.p50))}</div><p class="label">Added units permitted, ${grp ? METRO[metroSel]+" of "+esc(st().name) : esc(st().name)}, ${O}-${END}</p></div>
+      <div><h3 class="t-title name">${esc(label(active))}</h3><p class="facts">${facts(active).replace(/^ · /,"")}</p>
+      ${others.map(k=>`<p class="facts"><b style="color:var(--${INFO[k].tok}-ink)">${esc(label(k))}: +${fmt0(r50(RV(k).total.p50))}</b> · ${facts(k).replace(/^ · /,"")}</p>`).join("")}
+      <p class="context">${context}</p></div>`;
     const brk=selected.length>1 && showBracket && chartMode!=="total", bb=document.getElementById("bracketbox");
     document.getElementById("bracketctl").classList.toggle("hidden", selected.length<2 || chartMode==="total");
     if(brk){ const l=d3.max(selected,k=>RV(k).total.p50), h=d3.sum(selected,k=>RV(k).total.p50);
@@ -352,7 +381,7 @@ const POLICY = (function(){
     DIALS.KEYS.forEach(compute); if(!selected.includes(active)) active=selected[0];
     // National-data states carry the same tag as the five-year card, beside this section's heading.
     document.getElementById("reforms-tag").innerHTML = kind(st().fips)==="rough" ? `<span style="display:inline-block;vertical-align:middle;margin-left:8px;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:rgba(44,123,182,.12);color:#2c6fa3">Forecast, national data</span>` : "";
-    drawCards(); drawAdjust(); CH.key=null; updateNumbers(false);
+    drawCards(); drawAdjust(); buildChart(); CH.key=null; updateNumbers(false);   // the chart's box is visible now: draw it at its width
   }
 
   // --- Layout ---
@@ -363,89 +392,108 @@ const POLICY = (function(){
     const stateOpts = `<optgroup label="State and local data">${US_LIST.filter(s=>shade(s.fips)==="ready").map(opt).join("")}</optgroup>`+
       `<optgroup label="National data">${US_LIST.filter(s=>!READY.has(s.fips)).map(opt).join("")}</optgroup>`;
     document.getElementById("tab-policy").innerHTML = `
-<div class="wrap" style="padding-top:22px">
-  <section style="padding:6px 0 4px" id="ex-national">
-    <div class="kicker">Simulator</div>
-    <h2>Price a reform for any state, down to the county</h2>
-    <p class="sub" style="margin-top:-6px">Three steps: choose a state, choose a reform, then see where it adds housing units and change our assumptions. Inspired by Terner Labs' <a href="https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/" target="_blank" rel="noopener">Housing Policy Simulator</a> · <a href="#audit/terner">how HousingCast differs</a>.</p>
-    <div class="sim-step"><span class="sim-n">1</span><h3>Choose a state</h3></div>
-    <div class="card sim-statebar">
-      <label class="xb-l">State <select id="ex-state">${stateOpts}</select></label>
-      <p id="ex-statebrief"></p>
+<section class="intro wrap" id="ex-national">
+  <p class="kick">Simulator</p>
+  <h1 class="t-display">Price a reform for any state, down to the county</h1>
+  <div class="intro-side"><p class="lead">Three steps: choose a state, choose a reform, then see where it adds housing units and change our assumptions.</p>
+    <p class="meta"><span class="credit">Inspired by Terner Labs' <a href="https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/" target="_blank" rel="noopener">Housing Policy Simulator</a></span><a class="ghostlink" href="#audit/terner">How HousingCast differs</a></p></div>
+</section>
+<section class="setup" id="setup" aria-labelledby="setup-h">
+  <div class="wrap">
+    <div class="setup-head"><h2 class="t-title" id="setup-h">Your analysis</h2><p>These two choices decide what every map, chart and table below shows.</p></div>
+    <div class="setup-grid">
+      <div>
+        <div class="step"><span class="n">1</span><h3>Choose a state</h3></div>
+        <label class="select-big"><span class="sr">State</span><select id="ex-state">${stateOpts}</select></label>
+        <p class="statebrief" id="ex-statebrief"></p>
+        <details class="usmap-d" id="ex-usdetails" open><summary>All states on a map</summary>
+          <div id="ex-natstrip" class="hidden"></div>
+          <div id="ex-natfull"><figure class="usmap" style="margin-inline:0"><svg id="ex-usmap" viewBox="0 0 975 610" role="group" aria-label="United States map; states with their housing laws in the model are highlighted; click one to explore it"></svg><figcaption class="keys" id="ex-uslegend"></figcaption></figure></div></details>
+        <div class="state-actions"><button class="btn seestate" type="button" data-scroll-xbar id="seestate">See Arizona ↓</button>
+          <button type="button" class="linkbtn" id="aboutstate" aria-expanded="false" aria-controls="stateinfo-box">About Arizona's model</button></div>
+        <div class="stateinfo" id="stateinfo-box" hidden><div id="ex-stateinfo" aria-live="polite"></div></div>
+      </div>
+      <div id="reforms" class="hidden">
+        <div class="step" id="xbar"><span class="n">2</span><h3>Choose a reform <span id="reforms-tag"></span></h3></div>
+        <p class="picker-hint">Each starts at the challenge's scenario. Pick one to show it in every map, chart and table below; open "Adjust" below to change what the law does.</p>
+        <div class="picker" id="policies" role="radiogroup" aria-label="Reform"></div>
+        <label class="compare"><input type="checkbox" id="compareall"><span><b>Compare all three on the chart.</b> They are never added together: the reforms compete for the same lots, builders and lenders, so adding them would count some units twice. With two or more shown, the chart shows a rough <b>package bracket</b> instead.</span></label>
+      </div>
     </div>
-    <details class="sim-usmap" id="ex-usdetails" open><summary>All states on a map</summary>
-     <div id="ex-natstrip" class="hidden"></div>
-     <div id="ex-natfull">
-      <div class="grid cols" style="margin-top:12px">
-        <div class="card"><svg id="ex-usmap" viewBox="0 0 975 610" role="group" aria-label="United States map; states with a full current housing laws added are highlighted; click one to explore it"></svg><div class="legend" id="ex-uslegend"></div></div>
-        <div class="card" id="ex-stateinfo" aria-live="polite"></div>
-      </div>
-     </div>
-    </details>
-  </section>
-  <div id="ex-other" class="hidden"></div>
-  <div id="ex-state-page">
-    <section id="reforms" class="hidden" style="padding-top:8px">
-      <div class="sim-step" id="xbar"><span class="sim-n">2</span><h3>Choose a reform <span id="reforms-tag"></span></h3></div>
-      <p class="sub sim-sub">Each starts at the challenge's scenario. Tick a card to show it on the map and chart; open "Adjust the reform" to change what the law does. The numbers use the model's own formulas: at the challenge's settings they match the Research tab exactly.</p>
-      <div class="policies" id="policies" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
-      <label class="sim-compare"><input type="checkbox" id="compareall"> <span><b>Compare all three on the chart.</b> They are never added together: the reforms compete for the same lots, builders and lenders, so adding them would count some units twice. With two or more shown, the chart shows a rough <b>package bracket</b> instead.</span></label>
-    </section>
-    <section id="reforms-national" class="hidden"></section>
-    <section style="padding-top:8px">
-      <div class="sim-step"><span class="sim-n" id="step3n">3</span><h3 id="step3h">See where it adds units, and change our assumptions</h3></div>
-      <div class="card sim-main">
-        <div id="reforms-head" class="hidden"><div class="kicker" id="chartkicker"></div><div id="headline"></div><div class="context" id="context"></div></div>
-        <div class="sim-tools">
-          <span class="row" style="gap:6px"><span class="xb-l">Unit</span><span class="seg" role="group" aria-label="Map unit" id="map-unit"><button data-u="total" aria-pressed="false">Total</button><button data-u="net" aria-pressed="false">Net</button><button data-u="percent" aria-pressed="true" title="Housing units permitted under the reform against the baseline (each county's average of its last three Census years, held steady), as a percent">Change vs. Baseline</button><button data-u="pencil" aria-pressed="false" title="What the typical project leaves (or falls short) per unit, for the chosen reform">Does it pencil?</button><button data-u="gap" aria-pressed="false" title="How much per unit the typical project is short of paying for itself">Gap to break-even</button><button data-u="why" aria-pressed="false" title="What holds new housing back in each county: the law, the fees or the economics">Drivers</button><button data-u="status" aria-pressed="false" title="The map under current law, with no reform">Status quo</button></span></span>
-          ${metroSeg("metro-seg")}
-          <span class="row" style="gap:6px;flex-wrap:wrap"><span class="xb-l">Years</span><span class="seg" role="group" aria-label="Year shown" id="yearbtns"></span></span>
-          <select id="map-scn" hidden aria-hidden="true"><option value="status">Status quo</option><option value="adu">Accessory dwelling units</option><option value="mid">Missing middle: 2 to 6 units per lot</option><option value="fee">Development fee reduction</option></select>
-        </div>
-        <h3 id="maptitle" class="sim-maptitle"></h3>
-        <p class="foot" id="ex-originnote" style="margin-top:0"></p>
-        <div class="grid cols sim-mapgrid">
-          <div style="position:relative">
-            <div id="maplegend" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:12px;line-height:1.4"></div>
-            <svg id="azmap" viewBox="0 0 520 560" role="group" aria-label="State map: counties shaded by housing units permitted, under the reform and view chosen above"></svg>
-            <div class="tip" id="maptip"></div>
-            <p class="foot" id="maptypical" style="margin:10px 0 0"></p>
-            <p class="foot" id="mapsource" style="margin:10px 0 0">Sources: Census Building Permits Survey; American Community Survey; Survey of Construction; FHFA land prices; Home Mortgage Disclosure Act records. <a href="#research/how">How we calculated these numbers</a> · <a href="#research/outliers">How we handled outliers</a> · <a href="#research/app-notebooks">Where each assumption comes from</a> · <a href="#" class="histlink" aria-controls="history">How well does this baseline forecast?</a></p></div>
-          <div class="ty" id="thisyear" aria-live="polite"></div>
-        </div>
-      </div>
-      <div class="card hidden" id="history" style="margin-top:20px;scroll-margin-top:150px"></div>
-      <div class="card hidden" id="allsources" style="margin-top:20px;scroll-margin-top:150px"></div>
-    </section>
-    <section id="reforms-chart" class="hidden" style="padding-top:0">
-      <div class="grid cols">
-        <div class="card">
-          <div id="bracketbox"></div>
-          <label class="row" style="font-size:13px;color:var(--ink-2);margin:8px 0" id="bracketctl"><input type="checkbox" id="bracket" checked> Show package bracket</label>
-          <div class="seg" role="group" aria-label="Chart shows" id="chartmode" style="margin:6px 0 4px"><button data-cm="added" aria-pressed="true">A year</button><button data-cm="cum" aria-pressed="false">Five-year total</button></div>
-          <div class="chartwrap"><svg id="chart" viewBox="0 0 720 420" role="img" aria-label="Added units permitted per year for each reform shown, with ranges"></svg><div class="zoomtip" id="charttip" aria-live="polite" hidden></div></div>
-          <div class="legend" id="chartlegend"></div>
-          <details class="charttable" style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:var(--ink-2);padding:4px 0">Show as table</summary><div id="charttable"></div></details>
-        </div>
-        <div class="grid" style="align-content:start">
-          <div class="card"><h3>Adjust the assumptions</h3><p class="sub">Our estimates, each within the range the evidence supports</p><p class="foot" id="adjdriver" style="margin:2px 0 8px" title="Across the model's 10,000 runs, the input whose value moves this result most."></p><div class="tabs" id="tabs"></div><div class="sliders" id="adjsliders"></div><button class="btn ghost" id="resetadj" style="margin-top:14px">Reset to our estimate</button></div>
-          <div class="limits"><b>What this can't tell you:</b> which lots get built on; effects beyond five years; the effect of a package of reforms (the bracket is rough, not an estimate); how many permitted units are finished.</div>
-        </div>
-      </div>
-    </section>
-    <section style="padding-top:0">
-      <div class="card">
-        <div class="sim-tabs" role="tablist" id="simtabs"><button role="tab" aria-selected="true" data-tab="countyinfo">By county</button><button role="tab" aria-selected="false" data-tab="metrotable">By metro size</button></div>
-        <div id="countyinfo"></div>
-        <div id="metrotable" hidden></div>
-      </div>
-    </section>
+    <details class="adjust-law" id="adjustlaw"><summary><span class="dot"></span><span id="adjustlaw-sum"></span></summary>
+      <div class="inner"><p class="caption" style="margin:0 0 var(--s4)">The numbers use the model's own formulas: at the challenge's settings they match the Research tab exactly.</p><div class="sliders" id="lawsliders"></div>
+      <div style="margin-top:var(--s2)"><button type="button" class="btn ghost-light" id="resetlaw">Reset to the challenge's scenario</button></div></div></details>
   </div>
+</section>
+<div class="showing" role="status" aria-live="polite">
+  <div class="wrap">
+    <span class="label">Showing</span>
+    <span class="val"><span class="state" id="show-state"></span><span class="sep s1">·</span><span class="dot"></span><span class="rn" id="show-rn"></span></span>
+    <a class="change" href="#setup" data-to-setup>Change<span class="long"> the state or reform</span> ↑</a>
+  </div>
+</div>
+<div id="ex-other" class="hidden wrap"></div>
+<div id="ex-state-page">
+  <section id="reforms-national" class="hidden wrap"></section>
+  <section class="results wrap" id="results" aria-labelledby="step3h">
+    <div class="step"><span class="n" id="step3n">3</span><h2 id="step3h">See where it adds units, and change our assumptions</h2></div>
+    <div class="headline hidden" id="reforms-head"><div id="headline"></div></div>
+    <article class="panel" aria-labelledby="map-h">
+      <div class="panel-head"><h3 class="t-title-lg" id="map-h">Where it adds housing units</h3><span class="tag" data-showing></span></div>
+      <div class="toolbar">
+        <div class="ctl wide"><span class="label">Map view</span><span class="seg reform" role="group" aria-label="Map view" id="map-unit"><button data-u="total" aria-pressed="false">Total</button><button data-u="net" aria-pressed="false">Net</button><button data-u="percent" aria-pressed="true" title="Housing units permitted under the reform against the baseline (each county's average of its last three Census years, held steady), as a percent">Change vs. baseline</button><button data-u="pencil" aria-pressed="false" title="What the typical project leaves (or falls short) per unit, for the chosen reform">Does it pencil?</button><button data-u="gap" aria-pressed="false" title="How much per unit the typical project is short of paying for itself">Gap to break-even</button><button data-u="why" aria-pressed="false" title="What holds new housing back in each county: the law, the fees or the economics">Drivers</button><button data-u="status" aria-pressed="false" title="The map under current law, with no reform">Status quo</button></span>
+          <button type="button" class="methodbtn" id="methodbtn" aria-expanded="false" aria-controls="method"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.88 4.70 L10.45 2.12 L13.55 2.12 L14.12 4.70 L15.66 5.34 L17.89 3.92 L20.08 6.11 L18.66 8.34 L19.30 9.88 L21.88 10.45 L21.88 13.55 L19.30 14.12 L18.66 15.66 L20.08 17.89 L17.89 20.08 L15.66 18.66 L14.12 19.30 L13.55 21.88 L10.45 21.88 L9.88 19.30 L8.34 18.66 L6.11 20.08 L3.92 17.89 L5.34 15.66 L4.70 14.12 L2.12 13.55 L2.12 10.45 L4.70 9.88 L5.34 8.34 L3.92 6.11 L6.11 3.92 L8.34 5.34Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>How this forecast is made</button></div>
+        <div class="ctl">${metroSeg("metro-seg")}</div>
+        <div class="ctl"><span class="label">Years</span><span class="seg" role="group" aria-label="Year shown" id="yearbtns"></span></div>
+        <select id="map-scn" hidden aria-hidden="true"><option value="status">Status quo</option><option value="adu">ADUs</option><option value="mid">2 to 6 units per lot</option><option value="fee">Development fee reduction</option></select>
+      </div>
+      <div class="method" id="method" hidden><p id="ex-originnote"></p><p id="mapsource">Sources: Census Building Permits Survey; American Community Survey; Survey of Construction; FHFA land prices; Home Mortgage Disclosure Act records. <a href="#research/how">How we calculated these numbers</a> · <a href="#research/outliers">How we handled outliers</a> · <a href="#research/app-notebooks">Where each assumption comes from</a> · <a href="#" class="histlink" aria-controls="history">How well does this baseline forecast?</a></p></div>
+      <div class="map-grid">
+        <div class="map-main">
+          <div class="maptitle-row"><h4 class="t-title" id="maptitle"></h4></div>
+          <div class="legend" id="maplegend"></div>
+          <figure class="azmap"><svg id="azmap" viewBox="0 0 520 560" role="group" aria-label="State map: counties shaded by the view chosen above"></svg><div class="maptip" id="maptip"></div></figure>
+          <p class="typical" id="maptypical"></p>
+        </div>
+        <aside class="side ty" id="thisyear" aria-live="polite"></aside>
+      </div>
+    </article>
+    <div class="card hidden" id="history" style="margin-bottom:var(--s6);scroll-margin-top:150px"></div>
+    <div class="card hidden" id="allsources" style="margin-bottom:var(--s6);scroll-margin-top:150px"></div>
+    <div id="reforms-chart" class="hidden">
+      <article class="panel" aria-labelledby="chart-h">
+        <div class="panel-head"><h3 class="t-title-lg" id="chart-h">How it builds up, year by year</h3><span class="tag" data-showing></span></div>
+        <div class="chart-grid">
+          <div><p class="caption chart-ylab" id="chartylab"></p><div class="chartbox chartwrap" id="chartbox"><svg id="chart" role="img" aria-label="Added units permitted per year for each reform shown, with ranges"></svg><div class="zoomtip" id="charttip" aria-live="polite" hidden></div></div>
+            <div class="bracket" id="bracketbox"></div><label class="check" id="bracketctl"><input type="checkbox" id="bracket" checked> Show package bracket</label></div>
+          <div class="chart-side">
+            <div class="ctl stack"><span class="label">Chart shows</span><span class="seg" role="group" aria-label="Chart shows" id="chartmode"><button data-cm="added" aria-pressed="true">1 year</button><button data-cm="cum" aria-pressed="false">5-year total</button></span></div>
+            <div class="keys" id="chartlegend"></div>
+            <div class="limits"><b>What this can't tell you:</b> which lots get built on; effects beyond five years; the effect of a package of reforms (the bracket is rough, not an estimate); how many permitted units are finished.</div>
+            <details class="more"><summary>Show as table</summary><div class="body" id="charttable"></div></details>
+          </div>
+        </div>
+      </article>
+      <article class="panel" aria-labelledby="adj-h">
+        <div class="panel-head"><div><h3 class="t-title-lg" id="adj-h">Adjust the assumptions</h3><p>Our estimates, each within the range the evidence supports</p></div><span class="tag" data-showing></span></div>
+        <p class="driver" id="adjdriver" title="Across the model's 10,000 runs, the input whose value moves this result most."></p>
+        <div class="seg reform" role="group" aria-label="Reform followed" id="tabs" style="margin-bottom:var(--s4)"></div>
+        <div class="sliders" id="adjsliders"></div>
+        <div style="margin-top:var(--s5)"><button type="button" class="btn" id="resetadj">Reset to our estimate</button></div>
+      </article>
+    </div>
+    <article class="panel" aria-labelledby="tbl-h">
+      <div class="panel-head"><h3 class="t-title-lg" id="tbl-h">County by county</h3><span class="tag neutral">All 3 reforms, side by side</span></div>
+      <div class="tabs" role="tablist" id="simtabs"><button role="tab" aria-selected="true" data-tab="countyinfo">By county</button><button role="tab" aria-selected="false" data-tab="metrotable">By metro size</button></div>
+      <div id="countyinfo"></div>
+      <div id="metrotable" hidden></div>
+    </article>
+  </section>
 </div>`;
   }
 
   // --- Values for counties, by policy scenario and unit (cities are used in the ADU dial, not drawn) ---
-  const SCN_NAME = {status:"Status quo", adu:"Accessory dwelling units", mid:"Missing middle: 2 to 6 units per lot", fee:"Development fee reduction"};
+  const SCN_NAME = {status:"Status quo", adu:"Reform 3 (ADUs)", mid:"Reform 2 (2 to 6 units per lot)", fee:"Reform 1 (development fee reduction)"};
   /** County c in year y: housing units permitted under current law, added units permitted by the map's reform, and single-family homes. */
   function countyVals(c,y){
     if(y===FIVE){ const v=M.fut().map(yy=>countyVals(c,yy)); const sum=k=>d3.sum(v,x=>x[k]); return {base:sum("base"), added:sum("added"), total:sum("total"), sf:st().counties[c].sf_homes}; }
@@ -487,7 +535,7 @@ const POLICY = (function(){
   /** What stands in the way in county c, the law or the economics, from two tests:
       the law: does current state law block it on most single-family lots (the reform newly reaches half or more)?
       the economics: does the typical project pay for itself (room >= 0)?
-      For the fee cut, the law in question is the fee itself: does the project pay with today's fees, only with the cut, or not even then? */
+      For the fee reduction, the law in question is the fee itself: does the project pay with today's fees, only with the cut, or not even then? */
   function whyCat(c){
     const e=econ(c); if(!e || e.room==null) return "na";
     if(mapScn==="fee") return e.without>=0 ? "neither" : e.room>=0 ? "fees" : "econ";
@@ -495,7 +543,7 @@ const POLICY = (function(){
     return blocked ? (pays ? "law" : "both") : (pays ? "neither" : "econ");
   }
   const WHY = {law:["The law: state law does not yet require cities to allow it on most lots, and the typical project would pay","#2c7bb6"],
-    fees:["The fees: the typical house pays only with the fee cut","#3a9e8f"],
+    fees:["The fees: the typical house pays only with the fee reduction","#3a9e8f"],
     both:["Both: not yet required on most lots, and the typical project would not pay","#a58cc4"],
     econ:["The economics: state law already requires it on most lots, but the typical project does not pay","#e0937a"],
     neither:["Neither: required on most lots and pays; the limit is elsewhere (owners' interest, financing, or the rules below)","#c9c4b8"],
@@ -509,7 +557,7 @@ const POLICY = (function(){
   const WHY_ALL = ["econ","fees","law","both","neither","na"];
   const WHY_FOR = () => mapScn==="fee" ? ["fees","econ","neither","na"] : ["law","both","econ","neither","na"];
   /** The legend's words for category k: the fee cut's are about the cut itself. */
-  const whyLabel = k => mapScn!=="fee" ? WHY[k][0] : ({econ:"The economics: short even with the fee cut", neither:"Neither: pays with today's fees"})[k] || WHY[k][0];
+  const whyLabel = k => mapScn!=="fee" ? WHY[k][0] : ({econ:"The economics: short even with the fee reduction", neither:"Neither: pays with today's fees"})[k] || WHY[k][0];
   // --- Metro size (D-166): a filter over counties, from the USDA's 2023 Rural-Urban Continuum Codes. ---
   // The state's numbers, ranges and brief stay statewide; the selected group's part of them is shown beside
   // them, and the map greys out the other counties.
@@ -525,7 +573,7 @@ const POLICY = (function(){
   function metroShare(k){ if(!RES[k]) return null; const ids=M.COUNTY_IDS.filter(c=>st().counties[c]), v=c=>RES[k].counties[st().fips+c]||0, tot=d3.sum(ids,v);
     return tot>0 ? d3.sum(ids.filter(inMetro),v)/tot : null; }
   /** The county among ids whose typical project is their typical one under the map's reform: the middle county
-      weighted by the lots the reform newly allows (by current-law units for the fee cut), as on the Home cards. */
+      weighted by the lots the reform newly allows (by current-law units for the fee reduction), as on the Home cards. */
   function typicalCounty(ids){
     const S=stateResults(); if(!S || mapScn==="status") return null;
     const rows = ids.map(c=>{ const e=econ(c), mc=S.counties[st().fips+c]; if(!e || e.room==null || !mc) return null;
@@ -534,7 +582,7 @@ const POLICY = (function(){
     for(const r of rows){ run+=r.w; if(run>=tot/2) return {...r, weight:r.w/tot}; }
     return null; }
   /** The metro-size buttons; two sets (the bar and above the reform cards) share one state. */
-  const metroSeg = id => `<span class="row" style="gap:6px"><span class="xb-l">Metro size</span><span class="seg" role="group" aria-label="Metro size" id="${id}">${[["all","All counties"],["large","Large metros"],["smaller","Smaller metros"],["rural","Rural"]].map(([g,n])=>`<button data-m="${g}" aria-pressed="${g===metroSel}">${n}</button>`).join("")}</span></span>`;
+  const metroSeg = id => `<span class="label">Metro size</span><span class="seg" role="group" aria-label="Metro size" id="${id}">${[["all","All counties"],["large","Large metros"],["smaller","Smaller metros"],["rural","Rural"]].map(([g,n])=>`<button data-m="${g}" aria-pressed="${g===metroSel}">${n}</button>`).join("")}</span>`;
   /** Press the selected group's buttons; grey out a group the state has no county in. */
   function syncMetro(){ document.querySelectorAll("#tab-policy [data-m]").forEach(b=>{ const g=b.dataset.m, off = g!=="all" && !metroHas(g);
     b.disabled=off; b.title = off ? "No county in this state is in this group" : (METRO_TIP[g]||""); if(b.tagName==="BUTTON") b.setAttribute("aria-pressed", g===metroSel); });
@@ -555,10 +603,10 @@ const POLICY = (function(){
     const ids=M.COUNTY_IDS.filter(c=>st().counties[c]);
     const share=(k,g)=>{ const v=c=>RES[k].counties[st().fips+c]||0, tot=d3.sum(ids,v); return tot>0 ? Math.round(100*d3.sum(ids.filter(c=>metroOf(c)===g),v)/tot)+"%" : "–"; };
     const names=g=>{ const n=ids.filter(c=>metroOf(c)===g).sort((a,b)=>M.baseLevel(b)-M.baseLevel(a)).map(c=>st().counties[c].name); return n.length>5 ? `${n.length} counties` : n.join(", "); };
-    el.innerHTML = `<h3 style="margin-top:18px">By metro size</h3><p class="sub">Where each reform adds units, as set above, and whether the typical project pays. Click a row to show that group on the map.</p>
-      <div class="tablewrap"><table class="metrotab"><thead><tr><th>Metro size</th><th>Counties</th><th class="n">Units permitted today</th>${DIALS.KEYS.map(k=>`<th class="n" style="color:var(${INFO[k].color})">${INFO[k].name}: added units</th>`).join("")}<th class="n">Typical 2-6 unit building</th><th class="n">Typical ADU</th></tr></thead><tbody>
+    el.innerHTML = `<p class="sub">Where each reform adds units, as set above, and whether the typical project pays. Click a row to show that group on the map.</p>
+      <p class="scrollhint">Scroll sideways for every column →</p><div class="tablewrap flush"><table class="data metrotab"><thead><tr><th>Metro size</th><th>Counties</th><th class="n">Units permitted today</th>${DIALS.KEYS.map(k=>`<th class="n" style="--c:var(--${INFO[k].tok});--c-ink:var(--${INFO[k].tok}-ink)"><span class="rk">Reform ${INFO[k].n}</span><span class="ru">added units</span></th>`).join("")}<th class="n">Typical 2-6 unit building</th><th class="n">Typical ADU</th></tr></thead><tbody>
       ${rows.map(r=>`<tr data-m="${r.group}" tabindex="0" style="cursor:pointer"><td><b>${METRO[r.group]}</b></td><td>${esc(names(r.group))}</td><td class="n">${Math.round(r.units_share*100)}%</td>${DIALS.KEYS.map(k=>`<td class="n">${share(k,r.group)}</td>`).join("")}<td class="n">${r.mid_typical==null?"–":roomWords(r.mid_typical)}</td><td class="n">${r.adu_typical==null?"–":roomWords(r.adu_typical)}</td></tr>`).join("")}</tbody></table></div>
-      <p class="foot">Shares of every county's total. Typical: the middle county of the group, weighted by the lots the reform newly allows, at our estimates (the dials do not move these two columns). Metro size: USDA's 2023 Rural-Urban Continuum Codes.</p>`;
+      <p class="foot">Shares of every county's total. Typical: the middle county of the group, weighted by the lots the reform newly allows, at our estimates (the sliders do not move these two columns). Metro size: USDA's 2023 Rural-Urban Continuum Codes.</p>`;
     syncMetro(); }
 
   function countyYear(c,y){
@@ -583,6 +631,8 @@ const POLICY = (function(){
     const na = azmap.select("defs").append("pattern").attr("id","na-hatch").attr("patternUnits","userSpaceOnUse").attr("width",6).attr("height",6);
     na.append("rect").attr("width",6).attr("height",6).attr("fill","var(--surface)");
     na.append("path").attr("d","M0,0L6,6M6,0L0,6").attr("stroke","var(--ink-2)").attr("stroke-width",1).attr("opacity",.5);
+    // A fine edge around the state: a copy of the counties under the fills, stroked (only its outer half shows).
+    azmap.append("g").attr("class","outline").selectAll("path").data(geo.features).join("path").attr("d",path);
     cpaths = azmap.append("g").selectAll("path").data(geo.features).join("path")
       .attr("class","county").attr("d",path).attr("tabindex",0).attr("role","button").attr("aria-label",d=>`${(D.counties[cid(d)]||{name:"?"}).name} County`)
       .on("click",(e,d)=>toggleCounty(cid(d))).on("keydown",(e,d)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleCounty(cid(d)); } })
@@ -603,7 +653,7 @@ const POLICY = (function(){
   function countyTip(c){ const C=st().counties[c]; if(!C) return ""; const y=year, inF=isF(y), v=countyVals(c,y);
     let html = `<b>${C.name} County</b>, ${yLab(y)}${metroOf(c) ? ` · ${METRO[metroOf(c)].replace(/s$/,"").toLowerCase().replace("rural","rural county")}` : ""}<br>${fmt0(r50(v.base))} housing units permitted under current law${inF?" (forecast)":" (Census)"}`;
     if(mapScn!=="status") html += inF ? `<br>+${fmt0(r50(v.added))} added units permitted by ${esc(SCN_NAME[mapScn])} (${v.base>0?(v.added/v.base*100).toFixed(1):"–"}%)` : `<br>${esc(SCN_NAME[mapScn])} starts in ${O}`;
-    if(mapUnit==="percent" && inF && mapScn!=="status") html += `<br><b>Change vs. Baseline:</b> ${fmt0(r50(v.base))} → ${fmt0(r50(v.total))} housing units permitted (${v.base>0?"+"+(v.added/v.base*100).toFixed(1)+"%":"–"})`;
+    if(mapUnit==="percent" && inF && mapScn!=="status") html += `<br><b>Change vs. baseline:</b> ${fmt0(r50(v.base))} → ${fmt0(r50(v.total))} housing units permitted (${v.base>0?"+"+(v.added/v.base*100).toFixed(1)+"%":"–"})`;
     { const notes=countyNotes(c);
       if(notes.length) html += `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.2)"><b>Note${notes.length>1?"s":""}:</b> ${notes.join(" ")}</div>`; }
     if(isSmall(c)) html += `<br><i>${fmt0(Math.round(recentAvg(c)))} housing units permitted in ${LAST_HIST}: too few for a percentage to mean much.</i>`;
@@ -615,7 +665,7 @@ const POLICY = (function(){
     const mc=(stateResults()||{counties:{}}).counties[st().fips+c], notes=[];
       if(mc && mapScn!=="status"){
         if(mc.value_below_cost && (mapScn==="fee" || ECON.has(mapUnit))) notes.push(mapScn==="fee"
-          ? `The estimated new-house value (${money(mc.new_home_value)}) is below its cost to build (${money(mc.house_price)}); the fee cut uses the cost.`
+          ? `The estimated new-house value (${money(mc.new_home_value)}) is below its cost to build (${money(mc.house_price)}); the fee reduction uses the cost.`
           : `The estimated new-house value is below its cost to build, as in many rural counties: this view may look too pessimistic here.`);
         if(mapScn==="fee" && mc.apartment_share>=0.1) notes.push(`${Math.round(mc.apartment_share*100)}% of this county's baseline is in buildings of 5 or more, priced at their cost to build plus a builder's margin.`);
         if(mc.lot_from_state && (mapScn==="fee" || ECON.has(mapUnit))) notes.push("No FHFA land estimate for this county: the state's median lot is used.");
@@ -668,14 +718,18 @@ const POLICY = (function(){
     if(mapUnit==="why"){ CSCALE = null; return; }
     // A reform's change uses fixed steps, the same for every reform, state and year, so a small change looks
     // small: shading relative to each map made ADUs' +2.9% as dark as the fee cut's +9.5%.
+    STEP_COLOURS = STEP_COLOURS_FOR();
     if(mapUnit==="percent" || mapUnit==="net"){ CSCALE = d3.scaleThreshold(STEPS(), STEP_COLOURS); return; }
     const shown = M.COUNTY_IDS.filter(c=>!isSmall(c));   // small counties stay out of the colour scale
     const cmax = (year===FIVE ? d3.max(shown, c=>countyYear(c,FIVE)) : d3.max(shown, c=>d3.max(YEAR_CHOICES, y=>countyYear(c,y)))) || 1;
-    CSCALE = d3.scaleSequentialSqrt([0,cmax],t=>d3.interpolateBlues(0.06+0.74*t));
+    CSCALE = d3.scaleSequentialSqrt([0,cmax], d3.piecewise(d3.interpolateRgb, [cssv("--bg-2"), ...STEP_COLOURS]));
   }
   /** Step edges: percent above the baseline, or added units per 1,000 single-family homes (over five years, or a year). */
   const STEPS = () => mapUnit==="percent" ? [1, 2.5, 5, 10] : year===FIVE ? [1, 2.5, 5, 10] : [0.2, 0.5, 1, 2];
-  const STEP_COLOURS = [0.12, 0.3, 0.48, 0.66, 0.84].map(t=>d3.interpolateBlues(t));
+  // Shading follows the reform shown (redesign): its five steps from the tokens; current law in ink. Thresholds unchanged.
+  const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const STEP_COLOURS_FOR = () => { const t = mapScn==="status" ? "ink" : INFO[mapScn].tok; return [1,2,3,4,5].map(i=>cssv(`--${t}-m${i}`)); };
+  let STEP_COLOURS = [];
   /** Redraw the map for the year shown. */
   function drawMap(){
     const fill = c => { if(mapUnit==="why") return WHY[whyCat(c)][1];
@@ -690,7 +744,7 @@ const POLICY = (function(){
     const T = (mapUnit==="pencil" || mapUnit==="gap") ? typicalCounty(M.COUNTY_IDS.filter(c=>st().counties[c] && inMetro(c))) : null;
     cpaths.classed("typ", d=>!!T && cid(d)===T.c); if(T) cpaths.filter(d=>cid(d)===T.c).raise();
     document.getElementById("maptitle").textContent = (kind(st().fips)==="rough"?"National data · ":"") + (ECON.has(mapUnit) ? `${st().name}: ${SCN_NAME[mapScn]}, today's costs and values`
-      : `${st().name}, ${yLab(year)}: ${isF(year) ? (year===FIVE ? "five-year forecast" : "forecast") : "Census"}`);
+      : `${st().name}, ${yLab(year)}: ${isF(year) ? (year===FIVE ? "5-year forecast" : "forecast") : "Census"}`);
     drawMapLegend(); drawStateSummary();
     if(metroSel!=="all") document.getElementById("maplegend").insertAdjacentHTML("beforeend", `<div style="flex-basis:100%;display:flex;gap:6px;align-items:center;color:var(--ink-2)"><i style="width:12px;height:12px;border-radius:3px;background:var(--metro-out)"></i><span>Grey: not in ${METRO[metroSel].toLowerCase()} (not shaded)</span></div>`);
     { const where = metroSel==="all" ? st().name : METRO[metroSel].toLowerCase();
@@ -698,26 +752,14 @@ const POLICY = (function(){
   }
   /** The legend card on the map: exactly what is shaded, and the colour scale. */
   /** Lay the key out in a row: what is shaded, then its colour scale, then any note, left to right. */
-  function drawMapLegend(){
-    drawMapKey();
-    if(mapUnit==="why") return;   // the Drivers key stays one entry per row, under its description
-    const el=document.getElementById("maplegend"), kids=[...el.children];
-    if(kids[0]) kids[0].style.flex="1 1 200px";
-    const bar=kids.find(k=>(k.getAttribute("style")||"").includes("height:10px"));
-    if(bar){ const box=document.createElement("div"); box.style.flex="0 0 220px"; const labels=bar.nextElementSibling;
-      bar.before(box); box.appendChild(bar); if(labels){ box.appendChild(labels); labels.style.whiteSpace="nowrap"; labels.style.gap="8px"; labels.style.fontSize="11px"; } bar.style.margin="0 0 3px"; }
-    // The note on small counties sits right after what is shaded, before the scale.
-    const note=[...el.children].find(k=>k.textContent.startsWith("Fewer than"));
-    if(note && kids[0]){ kids[0].after(note); note.style.flex="1 1 170px"; }
-    [...el.children].slice(1).forEach(k=>{ if(k.style.marginTop) k.style.marginTop="0"; if(!k.style.flex) k.style.flex="0 1 auto"; });
-  }
+  function drawMapLegend(){ drawMapKey(); }
   /** The key's content: exactly what is shaded, and the colour scale. */
   function drawMapKey(){
     if(ECON.has(mapUnit)){ const el=document.getElementById("maplegend"), scn=esc(SCN_NAME[mapScn]), set = !atDefaults(mapScn) ? " as set below" : "";
       const what = mapScn==="fee" ? "a typical new house, after the fees left" : mapScn==="adu" ? "a typical ADU (the homeowner's loan test)" : "the best 2-6 unit building size, per unit";
       if(mapUnit==="why"){ el.innerHTML = `<div style="flex-basis:100%"><b>Drivers: the law, the fees or the economics</b>, for ${scn}${set}. ${mapScn==="fee" ? "The fees: do today's fees stop the typical new house from paying for itself? The economics: is it short even with the cut?" : "The law: does current state law already require cities to allow it on at least half the county's single-family lots (state laws in the side panel)? The economics: does the typical project pay for itself at today's costs and values? "}${READY.has(st().fips)?"":" <i>This state's law is not yet researched, so no lot counts as covered.</i>"}</div>`+
         WHY_ALL.map(k=>{ const can=WHY_FOR().includes(k), here=can && M.COUNTY_IDS.some(c=>whyCat(c)===k);
-          const note = !can ? (k==="fees" ? " (fee cut only)" : " (ADUs and 2-6 units only)") : here ? "" : " (no county here)";
+          const note = !can ? (k==="fees" ? " (fee reduction only)" : " (ADUs and 2-6 units only)") : here ? "" : " (no county here)";
           return `<div style="flex-basis:100%;display:flex;gap:6px;align-items:center;margin-top:5px;${can?"":"opacity:.45"}"><i style="width:12px;height:12px;border-radius:3px;background:${k==="na"?"repeating-linear-gradient(45deg,var(--ink-2) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,var(--ink-2) 0 1px,transparent 1px 4px)":WHY[k][1]};${k==="na"?"opacity:.6;border:1px solid var(--rule);":""}flex:none"></i><span>${whyLabel(k)}${note}</span></div>`; }).join("")+
         `<div style="flex-basis:100%;margin-top:8px;color:var(--ink-2)"><b>Also in the way, not yet tested:</b> ${OTHER_RULES[mapScn].join("; ")}. Where they bind, a county shown as "the economics" or "neither" may be held back by these rules instead.</div>`; return; }
       if(mapUnit==="pencil"){ const m=CSCALE.domain()[2];
@@ -734,14 +776,13 @@ const POLICY = (function(){
     const per = year===FIVE ? `over ${O}-${END}` : "per year";
     const what = mapUnit==="total" ? `<b>Housing units permitted ${per}</b>, per 1,000 single-family homes, under <b>${mapScn==="status"?"Status quo":scn}</b>${set}`
       : mapUnit==="net" ? `<b>Added units permitted ${per}</b> by <b>${scn}</b>${set}, per 1,000 single-family homes`
-      : `<b>Change vs. Baseline</b>: housing units permitted under <b>${scn}</b>${set}, as a percent above the baseline (each county's ${LAST_HIST-2}-${LAST_HIST} average, held steady)`;
+      : `<b>Change vs. baseline</b>: housing units permitted under <b>${scn}</b>${set}, as a percent above the baseline (each county's ${LAST_HIST-2}-${LAST_HIST} average, held steady)`;
     const head = `<div>${what}${year===FIVE?"":", "+year}${mapUnit!=="total"&&!isF(year)?` <i>(starts in ${O})</i>`:""}</div>`;
     if(mapUnit==="percent" || mapUnit==="net"){
       const e=STEPS(), u = mapUnit==="percent" ? "%" : "", labels=[`under ${e[0]}${u}`, ...e.slice(0,-1).map((v,i)=>`${v}-${e[i+1]}${u}`), `${e[e.length-1]}${u} or more`];
       // One block of fixed width, so the key's row layout (drawMapLegend) keeps the steps visible.
-      el.innerHTML = head + `<div style="flex:0 0 320px"><div style="display:flex;margin:0 0 3px;gap:2px">${STEP_COLOURS.map(c=>`<span style="flex:1;height:10px;background:${c}"></span>`).join("")}</div>
-        <div style="display:flex;gap:2px;color:var(--ink-2);font-size:12px;white-space:nowrap">${labels.map(l=>`<span style="flex:1;text-align:center">${l}</span>`).join("")}</div>
-        <div style="color:var(--ink-2);font-size:12px;margin-top:3px">The same steps for every reform and state, so a small change looks small.</div></div>${mapUnit==="percent"?smallNote():""}`;
+      el.innerHTML = head.replace("<div>",'<div class="desc">') + `<div class="steps5">${STEP_COLOURS.map(c=>`<i style="background:${c}"></i>`).join("")}${labels.map(l=>`<span>${l}</span>`).join("")}</div>
+        <p class="caption stepsnote">The same steps for every reform and state, so a small change looks small.</p>${mapUnit==="percent"?smallNote():""}`;
       return; }
     const cm=CSCALE.domain()[1], lab = v => v.toFixed(1);
     el.innerHTML = head + `
@@ -775,7 +816,7 @@ const POLICY = (function(){
     const D=st(), secs=stateSources(), nat=D.abbr!=="AZ";
     const n = srcCounts(secs), total = d3.sum(Object.values(n));
     // The state's full five-year forecast, just above the sources (D-163).
-    return (D.baseline && D.baseline.brief ? `<div style="display:flex;justify-content:center;margin-top:10px"><button class="btn ghost small" data-brief>See the full five-year forecast →</button></div>` : "") +
+    return (D.baseline && D.baseline.brief ? `<div style="margin:var(--s3) 0 var(--s2)"><button class="btn" data-brief>See the full 5-year forecast →</button></div>` : "") +
       `<div class="srcfoot"><div class="kicker" style="margin-top:14px">Sources${nat?` <span class="srcflag">national</span>`:""}</div>
       <p class="foot" style="margin-top:4px">${nat?`Every source listed for ${esc(D.name)} is national: no ${esc(D.name)}-specific laws, fee documents or data have been added yet. `:""}${fmt0(total)} sources behind these numbers: ${n["State law"]} state law, ${n["Economics"]} economics, ${n["References"]} references, ${n["Data"]} datasets.</p>
       <p class="foot" style="margin-top:6px"><a href="#" class="srclink" aria-controls="allsources">Show all ${fmt0(total)} sources</a> · <a href="#" class="srclink" data-only="Data" aria-controls="allsources">Show all ${fmt0(n["Data"])} data sources</a></p></div>`;
@@ -792,15 +833,15 @@ const POLICY = (function(){
     const y=year, pct = base>0 ? added/base*100 : null;
     if(mapScn==="status") return "";
     if(!isF(y)) return `<p class="foot">${esc(SCN_NAME[mapScn])} starts in ${O}: pick a forecast year to see what it adds.</p>`;
-    return `<p class="sumbig" style="color:var(${INFO[mapScn].color})">+${fmt0(r50(added))}</p><p class="sumlead">added units permitted by ${esc(SCN_NAME[mapScn])}, ${yLab(y)} (${pct==null?"–":"+"+pct.toFixed(1)+"%"})</p>
-      <p class="foot" style="margin-top:2px"><b>Change vs. Baseline:</b> ${fmt0(r50(base))} → ${fmt0(r50(base+added))} housing units permitted</p>`;
+    return `<div class="big sumbig">+${fmt0(r50(added))}</div><p class="cap sumlead">added units permitted by ${esc(SCN_NAME[mapScn])}, ${yLab(y)} (${pct==null?"–":"+"+pct.toFixed(1)+"%"})</p>
+      <div class="chg"><p class="label">Change vs. baseline</p><p class="val">${fmt0(r50(base))} → ${fmt0(r50(base+added))}</p><p class="cap">housing units permitted</p></div>`;
   }
   /** The state as a whole. Current law's total is already in the card's numbers above, so it starts with what the reform adds. */
   function wholeSummary(){
     const D=st(), y=year, inF=isF(y), ids=M.COUNTY_IDS.filter(c=>D.counties[c]);
     const base = y===FIVE ? d3.sum(M.fut(), M.stateBaseline) : inF ? M.stateBaseline(y) : D.state_permits[M.yi(y)];
     const added = mapScn!=="status" && inF ? d3.sum(ids, c=>countyVals(c,y).added) : 0;
-    let html = `<div class="kicker" style="margin-top:16px">${esc(D.name)} as a whole</div>` + addedLines(base, added);
+    let html = `<div class="whole"><p class="label">${esc(D.name)} as a whole</p>` + addedLines(base, added) + `</div>`;
     const pool = ids.filter(inMetro);
     if(metroSel!=="all" && pool.length){
       const bG=d3.sum(pool,c=>countyVals(c,FIVE).base), bA=d3.sum(ids,c=>countyVals(c,FIVE).base), sh=mapScn!=="status" ? metroShare(mapScn) : null;
@@ -978,7 +1019,7 @@ const POLICY = (function(){
     const band = pts => d3.area().x(d=>x(d[0])).y0(d=>yS(Math.min(d[2],top))).y1(d=>yS(Math.min(d[3],top)))(pts);
     const start = [[join[0], join[1], join[1], join[1]]], id = "bc"+Math.random().toString(36).slice(2,7);
     const ticks = yS.ticks(3).filter(t=>t>0);
-    ZOOM[id] = {name, hist, fut, withR, scaled, brief: scaled ? null : briefData(), record: scaled ? null : (st().baseline || {}).record || null, reform: withR ? SCN_NAME[mapScn] : null, short: withR ? ({adu:"ADUs", mid:"2-6 units", fee:"fee cut"}[mapScn] || SCN_NAME[mapScn]) : null, col};
+    ZOOM[id] = {name, hist, fut, withR, scaled, brief: scaled ? null : briefData(), record: scaled ? null : (st().baseline || {}).record || null, reform: withR ? SCN_NAME[mapScn] : null, short: withR ? ({adu:"ADUs", mid:"2-6 units", fee:"fee reduction"}[mapScn] || SCN_NAME[mapScn]) : null, col};
     return `<button class="zoomable" data-zoom="${id}" title="Click to see this chart larger" aria-label="Enlarge the chart"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin:10px 0 4px" role="img" aria-label="${esc(name)}: housing units permitted a year, ${M.YEARS[0]} to ${END}">
       <defs><clipPath id="${id}"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-B-T}"/></clipPath></defs>
       ${ticks.map(t=>`<line x1="${L}" x2="${W-R}" y1="${yS(t)}" y2="${yS(t)}" stroke="var(--rule)"/><text x="${L}" y="${yS(t)-3}" font-size="10" fill="var(--ink-2)">${fmt0(t)}</text>`).join("")}
@@ -1011,10 +1052,12 @@ const POLICY = (function(){
   }
   function drawThisYear(){
     if(year===FIVE){ const D=st(), [lo,hi]=M.stateBaseRange(), el=document.getElementById("thisyear");
-      el.innerHTML = `<div class="kicker">Five years</div><div class="yr">${O}-${END}</div>
-        <span class="chap" style="background:rgba(44,123,182,.12);color:#2c6fa3">${kind(D.fips)==="rough"?"Forecast, national data":"Forecast, state and local data"}</span>
-        <dl><dt>${esc(D.name)}, housing units permitted, five years</dt><dd>${fmt0(r50(d3.sum(M.fut(), M.stateBaseline)))}</dd><dt>A year, on average</dt><dd>${fmt0(r50(M.stateBaseLevel()))}</dd><dt>Range for a typical year</dt><dd>${fmt0(r50(lo))} to ${fmt0(r50(hi))}</dd></dl>
-        <p class="foot">Pick a year above to see one year at a time. What each reform would add: the reform cards above, the <a href="#research/results">Research tab</a>, or click a county.</p><div id="statesum">${stateSummary()}</div>${lawAndHow()}`;
+      const law = lawAndHow(), cut = law.indexOf('<div class="srcfoot">');
+      el.innerHTML = `<p class="label">5 years · ${O}-${END} · ${kind(D.fips)==="rough"?"Forecast, national data":"Forecast, state and local data"}</p>
+        <div id="statesum">${stateSummary()}</div>
+        <dl class="stats"><p class="label" style="margin-bottom:var(--s2)">Current law, the baseline</p><div><dt>${esc(D.name)}, housing units permitted, 5 years</dt><dd>${fmt0(r50(d3.sum(M.fut(), M.stateBaseline)))}</dd></div><div><dt>A year, on average</dt><dd>${fmt0(r50(M.stateBaseLevel()))}</dd></div><div><dt>Range for a typical year</dt><dd>${fmt0(r50(lo))} to ${fmt0(r50(hi))}</dd></div></dl>
+        ${law.slice(0, cut)}
+        <details class="more"><summary>Notes and sources</summary><div class="body"><p>Pick a year above to see one year at a time. What each reform would add: the reform cards above, the <a href="#research/results">Research tab</a>, or click a county.</p>${law.slice(cut)}</div></details>`;
       return; }
     const D=st(), y=year, inF=y>=O, el=document.getElementById("thisyear"), [lo,hi]=M.stateBaseRange();
     const evs = EVENTS.filter(e=>Math.floor(e.yf)===y);
@@ -1061,16 +1104,18 @@ const POLICY = (function(){
   // --- Counties: every county, or one county's detail ---
   function toggleCounty(id){ if(!st().counties[id]) return; selCounty = selCounty===id ? null : id; cpaths.filter(d=>cid(d)===selCounty).raise(); drawMap(); drawCountyInfo(); if(selCounty) simTab("countyinfo"); }
   /** The model's added units for a county, by reform, as table cells. */
-  const reformCells = c => REFORMS.map(([k])=>{ const v=countyValue(c,k); return `<td class="n">${v!=null?"+"+fmt0(r50(v)):"–"}</td>`; }).join("");
+  const reformCells = c => REFORMS.map(([k])=>{ const v=countyValue(c,k), on={fee_homes:"fee",mid_homes:"mid",adu_homes:"adu"}[k]===active && selected.length===1; return `<td class="n${on?" on":""}">${v!=null?"+"+fmt0(r50(v)):"–"}</td>`; }).join("");
   let countiesOpen = null;   // the state whose full county list is open; otherwise the top five are shown
   function drawCountyInfo(){
     const D=st(), el=document.getElementById("countyinfo"), yrs=`${O}-${END}`, has=!!stateResults();   // every state with results shows the reforms
-    const head = `<th class="n">Current law, a year</th>`+(has?REFORMS.map(([,n,col])=>`<th class="n" style="color:var(${col})">${n}, 5 yrs</th>`).join(""):"");
+    const RK = {fee_homes:"fee", mid_homes:"mid", adu_homes:"adu"};
+    const head = `<th class="n">Current law, a year</th>`+(has?REFORMS.map(([key])=>{ const k=RK[key]; return `<th class="n${k===active && selected.length===1?" on":""}" style="--c:var(--${INFO[k].tok});--c-ink:var(--${INFO[k].tok}-ink)"><span class="rk">Reform ${INFO[k].n}</span><span class="rn">${INFO[k].title.replace(" (ADUs)","<br>(ADUs)").replace("fee reduction","fee<br>reduction").replace(" per lot","<br>per lot")}</span><span class="ru">added, 5 years</span></th>`; }).join(""):"");
     if(!selCounty){
       const all = M.COUNTY_IDS.filter(inMetro).sort((a,b)=>M.baseLevel(b)-M.baseLevel(a)), open = countiesOpen===D.fips, rows = open ? all : all.slice(0,5);
-      el.innerHTML = `<h3>${metroSel==="all" ? "All counties" : METRO[metroSel]}</h3><p class="sub">Housing units permitted a year under current law, ${yrs}${has?`, and the added units permitted over five years under each of the challenge's reforms (the simulation's middle; the model's results, compared one at a time and not to be added; they follow the dials above)`:""}. Click a county on the map for detail.</p>
-        <div class="tablewrap"><table><thead><tr><th>County</th>${head}</tr></thead><tbody>${rows.map(c=>`<tr><td>${D.counties[c].name}</td><td class="n">${fmt0(r50(M.baseLevel(c)))}</td>${has?reformCells(c):""}</tr>`).join("")}</tbody></table></div>`+
-        (all.length>5 ? `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost small" id="countiesmore">${open ? "Show the top five" : `Show all ${all.length} counties`}</button></div>` : "")+
+      el.innerHTML = `<h4 class="t-title" style="margin:0 0 var(--s2)">${metroSel==="all" ? "All counties" : METRO[metroSel]}</h4><p class="sub">Housing units permitted a year under current law, ${yrs}${has?`, and the added units permitted over five years under each of the challenge's reforms (the simulation's middle; the model's results, compared one at a time and not to be added; they follow the sliders above)`:""}. Click a county on the map for detail.</p>
+        <p class="scrollhint">Scroll sideways for all 3 reforms →</p>
+        <div class="tablewrap flush"><table class="data"><thead><tr><th>County</th>${head}</tr></thead><tbody>${rows.map(c=>`<tr><td class="first">${D.counties[c].name}</td><td class="n">${fmt0(r50(M.baseLevel(c)))}</td>${has?reformCells(c):""}</tr>`).join("")}</tbody></table></div>`+
+        (all.length>5 ? `<div class="tablefoot"><button class="btn" id="countiesmore">${open ? "Show the top five" : `Show all ${all.length} counties`}</button></div>` : "")+
         (D.balance_of_state.some(v=>v>0) ? `<p class="foot">Some counties do not report to the Census; their permits are in its "balance of state" estimate, included in the statewide figures but not in this table.</p>` : "");
       const more = document.getElementById("countiesmore");
       if(more) more.onclick=()=>{ countiesOpen = open ? null : D.fips; drawCountyInfo(); };
@@ -1146,7 +1191,7 @@ const POLICY = (function(){
       : group.length === 2 ? `${SHORT[group[0]][0].toUpperCase()+SHORT[group[0]].slice(1)} and ${SHORT[group[1]]} add about as many housing units as each other${behind.length ? `, well ahead of ${behind.map(k=>SHORT[k]).join(" and ")}` : ""}`
       : "No reform clearly adds the most housing units";
     const fee = by.fee && feeNetMiddle(S, by.fee), payers = keys.filter(k=>by[k].net_per_extra_home < 0);
-    return `<p><b>State and local data.</b> In addition to national data, ${esc(nameOf(f))}'s model includes its current housing laws (HB 2720, HB 2721 and HB 2928), city fee schedules, land sales and tax rules. Across ${fmt0(S.simulation.runs)} simulated runs, ${lead.charAt(0).toLowerCase()+lead.slice(1)}.${fee > 0 ? ` The fee cut forgoes about $${(fee/1e6).toFixed(1)} million of city fees per added unit${payers.length ? ", while the zoning reforms pay the public back" : ""}.` : ""}</p>`;
+    return `<p><b>State and local data.</b> In addition to national data, ${esc(nameOf(f))}'s model includes its current housing laws (HB 2720, HB 2721 and HB 2928), city fee schedules, land sales and tax rules. Across ${fmt0(S.simulation.runs)} simulated runs, ${lead.charAt(0).toLowerCase()+lead.slice(1)}.${fee > 0 ? ` The fee reduction forgoes about $${(fee/1e6).toFixed(2)} million of city fees per added unit${payers.length ? ", while the zoning reforms pay the public back" : ""}.` : ""}</p>`;
   }
   function drawStateInfo(f){
     usPaths.classed("sel",d=>d.id===f).filter(d=>d.id===f).raise();
@@ -1156,9 +1201,11 @@ const POLICY = (function(){
     document.getElementById("ex-statebrief").innerHTML = k==="ready" ? `<b>State and local data:</b> ${esc(nameOf(f))}'s current housing laws (HB 2720, HB 2721, HB 2928), city fee schedules, land, sales and tax rules, on top of national data.`
       : k==="rough" ? "<b>National data:</b> public data available for every state, without the state's housing laws or Arizona's local data. The map shows each reform as a demonstration, not a reviewed estimate."
       : "<b>National data:</b> the forecast runs from national data; the reform results need the state's current housing laws.";
-    document.getElementById("ex-stateinfo").innerHTML = `<h3 style="margin-top:0;font-size:24px">${esc(nameOf(f))}</h3>`+
-      (k==="none" ? `<p>The forecast runs here from national data; the reform results need the state's current housing laws.</p>`
-       : (k==="rough" ? `<p>${about}</p>` : mapCardSummary(f))+`<button class="btn" data-scroll-xbar>See ${esc(nameOf(f))} ↓</button>`);
+    document.getElementById("ex-stateinfo").innerHTML = k==="none" ? `<p>The forecast runs here from national data; the reform results need the state's current housing laws.</p>`
+       : k==="rough" ? `<p>${about}</p>` : mapCardSummary(f);
+    document.getElementById("seestate").textContent = `See ${nameOf(f)} ↓`;
+    document.getElementById("aboutstate").textContent = `About ${nameOf(f)}'s model`;
+    const sh=document.getElementById("show-state"); if(sh) sh.textContent = nameOf(f);
   }
   document.addEventListener("click",e=>{ if(e.target.closest("[data-scroll-xbar]")) toNextStep(); });
 
@@ -1169,6 +1216,12 @@ const POLICY = (function(){
     document.querySelectorAll("#chartmode button").forEach(b=>b.onclick=()=>{ chartMode=b.dataset.cm; document.querySelectorAll("#chartmode button").forEach(x=>x.setAttribute("aria-pressed",x===b)); updateNumbers(true); });
     document.getElementById("resetadj").onclick=()=>{ EST_DIALS(active).forEach(d=>settings[active][d.k]=defaultsNow[active][d.k]); compute(active); syncDials(active); updateNumbers(true); };
     document.getElementById("ex-state").onchange=e=>{ location.hash = "policy/"+e.target.value; };
+    // "How this forecast is made" and "About <state>'s model" open their notes; "Change ↑" goes back to the choices.
+    const tog=(btnId, boxId)=>{ const b=document.getElementById(btnId); b.onclick=()=>{ const box=document.getElementById(boxId), open=box.hidden; box.hidden=!open; b.setAttribute("aria-expanded", String(open)); }; };
+    tog("methodbtn","method"); tog("aboutstate","stateinfo-box");
+    document.getElementById("tab-policy").addEventListener("click", e=>{ if(e.target.closest("[data-to-setup]")){ e.preventDefault(); document.getElementById("setup").scrollIntoView({behavior:"smooth", block:"start"}); } });
+    // The chart is drawn at its box's width: redraw it when the width changes.
+    let rz=null, lastW=0; window.addEventListener("resize", ()=>{ clearTimeout(rz); rz=setTimeout(()=>{ const box=document.getElementById("chartbox"); if(!box || !CH || !stateResults() || box.clientWidth===lastW) return; lastW=box.clientWidth; buildChart(); CH.key=null; updateChart(false); }, 150); });
     document.getElementById("compareall").onchange=e=>{ selected = e.target.checked ? [...DIALS.KEYS] : [active]; syncCards(); drawAdjust(); updateNumbers(true); };
     document.querySelectorAll("#simtabs [data-tab]").forEach(b=>b.onclick=()=>simTab(b.dataset.tab));
     // Metro size: both sets of buttons and the table's rows select a group.

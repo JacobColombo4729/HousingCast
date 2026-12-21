@@ -11,7 +11,7 @@
    differs. Why it matters: the dials cannot drift from the model, which is what went wrong with the
    earlier in-page simulator. No drawing here; policy.js draws the cards, dials and chart. */
 const DIALS = (function(){
-  const KEYS = ["adu", "mid", "fee"];   // the order the Simulator shows them
+  const KEYS = ["fee", "mid", "adu"];   // the order the Simulator shows them: Reform 1, 2, 3 (redesign, Dec 21)
   /** The floor area ratio dial's top setting, which means no cap (the challenge's scenario sets none). */
   const NO_CAP = 2;
   /** The places a state's homes are counted: its counties, plus permits not tied to a county. */
