@@ -877,8 +877,8 @@ const POLICY = (function(){
   /** The selected county: its hover, enlarged. The card's numbers above stay the state's. */
   function countySummary(c){
     const D=st(), C=D.counties[c], y=year, inF=isF(y), v=countyVals(c,y);
-    let html = `<div class="kicker" style="margin-top:16px">${esc(C.name)} County</div>
-      <p class="sumlead">${fmt0(r50(v.base))} housing units permitted under current law, ${yLab(y)}${inF?" (forecast)":" (Census)"}</p>` + addedLines(v.base, v.added);
+    let html = `<div class="whole"><p class="label">${esc(C.name)} County</p>
+      <p class="cap">${fmt0(r50(v.base))} housing units permitted under current law, ${yLab(y)}${inF?" (forecast)":" (Census)"}</p>` + addedLines(v.base, v.added) + `</div>`;
     const econ1 = econLines(c).replace(/^<br>/,"").split("<br>").filter(Boolean);
     if(econ1.length) html += `<p class="foot" style="margin-top:6px">${econ1.join("<br>")}</p>`;
     const notes=countyNotes(c);
