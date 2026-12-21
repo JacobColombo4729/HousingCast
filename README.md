@@ -52,3 +52,6 @@ The challenge also permits **MIT**, **BSD 3-Clause**, and **BSD 2-Clause**. If y
 ## Team
 
 [List team members. All contributors must agree to the license and the challenge's [Official Rules](https://housingchallenge.turnout.rocks/rules.html).]
+
+- **Jacob Colombo**, lead developer and analyst. Built the model, its 33 analysis notebooks and the data pipeline, and worked with Jack Noble on the dashboard, the research paper and the Scottsdale blind test.
+- **Jack Noble**, team lead. Led the design and the dashboard's redesign, the slide deck and the demo video, co-wrote the research paper, and counted Scottsdale's permits for the blind test.
