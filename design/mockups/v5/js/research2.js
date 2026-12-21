@@ -73,8 +73,8 @@ RENDER.research2 = function(){
       <h2>Key findings</h2>
       <ul>
         <li>Over 2026-2030, allowing 2 to 6 units on single-family lots would add about ${k(R.mid.central)} housing units, halving development fees about ${k(R.fee.central)}, and allowing an ADU on every lot about ${k(R.adu.central)}, against ${k(Z.baseline)} Arizona would permit anyway.</li>
-        ${tie ? `<li>The first two cannot be ranked: their ranges overlap too much under the rule we set before seeing the results.</li>` : ""}
-        <li>The fee cut costs cities about ${mil(feeMid)} in fees for each unit it adds. Each unit the zoning reforms add pays back ${back(R.mid)} (2 to 6 units) or ${back(R.adu)} (ADUs) in taxes and fees within five years.</li>
+        ${tie ? `<li>The first two cannot be ranked: their ranges overlap too much under our ranking rule.</li>` : ""}
+        <li>The fee cut costs cities about ${mil2(feeMid)} in fees for each unit it adds. Each unit the zoning reforms add pays back ${back(R.mid)} (2 to 6 units) or ${back(R.adu)} (ADUs) in taxes and fees within five years.</li>
         <li>The zoning reforms work only where a typical project already pays for itself: for 2 to 6 units, ${mid.pays} of Arizona's ${mid.of} counties; for ADUs, ${adu.pays}.</li>
       </ul>
     </section>
@@ -98,11 +98,11 @@ RENDER.research2 = function(){
       <h3>How many units each reform adds</h3>
       <p>Allowing 2 to 6 units per lot would add about ${k(R.mid.central)} housing units over five years (80% range ${k(R.mid.low)} to ${k(R.mid.high)}). Halving development fees would add about ${k(R.fee.central)} (${k(R.fee.low)} to ${k(R.fee.high)}), and an ADU on every lot about ${k(R.adu.central)} (${k(R.adu.low)} to ${k(R.adu.high)}). Each is ${p1(Math.min(R.fee.central, R.mid.central, R.adu.central) / Z.baseline)} to ${p1(Math.max(R.fee.central, R.mid.central, R.adu.central) / Z.baseline)} of what Arizona would build anyway.</p>
       ${fig("r2_added_units", "Added units by reform, with 80% ranges", "Added housing units over five years by reform: the middle of the runs and the 80% range (notebook 12, sections 5 and 5a).")}
-      ${tie ? `<p>We set a rule before seeing the results: a reform leads only if even its low estimate is above another reform's middle. Neither 2 to 6 units nor the fee cut clears that bar against the other, so they tie, though both clear it against ADUs. Across the runs, 2 to 6 units add the most in ${pct(R.mid.share_largest)} of them and the fee cut in ${pct(R.fee.share_largest)}.</p>` : ""}
+      ${tie ? `<p>Our ranking rule: a reform leads only if even its low estimate is above another reform's middle. Neither 2 to 6 units nor the fee cut clears that bar against the other, so they tie, though both clear it against ADUs. Across the runs, 2 to 6 units add the most in ${pct(R.mid.share_largest)} of them and the fee cut in ${pct(R.fee.share_largest)}.</p>` : ""}
       ${fewADUs ? `<p>ADUs add few because Arizona's 2024 ADU law already allows one on most lots in its larger cities, so a statewide reform newly reaches few lots, and the typical ADU pays for itself only where rents are high against building costs.</p>` : ""}
 
       <h3>What each added unit costs the public</h3>
-      <p>The fee cut gives ${thou(cut)} to each of the ${k(Z.baseline)} units Arizona would permit over five years, and about 1 in ${Math.round(Z.baseline / R.fee.central)} of them is a unit it adds. Cities would forgo about ${big(R.fee.public_cost)} in fees. The added units pay some of it back, about ${big(paidBack(R.fee, Z))} in construction sales tax, property tax and the half of the fee still paid, which leaves about ${mil(feeMid)} forgone for each unit the cut adds (80% range ${thou(fn.p10)} to ${mil2(fn.p90)}; above $1 million in ${pct(sim.fee_net_over_1m)} of runs). Most of that money moves to builders, landowners and buyers rather than disappearing, but it is revenue cities would need to replace.${scale ? " " + scale : ""}</p>
+      <p>The fee cut gives ${thou(cut)} to each of the ${k(Z.baseline)} units Arizona would permit over five years, and about 1 in ${Math.round(Z.baseline / R.fee.central)} of them is a unit it adds. Cities would forgo about ${big(R.fee.public_cost)} in fees. The added units pay some of it back, about ${big(paidBack(R.fee, Z))} in construction sales tax, property tax and the half of the fee still paid, which leaves about ${mil2(feeMid)} forgone for each unit the cut adds (80% range ${thou(fn.p10)} to ${mil2(fn.p90)}; above $1 million in ${pct(sim.fee_net_over_1m)} of runs). Most of that money moves to builders, landowners and buyers rather than disappearing, but it is revenue cities would need to replace.${scale ? " " + scale : ""}</p>
       ${fig("r2_cost_per_added_unit", "City fees forgone or paid back per added unit, by reform", "City fees forgone per added unit, net of what the added units pay back within five years (notebooks 12 and 22).")}
       <p>The zoning reforms cost the public nothing directly, and their added units pay back: about ${big(paidBack(R.mid, Z))} within five years for 2 to 6 units, or ${back(R.mid)} per added unit, and ${big(paidBack(R.adu, Z))} for ADUs, or ${back(R.adu)} per added unit, from city fees, construction sales tax and property tax under Arizona's own rules.</p>
 
@@ -140,8 +140,8 @@ RENDER.research2 = function(){
 
     <section id="r2s-meaning">
       <h2>What it means for Arizona</h2>
-      <p>For the legislator, the two zoning reforms are inexpensive and pay back, but they add units only where projects already pay for themselves, which today means mostly duplexes in the Phoenix area and a few other counties. The fee cut adds units wherever homes are built, at a high price per added unit, because every new home receives it. A reform that lowered the cost of building three or more units, not only allowed them, would reach further than either.</p>
-      <p>For the developer, a duplex on a newly allowed lot pays in the counties that hold most of Arizona's building, and an ADU pays mainly in Maricopa. ${duplexBest ? "Wherever a small building pays, the duplex is the size that pays best at today's costs." : ""}</p>
+      <p><b>For the legislator,</b> the two zoning reforms are inexpensive and pay back, but they add units only where projects already pay for themselves, which today means mostly duplexes in the Phoenix area and a few other counties. The fee cut adds units wherever homes are built, at a high price per added unit, because every new home receives it. A reform that lowered the cost of building three or more units, not only allowed them, would reach further than either.</p>
+      <p><b>For the developer,</b> a duplex on a newly allowed lot pays in the counties that hold most of Arizona's building, and an ADU pays mainly in Maricopa. ${duplexBest ? "Wherever a small building pays, the duplex is the size that pays best at today's costs." : ""}</p>
     </section>
 
   </article>

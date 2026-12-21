@@ -177,7 +177,7 @@ RENDER.audit = function(){
     ["For the developer", "The likelihood that a project pencils, parcel by parcel.", "How much the reform changes whether a typical project pays for itself, in dollars per unit: the pro forma behind <i>Does it pencil?</i>, the <i>Gap to break-even</i> and the <i>Drivers</i> (the law, the fees or the economics)."],
     ["Where", "City profiles built with local research partners (more than 20 jurisdictions; Tucson in Arizona).", "Any state from free public data, aggregated to the state as the challenge asks; answered in full for Arizona."],
     ["What gets built", "Multifamily market-rate units (two-bedroom apartments).", "ADUs and 2-6 unit buildings by homeowners and small builders, and the fee cut across building types."],
-    ["How sure", "A forecast under three economic conditions.", "A range for every figure with the input that moves it most, compared by rules set in advance: a reform is ahead of another only if its low estimate beats the other's middle, and never on units alone."]];
+    ["How sure", "A forecast under three economic conditions.", "A range for every figure with the input that moves it most, compared by a fixed ranking rule: a reform is ahead of another only if its low estimate beats the other's middle, and never on units alone."]];
   // Review E3 (notebook 23): Pima County's results, every input central, from the model's county results.
   const PC = window.SCENARIOS && window.SCENARIOS.states["04"] && window.SCENARIOS.states["04"].counties["04019"];
   const pct = (v, b) => b > 0 ? (v / b * 100).toFixed(1) + "%" : "–";
@@ -212,15 +212,16 @@ RENDER.audit = function(){
 RENDER.audit_sub = function(sub){ if(sub==="terner") setTimeout(()=>{ const e=document.getElementById("audit-terner"); if(e) e.scrollIntoView(); },30); };
 
 // --- About tab ---
+const PHOTO = {JC: "figures/team/jacob-colombo.jpg"};   // team photos; initials until one arrives
 RENDER.about = function(){
   document.getElementById("tab-about").innerHTML = `<div class="wrap">
   <section><div class="kicker">About</div><h1>Who built this, and how to check it</h1></section>
   <section><h2>The team</h2>
-    <div class="grid cols2">${[["JC","Jacob Colombo","Lead developer and analyst","Builds the model, data pipeline and dashboard."],["JN","Jack Noble","Co-author","Policy research and review."]]
-      .map(([i,n,r,d])=>`<div class="card person"><div class="avatar">${i}</div><div><b>${n}</b><div class="sub" style="margin:0">${r}</div><div style="font-size:13px">${d}</div></div></div>`).join("")}</div></section>
-  <section><h2>The challenge</h2><p>HousingCast is an entry in the <b>Housing Data and Technology Innovation Challenge</b>. Submissions are due December 21, 2026. The challenge asks for open tools that estimate how state housing reforms would change housing production over five years, aggregated to the state.</p>
+    <div class="grid cols2">${[["JC","Jacob Colombo","Lead developer and analyst","Jacob Colombo is HousingCast\'s lead developer and analyst. He built the model, its 33 analysis notebooks and the data pipeline, and worked alongside Jack Noble on the dashboard, research paper and Scottsdale blind test. He works as a data science analyst at CityPulse and holds a B.A. in Information Science from Cornell University. Raised in Reno, Nevada, at the base of the Sierra Nevada mountain range, he loves hiking, snowboarding and lazy days at Lake Tahoe. Now based in Orlando, Florida, he enjoys building with Claude, reading on rainy days and long walks at sunset."],["JN","Jack Noble","Co-author","Policy research and review."]]
+      .map(([i,n,r,d])=>`<div class="card person"><div class="avatar">${PHOTO[i] ? `<img src="${PHOTO[i]}" alt="${n}" width="64" height="64">` : i}</div><div><b>${n}</b><div class="sub" style="margin:0">${r}</div><div class="sub">${d}</div></div></div>`).join("")}</div></section>
+  <section id="about-challenge"><h2>The challenge</h2><p>HousingCast is an entry in the <b>Housing Data and Technology Innovation Challenge</b>. Submissions are due December 21, 2026. The challenge asks for open tools that estimate how state housing reforms would change housing production over five years, aggregated to the state.</p>
     <p>It asks for a baseline and at least three of five benchmark reforms. HousingCast models these three, in the challenge's own words:</p>${scenarioList()}</section>
-  <section id="about-real"><h2>What's real in this tool</h2><div class="grid cols2">
+  <section id="about-real"><h2>What comes from data, and what from the model</h2><div class="grid cols2">
     <div class="card"><h3>From data or the tested model</h3><ul><li>State and county boundaries (Census, via us-atlas); city locations (Census Gazetteer)</li><li>Census permits by place, county and state, 2010-2025, for every state</li><li>Homes, values and populations (ACS 2020-2024)</li><li>The baseline, its method, range and history check (<code>src/housing_model/baseline.py</code>)</li><li>Land prices (FHFA), new-home prices (Survey of Construction) and lenders' values (HMDA)</li><li>Every assumption's value and range (<code>config/parameters.yaml</code>)</li><li>The evidence: report figures, California's and Seattle's permits, Mesa's and Tempe's ADUs</li></ul></div>
     <div class="card"><h3>From the model's results</h3><ul><li>Every reform result and range, by state and county, and the typical projects behind them (<code>src/housing_model/assemble.py</code>, notebook 12, written to <code>data/scenarios.js</code>)</li><li>Not yet: the split of county results among cities</li></ul></div></div></section>
   <section id="about-next"><h2>Next steps</h2><p class="sub">What we would build next. None of it is in the results on this site.</p><ul>
@@ -234,13 +235,13 @@ RENDER.about = function(){
     <li><b>An S-shaped supply response.</b> The logistic version of the supply curve set out before the national fit, beside the straight and curved versions already run (notebook 21).</li>
     <li><b>A second blind test.</b> The Scottsdale test again, on another Arizona city whose permits no one on the team has opened, with the prediction committed first (Research, Section 7.6).</li>
     <li><b>Affordability.</b> How many added units are affordable at a given share of area median income: rents by unit size against HUD's income limits, county by county.</li></ul></section>
-  <section><h2>Reproduce it</h2><p>Everything runs on a laptop with no keys and no paid services.</p>
+  <section id="about-repro"><h2>Reproduce it</h2><p>Everything runs on a laptop with no keys and no paid services.</p>
     <pre class="cmd">scripts/get_data.sh                                   # download and log every source, with checksums
 python3 design/build_dashboard_data.py GEO_DIR        # rebuild this site's data from data/raw/, config/ and src/
 bash scripts/run.sh                                   # serve it on this computer only</pre>
     <p class="sub">Built from commit ${esc(SITE.commit||"")} on ${esc(SITE.built)}.</p></section>
-  <section><h2>How AI is used</h2><p>AI coding assistants helped write the code and documents, and every change was reviewed and tested (disclosed in <code>docs/DISCLOSURES.md</code>). The site itself contains no AI: no assistant, no model and no calls to any AI service. An in-browser assistant from an earlier mockup was removed and recorded as future work.</p></section>
-  <section><h2>License and citation</h2><p>Code: Apache License 2.0. Data: each source keeps its own terms, listed in <code>docs/DATA_PROVENANCE.md</code>.</p><p class="sub">Cite as: HousingCast (2026). <i>Estimating housing units permitted under statewide housing reforms.</i></p></section>
+  <section id="about-ai"><h2>How AI is used</h2><p>AI coding assistants, mainly Anthropic's Claude, helped write the code and documents and carry out the dashboard's redesign, and every change was reviewed and tested (disclosed in <code>docs/DISCLOSURES.md</code>). The site itself contains no AI: no assistant, no model and no calls to any AI service. An in-browser assistant from an earlier mockup was removed and recorded as future work.</p></section>
+  <section id="about-license"><h2>License and citation</h2><p>Code: Apache License 2.0. Data: each source keeps its own terms, listed in <code>docs/DATA_PROVENANCE.md</code>.</p><p class="sub">Cite as: HousingCast (2026). <i>Estimating housing units permitted under statewide housing reforms.</i></p></section>
 </div>`;
 };
 RENDER.about_sub = function(sub){ if(sub==="real") setTimeout(()=>document.getElementById("about-real").scrollIntoView(),30); };

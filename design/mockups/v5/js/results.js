@@ -84,7 +84,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
     <p class="dek">What one unit leaves, in dollars, after its land, construction and soft costs, before fees: positive means the typical project pays for itself in this county, negative how far it falls short (notebook 12, section 4b).</p>
     <div class="grid cols2">
       <div><label for="${IDP}-county" class="dek">County </label><select id="${IDP}-county"></select>
-        <svg id="${IDP}-pencil" viewBox="0 0 620 300" style="width:100%" role="img" aria-label="Margin per unit by kind of project"></svg>
+        <div class="chartscroll" style="--vbw:620px"><svg id="${IDP}-pencil" viewBox="0 0 620 300" style="width:100%" role="img" aria-label="Margin per unit by kind of project"></svg></div>
         <div class="legend"><span><i style="background:var(--ink-m5)"></i>New house</span><span><i style="background:var(--r3-m4)"></i>ADU</span><span><i style="background:var(--r2-m4)"></i>2 to 6 units</span><span>Darker: pays for itself; lighter: falls short</span></div></div>
       <div id="${IDP}-pencil-note" class="dek"></div>
     </div>
@@ -93,7 +93,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
     <h2>Inside 2-6 units: the jump from duplexes to triplexes</h2>
     <p class="dek">The results above treat 2 to 6 units as one reform, as the challenge does. Inside it, what a typical project leaves changes sharply between 2 and 3 units. Each bar is what one unit costs, before fees; the dot is what it is worth (same county as above).</p>
     <div class="grid cols2">
-      <div><div id="${IDP}-code"></div><svg id="${IDP}-jump" viewBox="0 0 620 340" style="width:100%" role="img" aria-label="Cost and value per unit by building size"></svg>
+      <div><div id="${IDP}-code"></div><div class="chartscroll" style="--vbw:620px"><svg id="${IDP}-jump" viewBox="0 0 620 340" style="width:100%" role="img" aria-label="Cost and value per unit by building size"></svg></div>
         <div class="legend"><span><i style="background:var(--pf-land)"></i>Land</span><span><i style="background:var(--pf-con)"></i>Construction</span><span><i style="background:var(--pf-soft)"></i>Soft costs (30%)</span><span><i style="background:var(--brand);border-radius:50%"></i>Value per unit</span></div>
         <div id="${IDP}-code-note"></div></div>
       <div id="${IDP}-why"></div>
@@ -180,8 +180,9 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
         const m = rest.match(/^(.*?)\s*(\([^)]*\))$/), body = m ? m[1] : rest, note = m ? m[2] : "";
         const f = fillOf(p.__data__), k = f.includes("-solid") ? 0 : f.includes("-m1") ? 1 : 2, pays = k === 0;
         const parts = body.match(/^(\$[\d,]+) (.+?); (.+)$/), u = parts && parts[3].match(/^(about )?([\d,]+) (.+)$/);
-        const val = parts ? `<div class="figs"><p><b class="fig${pays ? " pays" : ""}">${parts[1]}</b><span>${parts[2]}</span></p>` +
-          (u ? `<p><b class="fig">${u[1] ? `<small>${u[1].trim()}</small> ` : ""}${u[2]}</b><span>${u[3]}</span></p>` : `<p><span>${esc(parts[3])}</span></p>`) + `</div>` : `<p class="rv">${esc(body)}</p>`;
+        // Every piece is escaped: the readout rebuilds the county's hover text as HTML.
+        const val = parts ? `<div class="figs"><p><b class="fig${pays ? " pays" : ""}">${esc(parts[1])}</b><span>${esc(parts[2])}</span></p>` +
+          (u ? `<p><b class="fig">${u[1] ? `<small>${esc(u[1].trim())}</small> ` : ""}${esc(u[2])}</b><span>${esc(u[3])}</span></p>` : `<p><span>${esc(parts[3])}</span></p>`) + `</div>` : `<p class="rv">${esc(body)}</p>`;
         document.getElementById(IDP+"-readout").innerHTML = `<h3 class="t-title">${esc(name)}</h3><p class="st"><i style="background:${keyItems[k][0]}"></i>${keyItems[k][1]}</p>${val}<p class="caption rnote">${note ? esc(note) : "&nbsp;"}</p>`; };
       const byName = n => paths.find(p => named(p) && R[p.__data__.id].name === n);
       paths.forEach(p => { if(!named(p)) return; p.addEventListener("mouseenter", () => show(p)); p.addEventListener("click", () => { pinned = R[p.__data__.id].name; show(p); }); });
