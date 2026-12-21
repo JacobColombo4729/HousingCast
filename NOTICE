@@ -23,6 +23,8 @@ Code included in this repository (copied unchanged; licence files in design/mock
 - topojson-client 3.1.0, Copyright 2012-2019 Michael Bostock, ISC licence.
 - us-atlas 3.0.1 boundaries, Copyright 2013-2019 Michael Bostock, ISC licence,
   from U.S. Census Bureau cartographic boundary files (public domain).
+- Archivo 5.3.1 (variable font, latin), Copyright 2020 The Archivo Project Authors,
+  SIL Open Font License 1.1, from npm @fontsource-variable/archivo.
 
 Data credits (the data are downloaded by scripts/get_data.sh, not included;
 sources and terms in docs/DATA_PROVENANCE.md):
