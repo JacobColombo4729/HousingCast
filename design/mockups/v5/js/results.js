@@ -15,7 +15,48 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
                  mid: "Duplexes do the work; 3 to 6 unit buildings fall short in most places (land is cheap, and cost per unit jumps at three units).",
                  adu: "Arizona's large cities already allow ADUs; the typical ADU pays for itself by renting only where rents are high relative to building costs."};
   let fips = "04", layer = "mid";
-  el.innerHTML = `<section>
+  // Home ("hrx") draws the same results in its own order, each section as a finding, a chart and detail behind a
+  // click; its scenario cards are drawn by pages.js. Research ("rx") and the Brief ("r2") keep the layout below.
+  const HOME = IDP === "hrx";
+  if(HOME) el.innerHTML = `<section class="hp2-sec">
+    <div class="kicker">Where it works</div>
+    <h2 id="${IDP}-maph"></h2>
+    <p class="sub hp2-sub">Hover a county for its margin per unit. The fee cut isn't mapped, since it makes no new kind of project legal.</p>
+    <div class="grid cols2 hp2-top">
+      <div class="card hp2-panel"><div class="subnav" id="${IDP}-layer"></div>
+        <svg id="${IDP}-map" viewBox="0 0 520 560" style="width:100%;max-width:520px" role="img" aria-label="County map"></svg>
+        <div class="legend"><span><i style="background:var(--checked)"></i>Pays for itself (central uptake rate)</span><span><i style="background:#c0504d"></i>Falls short (low uptake rate)</span><span><i style="background:var(--rule)"></i>No data</span></div></div>
+      <div><div class="hp2-facts" id="${IDP}-mapfacts"></div><p class="foot" id="${IDP}-mapnote"></p></div>
+    </div>
+  </section>
+  <section class="hp2-sec">
+    <div class="kicker">Does it pencil?</div>
+    <h2 id="${IDP}-pencilh"></h2>
+    <p class="sub hp2-sub">What one unit leaves after its land, construction and soft costs, before fees: positive means the typical project pays for itself in this county.</p>
+    <p class="hp2-sub"><label for="${IDP}-county">County </label><select id="${IDP}-county"></select></p>
+    <div class="grid cols2 hp2-top">
+      <div class="card hp2-panel"><h3>Every project type</h3><p class="foot hp2-cap">Margin per unit, before fees</p>
+        <svg id="${IDP}-pencil" viewBox="0 0 620 300" style="width:100%" role="img" aria-label="Margin per unit by kind of project"></svg></div>
+      <div class="card hp2-panel"><h3>Why it drops at three units</h3><p class="foot hp2-cap">Cost per unit (bars) against value per unit (dot)</p>
+        <div id="${IDP}-code"></div><svg id="${IDP}-jump" viewBox="0 0 620 340" style="width:100%" role="img" aria-label="Cost and value per unit by building size"></svg>
+        <div class="legend"><span><i style="background:#9bb7d4"></i>Land</span><span><i style="background:#4f6d8f"></i>Construction</span><span><i style="background:#c9b18a"></i>Soft costs (30%)</span><span><i style="background:var(--ink);border-radius:50%"></i>Value per unit</span></div>
+        <div id="${IDP}-code-note"></div></div>
+    </div>
+    <details class="hp2-more"><summary>Why the margin drops at three units, and what Arizona's middle-housing law changes</summary><div id="${IDP}-why"></div></details>
+    <details class="hp2-more"><summary>How each kind of project is tested</summary><div id="${IDP}-pencil-note" class="dek"></div></details>
+    <p class="foot">Notebook 12, section 4b; notebook 24.</p>
+  </section>
+  <section class="hp2-sec">
+    <div class="kicker">What the results rest on</div>
+    <h2 id="${IDP}-sensh"></h2>
+    <p class="sub hp2-sub">Each input from its low to its high end, the rest at their central values (notebook 12, section 7).</p>
+    <div class="grid cols2 hp2-top">
+      <div class="card hp2-panel"><div id="${IDP}-sens"></div></div>
+      <div class="card hp2-panel" id="${IDP}-assump"></div>
+    </div>
+  </section>
+  <section class="hp2-sec" id="${IDP}-limits"></section>`;
+  else el.innerHTML = `<section>
     <h2>Results: the cash value of three reforms</h2>
     <p class="dek">Three of the challenge’s five benchmark reforms, applied to each state’s current law.</p>
     <p class="dek">Added units permitted over five years (2026-2030) against current law, by the model (notebook 12). To show how sure we are, we use a Monte Carlo simulation: we run the model 10,000 times. Each time, every uncertain input takes a different value from within its range, with values close to our best estimate chosen most often. The number we report is the middle of those 10,000 results, and the range is where the middle 80% of them fall. Built ${esc(S.built)} from commit ${esc(S.commit)}.</p>
@@ -109,12 +150,24 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
         const room = c[key] == null ? "no data" : (c[key] >= 0 ? money(c[key]) + " margin" : money(-c[key]) + " short") + " per unit after soft costs";
         const homes = layer === "mid" ? c.mid_homes : c.adu_homes;
         return `${c.name}: ${room}; about ${fmt0(homes)} added units permitted over five years` + (layer === "mid" && c.values_from && c.values_from !== "county" ? " (state lenders' values, scaled: less certain)" : ""); });
+    if(HOME){ const pi = paysIn(S.states[fips], layer === "mid" ? "mid" : "adu"), kind = layer === "mid" ? "2-6 unit building" : "ADU";
+      const pct = pi.text.match(/\d+%/g) || [];
+      document.getElementById(IDP+"-maph").textContent = `The typical ${kind} pays for itself in ${pi.pays} of ${pi.of} counties, which hold ${pct[0]} of the newly allowed lots`;
+      document.getElementById(IDP+"-mapfacts").innerHTML = [[pct[0], "of the newly allowed lots are in those counties"], [pct[1], `of ${esc(window.STATE_DATA[fips].name)}'s housing units permitted are there too`]]
+        .filter(f => f[0]).map(([b, t]) => `<div><b>${b}</b><span>${t}</span></div>`).join("");
+      document.getElementById(IDP+"-mapnote").textContent = "At central settings: midpoint value of new housing, 30% soft costs.";
+      return; }
     document.getElementById(IDP+"-mapnote").textContent = `At central settings (midpoint value of new housing, 30% soft costs), the typical ${layer === "mid" ? "2-6 unit building" : "ADU"} pays for itself in ${paysIn(S.states[fips], layer === "mid" ? "mid" : "adu").text}. Hover a county for its margin per unit.`;
   }
 
   /** Draw horizontal low-to-high bars for each input, largest spread first, one block per scenario. */
   function drawSensitivity(){
     const rows = S.states[fips].sensitivity, names = {"2-6": "2-6 units", "ADU": "ADUs", "fee cut": "Fee cut"};
+    if(HOME){ const top = sc => { const r = rows.filter(x => x.scenario === sc).sort((a, b) => (b.high - b.low) - (a.high - a.low))[0]; return r ? r.input.replace(/\s*\(.*$/, "") : null; };
+      const t = {fee: top("fee cut"), mid: top("2-6"), adu: top("ADU")}, cap = w => w.charAt(0).toUpperCase() + w.slice(1);
+      document.getElementById(IDP+"-sensh").textContent = t.mid && t.mid === t.adu && t.fee
+        ? `${cap(t.mid)} moves the zoning results most; ${t.fee} moves the fee cut most`
+        : "Which inputs move each result most"; }
     document.getElementById(IDP+"-sens").innerHTML = ["fee cut", "2-6", "ADU"].map(sc => {
       const r = rows.filter(x => x.scenario === sc).sort((a, b) => (b.high - b.low) - (a.high - a.low));
       if(!r.length) return "";
@@ -213,6 +266,8 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
       g.append("text").attr("x", v >= 0 ? x(v) + 6 : x(v) - 6).attr("y", y(name) + y.bandwidth() / 2 + 4).attr("text-anchor", v >= 0 ? "start" : "end")
         .attr("font-size", 12).attr("font-weight", 700).text((v >= 0 ? "+" : "-") + "$" + fmt0(Math.abs(v) / 1000) + "k");
     });
+    if(HOME){ const r2 = room(c.sizes["2"]), r3 = room(c.sizes["3"]), w = v => v >= 0 ? `leaves ${money(Math.round(v / 100) * 100)} a unit` : `falls ${money(Math.round(-v / 1000) * 1000)} short`;
+      document.getElementById(IDP+"-pencilh").textContent = `In ${c.name} a duplex ${w(r2)}; a triplex ${w(r3)}`; }
     document.getElementById(IDP+"-pencil-note").innerHTML = `<p><b>${esc(c.name)}.</b> A new house leaves ${money(room(c.house))} a unit and a duplex ${money(room(c.sizes["2"]))}; an ADU ${money(room(c.adu))}; a triplex ${money(room(c.sizes["3"]))}.</p>
       <p>Each project is tested with its builder's costs and the return that builder needs. A <b>new house</b> is a production builder's (soft costs 10%), valued at what new houses sell for. An <b>ADU</b> is a homeowner's, on land they already own; its "value" is the loan its rent can carry. <b>2-6 unit buildings</b> are a small builder's (soft costs 30%), valued from lenders' values.</p>
       <p>Fees and the builder's or owner's return come out of this margin (the challenge's benchmark fee is $50,000 a unit, $25,000 after its fee cut). * 5 and 6 units are estimated from the trend, not measured.</p>`;
@@ -221,6 +276,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
   /** The formulas and sources behind every number: the same section the Simulator shows (js/how.js). */
   function drawHow(){
     const el = document.getElementById(IDP+"-how");
+    if(!el) return;   // Home's layout has no place for it
     // Home links to it instead; the papers (Research, the Brief) show it (Research, Appendix B), so the formulas appear once.
     if(IDP !== "rx" && IDP !== "r2"){ el.remove(); return; }
     el.style.scrollMarginTop = "90px";
@@ -232,6 +288,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
   function drawConfounders(){
     const r = (what, where, how, ref) => `<tr><td><b>${what}</b></td><td>${where}</td><td>${how}</td><td class="sub" style="margin:0">${ref}</td></tr>`;
     const el = document.getElementById(IDP+"-conf");
+    if(!el) return;   // Home's layout has no place for it
     // Home links to it instead; the papers (Research, the Brief) show it (Research, Appendix C), so it appears once.
     if(IDP !== "rx" && IDP !== "r2"){ el.remove(); return; }
     el.style.scrollMarginTop = "90px";
@@ -259,6 +316,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
   /** What the numbers assume and what they cannot say. */
   function drawLimits(){
     const A = S.assumptions, rng = a => `${a.value} (${a.low} to ${a.high})`;
+    if(HOME) return drawHomeLimits(A, rng);
     document.getElementById(IDP+"-limits").innerHTML = `<h2>Assumptions and limitations</h2>
       <div class="grid cols2"><div><h3>The assumptions that matter most</h3><table><thead><tr><th>Assumption</th><th>Central (range)</th><th>From</th></tr></thead><tbody>
       <tr><td>ADUs built a year per 1,000 newly eligible houses</td><td>${rng(A.adu_uptake)}</td><td>Arizona's first year under its ADU law (Mesa, Tempe); California</td></tr>
@@ -279,8 +337,41 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
       <li><b>Places and years.</b> It does not predict a particular lot, or which year within the five.</li></ul></div></div>`;
   }
 
+  /** Home's version: the assumptions table beside the inputs chart, and each limit in a line, with the full list behind a click. */
+  function drawHomeLimits(A, rng){
+    document.getElementById(IDP+"-assump").innerHTML = `<h3>The assumptions that matter most</h3><p class="foot hp2-cap">Central value and range; every assumption, with its source, is in the project's assumptions file</p>
+      <table><thead><tr><th>Assumption</th><th>Central (range)</th><th>From</th></tr></thead><tbody>
+      <tr><td>ADUs built a year per 1,000 newly eligible houses</td><td>${rng(A.adu_uptake)}</td><td>Arizona's first year under its ADU law (Mesa, Tempe); California</td></tr>
+      <tr><td>Homes in 2-6 unit buildings a year per 1,000</td><td>${rng(A.middle_housing_uptake)}</td><td>Minneapolis; Portland</td></tr>
+      <tr><td>Response of building to a cost cut</td><td>${rng(A.supply_response_to_cost)}</td><td>Measured from every U.S. county's permits and margins (notebook 21)</td></tr>
+      <tr><td>Soft costs, small buildings and ADUs</td><td>${Math.round(A.soft_cost_share.value*100)}% (${Math.round(A.soft_cost_share.low*100)}% to ${Math.round(A.soft_cost_share.high*100)}%)</td><td>Infill case studies</td></tr>
+      <tr><td>Share of the new-home rent premium given to new small homes</td><td>Half (none to all)</td><td>An assumption: between an old building and a new complex</td></tr>
+      <tr><td>Horizon</td><td>${A.horizon_years.value} years</td><td>The challenge</td></tr>
+      </tbody></table>`;
+    const short = [["Rents, prices and who benefits", "Housing units permitted, not whether rents fall or who moves in."],
+      ["What the public gives up or gets back", "Taxes and fees are netted; the cost of services new housing needs is not counted."],
+      ["Exact numbers", "The zoning reforms' ranges are wide: uptake rests on a few places' experience."],
+      ["Rural counties", "Where a county has little data, state figures stand in."],
+      ["5 and 6 unit buildings", "Estimated from the trend across 2 to 4 units, not measured."],
+      ["How cities carry out state laws", "The scenarios assume full adoption."],
+      ["Gross units", "Some added units would have been permitted in another form anyway."],
+      ["Places and years", "Not a particular lot, or which year within the five."]];
+    document.getElementById(IDP+"-limits").innerHTML = `<div class="kicker">Limits</div><h2>What these numbers cannot tell you</h2>
+      <ul class="hp2-lims">${short.map(([b, t]) => `<li><b>${b}.</b> ${t}</li>`).join("")}</ul>
+      <details class="hp2-more"><summary>Read each limit in full</summary><ul>
+      <li><b>Rents, prices and who benefits.</b> The model counts housing units permitted, not whether rents fall or who moves in.</li>
+      <li><b>What the public gives up or gets back.</b> What the added units pay within the five years is netted: city fees, property tax and, where the state has one (Arizona), construction sales tax. It is gross of the cost of services new housing needs (schools, roads, water), which is not counted. The fee cut's total of fees forgone is an upper bound: it charges every unit the challenge's benchmark fee, above what Arizona's cities charge, and it is mostly city revenue that moves to builders, landowners and buyers.</li>
+      <li><b>Exact numbers.</b> The zoning reforms' ranges are wide: uptake rests on a few places' experience.</li>
+      <li><b>Rural counties.</b> Where a county has little data, state figures stand in, and its result is less certain.</li>
+      <li><b>5 and 6 unit buildings</b> are estimated from the trend across 2 to 4, not measured. The Census permit survey counts them with larger apartments, so no apartment data enter the 2-6 unit results; buildings of 5 to 9 units hold about 4% of the units in buildings of 5 or more completed in the West, 2021-2025 (U.S. Census Bureau), so the overlap is small.</li>
+      <li><b>How cities carry out state laws.</b> The scenarios assume full adoption; permits Census does not tie to a county (in some states) get no added units from zoning.</li>
+      <li><b>Gross units.</b> Some added units permitted would have been permitted in another form anyway.</li>
+      <li><b>Places and years.</b> It does not predict a particular lot, or which year within the five.</li></ul></details>`;
+  }
+
   function draw(){
     const st = S.states[fips], max = Math.max(...st.scenarios.map(s => s.high));
+    if(!HOME){
     document.getElementById(IDP+"-cards").innerHTML = st.scenarios.map(s => card(s, max, window.STATE_DATA[fips].name, st)).join("");
     // "Where it applies" opens a small panel over the card, so the cards stay the same height.
     const closeAll = except => document.querySelectorAll("#"+IDP+"-cards .scopepop").forEach(p => { if(p !== except){ p.hidden = true; p.previousElementSibling.setAttribute("aria-expanded", "false"); } });
@@ -294,6 +385,7 @@ function drawResults(el, IDP="rx", ONLY=null){   // IDP prefixes every element i
     const shown = Object.keys(S.states).sort().filter(f => !ONLY || ONLY.includes(f));
     document.getElementById(IDP+"-state").style.display = shown.length < 2 ? "none" : "";   // one state: no picker
     subnav(document.getElementById(IDP+"-state"), shown.map(f => [f, window.STATE_DATA[f] ? window.STATE_DATA[f].name : S.states[f].abbr]), fips, k => { fips = k; draw(); });
+    }
     subnav(document.getElementById(IDP+"-layer"), [["mid", "2-6 unit buildings"], ["adu", "ADUs"]], layer, k => { layer = k; draw(); });
     const withSizes = Object.entries(st.counties).filter(([f, c]) => c.sizes && c.sizes["2"] && c.sizes["3"] && c.house && c.house.value != null && c.adu && c.adu.value != null).sort((a, b) => b[1].single_family - a[1].single_family);
     const sel = document.getElementById(IDP+"-county");

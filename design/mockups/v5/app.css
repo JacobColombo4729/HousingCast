@@ -442,6 +442,40 @@ a.tile{text-decoration:none;color:var(--ink)} a.tile:hover{box-shadow:0 0 0 2px 
 
 .hp-points{margin:6px 0 0 18px;padding:0;line-height:1.5}
 .hp-points li{margin:0 0 6px}
+/* Home: one results block and one pattern per section (a finding as the heading, a line, charts in panels, detail behind a click) */
+.hp2-sub{max-width:820px;margin:0 0 16px}
+.hp2-sec h2{margin:4px 0 6px}
+.hp2-cards{margin-top:14px;align-items:start}
+.hp2-card{border-top:3px solid var(--c)}
+.hp2-card .bignum{color:var(--c);margin-top:6px}
+.hp2-unit{font-size:13.5px;color:var(--ink-2)}
+.hp2-barw{position:relative;height:14px;margin:12px 0 4px}
+.hp2-bar{width:100%;height:14px;display:block}
+.hp2-axis{stroke:var(--rule);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.hp2-rng{stroke:var(--c);stroke-width:8;stroke-linecap:round;opacity:.3;vector-effect:non-scaling-stroke}
+.hp2-mid{position:absolute;top:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--c);border:2px solid var(--surface)}
+.hp2-rtxt{margin:0}
+.hp2-dl{margin:14px 0 0;border-top:1px solid var(--rule)}
+.hp2-dl>div{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.hp2-dl dt{font-size:13px;color:var(--ink-2)}
+.hp2-dl dd{margin:0;font-weight:600;font-size:14.5px;line-height:1.45}
+.hp2-dl dd small{display:block;font-weight:400;font-size:13px;color:var(--ink-2);margin-top:2px}
+.hp2-more{margin-top:12px}
+.hp2-more>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink-2)}
+.hp2-more ul{margin:10px 0 0;padding:0 0 0 18px;font-size:14px;color:var(--ink-2)}
+.hp2-more li{margin:0 0 6px}
+.hp2-scen{margin:0 0 18px}
+.hp2-top{align-items:start}
+.hp2-panel h3{margin:0 0 2px}
+.hp2-cap{margin:0 0 10px}
+.hp2-facts{display:grid;gap:14px;margin-bottom:12px}
+.hp2-facts>div{border-left:3px solid var(--rule);padding-left:12px}
+.hp2-facts b{display:block;font:700 28px/1.15 var(--serif)}
+.hp2-facts span{font-size:14px;color:var(--ink-2)}
+.hp2-lims{columns:2;column-gap:40px;margin:8px 0 0;padding-left:18px;font-size:14.5px;color:var(--ink-2);max-width:1000px}.hp2-lims li{margin:0 0 8px;break-inside:avoid}.hp2-lims b{color:var(--ink)}
+.hp2-lims p,.hp2-bt p{margin:4px 0 0;font-size:13.5px;color:var(--ink-2)}
+.hp2-bt b{font:700 24px/1.2 var(--serif)}
+@media (max-width:560px){.hp2-lims{columns:1}.hp2-dl>div{grid-template-columns:1fr;gap:2px}}
 
 /* The Simulator's sidebar chart, click to enlarge (policy.js, zoomChart). */
 .zoomable{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;text-align:left;color:inherit;font:inherit}
@@ -536,3 +570,23 @@ svg .tick text,#statesum svg text{font-size:12px}
 .hp-blind-fig img{width:100%;height:auto;display:block}
 /* Appendix headings reached by a link land below the sticky header and paper menu. */
 [id^="app-"]{scroll-margin-top:140px}
+/* Simulator: three numbered steps (state, reform, map and assumptions), one reform picker, one toolbar */
+.sim-step{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
+.sim-step h3{font:700 22px/1.2 var(--serif);margin:0}
+.sim-n{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px}
+.sim-sub{max-width:860px;margin:0 0 12px}
+.sim-statebar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:14px 18px}
+.sim-statebar select{min-width:260px}
+.sim-statebar p{margin:0;flex:1;min-width:280px;font-size:14px;color:var(--ink-2)}
+.sim-usmap{margin-top:10px}
+.sim-usmap>summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink-2)}
+.sim-compare{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:13.5px;color:var(--ink-2);max-width:980px;cursor:pointer}
+.sim-compare input{margin-top:3px}
+.sim-main #headline{margin-bottom:6px}
+.sim-main .context{margin-bottom:14px}
+.sim-tools{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:0 0 14px}
+.sim-maptitle{font:700 18px var(--serif);margin:6px 0 2px}
+.sim-mapgrid{align-items:start}
+.sim-tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);margin:-4px 0 12px}
+.sim-tabs button{font:inherit;font-size:14px;font-weight:600;color:var(--muted);background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;cursor:pointer}
+.sim-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}

@@ -33,27 +33,45 @@ RENDER.home = function(){
   const verdict = !R ? "" : `<ul class="hp-points">
       <li><b>Most added units:</b> ${leader
         ? `the ${NOUN[leader]}. Even its low estimate is above every other reform's middle.`
-        : group.length === 2 ? `the ${NOUN[group[0]]} and the ${NOUN[group[1]]} tie. Both add clearly more than the ${keys.filter(x=>!group.includes(x)).map(x=>NOUN[x]).join(" and the ")}, but their ranges overlap too much to rank them; the ${NOUN[group[0]]} adds the most at the middle.`
+        : group.length === 2 ? `the ${NOUN[group[0]]} and the ${NOUN[group[1]]} tie; both add clearly more than the ${keys.filter(x=>!group.includes(x)).map(x=>NOUN[x]).join(" and the ")}.`
         : `no clear winner. The ${NOUN[byHomes[0]]} adds the most at the middle, but the three ranges overlap too much to call it.`}</li>` +
     (S.fee && S.fee.net_per_extra_home > 0 ? `
-
-      <li><b>Cost to the public:</b> ${pays.length ? `the ${pays.map(x=>NOUN[x]).join(" and the ")} pay${pays.length>1?"":"s"} the public back. ` : ""}The fee cut gives ${money(cut)} to every new unit, but only about 1 in ${oneIn} is a unit that would not be built otherwise. So cities forgo about ${mil(feeNetMiddle(R, S.fee))} in fees for each added unit${feeRange ? ` (80% range ${mil(feeRange.p10)} to ${mil(feeRange.p90)})` : ""}: money that moves to builders, landowners and buyers, which city budgets must replace.</li>` : "") +
+      <li><b>Cost to the public:</b> ${pays.length ? `the ${pays.map(x=>NOUN[x]).join(" and the ")} pay${pays.length>1?"":"s"} the public back. ` : ""}The fee cut costs about ${mil(feeNetMiddle(R, S.fee))} in city fees per added unit${feeRange ? ` (80% range ${mil(feeRange.p10)} to ${mil(feeRange.p90)})` : ""}: it gives ${money(cut)} to every new unit, but only about 1 in ${oneIn} would not be built otherwise.</li>` : "") +
     (published.length ? `
-
-      <li><b>What could change this:</b> the fee cut rests on how strongly building responds to cost. At published estimates for Phoenix, it would cost ${published.map(c=>c.net_per_unit.p50).sort((a,b)=>a-b).map(mil).join(" to ")} per added unit${published.every(c=>c.leader==="fee") ? " and would add the most units" : ""}. Those estimates describe the housing stock over years, not yearly permits.</li>` : "") +
-    // The scale of every reform against what the state builds anyway, and what our own tests say (review W5).
-    (keys.length ? `
-      <li><b>In proportion:</b> each reform adds only ${(d3.min(keys, x=>S[x].central/R.baseline)*100).toFixed(1)}% to ${(d3.max(keys, x=>S[x].central/R.baseline)*100).toFixed(1)}% to what ${esc(D.name)} builds anyway, and our own tests say the ADU and 2-6 unit estimates are probably low.</li>` : "") +
+      <li><b>What could change this:</b> how strongly building responds to cost. At published estimates for Phoenix, the fee cut would cost ${published.map(c=>c.net_per_unit.p50).sort((a,b)=>a-b).map(mil).join(" to ")} per added unit${published.every(c=>c.leader==="fee") ? " and would add the most units" : ""}.</li>` : "") +
     `</ul>`;
-  const card = s => `<div class="card tile hp-reform" style="border-top:4px solid var(${COLORS[s.key]})">
+  // Each card answers the same three questions in the same order; everything else is behind "More detail".
+  const max = R ? d3.max(keys, x=>S[x].high) : 1, bx = v => (100 * v / max).toFixed(1);
+  const WHERE = {mid: ["Duplexes do the work", "3 to 6 unit buildings fall short in most places"],
+                 fee: ["Adds units wherever housing is built", "but most of the cut goes to units built anyway"],
+                 adu: ["Where rents are high relative to building costs", `${esc(D.name)}'s large cities already allow ADUs`]};
+  const cap = w => w.charAt(0).toUpperCase() + w.slice(1);
+  const big = v => v>=1e9 ? "$"+(v/1e9).toFixed(1)+" billion" : v>=1e6 ? "$"+(v/1e6).toFixed(1)+" million" : "$"+fmt0(Math.round(v/1000)*1000);
+  const card = s => {
+    const back = paidBack(s, R), tr = typicalRoom(s, R), dev = s.key==="fee" ? `${money(s.developer_per_home)} less cost a unit` : tr ? cap(roomWords(s.developer_per_home)) : null, scale = s.key === "fee" ? spendingScale(R, s.net_per_extra_home, D.name) : "";
+    const more = [
+      s.key === "fee" && s.public_cost ? `<li><b>Fees forgone over five years:</b> ${big(s.public_cost)} at the challenge's ${money(R.fee.benchmark)} benchmark, an upper bound</li>` : "",
+      `<li><b>Paid back within five years:</b> ${big(back)}${s.central > 0 ? `, about $${fmt0(Math.round(back/s.central/100)*100)} per added unit` : ""}</li>`,
+      `<li><b>Property taxes added back:</b> at least ${big(s.taxes_a_year)} a year once built</li>`,
+      tr && tr.metros ? `<li><b>By metro size:</b> ${tr.metros}</li>` : "",
+      scale ? `<li><b>For scale:</b> ${scale}</li>` : "",
+      s.applied ? `<li><b>Where it applies:</b> ${esc(s.applied)}</li>` : ""].join("");
+    return `<div class="card hp2-card" style="--c:var(${COLORS[s.key]})">
       <div class="kicker">${esc(SHORT[s.key])}</div>
-      <div class="bignum" style="color:var(${COLORS[s.key]})">+${fmt0(r50(s.central))}</div>
-      <p class="sub" style="margin:2px 0 10px">added units, ${O}-${END} · range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</p>
-      <dl class="hp-dl"><dt>For the legislator</dt><dd>${s.net_per_extra_home==null ? "—" : s.net_per_extra_home>0
-        ? `Net: about ${mil(feeNetMiddle(R, s))} of city fees forgone per added unit<span class="hp-sub">${s.key==="fee" && feeRange ? `80% range ${r3(feeRange.p10)} to ${mil(feeRange.p90)}. ` : ""}The added units pay back about $${fmt0(Math.round(paysBack(s)/100)*100)} each in taxes and the fees still paid.</span>`
-        : `Pays back about $${fmt0(Math.round(paysBack(s)/100)*100)} per added unit in taxes and fees`}</dd>
-        <dt>For the developer</dt><dd>${s.key==="fee" ? `${money(s.developer_per_home)} less cost a unit` : typicalRoom(s, R) ? `${typicalRoom(s, R).typical}${typicalRoom(s, R).metros ? `<span class="hp-sub">${typicalRoom(s, R).metros}</span>` : ""}<span class="hp-sub">For the lots this reform newly allows, weighted by those lots, so it can differ from the county table below.</span>` : "—"}</dd></dl>
-      <p class="foot" style="margin:8px 0 0">${esc(s.applied||"")}</p></div>`;
+      <div class="bignum">+${fmt0(r50(s.central))}</div><div class="hp2-unit">added housing units</div>
+      <div class="hp2-barw"><svg class="hp2-bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="100" y1="5" y2="5" class="hp2-axis"/><line x1="${bx(s.low)}" x2="${bx(s.high)}" y1="5" y2="5" class="hp2-rng"/></svg>
+<div class="hp2-mid" style="left:${bx(s.central)}%"></div></div>
+      <div class="foot hp2-rtxt">80% range ${fmt0(r50(s.low))} to ${fmt0(r50(s.high))}</div>
+      <dl class="hp2-dl">
+        <div><dt>For the legislator</dt><dd>${s.net_per_extra_home==null ? "—" : s.net_per_extra_home>0
+          ? `Costs about ${mil(feeNetMiddle(R, s))} per added unit<small>city fees forgone${s.key==="fee" && feeRange ? ` · 80% range ${r3(feeRange.p10)} to ${mil(feeRange.p90)}` : ""}</small>`
+          : `Pays back about $${fmt0(Math.round(paysBack(s)/100)*100)} per added unit<small>in taxes and fees</small>`}</dd></div>
+        <div><dt>For the developer</dt><dd>${s.key==="fee" ? `${dev}<small>every new unit pays ${money(R.fee.benchmark - cut)} in fees instead of ${money(R.fee.benchmark)}</small>`
+          : dev ? `${dev}<small>the typical ${s.key==="adu" ? "ADU" : "2-6 unit building"} on a newly allowed lot</small>` : "—"}</dd></div>
+        <div><dt>Where it works</dt><dd>${WHERE[s.key][0]}<small>${WHERE[s.key][1]}</small></dd></div>
+      </dl>
+      <details class="hp2-more"><summary>More detail</summary><ul>${more}</ul></details></div>`;
+  };
   const scored = d3.max((SITE.national_backtest||[]).map(r=>r.forecasts_scored||0)) || 0;
   const states = (SITE.states||[]).length + Object.keys(SITE.rough_states||{}).length;
   const srcAZ = ((SITE.sources)||[]).length ? groupSources(true, D.events).reduce((n,sec)=>n+sec.groups.reduce((m,g)=>m+g.items.length,0),0) : 0;
@@ -63,20 +81,6 @@ RENDER.home = function(){
     [fmt0(scored), "past forecasts scored", "The baseline method was chosen by testing five methods on every county in the country."],
     ["$10,600-$16,300", "fees on a new infill house", "What Phoenix, Tucson and Mesa charge today, against the challenge's $50,000 (notebook 19)."],
     [fmt0(srcAZ), "sources behind Arizona", `${laws} state laws, city fee schedules, data and research, each listed with what it is used for.`]];
-  const tour = [
-    ["#policy", "Simulator", "Pick a state and a reform: the county map, change against current law, the 80% range, and a dial for every assumption."],
-    ["#project", "Pro Forma", "The typical project behind any county's number, line by line, before and after the fees cities charge today."],
-    ["#research", "Research", "The working paper: question, data, method, results, robustness and every source, written like a research article."],
-    ["#evidence", "Evidence", "The reforms other states and cities passed, and what happened to building after them."],
-    ["#audit", "Audit", "How to check the numbers, and how HousingCast compares with the Terner Housing Policy Simulator."],
-    ["#about", "About", "What is real and what is modelled, how to rerun everything, and the data's licences."]];
-  const principles = [
-    ["Tested, not assumed","The baseline is the method that forecast best across every county in the country; its range was checked out of sample and rebuilt when it failed."],
-    ["One engine, any state","The state is an input: laws, fees and local data live in state packs, assumptions in one file, and the model code names no state."],
-    ["Real costs, real laws","Arizona's fees come from Phoenix's, Tucson's and Mesa's own schedules; its current law includes HB 2720, HB 2721, HB 2928, SB 1162 and the 2026 fee law."],
-    ["Ranges, and the input behind them","Every result has a range and the input that moves it most; the fee cut's land-price share is also tested fee type by fee type."],
-    ["Compare reforms; never add them","Reforms compete for the same lots and builders, so they are compared one at a time, with a rough bracket instead of a sum."],
-    ["Open and rerunnable","Statistics in notebooks anyone can rerun from public data, with every number cited and every choice recorded in a decision log."]];
   const BT = blindTest();
   document.getElementById("tab-home").innerHTML = `
 <div class="wrap">
@@ -88,59 +92,63 @@ RENDER.home = function(){
   </section>
 
   ${R ? `<section>
-    <div class="kicker">The answer for ${esc(D.name)}, ${O}-${END}</div>
+    <div class="kicker">Results for ${esc(D.name)}, ${O}-${END}</div>
     <h2 style="margin:4px 0 6px">Three reforms, each against current law</h2>
-    <p class="sub" style="max-width:820px">Under current law ${esc(D.name)} permits about ${fmt0(r50(base))} housing units a year (a typical year's range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}). ${esc(M.recordNote())} Each reform is the challenge's scenario as written; they are compared, not added together.</p>
-    <p class="sub" style="max-width:820px;margin:14px 0 4px">We model three of the challenge's five benchmark scenarios as statewide laws:</p>
-    <div style="margin-bottom:24px">${scenarioList()}</div>
-    <div class="grid cols3" style="margin-top:14px">${byHomes.map(k=>card(S[k])).join("")}</div>
+    <p class="sub hp2-sub">Housing units added over five years, beyond the ${fmt0(r50(R.baseline))} ${esc(D.name)} would permit anyway. Each is the middle of 10,000 model runs; the bar shows where the middle 80% fall. The reforms are compared, not added together.</p>
+    <details class="hp2-more hp2-scen"><summary>The three reforms, as the challenge wrote them</summary>
+      <p class="sub">Under current law ${esc(D.name)} permits about ${fmt0(r50(base))} housing units a year (a typical year's range ${fmt0(r50(lo))} to ${fmt0(r50(hi))}). ${esc(M.recordNote())} We model three of the challenge's five benchmark scenarios as statewide laws:</p>${scenarioList()}</details>
+    <div class="grid cols3 hp2-cards">${byHomes.map(k=>card(S[k])).join("")}</div>
     <div class="card hp-verdict"><div class="kicker">Which delivers the most?</div>${verdict}</div>
+    <p class="foot" style="margin:12px 0 0">${keys.length ? `Each reform adds ${(d3.min(keys, x=>S[x].central/R.baseline)*100).toFixed(1)}% to ${(d3.max(keys, x=>S[x].central/R.baseline)*100).toFixed(1)}% to what ${esc(D.name)} builds anyway, and our own tests say the ADU and 2-6 unit estimates are probably low. ` : ""}Model and simulation: notebook 12, built ${esc(window.SCENARIOS.built)} from commit ${esc(window.SCENARIOS.commit)}.</p>
   </section>` : ""}
-
 
   <section>
     <div class="grid hp-facts">${facts.map(([n,l,d])=>`<div class="hp-fact"><div class="bignum">${n}</div><div class="hp-fact-l">${l}</div><p class="foot" style="margin:4px 0 0">${d}</p></div>`).join("")}</div>
   </section>
 
-  <section>
-    <h2>Find your way around</h2>
-    <div class="grid cols3">${tour.map(([h,t,d])=>`<a class="card tilelink" href="${h}"><h3 style="margin:0 0 4px">${t}</h3><p class="sub" style="margin:0">${d}</p></a>`).join("")}</div>
-  </section>
-
   <div id="hp-results"></div>
-
-  <section>
-    <h2>How it works</h2>
-    <div class="grid cols3 steps">
-      <div class="step"><h3>Baseline</h3><p>Census permits for every county since 2010. The method that forecast best across every county in the country projects five years of current law, with a range checked out of sample.</p></div>
-      <div class="step"><h3>Costs</h3><p>A typical project for each county: land, construction, soft costs and the fees cities charge, against what new homes are worth. A reform's saving moves the margin.</p></div>
-      <div class="step"><h3>Response</h3><p>A saving becomes added units through a supply response measured from every U.S. county's permits and builder margins; a newly legal housing type through uptake rates seen after real reforms, built up over the first years.</p></div>
-    </div>
-    <div class="card" style="margin-top:18px;text-align:center;font-family:var(--serif);font-size:19px">added units = <span style="color:var(--data)">units under current law</span> × <span style="color:var(--accent)">response</span> × <span style="color:var(--checked)">saving ÷ price</span> &nbsp;·&nbsp; or &nbsp;<span style="color:var(--data)">newly eligible lots</span> × <span style="color:var(--accent)">uptake</span></div>
-    <p class="foot" style="margin:12px 0 0">The details, in the Research paper's appendix: <a href="#research/how">how each number is calculated</a> (Appendix B) and <a href="#research/outliers">how we handled outliers and data problems</a> (Appendix C), and <a href="#research/app-notebooks">the notebook behind each assumption</a> (Appendix D).</p>
-  </section>
-
-  <section>
-    <h2>Why the numbers can be trusted</h2>
-    <div class="grid cols3">${principles.map(([t,d])=>`<div class="card principle"><h3>${t}</h3><p style="margin:4px 0 0">${d}</p></div>`).join("")}</div>
-  </section>
 
   <section class="hp-foot">
     <p class="foot">Inspired by the Terner Housing Policy Simulator, built to determine the real cash value of each housing reform: Terner Labs' <a href="https://housing-policy-simulator-viz.ternerlabs.org/sandiego/baseline/status_quo/total_count/" target="_blank" rel="noopener">Housing Policy Simulator</a> · <a href="#audit/terner">how HousingCast differs</a>. Built for the Housing Data and Technology Innovation Challenge.</p>
   </section>
 </div>`;
-  // The full results, as the Research tab first showed them (results.js), drawn with their own ids ("hrx-")
-  // so the paper's copy (prefix "rx-") is untouched: one drawing code, one set of numbers.
+  // The results' charts, as the Research tab draws them (results.js), with their own ids ("hrx-") and Home's
+  // layout, so the paper's copy (prefix "rx-") is untouched: one drawing code, one set of numbers.
   drawResults(document.getElementById("hp-results"), "hrx", ["04"]);   // Arizona only on Home; Research keeps every state
-  // The blind test, after the results it tests and before their limits, formatted like the sections around it.
+  // The blind test, after what the results rest on and before their limits.
   const lim = document.getElementById("hrx-limits");
-  if(BT && lim) lim.insertAdjacentHTML("beforebegin", `<section id="hrx-blind">
-    <h2>Scottsdale's first year under Arizona's ADU law: ${BT.verdict.toLowerCase()}</h2>
-    <p class="dek" style="max-width:none">On ${BT.day(BT.predicted_on)} we committed a prediction for a city the model had never seen, and on ${BT.day(BT.rule_on)} the rule for counting and judging it. ${esc(BT.counted_by)}, who had not seen the prediction, then counted Scottsdale's permits. ${BT.result} ${BT.meaning}</p>
-    <div class="hp-blind-fig">${BT.figure("")}</div>
-    <p class="foot" style="margin:6px 0 0">The prediction and the count: notebook 25 · <a href="#audit">the test on the Audit tab</a> · <a href="#research/sec-robust">Research, Section 7.6</a></p>
+  if(BT && lim) lim.insertAdjacentHTML("beforebegin", `<section class="hp2-sec" id="hrx-blind">
+    <div class="kicker">Our blind test</div>
+    <h2>Testing the model on a city it had never seen</h2>
+    <p class="sub hp2-sub">To test the model honestly, we wrote down a prediction for Scottsdale's first year under Arizona's ADU law on ${BT.day(BT.predicted_on)}, and the rule for scoring it on ${BT.day(BT.rule_on)}. ${esc(BT.counted_by)}, who had not seen the prediction, then counted Scottsdale's 2025 permits.</p>
+    <div class="grid cols3 hp2-bt">
+      <div class="card hp2-panel"><b>${BT.n1(BT.low)} to ${BT.n1(BT.high)}</b><p>predicted added permits, 80% range (middle ${BT.n1(BT.middle)})</p></div>
+      <div class="card hp2-panel"><b>${BT.n1(BT.added)}</b><p>counted: ${BT.inside ? "inside" : BT.side} the range${BT.added > BT.spread_high ? ", but more than any of the 2022-2024 years' own swings" : ""}</p></div>
+      <div class="card hp2-panel"><b>${BT.inside ? "Inside the range" : "Outside the range"}</b><p>${BT.meaning}</p></div>
+    </div>
+    <div class="card hp2-panel" style="margin-top:16px"><h3>ADU and guest-house permits added in 2025 over the 2022-2024 average</h3>${blindChart(BT)}
+      <p class="foot" style="margin:6px 0 0">City of Scottsdale permits, counted by ${esc(BT.counted_by)}; notebook 25 · <a href="#audit">the test on the Audit tab</a> · <a href="#research/sec-robust">Research, Section 7.6</a></p></div>
   </section>`);
 };
+
+/** The blind test as a number line in the page's own style: the 2022-2024 years' swings, the predicted 80% range with
+    its middle, and the count. */
+function blindChart(B){
+  const lo = Math.floor(Math.min(B.spread_low, B.added, B.low, 0) / 10) * 10;
+  const hi = Math.ceil(Math.max(B.spread_high, B.added, B.high) / 10) * 10;
+  const W = 1000, x = v => 20 + (W - 40) * (v - lo) / (hi - lo), ticks = d3.range(lo, hi + 1, 10);
+  return `<svg viewBox="0 0 ${W} 150" style="width:100%" role="img" aria-label="Counted ${B.n1(B.added)}; predicted 80% range ${B.n1(B.low)} to ${B.n1(B.high)}">
+    <rect x="${x(B.spread_low)}" y="50" width="${x(B.spread_high)-x(B.spread_low)}" height="34" rx="4" fill="var(--rule)"/>
+    <text x="${(x(B.spread_low)+x(B.spread_high))/2}" y="40" text-anchor="middle" font-size="14" fill="var(--ink-2)">2022-2024: each year less their average</text>
+    <rect x="${x(B.low)}" y="50" width="${x(B.high)-x(B.low)}" height="34" rx="4" fill="var(--accent)" opacity=".18"/>
+    <line x1="${x(B.middle)}" x2="${x(B.middle)}" y1="50" y2="84" stroke="var(--accent)" stroke-width="3"/>
+    <text x="${(x(B.low)+x(B.high))/2}" y="40" text-anchor="middle" font-size="14" fill="var(--ink-2)">Predicted 80% range, middle ${B.n1(B.middle)}</text>
+    <circle cx="${x(B.added)}" cy="67" r="8" fill="var(--ink)"/>
+    <text x="${x(B.added)}" y="40" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Counted: ${B.n1(B.added)}</text>
+    <line x1="20" x2="${W-20}" y1="108" y2="108" stroke="var(--rule)"/>
+    ${ticks.map(t=>`<text x="${x(t)}" y="130" text-anchor="middle" font-size="13" fill="var(--muted)">${t<0?"−"+Math.abs(t):t}</text>`).join("")}
+  </svg>`;
+}
 
 // --- Audit tab ---
 // First the test suite (js/audit.js; D-172): every unit test and repository check, by category, with Run buttons.
