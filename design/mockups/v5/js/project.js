@@ -41,7 +41,7 @@ RENDER.project = function(){
 RENDER.project_sub = function(sub){
   const S = window.SCENARIOS, [f0,c0,k0,u0] = (sub||"").split("/");
   const f = S.states[f0] && !S.states[f0].rough ? f0 : S.states["04"] ? "04" : Object.keys(S.states)[0], ST = S.states[f], D = window.STATE_DATA[f];
-  const ids = Object.keys(ST.counties).filter(i=>ST.counties[i].house && ST.counties[i].house.value!=null).sort((a,b)=>ST.counties[b].single_family-ST.counties[a].single_family);
+  const ids = pjCountyIds(ST);
   const all = c0 === "all" || !(ids.includes(f+c0) || ids.includes(c0)), c = ids.includes(f+c0) ? f+c0 : ids.includes(c0) ? c0 : ids[0];
   const kind = PJ_PROJECTS.some(([k])=>k===k0) ? k0 : "status", units = PJ_SIZES[u0] ? u0 : "all";
   document.getElementById("pj-state").value = f;
@@ -234,6 +234,21 @@ RENDER.project_sub = function(sub){
 /** All counties: each county's typical project for the chosen reform, one row each, sortable by any column. The
  *  model has no statewide typical project (it never averages counties), so the Arizona row adds only the units,
  *  which are the state's results on Home and in the Simulator. A county's name opens its own Pro Forma. */
+/** The counties with a typical project, largest first: the rows of the all-counties table. */
+const pjCountyIds = ST => Object.keys(ST.counties).filter(i=>ST.counties[i].house && ST.counties[i].house.value!=null).sort((a,b)=>ST.counties[b].single_family-ST.counties[a].single_family);
+/** Each project kind's heading, as the all-counties table and Home's parking card show it. */
+const PJ_TITLE = {status:"A new house under current law", fee:"A new house with the fee reduction", adu:"An ADU, built by the homeowner", mid:"Buildings of 2 to 6 units, at each county's best size", parking:"Removing parking minimums, buildings of two or more units"};
+/** The table's rows for one kind: 2 to 6 units needs the best size's value; parking only where a city's parking code was read. */
+const pjRows = (ST, ids, kind) => ids.map(i => { const C = ST.counties[i]; return {i, C, P: (C.sizes||{})[String(C.mid_best_size)] || {}}; })
+  .filter(r => (kind!=="mid" || r.P.value!=null) && (kind!=="parking" || r.C.parking));
+/** A state's housing units for one kind, as the all-counties table's state row shows them: the counties' units added up,
+ *  rounded to 50 (parking, a small total, to the unit). Home's parking card reads the same figure. */
+const PJ_ADDED = {status: r=>r.C.baseline, fee: r=>r.C.fee_homes, adu: r=>r.C.adu_homes, mid: r=>r.C.mid_homes,
+  parking: r=>Object.values(r.C.parking.central).reduce((t,p)=>t+p.added,0)};
+function pjStateTotal(ST, kind, ids=pjCountyIds(ST)){
+  const total = pjRows(ST, ids, kind).reduce((t,r)=>t+(PJ_ADDED[kind](r)||0),0);
+  return kind==="parking" ? total : r50(total);
+}
 function pjAllCounties(ST, D, ids, kind){
   document.getElementById("pj-fees-l").classList.add("hidden");
   const S = window.SCENARIOS, A = S.assumptions, O = MODEL.S.origin, yrs = `${O}-${O+4}`;
@@ -264,16 +279,14 @@ function pjAllCounties(ST, D, ids, kind){
       col("base",`Units in buildings of 2 or more under current law, ${yrs}`,r=>Object.values(r.C.parking.central).reduce((t,p)=>t+p.units,0),r=>fmt0(r50(Object.values(r.C.parking.central).reduce((t,p)=>t+p.units,0)))),
       col("units",`Added units permitted, ${yrs}`,r=>Object.values(r.C.parking.central).reduce((t,p)=>t+p.added,0),r=>"+"+fmt0(Object.values(r.C.parking.central).reduce((t,p)=>t+p.added,0))),
       col("range","Range",r=>Object.values(r.C.parking.high).reduce((t,p)=>t+p.added,0),r=>`${fmt0(Object.values(r.C.parking.low).reduce((t,p)=>t+p.added,0))} to ${fmt0(Object.values(r.C.parking.high).reduce((t,p)=>t+p.added,0))}`)]}[kind];
-  const rows = ids.map(i => { const C = ST.counties[i]; return {i, C, P: (C.sizes||{})[String(C.mid_best_size)] || {}}; })
-    .filter(r => (kind!=="mid" || r.P.value!=null) && (kind!=="parking" || r.C.parking));
+  const rows = pjRows(ST, ids, kind);
   const sorted = () => { const k = cols.find(x=>x.key===PJ_SORT.key); return k ? rows.slice().sort((a,b)=>(k.get(a)-k.get(b))*PJ_SORT.dir) : rows; };
-  const units = cols.find(x=>x.key==="units"), total = rows.reduce((t,r)=>t+(units.get(r)||0),0);
-  const title = {status:"A new house under current law", fee:"A new house with the fee reduction", adu:"An ADU, built by the homeowner", mid:"Buildings of 2 to 6 units, at each county's best size", parking:"Removing parking minimums, buildings of two or more units"}[kind];
+  const title = PJ_TITLE[kind];
   const per = kind==="mid" ? "Per unit, the county's best size" : kind==="parking" ? "County" : "Per unit";
   const draw = () => {
     const head = cols.map(x=>`<th class="${x.num?"n":""}" style="cursor:pointer;white-space:normal" data-sort="${x.key}" title="Sort by this column">${x.head}${PJ_SORT.key===x.key?(PJ_SORT.dir>0?" ▲":" ▼"):""}</th>`).join("");
     const body = sorted().map(r=>`<tr><td><a href="#project/${D.fips||"04"}/${r.i.slice(2)}/${kind}">${esc(r.C.name.replace(/ County$/,""))}</a></td>${cols.map(x=>`<td class="${x.num?"n":""}" style="white-space:nowrap">${x.show(r)}</td>`).join("")}</tr>`).join("");
-    const az = `<tr style="font-weight:700;border-top:2px solid var(--rule)"><td>${esc(D.name)}</td>${cols.map(x=>`<td class="n">${x.key==="units" ? (kind==="status"?"":"+")+fmt0(kind==="parking"?total:r50(total)) : ""}</td>`).join("")}</tr>`;
+    const az = `<tr style="font-weight:700;border-top:2px solid var(--rule)"><td>${esc(D.name)}</td>${cols.map(x=>`<td class="n">${x.key==="units" ? (kind==="status"?"":"+")+fmt0(pjStateTotal(ST, kind, ids)) : ""}</td>`).join("")}</tr>`;
     document.getElementById("pj-all").innerHTML = `<table><thead><tr><th>${per}</th>${head}</tr></thead><tbody>${body}${az}</tbody></table>`;
     document.querySelectorAll("#pj-all th[data-sort]").forEach(th => th.onclick = () => {
       PJ_SORT = PJ_SORT.key===th.dataset.sort ? {key: th.dataset.sort, dir: -PJ_SORT.dir} : {key: th.dataset.sort, dir: -1}; draw(); });
