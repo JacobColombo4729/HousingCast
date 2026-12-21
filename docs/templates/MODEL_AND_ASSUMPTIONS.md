@@ -2,28 +2,32 @@
 
 This is a required deliverable. It is the single most important document for the Transparency & Explainability criterion (30% of scoring). Write it so a policymaker with no technical background can understand what your tool does, what it assumes, and what it cannot tell them.
 
-**HousingCast** · Jacob Colombo and Jack Noble · an entry in the Housing Data and Technology Innovation Challenge
+HousingCast · Jacob Colombo · Jack Noble · Housing Data and Technology Innovation Challenge
 
-Every model result in this document is filled in from the model run of {run} by `scripts/build_docs.py` (template: `docs/templates/MODEL_AND_ASSUMPTIONS.md`); edit the template, not this file. The dashboard reads the same run, so every number here matches what it shows.
+<!-- For contributors: scripts/build_docs.py generates docs/MODEL_AND_ASSUMPTIONS.md from docs/templates/MODEL_AND_ASSUMPTIONS.md. Edit the template. -->
+
+Every result in this document comes from the model run of {run}. The dashboard reads the same run, so its numbers match.
 
 # At a Glance
 
-**The answer.** Over 2026-2030, Arizona would permit about {base_az} housing units under current law. Against that baseline:
+HousingCast estimates how much housing each of three reforms would add in Arizona over the next five years, and what each one costs or returns for every unit it adds.
+
+Under current law, Arizona would permit about {base_az} housing units over 2026-2030. Against that baseline:
 
 | Reform | Added housing units, 2026-2030 (80% range) | For the legislator, per added unit | For the developer |
 | --- | --- | --- | --- |
-| Reform 1 · Development fee reduction | {fee_az} ({fee_lo_az} to {fee_hi_az}) | About {fee_net_az} of city fees forgone (80% range {fee_net_lo_az} to {fee_net_hi_az}) | Every new unit pays $25,000 less in fees |
-| Reform 2 · 2 to 6 units per lot | {mid_az} ({mid_lo_az} to {mid_hi_az}) | Pays back about {mid_back_az} in taxes and fees | The typical duplex pays for itself in {mid_pays_az} |
-| Reform 3 · Accessory dwelling units (ADUs) | {adu_az} ({adu_lo_az} to {adu_hi_az}) | Pays back about {adu_back_az} | The typical ADU pays for itself in {adu_pays_az} |
-| Also modeled: parking reduction | +{parking_az}, in {parking_where_az} only | Little direct cost | Buildings of two or more units save the land under the spaces they no longer build |
+| Development fee reduction | {fee_az} ({fee_lo_az} to {fee_hi_az}) | About {fee_net_az} of city fees forgone (80% range {fee_net_lo_az} to {fee_net_hi_az}) | Every new unit pays $25,000 less in fees |
+| 2 to 6 units per lot | {mid_az} ({mid_lo_az} to {mid_hi_az}) | Pays back about {mid_back_az} in taxes and fees | The typical duplex pays for itself in {mid_pays_az} |
+| Accessory dwelling units (ADUs) | {adu_az} ({adu_lo_az} to {adu_hi_az}) | Pays back about {adu_back_az} | The typical ADU pays for itself in {adu_pays_az} |
+| Parking reduction (also modeled) | +{parking_az}, in {parking_where_az} only | Little direct cost | Buildings of two or more units save the land under the spaces they no longer build |
 
-- **Which delivers the most?** Reform 2 and Reform 1 add about as many units: their ranges overlap too much to rank them under our ranking rule. Both add far more than Reform 3, because Arizona's 2024 ADU law already allows ADUs in its larger cities.
-- **What separates them is cost.** The fee reduction gives $25,000 to every unit that would be built anyway, and only about 1 in {fee_one_in_az} of them is a unit it adds, so cities forgo about {fee_net_az} of fees for each added unit. Each unit the zoning reforms add pays the public back.
-- **Where they work.** 2 to 6 units adds units mostly as duplexes, mostly in the Phoenix metro, where a duplex on a newly allowed lot leaves a margin. ADUs pay for themselves where rents are high against building costs.
+- **2 to 6 units per lot and the fee reduction add about the same.** 2 to 6 units per lot adds slightly more at the middle estimate ({mid_az} against {fee_az}), but the two ranges overlap so much that the difference could be noise. We name a winner only when one reform's low estimate beats the other's middle, so we call it a tie. ADUs add far fewer, because Arizona's 2024 law already allows them in its larger cities.
+- **Cost is what separates them.** The fee reduction saves $25,000 on every new unit, yet only about 1 in {fee_one_in_az} of those units exists because of it; the rest would have been built anyway. Spread over the units it adds, cities give up about {fee_net_az} in fees for each one. The two zoning reforms cost the public little, and every unit they add pays back taxes and fees.
+- **Where they work.** Most of the units added by 2 to 6 units per lot are duplexes, mostly in the Phoenix metro, where a duplex on a newly allowed lot pays for itself. ADUs pay for themselves where rents are high compared with building costs.
 
-**Why Arizona.** Arizona passed ADU and middle-housing laws in 2024 (HB 2720 and HB 2721), so the reforms the challenge describes are partly under way there and their first year can be measured. Its cities publish fee schedules and permit records, which let us price real fees and run a blind test on a city the model had never seen (Scottsdale). The same code runs every other state and DC from national data alone; Arizona is the worked example with its own laws and local data.
+**Why Arizona.** In 2024 Arizona passed laws allowing ADUs (HB 2720) and 2 to 4 units near downtowns (HB 2721). The challenge's reforms are already partly under way there, so their first year can be measured. Arizona's cities also publish fee schedules and permit records. That let us price real fees and test the model blind on a city it had never seen, Scottsdale. The same code runs every other state and DC from national data alone; Arizona is the worked example, with its own laws and local data.
 
-**How to read this document.** The seven sections the challenge asks for follow in its order, with two additions: The Model in Full (every equation in one place) and Questions a Reviewer May Ask (the choices most likely to be questioned, and our answers).
+**How to read this document.** The seven sections the challenge asks for follow in its order. We add two more: The Model in Full, which puts every equation in one place, and Questions a Reviewer May Ask.
 
 | The challenge asks | Section |
 | --- | --- |
@@ -39,94 +43,106 @@ Every model result in this document is filled in from the model run of {run} by 
 
 ## The question it answers
 
-Policymakers struggle to tell whether a housing reform is worth their time and money. HousingCast asks: **what is the real cash value of each housing reform, and which delivers the most?** It answers from two sides:
+Lawmakers weighing a housing reform rarely know how much housing it would add or what it would cost. HousingCast asks: **what is the real cash value of each housing reform, and which delivers the most?** It answers for two readers:
 
-- **For the legislator:** how many more housing units the reform brings over five years against current law, and what the public gives up or gets back per added unit.
-- **For the developer or homeowner:** how much the reform changes whether a typical project pays for itself, in dollars per unit.
+- **The legislator:** how many housing units the reform adds over five years compared with current law, and what the public gives up or gets back for each added unit.
+- **The developer or homeowner:** whether the reform makes a typical project pay for itself, in dollars per unit.
 
-Added housing units permitted, the measure the challenge asks for, is always the first result. The cash value is a second layer on the same count: it never changes the number of units.
+The first result is always the number of added housing units permitted, the measure the challenge asks for. The cash value is worked out from that same count and never changes it.
 
 ## Our foundation: the Terner Housing Policy Simulator
 
-HousingCast was inspired by Terner Labs' Housing Policy Simulator. We took its kind of engine, whether a typical project pencils, and its map design as our starting point, then built our own model, open source and statewide.
+HousingCast started from Terner Labs' Housing Policy Simulator. We took its core idea, testing whether a typical project "pencils" (whether its value covers its costs), and its map design. Then we built our own model: open source, and covering whole states.
 
 | | Terner Housing Policy Simulator | HousingCast |
 | --- | --- | --- |
 | Question | How likely each parcel in a city is to be developed, and how a policy changes the units a city can expect | The real cash value of each reform, and which delivers the most |
-| Geography | City profiles built with local partners (more than 20 jurisdictions; Tucson in Arizona) | Any state from free public data, counties summed to the state; Arizona in full |
+| Geography | City profiles built with local partners (more than 20 jurisdictions; Tucson in Arizona) | Any state from free public data, counties added up to the state; Arizona in full |
 | What gets built | Market-rate apartments | ADUs and 2 to 6 unit buildings by homeowners and small builders; the fee reduction across building types |
 | How sure | A forecast under three economic conditions | A range for every figure, with the input that moves it most |
 | Access | A hosted tool | Open source, runs on a laptop, every number traced to a notebook |
 
-Beside Terner's forecast for Tucson, our Pima County results differ mainly because Terner counts apartment projects near the edge of feasibility in one city, while we apply a supply response measured across every U.S. county to every unit permitted (notebook 23; the Audit tab shows the comparison).
+Our Pima County results differ from Terner's Tucson forecast mainly for one reason. Terner counts apartment projects close to paying off in one city, while we apply a supply response measured across every U.S. county to every unit permitted (notebook 23; the comparison is on the Audit tab).
 
 ## Scenarios addressed
 
-A baseline (current law) and three of the challenge's five benchmark scenarios, each applied on its own as a statewide law. The reforms are compared, never added together: they compete for the same lots, builders and lenders.
+We model a baseline (current law) and three of the challenge's five benchmark scenarios, with parking as a smaller extra. Each reform is applied on its own, as a statewide law. We compare the reforms but never add them together, because they compete for the same lots, builders and lenders. The dashboard labels the three reforms Reform 1, 2 and 3.
 
 | Scenario | The challenge's definition | How HousingCast applies it in Arizona |
 | --- | --- | --- |
 | Baseline | Current law, no reform | Each county's housing units permitted a year, projected from its own history |
-| Reform 1 · Development fee reduction | Reduce total development fees (planning, environmental review, building and impact fees) by 50% across all major fee categories, assuming they total $50,000 a unit | Every new unit pays $25,000 instead of $50,000. Arizona's cities put {fee_share_impact_az} of their fees on impact fees and {fee_share_building_az} on building fees, with {fee_share_planning_az} on planning and {fee_share_environmental_az} on environmental review for a new house (notebook 19) |
-| Reform 2 · 2 to 6 units per lot | Allow 2 to 6 dwelling units on parcels now restricted to single-family use, with heights up to three stories | Every single-family lot except those within a mile of downtown in cities over 75,000 people, which HB 2721 already covers |
-| Reform 3 · Accessory dwelling units (ADUs) | Allow one ADU on parcels with a single-family home; detached and semi-detached ADUs of at least 600 square feet; no added parking | Cities and towns of 75,000 or fewer, since HB 2720 already covers the larger ones |
-| Also modeled: parking reduction | Remove parking minimums | Buildings of two or more units, in the counties whose city parking codes the model has read ({parking_where_az}); shown as a smaller, separate result |
+| Development fee reduction (Reform 1) | Reduce total development fees (planning, environmental review, building and impact fees) by 50% across all major fee categories, assuming they total $50,000 a unit | Every new unit pays $25,000 instead of $50,000. For a new house, Arizona's cities put {fee_share_impact_az} of their fees on impact fees, {fee_share_building_az} on building fees, {fee_share_planning_az} on planning and {fee_share_environmental_az} on environmental review (notebook 19) |
+| 2 to 6 units per lot (Reform 2) | Allow 2 to 6 dwelling units on parcels now restricted to single-family use, with heights up to three stories | Every single-family lot except those within a mile of downtown in cities over 75,000 people, which HB 2721 already covers |
+| Accessory dwelling units (Reform 3) | Allow one ADU on parcels with a single-family home; detached and semi-detached ADUs of at least 600 square feet; no added parking | Cities and towns of 75,000 or fewer, since HB 2720 already covers the larger ones |
+| Parking reduction (also modeled) | Remove parking minimums | Buildings of two or more units, in the counties whose city parking codes the model has read ({parking_where_az}); shown as a smaller, separate result |
 
-Transit-oriented density is out of scope: it needs station-area land data the model does not have.
+Transit-oriented density is out of scope: it needs land data around transit stations that the model does not have.
 
 ## Geography and outcome
 
-- **Geography.** Results are computed for every county and added up to the state, as the challenge asks. The state total is the headline; counties show where a reform works. Arizona adds its own laws, city fees, land sales and tax rules on top of national data. Every other state and DC runs on the same code from national data alone, labelled as a first estimate.
-- **Outcome.** Housing units permitted, as the Census Building Permits Survey counts them: the added units over 2026-2030 against the baseline. Permits are counted the same way in every state. They run ahead of completions, and some places' permit records undercount ADUs.
-- **Out of scope.** Rents and prices after a reform, who moves into the new units, the cost of the services new units need, and predictions for a particular lot or year.
+- **Geography.** The model works out every county, then adds the counties up to the state, as the challenge asks. The state total is the headline; the counties show where a reform works. Arizona adds its own laws, city fees, land sales and tax rules on top of national data. Every other state and DC runs on the same code from national data alone, labelled as a first estimate.
+- **Outcome.** Housing units permitted, as the Census Building Permits Survey counts them: the units each reform adds over 2026-2030 compared with the baseline. Permits are counted the same way in every state. They come before completions, and some places' records undercount ADUs.
+- **Out of scope.** Rents and prices after a reform, who moves into the new units, the cost of public services for new residents, and predictions for a particular lot or year.
+
+The next section sets out the assumptions behind these results.
 
 # Core Assumptions and Their Rationale
 
-Every assumed number is named in `config/parameters.yaml` or the Arizona state file (`config/states/AZ.yaml`), with its source, its range and a label: **Measured** (computed from data in a notebook), **Published** (taken from a cited study) or **Estimated** (our judgment, with a range wide enough to cover it). The assumptions that move the results, grouped as the challenge asks:
+Every assumed number is listed in `config/parameters.yaml` or the Arizona state file (`config/states/AZ.yaml`), with its source, its range and one of three labels:
+
+- **Measured:** computed from data in a notebook.
+- **Published:** taken from a cited study.
+- **Estimated:** our judgment, with a range wide enough to cover it.
+
+The table lists the assumptions that move the results, grouped as the challenge asks.
 
 | Assumption | Value / choice | Rationale | Source |
 | ---------- | -------------- | --------- | ------ |
 | **Behavioural** | | | |
 | ADU uptake | 1.7 new ADUs a year per 1,000 newly eligible single-family homes (0.44 to 2.6) | Arizona's own first year under HB 2720 (Mesa and Tempe), built up by the ramp; California's rise sets the high end | Notebooks 3, 6, 28 |
-| 2 to 6 unit uptake | 0.8 housing units a year per 1,000 newly eligible single-family homes (0.2 to 1.6) | Minneapolis after its 2020 reform; Portland's middle housing as the high end | Notebooks 3, 6, 32 |
+| 2 to 6 unit uptake | 0.8 housing units a year per 1,000 newly eligible single-family homes (0.2 to 1.6) | Minneapolis after its 2020 reform; Portland's middle housing sets the high end | Notebooks 3, 6, 32 |
 | Ramp | 25% of the full rate in year one (15% to 35%), full by year four | Projects already in design were drawn up under the old rules | Notebooks 4, 6 |
 | Central or low uptake | A county where the typical ADU or 2 to 6 unit building leaves a margin gets the central rate; otherwise the low rate, held flat | Ties uptake to what owners and builders can afford to build | Notebooks 11, 13 |
-| Supply response to cost | 0.43% more housing units permitted per 1% of a unit's value saved (0.32 to 0.54) | Measured from next year's permits against builders' margins in every U.S. county with land prices, 2012-2023; a cost cut is treated like an equal rise in margin | Notebook 21 |
+| Supply response to cost | 0.43% more housing units permitted for each 1% of a unit's value saved (0.32 to 0.54) | Measured from next year's permits against builders' margins in every U.S. county with land prices, 2012-2023; a cost cut is treated like an equal rise in margin | Notebook 21 |
 | Share of added ADUs that are new homes | All of them (the top of its range) | An upper bound: some ADUs house family already on the lot; the simulation draws lower shares | parameters.yaml |
 | **Economic** | | | |
 | A new house's value | The Census division's new-home sale price, scaled to the county's homes built since 2020 | Owners' estimates run high; anchored to sales, it came within 7% of Maricopa County's first sales | Notebooks 2, 5 |
-| A unit in a 2 to 6 unit building | What lenders relied on for 2, 3 and 4 unit buildings (HMDA), by size; 5 and 6 units continued from that trend; new units raised halfway toward newer homes' rents | Measured in every county; needs no assumed cap rate | Notebooks 8, 9, 11 |
-| An ADU's value | The loan its rent can carry: one-bedroom rent, less vacancy, $4,700 a year of operating costs, and property tax, over 30 years at the mortgage rate | How a homeowner would pay for one | Notebooks 8, 9, 11 |
+| A unit in a 2 to 6 unit building | What lenders relied on for 2, 3 and 4 unit buildings (HMDA), by size; 5 and 6 units extended from that trend; new units raised halfway toward newer homes' rents | Measured in every county; needs no assumed cap rate | Notebooks 8, 9, 11 |
+| An ADU's value | The loan its rent can carry: one-bedroom rent, less vacancy, $4,700 a year of operating costs and property tax, over 30 years at the mortgage rate | How a homeowner would pay for one | Notebooks 8, 9, 11 |
 | Construction costs | Builders' declared construction value per unit on permits (Census); small buildings at the state's ratio to a house (Arizona: 0.44 for a duplex unit, 0.63 for 3 to 6 units); ADUs at 1.1 times a house's cost per square foot (0.95 to 1.32), 600 square feet (600 to 875) | Free, national and in every state | Notebooks 5, 7 |
 | Soft costs | 30% of total cost for ADUs and small buildings (20% to 35%); 10% for a production builder's house (5% to 15%) | Infill case studies; production builders' scale | Notebooks 5, 11 |
-| The price a fee saving is measured against | Each building type's price, never below its cost to build: a house its value; a unit in a 2-4 unit building its lenders' value; a unit in a building of 5 or more its cost plus a 15% builder's margin | A new unit sells for at least its cost where builders keep building | Notebooks 15, 16 |
-| Share of a fee saving absorbed by land prices | 0.2 (0 to 0.8), Estimated | Where land is scarce, sellers capture part of a cost cut; studies find from none to all of it | Notebooks 16, 19 |
+| The price a fee saving is measured against | Each building type's price, never below its cost to build: a house at its value; a unit in a 2-4 unit building at its lenders' value; a unit in a building of 5 or more at its cost plus a 15% builder's margin | Where builders keep building, a new unit sells for at least its cost | Notebooks 15, 16 |
+| Share of a fee saving absorbed by land prices | 0.2 (0 to 0.8), Estimated | Where land is scarce, sellers capture part of a cost cut; studies find anywhere from none to all of it | Notebooks 16, 19 |
 | Property tax | Each county's median taxes over its median value; Arizona by its own formula (limited value × 10% × the county's average rate) | A floor: rentals and new units likely pay more | Notebooks 10, 22 |
 | Construction sales tax (Arizona) | 65% of the contract at the state, county and city prime contracting rates | Arizona Department of Revenue rate tables | Notebook 22 |
 | **Land use** | | | |
-| What Reform 2 newly allows | 2 to 6 units on single-family lots outside HB 2721's reach | The challenge's scenario, less what current law already allows | Notebook 33 |
-| What Reform 3 newly allows | An ADU on single-family lots in places HB 2720 does not cover | The same | Notebooks 3, 33 |
+| Where 2 to 6 units become newly allowed | 2 to 6 units on single-family lots outside HB 2721's reach | The challenge's scenario, less what current law already allows | Notebook 33 |
+| Where ADUs become newly allowed | An ADU on single-family lots in places HB 2720 does not cover | The same | Notebooks 3, 33 |
 | Parking | Each city's required spaces from its own code; 25% of them dropped once minimums end (0% to 41.5%); each space priced at the land under it, 330 square feet (300 to 350) | Ten U.S. places' experience after minimums ended, scaled down because most were downtowns or near transit; paving is not counted, so the saving is understated | Notebook 34 |
 | Horizon | 5 years (2026-2030) | The challenge's horizon | Challenge rules |
 
 ## The three assumptions that matter most
 
-- **The uptake rates.** They rest on a handful of past reforms, which is why their ranges are wide. Arizona's own first ADU year (Mesa and Tempe) sets the central ADU rate, so the rate is measured where the model is applied. Leaving each precedent out and predicting it from the others gives 0.31 to 0.58 of what each place measured, so the rates are, if anything, low (notebook 20).
-- **The supply response.** It sets the fee reduction's result in proportion. We measured it rather than borrowing it: from every U.S. county's permits and builders' margins, 2012-2023 (notebook 21). Older and simulated estimates run higher; the range shows what they would give.
-- **The land share of a fee saving.** Studies of fees and land prices disagree, from none to all of a fee passed into land. We use 20% with a range from none to 80%, and show what each end gives.
+- **The uptake rates.** An uptake rate is how many units are built each year for every 1,000 single-family homes newly allowed to add them. The rates rest on a handful of past reforms, so their ranges are wide. Arizona's own first ADU year, in Mesa and Tempe, sets the central ADU rate, so that rate is measured where the model is applied. When we leave each past reform out and predict it from the others, the rates give 0.31 to 0.58 of what each place measured, so if anything they are low (notebook 20).
+- **The supply response.** This is how much more housing gets permitted when building pays a little more. It sets the fee reduction's result in direct proportion. We measured it ourselves, from every U.S. county's permits and builders' margins, 2012-2023 (notebook 21). Older and simulated estimates run higher; the Sensitivity Notes show what they would give.
+- **How much of a fee saving land prices absorb.** Where land is scarce, sellers can capture part of a builder's saving by charging more for land. Studies disagree, finding anywhere from none of the saving to all of it. We use 20%, with a range from none to 80%, and show what each end gives.
 
 ## Decision rules
 
-- **Whether a project pays.** A county whose typical project leaves a positive margin per unit gets the central uptake rate; one that does not gets the low rate, held flat. A county with no result gets the low rate and is flagged.
-- **The ranking rule.** One reform leads another only if even its low estimate (the 10th percentile of the runs) is above the other's middle; otherwise they tie. Applied the same way on every page, it means a reform is never named the winner on a difference the model cannot tell apart.
+- **Whether a project pays.** If a county's typical project leaves a positive margin per unit, the county gets the central uptake rate. If not, it gets the low rate, held flat. A county with no result gets the low rate and is flagged.
+- **The ranking rule.** One reform leads another only if its low estimate (the 10th percentile of the runs) is above the other's middle estimate. Otherwise they tie. Every page applies the same rule, so no reform is named the winner on a difference the model cannot tell apart.
 
 ## The 5 or more unit category
 
-The Census permit survey counts new housing in four building sizes: one unit, two units, three and four units, and five or more. It does not separate buildings of 5 and 6 units from large apartments, so no apartment data enter the 2 to 6 unit results. Instead, the values and costs of 5 and 6 unit buildings are continued from the trend across 2, 3 and 4 units, and marked as estimated, not measured. The overlap that could blur the two is small: buildings of 5 to 9 units hold about 4% of the units in buildings of 5 or more completed in the West, 2021-2025 (U.S. Census Bureau). And because a duplex leaves the most per unit in every county where any size pays, the 5 and 6 unit estimates do not change which size each county builds.
+The Census permit survey sorts new housing into four building sizes: one unit, two units, three and four units, and five or more. It does not separate 5 and 6 unit buildings from large apartment blocks, so no apartment data enter the 2 to 6 unit results. Instead, the values and costs of 5 and 6 unit buildings are extended from the trend across 2, 3 and 4 units, and marked as estimated.
+
+Two facts keep this from mattering much. Buildings of 5 to 9 units hold only about 4% of the units in buildings of 5 or more completed in the West, 2021-2025 (U.S. Census Bureau). And in every county where any size pays, a duplex leaves the most per unit, so the 5 and 6 unit estimates never change which size a county builds.
+
+The next section lists the data behind these assumptions.
 
 # Data Sources and Cleaning Steps
 
-Every dataset is downloaded by `scripts/get_data.sh`, which logs each file's source and checksum, and is listed with its licence in `docs/DATA_PROVENANCE.md`. Nothing needs a key or a paid service.
+`scripts/get_data.sh` downloads every dataset and logs each file's source and checksum. `docs/DATA_PROVENANCE.md` lists each one with its licence. None needs a key or a paid service.
 
 | Source | Publisher | Years | Feeds |
 | --- | --- | --- | --- |
@@ -147,24 +163,26 @@ Every dataset is downloaded by `scripts/get_data.sh`, which logs each file's sou
 ## Cleaning steps
 
 1. **Download and log.** Each file is fetched from its publisher and logged with its date and checksum.
-2. **Match and clean codes.** Census missing-value codes are removed and counties matched across files by FIPS code.
-3. **Reliability.** Survey estimates are used only where their margin of error rates them reliable; otherwise the state's figure stands in, scaled to the county's home values, and the county is flagged as less certain (notebooks 5, 8).
-4. **Fallbacks.** A county that declares no construction value, or under half its state's, uses the state's; a county without an FHFA land price uses its state's median lot; a county with fewer than 100 loans on small buildings uses the state's lenders' values, scaled (notebooks 11, 15).
-5. **Duplicates.** Repeated ADU permits at one property within 18 months count once; Survey of Construction houses are counted once, from the year they started.
-6. **Personal data.** Loan applicants' details and owners' names and addresses are dropped as files download; parcel numbers are replaced with a one-way key. Only counts and medians are kept, and the tests fail if a notebook's output looks like personal data.
+2. **Match codes.** Census missing-value codes are removed, and counties are matched across files by their FIPS code.
+3. **Check reliability.** Survey estimates are used only where their margin of error rates them reliable. Elsewhere the state's figure stands in, scaled to the county's home values, and the county is flagged as less certain (notebooks 5, 8).
+4. **Fill gaps.** A county that declares no construction value, or under half its state's, uses the state's. A county without an FHFA land price uses its state's median lot. A county with fewer than 100 loans on small buildings uses the state's lenders' values, scaled (notebooks 11, 15).
+5. **Remove duplicates.** Repeated ADU permits at one property within 18 months count once. Survey of Construction houses count once, in the year they started.
+6. **Drop personal data.** Loan applicants' details and owners' names and addresses are dropped as files download, and parcel numbers are replaced with a one-way key. Only counts and medians are kept, and the tests fail if a notebook's output looks like personal data.
 
-Known data issues: fee schedules and tax rates change each fiscal year; the current year's city permits are partial; the map boundaries are generalised Census files from 2017.
+**Known data issues.** Fee schedules and tax rates change each fiscal year. The current year's city permits are partial. The map boundaries are generalised Census files from 2017.
 
 # Methodological Approach
 
+In short, the model projects each county's permits under current law, tests whether a typical project pays, turns each reform into added units, puts a cash value on them, and repeats the whole calculation 10,000 times to get a range. This section walks through those steps, following Maricopa County, Arizona's largest, as a worked example.
+
 ## The notebooks: where every number comes from
 
-The model rests on 33 Jupyter notebooks in `notebooks/`. Each answers one question, for example which baseline method forecasts best, what ADU uptake Arizona showed after its 2024 law, or how much building responds to cost, and shows its data, its working and its findings. They are the foundation of the project:
+The model rests on 33 Jupyter notebooks in `notebooks/`. Each answers one question, such as which baseline method forecasts best, how many ADUs Arizona built after its 2024 law, or how strongly building responds to cost. Each shows its data, its working and its findings. Four rules tie the notebooks to the results:
 
-1. **A choice enters the model only after a notebook backs it.** The notebook's finding sets a value in `config/parameters.yaml` or a rule in the model's code (`src/housing_model/`).
-2. **One model run makes every number.** Notebook 12 runs the scenarios for every county and state and writes the results file the dashboard reads; this document is filled in from the same file.
-3. **Nothing is typed by hand.** Tests fail if any page or document types a result instead of reading it, and if a notebook's saved output has gone stale.
-4. **Every figure can be traced.** Each number on the dashboard cites its notebook. A reader can open the notebook on GitHub, read its findings, or rerun it with `bash scripts/run_notebooks.sh`.
+1. **A choice enters the model only after a notebook backs it.** The finding sets a value in `config/parameters.yaml` or a rule in the model's code (`src/housing_model/`).
+2. **One model run makes every number.** Notebook 12 runs every scenario for every county and state, and writes the results file that both the dashboard and this document read.
+3. **Nothing is typed by hand.** Tests fail if a page or document types a result instead of reading it, or if a notebook's saved output is out of date.
+4. **Every figure can be traced.** Each number on the dashboard cites its notebook, which anyone can read on GitHub or rerun with `bash scripts/run_notebooks.sh`.
 
 ```mermaid
 flowchart LR
@@ -178,7 +196,7 @@ flowchart LR
   T("Tests: notebooks 15, 20, 23, 25, 33") --> R
 ```
 
-Appendix C lists every notebook with the question it answers.
+Appendix C lists every notebook and the question it answers.
 
 ## How the model fits together
 
@@ -186,36 +204,36 @@ Appendix C lists every notebook with the question it answers.
 flowchart TD
   A("Census permits by county, 2010-2025") --> B("1. Baseline: housing units permitted under current law, 2026-2030")
   C("Land, construction, soft costs, values, rents") --> D("2. Typical projects: margin per unit for a house, an ADU and a 2-6 unit building")
-  D --> E("3. Reforms 2 and 3: newly eligible homes x uptake (central where the project pays, low where not) x ramp")
-  B --> F("4. Reform 1 and parking: baseline x supply response x saving / price")
+  D --> E("3. 2 to 6 units per lot and ADUs: newly eligible homes x uptake (central where the project pays, low where not) x ramp")
+  B --> F("4. Fee reduction and parking: baseline x supply response x saving / price")
   E --> G("5. Cash value: public cost and what the added units pay back, per added unit")
   F --> G
-  G --> H("6. 10,000 runs: the middle and the 80% range")
+  G --> H("6. 10,000 runs: the middle estimate and the 80% range")
   H --> I("Counties added up to the state; reforms compared by the ranking rule")
 ```
 
-The model runs for every county, then adds the counties up to the state. The worked example below follows Maricopa County, Arizona's largest, through each step with the model run's own numbers.
-
 ## Step 1. Baseline
 
-Housing units permitted a year under current law, by county.
+The baseline is the number of housing units each county would permit each year under current law.
 
-- **Every state but Arizona:** next year = the average of the last three years, held steady for five years.
-- **Arizona:** a growth rate g is fitted through the logarithm of each county's last five years (capped). Year h ahead moves from the fitted latest level by g × (1 + 0.8 + 0.8² + … + 0.8^(h-1)), so the trend fades by a fifth each year.
+- **Every state but Arizona:** next year's permits equal the average of the last three years, held steady for five years.
+- **Arizona:** each county's recent growth continues, but fades. A growth rate g is fitted to the county's last five years (capped). Each year ahead adds a smaller step than the last: g, then 0.8 × g, then 0.8² × g, and so on.
 
-Of five methods backtested by standing in each year from 2009 to 2020 and forecasting five years ahead, the three-year average missed least across every county in the country; on Arizona's own counties the fading trend did (notebooks 1, 14). The range comes from how far past forecasts missed, re-run from every year since 2013. Of three ways to build it, tested on every state, the one used held about 72% of actual years inside its yearly 80% range.
+We chose these methods by backtesting five of them: standing in each year from 2009 to 2020 and forecasting five years ahead. Across every county in the country, the three-year average missed least; on Arizona's own counties, the fading trend did (notebooks 1, 14). The range comes from how far past forecasts missed, re-run from every year since 2013. Of three ways to build that range, tested on every state, the one we use held about 72% of actual years inside its yearly 80% range.
 
 *Maricopa County:* about {mc_baseline} housing units over 2026-2030. Arizona: about {base_az} (the national method would give {base_national_az}).
 
+With the baseline set, the next step asks whether a project on a newly allowed lot pays for itself.
+
 ## Step 2. Typical projects and the margin per unit
 
-For each county, the typical new house, ADU and unit in a 2 to 6 unit building:
+For each county the model builds three typical projects: a new house, an ADU, and a unit in a 2 to 6 unit building. For each, it adds up the costs per unit and compares them with the unit's value:
 
-- **Soft costs** = s ÷ (1 − s) × (land + construction), so that soft costs are the share s of total cost.
+- **Soft costs** (design, permits, financing) = s ÷ (1 − s) × (land + construction), so that soft costs are the share s of total cost.
 - **Total cost** = land + construction + soft costs.
-- **Margin per unit** = value − total cost, before fees.
+- **Margin per unit** = value − total cost, before fees. A positive margin means the typical project pays for itself.
 
-For an ADU, the value is the loan its rent can carry and the land is free (the owner has it). For a 2 to 6 unit building, the lot is shared among the units, and the model picks the size that leaves the most per unit.
+An ADU's land costs nothing, because the owner already has the lot, and its value is the loan its rent can carry. In a 2 to 6 unit building the units share the lot, and the model picks the size that leaves the most per unit.
 
 *Maricopa County, per unit:*
 
@@ -225,56 +243,68 @@ For an ADU, the value is the loan its rent can carry and the land is free (the o
 | ADU | {mc_adu_land} | {mc_adu_construction} | {mc_adu_soft} | {mc_adu_total} | {mc_adu_value} | {mc_adu_margin} |
 | Duplex (the best size here) | {mc_duplex_land} | {mc_duplex_construction} | {mc_duplex_soft} | {mc_duplex_total} | {mc_duplex_value} | {mc_duplex_margin} |
 
-Both the ADU and the duplex leave a margin, so Maricopa gets the central uptake rates in step 3. Every line is shown, county by county, on the dashboard's Pro Forma tab.
+In Maricopa both the ADU and the duplex leave a margin, so the county gets the central uptake rates in Step 3. The dashboard's Pro Forma tab shows every line for every county.
 
-## Step 3. Reforms 2 and 3: newly allowed housing types
+## Step 3. 2 to 6 units per lot and ADUs: newly allowed housing
+
+These two reforms make new kinds of housing legal. The model counts the lots that become eligible and applies an uptake rate:
 
 - **Added units** = newly eligible single-family homes × uptake rate ÷ 1,000 × the sum of the ramp's yearly shares.
 - **Newly eligible homes:** the single-family homes the reform reaches beyond what HB 2720, HB 2721 and HB 2928 already allow.
-- **Uptake rate:** central where step 2's margin is positive; low, held flat, where it is not.
-- **Ramp:** 25%, 50%, 75%, 100% and 100% of the full rate in years one to five.
+- **Uptake rate:** the central rate where Step 2's margin is positive; the low rate, held flat, where it is not.
+- **Ramp:** uptake builds up as owners and builders respond: 25%, 50%, 75%, 100% and 100% of the full rate in years one to five.
 
-*Maricopa County:* about {mc_eligible_mid} single-family homes are newly eligible for 2 to 6 units, giving about {mc_mid_homes} added units; about {mc_eligible_adu} are newly eligible for an ADU, giving about {mc_adu_homes}.
+*Maricopa County:* about {mc_eligible_mid} single-family homes become eligible for 2 to 6 units, giving about {mc_mid_homes} added units. About {mc_eligible_adu} become eligible for an ADU, giving about {mc_adu_homes}.
 
-## Step 4. Reform 1 and parking: cost cuts
+## Step 4. The fee reduction and parking: lower costs
 
-- **Added units** = baseline housing units × supply response × builder's saving ÷ price, by building type.
-- **Fee reduction:** saving = $25,000 × (1 − share absorbed by land prices); price = each building type's price, never below its cost to build.
-- **Parking:** saving = the spaces builders stop building × the land under each, for buildings of two or more units, in the counties whose parking codes the model has read.
+These two reforms make nothing new legal; they make building cheaper. The model turns the saving into added units with the supply response:
 
-The supply response describes how permits move with builders' margins from one year to the next, so applying it to five years of permits is a short-run translation.
+- **Added units** = baseline housing units × supply response × builder's saving ÷ price, for each building type.
+- **Fee reduction:** the saving is $25,000, less the share that land prices absorb. The price is each building type's price, never below its cost to build.
+- **Parking:** the saving is the spaces builders no longer build × the land under each, for buildings of two or more units, in the counties whose parking codes the model has read.
 
-*Maricopa County:* the fee reduction adds about {mc_fee_homes} units against a blended price of {mc_fee_price}; the parking reduction adds about {mc_parking}.
+The supply response describes how permits move with builders' margins from one year to the next, so applying it across five years of permits gives a short-run estimate.
+
+*Maricopa County:* the fee reduction adds about {mc_fee_homes} units, measured against a blended price of {mc_fee_price}. The parking reduction adds about {mc_parking}.
 
 ## Step 5. The cash value
 
-- **Public cost of Reform 1:** $25,000 × the units the baseline expects, less the $25,000 each added unit still pays. Divided by the added units, about {fee_net_az} per added unit in Arizona (80% range {fee_net_lo_az} to {fee_net_hi_az}); over five years cities forgo about {fee_forgone_az} before what the added units pay back.
-- **Paid back within five years:** what the added units pay in city fees and property tax from the year after each is permitted, plus Arizona's construction sales tax. Reform 2: about {mid_back_az} per added unit; Reform 3: about {adu_back_az}.
-- **For the developer:** the change in the margin per unit from step 2.
+- **The public cost of the fee reduction.** Cities lose $25,000 on every unit the baseline expects, less the $25,000 that each added unit still pays. Divided by the added units, that is about {fee_net_az} per added unit in Arizona (80% range {fee_net_lo_az} to {fee_net_hi_az}). Over five years, cities forgo about {fee_forgone_az} before counting what the added units pay back.
+- **What the zoning reforms pay back within five years.** Each added unit pays city fees and property tax from the year after it is permitted, plus Arizona's construction sales tax. That comes to about {mid_back_az} per added unit for 2 to 6 units per lot, and about {adu_back_az} for ADUs.
+- **For the developer.** The change in the margin per unit from Step 2.
 
-## Step 6. The middle and the range
+## Step 6. The middle estimate and the 80% range
 
-The model runs 10,000 times with a fixed seed. Each run draws every uncertain input from its range at once, one draw per input for the whole state: the supply response from a bell curve with its measured 90% interval; the inputs we set (the land share of a fee saving, the uptake rates, the ramp, the share of ADUs that are new homes, the value of new housing, soft costs) from a triangle peaking at their central value; and the baseline's miss from every state's past misses. Each result shown is the middle of the runs, and its range the 10th to 90th percentile. Where an input's range is lopsided, the middle sits away from the every-input-central result: Reform 1's middle is {fee_gap_az} below it, Reform 3's {adu_gap_az}.
+Many inputs are uncertain, so the model runs 10,000 times. Each run draws every uncertain input from its range at the same time, one draw per input for the whole state:
+
+- the supply response, from a bell curve that matches its measured 90% interval;
+- the inputs we set (the land share of a fee saving, the uptake rates, the ramp, the share of ADUs that are new homes, the value of new housing, soft costs), from a triangle that peaks at the central value;
+- the baseline's error, from every state's past forecast misses.
+
+Each result reported is the middle of the 10,000 runs, the middle estimate. Its 80% range runs from the 10th to the 90th percentile. The runs use a fixed seed, so anyone who reruns them gets the same numbers.
+
+Where an input's range is lopsided, the middle estimate differs from the result with every input at its central value. The fee reduction's middle estimate is {fee_gap_az} below that result, and the ADU reform's {adu_gap_az} below.
 
 ## Scenario definitions as model inputs
 
 | Reform | What it changes in the model | From | To |
 | --- | --- | --- | --- |
-| Reform 1 | Fees per new unit | $50,000 | $25,000 |
-| Reform 2 | Single-family lots where 2 to 6 units are allowed | Those HB 2721 covers | Every single-family lot |
-| Reform 3 | Single-family lots where an ADU is allowed | Those HB 2720 covers | Every single-family lot |
-| Parking | Spaces required for buildings of two or more units | Each city's code | None |
+| Development fee reduction | Fees per new unit | $50,000 | $25,000 |
+| 2 to 6 units per lot | Single-family lots where 2 to 6 units are allowed | Those HB 2721 covers | Every single-family lot |
+| ADUs | Single-family lots where an ADU is allowed | Those HB 2720 covers | Every single-family lot |
+| Parking reduction | Spaces required for buildings of two or more units | Each city's code | None |
 
 ## How the results are checked
 
 - **The baseline** was chosen by backtesting five methods on every county's history (notebooks 1, 14).
-- **The uptake rates** were tested by leaving each precedent out and predicting it from the rest (notebook 20) and against each place's own trend (notebook 30).
-- **The blind test.** {blind_sentence}
+- **The uptake rates** were tested by leaving each past reform out and predicting it from the rest (notebook 20), and against each place's own trend (notebook 30).
+- **The blind test.** Before anyone on the team opened Scottsdale's 2025 permits, we committed a prediction of the ADU and guest-house permits it would add over its 2022-2024 average: a middle estimate of {blind_mid}, with an 80% range of {blind_lo} to {blind_hi} (`config/preregistration.yaml`; notebook 25). Scottsdale added {blind_added}, {blind_where} the range. {blind_verdict}
 - **The code** is checked by the test suite, which runs from the dashboard's Audit tab or with `bash scripts/test.sh`.
 
 # The Model in Full
 
-Every quantity, for one county c and one year t of the five; the state is the sum over its counties.
+This section puts every quantity and equation in one place, for one county c and one year t of the five. The state is the sum over its counties.
 
 | Symbol | Meaning | Unit | Source |
 | --- | --- | --- | --- |
@@ -298,12 +328,12 @@ Every quantity, for one county c and one year t of the five; the state is the su
 1. Baseline, national: B(c,t) = mean of permits in the last three years. Arizona: B(c,t) = exp(level + g × (1 + 0.8 + … + 0.8^(t-1))) − 1.
 2. Soft costs: S = s ÷ (1 − s) × (L + K). Margin: m = V − (L + K + S).
 3. Uptake: u = central if m ≥ 0, otherwise low (held flat, with no ramp).
-4. Reforms 2 and 3, added units: A = E × u ÷ 1,000 × Σ r(t), with r = 0.25, 0.50, 0.75, 1, 1.
-5. Reform 1 and parking, added units: A = Σ B(c,t) × ε × saving ÷ P, with saving = D × (1 − λ) for fees, or spaces dropped × land per space for parking.
-6. Reform 1, net public cost: C = D × Σ B(c,t) − F × A. Per added unit: C ÷ A.
-7. Payback per added unit (Reforms 2 and 3): R = (fees paid + property tax + construction sales tax over the five years) ÷ A.
+4. 2 to 6 units per lot and ADUs, added units: A = E × u ÷ 1,000 × Σ r(t), with r = 0.25, 0.50, 0.75, 1, 1.
+5. Fee reduction and parking, added units: A = Σ B(c,t) × ε × saving ÷ P, with saving = D × (1 − λ) for fees, or spaces dropped × land per space for parking.
+6. Fee reduction, net public cost: C = D × Σ B(c,t) − F × A. Per added unit: C ÷ A.
+7. Payback per added unit (2 to 6 units per lot and ADUs): R = (fees paid + property tax + construction sales tax over the five years) ÷ A.
 8. State: every quantity above summed over the state's counties.
-9. Simulation: for n = 1 to 10,000, draw ε from a normal distribution with its measured 90% interval, λ, u, r(1), V and s from triangles over their ranges, and the baseline's miss from past misses; recompute steps 1 to 8; report the 10th, 50th and 90th percentiles.
+9. Simulation: for n = 1 to 10,000, draw ε from a normal distribution with its measured 90% interval; λ, u, r(1), V and s from triangles over their ranges; and the baseline's miss from past misses. Recompute steps 1 to 8, and report the 10th, 50th and 90th percentiles.
 
 **Where each equation runs and is tested:**
 
@@ -317,40 +347,46 @@ Every quantity, for one county c and one year t of the five; the state is the su
 
 # Limitations and Known Edge Cases
 
+Each limitation below is listed with the results it affects, the way it most likely pushes them, and what we did about it.
+
 | Limitation | Results affected | Likely direction | What we did |
 | --- | --- | --- | --- |
 | **Evidence** | | | |
-| Uptake rests on a few precedents | Reforms 2 and 3 | Likely low (leave-one-out gives 0.31 to 0.58 of what places measured) | Wide ranges; Arizona's own year sets the ADU rate |
-| The blind test came in below its range | Reform 3 | Likely high in cities like Scottsdale | Reported as it came out; the model was not tuned to fit |
-| The cost jump from a duplex to a triplex is measured, not explained | Reform 2 | Unclear | Tested removing it where Arizona's law bars the commercial code: duplexes stay the best size (notebook 24) |
+| Uptake rests on a few precedents | 2 to 6 units per lot; ADUs | Likely too low (leaving one out gives 0.31 to 0.58 of what places measured) | Wide ranges; Arizona's own year sets the ADU rate |
+| The blind test came in below its range | ADUs | Likely too high in cities like Scottsdale | Reported as it came out; the model was not tuned to fit |
+| The cost jump from a duplex to a triplex is measured, not explained | 2 to 6 units per lot | Unclear | Tested removing it where Arizona's law bars the commercial code: duplexes stay the best size (notebook 24) |
 | **Data** | | | |
-| Rural counties use state figures where data are thin | Counties' results | Unclear | Flagged as less certain |
-| 5 and 6 unit buildings are estimated from the 2-4 trend | Reform 2 | Small | Marked estimated; the duplex is the best size wherever any size pays |
-| Some permit records undercount ADUs | Reform 3 and its precedents | Likely low | City records, not Census building types, for ADU outcomes |
-| HB 2721's coverage is estimated, not mapped | Reform 2 | Small | At most a one-mile circle's share of each large city |
+| Rural counties use state figures where data are thin | County results | Unclear | Flagged as less certain |
+| 5 and 6 unit buildings are estimated from the 2-4 unit trend | 2 to 6 units per lot | Small | Marked estimated; the duplex is the best size wherever any size pays |
+| Some permit records undercount ADUs | ADUs and their precedents | Likely too low | City records, not Census building types, for ADU outcomes |
+| HB 2721's coverage is estimated, not mapped | 2 to 6 units per lot | Small | At most a one-mile circle's share of each large city |
 | **Method** | | | |
-| Revenue is gross of the services new housing needs | Payback per unit | High | Stated; services estimated separately in notebook 27 |
-| Gross units: some would be built in another form | All reforms | High | Stated |
-| Every added ADU counted as a new home | Reform 3 | High | The simulation draws lower shares |
-| Apartments priced at a floor in the fee reduction | Reform 1 | High | Valuing them from rents moves it at most 4% (notebook 16) |
-| Land share of a fee saving rests on disputed studies | Reform 1 | Unclear | A range from none to 80% |
-| Cutting fees may not add units where fees ease approvals | Reform 1 | High | Stated |
+| Revenue does not subtract the cost of services new housing needs | Payback per unit | Too high | Stated; services estimated separately in notebook 27 |
+| Counts are gross: some added units would have been built in another form | All reforms | Too high | Stated |
+| Every added ADU counted as a new home | ADUs | Too high | The simulation draws lower shares |
+| Apartments priced at a floor in the fee reduction | Fee reduction | Too high | Valuing them from rents moves it at most 4% (notebook 16) |
+| The land share of a fee saving rests on disputed studies | Fee reduction | Unclear | A range from none to 80% |
+| Cutting fees may not add units where fees speed up approvals | Fee reduction | Too high | Stated |
 | **Scope** | | | |
-| City rules not modelled (fees on ADUs and small buildings, height and setbacks, design review, permitting time) | Reforms 2 and 3 | High where they bind | Listed on the Simulator's Drivers view |
-| Parking covers three counties | Parking | Low statewide | Shown only where city codes were read |
+| City rules not modeled (fees on ADUs and small buildings, height and setbacks, design review, permitting time) | 2 to 6 units per lot; ADUs | Too high where they bind | Listed on the Simulator's Drivers view |
+| Parking covers three counties | Parking reduction | Too low statewide | Shown only where city codes were read |
 
-**Edge cases.** In 65% of U.S. counties the estimated new-house value is below its cost to build; the fee reduction then measures its saving against the cost, and those counties are flagged (notebook 15). Counties without city fee data use the benchmark only. In national-data states where a law already allows ADUs or middle housing, results are likely too high, because the model does not know that state's laws.
+**Edge cases.**
+
+- In 65% of U.S. counties, the estimated value of a new house is below its cost to build. There the fee reduction measures its saving against the cost instead, and the county is flagged (notebook 15).
+- Counties without city fee data use the challenge's $50,000 benchmark only.
+- In national-data states where a law already allows ADUs or middle housing, results are likely too high, because the model does not know that state's laws.
 
 # Sensitivity Notes
 
-Each input from its low to its high end, every other input central (notebook 12, section 7). Added housing units over 2026-2030 in Arizona:
+This section moves one input at a time from the low end of its range to the high end, with every other input at its central value (notebook 12, section 7). The table shows the added housing units over 2026-2030 in Arizona.
 
 {sens_table_az}
 
-- **Reforms 2 and 3:** the uptake rate matters most, moving ADUs from {uptake_adu_lo_az} to {uptake_adu_hi_az} and 2 to 6 units from {uptake_mid_lo_az} to {uptake_mid_hi_az}. Next come land prices, the value of new small units, soft costs and, for ADUs, their cost and size: these decide whether a county's typical project pays, and so whether it gets the central or the low rate. The ramp matters little.
-- **Reform 1:** the supply response sets the result in proportion, 0.32 to 0.54 giving {response_fee_lo_az} to {response_fee_hi_az} added units ({fee_inputs_central_az} with every input central; {fee_az} in the middle of the runs). The land share scales it the same way: {land_fee_lo_az} at 0.8 to {land_fee_hi_az} at none.
-- **What could change the answer:** the ranges of Reform 1 and Reform 2 overlap, so which adds more depends on these inputs: Reform 2 adds more in most runs. The cost per added unit does not change sign: the fee reduction forgoes more than $1 million per added unit in {fee_over_1m_az} of the runs.
-- **Try it:** the Simulator moves the law's settings and each assumption and redraws the result, county by county.
+- **2 to 6 units per lot and ADUs:** the uptake rate matters most. It moves ADUs from {uptake_adu_lo_az} to {uptake_adu_hi_az} added units, and 2 to 6 units per lot from {uptake_mid_lo_az} to {uptake_mid_hi_az}. Next come land prices, the value of new small units, soft costs and, for ADUs, their cost and size. These decide whether a county's typical project pays, and so whether it gets the central or the low rate. The ramp matters little.
+- **The fee reduction:** the supply response sets the result in direct proportion. Its range of 0.32 to 0.54 gives {response_fee_lo_az} to {response_fee_hi_az} added units, around {fee_inputs_central_az} with every input central. (The middle estimate of the 10,000 runs is lower, {fee_az}, as Step 6 explains.) The land share moves it the same way: {land_fee_lo_az} added units if land absorbs 80% of the saving, {land_fee_hi_az} if it absorbs none.
+- **What could change the answer:** the ranges of the fee reduction and 2 to 6 units per lot overlap, so which adds more depends on these inputs; 2 to 6 units per lot adds more in most runs. The cost per added unit never changes sign: the fee reduction forgoes more than $1 million per added unit in {fee_over_1m_az} of the runs.
+- **Try it:** the Simulator lets you change the law's settings and each assumption, and redraws the result county by county.
 
 # Intended Users and Appropriate Use Cases
 
@@ -362,57 +398,71 @@ Each input from its low to its high end, every other input central (notebook 12,
 | Analysts in other states | What would these reforms do here? | The Simulator, any state, from national data |
 | Reviewers and researchers | Where does each number come from? | Research, the notebooks, the Audit tab |
 
-**Good uses:** ranking reforms against each other; seeing what the public gives up or gets back; finding which assumptions an answer depends on; checking any number back to its source.
+**Good uses:**
 
-**Not for:** predicting permits on a particular lot or in a particular year; budgeting a city's revenue (taxes are gross and a floor); promising a number of housing units (results are ranges); estimating effects on rents or prices; treating national-data states' results as finished estimates.
+- comparing reforms with each other;
+- seeing what the public gives up or gets back for each added unit;
+- finding which assumptions an answer depends on;
+- tracing any number back to its source.
 
-**How to check it.** `bash scripts/setup.sh`, `bash scripts/test.sh` and `bash scripts/run.sh` install, test and serve the tool on a laptop. AI coding assistants, mainly Anthropic's Claude, helped write the code and documents and carry out the dashboard's design; every change was reviewed and tested, and `docs/DISCLOSURES.md` records how.
+**Not for:**
+
+- predicting permits on a particular lot or in a particular year;
+- budgeting a city's revenue (the taxes are gross and a floor);
+- promising a number of housing units (every result is a range);
+- estimating effects on rents or prices;
+- treating results for national-data states as finished estimates.
+
+**How to check it.** `bash scripts/setup.sh`, `bash scripts/test.sh` and `bash scripts/run.sh` install, test and serve the tool on a laptop. AI coding assistants, mainly Anthropic's Claude, helped write the code and documents and carry out the dashboard's design. Every change was reviewed and tested, and `docs/DISCLOSURES.md` records how.
 
 # Questions a Reviewer May Ask
 
-**The challenge asks for state-level results: why counties?** The state result is the headline, and it is the sum of its counties. Building from counties is more accurate, because land, costs, values and fees differ widely by county, and a state average would hide where a reform works. Counties are how we get the state number, not a substitute for it.
+**The challenge asks for state-level results. Why counties?** The state result is the headline, and it is the sum of its counties. Land, costs, values and fees differ widely from county to county, so building up from counties is more accurate, and a state average would hide where a reform works.
 
-**The handbook asks for added permits: why cash value?** Added units permitted stay the primary result, shown first everywhere. The cash value is a second layer, on the same count, that answers the question a policymaker asks next: is it worth it?
+**The handbook asks for added permits. Why cash value?** Added units permitted stay the primary result, shown first everywhere. The cash value is worked out from the same count. It answers the question a lawmaker asks next: is it worth it?
 
-**Why only three scenarios?** The challenge requires at least three. We modeled three in depth, with Arizona's own laws and data, and parking where city codes could be read, rather than five thinly.
+**Why only three scenarios?** The challenge requires at least three. We modeled three in depth, with Arizona's own laws and data, plus parking where city codes could be read, rather than five thinly.
 
-**Why a $50,000 fee when Arizona charges far less?** The challenge sets $50,000 so submissions can be compared. We use it, and show Arizona's real fees on infill housing beside it.
+**Why a $50,000 fee, when Arizona charges far less?** The challenge sets $50,000 so that entries can be compared. We use it, and show Arizona's real fees on infill housing beside it.
 
-**About {fee_net_az} of fees per added unit looks implausible.** It is arithmetic: the cut goes to every unit that would be built anyway, and only about 1 in {fee_one_in_az} is a unit it adds. The figure does not depend on the fee's level.
+**About {fee_net_az} of fees per added unit looks implausible.** It is arithmetic. The lower fee goes to every new unit, but only about 1 in {fee_one_in_az} of those units is one the reduction adds. Divide the whole cost by the few units it adds and the cost per added unit is large. It does not depend on the size of the fee.
 
-**Why no winner between Reform 2 and Reform 1?** Their ranges overlap too much to separate. The ranking rule refuses to name a winner the model cannot tell apart; the reforms still differ sharply in cost.
+**Why no winner between 2 to 6 units per lot and the fee reduction?** 2 to 6 units per lot adds more at the middle estimate and in most runs. But its low estimate ({mid_lo_az}) is below the fee reduction's middle estimate ({fee_az}), so under our ranking rule they tie. The two still differ sharply in cost.
 
-**Your blind test failed.** We report it as it came out and did not change the model to fit. It tells readers the ADU estimate may run high in cities like Scottsdale.
+**Your blind test failed.** We report it as it came out and did not change the model to fit. It tells readers that the ADU estimate may run high in cities like Scottsdale.
 
-**Uptake comes from other places.** Arizona's own first ADU year sets the central ADU rate. Other places set the ranges, and leave-one-out tests suggest the rates are, if anything, low.
+**Uptake comes from other places.** Arizona's own first ADU year sets the central ADU rate. Other places set the ranges, and leave-one-out tests suggest that the rates are, if anything, low.
 
-**Why such a simple baseline?** Five methods were backtested on every county's history; the simple ones forecast best.
+**Why such a simple baseline?** We backtested five methods on every county's history, and the simple ones forecast best.
 
-**Your supply response is lower than older studies.** It is measured from every county's own permits and margins, 2012-2023. Older and simulated estimates run higher, and the sensitivity table shows what they would give.
+**Your supply response is lower than older studies find.** It is measured from every county's own permits and margins, 2012-2023. Older and simulated estimates run higher, and the Sensitivity Notes show what they would give.
 
-**Why permits, not completions or affordability?** Permits are counted the same way in every state and are what the challenge measures. Rents and affordability are stated as out of scope.
+**Why permits, not completions or affordability?** Permits are counted the same way in every state, and they are what the challenge measures. Rents and affordability are out of scope, and we say so.
 
-**Do 5+ unit buildings leak into the 2 to 6 unit result?** No apartment data enter it; 5 and 6 unit buildings are continued from the 2-4 trend, and buildings of 5 to 9 units are about 4% of units in 5+ buildings in the West.
+**Do 5+ unit buildings leak into the 2 to 6 unit result?** No apartment data enter it. The 5 and 6 unit buildings are extended from the 2-4 unit trend, and buildings of 5 to 9 units are only about 4% of the units in 5+ buildings in the West.
 
-**Much of this was built with AI.** It is disclosed in full. Every number is read from one model run, traced to a notebook, checked by tests and reproducible from three commands.
+**Much of this was built with AI.** It is disclosed in full. Every number is read from one model run, traced to a notebook, checked by tests, and reproducible with three commands.
 
-**Do national-data states count as results?** They are labelled first estimates, without each state's laws. Arizona is the worked example.
+**Do national-data states count as results?** They are labelled first estimates, made without each state's own laws. Arizona is the worked example.
 
 # Appendix A. Glossary
 
 - **Housing units permitted:** new housing units authorized by building permits, as the Census Bureau counts them.
 - **Baseline:** housing units permitted under current law, with no reform.
 - **Added units:** housing units a reform adds over the baseline.
-- **Margin per unit:** what one unit leaves after land, construction and soft costs, before fees; positive means the typical project pays for itself.
+- **Pencils:** a project pencils when its value covers its costs.
+- **Soft costs:** design, permitting, financing and other costs beyond land and construction.
+- **Margin per unit:** what one unit leaves after land, construction and soft costs, before fees. A positive margin means the typical project pays for itself.
 - **Uptake rate:** newly allowed units built a year per 1,000 newly eligible single-family homes.
 - **Ramp:** how quickly uptake builds up after a reform.
 - **Supply response:** the percent change in housing units permitted for a 1% change in what building earns.
-- **80% range:** the 10th to 90th percentile of the 10,000 runs; the middle is the 50th.
-- **Ranking rule:** one reform leads another only if its low estimate is above the other's middle.
+- **Middle estimate:** the middle (50th percentile) of the 10,000 runs.
+- **80% range:** the 10th to 90th percentile of the 10,000 runs.
+- **Ranking rule:** one reform leads another only if its low estimate is above the other's middle estimate.
 
 # Appendix B. Every model input
 
-All inputs, with their units, ranges, labels and full sources, are in `config/parameters.yaml` and the Arizona state file; the Research tab lists them in Table G1.
+All inputs, with their units, ranges, labels and full sources, are in `config/parameters.yaml` and the Arizona state file. The Research tab lists them in Table G1.
 
 # Appendix C. The notebooks
 
