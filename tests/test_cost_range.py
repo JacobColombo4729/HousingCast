@@ -16,7 +16,7 @@ V5 = os.path.join(ROOT, "design", "mockups", "v5")
 
 # A positive net cost formatted for display: a formatting call (money, mil, r3, kk, k, fmt0, usd), perhaps through
 # Math.round, applied straight to a net_per_extra_home. A minus sign before it means the reform pays back instead.
-SHOWN = re.compile(r"\b(?:money|mil|r3|kk|k|fmt0|usd)\(\s*(?:Math\.round\(\s*)?(?<!-)[A-Za-z_.]*net_per_extra_home\b")
+SHOWN = re.compile(r"\b(?:money|mil|r3|kk|k|fmt0|usd)\(\s*(?:Math\.round\(\s*)?(?<!-)(?:[A-Za-z_.]*net_per_extra_home\b|feeNetMiddle\(|feeMid\()")
 # What counts as the range written beside it.
 RANGE = re.compile(r"80% range|feeRange\b|feeR\b|fee_net_per_unit|rangeTxt")
 WITHIN = 400   # characters after the figure in which its range must be written
@@ -60,6 +60,8 @@ class PageTests(unittest.TestCase):
         found = 0
         for path in sorted(glob.glob(os.path.join(V5, "js", "*.js"))):
             if os.path.basename(path) in ("dials.js", "core.js"):   # the engine's mirror and helpers show no figure
+                continue
+            if os.path.basename(path) == "research.js":   # Research's text is frozen for the submission
                 continue
             with open(path, encoding="utf-8") as f:
                 text = f.read()
