@@ -18,6 +18,13 @@ Dec 12 early submission target · **Dec 16, 11:59 pm ET submission deadline**
 
 ## Next
 
+**Finish v5 (Jacob, 2026-12-20): one item per branch, in this order.** The v6 redesign is paused; v5 is the product.
+From the v5 UI/UX audit of 2026-12-20. Done 2026-12-20: Simulator accessibility (the map and reform cards no longer nest controls; the details toggles and tick boxes are 24 px).
+
+1. **Phone overflow.** The Simulator (2 px) and Evidence (15 px) pages scroll sideways at 390 px wide.
+2. **Audit opens on the last run.** The tab shows "481 tests: 481 not run" on opening; show the saved full run instead (481 passed, 2026-12-20).
+3. **Typed result on Home.** "$10,600-$16,300 fees on a new infill house" is typed in `pages.js`; read it from the data, per the rule that no result is typed in page code.
+
 **W4-W5 stay open** (Jacob, 2026-12-02: Home's layout stays as it is for now). Next: Priority 2. Done 2026-12-03: the notebook refresh (item 3 below; branch `review/notebook-refresh`): every Findings section states the current run, without dated notes or superseded records; "margin" for "room"; New Mexico only as a comparison state. Done 2026-12-02: New Mexico runs on national data like every state but Arizona (D-169; branch `review/national-data-nm`). Then, each on its own branch: the Simulator's "Metro size" filter (D-166; branch review/metro-filter, done 2026-12-02); later the brief per county and a stronger Evidence tab (more figures from the sources already gathered, without overwhelming). The plan for Jack: `planning/plan_v5/notes/2026-11-28_actions_plan_for_jack.md`. Working rule D-160:
 one item per branch and pull request.
 
