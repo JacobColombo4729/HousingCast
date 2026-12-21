@@ -1,14 +1,16 @@
 # HousingCast
 
-A forecasting tool for state and local policymakers, advocates and builders. It estimates how many more housing units three pro-housing reforms would get permitted in Arizona from 2026 to 2030, county by county, against a forecast of current law. It also runs for every other state and DC, from national data without state law.
+HousingCast estimates the real cash value of housing reforms. For each reform, it shows how many more housing units would be permitted from 2026 to 2030 compared with current law, and what the public gives up or gets back for each added unit. Arizona is modeled in full, county by county, with its own laws, city fees and local data. Every other state and DC runs on the same code from national data. HousingCast is an entry in the Housing Data and Technology Innovation Challenge.
+
+**Reviewing this entry?** Run the three commands below, then read At a Glance in the [Model & Assumptions Overview](docs/MODEL_AND_ASSUMPTIONS.md). The sections that follow show where each deliverable is, how to trace any number to its source, and what it takes to adapt the model to another state.
 
 ## What this tool does
 
-- **Baseline:** each county's housing units permitted under current law, with a range from its past misses. Every state uses the method that missed least when tested on every U.S. county (the average of its last three years, held steady); Arizona uses the one that missed least on its own counties (each county's growth over its last five years, fading).
-- **Scenarios implemented (three of the five):** Accessory Dwelling Units, Missing Middle (2 to 6 units per lot) and Development Fee Reduction (50% of a $50,000 benchmark). Not implemented: Transit-Oriented Density and Parking Requirement Reduction.
-- **How:** for each county, what a typical new house, ADU and 2-6 unit building costs to build and is worth decides whether it pays for itself; uptake rates from past reforms (Mesa, Tempe, California, Minneapolis, Portland, Seattle) and a supply response measured from every U.S. county's permits and builder margins (notebook 21) turn that into added units permitted. Every assumption, its source and its range is in `config/parameters.yaml`.
-- **States:** Arizona in full, with its state laws and local data; every other state and DC from national data alone. Every state's results ship with the repository; `bash scripts/build_rough_states.sh` rebuilds them.
-- **Screens:** Home, Brief (a shorter summary of the paper), Research (the working paper: results, methods and outliers), Simulator (map and dials), Pro Forma (one county's typical project, line by line), Audit (every test, run from the page), Evidence and About.
+- **The question:** what is the real cash value of each housing reform, and which delivers the most? It answers for the legislator (added housing units, and the public cost or payback per added unit) and for the developer (whether a typical project pays for itself).
+- **Scenarios:** three of the challenge's five benchmark scenarios, each applied on its own as a statewide law: the development fee reduction (50% of a $50,000 benchmark), 2 to 6 units per lot, and accessory dwelling units (ADUs). Removing parking minimums is also modeled, as a smaller result, in the counties whose city parking codes the model has read. Transit-oriented density is not modeled.
+- **Baseline:** each county's housing units permitted under current law, projected from its own history, with a range based on how far past forecasts missed.
+- **How:** for each county, the model compares what a typical new house, ADU and 2 to 6 unit building costs to build with what it is worth. Uptake rates from past reforms, and a supply response measured from every U.S. county's permits and builders' margins, turn that into added units. The model runs 10,000 times to give each result a range.
+- **Screens:** Home (the answer), Brief (a short version of the paper), Research (the full working paper), Simulator (county map and a dial for every assumption), Pro Forma (a county's typical project, line by line), Audit (every test, run from the page), Evidence (the precedents behind the uptake rates) and About.
 
 ## Command contract
 
@@ -23,13 +25,49 @@ Fill in the exact commands a stranger would run. These three commands are what r
 
 If there any assumptions on the environment required to run these commands, list them explicitly. Submissions with complicated build processes should provide a Dockerfile as a convenience.
 
-Shortcuts: `make setup`, `make test` and `make run` call the same scripts. `make hooks` turns on a pre-commit hook that runs `bash scripts/test.sh` before each commit. To rerun the analysis notebooks and save their tables and figures, run `bash scripts/run_notebooks.sh` ([notebooks/README.md](notebooks/README.md)).
-
 Environment: Python 3.10 or later, `bash` and `git`, run from the repository root; Setup needs internet access to install packages. The challenge-requirements check also confirms the organizers' Official Rules and Handbook PDFs are unchanged; they are not committed: place them in `docs/challenge-requirements/source/` (in CI that part of the check is skipped).
+
+Shortcuts: `make setup`, `make test` and `make run` call the same scripts. `make hooks` turns on a pre-commit hook that runs `bash scripts/test.sh` before each commit. To rerun the analysis notebooks and save their tables and figures, run `bash scripts/run_notebooks.sh` ([notebooks/README.md](notebooks/README.md)).
 
 If your tool needs environment variables, copy `.env.example` to `.env` and fill in the values before running.
 
 HousingCast needs no environment variables.
+
+### What you will see
+
+- **Setup** creates a `.venv/` folder and installs the packages pinned in `requirements.txt`.
+- **Test** runs the automated tests and the challenge checks, and ends with a summary. Every test should pass. A few are skipped, each with its reason, because they read the raw data, which `bash scripts/get_data.sh` downloads separately.
+- **Run** starts a local web server and opens the dashboard in your browser. Home shows the answer for Arizona: what each reform adds, its range, and its cost or payback per added unit. Use the tabs at the top to move between screens, and the state menu on the Simulator to see any other state.
+
+## Where each deliverable is
+
+| Deliverable | Where |
+| --- | --- |
+| Working tool | This repository; `bash scripts/run.sh` opens the dashboard |
+| Model & Assumptions Overview | [docs/MODEL_AND_ASSUMPTIONS.md](docs/MODEL_AND_ASSUMPTIONS.md) |
+| Policy Scenario Comparison | [docs/POLICY_SCENARIO_COMPARISON.md](docs/POLICY_SCENARIO_COMPARISON.md) |
+| Research paper | The dashboard's Research tab; the Brief tab is the short version |
+| Analysis notebooks | [notebooks/](notebooks/), 33 notebooks, indexed in [notebooks/README.md](notebooks/README.md) |
+| Assumptions, with sources and ranges | [config/parameters.yaml](config/parameters.yaml) and the Arizona state pack, [config/states/AZ.yaml](config/states/AZ.yaml) |
+| Data sources, licences and cleaning | [docs/DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md) and [config/datasets.yaml](config/datasets.yaml) |
+| Tests | [tests/](tests/); run with `bash scripts/test.sh` or from the Audit tab |
+| AI tools and external services | [docs/DISCLOSURES.md](docs/DISCLOSURES.md) |
+| Slide deck and demo video | Submitted with the entry |
+
+## How to check a number
+
+1. **Find its notebook.** Figures on the dashboard and in the documents cite the notebook that produces them, for example "(notebook 21)". Each notebook shows its data, its working and its findings, and can be read on GitHub or rerun with `bash scripts/run_notebooks.sh`.
+2. **Find its assumptions.** Every assumed value is in `config/parameters.yaml` or the state pack, with its source, its range and a label: measured, published or estimated. The Simulator's dials move each one and redraw the results.
+3. **Know it comes from one run.** Notebook 12 runs every scenario and writes one results file, `design/mockups/v5/data/scenarios.js`. The dashboard and the documents both read it, and every page shows the run's date and commit. The tests fail if a page or document types a result instead of reading it, or if any file comes from a different run.
+4. **Rebuild it yourself.** `bash scripts/get_data.sh` downloads the public data and `bash scripts/rebuild.sh` recomputes every result from it.
+
+## Adapting HousingCast to another state
+
+Every state already runs from national data. A state's own laws and local data turn that first estimate into a full result like Arizona's. Here is what that takes:
+
+- **The first estimates.** Besides Arizona, the other 49 states and DC run from national data alone, with their results committed in `design/mockups/v5/data/rough/`. Pick any state on the Simulator. `bash scripts/build_rough_states.sh` rebuilds them.
+- **A state pack adds local detail.** Everything state-specific lives in one file, `config/states/<ABBR>.yaml`: the laws in force, city fees, land and tax rules, and the reforms to simulate. The model code names no state. Arizona's pack, `AZ.yaml`, is the worked example, and `config/states/TEMPLATE.yaml` lists each category of data a pack needs.
+- **What a second full state takes.** Copy the template, fill in the state's laws and local data, add any new downloads to `config/datasets.yaml`, and export its results as the Arizona build does (`design/export_scenarios.py`).
 
 ## Data
 
