@@ -186,11 +186,11 @@ const POLICY = (function(){
   }
 
   // --- Chart and headline (from mockup v4's Explore) ---
-  const W=720, Hh=340, Mg={t:18,r:20,b:30,l:62}; let CH, xs;
+  const W=720, Hh=420, Mg={t:18,r:20,b:30,l:62}; let CH, xs;
   function buildChart(){
     const chart=d3.select("#chart"); chart.selectAll("*").remove();
     CH={chart, grid:chart.append("g"), xAxis:chart.append("g").attr("class","axis").attr("transform",`translate(0,${Hh-Mg.b})`), yAxis:chart.append("g").attr("class","axis").attr("transform",`translate(${Mg.l},0)`),
-      base:chart.append("g"), bracket:chart.append("path"), bands:chart.append("g"), meds:chart.append("g"), zero:chart.append("line").attr("class","base"), overlay:chart.append("g"), top:null, key:null};
+      base:chart.append("g"), bracket:chart.append("path"), bands:chart.append("g"), meds:chart.append("g"), zero:chart.append("line").attr("class","base"), anno:chart.append("g"), overlay:chart.append("g"), hover:chart.append("g").attr("pointer-events","none"), ytitle:chart.append("text").attr("transform",`translate(14,${(Hh-Mg.b+Mg.t)/2}) rotate(-90)`).attr("text-anchor","middle").attr("font-size",12).style("fill","var(--ink-2)"), top:null, key:null};
     const defs=chart.append("defs");
     defs.append("clipPath").attr("id","plotclip").append("rect").attr("x",Mg.l).attr("y",Mg.t).attr("width",W-Mg.l-Mg.r).attr("height",Hh-Mg.t-Mg.b);
     [CH.base, CH.bracket, CH.bands, CH.meds].forEach(g=>g.attr("clip-path","url(#plotclip)"));
@@ -205,7 +205,7 @@ const POLICY = (function(){
     xs=d3.scaleLinear([O-1.4,END+0.3],[Mg.l,W-Mg.r]);
     CH.xAxis.call(d3.axisBottom(xs).tickValues(d3.range(O-1,END+1)).tickFormat(d3.format("d")));
     const brk = !total && selected.length>1 && showBracket, [blo,bhi]=M.stateBaseRange();
-    const need = total ? Math.max(grp ? 0 : bhi, d3.max(selected,k=>d3.max(RV(k).years,(d,t)=>d.p90+add(t)))) : d3.max([d3.max(selected,k=>d3.max(RV(k).years,d=>d.p90)), brk?d3.max(bracketYears(),d=>d.hi):0]);
+    const need = chartMode==="cum" ? Math.max(d3.max(selected,k=>RV(k).total.p90), brk ? d3.sum(bracketYears(),d=>d.hi) : 0) : total ? Math.max(grp ? 0 : bhi, d3.max(selected,k=>d3.max(RV(k).years,(d,t)=>d.p90+add(t)))) : d3.max([d3.max(selected,k=>d3.max(RV(k).years,d=>d.p90)), brk?d3.max(bracketYears(),d=>d.hi):0]);
     let rescale=false, bottom=0;
     // Total housing units: the reforms add a few percent to current law, so the axis spans only the lines' own range
     // (current law and each reform's low to high), not from zero; current law's wider range is clipped.
@@ -222,7 +222,9 @@ const POLICY = (function(){
     CH.grid.selectAll("line").data(y.ticks(5)).join("line").attr("class","gridline").attr("x1",Mg.l).attr("x2",W-Mg.r); T(CH.grid.selectAll("line")).attr("y1",y).attr("y2",y);
     CH.zero.attr("display", y.domain()[0]>0 ? "none" : null).attr("x1",xs(O-1)).attr("x2",xs(END+0.3)).attr("y1",y(0)).attr("y2",y(0));
     const last = lastFor();
-    const pts = k => { const v=RV(k); return [[O-1,{p10:total?last:0,p50:total?last:0,p90:total?last:0}],...M.fut().map((yy,i)=>[yy,{p10:v.years[i].p10+add(i),p50:v.years[i].p50+add(i),p90:v.years[i].p90+add(i)}])]; };
+    const cum = chartMode==="cum";
+    const pts = k => { const v=RV(k), run={p10:0,p50:0,p90:0}; return [[O-1,{p10:total?last:0,p50:total?last:0,p90:total?last:0}],...M.fut().map((yy,i)=>{ if(cum){ ["p10","p50","p90"].forEach(q=>run[q]+=v.years[i][q]); return [yy,{...run}]; } return [yy,{p10:v.years[i].p10+add(i),p50:v.years[i].p50+add(i),p90:v.years[i].p90+add(i)}]; })]; };
+    CH.y=y; CH.pts=pts;
     const area=(lo,hi)=>d3.area().curve(d3.curveMonotoneX).x(d=>xs(d[0])).y0(d=>y(d[1][lo])).y1(d=>y(d[1][hi]));
     CH.base.selectAll("*").remove();
     if(total){ if(!grp) CH.base.append("path").attr("fill","var(--data)").attr("opacity",.10).attr("d",d3.area().x(d=>xs(d)).y0(d=>y(M.stateBaseYear(d)[0])).y1(d=>y(Math.min(M.stateBaseYear(d)[1], CH.top)))(M.fut()));
@@ -233,22 +235,64 @@ const POLICY = (function(){
         .attr("d",d3.line()([[xs(O-1),y(last)],...M.fut().map((yy,i)=>[xs(yy),y(nat.path[i])])])); }
     T(CH.bands.selectAll("path").data(selected,k=>k).join("path").attr("fill",k=>`var(${INFO[k].color})`).attr("opacity",k=>k===active?0.22:0.13)).attr("d",k=>area("p10","p90")(pts(k)));
     T(CH.meds.selectAll("path").data(selected,k=>k).join("path").attr("fill","none").attr("stroke",k=>`var(${INFO[k].color})`).attr("stroke-width",k=>k===active?2.8:2)).attr("d",k=>d3.line().curve(d3.curveMonotoneX).x(d=>xs(d[0])).y(d=>y(d[1].p50))(pts(k)));
-    const b=[[O-1,{lo:0,hi:0}],...M.fut().map((yy,i)=>[yy,bracketYears()[i]])];
+    CH.ytitle.text(cum ? "Added housing units, total since "+(O-1) : "Added housing units a year");
+    CH.anno.selectAll("*").remove();
+    CH.ghost = null;
+    if(selected.length===1 && !total){ const k=selected[0], P=pts(k), L=P[P.length-1][1], col=`var(${INFO[k].color})`, dk=k+"|"+chartMode+"|"+metroSel;
+      if(atDefaults(k)) DEFPTS[dk]=P;
+      else if(DEFPTS[dk]){ const D=DEFPTS[dk], dl=D[D.length-1][1].p50;
+        CH.anno.append("path").attr("fill","none").attr("stroke","var(--ink-2)").attr("stroke-width",1.5).attr("stroke-dasharray","4 4").attr("opacity",.8).attr("d",d3.line().curve(d3.curveMonotoneX).x(d=>xs(d[0])).y(d=>y(d[1].p50))(D));
+        CH.ghost = `The challenge's scenario: +${fmt0(r50(dl))} (your settings ${L.p50>=dl?"+":"−"}${fmt0(r50(Math.abs(L.p50-dl)))})`; }
+      CH.anno.append("circle").attr("cx",xs(END)).attr("cy",y(L.p50)).attr("r",4.5).attr("fill",col);
+      const lab=CH.anno.append("text").attr("class","endlab").attr("x",xs(END)-8).attr("y",y(L.p90)-24).attr("text-anchor","end").attr("font-size",13).style("fill","var(--ink)");
+      lab.append("tspan").attr("font-weight",700).text(`+${fmt0(r50(L.p50))}${cum?" in five years":" in "+END}`);
+      lab.append("tspan").attr("x",xs(END)-8).attr("dy",15).style("fill","var(--ink-2)").attr("font-size",12).text(`80% range ${fmt0(r50(L.p10))} to ${fmt0(r50(L.p90))}`);
+      if(CH.ghost){ lab.attr("y",y(L.p90)-39); lab.append("tspan").attr("x",xs(END)-8).attr("dy",15).style("fill","var(--ink-2)").attr("font-size",12).text(CH.ghost); }
+      if(!cum){ const ys=RV(k).years.map(d=>d.p50), mx=d3.max(ys), t=ys.findIndex(v=>v>=mx*0.99);
+        if(t>0 && t<ys.length-1){ const xx=xs(O+t);
+          CH.anno.append("line").attr("x1",xx).attr("x2",xx).attr("y1",y(ys[t])+8).attr("y2",Hh-Mg.b).attr("stroke","var(--ink-2)").attr("stroke-dasharray","2 3").attr("opacity",.7);
+          CH.anno.append("text").attr("x",xx+6).attr("y",Hh-Mg.b-10).attr("font-size",12).style("fill","var(--ink-2)").text(`Full uptake from ${O+t}`); } } }
+    drawChartTable(pts);
+    const run={lo:0,hi:0}, b=[[O-1,{lo:0,hi:0}],...M.fut().map((yy,i)=>{ const v=bracketYears()[i]; if(!cum) return [yy,v]; run.lo+=v.lo; run.hi+=v.hi; return [yy,{...run}]; })];
     CH.bracket.attr("fill","url(#hatch)").attr("stroke","var(--ink-2)").attr("stroke-dasharray","3 3").attr("stroke-width",1).attr("display",brk?null:"none");
     if(brk) T(CH.bracket).attr("d",d3.area().curve(d3.curveMonotoneX).x(d=>xs(d[0])).y0(d=>y(d[1].lo)).y1(d=>y(d[1].hi))(b));
     if(keyChanged) buildOverlay();
+    CH.chart.attr("aria-label", `${cum?"Added housing units, running total since "+(O-1):"Added housing units a year"}, for each reform shown, with 80% ranges`);
     document.getElementById("chartkicker").textContent = `${total?"Total housing units permitted":"Added units permitted"}, ${grp ? METRO[metroSel]+" of "+st().name : st().name}, ${O}-${END}`;
     document.getElementById("chartlegend").innerHTML = (total?`<span><i style="border-top:2px dashed var(--ink-2);height:0;border-radius:0"></i>${grp ? `Current law, the ${METRO[metroSel].toLowerCase()}' counties` : `Current law${st().baseline.national?", Arizona's own forecast":""}, with its range`}</span>`+(!grp && st().baseline.national?`<span><i style="border-top:2px dotted var(--data);height:0;border-radius:0"></i>National method (check)</span>`:""):"")+(y.domain()[0]>0?`<span>Axis starts at ${fmt0(y.domain()[0])}, not zero</span>`:"")+selected.map(k=>`<span><i style="background:var(${INFO[k].color})"></i>${INFO[k].name}${total?" added":""}</span>`).join("")+
-      (grp ? `<span>No range for a metro size: ranges are the state's</span>` : `<span><i style="background:var(--rule)"></i>Shaded: low to high</span>`)+(brk?`<span><i style="border:1px dashed var(--ink-2)"></i>Package bracket</span>`:"");
+      (grp ? `<span>No range for a metro size: ranges are the state's</span>` : `<span><i style="background:var(--rule)"></i>Shaded: 80% range</span>`)+(CH.ghost?`<span><i style="border-top:2px dashed var(--ink-2);height:0;border-radius:0"></i>The challenge's scenario</span>`:"")+(brk?`<span><i style="border:1px dashed var(--ink-2)"></i>Package bracket</span>`:"");
   }
+  const DEFPTS = {};
+  function drawChartTable(pts){
+    const el=document.getElementById("charttable"); if(!el) return; const cum=chartMode==="cum";
+    el.innerHTML = `<div class="tablewrap"><table><thead><tr><th>Year</th>${selected.map(k=>`<th class="n">${esc(INFO[k].name)}${cum?", total":", a year"}</th><th class="n">80% range</th>`).join("")}</tr></thead><tbody>${M.fut().map((yy,i)=>`<tr><td>${yy}</td>${selected.map(k=>{ const d=pts(k)[i+1][1]; return `<td class="n">+${fmt0(r50(d.p50))}</td><td class="n">${fmt0(r50(d.p10))} to ${fmt0(r50(d.p90))}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`;
+  }
+  /** Hovering a year marks it with a thin line and a dot on each reform's line, and shows its numbers in a box beside
+   *  that year (on whichever side has room), styled like the enlarged forecast chart's. */
   function buildOverlay(){
-    const tip=document.getElementById("tip");
+    const tip=document.getElementById("charttip"); tip.hidden=true; CH.hover.selectAll("*").remove();
+    const show=d=>{ const t=d-O, cum=chartMode==="cum", tot=chartMode==="total"; CH.hover.selectAll("*").remove();
+      let html;
+      if(t<0) html=`<b>${d}</b><br>Before the reforms`;
+      else {
+        CH.hover.append("line").attr("x1",xs(d)).attr("x2",xs(d)).attr("y1",Mg.t).attr("y2",Hh-Mg.b).attr("stroke","var(--ink-2)").attr("stroke-width",1).attr("opacity",.5);
+        selected.forEach(k=>{ const pt=CH.pts(k)[t+1][1]; CH.hover.append("circle").attr("cx",xs(d)).attr("cy",CH.y(pt.p50)).attr("r",4.5).attr("fill",`var(${INFO[k].color})`).attr("stroke","var(--surface)").attr("stroke-width",1.5); });
+        const name=k=>`<span style="color:var(${INFO[k].color});font-weight:700">${esc(INFO[k].name)}</span>`;
+        const val=k=>{ const pt=CH.pts(k)[t+1][1]; return {mid:fmt0(r50(pt.p50)), lo:fmt0(r50(pt.p10)), hi:fmt0(r50(pt.p90))}; };
+        if(selected.length===1 && !tot){ const k=selected[0], v=RV(k), y1=v.years[t], c=v.years.slice(0,t+1).reduce((a,b)=>a+b.p50,0), m=val(k);
+          html=`<b>${d}</b><br>${name(k)}: +${m.mid} ${cum?"since "+(O-1):"that year"}<br>80% range ${m.lo} to ${m.hi}<br>`+
+            (cum ? `+${fmt0(r50(y1.p50))} that year` : `+${fmt0(r50(c))} since ${O-1}`)+`<br>${(y1.p50/baseFor(d)*100).toFixed(1)}% of what current law builds that year`; }
+        else { const bb = !tot && selected.length>1 && showBracket ? (cum ? bracketYears().slice(0,t+1).reduce((a,b)=>({lo:a.lo+b.lo,hi:a.hi+b.hi}),{lo:0,hi:0}) : bracketYears()[t]) : null;
+          html=`<b>${d}</b>${cum?" · total since "+(O-1):" · that year"}`+(tot?`<br>Current law ${fmt0(r50(baseFor(d)))}`:"")+
+            selected.map(k=>{ const m=val(k); return `<br>${name(k)}: +${m.mid} (${m.lo} to ${m.hi})`; }).join("")+
+            (bb?`<br>Package bracket: ${fmt0(r50(bb.lo))} to ${fmt0(r50(bb.hi))}`:""); } }
+      tip.innerHTML=html; tip.hidden=false; CH.anno.selectAll(".endlab").attr("opacity",0);   // the box carries the same numbers
+      // Beside the hovered year, on whichever side has room.
+      const sb=CH.chart.node().getBoundingClientRect(), wrap=CH.chart.node().parentNode.getBoundingClientRect(), px=sb.left-wrap.left+xs(d)/W*sb.width;
+      const right = px < sb.width*0.55; tip.style.left = right ? (px+14)+"px" : ""; tip.style.right = right ? "" : (wrap.width-px+14)+"px";
+      tip.style.top = (sb.top-wrap.top+sb.height*0.08)+"px"; };
     CH.overlay.selectAll("rect").data(d3.range(O-1,END+1)).join("rect").attr("x",d=>xs(d-0.5)).attr("width",d=>xs(d+0.5)-xs(d-0.5)).attr("y",Mg.t).attr("height",Hh-Mg.t-Mg.b).attr("fill","transparent")
-      .on("mousemove",(e,d)=>{ const t=d-O; let s;
-        if(t<0) s=`${d}: no reform yet`;
-        else { s=`${d}: `+(chartMode==="total"?`current law ${fmt0(r50(baseFor(d)))} · `:"")+selected.map(k=>`${INFO[k].name} +${fmt0(r50(RV(k).years[t].p50))}`).join(" · "); if(chartMode!=="total"&&selected.length>1&&showBracket){ const bb=bracketYears()[t]; s+=` · package ${fmt0(r50(bb.lo))} to ${fmt0(r50(bb.hi))}`; } }
-        tip.textContent=s; const r=CH.chart.node().getBoundingClientRect(); tip.style.left=Math.min(e.clientX-r.left+12, r.width-260)+"px"; tip.style.top=(e.clientY-r.top-10)+"px"; tip.style.opacity=1; })
-      .on("mouseleave",()=>tip.style.opacity=0);
+      .on("mousemove",(e,d)=>show(d)).on("mouseleave",()=>{ CH.hover.selectAll("*").remove(); tip.hidden=true; CH.anno.selectAll(".endlab").attr("opacity",1); });
   }
   /** The net public cost per added unit at these settings, after what the added units pay back in five years (E11). */
   /** The fee cut's cost per added unit as an 80% range (review M2): the simulation's 10th and 90th percentiles as multiples
@@ -360,8 +404,10 @@ const POLICY = (function(){
           <div class="context" id="context"></div>
           <div id="bracketbox"></div>
           <label class="row" style="font-size:13px;color:var(--ink-2);margin:8px 0" id="bracketctl"><input type="checkbox" id="bracket" checked> Show package bracket</label>
-          <div class="chartwrap"><svg id="chart" viewBox="0 0 720 340" role="img" aria-label="Added units permitted per year for each reform shown, with ranges"></svg><div class="tip" id="tip"></div></div>
+          <div class="seg" role="group" aria-label="Chart shows" id="chartmode" style="margin:6px 0 4px"><button data-cm="added" aria-pressed="true">A year</button><button data-cm="cum" aria-pressed="false">Five-year total</button></div>
+          <div class="chartwrap"><svg id="chart" viewBox="0 0 720 420" role="img" aria-label="Added units permitted per year for each reform shown, with ranges"></svg><div class="zoomtip" id="charttip" aria-live="polite" hidden></div></div>
           <div class="legend" id="chartlegend"></div>
+          <details class="charttable" style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:var(--ink-2);padding:4px 0">Show as table</summary><div id="charttable"></div></details>
         </div>
         <div class="grid" style="align-content:start">
           <div class="card"><h3>Adjust the assumptions</h3><p class="sub">Our estimates, each within the range the evidence supports</p><p class="foot" id="adjdriver" style="margin:2px 0 8px" title="Across the model's 10,000 runs, the input whose value moves this result most."></p><div class="tabs" id="tabs"></div><div class="sliders" id="adjsliders"></div><button class="btn ghost" id="resetadj" style="margin-top:14px">Reset to our estimate</button></div>
@@ -1087,6 +1133,7 @@ const POLICY = (function(){
   function build(){
     shell(); buildUSMap(); buildChart(); wireMapControls();
     document.getElementById("bracket").onchange=e=>{ showBracket=e.target.checked; updateNumbers(true); };
+    document.querySelectorAll("#chartmode button").forEach(b=>b.onclick=()=>{ chartMode=b.dataset.cm; document.querySelectorAll("#chartmode button").forEach(x=>x.setAttribute("aria-pressed",x===b)); updateNumbers(true); });
     document.getElementById("resetadj").onclick=()=>{ EST_DIALS(active).forEach(d=>settings[active][d.k]=defaultsNow[active][d.k]); compute(active); syncDials(active); updateNumbers(true); };
     document.getElementById("ex-state").onchange=e=>{ location.hash = "policy/"+e.target.value; };
     // Metro size: both sets of buttons and the table's rows select a group.
