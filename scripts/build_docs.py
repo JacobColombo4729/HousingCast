@@ -46,8 +46,8 @@ def blind_values():
                f"By its rule the test fails; the model is not changed to fit it, and the ADU estimate may run {'high' if b['side'] == 'below' else 'low'} in cities like Scottsdale.")
     return {"blind_mid": f"{b['middle']:.1f}", "blind_lo": f"{b['low']:.1f}", "blind_hi": f"{b['high']:.1f}",
             "blind_added": f"{b['added']:.1f}", "blind_where": where,
-            "blind_verdict": ("By its own rule, the test passes." if b["inside"] else
-                              f"By its own rule, the test fails. We did not change the model to fit it; the result suggests the ADU estimate "
+            "blind_verdict": (", so by its own rule the test passes." if b["inside"] else
+                              f", so by its own rule the test fails. We did not change the model to fit it; the result suggests the ADU estimate "
                               f"may run {'high' if b['side'] == 'below' else 'low'} in cities like Scottsdale."),
             "blind_sentence": (f"The blind test, Scottsdale's 2025 ADU and guest-house permits predicted before anyone on the team opened them "
                                f"(middle {b['middle']:.1f} added, 80% range {b['low']:.1f} to {b['high']:.1f}), came in {where} the range: Scottsdale added "
@@ -136,7 +136,7 @@ def values():
         out[f"parking_where_{ab}"] = ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else (names[0] if names else "no county")
         # Every input's one-at-a-time swing (notebook 12, section 7), as a table: added units with that input at its low
         # and high end, every other input central.
-        reform = {"fee cut": "Development fee reduction", "2-6": "2 to 6 units per lot", "ADU": "ADUs"}
+        reform = {"fee cut": "Reform 1: Fee reduction", "2-6": "Reform 2: 2 to 6 units", "ADU": "Reform 3: ADUs"}
         rows = sorted(st.get("sensitivity", []), key=lambda r: (list(reform).index(r["scenario"]), -(r["high"] - r["low"])))
         out[f"sens_table_{ab}"] = "\n".join(["| Reform | Input (low / high) | Low end | Every input central | High end |", "| --- | --- | --- | --- | --- |"] +
             [f"| {reform[r['scenario']]} | {r['input']} | {r50(r['low'])} | {r50(r['central'])} | {r50(r['high'])} |" for r in rows])
