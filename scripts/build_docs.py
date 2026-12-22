@@ -136,7 +136,7 @@ def values():
         out[f"parking_where_{ab}"] = ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else (names[0] if names else "no county")
         # Every input's one-at-a-time swing (notebook 12, section 7), as a table: added units with that input at its low
         # and high end, every other input central.
-        reform = {"fee cut": "Development fee reduction", "2-6": "2 to 6 units per lot", "ADU": "ADUs"}
+        reform = {"fee cut": "Reform 1: Fee reduction", "2-6": "Reform 2: 2 to 6 units", "ADU": "Reform 3: ADUs"}
         rows = sorted(st.get("sensitivity", []), key=lambda r: (list(reform).index(r["scenario"]), -(r["high"] - r["low"])))
         out[f"sens_table_{ab}"] = "\n".join(["| Reform | Input (low / high) | Low end | Every input central | High end |", "| --- | --- | --- | --- | --- |"] +
             [f"| {reform[r['scenario']]} | {r['input']} | {r50(r['low'])} | {r50(r['central'])} | {r50(r['high'])} |" for r in rows])
