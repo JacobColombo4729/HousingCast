@@ -212,12 +212,12 @@ RENDER.audit = function(){
 RENDER.audit_sub = function(sub){ if(sub==="terner") setTimeout(()=>{ const e=document.getElementById("audit-terner"); if(e) e.scrollIntoView(); },30); };
 
 // --- About tab ---
-const PHOTO = {JC: "figures/team/jacob-colombo.jpg"};   // team photos; initials until one arrives
+const PHOTO = {JC: "figures/team/jacob-colombo.jpg", JN: "figures/team/jack-noble.jpg", LB: "figures/team/luke-barnesmoore.jpg"};   // team photos; initials until one arrives
 RENDER.about = function(){
   document.getElementById("tab-about").innerHTML = `<div class="wrap">
   <section><div class="kicker">About</div><h1>Who built this, and how to check it</h1></section>
   <section><h2>The team</h2>
-    <div class="grid cols2">${[["JC","Jacob Colombo","Lead developer and analyst","Jacob Colombo is HousingCast\'s lead developer and analyst. He built the model, its 33 analysis notebooks and the data pipeline, and worked alongside Jack Noble on the dashboard, research paper and Scottsdale blind test. He works as a data science analyst at CityPulse and holds a B.A. in Information Science from Cornell University. Raised in Reno, Nevada, at the base of the Sierra Nevada mountain range, he loves hiking, snowboarding and lazy days at Lake Tahoe. Now based in Orlando, Florida, he enjoys building with Claude, reading on rainy days and long walks at sunset."],["JN","Jack Noble","Co-author","Policy research and review."]]
+    <div class="grid cols2">${[["JC","Jacob Colombo","Lead developer and analyst","Jacob Colombo is HousingCast\'s lead developer and analyst. He built the model, its 33 analysis notebooks and the data pipeline, and worked alongside Jack Noble on the dashboard, research paper and Scottsdale blind test."],["JN","Jack Noble","Team leader, design and policy","Led the project\'s design, policy framing and the Scottsdale blind test. Jack is a creative director, development project manager, and affordable housing policy advocate."],["LB","Luke Barnesmoore","Policy and strategy","Shaped the project\'s framing and approach. Luke is the Executive Director of the Marin Senior Life Foundation."]]
       .map(([i,n,r,d])=>`<div class="card person"><div class="avatar">${PHOTO[i] ? `<img src="${PHOTO[i]}" alt="${n}" width="64" height="64">` : i}</div><div><b>${n}</b><div class="sub" style="margin:0">${r}</div><div class="sub">${d}</div></div></div>`).join("")}</div></section>
   <section id="about-challenge"><h2>The challenge</h2><p>HousingCast is an entry in the <b>Housing Data and Technology Innovation Challenge</b>. Submissions are due December 21, 2026. The challenge asks for open tools that estimate how state housing reforms would change housing production over five years, aggregated to the state.</p>
     <p>It asks for a baseline and at least three of five benchmark reforms. HousingCast models these three, in the challenge's own words:</p>${scenarioList()}</section>

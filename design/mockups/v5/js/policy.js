@@ -368,9 +368,13 @@ const POLICY = (function(){
   function loadReforms(){
     // S1: the map shows each reform county by county for every state; the reform cards and chart, which compare the
     // reforms and rank them, show only where the state's own housing laws are in the model.
-    const ST=stateResults(), show = !!ST && verdicts(); ["reforms","reforms-chart","reforms-head"].forEach(id=>document.getElementById(id).classList.toggle("hidden", !show)); RES={};
+    const ST=stateResults(), show = !!ST && verdicts(); ["reforms-chart","reforms-head"].forEach(id=>document.getElementById(id).classList.toggle("hidden", !show)); RES={};
+    // A national-data state keeps the reform column, so the state step looks the same as Arizona's, with the cards greyed: not analysed.
+    const na = !!ST && !show;
+    document.getElementById("reforms").classList.toggle("hidden", !show && !na);
+    document.getElementById("reforms").classList.toggle("na", na); document.getElementById("setup").classList.toggle("na", na);
     // Without the reform cards the steps are two: the state, then its map. The tabs offer metro sizes only with reforms.
-    document.getElementById("step3n").textContent = show ? "3" : "2";
+    document.getElementById("step3n").textContent = show || na ? "3" : "2";
     document.getElementById("step3h").textContent = show ? "See where it adds units, and change our assumptions" : "See the forecast, county by county";
     document.getElementById("simtabs").classList.toggle("hidden", !show); if(!show) simTab("countyinfo");
     const nat = document.getElementById("reforms-national");
@@ -382,6 +386,7 @@ const POLICY = (function(){
     // National-data states carry the same tag as the five-year card, beside this section's heading.
     document.getElementById("reforms-tag").innerHTML = kind(st().fips)==="rough" ? `<span style="display:inline-block;vertical-align:middle;margin-left:8px;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:rgba(44,123,182,.12);color:#2c6fa3">Forecast, national data</span>` : "";
     drawCards(); drawAdjust(); buildChart(); CH.key=null; updateNumbers(false);   // the chart's box is visible now: draw it at its width
+    if(na){ document.querySelectorAll("#policies .rcard").forEach(c=>{ c.setAttribute("aria-checked","false"); c.disabled=true; }); }
   }
 
   // --- Layout ---
@@ -416,6 +421,7 @@ const POLICY = (function(){
       <div id="reforms" class="hidden">
         <div class="step" id="xbar"><span class="n">2</span><h3>Choose a reform <span id="reforms-tag"></span></h3></div>
         <p class="picker-hint">Each starts at the challenge's scenario. Pick one to show it in every map, chart and table below; open "Adjust" below to change what the law does.</p>
+        <p class="picker-hint na-hint">Challenge reforms not analyzed for this state: they need its own housing laws, which the model has today only for Arizona.</p>
         <div class="picker" id="policies" role="radiogroup" aria-label="Reform"></div>
         <label class="compare"><input type="checkbox" id="compareall"><span><b>Compare all three on the chart.</b> They are never added together: the reforms compete for the same lots, builders and lenders, so adding them would count some units twice. With two or more shown, the chart shows a rough <b>package bracket</b> instead.</span></label>
       </div>
@@ -890,7 +896,7 @@ const POLICY = (function(){
     return html + bigChart({name:C.name+" County", hist: M.YEARS.map(yy=>[yy, C.permits[M.yi(yy)]]), fut,
       withR: withR ? M.fut().map((yy,t)=>{ const v1=countyVals(c,yy), r=RES[mapScn].years[t], k=r.p50>0?v1.added/r.p50:0; return [yy, v1.total, v1.base+r.p10*k, v1.base+r.p90*k]; }) : null,
       scaled:true}) +
-      `<div style="text-align:center;margin:8px 0 6px"><button class="btn ghost small sumback">← ${esc(D.name)} as a whole</button></div>
+      `<div style="text-align:center;margin:8px 0 6px"><button class="btn ghost small sumback">← ${esc(D.name)} as a whole</button>${READY.has(D.fips) && mapScn!=="status" ? ` <a class="btn" href="#project/${D.fips}/${c}/${mapScn}">See this county's Pro Forma →</a>` : ""}</div>
       <p class="foot" style="margin-top:2px">${C.sf_homes?fmt0(C.sf_homes):"–"} single-family homes. More below in county detail.</p>`;
   }
   /** The enlarged chart: Census permits (solid), current law (dashed) with its 80% range shaded, and the
@@ -1109,12 +1115,13 @@ const POLICY = (function(){
   function drawCountyInfo(){
     const D=st(), el=document.getElementById("countyinfo"), yrs=`${O}-${END}`, has=!!stateResults();   // every state with results shows the reforms
     const RK = {fee_homes:"fee", mid_homes:"mid", adu_homes:"adu"};
-    const head = `<th class="n">Current law, a year</th>`+(has?REFORMS.map(([key])=>{ const k=RK[key]; return `<th class="n${k===active && selected.length===1?" on":""}" style="--c:var(--${INFO[k].tok});--c-ink:var(--${INFO[k].tok}-ink)"><span class="rk">Reform ${INFO[k].n}</span><span class="rn">${INFO[k].title.replace(" (ADUs)","<br>(ADUs)").replace("fee reduction","fee<br>reduction").replace(" per lot","<br>per lot")}</span><span class="ru">added, 5 years</span></th>`; }).join(""):"");
+    const na = has && !verdicts();   // national-data state: the reforms are not analysed, so their columns are greyed
+    const head = `<th class="n">${na ? "National preview, a year" : "Current law, a year"}</th>`+(has?REFORMS.map(([key])=>{ const k=RK[key]; return `<th class="n${na ? " na" : k===active && selected.length===1?" on":""}" style="--c:var(--${INFO[k].tok});--c-ink:var(--${INFO[k].tok}-ink)"><span class="rk">Reform ${INFO[k].n}</span><span class="rn">${INFO[k].title.replace(" (ADUs)","<br>(ADUs)").replace("fee reduction","fee<br>reduction").replace(" per lot","<br>per lot")}</span><span class="ru">added, 5 years</span></th>`; }).join(""):"");
     if(!selCounty){
       const all = M.COUNTY_IDS.filter(inMetro).sort((a,b)=>M.baseLevel(b)-M.baseLevel(a)), open = countiesOpen===D.fips, rows = open ? all : all.slice(0,5);
-      el.innerHTML = `<h4 class="t-title" style="margin:0 0 var(--s2)">${metroSel==="all" ? "All counties" : METRO[metroSel]}</h4><p class="sub">Housing units permitted a year under current law, ${yrs}${has?`, and the added units permitted over five years under each of the challenge's reforms (the simulation's middle; the model's results, compared one at a time and not to be added; they follow the sliders above)`:""}. Click a county on the map for detail.</p>
+      el.innerHTML = `<h4 class="t-title" style="margin:0 0 var(--s2)">${metroSel==="all" ? "All counties" : METRO[metroSel]}</h4><p class="sub">Housing units permitted a year under current law, ${yrs}${na ? `, from national data only. The challenge's reforms are not analyzed for this state` : has?`, and the added units permitted over five years under each of the challenge's reforms (the simulation's middle; the model's results, compared one at a time and not to be added; they follow the sliders above)`:""}. Click a county on the map for detail.</p>
         <p class="scrollhint">Scroll sideways for all 3 reforms →</p>
-        <div class="tablewrap flush"><table class="data"><thead><tr><th>County</th>${head}</tr></thead><tbody>${rows.map(c=>`<tr><td class="first">${D.counties[c].name}</td><td class="n">${fmt0(r50(M.baseLevel(c)))}</td>${has?reformCells(c):""}</tr>`).join("")}</tbody></table></div>`+
+        <div class="tablewrap flush"><table class="data"><thead><tr><th>County</th>${head}</tr></thead><tbody>${rows.map(c=>`<tr><td class="first">${D.counties[c].name}</td><td class="n">${fmt0(r50(M.baseLevel(c)))}</td>${na ? REFORMS.map(()=>`<td class="n na">–</td>`).join("") : has?reformCells(c):""}</tr>`).join("")}</tbody></table></div>`+
         (all.length>5 ? `<div class="tablefoot"><button class="btn" id="countiesmore">${open ? "Show the top five" : `Show all ${all.length} counties`}</button></div>` : "")+
         (D.balance_of_state.some(v=>v>0) ? `<p class="foot">Some counties do not report to the Census; their permits are in its "balance of state" estimate, included in the statewide figures but not in this table.</p>` : "");
       const more = document.getElementById("countiesmore");
@@ -1126,7 +1133,7 @@ const POLICY = (function(){
     el.innerHTML = `<div class="kicker">County detail</div><h3 style="font-size:24px">${C0.name} County</h3>
       <p class="sub">${fmt0(C0.sf_homes)} single-family homes · median home value ${C0.median_value?"$"+fmt0(C0.median_value):"–"} · current law about ${fmt0(r50(M.baseLevel(selCounty)))} housing units permitted a year</p>
       ${m && verdicts() ? `<div class="grid cols3" style="margin:10px 0">${REFORMS.map(([k,n,col])=>`<div class="card" style="border-top:4px solid var(${col});padding:10px 14px"><div class="kicker">${n}</div><div style="font-family:var(--serif);font-size:26px;font-weight:700;color:var(${col})">+${fmt0(r50(countyValue(selCounty,k)))}</div><p class="sub" style="margin:0">added units permitted, ${yrs}${!atDefaults({fee_homes:"fee",mid_homes:"mid",adu_homes:"adu"}[k])?" (as proposed)":""}</p></div>`).join("")}</div>
-        ${READY.has(D.fips) ? `<p><a class="btn ghost small" href="#project/${D.fips}/${selCounty}">Typical project, line by line</a></p>` : ""}` : ""}
+        ${READY.has(D.fips) ? `<p><a class="btn ghost small" href="#project/${D.fips}/${selCounty}/${active}">See this county's Pro Forma →</a></p>` : ""}` : ""}
       <div class="tablewrap"><table><thead><tr><th>Place</th><th class="n">Permits ${LAST_HIST}</th><th class="n">Current law, a year</th></tr></thead><tbody>${places.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${fmt0(p.permits[M.yi(LAST_HIST)])}</td><td class="n">${fmt0(r50(M.placeBaseLevel(p)))}</td></tr>`).join("")}</tbody></table></div>
       <button class="btn ghost" id="allc" style="margin-top:10px">All counties</button>`;
     document.getElementById("allc").onclick=()=>toggleCounty(selCounty);
