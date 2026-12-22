@@ -50,7 +50,7 @@ Added units permitted over five years against the baseline, the simulation's mid
 
 - **Rents, prices and who benefits.** The tool counts housing units permitted; it does not say whether rents fall or who moves in.
 - **What the public gives up or gets back.** The fees forgone are netted against what the added units pay within five years: city fees, property tax and, in Arizona, construction sales tax, by Arizona's own rules (notebook 22). Elsewhere property tax is at owner-occupied effective rates, a floor, and there is no construction tax. The cost of services new housing needs is not counted, and the fee cut's forgone revenue may be replaced by other taxes.
-- **How far the estimates are tested.** Leaving one precedent out (notebook 20), the model's rates give 0.31 to 0.58 of what each place measured, so the ADU and 2-6 estimates are probably low. Counting every added ADU as a new housing unit is an upper-bound assumption. {blind_sentence}
+- **How far the estimates are tested.** Leaving each precedent out and predicting it from the others puts three of four within a factor of two (notebook 20). Applied to each precedent's own years, the model's rates give 0.31 to 0.58 of what each place measured, so the ADU and 2-6 estimates are probably low. Counting every added ADU as a new housing unit is an upper-bound assumption. {blind_sentence}
 - **Exact numbers.** Results are ranges; the zoning reforms' ranges are wide because uptake rests on few precedents.
 - **Places and parcels.** County results are only as good as county data; rural counties use state figures and are less certain. It does not predict permits on a particular lot.
 - **Timing within the five years**, and what happens after them, as uptake keeps building.

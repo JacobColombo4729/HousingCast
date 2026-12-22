@@ -123,7 +123,7 @@ The table lists the assumptions that move the results, grouped as the challenge 
 
 ## The three assumptions that matter most
 
-- **The uptake rates.** An uptake rate is how many units are built each year for every 1,000 single-family homes newly allowed to add them. The rates rest on a handful of past reforms, so their ranges are wide. Arizona's own first ADU year, in Mesa and Tempe, sets the central ADU rate, so that rate is measured where the model is applied. When we leave each past reform out and predict it from the others, the rates give 0.31 to 0.58 of what each place measured, so if anything they are low (notebook 20).
+- **The uptake rates.** An uptake rate is how many units are built each year for every 1,000 single-family homes newly allowed to add them. The rates rest on a handful of past reforms, so their ranges are wide. Arizona's own first ADU year, in Mesa and Tempe, sets the central ADU rate, so that rate is measured where the model is applied. When we leave each past reform out and predict it from the others, three of four come within a factor of two. Applied to each past reform's own years, the model's rates give 0.31 to 0.58 of what each place measured, so if anything they are low (notebook 20).
 - **The supply response.** This is how much more housing gets permitted when building pays a little more. It sets the fee reduction's result in direct proportion. We measured it ourselves, from every U.S. county's permits and builders' margins, 2012-2023 (notebook 21). Older and simulated estimates run higher; the Sensitivity Notes show what they would give.
 - **How much of a fee saving land prices absorb.** Where land is scarce, sellers can capture part of a builder's saving by charging more for land. Studies disagree, finding anywhere from none of the saving to all of it. We use 20%, with a range from none to 80%, and show what each end gives.
 
@@ -352,7 +352,7 @@ Each limitation below is listed with the results it affects, the way it most lik
 | Limitation | Results affected | Likely direction | What we did |
 | --- | --- | --- | --- |
 | **Evidence** | | | |
-| Uptake rests on a few precedents | 2 to 6 units per lot; ADUs | Likely too low (leaving one out gives 0.31 to 0.58 of what places measured) | Wide ranges; Arizona's own year sets the ADU rate |
+| Uptake rests on a few precedents | 2 to 6 units per lot; ADUs | Likely too low (applied to past reforms' own years, the rates give 0.31 to 0.58 of what places measured) | Wide ranges; Arizona's own year sets the ADU rate |
 | The blind test came in below its range | ADUs | Likely too high in cities like Scottsdale | Reported as it came out; the model was not tuned to fit |
 | The cost jump from a duplex to a triplex is measured, not explained | 2 to 6 units per lot | Unclear | Tested removing it where Arizona's law bars the commercial code: duplexes stay the best size (notebook 24) |
 | **Data** | | | |
@@ -446,7 +446,7 @@ This section moves one input at a time from the low end of its range to the high
 
 **Your blind test failed.** We report it as it came out and did not change the model to fit. It tells readers that the ADU estimate may run high in cities like Scottsdale.
 
-**Uptake comes from other places.** Arizona's own first ADU year sets the central ADU rate. Other places set the ranges, and leave-one-out tests suggest that the rates are, if anything, low.
+**Uptake comes from other places.** Arizona's own first ADU year sets the central ADU rate. Other places set the ranges, and applied to those places' own years the rates give less than each measured, so they are, if anything, low.
 
 **Why such a simple baseline?** We backtested five methods on every county's history, and the simple ones forecast best.
 
