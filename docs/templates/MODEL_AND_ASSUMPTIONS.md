@@ -1,8 +1,10 @@
+**HOUSINGCAST**
+
 # Model & Assumptions Overview
 
 This is a required deliverable. It is the single most important document for the Transparency & Explainability criterion (30% of scoring). Write it so a policymaker with no technical background can understand what your tool does, what it assumes, and what it cannot tell them.
 
-HousingCast · Housing Data & Technology Innovation Challenge, December 2026
+Housing Data & Technology Innovation Challenge, December 2026
 
 Jack Noble  |  Jacob Colombo  |  Luke Barnesmoore
 
@@ -242,7 +244,7 @@ The baseline is the number of housing units each county would permit each year u
 
 - **Arizona:** each county's recent growth continues, but fades. A growth rate g is fitted to the county's last five years (capped), and each year ahead adds a smaller step than the last: g, then 0.8 × g, then 0.8² × g, and so on.
 
-We chose these methods by backtesting five of them, standing in each year from 2009 to 2020 and forecasting five years ahead. Across every county in the country, the three-year average missed least; on Arizona's own counties, the fading trend did (notebooks 1, 14). The range comes from how far past forecasts missed, re-run from every year since 2013. We tested three ways to build that range on every state; the one we use held about 72% of actual years inside its yearly 80% range.
+We chose these methods by backtesting five of them, standing in each year from 2009 to 2020 and forecasting five years ahead. Across every county in the country, the three-year average missed least; on Arizona's own counties, the fading trend did (notebooks 1, 14). The range comes from how far past forecasts missed, re-run from every year since 2013. We tested three ways to build that range on every state; the one we used held about 72% of actual years inside its yearly 80% range.
 
 **Result.** Maricopa County permits about {mc_baseline} housing units over 2026-2030, and Arizona about {base_az} (the national method would give {base_national_az}).
 
@@ -335,7 +337,7 @@ Where an input's range is lopsided, the middle estimate differs from the result 
 
 - **Uptake rates:** tested by leaving each past reform out and predicting it from the rest (notebook 20), and against each place's own trend (notebook 30).
 
-- **The blind test.** Before anyone on the team opened Scottsdale's 2025 permits, we committed a prediction of the ADU and guest-house permits it would add over its 2022-2024 average: a middle estimate of {blind_mid}, with an 80% range of {blind_lo} to {blind_hi} (config/preregistration.yaml; notebook 25). Scottsdale added {blind_added}, {blind_where} the range. {blind_verdict}
+- **The blind test.** Before anyone on the team opened Scottsdale's 2025 permits, we committed a prediction of the ADU and guest-house permits it would add over its 2022-2024 average: a middle estimate of {blind_mid}, with an 80% range of {blind_lo} to {blind_hi} (config/preregistration.yaml; notebook 25). Scottsdale added {blind_added}, {blind_where} the range{blind_verdict}
 
 - **The code:** checked by the test suite, which runs from the dashboard's Audit tab or with bash scripts/test.sh.
 

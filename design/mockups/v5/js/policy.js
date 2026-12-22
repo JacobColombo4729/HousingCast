@@ -896,7 +896,7 @@ const POLICY = (function(){
     return html + bigChart({name:C.name+" County", hist: M.YEARS.map(yy=>[yy, C.permits[M.yi(yy)]]), fut,
       withR: withR ? M.fut().map((yy,t)=>{ const v1=countyVals(c,yy), r=RES[mapScn].years[t], k=r.p50>0?v1.added/r.p50:0; return [yy, v1.total, v1.base+r.p10*k, v1.base+r.p90*k]; }) : null,
       scaled:true}) +
-      `<div style="text-align:center;margin:8px 0 6px"><button class="btn ghost small sumback">← ${esc(D.name)} as a whole</button>${READY.has(D.fips) && mapScn!=="status" ? ` <a class="btn" href="#project/${D.fips}/${c}/${mapScn}">See this county's Pro Forma →</a>` : ""}</div>
+      `<div style="text-align:center;margin:8px 0 6px"><button class="btn ghost small sumback">← ${esc(D.name)} as a whole</button></div>
       <p class="foot" style="margin-top:2px">${C.sf_homes?fmt0(C.sf_homes):"–"} single-family homes. More below in county detail.</p>`;
   }
   /** The enlarged chart: Census permits (solid), current law (dashed) with its 80% range shaded, and the
@@ -1133,7 +1133,7 @@ const POLICY = (function(){
     el.innerHTML = `<div class="kicker">County detail</div><h3 style="font-size:24px">${C0.name} County</h3>
       <p class="sub">${fmt0(C0.sf_homes)} single-family homes · median home value ${C0.median_value?"$"+fmt0(C0.median_value):"–"} · current law about ${fmt0(r50(M.baseLevel(selCounty)))} housing units permitted a year</p>
       ${m && verdicts() ? `<div class="grid cols3" style="margin:10px 0">${REFORMS.map(([k,n,col])=>`<div class="card" style="border-top:4px solid var(${col});padding:10px 14px"><div class="kicker">${n}</div><div style="font-family:var(--serif);font-size:26px;font-weight:700;color:var(${col})">+${fmt0(r50(countyValue(selCounty,k)))}</div><p class="sub" style="margin:0">added units permitted, ${yrs}${!atDefaults({fee_homes:"fee",mid_homes:"mid",adu_homes:"adu"}[k])?" (as proposed)":""}</p></div>`).join("")}</div>
-        ${READY.has(D.fips) ? `<p><a class="btn ghost small" href="#project/${D.fips}/${selCounty}/${active}">See this county's Pro Forma →</a></p>` : ""}` : ""}
+        ${READY.has(D.fips) ? `<p><a class="btn ghost small" href="#project/${D.fips}/${selCounty}">Typical project, line by line</a></p>` : ""}` : ""}
       <div class="tablewrap"><table><thead><tr><th>Place</th><th class="n">Permits ${LAST_HIST}</th><th class="n">Current law, a year</th></tr></thead><tbody>${places.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${fmt0(p.permits[M.yi(LAST_HIST)])}</td><td class="n">${fmt0(r50(M.placeBaseLevel(p)))}</td></tr>`).join("")}</tbody></table></div>
       <button class="btn ghost" id="allc" style="margin-top:10px">All counties</button>`;
     document.getElementById("allc").onclick=()=>toggleCounty(selCounty);

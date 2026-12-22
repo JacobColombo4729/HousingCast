@@ -46,8 +46,8 @@ def blind_values():
                f"By its rule the test fails; the model is not changed to fit it, and the ADU estimate may run {'high' if b['side'] == 'below' else 'low'} in cities like Scottsdale.")
     return {"blind_mid": f"{b['middle']:.1f}", "blind_lo": f"{b['low']:.1f}", "blind_hi": f"{b['high']:.1f}",
             "blind_added": f"{b['added']:.1f}", "blind_where": where,
-            "blind_verdict": ("By its own rule, the test passes." if b["inside"] else
-                              f"By its own rule, the test fails. We did not change the model to fit it; the result suggests the ADU estimate "
+            "blind_verdict": (", so by its own rule the test passes." if b["inside"] else
+                              f", so by its own rule the test fails. We did not change the model to fit it; the result suggests the ADU estimate "
                               f"may run {'high' if b['side'] == 'below' else 'low'} in cities like Scottsdale."),
             "blind_sentence": (f"The blind test, Scottsdale's 2025 ADU and guest-house permits predicted before anyone on the team opened them "
                                f"(middle {b['middle']:.1f} added, 80% range {b['low']:.1f} to {b['high']:.1f}), came in {where} the range: Scottsdale added "
