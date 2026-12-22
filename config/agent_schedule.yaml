@@ -27,6 +27,7 @@ agents:
       - docs/BLIND_TEST_CITY_SCREEN.md
       - docs/MODEL_AND_ASSUMPTIONS.md
       - docs/POLICY_SCENARIO_COMPARISON.md
+      - docs/POLICY_SCENARIO_COMPARISON.pdf
       - docs/templates/
       - tests/test_adu_permits.py
     max_age_days: 7

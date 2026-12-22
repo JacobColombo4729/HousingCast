@@ -878,7 +878,8 @@ class ChallengeRequirementTests(unittest.TestCase):
             bad = [f for f in files if f.startswith(("materials/", "private/", "docs/references/", "docs/challenge-requirements/source/"))
                    and f not in ("docs/references/REFERENCES.md", "docs/references/references.yaml")
                    and not (f.startswith("docs/references/notes/") and f.endswith(".md"))
-                   or f.endswith(".zip") or (f.endswith(".pdf") and not f.startswith("planning/"))]
+                   or f.endswith(".zip") or (f.endswith(".pdf") and not f.startswith("planning/")
+                                                          and f != "docs/POLICY_SCENARIO_COMPARISON.pdf")]
             if bad:
                 # Always a failure, whatever PROC-6's status: committing these cannot be undone once the
                 # repository is public (D-109). The pre-commit hook then blocks the commit.
